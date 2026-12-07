@@ -27,6 +27,7 @@ import {
 } from '../data/modules';
 import { OperationType, auth, db, googleProvider, handleFirestoreError } from '../firebase';
 import type {
+  BadgeUnlockEvent,
   LeaderboardEntry,
   LevelUpEvent,
   ModuleId,
@@ -56,9 +57,11 @@ export interface PlatformContextValue {
   iframeVersion: number;
   toasts: PlatformToast[];
   levelUpEvent: LevelUpEvent | null;
+  badgeUnlockQueue: BadgeUnlockEvent[];
   authModalOpen: boolean;
   setAuthModalOpen: (open: boolean) => void;
   dismissLevelUp: () => void;
+  dismissBadgeUnlock: () => void;
   dismissToast: (id: string) => void;
   pushToast: (toast: Omit<PlatformToast, 'id'>) => void;
   handleModuleStateUpdate: (moduleId: ModuleId, rawJson: string, isInitial?: boolean) => void;
@@ -311,6 +314,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   const [iframeVersion, setIframeVersion] = useState(1);
   const [toasts, setToasts] = useState<PlatformToast[]>([]);
   const [levelUpEvent, setLevelUpEvent] = useState<LevelUpEvent | null>(null);
+  const [badgeUnlockQueue, setBadgeUnlockQueue] = useState<BadgeUnlockEvent[]>([]);
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const [leaderboardAllTime, setLeaderboardAllTime] = useState<LeaderboardEntry[]>([]);
@@ -351,6 +355,10 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
 
   const dismissLevelUp = useCallback(() => {
     setLevelUpEvent(null);
+  }, []);
+
+  const dismissBadgeUnlock = useCallback(() => {
+    setBadgeUnlockQueue((prev) => prev.slice(1));
   }, []);
 
   // Persist local cache automatically
@@ -414,7 +422,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       streak: clampedStreak,
       longestStreak: clampedLongest,
       lastActiveDate: current.lastActiveDate || '',
-      badges: current.badges.slice(0, 20),
+      badges: current.badges.slice(0, 60),
       totalCorrect: clampedCorrect,
       casesCompleted: clampedCases,
       moduleSummaries: buildModuleSummaries(current.modules),
@@ -429,7 +437,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       weekId: currentWeek,
       level: clampedLevel,
       streak: clampedStreak,
-      badgeCount: Math.min(20, current.badges.length),
+      badgeCount: Math.min(60, current.badges.length),
       isPublic: true,
       updatedAt: serverTimestamp(),
     });
@@ -605,7 +613,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
             streak: initialStreak,
             longestStreak: initialLongest,
             lastActiveDate: guest.lastActiveDate || '',
-            badges: nextProfile.badges.slice(0, 20),
+            badges: nextProfile.badges.slice(0, 60),
             totalCorrect: initialCorrect,
             casesCompleted: initialCases,
             moduleSummaries: buildModuleSummaries(mergedModules),
@@ -621,7 +629,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
             weekId: currentWeek,
             level: initialLevel,
             streak: initialStreak,
-            badgeCount: Math.min(20, nextProfile.badges.length),
+            badgeCount: Math.min(60, nextProfile.badges.length),
             isPublic: true,
             updatedAt: serverTimestamp(),
           });
@@ -843,13 +851,28 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         setLevelUpEvent({ newLevel: nextLevel, totalXp: nextXp });
       }
 
-      for (const badgeId of newlyUnlocked) {
-        const badgeDef = BADGES.find((b) => b.id === badgeId);
-        if (badgeDef) {
-          pushToast({
-            title: `Abzeichen freigeschaltet: ${badgeDef.title}`,
-            detail: badgeDef.description,
-            tone: 'badge',
+      if (!isInitial && newlyUnlocked.length > 0) {
+        const unlockedEvents: BadgeUnlockEvent[] = [];
+        for (const badgeId of newlyUnlocked) {
+          const badgeDef = BADGES.find((b) => b.id === badgeId);
+          if (badgeDef) {
+            unlockedEvents.push({
+              id: badgeDef.id,
+              title: badgeDef.title,
+              description: badgeDef.description,
+              criteriaText: badgeDef.criteriaText,
+              icon: badgeDef.icon,
+              tier: badgeDef.tier,
+              tierLabel: badgeDef.tierLabel,
+              nextTierHint: badgeDef.nextTierHint,
+            });
+          }
+        }
+        if (unlockedEvents.length > 0) {
+          setBadgeUnlockQueue((prev) => {
+            const existingIds = new Set(prev.map((e) => e.id));
+            const uniqueNew = unlockedEvents.filter((e) => !existingIds.has(e.id));
+            return [...prev, ...uniqueNew];
           });
         }
       }
@@ -1132,9 +1155,11 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       iframeVersion,
       toasts,
       levelUpEvent,
+      badgeUnlockQueue,
       authModalOpen,
       setAuthModalOpen,
       dismissLevelUp,
+      dismissBadgeUnlock,
       dismissToast,
       pushToast,
       handleModuleStateUpdate,
@@ -1159,8 +1184,10 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       iframeVersion,
       toasts,
       levelUpEvent,
+      badgeUnlockQueue,
       authModalOpen,
       dismissLevelUp,
+      dismissBadgeUnlock,
       dismissToast,
       pushToast,
       handleModuleStateUpdate,

@@ -8,7 +8,6 @@ export function HubPage() {
   const { profile, setAuthModalOpen } = usePlatform();
   const overall = computeOverallProgress(profile.modules);
   const levelInfo = computeLevelProgress(profile.xp);
-  const totalCasesAll = MODULES.reduce((sum, m) => sum + m.totalCases, 0);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
@@ -16,13 +15,18 @@ export function HubPage() {
       <section className="flex flex-col gap-4 border-b border-slate-200 pb-7 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
           <p className="text-xs font-medium text-slate-500">
-            Angewandte Psychologie · ZHAW VZ25 · {MODULES.length} Module · {overall.totalItems} Kernthemen · {totalCasesAll} klinische Fälle
+            Angewandte Psychologie
+          </p>
+          <p className="mt-0.5 text-xs font-semibold text-[#005A9C]">
+            ZHAW VZ25
           </p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Prüfungsvorbereitung Psychopathologie &amp; Psychotherapieschulen
+            Prüfungsvorbereitung
           </h1>
           <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-[15px]">
-            Trainiere alle vier Prüfungsmodule an einem Ort. Dein Lernstand, deine XP und deine Abzeichen werden automatisch fortgeschrieben.
+            Fächer werden laufend hinzugefügt und aktualisiert.
+            <br />
+            Mit Account wird dein Fortschritt automatisch gespeichert.
           </p>
         </div>
 

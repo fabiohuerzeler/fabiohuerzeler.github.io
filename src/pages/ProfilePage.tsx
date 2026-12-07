@@ -1,45 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Check, Download, LogOut, Upload } from 'lucide-react';
+import { BadgeIcon, TIER_STYLES } from '../components/BadgeIcon';
 import {
-  Award,
-  Calendar,
-  Check,
-  Download,
-  Flame,
-  GraduationCap,
-  Layers,
-  LogOut,
-  Sparkles,
-  Stethoscope,
-  Trophy,
-  Upload,
-} from 'lucide-react';
-import { BADGES, MODULES, createEmptyModuleProgress } from '../data/modules';
+  BADGES,
+  MILESTONE_BADGES,
+  MODULES,
+  TIERED_BADGE_SERIES,
+  createEmptyModuleProgress,
+} from '../data/modules';
 import { usePlatform } from '../context/PlatformContext';
-import type { BadgeDefinition } from '../types/platform';
-import { computeLevelProgress } from '../utils/gamification';
-
-function BadgeIcon({ icon, unlocked }: { icon: BadgeDefinition['icon']; unlocked: boolean }) {
-  const cls = `h-5 w-5 ${unlocked ? 'text-[#005A9C]' : 'text-slate-400'}`;
-  switch (icon) {
-    case 'sparkles':
-      return <Sparkles className={cls} />;
-    case 'flame':
-      return <Flame className={cls} />;
-    case 'calendar':
-      return <Calendar className={cls} />;
-    case 'award':
-      return <Award className={cls} />;
-    case 'layers':
-      return <Layers className={cls} />;
-    case 'stethoscope':
-      return <Stethoscope className={cls} />;
-    case 'trophy':
-      return <Trophy className={cls} />;
-    case 'graduation':
-      return <GraduationCap className={cls} />;
-  }
-}
+import { computeLevelProgress, getBadgeMetricValue } from '../utils/gamification';
 
 export function ProfilePage() {
   const {
@@ -227,49 +198,167 @@ export function ProfilePage() {
         </section>
       </div>
 
-      {/* Badges Grid */}
+      {/* Multi-Tier Badges & Milestones */}
       <section className="mt-8">
-        <div className="mb-4 flex items-baseline justify-between">
-          <h2 className="text-lg font-bold text-slate-900">Abzeichen</h2>
-          <p className="font-mono-num text-xs font-medium text-slate-500">
-            {profile.badges.length} / {BADGES.length} freigeschaltet
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">Mehrstufige Abzeichen</h2>
+            <p className="text-xs text-slate-500">
+              Steige in 7 Serien von Bronze über Silber und Gold bis Platin auf.
+            </p>
+          </div>
+          <p className="font-mono-num text-xs font-semibold text-slate-600">
+            {profile.badges.length} / {BADGES.length} insgesamt freigeschaltet
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {BADGES.map((badge) => {
-            const unlocked = profile.badges.includes(badge.id);
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {TIERED_BADGE_SERIES.map((series) => {
+            const currentValue = getBadgeMetricValue(profile, series.metricKey);
+            const unlockedTiers = series.tiers.filter((step) => profile.badges.includes(step.id));
+            const highestTier = unlockedTiers[unlockedTiers.length - 1] ?? null;
+            const nextTier = series.tiers.find((step) => !profile.badges.includes(step.id)) ?? null;
+            const tierStyle = highestTier ? TIER_STYLES[highestTier.tier] : null;
+            const targetValue = nextTier
+              ? nextTier.threshold
+              : series.tiers[series.tiers.length - 1].threshold;
+            const progressPct = nextTier
+              ? Math.min(100, Math.round((currentValue / nextTier.threshold) * 100))
+              : 100;
+
             return (
               <div
-                key={badge.id}
-                className={`rounded-2xl border p-4 transition-colors ${
-                  unlocked
-                    ? 'border-[#005A9C]/30 bg-white'
-                    : 'border-slate-200 bg-slate-50/70 opacity-80'
+                key={series.seriesId}
+                className={`rounded-2xl border bg-white p-5 transition-colors ${
+                  tierStyle ? tierStyle.cardBorder : 'border-slate-200'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                      unlocked ? 'bg-[#EBF4FB]' : 'bg-slate-200/70'
-                    }`}
-                  >
-                    <BadgeIcon icon={badge.icon} unlocked={unlocked} />
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <div
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                        tierStyle
+                          ? `${tierStyle.iconBg} ${tierStyle.iconText}`
+                          : 'bg-slate-100 text-slate-400'
+                      }`}
+                    >
+                      <BadgeIcon icon={series.icon} className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900">{series.title}</h3>
+                      <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                        {series.description}
+                      </p>
+                    </div>
                   </div>
+
                   <span
-                    className={`text-xs font-semibold ${
-                      unlocked ? 'text-emerald-700' : 'text-slate-400'
+                    className={`shrink-0 text-xs font-semibold ${
+                      tierStyle ? tierStyle.accentText : 'text-slate-400'
                     }`}
                   >
-                    {unlocked ? 'Freigeschaltet' : 'Offen'}
+                    {highestTier ? highestTier.tierLabel : 'Offen'}
                   </span>
                 </div>
-                <h3 className="mt-3 text-sm font-bold text-slate-900">{badge.title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">{badge.description}</p>
-                <p className="mt-2 text-[11px] font-medium text-slate-500">{badge.criteriaText}</p>
+
+                {/* 4-Step Tier Strip (Bronze · Silber · Gold · Platin) */}
+                <div className="mt-4 grid grid-cols-4 gap-1.5">
+                  {series.tiers.map((step) => {
+                    const isStepUnlocked = profile.badges.includes(step.id);
+                    const stepStyle = TIER_STYLES[step.tier];
+                    return (
+                      <div
+                        key={step.id}
+                        className={`rounded-lg border px-2 py-1.5 text-center text-[11px] font-semibold transition-colors ${
+                          isStepUnlocked
+                            ? stepStyle.stepActive
+                            : 'border-slate-200 bg-slate-50 text-slate-400'
+                        }`}
+                      >
+                        <div>{step.tierLabel}</div>
+                        <div className="font-mono-num text-[10px] opacity-90">
+                          {step.threshold.toLocaleString('de-CH')}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Live Progress Toward Next Tier */}
+                <div className="mt-3.5">
+                  <div className="flex items-baseline justify-between gap-2 text-xs">
+                    <span className="text-slate-500">
+                      {nextTier
+                        ? `Nächste Stufe: ${nextTier.tierLabel}`
+                        : 'Alle 4 Stufen gemeistert'}
+                    </span>
+                    <span className="font-mono-num font-semibold text-slate-700">
+                      {Math.min(currentValue, targetValue).toLocaleString('de-CH')} /{' '}
+                      {targetValue.toLocaleString('de-CH')} {series.unitLabel}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{
+                        width: `${progressPct}%`,
+                        backgroundColor: tierStyle ? tierStyle.barColor : '#005A9C',
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
             );
           })}
+        </div>
+
+        {/* Standalone Milestone Badges */}
+        <div className="mt-7">
+          <div className="mb-3.5 flex items-baseline justify-between">
+            <h3 className="text-base font-bold text-slate-900">Spezial-Meilensteine</h3>
+            <p className="font-mono-num text-xs font-medium text-slate-500">
+              {MILESTONE_BADGES.filter((b) => profile.badges.includes(b.id)).length} /{' '}
+              {MILESTONE_BADGES.length} freigeschaltet
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {MILESTONE_BADGES.map((badge) => {
+              const unlocked = profile.badges.includes(badge.id);
+              return (
+                <div
+                  key={badge.id}
+                  className={`rounded-2xl border p-4 transition-colors ${
+                    unlocked
+                      ? 'border-[#005A9C]/30 bg-white'
+                      : 'border-slate-200 bg-slate-50/70 opacity-85'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                        unlocked ? 'bg-[#EBF4FB] text-[#005A9C]' : 'bg-slate-200/70 text-slate-400'
+                      }`}
+                    >
+                      <BadgeIcon icon={badge.icon} className="h-5 w-5" />
+                    </div>
+                    <span
+                      className={`text-xs font-semibold ${
+                        unlocked ? 'text-emerald-700' : 'text-slate-400'
+                      }`}
+                    >
+                      {unlocked ? 'Freigeschaltet' : 'Offen'}
+                    </span>
+                  </div>
+                  <h4 className="mt-3 text-sm font-bold text-slate-900">{badge.title}</h4>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{badge.description}</p>
+                  <p className="mt-2 text-[11px] font-medium text-slate-500">
+                    {badge.criteriaText}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 

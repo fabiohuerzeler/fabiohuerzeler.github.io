@@ -4,6 +4,7 @@ import { BookOpen, LayoutGrid, MessageSquare, Trophy, User } from 'lucide-react'
 import { usePlatform } from '../context/PlatformContext';
 import { MODULES } from '../data/modules';
 import { AuthModal } from './AuthModal';
+import { BadgeUnlockModal } from './BadgeUnlockModal';
 import { LevelUpModal } from './LevelUpModal';
 import { PseudonymModal } from './PseudonymModal';
 import { ToastStack } from './ToastStack';
@@ -28,12 +29,28 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6">
-          {/* Zone 1: Single-element Brand Wordmark */}
+          {/* Zone 1: Brand Lockup (Psi-Tile Mark + Wordmark) */}
           <Link
             to="/"
-            className="font-display text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0 transition-opacity hover:opacity-90"
           >
-            Psychdle
+            <svg
+              viewBox="0 0 32 32"
+              fill="none"
+              className="h-7 w-7 shrink-0"
+              aria-hidden="true"
+            >
+              <rect x="1" y="1" width="30" height="30" rx="8" fill="#004377" />
+              <rect x="1" y="1" width="30" height="28" rx="8" fill="#005A9C" />
+              <path
+                d="M16 7.5V22.5M9.5 10C9.5 15.6 12.1 18 16 18C19.9 18 22.5 15.6 22.5 10"
+                stroke="#FFFFFF"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span>Psychdle</span>
           </Link>
 
           {/* Zone 2: 4 clean single-line text navigation links */}
@@ -130,6 +147,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <AuthModal />
       <PseudonymModal />
       <LevelUpModal />
+      <BadgeUnlockModal />
       <ToastStack />
     </div>
   );

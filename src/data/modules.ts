@@ -1,4 +1,10 @@
-import type { BadgeDefinition, ModuleConfig, ModuleId, ModuleProgress } from '../types/platform';
+import type {
+  BadgeDefinition,
+  ModuleConfig,
+  ModuleId,
+  ModuleProgress,
+  TieredBadgeSeries,
+} from '../types/platform';
 
 export const MODULES: ModuleConfig[] = [
   {
@@ -230,7 +236,108 @@ export const MODULE_MAP: Record<ModuleId, ModuleConfig> = Object.fromEntries(
 export const XP_PER_LEVEL = 250;
 export const MAX_XP_STEP_PER_SYNC = 250;
 
-export const BADGES: BadgeDefinition[] = [
+export const TIERED_BADGE_SERIES: TieredBadgeSeries[] = [
+  {
+    seriesId: 'mastery',
+    title: 'Wissensbasis',
+    description: 'Beherrsche Kernthemen über alle Fächer hinweg sicher.',
+    unitLabel: 'Themen sicher',
+    metricKey: 'totalMastered',
+    icon: 'graduation',
+    tiers: [
+      { id: 'mastery_1', tier: 'bronze', tierLabel: 'Bronze', threshold: 25, criteriaText: '25 Themen auf «sicher»' },
+      { id: 'mastery_2', tier: 'silver', tierLabel: 'Silber', threshold: 75, criteriaText: '75 Themen auf «sicher»' },
+      { id: 'mastery_3', tier: 'gold', tierLabel: 'Gold', threshold: 150, criteriaText: '150 Themen auf «sicher»' },
+      { id: 'exam_ready', tier: 'platinum', tierLabel: 'Platin', threshold: 200, criteriaText: '200 Themen auf «sicher»' },
+    ],
+  },
+  {
+    seriesId: 'correct',
+    title: 'Treffsicherheit',
+    description: 'Sammle richtige Antworten in Duellen, Matrizen und Prüfungen.',
+    unitLabel: 'richtige Antworten',
+    metricKey: 'totalCorrect',
+    icon: 'check',
+    tiers: [
+      { id: 'correct_1', tier: 'bronze', tierLabel: 'Bronze', threshold: 15, criteriaText: '15 richtige Antworten' },
+      { id: 'correct_2', tier: 'silver', tierLabel: 'Silber', threshold: 50, criteriaText: '50 richtige Antworten' },
+      { id: 'correct_3', tier: 'gold', tierLabel: 'Gold', threshold: 150, criteriaText: '150 richtige Antworten' },
+      { id: 'correct_4', tier: 'platinum', tierLabel: 'Platin', threshold: 400, criteriaText: '400 richtige Antworten' },
+    ],
+  },
+  {
+    seriesId: 'cases',
+    title: 'Klinische Praxis',
+    description: 'Löse Fallvignetten, Diagnose-Fälle und Fallkonzeptionen.',
+    unitLabel: 'Fälle gelöst',
+    metricKey: 'totalCases',
+    icon: 'stethoscope',
+    tiers: [
+      { id: 'case_1', tier: 'bronze', tierLabel: 'Bronze', threshold: 2, criteriaText: '2 klinische Fälle gelöst' },
+      { id: 'case_pro', tier: 'silver', tierLabel: 'Silber', threshold: 5, criteriaText: '5 klinische Fälle gelöst' },
+      { id: 'case_3', tier: 'gold', tierLabel: 'Gold', threshold: 15, criteriaText: '15 klinische Fälle gelöst' },
+      { id: 'case_4', tier: 'platinum', tierLabel: 'Platin', threshold: 35, criteriaText: '35 klinische Fälle gelöst' },
+    ],
+  },
+  {
+    seriesId: 'streak',
+    title: 'Lernrhythmus',
+    description: 'Trainiere an aufeinanderfolgenden Tagen ohne Unterbruch.',
+    unitLabel: 'Tage in Folge',
+    metricKey: 'bestStreak',
+    icon: 'flame',
+    tiers: [
+      { id: 'streak_3', tier: 'bronze', tierLabel: 'Bronze', threshold: 3, criteriaText: '3 Tage Tages-Streak' },
+      { id: 'streak_7', tier: 'silver', tierLabel: 'Silber', threshold: 7, criteriaText: '7 Tage Tages-Streak' },
+      { id: 'streak_14', tier: 'gold', tierLabel: 'Gold', threshold: 14, criteriaText: '14 Tage Tages-Streak' },
+      { id: 'streak_30', tier: 'platinum', tierLabel: 'Platin', threshold: 30, criteriaText: '30 Tage Tages-Streak' },
+    ],
+  },
+  {
+    seriesId: 'xp',
+    title: 'Erfahrung & Level',
+    description: 'Sammle kontinuierlich XP in der gesamten Prüfungsvorbereitung.',
+    unitLabel: 'Gesamt-XP',
+    metricKey: 'xp',
+    icon: 'trophy',
+    tiers: [
+      { id: 'xp_1', tier: 'bronze', tierLabel: 'Bronze', threshold: 250, criteriaText: '250 XP (Level 2)' },
+      { id: 'level_5', tier: 'silver', tierLabel: 'Silber', threshold: 1000, criteriaText: '1’000 XP (Level 5)' },
+      { id: 'xp_3', tier: 'gold', tierLabel: 'Gold', threshold: 2500, criteriaText: '2’500 XP (Level 11)' },
+      { id: 'xp_4', tier: 'platinum', tierLabel: 'Platin', threshold: 5000, criteriaText: '5’000 XP (Level 21)' },
+    ],
+  },
+  {
+    seriesId: 'modules_mastered',
+    title: 'Fach-Meisterschaft',
+    description: 'Bringe ganze Prüfungsfächer auf 80 % Fortschritt oder mehr.',
+    unitLabel: 'Fächer ≥ 80 %',
+    metricKey: 'modulesMastered80',
+    icon: 'award',
+    tiers: [
+      { id: 'module_complete', tier: 'bronze', tierLabel: 'Bronze', threshold: 1, criteriaText: '1 Fach auf ≥ 80 %' },
+      { id: 'mod_master_2', tier: 'silver', tierLabel: 'Silber', threshold: 2, criteriaText: '2 Fächer auf ≥ 80 %' },
+      { id: 'mod_master_3', tier: 'gold', tierLabel: 'Gold', threshold: 3, criteriaText: '3 Fächer auf ≥ 80 %' },
+      { id: 'mod_master_4', tier: 'platinum', tierLabel: 'Platin', threshold: 4, criteriaText: '4 Fächer auf ≥ 80 %' },
+    ],
+  },
+  {
+    seriesId: 'weekly_sprint',
+    title: 'Wochen-Sprint',
+    description: 'Bleib fokussiert und sammle XP innerhalb einer Lernwoche.',
+    unitLabel: 'XP diese Woche',
+    metricKey: 'weeklyXp',
+    icon: 'zap',
+    tiers: [
+      { id: 'week_1', tier: 'bronze', tierLabel: 'Bronze', threshold: 100, criteriaText: '100 XP in einer Woche' },
+      { id: 'week_2', tier: 'silver', tierLabel: 'Silber', threshold: 300, criteriaText: '300 XP in einer Woche' },
+      { id: 'week_3', tier: 'gold', tierLabel: 'Gold', threshold: 600, criteriaText: '600 XP in einer Woche' },
+      { id: 'week_4', tier: 'platinum', tierLabel: 'Platin', threshold: 1000, criteriaText: '1’000 XP in einer Woche' },
+    ],
+  },
+];
+
+export const MILESTONE_BADGES: BadgeDefinition[] = [
   {
     id: 'first_round',
     title: 'Erste Runde',
@@ -239,55 +346,60 @@ export const BADGES: BadgeDefinition[] = [
     icon: 'sparkles',
   },
   {
-    id: 'streak_3',
-    title: 'Dranbleiber',
-    description: 'Drei Tage hintereinander aktiv gelernt.',
-    criteriaText: '3 Tage Tages-Streak',
-    icon: 'flame',
-  },
-  {
-    id: 'streak_7',
-    title: '7 Tage in Folge',
-    description: 'Eine ganze Woche ohne Unterbruch trainiert.',
-    criteriaText: '7 Tage Tages-Streak',
-    icon: 'calendar',
-  },
-  {
-    id: 'module_complete',
-    title: 'Modul abgeschlossen',
-    description: 'Mindestens ein Lernmodul zu 80 % oder mehr gemeistert.',
-    criteriaText: '≥ 80 % Fortschritt in einem Modul',
-    icon: 'award',
-  },
-  {
     id: 'all_four_started',
-    title: 'Alle Module im Griff',
-    description: 'In allen Lernmodulen mindestens 10 % Fortschritt erreicht.',
-    criteriaText: '≥ 10 % in jedem verfügbaren Modul',
+    title: 'Breit aufgestellt',
+    description: 'In allen verfügbaren Prüfungsfächern mindestens 10 % erreicht.',
+    criteriaText: '≥ 10 % in jedem verfügbaren Fach',
     icon: 'layers',
   },
   {
-    id: 'case_pro',
-    title: 'Fall-Profi',
-    description: 'Fünf klinische Fallvignetten oder Diagnoselabor-Fälle gelöst.',
-    criteriaText: '5 abgeschlossene Fälle',
-    icon: 'stethoscope',
+    id: 'amdp_pro',
+    title: 'AMDP-Befundprofi',
+    description: 'Mindestens die Hälfte des psychischen Befunds nach AMDP gemeistert.',
+    criteriaText: '≥ 50 % Fortschritt in AMDPdle',
+    icon: 'clipboard',
   },
   {
-    id: 'level_5',
-    title: 'Level 5 erreicht',
-    description: 'Über 1’000 Gesamt-XP in der Prüfungsvorbereitung gesammelt.',
-    criteriaText: 'Mindestens Level 5 (1’000 XP)',
-    icon: 'trophy',
+    id: 'icd_pro',
+    title: 'ICD-Codierprofi',
+    description: 'Mindestens die Hälfte der ICD-10 Diagnosen und Kriterien im Griff.',
+    criteriaText: '≥ 50 % Fortschritt in ICDdle',
+    icon: 'book',
   },
   {
-    id: 'exam_ready',
-    title: 'Prüfungsreif',
-    description: 'Über alle Module hinweg mindestens 200 Kernthemen sicher beherrscht.',
-    criteriaText: '200 Themen auf «sicher»',
-    icon: 'graduation',
+    id: 'kvt_pro',
+    title: 'KVT-Konzeptprofi',
+    description: 'Mindestens die Hälfte der KVT-Fallkonzeption sicher beherrscht.',
+    criteriaText: '≥ 50 % Fortschritt in KVTdle',
+    icon: 'target',
+  },
+  {
+    id: 'freud_pro',
+    title: 'PsyDyn-Kenner',
+    description: 'Mindestens die Hälfte der psychodynamischen Konzepte verinnerlicht.',
+    criteriaText: '≥ 50 % Fortschritt in FREUDdle',
+    icon: 'brain',
   },
 ];
+
+const FLATTENED_TIER_BADGES: BadgeDefinition[] = TIERED_BADGE_SERIES.flatMap((series) =>
+  series.tiers.map((step, idx) => {
+    const nextStep = series.tiers[idx + 1];
+    return {
+      id: step.id,
+      title: `${series.title} · ${step.tierLabel}`,
+      description: series.description,
+      criteriaText: step.criteriaText,
+      icon: series.icon,
+      tier: step.tier,
+      tierLabel: step.tierLabel,
+      seriesId: series.seriesId,
+      nextTierHint: nextStep ? `Nächste Stufe (${nextStep.tierLabel}): ${nextStep.criteriaText}` : undefined,
+    };
+  }),
+);
+
+export const BADGES: BadgeDefinition[] = [...MILESTONE_BADGES, ...FLATTENED_TIER_BADGES];
 
 export function createEmptyModuleProgress(moduleId: ModuleId): ModuleProgress {
   const cfg = MODULE_MAP[moduleId];

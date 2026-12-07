@@ -42,12 +42,72 @@ export interface ModuleProgress {
   lastUpdatedAt: string | null;
 }
 
+export type BadgeIconName =
+  | 'sparkles'
+  | 'flame'
+  | 'calendar'
+  | 'award'
+  | 'layers'
+  | 'stethoscope'
+  | 'trophy'
+  | 'graduation'
+  | 'check'
+  | 'zap'
+  | 'clipboard'
+  | 'book'
+  | 'target'
+  | 'brain';
+
+export type BadgeTierLevel = 'bronze' | 'silver' | 'gold' | 'platinum';
+
+export type BadgeMetricKey =
+  | 'totalMastered'
+  | 'totalCorrect'
+  | 'totalCases'
+  | 'bestStreak'
+  | 'xp'
+  | 'modulesMastered80'
+  | 'weeklyXp';
+
+export interface BadgeTierStep {
+  id: string;
+  tier: BadgeTierLevel;
+  tierLabel: 'Bronze' | 'Silber' | 'Gold' | 'Platin';
+  threshold: number;
+  criteriaText: string;
+}
+
+export interface TieredBadgeSeries {
+  seriesId: string;
+  title: string;
+  description: string;
+  unitLabel: string;
+  metricKey: BadgeMetricKey;
+  icon: BadgeIconName;
+  tiers: BadgeTierStep[];
+}
+
 export interface BadgeDefinition {
   id: string;
   title: string;
   description: string;
   criteriaText: string;
-  icon: 'sparkles' | 'flame' | 'calendar' | 'award' | 'layers' | 'stethoscope' | 'trophy' | 'graduation';
+  icon: BadgeIconName;
+  tier?: BadgeTierLevel;
+  tierLabel?: 'Bronze' | 'Silber' | 'Gold' | 'Platin';
+  seriesId?: string;
+  nextTierHint?: string;
+}
+
+export interface BadgeUnlockEvent {
+  id: string;
+  title: string;
+  description: string;
+  criteriaText: string;
+  icon: BadgeIconName;
+  tier?: BadgeTierLevel;
+  tierLabel?: 'Bronze' | 'Silber' | 'Gold' | 'Platin';
+  nextTierHint?: string;
 }
 
 export interface UserProfile {

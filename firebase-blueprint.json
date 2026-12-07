@@ -58,7 +58,7 @@
         },
         "badges": {
           "type": "array",
-          "description": "List of unlocked badge IDs (max 20)."
+          "description": "List of unlocked badge and tier IDs (max 60)."
         },
         "totalCorrect": {
           "type": "integer",
@@ -217,7 +217,7 @@
         },
         "badgeCount": {
           "type": "integer",
-          "description": "Number of unlocked badges (0..20)."
+          "description": "Number of unlocked badges and tiers (0..60)."
         },
         "isPublic": {
           "type": "boolean",

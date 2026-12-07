@@ -1,5 +1,11 @@
-import { BADGES, MODULE_MAP, XP_PER_LEVEL, createEmptyModuleProgress } from '../data/modules';
-import type { ModuleId, ModuleProgress, UserProfile } from '../types/platform';
+import {
+  BADGES,
+  MODULE_MAP,
+  TIERED_BADGE_SERIES,
+  XP_PER_LEVEL,
+  createEmptyModuleProgress,
+} from '../data/modules';
+import type { BadgeMetricKey, ModuleId, ModuleProgress, UserProfile } from '../types/platform';
 
 const STATUS_PRIORITY: Record<string, number> = {
   wiederholen: 1,
@@ -285,39 +291,66 @@ export function mergeRawModuleStates(
   return merged;
 }
 
+export function getBadgeMetricValue(profile: UserProfile, metricKey: BadgeMetricKey): number {
+  const modList = Object.values(profile.modules);
+  switch (metricKey) {
+    case 'totalMastered':
+      return modList.reduce((acc, m) => acc + m.masteredCount, 0);
+    case 'totalCorrect':
+      return Math.max(
+        profile.totalCorrect,
+        modList.reduce((acc, m) => acc + m.correctCount, 0),
+      );
+    case 'totalCases':
+      return Math.max(
+        profile.casesCompleted,
+        modList.reduce((acc, m) => acc + m.casesCompleted, 0),
+      );
+    case 'bestStreak':
+      return Math.max(profile.streak, profile.longestStreak);
+    case 'xp':
+      return profile.xp;
+    case 'modulesMastered80':
+      return modList.filter((m) => m.progressPct >= 80).length;
+    case 'weeklyXp':
+      return profile.weeklyXp;
+  }
+}
+
 export function evaluateBadges(profile: UserProfile): string[] {
   const earned = new Set<string>(profile.badges);
   const modList = Object.values(profile.modules);
-  const totalMastered = modList.reduce((acc, m) => acc + m.masteredCount, 0);
-  const totalCases = modList.reduce((acc, m) => acc + m.casesCompleted, 0);
-  const totalCorrect = Math.max(
-    profile.totalCorrect,
-    modList.reduce((acc, m) => acc + m.correctCount, 0),
-  );
+  const totalMastered = getBadgeMetricValue(profile, 'totalMastered');
+  const totalCorrect = getBadgeMetricValue(profile, 'totalCorrect');
 
+  // 1. Multi-tier badge series (Bronze -> Silber -> Gold -> Platin)
+  for (const series of TIERED_BADGE_SERIES) {
+    const val = getBadgeMetricValue(profile, series.metricKey);
+    for (const step of series.tiers) {
+      if (val >= step.threshold) {
+        earned.add(step.id);
+      }
+    }
+  }
+
+  // 2. Milestone badges
   if (totalCorrect >= 1 || totalMastered >= 1 || profile.xp >= 10) {
     earned.add('first_round');
-  }
-  if (profile.streak >= 3 || profile.longestStreak >= 3) {
-    earned.add('streak_3');
-  }
-  if (profile.streak >= 7 || profile.longestStreak >= 7) {
-    earned.add('streak_7');
-  }
-  if (modList.some((m) => m.progressPct >= 80)) {
-    earned.add('module_complete');
   }
   if (modList.length > 0 && modList.every((m) => m.progressPct >= 10)) {
     earned.add('all_four_started');
   }
-  if (totalCases >= 5 || profile.casesCompleted >= 5) {
-    earned.add('case_pro');
+  if ((profile.modules.amdpdle?.progressPct ?? 0) >= 50) {
+    earned.add('amdp_pro');
   }
-  if (profile.level >= 5 || profile.xp >= 1000) {
-    earned.add('level_5');
+  if ((profile.modules.icddle?.progressPct ?? 0) >= 50) {
+    earned.add('icd_pro');
   }
-  if (totalMastered >= 200) {
-    earned.add('exam_ready');
+  if ((profile.modules.kvtdle?.progressPct ?? 0) >= 50) {
+    earned.add('kvt_pro');
+  }
+  if ((profile.modules.freuddle?.progressPct ?? 0) >= 50) {
+    earned.add('freud_pro');
   }
 
   return BADGES.map((b) => b.id).filter((id) => earned.has(id));

@@ -64,7 +64,7 @@ service cloud.firestore {
 
     function isValidBadges(badges) {
       return badges is list
-        && badges.size() <= 20
+        && badges.size() <= 60
         && (badges.size() == 0 || (badges[0] is string && badges[0].size() <= 40));
     }
 
@@ -265,7 +265,7 @@ service cloud.firestore {
         && data.streak <= 3650
         && data.badgeCount is int
         && data.badgeCount >= 0
-        && data.badgeCount <= 20
+        && data.badgeCount <= 60
         && data.isPublic is bool
         && data.isPublic == true
         && data.updatedAt is timestamp;
