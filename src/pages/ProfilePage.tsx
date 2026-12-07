@@ -332,7 +332,7 @@ export function ProfilePage() {
         <div>
           <h2 className="text-sm font-bold text-slate-900">Spielstand-Sicherung (JSON-Backup)</h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            Dein Fortschritt bleibt bei App-Updates automatisch erhalten. Zusätzlich kannst du hier jederzeit eine lokale Sicherung aller Module exportieren oder wiederherstellen.
+            Dein Fortschritt bleibt bei Plattform- und Modul-Updates automatisch erhalten. Zusätzlich kannst du hier jederzeit eine lokale Sicherung aller Module exportieren oder wiederherstellen.
           </p>
           {backupError ? (
             <p className="mt-2 text-xs font-medium text-rose-700">{backupError}</p>

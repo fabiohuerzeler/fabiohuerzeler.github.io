@@ -137,7 +137,7 @@ export function HubPage() {
         <div className="mb-4 flex items-baseline justify-between gap-4">
           <h2 className="text-lg font-bold text-slate-900">Lernmodule</h2>
           <p className="text-xs text-slate-500">
-            Wähle ein Modul, um direkt im Browser weiterzulernen
+            Wähle ein Fach für die Übersicht und alle Trainingsbereiche
           </p>
         </div>
 

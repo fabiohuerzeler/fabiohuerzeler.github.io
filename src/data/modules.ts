@@ -20,6 +20,38 @@ export const MODULES: ModuleConfig[] = [
     caseLabel: 'Fallvignetten',
     modesCount: 5,
     highlights: ['100 Kernsymptome', '20 Fallvignetten', 'S/F/SF & Prüfung'],
+    modes: [
+      {
+        id: 'mindmap',
+        label: 'Mindmap & Selbstcheck',
+        description: 'Alle 12 Befundbereiche und 100 Kernsymptome systematisch durchgehen und selbst einschätzen.',
+        category: 'lernen',
+      },
+      {
+        id: 'connect',
+        label: 'Verbinden & Zuordnen',
+        description: 'Symptome, Definitionen und Befundbereiche per Linien- und Zuordnungs-Training festigen.',
+        category: 'ueben',
+      },
+      {
+        id: 'duel',
+        label: 'Abgrenzung & Freitext',
+        description: 'Typische Verwechslungsgefahren trennen und Fachbegriffe im Freitext aktiv abrufen.',
+        category: 'ueben',
+      },
+      {
+        id: 'vignettes',
+        label: 'Fallvignetten',
+        description: '20 klinische Fallvignetten mit Befundmarkierung und Explorationsfragen bearbeiten.',
+        category: 'fall',
+      },
+      {
+        id: 'basics',
+        label: 'S/F/SF & Prüfung',
+        description: 'Selbst-/Fremdbeurteilung (S/F/SF), Grundlagen und Prüfungsfragen unter Zeitdruck trainieren.',
+        category: 'pruefung',
+      },
+    ],
   },
   {
     id: 'icddle',
@@ -40,6 +72,44 @@ export const MODULES: ModuleConfig[] = [
     caseLabel: 'Diagnose-Fälle',
     modesCount: 6,
     highlights: ['60 ICD-10 Codes', '15 Diagnose-Fälle', 'Zeitkriterien & ICD-11'],
+    modes: [
+      {
+        id: 'mindmap',
+        label: 'Mindmap & Kriterien',
+        description: '10 Diagnosegruppen und 60 ICD-10 Störungen strukturiert erkunden und abfragen.',
+        category: 'lernen',
+      },
+      {
+        id: 'matrix',
+        label: 'Matrix-Trainer',
+        description: 'ICD-10 Codes, Kategorien und Subtypen in drei Schwierigkeitsstufen sicher beherrschen.',
+        category: 'ueben',
+      },
+      {
+        id: 'connect',
+        label: 'Verbinden & Zuordnen',
+        description: 'Diagnosen, Leitsymptome und Gruppen verknüpfen und korrekt einsortieren.',
+        category: 'ueben',
+      },
+      {
+        id: 'duel',
+        label: 'DD-Duell & Freitext',
+        description: 'Differentialdiagnosen trennscharf abgrenzen und Codes aktiv im Freitext benennen.',
+        category: 'ueben',
+      },
+      {
+        id: 'lab',
+        label: 'Diagnose-Labor',
+        description: '15 klinische Fallvignetten Schritt für Schritt codieren und klinisch begründen.',
+        category: 'fall',
+      },
+      {
+        id: 'exam',
+        label: 'Zeitkriterien & Prüfung',
+        description: 'Zeitkriterien, ICD-11-Änderungen und Multiple-Choice-Prüfungsfragen trainieren.',
+        category: 'pruefung',
+      },
+    ],
   },
   {
     id: 'kvtdle',
@@ -60,6 +130,44 @@ export const MODULES: ModuleConfig[] = [
     caseLabel: 'Fall-Nachweise',
     modesCount: 6,
     highlights: ['10-Kachel-Board', '6 Fall-Nachweise', '30er-Prüfung'],
+    modes: [
+      {
+        id: 'board',
+        label: '10-Kachel-Board',
+        description: 'Die 10 Bausteine der KVT-Fallkonzeption (Situativ, Kontext, Therapie) im Überblick trainieren.',
+        category: 'lernen',
+      },
+      {
+        id: 'defs',
+        label: 'Definitions-Check',
+        description: '36 KVT-Kernbegriffe im Freitext definieren und anhand der Musterlösung selbst bewerten.',
+        category: 'lernen',
+      },
+      {
+        id: 'sys',
+        label: 'Verbinden & Matrix',
+        description: 'SORCK-Elemente, Verstärkungsprinzipien und Verfahren verbinden, sortieren und zuordnen.',
+        category: 'ueben',
+      },
+      {
+        id: 'duel',
+        label: 'Abgrenzung & Freitext',
+        description: 'KVT-Konzepte im Direktvergleich abgrenzen und in Beispielsätzen erkennen.',
+        category: 'ueben',
+      },
+      {
+        id: 'cases',
+        label: 'Fall-Nachweis-Labor',
+        description: '6 vollständige KVT-Prüfungsfälle kachelweise analysieren und belegen.',
+        category: 'fall',
+      },
+      {
+        id: 'sprint',
+        label: 'Sprint & 30er-Prüfung',
+        description: 'Tempotraining, Vergleichskarten und 30-Aufgaben-Prüfungssimulation mit Auswertung.',
+        category: 'pruefung',
+      },
+    ],
   },
   {
     id: 'freuddle',
@@ -80,6 +188,38 @@ export const MODULES: ModuleConfig[] = [
     caseLabel: 'Therapie-Fälle',
     modesCount: 5,
     highlights: ['81 Konzepte', '12 Fälle & Matrix', 'A-Typ / Kprim'],
+    modes: [
+      {
+        id: 'tab1',
+        label: 'Mindmap & Konzepte',
+        description: '6 Theorieblöcke und 81 psychodynamische Konzepte erkunden und aktiv abfragen.',
+        category: 'lernen',
+      },
+      {
+        id: 'tab2',
+        label: 'Verbinden & Matrix',
+        description: 'Schulen, Epochen, Autorinnen/Autoren und Techniken in der 3-Stufen-Matrix üben.',
+        category: 'ueben',
+      },
+      {
+        id: 'tab3',
+        label: 'Abgrenzung & Freitext',
+        description: 'Konflikt- vs. Strukturmodell, Abwehrmechanismen und Fachbegriffe abgrenzen.',
+        category: 'ueben',
+      },
+      {
+        id: 'tab4',
+        label: 'Fall- & Therapielabor',
+        description: '12 klinische Fallbeispiele psychodynamisch einordnen und Interventionen wählen.',
+        category: 'fall',
+      },
+      {
+        id: 'tab5',
+        label: 'Sprint & A-Typ/Kprim',
+        description: 'Schnellrunde, Theorie-Wandel und realistische A-Typ- sowie Kprim-Prüfungssimulation.',
+        category: 'pruefung',
+      },
+    ],
   },
 ];
 

@@ -5,8 +5,6 @@
 
   var CANONICAL_KEY = 'psychdle_canonical_state_' + moduleId;
 
-  // Primary known keys + safe prefix patterns so future module updates (v2, v3, etc.)
-  // automatically inherit existing player progress without ever losing save data.
   var KNOWN_KEYS = {
     amdpdle: ['amdpdle_beta_v1_state'],
     icddle: ['icddle_beta_v2_state'],
@@ -18,6 +16,13 @@
     icddle: ['icddle_'],
     kvtdle: ['kvtdle_'],
     freuddle: ['psydyn_', 'freuddle_']
+  };
+
+  var DEFAULT_FIRST_TAB = {
+    amdpdle: 'mindmap',
+    icddle: 'mindmap',
+    kvtdle: 'board',
+    freuddle: 'tab1'
   };
 
   function isModuleStateKey(key) {
@@ -32,27 +37,33 @@
     return false;
   }
 
-  function notifyParent(rawJson, storageKey, isInitial) {
+  function postToParent(payload) {
     if (!window.parent || window.parent === window) return;
     try {
-      window.parent.postMessage(
-        {
-          type: 'PSYCHDLE_MODULE_STATE',
-          moduleId: moduleId,
-          storageKey: storageKey,
-          rawJson: rawJson,
-          isInitial: !!isInitial
-        },
-        window.location.origin
-      );
-    } catch (e) {
-      // Ignore cross-origin safety issues
-    }
+      window.parent.postMessage(payload, window.location.origin);
+    } catch (e) {}
   }
 
-  // Intercept BOTH getItem and setItem BEFORE the module's inline script executes.
-  // If a module update introduces a new storage key (e.g. v1 -> v2), getItem transparently
-  // migrates the canonical saved state so progress is preserved across updates!
+  function notifyState(rawJson, storageKey, isInitial) {
+    postToParent({
+      type: 'PSYCHDLE_MODULE_STATE',
+      moduleId: moduleId,
+      storageKey: storageKey,
+      rawJson: rawJson,
+      isInitial: !!isInitial
+    });
+  }
+
+  function notifyActiveTab(tabId) {
+    if (!tabId || tabId === 'start') return;
+    postToParent({
+      type: 'PSYCHDLE_ACTIVE_TAB',
+      moduleId: moduleId,
+      tabId: tabId
+    });
+  }
+
+  // 1. Update-safe localStorage interception (getItem + setItem) BEFORE module scripts run
   try {
     var origGetItem = Storage.prototype.getItem;
     var origSetItem = Storage.prototype.setItem;
@@ -67,7 +78,6 @@
           } catch (e) {}
           return canonical;
         }
-        // Fallback: check legacy known keys for this module
         var fallbacks = KNOWN_KEYS[moduleId] || [];
         for (var i = 0; i < fallbacks.length; i++) {
           if (fallbacks[i] !== key) {
@@ -92,88 +102,265 @@
         try {
           origSetItem.call(this, CANONICAL_KEY, strVal);
         } catch (e) {}
-        notifyParent(strVal, key, false);
+        notifyState(strVal, key, false);
       }
       return result;
     };
-  } catch (e) {
-    // Fallback if Storage prototype is sealed
+  } catch (e) {}
+
+  // 2. Programmatic tab switching driven by Psychdle Hub's unified ZHAW Tab Strip
+  function switchModuleTab(tabId) {
+    var target = tabId || DEFAULT_FIRST_TAB[moduleId];
+    if (!target) return;
+    try {
+      if (moduleId === 'amdpdle' && typeof window.switchTab === 'function') {
+        window.switchTab(target);
+      } else if (moduleId === 'icddle' && typeof window.goTab === 'function') {
+        window.goTab(target);
+      } else if (moduleId === 'kvtdle' && typeof window.showView === 'function') {
+        window.showView(target);
+      } else if (moduleId === 'freuddle') {
+        if (typeof window.showScreen === 'function') window.showScreen('app');
+        if (typeof window.switchTab === 'function') window.switchTab(target);
+      } else {
+        // Generic fallback for future modules: click button[data-tab="..."] or call switchTab
+        var btn = document.querySelector('[data-tab="' + target + '"]');
+        if (btn && typeof btn.click === 'function') {
+          btn.click();
+        } else if (typeof window.switchTab === 'function') {
+          window.switchTab(target);
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } catch (e) {}
   }
 
-  // Inject unified ZHAW academic light-theme adaptation for embedded mode
-  function injectUnifiedStyle() {
+  // Listen for tab commands from the parent React shell
+  window.addEventListener('message', function (event) {
+    if (event.origin !== window.location.origin) return;
+    var data = event.data;
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'PSYCHDLE_SWITCH_TAB' && data.moduleId === moduleId && typeof data.tabId === 'string') {
+      switchModuleTab(data.tabId);
+    }
+  });
+
+  // 3. Inject unified ZHAW fonts & shared stylesheet
+  function injectUnifiedStyles() {
     if (!document.head) return;
 
     var fontLink = document.createElement('link');
     fontLink.rel = 'stylesheet';
     fontLink.href =
-      'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap';
+      'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap';
     document.head.appendChild(fontLink);
 
-    var style = document.createElement('style');
-    style.id = 'psychdle-unified-bridge-css';
-    style.textContent = [
-      'html, body {',
-      '  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;',
-      '  background-color: #F8FAFC !important;',
-      '  color: #0F172A !important;',
-      '}',
-      'h1, h2, h3, .brand-title, .card-title {',
-      '  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;',
-      '}',
-      'footer { display: none !important; }',
+    var themeLink = document.createElement('link');
+    themeLink.rel = 'stylesheet';
+    themeLink.href = '/modules/zhaw-theme.css';
+    document.head.appendChild(themeLink);
+  }
 
-      /* AMDPdle unified light sub-header */
-      'body > header.bg-slate-900 {',
-      '  background-color: #FFFFFF !important;',
-      '  color: #0F172A !important;',
-      '  border-bottom: 1px solid #E2E8F0 !important;',
-      '  box-shadow: none !important;',
-      '  position: sticky !important;',
-      '  top: 0 !important;',
-      '}',
-      'body > header.bg-slate-900 .flex.flex-wrap.items-center.justify-between > div:first-child { display: none !important; }',
-      'body > header.bg-slate-900 #hdr-sicher { background: #ECFDF5 !important; color: #047857 !important; border-color: #A7F3D0 !important; }',
-      'body > header.bg-slate-900 #hdr-unsicher { background: #FFFBEB !important; color: #B45309 !important; border-color: #FDE68A !important; }',
-      'body > header.bg-slate-900 #hdr-wdh { background: #FFF1F2 !important; color: #BE123C !important; border-color: #FECDD3 !important; }',
-      'body > header.bg-slate-900 #hdr-offen { background: #F1F5F9 !important; color: #334155 !important; border-color: #CBD5E1 !important; }',
-      'body > header.bg-slate-900 .nav-tab { color: #475569 !important; }',
-      'body > header.bg-slate-900 .nav-tab:hover { background: #F1F5F9 !important; color: #0F172A !important; }',
-      'body > header.bg-slate-900 .nav-tab.bg-teal-600, body > header.bg-slate-900 .nav-tab.bg-indigo-600 {',
-      '  background: #005A9C !important;',
-      '  color: #FFFFFF !important;',
-      '}',
+  // 4. Unified Control Normalization (Consistent labels & spatial order across ALL modules)
+  var isNormalizing = false;
 
-      /* ICDdle unified light sub-header */
-      'header.hdr {',
-      '  background: #FFFFFF !important;',
-      '  color: #0F172A !important;',
-      '  border-bottom: 1px solid #E2E8F0 !important;',
-      '  box-shadow: none !important;',
-      '}',
-      'header.hdr .brand { display: none !important; }',
-      'header.hdr .htop { padding: 8px 0 6px !important; justify-content: flex-end !important; }',
-      'header.hdr .pill { background: #F1F5F9 !important; color: #334155 !important; border-color: #CBD5E1 !important; }',
-      'header.hdr .p-ok { background: #ECFDF5 !important; color: #047857 !important; border-color: #A7F3D0 !important; }',
-      'header.hdr .p-wn { background: #FFFBEB !important; color: #B45309 !important; border-color: #FDE68A !important; }',
-      'header.hdr .p-er { background: #FFF1F2 !important; color: #BE123C !important; border-color: #FECDD3 !important; }',
-      'header.hdr .p-st { background: #FFF7ED !important; color: #C2410C !important; border-color: #FED7AA !important; }',
-      'header.hdr .ntab { color: #475569 !important; }',
-      'header.hdr .ntab:hover { background: #F1F5F9 !important; color: #0F172A !important; }',
-      'header.hdr .ntab.act { background: #005A9C !important; color: #FFFFFF !important; box-shadow: none !important; }',
-      'header.hdr .banner { background: #F8FAFC !important; color: #475569 !important; border-top-color: #E2E8F0 !important; }',
+  function classifyButton(btn) {
+    if (!btn || btn.dataset.zhawNormalized === '1') return btn.dataset.zhawRole || null;
 
-      /* KVTdle, FREUDdle & future modules: trim duplicate brand lockup, keep progress & tabs */
-      '.app-header .brand { display: none !important; }',
-      '.app-header .header-inner { justify-content: flex-end !important; padding-top: 6px !important; padding-bottom: 6px !important; }',
-      '.main-nav .nav-tab.active { color: #005A9C !important; border-bottom-color: #005A9C !important; }',
-      '.tab-bar .tab-btn.active { background: #005A9C !important; color: #FFFFFF !important; border-color: #005A9C !important; }'
-    ].join('\n');
-    document.head.appendChild(style);
+    var rawText = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+    var lower = rawText.toLowerCase();
+
+    // Skip answer option buttons, card tiles, tabs, and mindmap nodes
+    if (
+      btn.classList.contains('opt') ||
+      btn.classList.contains('choice-btn') ||
+      btn.classList.contains('mm-node') ||
+      btn.classList.contains('mm-nd') ||
+      btn.classList.contains('stab') ||
+      btn.classList.contains('nav-tab') ||
+      btn.classList.contains('ntab') ||
+      btn.classList.contains('tab-btn')
+    ) {
+      return null;
+    }
+
+    // Remove misleading "Direkt zur App" / "Zur App" phrasing if any appears inside views
+    if (/direkt zur app|zur app/i.test(rawText)) {
+      btn.textContent = rawText.replace(/direkt zur app|zur app/gi, 'Training starten');
+      btn.dataset.zhawNormalized = '1';
+      return null;
+    }
+
+    // Back control: ← Zurück
+    if (/^(←|‹|<)?\s*(zurück|vorherige|vorheriges|vorheriger|prev)(\s|$)/i.test(lower) && !/zurücksetzen/i.test(lower)) {
+      btn.textContent = '← Zurück';
+      btn.classList.add('zhaw-ctrl-back');
+      btn.dataset.zhawRole = 'back';
+      btn.dataset.zhawNormalized = '1';
+      return 'back';
+    }
+
+    // Next control: Weiter →
+    if (
+      /^(nächste|nächstes|nächster|weiter)(\s+(frage|karte|duell|fall|aufgabe|vignette|konzept|begriff|symptom|diagnose))?\s*(→|›|>)?$/i.test(lower) ||
+      /^(weiter|nächste)\s*(→|›|>)$/i.test(lower)
+    ) {
+      btn.textContent = 'Weiter →';
+      btn.classList.add('zhaw-ctrl-next');
+      btn.dataset.zhawRole = 'next';
+      btn.dataset.zhawNormalized = '1';
+      return 'next';
+    }
+
+    // Hint control: Hinweis anzeigen / Hinweis ausblenden (preserve optional counter like "(2)")
+    if (/^(💡\s*)?(tipp|hinweis)(\s+(anzeigen|einblenden|zeigen|ausblenden|verbergen))?(\s*\(\d+\))?$/i.test(lower)) {
+      var countMatch = rawText.match(/\(\d+\)/);
+      var suffix = countMatch ? ' ' + countMatch[0] : '';
+      if (/ausblenden|verbergen/i.test(lower)) {
+        btn.textContent = 'Hinweis ausblenden' + suffix;
+      } else {
+        btn.textContent = 'Hinweis anzeigen' + suffix;
+      }
+      btn.classList.add('zhaw-ctrl-hint');
+      btn.dataset.zhawRole = 'hint';
+      btn.dataset.zhawNormalized = '1';
+      return 'hint';
+    }
+
+    // Check / Evaluate control: Prüfen
+    if (/^(✓\s*)?(prüfen|antwort prüfen|auswerten|check|überprüfen|lösung prüfen)$/i.test(lower)) {
+      btn.textContent = 'Prüfen';
+      btn.classList.add('zhaw-ctrl-check');
+      btn.dataset.zhawRole = 'check';
+      btn.dataset.zhawNormalized = '1';
+      return 'check';
+    }
+
+    // Reset control: Zurücksetzen (leave two-step confirmation "Wirklich zurücksetzen?" readable)
+    if (/(zurücksetzen|reset)/i.test(lower) && !/wirklich/i.test(lower) && rawText.length <= 32) {
+      btn.textContent = 'Zurücksetzen';
+      btn.classList.add('zhaw-ctrl-reset');
+      btn.dataset.zhawRole = 'reset';
+      btn.dataset.zhawNormalized = '1';
+      return 'reset';
+    }
+
+    return null;
+  }
+
+  function normalizeControls() {
+    if (isNormalizing || !document.body) return;
+    isNormalizing = true;
+    try {
+      var buttons = document.body.querySelectorAll('button');
+      var containers = new Set();
+
+      for (var i = 0; i < buttons.length; i++) {
+        var btn = buttons[i];
+        var role = classifyButton(btn);
+        if (role && btn.parentElement) {
+          containers.add(btn.parentElement);
+        }
+      }
+
+      // Apply uniform left-to-right ordering on recognized control bars:
+      // [Zurücksetzen] [← Zurück] [Hinweis anzeigen]   <spacer>   [Prüfen] [Weiter →]
+      containers.forEach(function (parent) {
+        var children = Array.prototype.slice.call(parent.children);
+        var roleBtns = children.filter(function (el) {
+          return el.tagName === 'BUTTON' && el.dataset && el.dataset.zhawRole;
+        });
+        if (roleBtns.length >= 2 && children.length <= 6) {
+          parent.classList.add('zhaw-action-bar');
+          // Reset prior push class
+          for (var j = 0; j < roleBtns.length; j++) {
+            roleBtns[j].classList.remove('zhaw-push-right');
+          }
+          // Push the earliest right-side primary action (check first, else next) to the right
+          var checkBtn = roleBtns.find(function (b) { return b.dataset.zhawRole === 'check'; });
+          var nextBtn = roleBtns.find(function (b) { return b.dataset.zhawRole === 'next'; });
+          var hasLeft = roleBtns.some(function (b) {
+            return b.dataset.zhawRole === 'back' || b.dataset.zhawRole === 'reset' || b.dataset.zhawRole === 'hint';
+          });
+          if (hasLeft) {
+            if (checkBtn) checkBtn.classList.add('zhaw-push-right');
+            else if (nextBtn) nextBtn.classList.add('zhaw-push-right');
+          }
+        }
+      });
+    } finally {
+      isNormalizing = false;
+    }
+  }
+
+  // Wrap internal tab functions so internal jumps (e.g. "Schwächste Kachel üben") sync back to React
+  function hookInternalTabFunctions() {
+    if (moduleId === 'amdpdle' && typeof window.switchTab === 'function') {
+      var origAmdp = window.switchTab;
+      window.switchTab = function (tab) {
+        var res = origAmdp.apply(this, arguments);
+        notifyActiveTab(tab);
+        normalizeControls();
+        return res;
+      };
+    } else if (moduleId === 'icddle' && typeof window.goTab === 'function') {
+      var origIcd = window.goTab;
+      window.goTab = function (t) {
+        var res = origIcd.apply(this, arguments);
+        notifyActiveTab(t);
+        normalizeControls();
+        return res;
+      };
+    } else if (moduleId === 'kvtdle' && typeof window.showView === 'function') {
+      var origKvt = window.showView;
+      window.showView = function (view) {
+        var target = view === 'start' ? 'board' : view;
+        var res = origKvt.call(this, target);
+        notifyActiveTab(target);
+        normalizeControls();
+        return res;
+      };
+    } else if (moduleId === 'freuddle' && typeof window.switchTab === 'function') {
+      var origFreud = window.switchTab;
+      window.switchTab = function (tab, sub) {
+        if (typeof window.showScreen === 'function') window.showScreen('app');
+        var res = origFreud.apply(this, arguments);
+        notifyActiveTab(tab);
+        normalizeControls();
+        return res;
+      };
+    }
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    injectUnifiedStyle();
+    injectUnifiedStyles();
+
+    // Determine initial requested tab from query string (?tab=...)
+    var params = new URLSearchParams(window.location.search);
+    var requestedTab = params.get('tab') || DEFAULT_FIRST_TAB[moduleId];
+
+    // Wait one microtask so module's own DOMContentLoaded boot finishes first
+    window.setTimeout(function () {
+      hookInternalTabFunctions();
+      switchModuleTab(requestedTab);
+      normalizeControls();
+
+      // Observe DOM updates inside the module so dynamically rendered cards stay normalized
+      if (typeof MutationObserver !== 'undefined' && document.body) {
+        var rafScheduled = false;
+        var observer = new MutationObserver(function () {
+          if (rafScheduled) return;
+          rafScheduled = true;
+          window.requestAnimationFrame(function () {
+            rafScheduled = false;
+            normalizeControls();
+          });
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+      }
+    }, 30);
+
+    // Emit initial persisted state to parent Hub
     try {
       var existing = window.localStorage.getItem(CANONICAL_KEY);
       var keyUsed = CANONICAL_KEY;
@@ -189,7 +376,7 @@
           }
         }
       }
-      if (existing) notifyParent(existing, keyUsed, true);
+      if (existing) notifyState(existing, keyUsed, true);
     } catch (e) {}
   });
 })();

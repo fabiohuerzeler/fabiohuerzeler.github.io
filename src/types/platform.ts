@@ -1,6 +1,13 @@
 // Open string alias so future modules (e.g. 'sozdle', 'statdle') plug in cleanly without schema breaks
 export type ModuleId = string;
 
+export interface ModuleMode {
+  id: string;
+  label: string;
+  description: string;
+  category: 'lernen' | 'ueben' | 'fall' | 'pruefung';
+}
+
 export interface ModuleConfig {
   id: ModuleId;
   route: string;
@@ -20,6 +27,7 @@ export interface ModuleConfig {
   caseLabel: string;
   modesCount: number;
   highlights: string[];
+  modes: ModuleMode[];
 }
 
 export interface ModuleProgress {

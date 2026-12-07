@@ -1,0 +1,311 @@
+/* ==========================================================================
+   PSYCHDLE HUB · UNIFIED ZHAW ACADEMIC LIGHT THEME (for all learning modules)
+   Ensures all 4 subjects (and future modules) look, feel, and behave as ONE
+   cohesive ZHAW study platform with uniform controls and spacing.
+   ========================================================================== */
+
+:root {
+  color-scheme: light !important;
+  --bg: #F8FAFC !important;
+  --card: #FFFFFF !important;
+  --surface: #FFFFFF !important;
+  --surface-alt: #F8FAFC !important;
+  --alt: #F8FAFC !important;
+  --border: #E2E8F0 !important;
+  --bd: #E2E8F0 !important;
+  --border-strong: #CBD5E1 !important;
+  --bds: #CBD5E1 !important;
+  --text: #0F172A !important;
+  --tx: #0F172A !important;
+  --text-muted: #475569 !important;
+  --mut: #475569 !important;
+  --text-light: #64748B !important;
+  --primary: #005A9C !important;
+  --pri: #005A9C !important;
+  --primary-hover: #004377 !important;
+  --prih: #004377 !important;
+  --primary-soft: #EBF4FB !important;
+  --accent: #005A9C !important;
+  --situativ: #005A9C !important;
+  --situativ-bg: #EBF4FB !important;
+  --situativ-border: #BFDBFE !important;
+  --ok: #047857 !important;
+  --ok-bg: #ECFDF5 !important;
+  --okb: #ECFDF5 !important;
+  --warn: #B45309 !important;
+  --warn-bg: #FFFBEB !important;
+  --wn: #B45309 !important;
+  --wnb: #FFFBEB !important;
+  --bad: #BE123C !important;
+  --bad-bg: #FFF1F2 !important;
+  --er: #BE123C !important;
+  --erb: #FFF1F2 !important;
+  --radius: 14px !important;
+  --radius-sm: 10px !important;
+  --shadow: none !important;
+}
+
+/* 1. Unified Canvas, Typography & Container Rhythm */
+html,
+body {
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+.card-title {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  color: #0F172A;
+  letter-spacing: -0.015em;
+}
+
+main,
+.app-main,
+#screen-app,
+#screen-exam {
+  max-width: 1120px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: 20px 16px 40px !important;
+}
+
+@media (min-width: 640px) {
+  main,
+  .app-main,
+  #screen-app,
+  #screen-exam {
+    padding: 24px 24px 48px !important;
+  }
+}
+
+/* 2. Remove Disparate Internal Headers, Navs, Legacy Start Screens & Footers
+      (Replaced by Psychdle Hub's ONE unified ZHAW Subject Tab Strip & Overview) */
+body > header,
+header.hdr,
+header.app-header,
+nav.main-nav,
+nav.tab-bar,
+.tab-bar,
+.banner,
+#screen-start,
+#screen-goals,
+#view-start,
+footer {
+  display: none !important;
+}
+
+/* 3. Unified Flat Academic Card Surface (1px hairline border, consistent radius) */
+.card,
+.view-sec > div.bg-white,
+.view-sec .rounded-2xl.bg-white,
+.view-sec .rounded-xl.bg-white {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+/* Soften thick left accent borders (anti-slop academic clarity) */
+.bq,
+blockquote {
+  background-color: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  border-left: 1px solid #CBD5E1 !important;
+  border-radius: 12px !important;
+}
+
+/* 4. Unified Sub-Tabs & Segmented Controls across all 4 modules */
+.subtabs,
+.sub-tabs,
+.sub-nav {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin-bottom: 16px !important;
+}
+
+.stab,
+.sub-tab,
+.sub-btn {
+  min-height: 38px !important;
+  padding: 7px 14px !important;
+  border-radius: 10px !important;
+  border: 1px solid #E2E8F0 !important;
+  background-color: #FFFFFF !important;
+  color: #475569 !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+
+.stab:hover,
+.sub-tab:hover,
+.sub-btn:hover {
+  border-color: #CBD5E1 !important;
+  color: #0F172A !important;
+  background-color: #F8FAFC !important;
+}
+
+.stab.act,
+.sub-tab.active,
+.sub-btn.active {
+  background-color: #005A9C !important;
+  border-color: #005A9C !important;
+  color: #FFFFFF !important;
+}
+
+/* 5. Unified Form Controls (Strict Light-Mode Contrast) */
+input,
+textarea,
+select {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  min-height: 40px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #005A9C !important;
+  box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.14) !important;
+  outline: none !important;
+}
+
+/* 6. Unified Button Palette (ZHAW Blue Primary, Crisp Neutral Secondary) */
+button {
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  border-radius: 10px !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease !important;
+}
+
+button.primary,
+button.btn-p,
+button.btn-primary,
+button.bg-teal-600,
+button.bg-indigo-600,
+button.bg-slate-900 {
+  background-color: #005A9C !important;
+  border: 1px solid #005A9C !important;
+  color: #FFFFFF !important;
+  min-height: 40px;
+  font-weight: 600 !important;
+}
+
+button.primary:hover:not(:disabled),
+button.btn-p:hover:not(:disabled),
+button.btn-primary:hover:not(:disabled),
+button.bg-teal-600:hover:not(:disabled),
+button.bg-indigo-600:hover:not(:disabled),
+button.bg-slate-900:hover:not(:disabled) {
+  background-color: #004377 !important;
+  border-color: #004377 !important;
+}
+
+/* 7. Standardized Control Roles & Uniform Spatial Positions across ALL Subjects
+      Order in every action row:
+      [Zurücksetzen (far left)] [← Zurück] [Hinweis anzeigen]   ---   [Prüfen] [Weiter → (far right)] */
+.zhaw-action-bar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  justify-content: flex-start !important;
+}
+
+.zhaw-ctrl-reset {
+  order: 1 !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #FECDD3 !important;
+  color: #BE123C !important;
+  min-height: 40px !important;
+  padding: 7px 13px !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+}
+.zhaw-ctrl-reset:hover:not(:disabled) {
+  background-color: #FFF1F2 !important;
+  border-color: #FDA4AF !important;
+}
+
+.zhaw-ctrl-back {
+  order: 2 !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #0F172A !important;
+  min-height: 40px !important;
+  padding: 7px 14px !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+}
+.zhaw-ctrl-back:hover:not(:disabled) {
+  background-color: #F8FAFC !important;
+  border-color: #94A3B8 !important;
+}
+
+.zhaw-ctrl-hint {
+  order: 3 !important;
+  background-color: #FFFBEB !important;
+  border: 1px solid #FDE68A !important;
+  color: #92400E !important;
+  min-height: 40px !important;
+  padding: 7px 14px !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+}
+.zhaw-ctrl-hint:hover:not(:disabled) {
+  background-color: #FEF3C7 !important;
+}
+
+.zhaw-ctrl-check {
+  order: 4 !important;
+  background-color: #005A9C !important;
+  border: 1px solid #005A9C !important;
+  color: #FFFFFF !important;
+  min-height: 40px !important;
+  padding: 7px 16px !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+}
+.zhaw-ctrl-check:hover:not(:disabled) {
+  background-color: #004377 !important;
+}
+
+.zhaw-ctrl-next {
+  order: 5 !important;
+  background-color: #005A9C !important;
+  border: 1px solid #005A9C !important;
+  color: #FFFFFF !important;
+  min-height: 40px !important;
+  padding: 7px 16px !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+}
+.zhaw-ctrl-next:hover:not(:disabled) {
+  background-color: #004377 !important;
+}
+
+/* Push primary right-side controls (Prüfen / Weiter) cleanly to the right end of action bars */
+.zhaw-action-bar > .zhaw-push-right {
+  margin-left: auto !important;
+}
+
+/* Progress bars unified in ZHAW blue */
+.pfill,
+.progress-fill {
+  background: #005A9C !important;
+}
+
+/* Tabular figures for codes, timers, scores */
+.code-prev,
+.font-mono,
+td {
+  font-variant-numeric: tabular-nums;
+}
