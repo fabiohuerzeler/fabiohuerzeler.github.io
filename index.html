@@ -1,43 +1,27 @@
 <!DOCTYPE html>
 <html lang="de-CH">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meine Apps</title>
-  <style>
-    body { font-family: Inter, system-ui, sans-serif; background:#F4F7FB; color:#0F172A; margin:0; padding:32px 16px; }
-    .wrap { max-width: 640px; margin: 0 auto; }
-    h1 { margin-bottom: 24px; }
-    a.card { display:block; background:#fff; border:1px solid #E2E8F0; border-radius:12px;
-             padding:16px 20px; margin-bottom:12px; text-decoration:none; color:inherit; }
-    a.card:hover { border-color:#2563EB; }
-    .card strong { display:block; font-size:18px; }
-    .card span { color:#475569; font-size:14px; }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <h1>Prüfungsvorbereitung Angewandte Psychologie, VZ25</h1>
-
-    <a class="card" href="amdpdle/">
-      <strong>AMDPdle</strong>
-      <span>AMDP-Trainer (Psychischer Befund)</span>
-    </a>
-
-    <a class="card" href="icddle/">
-      <strong>ICDdle</strong>
-      <span>ICD-Trainer</span>
-    </a>
-    
-    <a class="card" href="kvtdle/">
-      <strong>KVTdle</strong>
-      <span>Kognitiv-verhaltensorientierte Ansätze Prüfungstrainer</span>
-    </a>
-
-     <a class="card" href="freuddle/">
-      <strong>FREUDdle</strong>
-      <span>Psychodynamische Ansätze Prüfungstrainer</span>
-    </a>
-  </div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Psychdle Hub · Prüfungsvorbereitung Angewandte Psychologie (ZHAW VZ25)</title>
+    <meta
+      name="description"
+      content="Einheitliche ZHAW-Lernplattform für Angewandte Psychologie (AMDPdle, ICDdle, KVTdle, FREUDdle) mit Fortschritt, Gamification und Rangliste."
+    />
+    <meta property="og:title" content="Psychdle Hub · ZHAW Prüfungsvorbereitung" />
+    <meta
+      property="og:description"
+      content="Einheitliche ZHAW-Lernplattform für Angewandte Psychologie (AMDPdle, ICDdle, KVTdle, FREUDdle) mit Fortschritt, Gamification und Rangliste."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#005A9C]/15 selection:text-[#005A9C]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

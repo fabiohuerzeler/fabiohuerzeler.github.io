@@ -1,0 +1,423 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== PRIMITIVE HELPERS ====================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidModuleId(moduleId) {
+      return moduleId is string
+        && moduleId.size() >= 2
+        && moduleId.size() <= 40
+        && moduleId.matches('^[a-z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDisplayName(name) {
+      return name is string
+        && name.size() >= 2
+        && name.size() <= 24
+        && name.matches('^[a-zA-Z0-9äöüÄÖÜß._\\- ]+$');
+    }
+
+    function isValidWeekId(weekId) {
+      return weekId is string
+        && weekId.size() >= 7
+        && weekId.size() <= 8
+        && weekId.matches('^[0-9]{4}-W[0-9]{2}$');
+    }
+
+    function isValidDateOrEmpty(dateStr) {
+      return dateStr is string
+        && (dateStr.size() == 0 || (dateStr.size() == 10 && dateStr.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+    }
+
+    function isValidBadges(badges) {
+      return badges is list
+        && badges.size() <= 20
+        && (badges.size() == 0 || (badges[0] is string && badges[0].size() <= 40));
+    }
+
+    function isValidModuleSummaries(summaries) {
+      return summaries is map
+        && summaries.size() <= 30;
+    }
+
+    function isValidLevelForXp(xp, level) {
+      return xp is int
+        && level is int
+        && xp >= 0
+        && xp <= 500000
+        && level == int(xp / 250) + 1;
+    }
+
+    // ==================== ENTITY VALIDATION BLUEPRINTS ====================
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'xp',
+          'weeklyXp',
+          'weekId',
+          'level',
+          'streak',
+          'longestStreak',
+          'lastActiveDate',
+          'badges',
+          'totalCorrect',
+          'casesCompleted',
+          'moduleSummaries',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'xp',
+          'weeklyXp',
+          'weekId',
+          'level',
+          'streak',
+          'longestStreak',
+          'lastActiveDate',
+          'badges',
+          'totalCorrect',
+          'casesCompleted',
+          'moduleSummaries',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidDisplayName(data.displayName)
+        && data.email is string
+        && data.email.size() <= 160
+        && isValidLevelForXp(data.xp, data.level)
+        && data.weeklyXp is int
+        && data.weeklyXp >= 0
+        && data.weeklyXp <= data.xp
+        && isValidWeekId(data.weekId)
+        && data.streak is int
+        && data.streak >= 0
+        && data.streak <= 3650
+        && data.longestStreak is int
+        && data.longestStreak >= data.streak
+        && data.longestStreak <= 3650
+        && isValidDateOrEmpty(data.lastActiveDate)
+        && isValidBadges(data.badges)
+        && data.totalCorrect is int
+        && data.totalCorrect >= 0
+        && data.totalCorrect <= 200000
+        && data.casesCompleted is int
+        && data.casesCompleted >= 0
+        && data.casesCompleted <= 1000
+        && isValidModuleSummaries(data.moduleSummaries)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidXpProgression(next, prev) {
+      return next.xp >= prev.xp
+        && next.xp <= prev.xp + 250
+        && (
+          (next.weekId == prev.weekId
+            && next.weeklyXp >= prev.weeklyXp
+            && next.weeklyXp <= prev.weeklyXp + 250)
+          || (next.weekId != prev.weekId
+            && next.weeklyXp >= 0
+            && next.weeklyXp <= 250)
+        )
+        && next.streak <= prev.streak + 1
+        && next.totalCorrect >= prev.totalCorrect
+        && next.totalCorrect <= prev.totalCorrect + 50
+        && next.casesCompleted >= prev.casesCompleted
+        && next.casesCompleted <= prev.casesCompleted + 5;
+    }
+
+    function isValidModuleSave(data, userId, moduleId) {
+      return data.keys().hasAll([
+          'uid',
+          'moduleId',
+          'progressPct',
+          'masteredCount',
+          'uncertainCount',
+          'repeatCount',
+          'totalCount',
+          'correctCount',
+          'casesCompleted',
+          'rawState',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'moduleId',
+          'progressPct',
+          'masteredCount',
+          'uncertainCount',
+          'repeatCount',
+          'totalCount',
+          'correctCount',
+          'casesCompleted',
+          'rawState',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.moduleId is string
+        && data.moduleId == moduleId
+        && data.progressPct is int
+        && data.progressPct >= 0
+        && data.progressPct <= 100
+        && data.masteredCount is int
+        && data.masteredCount >= 0
+        && data.masteredCount <= 500
+        && data.uncertainCount is int
+        && data.uncertainCount >= 0
+        && data.uncertainCount <= 500
+        && data.repeatCount is int
+        && data.repeatCount >= 0
+        && data.repeatCount <= 500
+        && data.totalCount is int
+        && data.totalCount >= 1
+        && data.totalCount <= 500
+        && data.correctCount is int
+        && data.correctCount >= 0
+        && data.correctCount <= 100000
+        && data.casesCompleted is int
+        && data.casesCompleted >= 0
+        && data.casesCompleted <= 200
+        && data.rawState is map
+        && data.rawState.size() <= 80
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'xp',
+          'weeklyXp',
+          'weekId',
+          'level',
+          'streak',
+          'badgeCount',
+          'isPublic',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'xp',
+          'weeklyXp',
+          'weekId',
+          'level',
+          'streak',
+          'badgeCount',
+          'isPublic',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidDisplayName(data.displayName)
+        && isValidLevelForXp(data.xp, data.level)
+        && data.weeklyXp is int
+        && data.weeklyXp >= 0
+        && data.weeklyXp <= data.xp
+        && isValidWeekId(data.weekId)
+        && data.streak is int
+        && data.streak >= 0
+        && data.streak <= 3650
+        && data.badgeCount is int
+        && data.badgeCount >= 0
+        && data.badgeCount <= 20
+        && data.isPublic is bool
+        && data.isPublic == true
+        && data.updatedAt is timestamp;
+    }
+
+    // ==================== COLLECTION RULES ====================
+
+    // Private User Profile (strictly owner-only, no list scraping)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().xp <= 2000
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Update public pseudonym only
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+          ||
+          // Action 2: Sync learning progress with anti-cheat XP step bounds
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'xp',
+              'weeklyXp',
+              'weekId',
+              'level',
+              'streak',
+              'longestStreak',
+              'lastActiveDate',
+              'badges',
+              'totalCorrect',
+              'casesCompleted',
+              'moduleSummaries',
+              'updatedAt'
+            ])
+            && isValidXpProgression(incoming(), existing())
+          )
+        );
+
+      allow delete: if false;
+
+      // Private Per-Module Cross-Device Saves (Master Gate verifies parent user exists)
+      match /modules/{moduleId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidModuleId(moduleId)
+          && isOwner(userId);
+
+        allow list: if isSignedIn()
+          && isValidId(userId)
+          && isOwner(userId)
+          && resource.data.uid == request.auth.uid;
+
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidModuleId(moduleId)
+          && isOwner(userId)
+          && isValidModuleSave(incoming(), userId, moduleId)
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && isValidModuleId(moduleId)
+          && isOwner(userId)
+          && isValidModuleSave(incoming(), userId, moduleId)
+          && incoming().uid == existing().uid
+          && incoming().moduleId == existing().moduleId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'progressPct',
+            'masteredCount',
+            'uncertainCount',
+            'repeatCount',
+            'totalCount',
+            'correctCount',
+            'casesCompleted',
+            'rawState',
+            'updatedAt'
+          ])
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if false;
+      }
+    }
+
+    // PII-Free Leaderboard Projection (Readable by authenticated users, atomic owner writes)
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.isPublic == true;
+
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().xp <= 2000
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/users/$(userId))
+        && getAfter(/databases/$(database)/documents/users/$(userId)).data.xp == incoming().xp
+        && getAfter(/databases/$(database)/documents/users/$(userId)).data.displayName == incoming().displayName;
+
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Sync renamed pseudonym atomically with users/{userId}
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+            && getAfter(/databases/$(database)/documents/users/$(userId)).data.displayName == incoming().displayName
+          )
+          ||
+          // Action 2: Sync XP/level/streak atomically with anti-cheat bounds
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'xp',
+              'weeklyXp',
+              'weekId',
+              'level',
+              'streak',
+              'badgeCount',
+              'isPublic',
+              'updatedAt'
+            ])
+            && incoming().xp >= existing().xp
+            && incoming().xp <= existing().xp + 250
+            && (
+              (incoming().weekId == existing().weekId
+                && incoming().weeklyXp >= existing().weeklyXp
+                && incoming().weeklyXp <= existing().weeklyXp + 250)
+              || (incoming().weekId != existing().weekId
+                && incoming().weeklyXp >= 0
+                && incoming().weeklyXp <= 250)
+            )
+            && incoming().streak <= existing().streak + 1
+            && getAfter(/databases/$(database)/documents/users/$(userId)).data.xp == incoming().xp
+            && getAfter(/databases/$(database)/documents/users/$(userId)).data.displayName == incoming().displayName
+          )
+        );
+
+      allow delete: if false;
+    }
+  }
+}

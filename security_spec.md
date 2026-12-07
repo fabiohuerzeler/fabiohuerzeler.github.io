@@ -1,0 +1,24 @@
+# Psychdle Hub – Firestore Security Specification (Phase 0 TDD)
+
+## 1. Data Invariants
+1. **Strict Ownership & PII Isolation**: `users/{userId}` and `users/{userId}/modules/{moduleId}` contain private email addresses and learning logs; only `request.auth.uid == userId` may read or write them. No `allow list` on `users`.
+2. **Leaderboard Privacy**: `leaderboard/{userId}` stores ONLY `uid`, `displayName`, `xp`, `weeklyXp`, `weekId`, `level`, `streak`, `badgeCount`, `isPublic`, `updatedAt`. No email or contact fields may ever exist on `leaderboard`.
+3. **Anti-Cheat XP Progression**:
+   - On `create`: `0 <= xp <= 2000` (permits fair local guest migration), `0 <= weeklyXp <= xp`, `level == int(xp / 250) + 1`.
+   - On `update`: `xp >= existing().xp && xp <= existing().xp + 250`, `weeklyXp` increases by at most `+250` within the same `weekId` or resets to `0..250` on a new `weekId`, and `level == int(xp / 250) + 1`.
+4. **Atomic Profile-Leaderboard Consistency**: Updating `leaderboard/{userId}` verifies via `getAfter()` that `users/{userId}.xp == incoming().xp` and `users/{userId}.displayName == incoming().displayName`.
+5. **Temporal & Structural Integrity**: Server timestamps (`request.time`), immutable `uid` and `createdAt`, strict `hasAll`/`hasOnly` keys, and explicit `.size()` checks on every string, list, and map.
+
+## 2. The "Dirty Dozen" Attack Payloads (All MUST Return PERMISSION_DENIED)
+1. **Cross-User Profile Read**: Authenticated user B attempts `get(/users/userA)` -> DENIED.
+2. **User Collection Scraping**: Authenticated user B attempts `list(/users)` -> DENIED.
+3. **Cross-User Module Tampering**: Authenticated user B attempts `set(/users/userA/modules/amdpdle)` -> DENIED.
+4. **XP Injection Attack (+99999 XP)**: User A updates `users/userA` with `xp: existing.xp + 99999` -> DENIED (max +250/update).
+5. **XP Rollback / Negative XP**: User A updates `users/userA` with `xp: -50` or `xp < existing.xp` -> DENIED.
+6. **Level Spoofing**: User A sets `xp: 100, level: 99` -> DENIED (`level != int(xp/250)+1`).
+7. **Leaderboard Desync Cheat**: User A writes `leaderboard/userA` with `xp: existing.xp + 200` without atomically updating `users/userA` -> DENIED (`getAfter` mismatch).
+8. **Shadow / Ghost Field Injection**: User A adds `{ isAdmin: true }` or `{ email: "leak@x.ch" }` to `leaderboard/userA` -> DENIED (`hasOnly` rejection).
+9. **Client Timestamp Spoofing**: User A sends `updatedAt: Timestamp.fromDate(new Date('2099-01-01'))` -> DENIED (`!= request.time`).
+10. **ID Poisoning / Invalid Module ID**: User A writes to `/users/userA/modules/fake_module` -> DENIED (`isValidModuleId`).
+11. **String / Array DoS Exhaustion**: User A submits a 50KB `displayName` or 500-element `badges` array -> DENIED (`.size()` limits).
+12. **Unauthenticated Leaderboard Read**: Anonymous / unauthenticated client queries `leaderboard` -> DENIED (`isSignedIn()`).

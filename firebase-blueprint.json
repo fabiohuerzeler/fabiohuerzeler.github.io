@@ -1,0 +1,260 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private learner profile storing gamification metrics, streak, badges, and module progress summaries.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9äöüÄÖÜß._\\- ]+$",
+          "description": "User-chosen pseudonym displayed in the leaderboard."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Private user email address, visible only to the owner."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total accumulated experience points (monotonically non-decreasing, max +250 per update)."
+        },
+        "weeklyXp": {
+          "type": "integer",
+          "description": "Experience points earned in the active ISO week."
+        },
+        "weekId": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 8,
+          "pattern": "^[0-9]{4}-W[0-9]{2}$",
+          "description": "Active ISO week identifier (e.g. 2026-W50)."
+        },
+        "level": {
+          "type": "integer",
+          "description": "Derived learner level equal to floor(xp / 250) + 1."
+        },
+        "streak": {
+          "type": "integer",
+          "description": "Current consecutive learning day streak."
+        },
+        "longestStreak": {
+          "type": "integer",
+          "description": "Highest achieved daily streak."
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "Last active local date in YYYY-MM-DD format or empty string."
+        },
+        "badges": {
+          "type": "array",
+          "description": "List of unlocked badge IDs (max 20)."
+        },
+        "totalCorrect": {
+          "type": "integer",
+          "description": "Total correct quiz/duel/lab answers across modules."
+        },
+        "casesCompleted": {
+          "type": "integer",
+          "description": "Total clinical cases and vignettes completed."
+        },
+        "moduleSummaries": {
+          "type": "object",
+          "description": "Compact summary metrics per module (amdpdle, icddle, kvtdle, freuddle)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "xp",
+        "weeklyXp",
+        "weekId",
+        "level",
+        "streak",
+        "longestStreak",
+        "lastActiveDate",
+        "badges",
+        "totalCorrect",
+        "casesCompleted",
+        "moduleSummaries",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ModuleSave": {
+      "title": "ModuleSave",
+      "description": "Private cross-device state snapshot for one of the four learning modules.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "moduleId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "description": "Slug identifier of the learning module (supports current and future modules)."
+        },
+        "progressPct": {
+          "type": "integer",
+          "description": "Computed completion percentage (0..100)."
+        },
+        "masteredCount": {
+          "type": "integer",
+          "description": "Count of items marked as sicher."
+        },
+        "uncertainCount": {
+          "type": "integer",
+          "description": "Count of items marked as unsicher."
+        },
+        "repeatCount": {
+          "type": "integer",
+          "description": "Count of items marked as wiederholen."
+        },
+        "totalCount": {
+          "type": "integer",
+          "description": "Total core items in this module."
+        },
+        "correctCount": {
+          "type": "integer",
+          "description": "Total correct answers recorded in this module."
+        },
+        "casesCompleted": {
+          "type": "integer",
+          "description": "Number of completed vignettes/cases in this module."
+        },
+        "rawState": {
+          "type": "object",
+          "description": "Native Firestore map mirroring the module's structured state."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last sync."
+        }
+      },
+      "required": [
+        "uid",
+        "moduleId",
+        "progressPct",
+        "masteredCount",
+        "uncertainCount",
+        "repeatCount",
+        "totalCount",
+        "correctCount",
+        "casesCompleted",
+        "rawState",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public-to-authenticated leaderboard projection strictly excluding PII such as email addresses.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9äöüÄÖÜß._\\- ]+$",
+          "description": "Public pseudonym chosen by the learner."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total accumulated XP synced atomically with UserProfile."
+        },
+        "weeklyXp": {
+          "type": "integer",
+          "description": "Current week XP synced atomically with UserProfile."
+        },
+        "weekId": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 8,
+          "pattern": "^[0-9]{4}-W[0-9]{2}$",
+          "description": "Active ISO week identifier."
+        },
+        "level": {
+          "type": "integer",
+          "description": "Derived learner level equal to floor(xp / 250) + 1."
+        },
+        "streak": {
+          "type": "integer",
+          "description": "Current daily streak count."
+        },
+        "badgeCount": {
+          "type": "integer",
+          "description": "Number of unlocked badges (0..20)."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Explicit opt-in flag enabling secure leaderboard list queries."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "xp",
+        "weeklyXp",
+        "weekId",
+        "level",
+        "streak",
+        "badgeCount",
+        "isPublic",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and gamification state, readable and writable only by the authenticated owner."
+    },
+    "/users/{userId}/modules/{moduleId}": {
+      "schema": { "$ref": "#/entities/ModuleSave" },
+      "description": "Private per-module cross-device state snapshots (amdpdle, icddle, kvtdle, freuddle)."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "PII-free leaderboard projection readable by authenticated users and writable only by the owner in sync with users/{userId}."
+    }
+  }
+}
