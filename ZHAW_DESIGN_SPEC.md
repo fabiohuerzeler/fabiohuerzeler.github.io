@@ -45,6 +45,13 @@ Alle Touch-Ziele haben mindestens `40px`–`44px` Höhe und bleiben einzeilig (`
 2. Tab-Wechsel von der zentralen ZHAW-Tab-Leiste unterstützen:
    - Entweder `window.switchTab(tabId)` bereitstellen oder Tab-Buttons mit `data-tab="<tabId>"` versehen.
 3. Spielstand per `localStorage.setItem('<modul-id>_v1_state', JSON.stringify(state))` speichern – die Bridge sichert ihn automatisch update-sicher unter `psychdle_canonical_state_<modul-id>` und synchronisiert ihn mit Firestore.
+4. Komplexitätsgewichtete XP in **jeder** Übung direkt vor `localStorage.setItem(...)` melden:
+   ```js
+   if (window.psychdleAwardXp) {
+     window.psychdleAwardXp(xp, 'Übungsname', { correctDelta: 1, casesDelta: 0 });
+   }
+   ```
+   Richtwerte nach Komplexität: Sortier-Karte `6 XP` (+`15 XP` Runden-Bonus), Quick-Check / Matrix Leicht / Sprint `10–12 XP`, Duell / Matrix Mittel / Vergleich `15 XP`, Freitext / Definition / Prüfungsfrage `20 XP`, Code-Baukasten / 3–4-Spalten-Matrix / Kprim `25–30 XP` (inkl. Teilpunkte), Linien-Verbinden `5 XP` pro Treffer (+`10 XP` Perfekt-Bonus), Fallvignette / Diagnose-Labor `15–20 XP` pro Treffer + `45 XP` Fallabschluss, 30er-Prüfung `30–120 XP` Abschluss-Bonus.
 
 ## 4. Kopiervorlage für künftige Gemini-Chats
 

@@ -767,7 +767,12 @@
   function evalCk(d) {
     const c=S.ck, ni=norm(c.inp), h=d.kw.filter(k=>ni.includes(norm(k))).length;
     const st=(h>=2||(d.kw.length&&h/d.kw.length>=.45))?"sicher":h===1?"unsicher":"wiederholen";
-    c.done=true; c.auto=st; setSt(d.id,st); hit(st==="sicher"); saveS(); rT1Ck();
+    c.done=true; c.auto=st;
+    if (window.psychdleAwardXp) {
+      if (st==="sicher") window.psychdleAwardXp(20, "Kriterien-Check", { correctDelta: 1 });
+      else if (st==="unsicher") window.psychdleAwardXp(8, "Kriterien-Check (teilweise)");
+    }
+    setSt(d.id,st); hit(st==="sicher"); saveS(); rT1Ck();
   }
 
   // =========================================================================
@@ -848,7 +853,11 @@
     document.getElementById("mxrs").onclick=()=>ask("Matrix-Trainer zurücksetzen?","Alle 60 Störungen werden neu gemischt.",()=>{ S[key]={q:shuf(ITEMS.map(x=>x.id)),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMxGroup(key,codeOnly); });
     b.querySelectorAll("[data-mg]").forEach(x=>x.onclick=()=>{
       st.ch=x.dataset.mg; st.ans=true;
-      if (st.ch===d.groupId) { st.h++; hit(true); } else { st.err.push(d.id); hit(false); }
+      if (st.ch===d.groupId) {
+        st.h++;
+        if (window.psychdleAwardXp) window.psychdleAwardXp(codeOnly ? 15 : 10, codeOnly ? "Matrix-Trainer Mittel" : "Matrix-Trainer Leicht", { correctDelta: 1 });
+        hit(true);
+      } else { st.err.push(d.id); hit(false); }
       saveS(); rMxGroup(key,codeOnly);
     });
     const nx=document.getElementById("mxnx"); if (nx) nx.onclick=()=>{ st.i++; st.ans=false; st.ch=null; saveS(); rMxGroup(key,codeOnly); };
@@ -928,7 +937,19 @@
     document.getElementById("hd2").onchange=e=>{ s.d2=e.target.value; rMxHard(); };
     document.getElementById("hd3").onchange=e=>{ s.d3=e.target.value; rMxHard(); };
     document.getElementById("hd4").onchange=e=>{ s.d4=e.target.value; rMxHard(); };
-    const go=document.getElementById("hgo"); if (go) go.onclick=()=>{ s.ans=true; if (allOk) { s.h++; hit(true); } else { s.err.push(d.id); hit(false); } saveS(); rMxHard(); };
+    const go=document.getElementById("hgo"); if (go) go.onclick=()=>{
+      s.ans=true;
+      const partHits=(ok2?1:0)+(ok3?1:0)+(ok4?1:0);
+      if (allOk) {
+        s.h++;
+        if (window.psychdleAwardXp) window.psychdleAwardXp(25, "Code-Baukasten", { correctDelta: 1 });
+        hit(true);
+      } else {
+        if (partHits>=2 && window.psychdleAwardXp) window.psychdleAwardXp(10, "Code-Baukasten (Teilpunkte)");
+        s.err.push(d.id); hit(false);
+      }
+      saveS(); rMxHard();
+    };
     const nx=document.getElementById("hnx"); if (nx) nx.onclick=()=>{ s.i++; s.ans=false; saveS(); rMxHard(); };
   }
 
@@ -961,7 +982,16 @@
       </div></div>`;
     document.getElementById("f1s").onchange=e=>{ f1g.s=e.target.value; rF1Into(targetId); };
     document.getElementById("f1c").onchange=e=>{ f1g.c=e.target.value; rF1Into(targetId); };
-    const go=document.getElementById("f1go"); if (go) go.onclick=()=>{ f1g.ck=true; if (ok) f1g.h++; hit(ok); rF1Into(targetId); };
+    const go=document.getElementById("f1go"); if (go) go.onclick=()=>{
+      f1g.ck=true;
+      if (ok) {
+        f1g.h++;
+        if (window.psychdleAwardXp) window.psychdleAwardXp(25, "F1-Matrix", { correctDelta: 1 });
+      } else if ((f1g.s===sc.s || f1g.c===sc.c) && window.psychdleAwardXp) {
+        window.psychdleAwardXp(10, "F1-Matrix (Teilpunkte)");
+      }
+      hit(ok); rF1Into(targetId);
+    };
     const nx=document.getElementById("f1nx"); if (nx) nx.onclick=()=>{ f1g.i++; f1g.ck=false; rF1Into(targetId); };
   }
 
@@ -1025,7 +1055,16 @@
       const rid=Number(x.dataset.lr); Object.keys(lg.lnk).forEach(k=>{ if (lg.lnk[k]===rid) delete lg.lnk[k]; });
       lg.lnk[lg.sel]=rid; lg.sel=null; rLines();
     });
-    const ck=document.getElementById("lck"); if (ck) ck.onclick=()=>{ lg.ev=true; hit(lg.l.every(x=>lg.lnk[x.id]===x.id)); rLines(); };
+    const ck=document.getElementById("lck"); if (ck) ck.onclick=()=>{
+      if (!lg.ev) {
+        lg.ev=true;
+        const hits=lg.l.filter(x=>lg.lnk[x.id]===x.id).length;
+        const xp=hits*5+(hits===6?10:0);
+        if (xp>0 && window.psychdleAwardXp) window.psychdleAwardXp(xp, `Linien-Verbinden (${hits}/6)`, { correctDelta: hits });
+        hit(hits===lg.l.length);
+      }
+      rLines();
+    };
     const nx=document.getElementById("lnx"); if (nx) nx.onclick=()=>{ initLg(); rLines(); };
     requestAnimationFrame(drawSvg);
   }
@@ -1061,7 +1100,12 @@
   }
   function putCl(id, cat) {
     const it=clg.it.find(x=>x.id===id&&!x.ok); if (!it) return;
-    if (it.c===cat) { it.ok=true; clg.sel=null; clg.fb=""; hit(true); toast(`✓ ${it.t}`,"ok"); }
+    if (it.c===cat) {
+      it.ok=true; clg.sel=null; clg.fb="";
+      const allDone=clg.it.every(x=>x.ok);
+      if (window.psychdleAwardXp) window.psychdleAwardXp(allDone ? 21 : 6, allDone ? "PS-Cluster abgeschlossen" : "PS-Cluster-Sortierer", { correctDelta: 1 });
+      hit(true); toast(`✓ ${it.t}`,"ok");
+    }
     else { clg.mis++; clg.fb=`❌ «${it.t}» gehört nicht in Cluster ${cat}.`; hit(false); }
     rCluster();
   }
@@ -1107,7 +1151,14 @@
         <div class="row mt3" style="justify-content:flex-end;"><button id="dnx" class="btn btn-p">Nächstes Duell →</button></div>`:""}
     </div>`;
     document.getElementById("dsh").onclick=()=>{ S.dOrd=shuf(DUELS.map((_,i)=>i)); S.dIdx=0; S.dSc=0; S.dAns=null; saveS(); rDuel(); };
-    b.querySelectorAll("[data-do]").forEach(x=>x.onclick=()=>{ S.dAns=x.dataset.do; const ok=S.dAns===q.a; if (ok) S.dSc++; hit(ok); saveS(); rDuel(); });
+    b.querySelectorAll("[data-do]").forEach(x=>x.onclick=()=>{
+      S.dAns=x.dataset.do; const ok=S.dAns===q.a;
+      if (ok) {
+        S.dSc++;
+        if (window.psychdleAwardXp) window.psychdleAwardXp(15, "DD-Duell", { correctDelta: 1 });
+      }
+      hit(ok); saveS(); rDuel();
+    });
     const nx=document.getElementById("dnx"); if (nx) nx.onclick=()=>{ S.dIdx++; S.dAns=null; saveS(); rDuel(); };
   }
 
@@ -1159,7 +1210,12 @@
       if (tgs.some(t=>t===raw||lev(raw,t)<=(t.length>=6?2:1))) st=f.tip?"unsicher":"sicher";
       else if (norm(d.name).split(" ").some(w=>w.length>=4&&(raw.includes(w.slice(0,5))||w.includes(raw)))) st="unsicher";
     }
-    f.done=true; f.auto=st; S.ftSt[d.id]=st; hit(st==="sicher"); saveS(); rFt();
+    f.done=true; f.auto=st; S.ftSt[d.id]=st;
+    if (window.psychdleAwardXp) {
+      if (st==="sicher") window.psychdleAwardXp(20, "Freitext-Abruf", { correctDelta: 1 });
+      else if (st==="unsicher") window.psychdleAwardXp(8, "Freitext-Abruf (teilweise)");
+    }
+    hit(st==="sicher"); saveS(); rFt();
   }
 
   // =========================================================================
@@ -1252,9 +1308,29 @@
     sec.querySelectorAll("[data-lg]").forEach(x=>x.onclick=()=>{ const id=x.dataset.lg; if (lRun.open.has(id)) lRun.open.delete(id); else lRun.open.add(id); rT5Lab(); });
     sec.querySelectorAll("[data-lc]").forEach(x=>x.onclick=()=>{ const c=x.dataset.lc; if (lRun.sel.has(c)) lRun.sel.delete(c); else lRun.sel.add(c); rT5Lab(); });
     sec.querySelectorAll("[data-lrm]").forEach(x=>x.onclick=()=>{ lRun.sel.delete(x.dataset.lrm); rT5Lab(); });
-    const ev=document.getElementById("lev"); if (ev) ev.onclick=()=>{ lRun.ck=true; const h=cs.cc.filter(c=>lRun.sel.has(c)).length; S.labH+=h; S.labP+=cs.cc.length; hit(h===cs.cc.length&&lRun.sel.size===cs.cc.length); cs.cc.forEach(c=>lRun.open.add(CMAP[c].groupId)); saveS(); rT5Lab(); };
-    sec.querySelectorAll("[data-lq]").forEach(x=>x.onclick=()=>{ const qi=Number(x.dataset.lq), oi=Number(x.dataset.lo), qq=qi===0?cs.q1:cs.q2; if (qi===0) lRun.q1=oi; else lRun.q2=oi; S.labQT++; if (oi===qq.a){ S.labQH++; hit(true); } else hit(false); saveS(); rT5Lab(); });
-    const nx=document.getElementById("lnx"); if (nx) nx.onclick=()=>{ S.labI++; saveS(); lRun={sel:new Set(),ck:false,q1:null,q2:null,open:new Set(["affektiv","angst"]),q:""}; rT5Lab(); window.scrollTo({top:0,behavior:"smooth"}); };
+    const ev=document.getElementById("lev"); if (ev) ev.onclick=()=>{
+      lRun.ck=true;
+      const h=cs.cc.filter(c=>lRun.sel.has(c)).length;
+      const perfect=h===cs.cc.length&&lRun.sel.size===cs.cc.length;
+      const xp=h*20+(perfect?25:0);
+      if (xp>0 && window.psychdleAwardXp) window.psychdleAwardXp(xp, `Diagnose-Labor (${h}/${cs.cc.length})`, { correctDelta: h });
+      S.labH+=h; S.labP+=cs.cc.length; hit(perfect); cs.cc.forEach(c=>lRun.open.add(CMAP[c].groupId)); saveS(); rT5Lab();
+    };
+    sec.querySelectorAll("[data-lq]").forEach(x=>x.onclick=()=>{
+      const qi=Number(x.dataset.lq), oi=Number(x.dataset.lo), qq=qi===0?cs.q1:cs.q2;
+      if (qi===0) lRun.q1=oi; else lRun.q2=oi;
+      S.labQT++;
+      if (oi===qq.a){
+        S.labQH++;
+        if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Diagnose-Vertiefung", { correctDelta: 1 });
+        hit(true);
+      } else hit(false);
+      saveS(); rT5Lab();
+    });
+    const nx=document.getElementById("lnx"); if (nx) nx.onclick=()=>{
+      if (window.psychdleAwardXp) window.psychdleAwardXp(45, "Diagnose-Fall abgeschlossen", { casesDelta: 1 });
+      S.labI++; saveS(); lRun={sel:new Set(),ck:false,q1:null,q2:null,open:new Set(["affektiv","angst"]),q:""}; rT5Lab(); window.scrollTo({top:0,behavior:"smooth"});
+    };
   }
   function rstLab() { S.labI=0; S.labH=0; S.labP=0; S.labQH=0; S.labQT=0; saveS(); lRun={sel:new Set(),ck:false,q1:null,q2:null,open:new Set(["affektiv","angst"]),q:""}; rT5Lab(); }
 
@@ -1299,7 +1375,16 @@
     b.querySelectorAll("[data-to]").forEach(x=>x.onclick=()=>pickTime(Number(x.dataset.to)));
     const nx=document.getElementById("tnx"); if (nx) nx.onclick=nextTime;
   }
-  function pickTime(oi) { const t=S.ts; if (t.ans||t.i>=t.q.length) return; const q=TIME_QS[t.q[t.i]]; t.ans=true; t.ch=oi; if (oi===q.a){ t.h++; hit(true); } else { t.err.push(t.q[t.i]); hit(false); } saveS(); rTime(); }
+  function pickTime(oi) {
+    const t=S.ts; if (t.ans||t.i>=t.q.length) return;
+    const q=TIME_QS[t.q[t.i]]; t.ans=true; t.ch=oi;
+    if (oi===q.a){
+      t.h++;
+      if (window.psychdleAwardXp) window.psychdleAwardXp(12, "Zeitkriterien-Sprint", { correctDelta: 1 });
+      hit(true);
+    } else { t.err.push(t.q[t.i]); hit(false); }
+    saveS(); rTime();
+  }
   function nextTime() { S.ts.i++; S.ts.ans=false; S.ts.ch=null; saveS(); rTime(); }
   function rstTime() { S.ts={q:shuf(TIME_QS.map((_,i)=>i)),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rTime(); }
 
@@ -1345,7 +1430,11 @@
     document.getElementById("i11p").onclick=()=>{ S.i11Idx--; saveS(); rI11(); };
     document.getElementById("i11n").onclick=()=>{ S.i11Idx++; saveS(); rI11(); };
     document.getElementById("i11r").onclick=()=>ask("ICD-11 Wandel-Check zurücksetzen?","Alle 10 Quick-Checks werden wieder geschlossen.",()=>{ S.i11Ans={}; S.i11Idx=0; saveS(); rI11(); });
-    b.querySelectorAll("[data-io]").forEach(x=>x.onclick=()=>{ const oi=Number(x.dataset.io); S.i11Ans[S.i11Idx]=oi; hit(oi===c.a); saveS(); rI11(); });
+    b.querySelectorAll("[data-io]").forEach(x=>x.onclick=()=>{
+      const oi=Number(x.dataset.io); S.i11Ans[S.i11Idx]=oi;
+      if (oi===c.a && window.psychdleAwardXp) window.psychdleAwardXp(15, "ICD-11 Wandel", { correctDelta: 1 });
+      hit(oi===c.a); saveS(); rI11();
+    });
   }
 
   function rMc() {
@@ -1373,7 +1462,15 @@
       ${m.ans?`<div class="bet mt3" style="background:#EEF2FF;border:1px solid #C7D2FE;padding:12px;border-radius:11px;"><p class="tx-sm" style="flex:1;"><strong>${m.ch===q.a?"✅ Richtig! ":"❌ Nicht ganz. "}</strong>${q.f}</p><button id="mnx" class="btn btn-p">Weiter →</button></div>`:""}
     </div>`;
     bindMc(b);
-    b.querySelectorAll("[data-mo]").forEach(x=>x.onclick=()=>{ m.ch=Number(x.dataset.mo); m.ans=true; if (m.ch===q.a){ m.h++; hit(true); } else { m.err.push(m.q[m.i]); hit(false); } saveS(); rMc(); });
+    b.querySelectorAll("[data-mo]").forEach(x=>x.onclick=()=>{
+      m.ch=Number(x.dataset.mo); m.ans=true;
+      if (m.ch===q.a){
+        m.h++;
+        if (window.psychdleAwardXp) window.psychdleAwardXp(20, "KP1 Prüfungsfrage", { correctDelta: 1 });
+        hit(true);
+      } else { m.err.push(m.q[m.i]); hit(false); }
+      saveS(); rMc();
+    });
     const nx=document.getElementById("mnx"); if (nx) nx.onclick=()=>{ m.i++; m.ans=false; m.ch=null; saveS(); rMc(); };
   }
   function bindMc(b) {

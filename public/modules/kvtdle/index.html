@@ -2034,10 +2034,20 @@ function saveState() {
   updateHeader();
 }
 
-function addXP(ok, pts = 10) {
+function addXP(ok, pts = 10, reason = "", meta = null) {
   STATE.total++;
-  if (ok) { STATE.right++; STATE.streak++; STATE.xp += pts; }
+  const allowPartial = Boolean(meta && meta.allowPartial);
+  const earned = (ok || allowPartial) ? Math.max(0, Math.round(pts || 0)) : 0;
+  if (ok) { STATE.right++; STATE.streak++; }
   else { STATE.streak = 0; }
+  if (earned > 0) {
+    STATE.xp += earned;
+    if (window.psychdleAwardXp) {
+      const correctDelta = meta && typeof meta.correctDelta === "number" ? meta.correctDelta : (ok ? 1 : 0);
+      const casesDelta = meta && typeof meta.casesDelta === "number" ? meta.casesDelta : 0;
+      window.psychdleAwardXp(earned, reason, { correctDelta, casesDelta });
+    }
+  }
   saveState();
 }
 
@@ -2427,7 +2437,7 @@ function toggleSubHint(sid) {
 function answerSubQuiz(sid, idx) {
   const sub = ACTIVE_KACHEL.subapps.find(s => s.id === sid);
   SUB_QUIZ_STATE[sid] = { picked: idx, showHint: true };
-  addXP(idx === sub.quiz.ans, 10);
+  addXP(idx === sub.quiz.ans, 10, "Kachel-Check");
   renderBoard();
 }
 function setSubStatus(sid, val) {
@@ -2538,8 +2548,8 @@ function checkDef() {
   });
   const pct = Math.round((hits.length / item.keys.length) * 100);
   let cls = "fb-bad", autoSt = "wiederholen";
-  if (pct >= 65) { cls = "fb-ok"; autoSt = "sicher"; addXP(true, 15); }
-  else if (pct >= 35) { cls = "fb-warn"; autoSt = "unsicher"; addXP(true, 5); }
+  if (pct >= 65) { cls = "fb-ok"; autoSt = "sicher"; addXP(true, 20, "Definitions-Check"); }
+  else if (pct >= 35) { cls = "fb-warn"; autoSt = "unsicher"; addXP(false, 8, "Definitions-Check (teilweise)", { allowPartial: true, correctDelta: 0 }); }
   else { addXP(false, 0); }
   STATE.defStatus[item.id] = autoSt;
   DEF_RESULT = { pct, hits, miss, cls };
@@ -2667,10 +2677,12 @@ function drawConnectLines() {
   svg.innerHTML = lines;
 }
 function checkConnect() {
+  if (CON_CHECKED) return;
   CON_CHECKED = true;
   let ok = 0;
   CON_LEFT.forEach(l => { if (CON_PAIRS[l.id] === l.id) ok++; });
-  addXP(ok === CON_LEFT.length, ok * 5);
+  const xp = ok * 5 + (ok === CON_LEFT.length ? 10 : 0);
+  addXP(ok === CON_LEFT.length, xp, `Linien-Verbinden (${ok}/${CON_LEFT.length})`, { allowPartial: true, correctDelta: ok });
   renderSys();
 }
 
@@ -2725,10 +2737,12 @@ function placeSortItem(bIdx) {
   renderSys();
 }
 function checkSort() {
+  if (SORT_CHECKED) return;
   SORT_CHECKED = true;
   let ok = 0;
   SORT_POOL.forEach(it => { if (SORT_PLACED[it.id] === it.b) ok++; });
-  addXP(ok === SORT_POOL.length, ok * 4);
+  const xp = ok * 4 + (ok === SORT_POOL.length ? 10 : 0);
+  addXP(ok === SORT_POOL.length, xp, `Kategorien-Sortierer (${ok}/${SORT_POOL.length})`, { allowPartial: true, correctDelta: ok });
   renderSys();
 }
 
@@ -2779,13 +2793,13 @@ function renderMatrixHtml() {
 }
 function checkMatrixEasy(val) {
   const ok = val === MATRIX_ITEMS[MAT_IDX].easy;
-  addXP(ok, 10);
+  addXP(ok, 10, "Matrix-Trainer Leicht");
   MAT_FB = { cls: ok?"fb-ok":"fb-bad", html: ok ? "<strong>Richtig!</strong>" : `<strong>Lösung:</strong> ${esc(MATRIX_ITEMS[MAT_IDX].easy)}` };
   renderSys();
 }
 function checkMatrixMid(val) {
   const ok = val === MATRIX_ITEMS[MAT_IDX].mid;
-  addXP(ok, 12);
+  addXP(ok, 15, "Matrix-Trainer Mittel");
   MAT_FB = { cls: ok?"fb-ok":"fb-bad", html: ok ? "<strong>Richtig!</strong>" : `<strong>Lösung:</strong> ${esc(MATRIX_ITEMS[MAT_IDX].mid)}` };
   renderSys();
 }
@@ -2793,7 +2807,8 @@ function checkMatrixHard() {
   const it = MATRIX_ITEMS[MAT_IDX];
   const vals = [document.getElementById("mh0").value, document.getElementById("mh1").value, document.getElementById("mh2").value];
   const okCount = vals.filter((v,i)=>v===it.hard[i]).length;
-  addXP(okCount===3, okCount*6);
+  const xp = okCount * 8 + (okCount === 3 ? 6 : 0);
+  addXP(okCount===3, xp, `3-Spalten-Matrix (${okCount}/3)`, { allowPartial: true, correctDelta: okCount === 3 ? 1 : 0 });
   MAT_FB = {
     cls: okCount===3?"fb-ok":okCount>=1?"fb-warn":"fb-bad",
     html: vals.map((v,i)=>`<div>Spalte ${i+1}: ${v===it.hard[i]?'✓':'✗'} <strong>${esc(it.hard[i])}</strong></div>`).join("")
@@ -2819,13 +2834,13 @@ function renderDuel() {
   `;
 }
 
-function renderDuelCard() {  const it = DUEL_ITEMS[DUEL_IDX];  return `    <div class="card">      <div class="flex-between">        <span class="slot-badge">Duell ${DUEL_IDX+1} / ${DUEL_ITEMS.length}: ${esc(it.pair[0])} vs. ${esc(it.pair[1])}</span>        <button class="xs" onclick="DUEL_HINT=!DUEL_HINT;renderDuel()">Hinweis einblenden</button>      </div>      <p style="font-size:1.02rem; font-weight:600; margin:0.8rem 0;">${esc(it.q)}</p>      ${DUEL_HINT ? `<div class="hint-box mb-1">${esc(it.hint)}</div>` : ""}      <div class="choice-grid">        ${it.pair.map((p, i) => {          let cls = "";          if (DUEL_PICKED !== null) cls = (i===it.ans) ? "ok" : (i===DUEL_PICKED ? "bad" : "");          return `<button class="choice-btn ${cls}" ${DUEL_PICKED!==null?'disabled':''} onclick="pickDuel(${i})">${esc(p)}</button>`;        }).join("")}      </div>      ${DUEL_PICKED !== null ? `        <div class="fb-box ${DUEL_PICKED===it.ans?'fb-ok':'fb-bad'}">          <strong>${DUEL_PICKED===it.ans?'Stark abgegrenzt! (+10 XP)':'Verwechselt – schau dir den direkten Vergleich an:'}</strong>          <div class="compare-grid">            <div class="compare-col"><strong>${esc(it.pair[0])}</strong><p class="muted" style="margin:0.3rem 0 0 0;">${esc(it.cmp[0])}</p></div>            <div class="compare-col"><strong>${esc(it.pair[1])}</strong><p class="muted" style="margin:0.3rem 0 0 0;">${esc(it.cmp[1])}</p></div>          </div>        </div>      ` : ""}      <div class="flex-between mt-2" style="border-top:1px solid var(--border); padding-top:0.75rem;">
+function renderDuelCard() {  const it = DUEL_ITEMS[DUEL_IDX];  return `    <div class="card">      <div class="flex-between">        <span class="slot-badge">Duell ${DUEL_IDX+1} / ${DUEL_ITEMS.length}: ${esc(it.pair[0])} vs. ${esc(it.pair[1])}</span>        <button class="xs" onclick="DUEL_HINT=!DUEL_HINT;renderDuel()">Hinweis einblenden</button>      </div>      <p style="font-size:1.02rem; font-weight:600; margin:0.8rem 0;">${esc(it.q)}</p>      ${DUEL_HINT ? `<div class="hint-box mb-1">${esc(it.hint)}</div>` : ""}      <div class="choice-grid">        ${it.pair.map((p, i) => {          let cls = "";          if (DUEL_PICKED !== null) cls = (i===it.ans) ? "ok" : (i===DUEL_PICKED ? "bad" : "");          return `<button class="choice-btn ${cls}" ${DUEL_PICKED!==null?'disabled':''} onclick="pickDuel(${i})">${esc(p)}</button>`;        }).join("")}      </div>      ${DUEL_PICKED !== null ? `        <div class="fb-box ${DUEL_PICKED===it.ans?'fb-ok':'fb-bad'}">          <strong>${DUEL_PICKED===it.ans?'Stark abgegrenzt! (+15 XP)':'Verwechselt – schau dir den direkten Vergleich an:'}</strong>          <div class="compare-grid">            <div class="compare-col"><strong>${esc(it.pair[0])}</strong><p class="muted" style="margin:0.3rem 0 0 0;">${esc(it.cmp[0])}</p></div>            <div class="compare-col"><strong>${esc(it.pair[1])}</strong><p class="muted" style="margin:0.3rem 0 0 0;">${esc(it.cmp[1])}</p></div>          </div>        </div>      ` : ""}      <div class="flex-between mt-2" style="border-top:1px solid var(--border); padding-top:0.75rem;">
         <span class="muted" style="font-size:0.85rem;">Frage ${DUEL_IDX+1} von ${DUEL_ITEMS.length}</span>
         <button class="primary sm" onclick="DUEL_IDX=(DUEL_IDX+1)%DUEL_ITEMS.length;DUEL_PICKED=null;DUEL_HINT=false;renderDuel()">Weiter →</button>
       </div>
     </div>  `;}
 
-function pickDuel(i) { DUEL_PICKED = i; addXP(i===DUEL_ITEMS[DUEL_IDX].ans, 10); renderDuel(); }
+function pickDuel(i) { DUEL_PICKED = i; addXP(i===DUEL_ITEMS[DUEL_IDX].ans, 15, "Abgrenzungs-Duell"); renderDuel(); }
 
 function renderFreetextCard() {
   const list = FT_MODE === "rep" ? FREETEXT_RECOG.filter(x => STATE.ftStatus[x.id] !== "sicher") : FREETEXT_RECOG;
@@ -2847,7 +2862,7 @@ function renderFreetextCard() {
         <button class="primary" onclick="checkFreetext()">Prüfen</button>
         <button class="sm" onclick="nextFreetext()">Weiter →</button>
       </div>
-      ${FT_RES ? `<div class="fb-box ${FT_RES.ok?'fb-ok':'fb-bad'}"><strong>${FT_RES.ok?'Richtig erkannt! (+12 XP)':'Lösung:'}</strong> ${esc(it.ans)}</div>` : ""}
+      ${FT_RES ? `<div class="fb-box ${FT_RES.ok?'fb-ok':'fb-bad'}"><strong>${FT_RES.ok?'Richtig erkannt! (+20 XP)':'Lösung:'}</strong> ${esc(it.ans)}</div>` : ""}
     </div>
   `;
 }
@@ -2864,7 +2879,7 @@ function checkFreetext() {
   const val = norm(document.getElementById("ft-in").value);
   const ok = it.syns.some(s => val === norm(s) || levenshtein(val, norm(s)) <= 2);
   STATE.ftStatus[it.id] = ok ? "sicher" : "wiederholen";
-  addXP(ok, 12);
+  addXP(ok, 20, "Freitext-Erkennung");
   FT_RES = { ok };
   saveState();
   renderDuel();
@@ -3054,7 +3069,8 @@ function checkFullCase() {
     date: new Date().toLocaleString("de-CH", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }),
     byKachel: { ...CASE_SCORES }
   });
-  addXP(totalPct >= 60, Math.round(totalPct/2));
+  const caseXp = totalPct >= 20 ? Math.min(95, Math.max(15, Math.round(totalPct * 0.75) + (totalPct >= 80 ? 20 : 0))) : 0;
+  addXP(totalPct >= 60, caseXp, `Fall-Nachweis (${totalPct}%)`, { allowPartial: true, correctDelta: totalPct >= 60 ? 3 : 1, casesDelta: 1 });
   saveState();
   renderCases();
 }
@@ -3062,7 +3078,7 @@ function checkFullCase() {
 function answerCaseStage2(qi, oi) {
   const c = CASES[getActiveCaseIdx()];
   CASE_STAGE2[qi] = oi;
-  addXP(oi === c.transfer[qi].ans, 10);
+  addXP(oi === c.transfer[qi].ans, 20, "Fall-Transferfrage");
   renderCases();
 }
 
@@ -3100,6 +3116,16 @@ function renderSprintDeckHtml() {  const it = SPRINT_DECK[SPR_IDX];  return `   
         <button class="primary sm" onclick="SPR_IDX=(SPR_IDX+1)%SPRINT_DECK.length;SPR_PICKED=null;SPR_HINT=false;renderSprint()">Weiter →</button>
       </div>
     </div>  `;}
+
+function pickSprint(i) {
+  if (SPR_PICKED !== null) return;
+  const it = SPRINT_DECK[SPR_IDX];
+  SPR_PICKED = i;
+  const ok = i === it.ans;
+  if (!ok && !SPR_ERRORS.includes(SPR_IDX)) SPR_ERRORS.push(SPR_IDX);
+  addXP(ok, 12, "Voll-Deck-Sprint");
+  renderSprint();
+}
 
 /* === 30-AUFGABEN-RANDOM-PRÜFUNG === */
 function build30ExamPool() {
@@ -3153,7 +3179,7 @@ function renderCompareHtml() {
         ${c.opts.map((o, i) => {
           let cls = "";
           if (CMP_PICKED !== null) cls = (i===c.ans)?"ok":(i===CMP_PICKED?"bad":"");
-          return `<button class="choice-btn ${cls}" ${CMP_PICKED!==null?'disabled':''} onclick="CMP_PICKED=${i};addXP(${i===c.ans},10);renderSprint()">${esc(o)}</button>`;
+          return `<button class="choice-btn ${cls}" ${CMP_PICKED!==null?'disabled':''} onclick="CMP_PICKED=${i};addXP(${i===c.ans},15,'Vergleichskarte');renderSprint()">${esc(o)}</button>`;
         }).join("")}
       </div>
       ${CMP_PICKED !== null ? `
@@ -3278,7 +3304,7 @@ function useExamHint() {
 function answerExam30(i) {
   const ex = STATE.activeExam;
   ex.answers[ex.idx] = i;
-  addXP(i === ex.qs[ex.idx].ans, 10);
+  addXP(i === ex.qs[ex.idx].ans, 15, "30er-Prüfung");
   saveState();
   renderSprint();
 }
@@ -3291,6 +3317,11 @@ function nextExam30() {
     let right = 0;
     ex.qs.forEach((q, i) => { if (ex.answers[i] === q.ans) right++; });
     const pct = Math.round(right / ex.qs.length * 100);
+    const bonusXp = Math.max(30, Math.min(120, Math.round(30 + pct * 0.9)));
+    STATE.xp += bonusXp;
+    if (window.psychdleAwardXp) {
+      window.psychdleAwardXp(bonusXp, `30er-Prüfung abgeschlossen (${pct}%)`);
+    }
     STATE.examHistory.unshift({
       type:"30er-Prüfung", title:"Alle 10 Kacheln", pct, score:right, max:30,
       hints: ex.hints, sec: ex.sec,

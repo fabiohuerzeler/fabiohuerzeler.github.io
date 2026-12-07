@@ -1001,6 +1001,10 @@
     if (hits >= 2 || (sym.keywords.length > 0 && hits / sym.keywords.length >= 0.5)) st = "sicher";
     else if (hits === 1) st = "unsicher";
     dc.checked = true; dc.autoStatus = st;
+    if (window.psychdleAwardXp) {
+      if (st === "sicher") window.psychdleAwardXp(20, "Definitions-Check", { correctDelta: 1 });
+      else if (st === "unsicher") window.psychdleAwardXp(8, "Definitions-Check (teilweise)");
+    }
     setSymStatus(sym.id, st); saveS(); renderTab1DefCheck();
   }
 
@@ -1120,7 +1124,15 @@
       Object.keys(linesG.links).forEach(k => { if (linesG.links[k] === rId) delete linesG.links[k]; });
       linesG.links[linesG.selL] = rId; linesG.selL = null; renderLines();
     });
-    const ck = document.getElementById("l-chk"); if (ck) ck.onclick = () => { linesG.evalDone = true; renderLines(); };
+    const ck = document.getElementById("l-chk"); if (ck) ck.onclick = () => {
+      if (!linesG.evalDone) {
+        linesG.evalDone = true;
+        const h = linesG.left.filter(l => linesG.links[l.id] === l.id).length;
+        const xp = h * 5 + (h === 6 ? 10 : 0);
+        if (xp > 0 && window.psychdleAwardXp) window.psychdleAwardXp(xp, `Linien-Verbinden (${h}/6)`, { correctDelta: h });
+      }
+      renderLines();
+    };
     const nx = document.getElementById("l-next"); if (nx) nx.onclick = () => { initLines(); renderLines(); };
     requestAnimationFrame(drawSvgLines);
   }
@@ -1200,6 +1212,10 @@
     if (!c) return;
     if (c.sym.domain === domId) {
       c.placed = true; sortG.selCard = null; sortG.score += 10; sortG.streak++; sortG.fb = "";
+      const allDone = sortG.cards.every(x => x.placed);
+      if (window.psychdleAwardXp) {
+        window.psychdleAwardXp(allDone ? 21 : 6, allDone ? "Bereichs-Sortierer abgeschlossen" : "Bereichs-Sortierer", { correctDelta: 1 });
+      }
       toast(`✓ ${c.sym.name} (+10 Pkt.)`, "success");
     } else {
       sortG.mistakes++; sortG.streak = 0;
@@ -1297,7 +1313,14 @@
       </div>
     `;
     document.getElementById("d-shuf").onclick = () => { S.duelOrder = shuffle(DUELS.map((_, i) => i)); S.duelIdx = 0; S.duelScore = 0; S.duelAns = null; saveS(); renderTab3Duel(); };
-    body.querySelectorAll("[data-do]").forEach(b => b.onclick = () => { S.duelAns = Number(b.dataset.do); if (S.duelAns === q.ans) S.duelScore++; saveS(); renderTab3Duel(); });
+    body.querySelectorAll("[data-do]").forEach(b => b.onclick = () => {
+      S.duelAns = Number(b.dataset.do);
+      if (S.duelAns === q.ans) {
+        S.duelScore++;
+        if (window.psychdleAwardXp) window.psychdleAwardXp(15, "Abgrenzungs-Duell", { correctDelta: 1 });
+      }
+      saveS(); renderTab3Duel();
+    });
     const nx = document.getElementById("d-nxt"); if (nx) nx.onclick = () => { S.duelIdx++; S.duelAns = null; saveS(); renderTab3Duel(); };
   }
 
@@ -1397,7 +1420,12 @@
         if (parts.some(p => raw.includes(p.slice(0, 5)) || p.includes(raw))) st = "unsicher";
       }
     }
-    ft.checked = true; ft.autoStatus = st; S.ftStatus[sym.id] = st; saveS(); renderTab3Ft();
+    ft.checked = true; ft.autoStatus = st; S.ftStatus[sym.id] = st;
+    if (window.psychdleAwardXp) {
+      if (st === "sicher") window.psychdleAwardXp(20, "Freitext-Abruf", { correctDelta: 1 });
+      else if (st === "unsicher") window.psychdleAwardXp(8, "Freitext-Abruf (teilweise)");
+    }
+    saveS(); renderTab3Ft();
   }
 
   function startFtRev() {
@@ -1679,6 +1707,12 @@
     if (ev) ev.onclick = () => {
       vigRun.checked = true;
       const h = v.correct.filter(id => vigRun.sel.has(id)).length;
+      const extraWrong = [...vigRun.sel].filter(id => !v.correct.includes(id)).length;
+      const perfect = h === v.correct.length && extraWrong === 0;
+      const xp = h * 15 + (perfect ? 25 : 0);
+      if (xp > 0 && window.psychdleAwardXp) {
+        window.psychdleAwardXp(xp, `Fallvignette Befund (${h}/${v.correct.length})`, { correctDelta: h });
+      }
       S.vigTotalHits += h;
       S.vigTotalPossible += v.correct.length;
       // Bereiche mit übersehenen Symptomen automatisch aufklappen
@@ -1691,12 +1725,16 @@
       const qi = Number(b.dataset.eq), oi = Number(b.dataset.eo);
       vigRun.explAns[qi] = oi;
       S.vigExplTotal += 1;
-      if (oi === v.expl[qi].ans) S.vigExplHits += 1;
+      if (oi === v.expl[qi].ans) {
+        S.vigExplHits += 1;
+        if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Explorationsfrage", { correctDelta: 1 });
+      }
       saveS(); renderTab4();
     });
 
     const nc = document.getElementById("v-next-case");
     if (nc) nc.onclick = () => {
+      if (window.psychdleAwardXp) window.psychdleAwardXp(45, "Fallvignette abgeschlossen", { casesDelta: 1 });
       S.vigIdx += 1; saveS();
       vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set([4, 9]), search: "" };
       renderTab4();
@@ -1816,7 +1854,10 @@
     const sf = S.sfsf; if (sf.answered || sf.idx >= sf.queue.length) return;
     const sym = SYM_MAP[sf.queue[sf.idx]];
     sf.answered = true; sf.chosen = c;
-    if (c === sym.source) { sf.hits++; sf.streak++; } else { sf.streak = 0; sf.errors.push(sym.id); }
+    if (c === sym.source) {
+      sf.hits++; sf.streak++;
+      if (window.psychdleAwardXp) window.psychdleAwardXp(12, "S/F/SF-Sprint", { correctDelta: 1 });
+    } else { sf.streak = 0; sf.errors.push(sym.id); }
     saveS(); renderSfsf();
   }
   function nextSfsf() { S.sfsf.idx++; S.sfsf.answered = false; S.sfsf.chosen = null; saveS(); renderSfsf(); }
@@ -1873,7 +1914,14 @@
 
   function handleIcd(id, cat) {
     const it = icdG.items.find(x => x.id === id && !x.placed); if (!it) return;
-    if (it.cat === cat) { it.placed = true; icdG.sel = null; icdG.fb = ""; toast(`✓ ${it.label}`, "success"); }
+    if (it.cat === cat) {
+      it.placed = true; icdG.sel = null; icdG.fb = "";
+      const allDone = icdG.items.every(x => x.placed);
+      if (window.psychdleAwardXp) {
+        window.psychdleAwardXp(allDone ? 21 : 6, allDone ? "ICD-10-Eignung abgeschlossen" : "ICD-10-Eignung", { correctDelta: 1 });
+      }
+      toast(`✓ ${it.label}`, "success");
+    }
     else { icdG.mistakes++; icdG.fb = `❌ «${it.label}» gehört nicht in diese Spalte.`; }
     renderIcd();
   }
@@ -1942,7 +1990,10 @@
     bindExamBar(body);
     body.querySelectorAll("[data-eo]").forEach(b => b.onclick = () => {
       ex.chosen = Number(b.dataset.eo); ex.answered = true;
-      if (ex.chosen === q.ans) ex.hits++; else ex.errors.push(ex.queue[ex.idx]);
+      if (ex.chosen === q.ans) {
+        ex.hits++;
+        if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Prüfungsfrage", { correctDelta: 1 });
+      } else ex.errors.push(ex.queue[ex.idx]);
       saveS(); renderExam();
     });
     const nx = document.getElementById("ex-nx"); if (nx) nx.onclick = () => { ex.idx++; ex.answered = false; ex.chosen = null; saveS(); renderExam(); };

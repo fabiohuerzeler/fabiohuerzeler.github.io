@@ -65,6 +65,12 @@ export interface PlatformContextValue {
   dismissToast: (id: string) => void;
   pushToast: (toast: Omit<PlatformToast, 'id'>) => void;
   handleModuleStateUpdate: (moduleId: ModuleId, rawJson: string, isInitial?: boolean) => void;
+  awardDirectXp: (
+    moduleId: ModuleId,
+    xp: number,
+    reason?: string,
+    deltas?: { correctDelta?: number; casesDelta?: number },
+  ) => void;
   updateDisplayName: (name: string) => Promise<{ ok: boolean; error?: string }>;
   signInWithGoogle: () => Promise<{ ok: boolean; error?: string }>;
   signInWithEmail: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
@@ -340,6 +346,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   const pendingRegistrationNameRef = useRef<string | null>(null);
   const syncTimerRef = useRef<number | null>(null);
   const dirtyModulesRef = useRef<Set<ModuleId>>(new Set());
+  const recentDirectXpRef = useRef<{ moduleId: ModuleId; at: number } | null>(null);
 
   const pushToast = useCallback((toast: Omit<PlatformToast, 'id'>) => {
     const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -473,6 +480,24 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         casesCompleted: clampedCases,
       };
       setSyncStatus('synced');
+
+      // If rapid play exceeded a single anti-cheat sync step, flush the remainder cleanly
+      const latest = profileRef.current;
+      if (
+        latest.uid === uid &&
+        !latest.isGuest &&
+        (latest.xp > clampedXp ||
+          latest.totalCorrect > clampedCorrect ||
+          latest.casesCompleted > clampedCases)
+      ) {
+        if (syncTimerRef.current !== null) {
+          window.clearTimeout(syncTimerRef.current);
+        }
+        syncTimerRef.current = window.setTimeout(() => {
+          syncTimerRef.current = null;
+          void flushCloudSync().catch(() => {});
+        }, 1800);
+      }
     } catch (error) {
       setSyncStatus('error');
       handleFirestoreError(error, OperationType.WRITE, `users/${uid}`);
@@ -768,6 +793,96 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     return () => unsubscribe();
   }, [flushCloudSync, pushToast]);
 
+  const enqueueUnlockedBadges = useCallback((badgeIds: string[]) => {
+    if (badgeIds.length === 0) return;
+    const unlockedEvents: BadgeUnlockEvent[] = [];
+    for (const badgeId of badgeIds) {
+      const badgeDef = BADGES.find((b) => b.id === badgeId);
+      if (badgeDef) {
+        unlockedEvents.push({
+          id: badgeDef.id,
+          title: badgeDef.title,
+          description: badgeDef.description,
+          criteriaText: badgeDef.criteriaText,
+          icon: badgeDef.icon,
+          tier: badgeDef.tier,
+          tierLabel: badgeDef.tierLabel,
+          nextTierHint: badgeDef.nextTierHint,
+        });
+      }
+    }
+    if (unlockedEvents.length > 0) {
+      setBadgeUnlockQueue((prev) => {
+        const existingIds = new Set(prev.map((e) => e.id));
+        const uniqueNew = unlockedEvents.filter((e) => !existingIds.has(e.id));
+        return [...prev, ...uniqueNew];
+      });
+    }
+  }, []);
+
+  const awardDirectXp = useCallback(
+    (
+      moduleId: ModuleId,
+      xp: number,
+      reason = '',
+      deltas?: { correctDelta?: number; casesDelta?: number },
+    ) => {
+      const earnedXp = Math.min(MAX_XP_STEP_PER_SYNC, Math.max(0, Math.round(xp)));
+      if (earnedXp <= 0) return;
+
+      recentDirectXpRef.current = { moduleId, at: Date.now() };
+
+      const prevProfile = profileRef.current;
+      const currentWeek = getIsoWeekId();
+      const baseWeeklyXp = prevProfile.weekId === currentWeek ? prevProfile.weeklyXp : 0;
+      const nextXp = prevProfile.xp + earnedXp;
+      const nextWeeklyXp = Math.min(nextXp, baseWeeklyXp + earnedXp);
+      const nextLevel = computeLevelFromXp(nextXp);
+
+      const streakUpdate = computeUpdatedStreak(prevProfile.lastActiveDate, prevProfile.streak);
+      const safeCorrectDelta = Math.min(25, Math.max(0, Math.round(deltas?.correctDelta ?? 0)));
+      const safeCasesDelta = Math.min(5, Math.max(0, Math.round(deltas?.casesDelta ?? 0)));
+
+      const candidateProfile: UserProfile = {
+        ...prevProfile,
+        xp: nextXp,
+        weeklyXp: nextWeeklyXp,
+        weekId: currentWeek,
+        level: nextLevel,
+        streak: streakUpdate.streak,
+        longestStreak: Math.max(prevProfile.longestStreak, streakUpdate.streak),
+        lastActiveDate: streakUpdate.lastActiveDate,
+        totalCorrect: prevProfile.totalCorrect + safeCorrectDelta,
+        casesCompleted: prevProfile.casesCompleted + safeCasesDelta,
+      };
+
+      const nextBadges = evaluateBadges(candidateProfile);
+      const newlyUnlocked = nextBadges.filter((id) => !prevProfile.badges.includes(id));
+      candidateProfile.badges = nextBadges;
+
+      setProfile(candidateProfile);
+      profileRef.current = candidateProfile;
+
+      scheduleCloudSync(moduleId);
+
+      const cleanReason = reason.trim();
+      pushToast({
+        title: `+${earnedXp} XP`,
+        detail: cleanReason
+          ? `${MODULE_MAP[moduleId].title} · ${cleanReason}`
+          : `${MODULE_MAP[moduleId].title} · Gesamt ${nextXp.toLocaleString('de-CH')} XP`,
+        tone: 'xp',
+      });
+
+      if (nextLevel > prevProfile.level) {
+        setLevelUpEvent({ newLevel: nextLevel, totalXp: nextXp });
+      }
+
+      enqueueUnlockedBadges(newlyUnlocked);
+    },
+    [enqueueUnlockedBadges, pushToast, scheduleCloudSync],
+  );
+
   const handleModuleStateUpdate = useCallback(
     (moduleId: ModuleId, rawJson: string, isInitial = false) => {
       let parsedRaw: Record<string, unknown> | null = null;
@@ -788,7 +903,18 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       const deltaCorrect = Math.max(0, nextModProgress.correctCount - prevModProgress.correctCount);
       const deltaCases = Math.max(0, nextModProgress.casesCompleted - prevModProgress.casesCompleted);
 
-      const rawEarnedXp = isInitial ? 0 : deltaMastered * 15 + deltaCorrect * 10 + deltaCases * 40;
+      // Avoid double-counting XP if the game just reported complexity-weighted XP via awardDirectXp
+      const recentDirect = recentDirectXpRef.current;
+      const handledDirectly =
+        !isInitial &&
+        recentDirect !== null &&
+        recentDirect.moduleId === moduleId &&
+        Date.now() - recentDirect.at < 800;
+
+      const rawEarnedXp =
+        isInitial || handledDirectly
+          ? 0
+          : deltaMastered * 15 + deltaCorrect * 10 + deltaCases * 40;
       const earnedXp = Math.min(MAX_XP_STEP_PER_SYNC, rawEarnedXp);
 
       const currentWeek = getIsoWeekId();
@@ -818,11 +944,11 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         longestStreak: Math.max(prevProfile.longestStreak, streakUpdate.streak),
         lastActiveDate: streakUpdate.lastActiveDate,
         totalCorrect: Math.max(
-          prevProfile.totalCorrect + deltaCorrect,
+          prevProfile.totalCorrect + (handledDirectly ? 0 : deltaCorrect),
           Object.values(nextModules).reduce((s, m) => s + m.correctCount, 0),
         ),
         casesCompleted: Math.max(
-          prevProfile.casesCompleted + deltaCases,
+          prevProfile.casesCompleted + (handledDirectly ? 0 : deltaCases),
           Object.values(nextModules).reduce((s, m) => s + m.casesCompleted, 0),
         ),
         modules: nextModules,
@@ -852,32 +978,10 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (!isInitial && newlyUnlocked.length > 0) {
-        const unlockedEvents: BadgeUnlockEvent[] = [];
-        for (const badgeId of newlyUnlocked) {
-          const badgeDef = BADGES.find((b) => b.id === badgeId);
-          if (badgeDef) {
-            unlockedEvents.push({
-              id: badgeDef.id,
-              title: badgeDef.title,
-              description: badgeDef.description,
-              criteriaText: badgeDef.criteriaText,
-              icon: badgeDef.icon,
-              tier: badgeDef.tier,
-              tierLabel: badgeDef.tierLabel,
-              nextTierHint: badgeDef.nextTierHint,
-            });
-          }
-        }
-        if (unlockedEvents.length > 0) {
-          setBadgeUnlockQueue((prev) => {
-            const existingIds = new Set(prev.map((e) => e.id));
-            const uniqueNew = unlockedEvents.filter((e) => !existingIds.has(e.id));
-            return [...prev, ...uniqueNew];
-          });
-        }
+        enqueueUnlockedBadges(newlyUnlocked);
       }
     },
-    [pushToast, scheduleCloudSync],
+    [enqueueUnlockedBadges, pushToast, scheduleCloudSync],
   );
 
   const updateDisplayName = useCallback(
@@ -1163,6 +1267,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       dismissToast,
       pushToast,
       handleModuleStateUpdate,
+      awardDirectXp,
       updateDisplayName,
       signInWithGoogle,
       signInWithEmail,
@@ -1191,6 +1296,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       dismissToast,
       pushToast,
       handleModuleStateUpdate,
+      awardDirectXp,
       updateDisplayName,
       signInWithGoogle,
       signInWithEmail,

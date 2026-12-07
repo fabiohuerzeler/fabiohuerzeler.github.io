@@ -17,7 +17,7 @@ const CATEGORY_LABELS: Record<ModuleMode['category'], string> = {
 };
 
 export function ModulePage({ moduleId }: ModulePageProps) {
-  const { profile, iframeVersion, handleModuleStateUpdate } = usePlatform();
+  const { profile, iframeVersion, handleModuleStateUpdate, awardDirectXp } = usePlatform();
   const navigate = useNavigate();
   const mod = MODULE_MAP[moduleId] ?? MODULES[0];
   const progress = profile.modules[mod.id] ?? createEmptyModuleProgress(mod.id);
@@ -87,6 +87,18 @@ export function ModulePage({ moduleId }: ModulePageProps) {
       if (!data || typeof data !== 'object') return;
 
       if (
+        data.type === 'PSYCHDLE_AWARD_XP' &&
+        data.moduleId === moduleId &&
+        typeof data.xp === 'number' &&
+        data.xp > 0
+      ) {
+        awardDirectXp(moduleId, data.xp, typeof data.reason === 'string' ? data.reason : '', {
+          correctDelta: typeof data.correctDelta === 'number' ? data.correctDelta : 0,
+          casesDelta: typeof data.casesDelta === 'number' ? data.casesDelta : 0,
+        });
+      }
+
+      if (
         data.type === 'PSYCHDLE_MODULE_STATE' &&
         data.moduleId === moduleId &&
         typeof data.rawJson === 'string'
@@ -111,7 +123,7 @@ export function ModulePage({ moduleId }: ModulePageProps) {
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [moduleId, mod.modes, handleModuleStateUpdate]);
+  }, [moduleId, mod.modes, handleModuleStateUpdate, awardDirectXp]);
 
   const firstModeId = mod.modes[0]?.id ?? 'mindmap';
   const reviewCount = progress.uncertainCount + progress.repeatCount;

@@ -2514,14 +2514,23 @@ function saveState() {
   updateHeader();
 }
 
-function awardResult(isOk, xpAmount) {
+function awardResult(isOk, xpAmount, reason = '', meta = null) {
   state.totalCount++;
+  const allowPartial = Boolean(meta && meta.allowPartial);
+  const earned = (isOk || allowPartial) ? Math.max(0, Math.round(xpAmount || 0)) : 0;
   if (isOk) {
     state.correctCount++;
     state.streak++;
-    state.xp += xpAmount;
   } else {
     state.streak = 0;
+  }
+  if (earned > 0) {
+    state.xp += earned;
+    if (window.psychdleAwardXp) {
+      const correctDelta = meta && typeof meta.correctDelta === 'number' ? meta.correctDelta : (isOk ? 1 : 0);
+      const casesDelta = meta && typeof meta.casesDelta === 'number' ? meta.casesDelta : 0;
+      window.psychdleAwardXp(earned, reason, { correctDelta, casesDelta });
+    }
   }
   saveState();
 }
@@ -2998,12 +3007,11 @@ function evaluateCC(cid) {
   let fbClass = 'bad';
   let label = 'Noch lückenhaft → automatisch als «Wiederholen» eingestuft';
   if (ratio >= 0.55) {
-    autoStatus = 'sicher'; fbClass = 'ok'; label = 'Stark getroffen → automatisch als «Sicher» eingestuft (+15 XP)';
-    awardResult(true, 15);
+    autoStatus = 'sicher'; fbClass = 'ok'; label = 'Stark getroffen → automatisch als «Sicher» eingestuft (+20 XP)';
+    awardResult(true, 20, 'Konzept-Check');
   } else if (ratio >= 0.25) {
-    autoStatus = 'unsicher'; fbClass = 'warn'; label = 'Teilweise getroffen → automatisch als «Unsicher» eingestuft (+5 XP)';
-    state.xp += 5;
-    awardResult(false, 0);
+    autoStatus = 'unsicher'; fbClass = 'warn'; label = 'Teilweise getroffen → automatisch als «Unsicher» eingestuft (+8 XP)';
+    awardResult(false, 8, 'Konzept-Check (teilweise)', { allowPartial: true, correctDelta: 0 });
   } else {
     awardResult(false, 0);
   }
@@ -3220,11 +3228,12 @@ function checkMatch() {
   });
 
   const allOk = hits === matchPairsCurrent.length;
-  awardResult(allOk, hits * 5);
+  const earnedXp = hits * 5 + (allOk ? 10 : 0);
+  awardResult(allOk, earnedXp, `Linien-Verbinden (${hits}/${matchPairsCurrent.length})`, { allowPartial: true, correctDelta: hits });
   renderMatchBoard();
 
   document.getElementById('match-feedback').innerHTML = `<div class="feedback-box ${allOk?'ok':(hits>=4?'warn':'bad')}">
-    <strong>${hits} von ${matchPairsCurrent.length} Paaren korrekt!</strong> ${allOk ? '(+' + (hits*5) + ' XP)' : ''}
+    <strong>${hits} von ${matchPairsCurrent.length} Paaren korrekt!</strong> ${earnedXp > 0 ? '(+' + earnedXp + ' XP)' : ''}
     ${fixes.length > 0 ? `<ul style="margin:8px 0 0 18px;">${fixes.join('')}</ul>` : ''}
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="initMatchRound()">Nächste 6 Paare →</button></div>
   </div>`;
@@ -3328,6 +3337,7 @@ function showSortHint() {
 }
 
 function checkSort() {
+  if (sortChecked) return;
   const deck = SORT_DECKS[sortCurrentDeckKey];
   const unplaced = deck.cards.filter(c => sortPlacements[c.id] === 'pool');
   if (unplaced.length > 0) {
@@ -3343,11 +3353,12 @@ function checkSort() {
     else wrongs.push(`<li><strong>${esc(c.text)}</strong> gehört in: <em>${esc(bMap[c.bucket])}</em></li>`);
   });
   const allOk = hits === deck.cards.length;
-  awardResult(allOk, hits * 4);
+  const earnedXp = hits * 4 + (allOk ? 10 : 0);
+  awardResult(allOk, earnedXp, `Kategorien-Sortierer (${hits}/${deck.cards.length})`, { allowPartial: true, correctDelta: hits });
   renderSortBoard();
 
   document.getElementById('sort-feedback').innerHTML = `<div class="feedback-box ${allOk?'ok':(hits>=deck.cards.length*0.7?'warn':'bad')}">
-    <strong>${hits} von ${deck.cards.length} Karten richtig einsortiert!</strong> ${allOk ? '(+' + (hits*4) + ' XP)' : ''}
+    <strong>${hits} von ${deck.cards.length} Karten richtig einsortiert!</strong> ${earnedXp > 0 ? '(+' + earnedXp + ' XP)' : ''}
     ${wrongs.length > 0 ? `<ul style="margin:8px 0 0 18px;">${wrongs.join('')}</ul>` : ''}
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="initSortDeck()">Nochmals mischen</button></div>
   </div>`;
@@ -3464,7 +3475,7 @@ function answerMatrixL1(oi) {
     if (o === item.a) b.classList.add('correct');
     else if (i === oi && !ok) b.classList.add('wrong');
   });
-  awardResult(ok, 10);
+  awardResult(ok, 10, 'Matrix Stufe 1');
   document.getElementById('mx-fb').innerHTML = `<div class="feedback-box ${ok?'ok':'bad'}">
     <strong>${ok ? 'Richtig! (+10 XP)' : 'Nicht ganz.'}</strong> Gesucht war: <strong>${esc(item.a)}</strong>.
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="nextMatrix(1)">Nächste Aufgabe →</button></div>
@@ -3482,9 +3493,9 @@ function answerMatrixL2(chosen, oi) {
     if (o === item.a) b.classList.add('correct');
     else if (i === oi && !ok) b.classList.add('wrong');
   });
-  awardResult(ok, 12);
+  awardResult(ok, 15, 'Matrix Stufe 2');
   document.getElementById('mx-fb').innerHTML = `<div class="feedback-box ${ok?'ok':'bad'}">
-    <strong>${ok ? 'Korrekt eingeordnet! (+12 XP)' : 'Daneben.'}</strong> Diese Aussage steht in der Spalte <strong>${esc(item.a)}</strong>.
+    <strong>${ok ? 'Korrekt eingeordnet! (+15 XP)' : 'Daneben.'}</strong> Diese Aussage steht in der Spalte <strong>${esc(item.a)}</strong>.
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="nextMatrix(2)">Nächste Aufgabe →</button></div>
   </div>`;
 }
@@ -3520,9 +3531,10 @@ function checkMatrixL3() {
     }
   });
   const allOk = hits === 4;
-  awardResult(allOk, hits * 6);
+  const earnedXp = hits * 7 + (allOk ? 8 : 0);
+  awardResult(allOk, earnedXp, `Matrix Stufe 3 (${hits}/4)`, { allowPartial: true, correctDelta: allOk ? 1 : 0 });
   document.getElementById('mx-fb').innerHTML = `<div class="feedback-box ${allOk?'ok':(hits>=2?'warn':'bad')}">
-    <strong>${hits} von 4 Matrix-Feldern exakt getroffen!</strong> ${allOk ? '(+24 XP)' : ''}
+    <strong>${hits} von 4 Matrix-Feldern exakt getroffen!</strong> ${earnedXp > 0 ? '(+' + earnedXp + ' XP)' : ''}
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="nextMatrix(3)">Nächste Schule konstruieren →</button></div>
   </div>`;
 }
@@ -4331,7 +4343,7 @@ function answerDuel(did, oi) {
   if (ok) {
     if (!state.duelSolvedIds.includes(did)) state.duelSolvedIds.push(did);
     state.duelWrongIds = state.duelWrongIds.filter(x => x !== did);
-    awardResult(true, 12);
+    awardResult(true, 15, 'Abgrenzungs-Duell');
   } else {
     if (!state.duelWrongIds.includes(did)) state.duelWrongIds.push(did);
     awardResult(false, 0);
@@ -4347,7 +4359,7 @@ function answerDuel(did, oi) {
 
   document.getElementById('duel-fb').innerHTML = `
     <div class="feedback-box ${ok?'ok':'bad'}">
-      <div><strong>${ok ? 'Exakt abgegrenzt! (+12 XP)' : 'Nicht ganz – typische Kprim-Falle!'}</strong> Korrekt ist: <strong>${esc(d.answer)}</strong>.</div>
+      <div><strong>${ok ? 'Exakt abgegrenzt! (+15 XP)' : 'Nicht ganz – typische Kprim-Falle!'}</strong> Korrekt ist: <strong>${esc(d.answer)}</strong>.</div>
       <div style="margin-top:6px;">${esc(d.explanation)}</div>
       <div style="margin-top:10px;font-weight:800;font-size:0.84rem;">Direkte Gegenüberstellung (Trennkriterien):</div>
       ${tableHtml}
@@ -4501,12 +4513,11 @@ function checkFreetext(fid) {
 
   let st = 'wiederholen', cls = 'bad', title = 'Nicht erkannt → als «Wiederholen» gespeichert';
   if (res === 'exact') {
-    st = 'sicher'; cls = 'ok'; title = 'Exakt erkannt! (+15 XP) → als «Sicher» gespeichert';
-    awardResult(true, 15);
+    st = 'sicher'; cls = 'ok'; title = 'Exakt erkannt! (+20 XP) → als «Sicher» gespeichert';
+    awardResult(true, 20, 'Freitext-Erkennung');
   } else if (res === 'near') {
-    st = 'unsicher'; cls = 'warn'; title = 'Sehr nah dran (Tippfehler/Variante) (+6 XP) → als «Unsicher» gespeichert';
-    state.xp += 6;
-    awardResult(false, 0);
+    st = 'unsicher'; cls = 'warn'; title = 'Sehr nah dran (Tippfehler/Variante) (+8 XP) → als «Unsicher» gespeichert';
+    awardResult(false, 8, 'Freitext-Erkennung (nah dran)', { allowPartial: true, correctDelta: 0 });
   } else {
     awardResult(false, 0);
   }
@@ -4651,7 +4662,7 @@ function renderCaseLab() {
             }).join('')}
           </div>
           ${answered ? `<div class="feedback-box ${chosen===qObj.answer?'ok':'bad'}" style="margin-top:10px;padding:10px 12px;font-size:0.86rem;">
-            <strong>${chosen===qObj.answer ? 'Richtig! (+10 XP)' : 'Nicht ganz.'}</strong> ${esc(qObj.expl)}
+            <strong>${chosen===qObj.answer ? 'Richtig! (+20 XP)' : 'Nicht ganz.'}</strong> ${esc(qObj.expl)}
           </div>` : ''}
         </div>`;
       }).join('')}
@@ -4756,7 +4767,9 @@ function checkCaseStage1() {
   const hits = cs.targets.filter(id => caseSelectedIds.has(id)).length;
   const extras = Array.from(caseSelectedIds).filter(id => !cs.targets.includes(id)).length;
   const good = hits >= Math.ceil(cs.targets.length * 0.6) && extras <= 2;
-  awardResult(good, hits * 8);
+  const perfect = hits === cs.targets.length && extras === 0;
+  const earnedXp = hits * 12 + (perfect ? 20 : 0);
+  awardResult(good, earnedXp, `Falllabor Stufe 1 (${hits}/${cs.targets.length})`, { allowPartial: true, correctDelta: hits });
   renderCaseLab();
 }
 
@@ -4765,11 +4778,14 @@ function answerCaseStage2(qi, oi) {
   const cs = CASES[state.caseIdx];
   caseStage2Answered[qi] = oi;
   const ok = oi === cs.stage2[qi].answer;
-  awardResult(ok, 10);
-  if (Object.keys(caseStage2Answered).length === cs.stage2.length && !state.caseDoneIds.includes(cs.id)) {
+  const completesCase = Object.keys(caseStage2Answered).length === cs.stage2.length;
+  const newlyDone = completesCase && !state.caseDoneIds.includes(cs.id);
+  if (newlyDone) {
     state.caseDoneIds.push(cs.id);
-    saveState();
   }
+  const earnedXp = (ok ? 20 : 0) + (completesCase ? 45 : 0);
+  const label = completesCase ? 'Therapiefall abgeschlossen' : 'Falllabor Vertiefung';
+  awardResult(ok, earnedXp, label, { allowPartial: completesCase, correctDelta: ok ? 1 : 0, casesDelta: newlyDone ? 1 : 0 });
   renderCaseLab();
 }
 
@@ -5424,7 +5440,7 @@ function answerSprint(oi) {
   if (ok) {
     if (!state.sprintSolvedIds.includes(sid)) state.sprintSolvedIds.push(sid);
     state.sprintWrongIds = state.sprintWrongIds.filter(x => x !== sid);
-    awardResult(true, 10);
+    awardResult(true, 12, 'Voll-Deck-Sprint');
   } else {
     if (!state.sprintWrongIds.includes(sid)) state.sprintWrongIds.push(sid);
     awardResult(false, 0);
@@ -5432,7 +5448,7 @@ function answerSprint(oi) {
 
   const rightText = sprintCurrentOpts.find(o => o.isCorrect).text;
   document.getElementById('sp-fb').innerHTML = `<div class="feedback-box ${ok?'ok':'bad'}">
-    <strong>${ok ? 'Treffer! (+10 XP)' : 'Daneben.'}</strong> Korrekt: <strong>${esc(rightText)}</strong>.
+    <strong>${ok ? 'Treffer! (+12 XP)' : 'Daneben.'}</strong> Korrekt: <strong>${esc(rightText)}</strong>.
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="nextSprint()">Weiter (Enter) →</button></div>
   </div>`;
 }
@@ -5573,7 +5589,7 @@ function answerWandel(wid, oi) {
   if (ok) {
     if (!state.wandelSolvedIds.includes(wid)) state.wandelSolvedIds.push(wid);
     state.wandelWrongIds = state.wandelWrongIds.filter(x => x !== wid);
-    awardResult(true, 12);
+    awardResult(true, 15, 'Wandelkarte');
   } else {
     if (!state.wandelWrongIds.includes(wid)) state.wandelWrongIds.push(wid);
     awardResult(false, 0);
@@ -5582,7 +5598,7 @@ function answerWandel(wid, oi) {
   // Vergleichskaestchen erst NACH Antwort einblenden (kein Spoiler!)
   document.getElementById('wd-fb').innerHTML = `
     <div class="feedback-box ${ok?'ok':'bad'}">
-      <strong>${ok ? 'Richtig erkannt! (+12 XP)' : 'Nicht ganz.'}</strong> Hier der direkte Wandel-Vergleich:
+      <strong>${ok ? 'Richtig erkannt! (+15 XP)' : 'Nicht ganz.'}</strong> Hier der direkte Wandel-Vergleich:
       <div class="wandel-grid">
         <div class="wandel-box old">
           <div class="wandel-box-title">${esc(w.oldTitle)}</div>
@@ -5755,13 +5771,13 @@ function answerMCAtyp(mid, oi) {
   if (ok) {
     if (!state.mcSolvedIds.includes(mid)) state.mcSolvedIds.push(mid);
     state.mcWrongIds = state.mcWrongIds.filter(x => x !== mid);
-    awardResult(true, 15);
+    awardResult(true, 20, 'A-Typ Prüfungsfrage');
   } else {
     if (!state.mcWrongIds.includes(mid)) state.mcWrongIds.push(mid);
     awardResult(false, 0);
   }
   document.getElementById('mc-fb').innerHTML = `<div class="feedback-box ${ok?'ok':'bad'}">
-    <strong>${ok ? 'Richtig! (1.0 Punkt · +15 XP)' : 'Falsch (0 Punkte).'}</strong> ${esc(item.expl)}
+    <strong>${ok ? 'Richtig! (1.0 Punkt · +20 XP)' : 'Falsch (0 Punkte).'}</strong> ${esc(item.expl)}
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="nextMC()">Nächste Prüfungsfrage →</button></div>
   </div>`;
 }
@@ -5790,11 +5806,10 @@ function checkMCKprim(mid) {
   if (fullOk) {
     if (!state.mcSolvedIds.includes(mid)) state.mcSolvedIds.push(mid);
     state.mcWrongIds = state.mcWrongIds.filter(x => x !== mid);
-    awardResult(true, 20);
+    awardResult(true, 30, 'Kprim (4/4)');
   } else if (pts === 0.5) {
     if (!state.mcWrongIds.includes(mid)) state.mcWrongIds.push(mid);
-    state.xp += 8;
-    awardResult(false, 0);
+    awardResult(false, 15, 'Kprim (3/4 Teilpunkte)', { allowPartial: true, correctDelta: 0 });
   } else {
     if (!state.mcWrongIds.includes(mid)) state.mcWrongIds.push(mid);
     awardResult(false, 0);
@@ -5802,7 +5817,7 @@ function checkMCKprim(mid) {
 
   const cls = pts === 1 ? 'ok' : (pts === 0.5 ? 'warn' : 'bad');
   document.getElementById('mc-fb').innerHTML = `<div class="feedback-box ${cls}">
-    <strong>${correctCnt} von 4 Aussagen korrekt → ${pts.toFixed(1)} von 1.0 Kprim-Punkten!</strong> ${pts===1 ? '(+20 XP)' : (pts===0.5 ? '(+8 XP · für Wiederholung vorgemerkt)' : '(für Wiederholung vorgemerkt)')}
+    <strong>${correctCnt} von 4 Aussagen korrekt → ${pts.toFixed(1)} von 1.0 Kprim-Punkten!</strong> ${pts===1 ? '(+30 XP)' : (pts===0.5 ? '(+15 XP · für Wiederholung vorgemerkt)' : '(für Wiederholung vorgemerkt)')}
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="nextMC()">Nächste Prüfungsfrage →</button></div>
   </div>`;
 }
@@ -6146,9 +6161,8 @@ function recordExamAnswer(points, xp, fbHtml) {
   const t = ex.tasks[ex.idx];
   ex.results.push({ uid: t.uid, block: t.block, type: t.type, points, maxPoints: 1, hintUsed: examCurrentHintUsed });
   ex.xpEarned = (ex.xpEarned || 0) + xp;
-  if (points >= 1) awardResult(true, xp);
-  else { state.xp += xp; awardResult(false, 0); }
-  saveState();
+  const typeLabel = EXAM_TYPE_LABELS[t.type] || '30er-Prüfung';
+  awardResult(points >= 1, xp, `Prüfung · ${typeLabel}`, { allowPartial: xp > 0, correctDelta: points >= 1 ? 1 : 0 });
 
   const isLast = ex.idx + 1 >= ex.tasks.length;
   document.getElementById('exam-fb').innerHTML = fbHtml + `<div class="action-row"><button class="btn btn-primary" onclick="advanceExam()">${isLast ? 'Auswertung &amp; Sum-Up anzeigen →' : 'Nächste Aufgabe (' + (ex.idx + 2) + '/30) →'}</button></div>`;
@@ -6165,8 +6179,8 @@ function submitExamChoice(oi) {
     else if (i === oi && !ok) btn.classList.add('wrong');
   });
   const rightTxt = examCurrentShuffled.find(o => o.isCorrect).text;
-  const fb = `<div class="feedback-box ${ok?'ok':'bad'}"><strong>${ok ? 'Richtig! (1.0 Pkt · +12 XP)' : 'Falsch (0 Pkt).'}</strong> ${!ok ? 'Korrekt: <strong>' + esc(rightTxt) + '</strong>. ' : ''}${esc(examCurrentExpl)}</div>`;
-  recordExamAnswer(ok ? 1 : 0, ok ? 12 : 0, fb);
+  const fb = `<div class="feedback-box ${ok?'ok':'bad'}"><strong>${ok ? 'Richtig! (1.0 Pkt · +15 XP)' : 'Falsch (0 Pkt).'}</strong> ${!ok ? 'Korrekt: <strong>' + esc(rightTxt) + '</strong>. ' : ''}${esc(examCurrentExpl)}</div>`;
+  recordExamAnswer(ok ? 1 : 0, ok ? 15 : 0, fb);
 }
 
 function submitExamKprim(mid) {
@@ -6188,7 +6202,7 @@ function submitExamKprim(mid) {
     ex.innerHTML = `<strong>${ok ? '✓ Korrekt' : '✕ Falsch'} (${st.ok ? 'Richtig' : 'Falsch'}):</strong> ${esc(st.e)}`;
   });
   const pts = hits === 4 ? 1.0 : (hits === 3 ? 0.5 : 0.0);
-  const xp = hits === 4 ? 18 : (hits === 3 ? 8 : 0);
+  const xp = hits === 4 ? 28 : (hits === 3 ? 14 : 0);
   const cls = pts === 1 ? 'ok' : (pts === 0.5 ? 'warn' : 'bad');
   const fb = `<div class="feedback-box ${cls}"><strong>${hits}/4 Aussagen korrekt → ${pts.toFixed(1)} von 1.0 Kprim-Punkten!</strong> ${xp>0 ? '(+'+xp+' XP)' : ''}</div>`;
   recordExamAnswer(pts, xp, fb);
@@ -6203,9 +6217,9 @@ function submitExamFreetext(fid) {
   btn.disabled = true;
   document.getElementById('ex-ft-input').disabled = true;
   const pts = res === 'exact' ? 1.0 : (res === 'near' ? 0.5 : 0.0);
-  const xp = res === 'exact' ? 15 : (res === 'near' ? 6 : 0);
+  const xp = res === 'exact' ? 20 : (res === 'near' ? 8 : 0);
   const cls = pts === 1 ? 'ok' : (pts === 0.5 ? 'warn' : 'bad');
-  const fb = `<div class="feedback-box ${cls}"><strong>${pts===1 ? 'Exakt erkannt! (1.0 Pkt · +15 XP)' : (pts===0.5 ? 'Fast richtig (Tippfehler/Variante · 0.5 Pkt · +6 XP)' : 'Nicht erkannt (0 Pkt).')}</strong> Gesucht: <strong>${esc(ft.answer)}</strong>.</div>`;
+  const fb = `<div class="feedback-box ${cls}"><strong>${pts===1 ? 'Exakt erkannt! (1.0 Pkt · +20 XP)' : (pts===0.5 ? 'Fast richtig (Tippfehler/Variante · 0.5 Pkt · +8 XP)' : 'Nicht erkannt (0 Pkt).')}</strong> Gesucht: <strong>${esc(ft.answer)}</strong>.</div>`;
   recordExamAnswer(pts, xp, fb);
 }
 
@@ -6244,6 +6258,12 @@ function finishExamAndRenderSumUp() {
   // Save to persistent history once
   if (!ex.finished) {
     ex.finished = true;
+    const bonusXp = Math.max(30, Math.min(120, Math.round(30 + totalPct * 0.9)));
+    state.xp += bonusXp;
+    ex.xpEarned = (ex.xpEarned || 0) + bonusXp;
+    if (window.psychdleAwardXp) {
+      window.psychdleAwardXp(bonusXp, `30er-Prüfung abgeschlossen (${totalPct}%)`);
+    }
     const now = new Date();
     const dateStr = now.toLocaleDateString('de-CH') + ' ' + now.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
     state.examHistory.push({

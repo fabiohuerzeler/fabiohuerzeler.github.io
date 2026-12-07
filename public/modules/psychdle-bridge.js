@@ -63,6 +63,21 @@
     });
   }
 
+  // Direct complexity-weighted XP channel for all module games & exercises
+  window.psychdleAwardXp = function (xp, reason, meta) {
+    var amount = Math.round(Number(xp) || 0);
+    if (amount <= 0) return;
+    var opts = meta && typeof meta === 'object' ? meta : {};
+    postToParent({
+      type: 'PSYCHDLE_AWARD_XP',
+      moduleId: moduleId,
+      xp: amount,
+      reason: String(reason || ''),
+      correctDelta: Math.max(0, Math.round(Number(opts.correctDelta) || 0)),
+      casesDelta: Math.max(0, Math.round(Number(opts.casesDelta) || 0))
+    });
+  };
+
   // 1. Update-safe localStorage interception (getItem + setItem) BEFORE module scripts run
   try {
     var origGetItem = Storage.prototype.getItem;
