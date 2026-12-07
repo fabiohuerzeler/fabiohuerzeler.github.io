@@ -7,7 +7,7 @@ export function ToastStack() {
 
   return (
     <div
-      className="pointer-events-none fixed bottom-20 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2 md:bottom-5"
+      className="pointer-events-none fixed left-1/2 top-16 z-50 flex w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 flex-col gap-2 sm:left-auto sm:right-5 sm:translate-x-0"
       aria-live="polite"
     >
       {toasts.map((toast) => {
