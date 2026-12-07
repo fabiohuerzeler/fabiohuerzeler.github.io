@@ -171,8 +171,11 @@ export function HubPage() {
                     </span>
                   </div>
 
-                  <h3 className="mt-2 text-xl font-bold tracking-tight text-slate-900 group-hover:text-[#005A9C]">
-                    {mod.title}
+                  <h3 className="mt-2 flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 group-hover:text-[#005A9C]">
+                    <span className="text-xl leading-none" aria-hidden="true">
+                      {mod.emoji}
+                    </span>
+                    <span>{mod.title}</span>
                   </h3>
                   <p className="mt-0.5 text-sm font-medium text-slate-700">{mod.subtitle}</p>
                   <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{mod.description}</p>

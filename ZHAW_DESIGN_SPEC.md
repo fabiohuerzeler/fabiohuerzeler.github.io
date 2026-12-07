@@ -17,8 +17,9 @@ Dieses Dokument definiert den verbindlichen visuellen Stil (**Klares akademische
 - **Kein doppelter Rahmen / kein Start-Screen im Modul:**
   - Die **Übersicht («Was möchtest du heute trainieren?»)**, die obere Fach-Navigation und die Tab-Leiste werden zentral von Psychdle Hub gerendert.
   - Module sollen deshalb **keinen** eigenen Startbildschirm («Direkt zur App») und keinen dunklen Header mitbringen; beim Einbau blendet `/modules/zhaw-theme.css` interne Header/Startscreens automatisch aus.
-- **Formulierungen:**
+- **Formulierungen & Orientierungs-Emojis:**
   - Konsistente Begriffe: **Fach / Modul**, **Übersicht**, **Trainingsbereich**, **Direkt starten** (nie «Direkt zur App» oder «Unterapp»).
+  - Einheitliche Navigations-Emojis für schnelles Scannen: `🏠` Übersicht, `🗺️` Mindmap/Board, `✍️` Definitionen, `🧩` Matrix, `🔗` Verbinden & Zuordnen, `⚔️` Abgrenzung/Duell, `🩺` Klinische Fälle/Labor, `⚡` Sprint & Prüfung.
   - Schweizer Rechtschreibung (`ss` statt `ß`).
 
 ## 2. Einheitliche Controls & feste Positionen

@@ -10,10 +10,10 @@ interface ModulePageProps {
 }
 
 const CATEGORY_LABELS: Record<ModuleMode['category'], string> = {
-  lernen: 'Grundlagen & Überblick',
-  ueben: 'Aktives Training',
-  fall: 'Klinische Fälle',
-  pruefung: 'Prüfungssimulation',
+  lernen: '📖 Grundlagen & Überblick',
+  ueben: '🎯 Aktives Training',
+  fall: '🩺 Klinische Fälle',
+  pruefung: '🎓 Prüfungssimulation',
 };
 
 export function ModulePage({ moduleId }: ModulePageProps) {
@@ -134,11 +134,9 @@ export function ModulePage({ moduleId }: ModulePageProps) {
             <span className="h-4 w-px bg-slate-200 shrink-0" aria-hidden="true" />
 
             <div className="flex min-w-0 items-center gap-2">
-              <span
-                className="h-2.5 w-2.5 rounded-xs shrink-0"
-                style={{ backgroundColor: mod.accentColor }}
-                aria-hidden="true"
-              />
+              <span className="text-base leading-none shrink-0" aria-hidden="true">
+                {mod.emoji}
+              </span>
               <h1 className="truncate text-sm font-bold text-slate-900">{mod.title}</h1>
               <span className="hidden text-xs text-slate-500 md:inline truncate">
                 · {mod.subtitle}
@@ -156,13 +154,14 @@ export function ModulePage({ moduleId }: ModulePageProps) {
                     key={m.id}
                     type="button"
                     onClick={() => navigate(m.route)}
-                    className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
                       active
                         ? 'bg-white text-[#005A9C] shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    {m.shortTitle}
+                    <span aria-hidden="true">{m.emoji}</span>
+                    <span>{m.shortTitle}</span>
                   </button>
                 );
               })}
@@ -177,7 +176,7 @@ export function ModulePage({ moduleId }: ModulePageProps) {
             >
               {MODULES.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.title}
+                  {m.emoji} {m.title}
                 </option>
               ))}
             </select>
@@ -220,13 +219,14 @@ export function ModulePage({ moduleId }: ModulePageProps) {
                 setActiveTab('overview');
                 activeTabRef.current = 'overview';
               }}
-              className={`relative min-h-[42px] px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:text-[13px] ${
+              className={`relative inline-flex min-h-[42px] items-center gap-1.5 px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:text-[13px] ${
                 activeTab === 'overview'
                   ? 'text-[#005A9C] after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-[#005A9C]'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Übersicht
+              <span aria-hidden="true">🏠</span>
+              <span>Übersicht</span>
             </button>
 
             {mod.modes.map((mode) => {
@@ -236,13 +236,14 @@ export function ModulePage({ moduleId }: ModulePageProps) {
                   key={mode.id}
                   type="button"
                   onClick={() => openMode(mode.id)}
-                  className={`relative min-h-[42px] px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:text-[13px] ${
+                  className={`relative inline-flex min-h-[42px] items-center gap-1.5 px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:text-[13px] ${
                     isSelected
                       ? 'text-[#005A9C] after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-[#005A9C]'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  {mode.label}
+                  <span aria-hidden="true">{mode.emoji}</span>
+                  <span>{mode.label}</span>
                 </button>
               );
             })}
@@ -355,10 +356,18 @@ export function ModulePage({ moduleId }: ModulePageProps) {
                       <span className="font-medium">{CATEGORY_LABELS[mode.category]}</span>
                       <span className="font-mono-num text-slate-400">0{idx + 1}</span>
                     </div>
-                    <h4 className="mt-1.5 text-base font-bold text-slate-900 group-hover:text-[#005A9C]">
-                      {mode.label}
-                    </h4>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                    <div className="mt-2.5 flex items-center gap-2.5">
+                      <span
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-lg leading-none"
+                        aria-hidden="true"
+                      >
+                        {mode.emoji}
+                      </span>
+                      <h4 className="text-base font-bold text-slate-900 group-hover:text-[#005A9C]">
+                        {mode.label}
+                      </h4>
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
                       {mode.description}
                     </p>
                   </div>

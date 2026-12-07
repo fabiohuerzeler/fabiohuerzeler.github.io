@@ -9,6 +9,7 @@ import type {
 export const MODULES: ModuleConfig[] = [
   {
     id: 'amdpdle',
+    emoji: '🧠',
     route: '/amdpdle',
     iframeSrc: '/modules/amdpdle/index.html',
     storageKey: 'amdpdle_beta_v1_state',
@@ -29,30 +30,35 @@ export const MODULES: ModuleConfig[] = [
     modes: [
       {
         id: 'mindmap',
+        emoji: '🗺️',
         label: 'Mindmap & Selbstcheck',
         description: 'Alle 12 Befundbereiche und 100 Kernsymptome systematisch durchgehen und selbst einschätzen.',
         category: 'lernen',
       },
       {
         id: 'connect',
+        emoji: '🔗',
         label: 'Verbinden & Zuordnen',
         description: 'Symptome, Definitionen und Befundbereiche per Linien- und Zuordnungs-Training festigen.',
         category: 'ueben',
       },
       {
         id: 'duel',
+        emoji: '⚔️',
         label: 'Abgrenzung & Freitext',
         description: 'Typische Verwechslungsgefahren trennen und Fachbegriffe im Freitext aktiv abrufen.',
         category: 'ueben',
       },
       {
         id: 'vignettes',
+        emoji: '🩺',
         label: 'Fallvignetten',
         description: '20 klinische Fallvignetten mit Befundmarkierung und Explorationsfragen bearbeiten.',
         category: 'fall',
       },
       {
         id: 'basics',
+        emoji: '⚡',
         label: 'S/F/SF & Prüfung',
         description: 'Selbst-/Fremdbeurteilung (S/F/SF), Grundlagen und Prüfungsfragen unter Zeitdruck trainieren.',
         category: 'pruefung',
@@ -61,6 +67,7 @@ export const MODULES: ModuleConfig[] = [
   },
   {
     id: 'icddle',
+    emoji: '📋',
     route: '/icddle',
     iframeSrc: '/modules/icddle/index.html',
     storageKey: 'icddle_beta_v2_state',
@@ -81,36 +88,42 @@ export const MODULES: ModuleConfig[] = [
     modes: [
       {
         id: 'mindmap',
+        emoji: '🗺️',
         label: 'Mindmap & Kriterien',
         description: '10 Diagnosegruppen und 60 ICD-10 Störungen strukturiert erkunden und abfragen.',
         category: 'lernen',
       },
       {
         id: 'matrix',
+        emoji: '🧩',
         label: 'Matrix-Trainer',
         description: 'ICD-10 Codes, Kategorien und Subtypen in drei Schwierigkeitsstufen sicher beherrschen.',
         category: 'ueben',
       },
       {
         id: 'connect',
+        emoji: '🔗',
         label: 'Verbinden & Zuordnen',
         description: 'Diagnosen, Leitsymptome und Gruppen verknüpfen und korrekt einsortieren.',
         category: 'ueben',
       },
       {
         id: 'duel',
+        emoji: '⚔️',
         label: 'DD-Duell & Freitext',
         description: 'Differentialdiagnosen trennscharf abgrenzen und Codes aktiv im Freitext benennen.',
         category: 'ueben',
       },
       {
         id: 'lab',
+        emoji: '🩺',
         label: 'Diagnose-Labor',
         description: '15 klinische Fallvignetten Schritt für Schritt codieren und klinisch begründen.',
         category: 'fall',
       },
       {
         id: 'exam',
+        emoji: '⚡',
         label: 'Zeitkriterien & Prüfung',
         description: 'Zeitkriterien, ICD-11-Änderungen und Multiple-Choice-Prüfungsfragen trainieren.',
         category: 'pruefung',
@@ -119,6 +132,7 @@ export const MODULES: ModuleConfig[] = [
   },
   {
     id: 'kvtdle',
+    emoji: '🎯',
     route: '/kvtdle',
     iframeSrc: '/modules/kvtdle/index.html',
     storageKey: 'kvtdle_v1_state',
@@ -139,36 +153,42 @@ export const MODULES: ModuleConfig[] = [
     modes: [
       {
         id: 'board',
+        emoji: '🗺️',
         label: '10-Kachel-Board',
         description: 'Die 10 Bausteine der KVT-Fallkonzeption (Situativ, Kontext, Therapie) im Überblick trainieren.',
         category: 'lernen',
       },
       {
         id: 'defs',
+        emoji: '✍️',
         label: 'Definitions-Check',
         description: '36 KVT-Kernbegriffe im Freitext definieren und anhand der Musterlösung selbst bewerten.',
         category: 'lernen',
       },
       {
         id: 'sys',
+        emoji: '🔗',
         label: 'Verbinden & Matrix',
         description: 'SORCK-Elemente, Verstärkungsprinzipien und Verfahren verbinden, sortieren und zuordnen.',
         category: 'ueben',
       },
       {
         id: 'duel',
+        emoji: '⚔️',
         label: 'Abgrenzung & Freitext',
         description: 'KVT-Konzepte im Direktvergleich abgrenzen und in Beispielsätzen erkennen.',
         category: 'ueben',
       },
       {
         id: 'cases',
+        emoji: '🩺',
         label: 'Fall-Nachweis-Labor',
         description: '6 vollständige KVT-Prüfungsfälle kachelweise analysieren und belegen.',
         category: 'fall',
       },
       {
         id: 'sprint',
+        emoji: '⚡',
         label: 'Sprint & 30er-Prüfung',
         description: 'Tempotraining, Vergleichskarten und 30-Aufgaben-Prüfungssimulation mit Auswertung.',
         category: 'pruefung',
@@ -177,6 +197,7 @@ export const MODULES: ModuleConfig[] = [
   },
   {
     id: 'freuddle',
+    emoji: '🛋️',
     route: '/freuddle',
     iframeSrc: '/modules/freuddle/index.html',
     storageKey: 'psydyn_b3_state',
@@ -197,30 +218,35 @@ export const MODULES: ModuleConfig[] = [
     modes: [
       {
         id: 'tab1',
+        emoji: '🗺️',
         label: 'Mindmap & Konzepte',
         description: '6 Theorieblöcke und 81 psychodynamische Konzepte erkunden und aktiv abfragen.',
         category: 'lernen',
       },
       {
         id: 'tab2',
+        emoji: '🔗',
         label: 'Verbinden & Matrix',
         description: 'Schulen, Epochen, Autorinnen/Autoren und Techniken in der 3-Stufen-Matrix üben.',
         category: 'ueben',
       },
       {
         id: 'tab3',
+        emoji: '⚔️',
         label: 'Abgrenzung & Freitext',
         description: 'Konflikt- vs. Strukturmodell, Abwehrmechanismen und Fachbegriffe abgrenzen.',
         category: 'ueben',
       },
       {
         id: 'tab4',
+        emoji: '🩺',
         label: 'Fall- & Therapielabor',
         description: '12 klinische Fallbeispiele psychodynamisch einordnen und Interventionen wählen.',
         category: 'fall',
       },
       {
         id: 'tab5',
+        emoji: '⚡',
         label: 'Sprint & A-Typ/Kprim',
         description: 'Schnellrunde, Theorie-Wandel und realistische A-Typ- sowie Kprim-Prüfungssimulation.',
         category: 'pruefung',

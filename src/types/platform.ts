@@ -3,6 +3,7 @@ export type ModuleId = string;
 
 export interface ModuleMode {
   id: string;
+  emoji: string;
   label: string;
   description: string;
   category: 'lernen' | 'ueben' | 'fall' | 'pruefung';
@@ -10,6 +11,7 @@ export interface ModuleMode {
 
 export interface ModuleConfig {
   id: ModuleId;
+  emoji: string;
   route: string;
   iframeSrc: string;
   storageKey: string;
