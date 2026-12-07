@@ -8,6 +8,7 @@
    - On `update`: `xp >= existing().xp && xp <= existing().xp + 250`, `weeklyXp` increases by at most `+250` within the same `weekId` or resets to `0..250` on a new `weekId`, and `level == int(xp / 250) + 1`.
 4. **Atomic Profile-Leaderboard Consistency**: Updating `leaderboard/{userId}` verifies via `getAfter()` that `users/{userId}.xp == incoming().xp` and `users/{userId}.displayName == incoming().displayName`.
 5. **Temporal & Structural Integrity**: Server timestamps (`request.time`), immutable `uid` and `createdAt`, strict `hasAll`/`hasOnly` keys, and explicit `.size()` checks on every string, list, and map.
+6. **Feedback & Contact Privacy**: `feedback/{feedbackId}` may contain optional `contactEmail`; readable only by the submitting user (`resource.data.uid == request.auth.uid`) or the verified platform admin (`request.auth.token.email == 'fabio.huerzeler@gmail.com' && request.auth.token.email_verified == true`). Only the admin may toggle `status` (`open` / `resolved`).
 
 ## 2. The "Dirty Dozen" Attack Payloads (All MUST Return PERMISSION_DENIED)
 1. **Cross-User Profile Read**: Authenticated user B attempts `get(/users/userA)` -> DENIED.
@@ -17,8 +18,8 @@
 5. **XP Rollback / Negative XP**: User A updates `users/userA` with `xp: -50` or `xp < existing.xp` -> DENIED.
 6. **Level Spoofing**: User A sets `xp: 100, level: 99` -> DENIED (`level != int(xp/250)+1`).
 7. **Leaderboard Desync Cheat**: User A writes `leaderboard/userA` with `xp: existing.xp + 200` without atomically updating `users/userA` -> DENIED (`getAfter` mismatch).
-8. **Shadow / Ghost Field Injection**: User A adds `{ isAdmin: true }` or `{ email: "leak@x.ch" }` to `leaderboard/userA` -> DENIED (`hasOnly` rejection).
+8. **Shadow / Ghost Field Injection**: User A adds `{ isAdmin: true }` or `{ email: "leak@x.ch" }` to `leaderboard/userA` or `feedback/f1` -> DENIED (`hasOnly` rejection).
 9. **Client Timestamp Spoofing**: User A sends `updatedAt: Timestamp.fromDate(new Date('2099-01-01'))` -> DENIED (`!= request.time`).
-10. **ID Poisoning / Invalid Module ID**: User A writes to `/users/userA/modules/fake_module` -> DENIED (`isValidModuleId`).
-11. **String / Array DoS Exhaustion**: User A submits a 50KB `displayName` or 500-element `badges` array -> DENIED (`.size()` limits).
-12. **Unauthenticated Leaderboard Read**: Anonymous / unauthenticated client queries `leaderboard` -> DENIED (`isSignedIn()`).
+10. **ID Poisoning / Invalid Module ID**: User A writes to `/users/userA/modules/fake!module` -> DENIED (`isValidModuleId`).
+11. **String / Array DoS Exhaustion**: User A submits a 50KB `displayName`, 50KB `message`, or 500-element `badges` array -> DENIED (`.size()` limits).
+12. **Feedback Cross-Read & Unverified Admin Spoof**: User B reads User A's `feedback/{id}` or sets `status: 'resolved'` with `email_verified: false` -> DENIED.

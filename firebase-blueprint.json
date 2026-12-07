@@ -241,6 +241,82 @@
         "isPublic",
         "updatedAt"
       ]
+    },
+    "FeedbackEntry": {
+      "title": "FeedbackEntry",
+      "description": "User-submitted content error report, technical bug report, or platform improvement suggestion.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the submitting user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "description": "Pseudonym of the submitting learner."
+        },
+        "contactEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional reply email address (private to submitter and platform admin)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["content_error", "technical_error", "suggestion"],
+          "description": "Type of report: content error, technical bug, or general feedback/suggestion."
+        },
+        "moduleId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "description": "Affected module slug or 'general' for platform-wide feedback."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Short summary of the report or suggestion."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Detailed description of the error or suggestion."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "resolved"],
+          "description": "Processing status managed by the platform admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last status change."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "contactEmail",
+        "category",
+        "moduleId",
+        "subject",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -255,6 +331,10 @@
     "/leaderboard/{userId}": {
       "schema": { "$ref": "#/entities/LeaderboardEntry" },
       "description": "PII-free leaderboard projection readable by authenticated users and writable only by the owner in sync with users/{userId}."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackEntry" },
+      "description": "Private bug reports, content error notices, and improvement suggestions readable by the submitter and verified platform admin."
     }
   }
 }

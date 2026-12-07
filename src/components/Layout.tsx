@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { BookOpen, LayoutGrid, Trophy, User } from 'lucide-react';
+import { BookOpen, LayoutGrid, MessageSquare, Trophy, User } from 'lucide-react';
 import { usePlatform } from '../context/PlatformContext';
 import { MODULES } from '../data/modules';
 import { AuthModal } from './AuthModal';
@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Hub', end: true, icon: LayoutGrid },
   { to: MODULES[0]?.route ?? '/amdpdle', label: 'Module', end: false, icon: BookOpen },
   { to: '/leaderboard', label: 'Rangliste', end: false, icon: Trophy },
+  { to: '/feedback', label: 'Feedback', end: false, icon: MessageSquare },
   { to: '/profil', label: 'Profil', end: false, icon: User },
 ];
 
@@ -102,7 +103,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         aria-label="Mobile Navigation"
         className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden"
       >
-        <div className="grid h-14 grid-cols-4 items-center">
+        <div className="grid h-14 grid-cols-5 items-center">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const activeOverride = item.label === 'Module' && isModuleRoute;

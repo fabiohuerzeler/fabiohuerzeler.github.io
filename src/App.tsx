@@ -3,6 +3,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { PlatformProvider } from './context/PlatformContext';
 import { MODULES } from './data/modules';
+import { FeedbackPage } from './pages/FeedbackPage';
 import { HubPage } from './pages/HubPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { ModulePage } from './pages/ModulePage';
@@ -24,6 +25,7 @@ export function App() {
                 />
               ))}
               <Route path="/leaderboard" element={<LeaderboardPage />} />
+              <Route path="/feedback" element={<FeedbackPage />} />
               <Route path="/profil" element={<ProfilePage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
