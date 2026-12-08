@@ -3148,7 +3148,7 @@ function build30ExamPool() {
 
 function init30Exam() {
   STATE.activeExam = {
-    qs: build30ExamPool(), idx: 0, answers: {}, hints: 0, showHint: false, sec: 0, done: false
+    qs: build30ExamPool(), idx: 0, answers: {}, hints: 0, showHint: false, sec: 0, done: false, shuffledOpts: {}
   };
   saveState();
   startExamTimer();
@@ -3231,7 +3231,8 @@ function renderExam30Html() {
     let right = 0;
     ex.qs.forEach((q, i) => {
       byK[q.k].tot++;
-      if (ex.answers[i] === q.ans) { right++; byK[q.k].ok++; }
+      const curOpts = ex.shuffledOpts[i];
+      if (curOpts && curOpts[ex.answers[i]]?.isCorrect) { right++; byK[q.k].ok++; }
     });
     const pct = Math.round(right / ex.qs.length * 100);
     let weakest = KACHELN[0], minPct = 101;
@@ -3270,6 +3271,13 @@ function renderExam30Html() {
   const q = ex.qs[ex.idx];
   const pk = ex.answers[ex.idx];
   const kObj = KACHELN.find(k => k.id === q.k);
+  if (!ex.shuffledOpts) ex.shuffledOpts = {};
+  if (!ex.shuffledOpts[ex.idx]) {
+    ex.shuffledOpts[ex.idx] = shuffle(q.opts.map((txt, i) => ({ text: txt, isCorrect: i === q.ans })));
+    saveState();
+  }
+  const curOpts = ex.shuffledOpts[ex.idx];
+
   return `
     <div class="card">
       <div class="flex-between">
@@ -3283,10 +3291,10 @@ function renderExam30Html() {
       <h3 style="margin:0.85rem 0;">${esc(q.q)}</h3>
       ${ex.showHint ? `<div class="hint-box mb-1">${esc(q.hint)}</div>` : ""}
       <div class="choice-grid">
-        ${q.opts.map((o, i) => {
+        ${curOpts.map((opt, i) => {
           let cls = "";
-          if (pk !== undefined) cls = (i===q.ans)?"ok":(i===pk?"bad":"");
-          return `<button class="choice-btn ${cls}" ${pk!==undefined?'disabled':''} onclick="answerExam30(${i})"><strong>${i+1}.</strong> ${esc(o)}</button>`;
+          if (pk !== undefined) cls = opt.isCorrect ? "ok" : (i === pk ? "bad" : "");
+          return `<button class="choice-btn ${cls}" ${pk!==undefined?'disabled':''} onclick="answerExam30(${i})"><strong>${i+1}.</strong> ${esc(opt.text)}</button>`;
         }).join("")}
       </div>
       <div class="flex-between mt-2">
@@ -3304,7 +3312,9 @@ function useExamHint() {
 function answerExam30(i) {
   const ex = STATE.activeExam;
   ex.answers[ex.idx] = i;
-  addXP(i === ex.qs[ex.idx].ans, 15, "30er-Prüfung");
+  const curOpts = ex.shuffledOpts[ex.idx];
+  const ok = curOpts[i]?.isCorrect;
+  addXP(ok, 15, "30er-Prüfung");
   saveState();
   renderSprint();
 }

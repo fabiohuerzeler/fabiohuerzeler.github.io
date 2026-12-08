@@ -1351,25 +1351,31 @@
   }
 
   function rTime() {
-    if (!S.ts.q.length) { S.ts={q:shuf(TIME_QS.map((_,i)=>i)),i:0,h:0,err:[],ans:false,ch:null}; saveS(); }
+    if (!S.ts.q.length || !S.ts.shuffledOpts) { S.ts={q:shuf(TIME_QS.map((_,i)=>i)),i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); }
     const b=document.getElementById("eb"), t=S.ts, tot=t.q.length;
     if (t.i>=tot) {
       b.innerHTML=`<div class="card" style="max-width:520px;margin:0 auto;text-align:center;padding:28px;"><div style="font-size:2.3rem;">⏱️</div><h3 class="bld mt2">Zeitkriterien-Sprint beendet!</h3><p class="tx-sm mut mt2 mb3">Treffer: <strong>${t.h}/${tot}</strong> · Fehler: <strong>${t.err.length}</strong></p>
         <div class="row" style="justify-content:center;">${t.err.length?`<button id="tre" class="btn btn-p">🔁 Nur Fehler (${t.err.length})</button>`:""}<button id="tra" class="btn">↺ Alle 18 neu</button></div></div>`;
-      const re=document.getElementById("tre"); if (re) re.onclick=()=>{ S.ts={q:shuf([...new Set(t.err)]),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rTime(); };
+      const re=document.getElementById("tre"); if (re) re.onclick=()=>{ S.ts={q:shuf([...new Set(t.err)]),i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); rTime(); };
       document.getElementById("tra").onclick=rstTime;
       return;
     }
     const q=TIME_QS[t.q[t.i]];
+    if (!t.shuffledOpts) t.shuffledOpts = {};
+    if (!t.shuffledOpts[t.i]) {
+      t.shuffledOpts[t.i] = shuf(q.o.map((text, oi) => ({ text, isCorrect: oi === q.a })));
+      saveS();
+    }
+    const currentOpts = t.shuffledOpts[t.i];
     b.innerHTML=`<div class="card" style="max-width:760px;margin:0 auto;">
       <div class="bet mb2"><span class="tx-xs bld mut">Frage ${t.i+1}/${tot} · Treffer: ${t.h} · Tasten 1–4</span><button id="trs" class="btn btn-sm btn-er">↺ Alle 18 neu</button></div>
       <div class="pbar mb3"><div class="pfill" style="width:${Math.round(t.i/tot*100)}%"></div></div>
       <h3 class="bld mb3" style="font-size:1.05rem;">${q.q}</h3>
-      <div class="g2">${q.o.map((o,oi)=>{
-        let cl=""; if (t.ans) cl=oi===q.a?"ok":oi===t.ch?"er":"dim";
-        return `<button data-to="${oi}" ${t.ans?"disabled":""} class="opt ${cl}"><strong>${oi+1}.</strong> ${o}</button>`;
+      <div class="g2">${currentOpts.map((opt,oi)=>{
+        let cl=""; if (t.ans) cl=opt.isCorrect?"ok":oi===t.ch?"er":"dim";
+        return `<button data-to="${oi}" ${t.ans?"disabled":""} class="opt ${cl}"><strong>${oi+1}.</strong> ${opt.text}</button>`;
       }).join("")}</div>
-      ${t.ans?`<div class="bet mt3"><strong class="tx-sm" style="color:${t.ch===q.a?"var(--ok)":"var(--er)"};">${t.ch===q.a?"✅ Richtig!":"❌ Nicht ganz!"}</strong><button id="tnx" class="btn btn-p">Weiter →</button></div>`:""}
+      ${t.ans?`<div class="bet mt3"><strong class="tx-sm" style="color:${currentOpts[t.ch]?.isCorrect?"var(--ok)":"var(--er)"};">${currentOpts[t.ch]?.isCorrect?"✅ Richtig!":"❌ Nicht ganz!"}</strong><button id="tnx" class="btn btn-p">Weiter →</button></div>`:""}
     </div>`;
     document.getElementById("trs").onclick=rstTime;
     b.querySelectorAll("[data-to]").forEach(x=>x.onclick=()=>pickTime(Number(x.dataset.to)));
@@ -1377,8 +1383,10 @@
   }
   function pickTime(oi) {
     const t=S.ts; if (t.ans||t.i>=t.q.length) return;
-    const q=TIME_QS[t.q[t.i]]; t.ans=true; t.ch=oi;
-    if (oi===q.a){
+    const currentOpts = t.shuffledOpts[t.i];
+    const chosenOpt = currentOpts[oi];
+    t.ans=true; t.ch=oi;
+    if (chosenOpt.isCorrect){
       t.h++;
       if (window.psychdleAwardXp) window.psychdleAwardXp(12, "Zeitkriterien-Sprint", { correctDelta: 1 });
       hit(true);
@@ -1386,7 +1394,7 @@
     saveS(); rTime();
   }
   function nextTime() { S.ts.i++; S.ts.ans=false; S.ts.ch=null; saveS(); rTime(); }
-  function rstTime() { S.ts={q:shuf(TIME_QS.map((_,i)=>i)),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rTime(); }
+  function rstTime() { S.ts={q:shuf(TIME_QS.map((_,i)=>i)),i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); rTime(); }
 
   /* WICHTIGER FIX: DIE BEIDEN VERGLEICHSKÄSTCHEN ERST NACH BEANTWORTUNG DES QUICK-CHECKS! */
   function rI11() {
@@ -1438,7 +1446,7 @@
   }
 
   function rMc() {
-    if (!S.mc.q.length) { S.mc={cat:"Alle",q:EXAM_QS.map((_,i)=>i),i:0,h:0,err:[],ans:false,ch:null}; saveS(); }
+    if (!S.mc.q.length || !S.mc.shuffledOpts) { S.mc={cat:"Alle",q:shuf(EXAM_QS.map((_,i)=>i)),i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); }
     const b=document.getElementById("eb"), m=S.mc, tot=m.q.length;
     const bar=`<div class="card" style="max-width:780px;margin:0 auto 14px;"><div class="bet">
       <div class="row">${["Alle","Block 2","Block 3","Block 4"].map(c=>`<button data-mc="${c}" class="btn btn-sm ${m.cat===c?"btn-p":""}">${c}</button>`).join("")}</div>
@@ -1450,21 +1458,30 @@
       bindMc(b); const r2=document.getElementById("mcre2"); if (r2) r2.onclick=repMc; document.getElementById("mcag").onclick=()=>rstMc(m.cat);
       return;
     }
-    const q=EXAM_QS[m.q[m.i]];
+    const qIndex=m.q[m.i];
+    const q=EXAM_QS[qIndex];
+    if (!m.shuffledOpts) m.shuffledOpts = {};
+    if (!m.shuffledOpts[m.i]) {
+      m.shuffledOpts[m.i] = shuf(q.o.map((text, oi) => ({ text, isCorrect: oi === q.a })));
+      saveS();
+    }
+    const currentOpts = m.shuffledOpts[m.i];
     b.innerHTML=bar+`<div class="card" style="max-width:780px;margin:0 auto;">
       <div class="bet tx-xs bld mut mb2"><span>Frage ${m.i+1}/${tot} · ${q.b}</span><span>Treffer: ${m.h}</span></div>
       <div class="pbar mb3"><div class="pfill" style="width:${Math.round(m.i/tot*100)}%"></div></div>
       <h3 class="bld mb3" style="font-size:1.05rem;">${q.q}</h3>
-      <div style="display:flex;flex-direction:column;gap:8px;">${q.o.map((o,oi)=>{
-        let cl=""; if (m.ans) cl=oi===q.a?"ok":oi===m.ch?"er":"dim";
-        return `<button data-mo="${oi}" ${m.ans?"disabled":""} class="opt ${cl}">${o}</button>`;
+      <div style="display:flex;flex-direction:column;gap:8px;">${currentOpts.map((opt,oi)=>{
+        let cl=""; if (m.ans) cl=opt.isCorrect?"ok":oi===m.ch?"er":"dim";
+        return `<button data-mo="${oi}" ${m.ans?"disabled":""} class="opt ${cl}">${opt.text}</button>`;
       }).join("")}</div>
-      ${m.ans?`<div class="bet mt3" style="background:#EEF2FF;border:1px solid #C7D2FE;padding:12px;border-radius:11px;"><p class="tx-sm" style="flex:1;"><strong>${m.ch===q.a?"✅ Richtig! ":"❌ Nicht ganz. "}</strong>${q.f}</p><button id="mnx" class="btn btn-p">Weiter →</button></div>`:""}
+      ${m.ans?`<div class="bet mt3" style="background:#EEF2FF;border:1px solid #C7D2FE;padding:12px;border-radius:11px;"><p class="tx-sm" style="flex:1;"><strong>${currentOpts[m.ch]?.isCorrect?"✅ Richtig! ":"❌ Nicht ganz. "}</strong>${q.f}</p><button id="mnx" class="btn btn-p">Weiter →</button></div>`:""}
     </div>`;
     bindMc(b);
     b.querySelectorAll("[data-mo]").forEach(x=>x.onclick=()=>{
-      m.ch=Number(x.dataset.mo); m.ans=true;
-      if (m.ch===q.a){
+      const chosenOi=Number(x.dataset.mo);
+      m.ch=chosenOi; m.ans=true;
+      const chosenOpt = currentOpts[chosenOi];
+      if (chosenOpt.isCorrect){
         m.h++;
         if (window.psychdleAwardXp) window.psychdleAwardXp(20, "KP1 Prüfungsfrage", { correctDelta: 1 });
         hit(true);
@@ -1478,8 +1495,8 @@
     const re=document.getElementById("mcre"); if (re) re.onclick=repMc;
     const rs=document.getElementById("mcrs"); if (rs) rs.onclick=()=>rstMc(S.mc.cat);
   }
-  function rstMc(cat) { const q=EXAM_QS.map((x,i)=>({x,i})).filter(o=>cat==="Alle"||o.x.b===cat).map(o=>o.i); S.mc={cat,q,i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMc(); }
-  function repMc() { const e=[...new Set(S.mc.err)]; if (!e.length) return; S.mc={cat:S.mc.cat,q:e,i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMc(); }
+  function rstMc(cat) { const q=shuf(EXAM_QS.map((x,i)=>({x,i})).filter(o=>cat==="Alle"||o.x.b===cat).map(o=>o.i)); S.mc={cat,q,i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); rMc(); }
+  function repMc() { const e=shuf([...new Set(S.mc.err)]); if (!e.length) return; S.mc={cat:S.mc.cat,q:e,i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); rMc(); }
 
   /***************************************************************************
    * 5. INIT

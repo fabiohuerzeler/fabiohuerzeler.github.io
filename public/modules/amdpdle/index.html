@@ -1762,8 +1762,8 @@
   }
   function initIcd() { icdG = { items: shuffle(ICD_ITEMS).map(x => ({ ...x, placed: false })), sel: null, mistakes: 0, fb: "" }; }
   function ensureExam() {
-    if (!S.exam.queue || !S.exam.queue.length) {
-      S.exam = { cat: "Alle", queue: EXAM_QS.map((_, i) => i), idx: 0, hits: 0, errors: [], answered: false, chosen: null };
+    if (!S.exam.queue || !S.exam.queue.length || !S.exam.shuffledOpts) {
+      S.exam = { cat: "Alle", queue: shuffle(EXAM_QS.map((_, i) => i)), idx: 0, hits: 0, errors: [], answered: false, chosen: null, shuffledOpts: {} };
       saveS();
     }
   }
@@ -1960,7 +1960,15 @@
       return;
     }
 
-    const q = EXAM_QS[ex.queue[ex.idx]], pct = Math.round((ex.idx / total) * 100);
+    const qIndex = ex.queue[ex.idx];
+    const q = EXAM_QS[qIndex];
+    if (!ex.shuffledOpts) ex.shuffledOpts = {};
+    if (!ex.shuffledOpts[ex.idx]) {
+      ex.shuffledOpts[ex.idx] = shuffle(q.opts.map((text, oi) => ({ text, isCorrect: oi === q.ans })));
+      saveS();
+    }
+    const currentOpts = ex.shuffledOpts[ex.idx];
+    const pct = Math.round((ex.idx / total) * 100);
     body.innerHTML = bar + `
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs max-w-3xl mx-auto">
         <div class="flex justify-between text-xs font-extrabold text-slate-500 mb-2">
@@ -1969,19 +1977,19 @@
         <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4"><div class="h-full bg-indigo-600" style="width:${pct}%"></div></div>
         <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mb-4">${q.q}</h3>
         <div class="space-y-2.5">
-          ${q.opts.map((o, oi) => {
+          ${currentOpts.map((opt, oi) => {
             let cls = "bg-slate-50 border-slate-200 hover:border-indigo-400 text-slate-800";
             if (ex.answered) {
-              if (oi === q.ans) cls = "bg-emerald-50 border-emerald-500 text-emerald-900";
+              if (opt.isCorrect) cls = "bg-emerald-50 border-emerald-500 text-emerald-900";
               else if (oi === ex.chosen) cls = "bg-rose-50 border-rose-500 text-rose-900";
               else cls = "bg-slate-50 border-slate-200 text-slate-400";
             }
-            return `<button data-eo="${oi}" ${ex.answered ? "disabled" : ""} class="w-full p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-medium transition ${cls}">${o}</button>`;
+            return `<button data-eo="${oi}" ${ex.answered ? "disabled" : ""} class="w-full p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-medium transition ${cls}">${opt.text}</button>`;
           }).join("")}
         </div>
         ${ex.answered ? `
           <div class="mt-4 p-4 rounded-xl bg-indigo-50 border border-indigo-100 flex flex-wrap items-center justify-between gap-3 animate-fade">
-            <p class="text-xs sm:text-sm text-indigo-950 flex-1"><strong>${ex.chosen === q.ans ? "✅ Richtig! " : "❌ Nicht ganz. "}</strong>${q.fb}</p>
+            <p class="text-xs sm:text-sm text-indigo-950 flex-1"><strong>${currentOpts[ex.chosen]?.isCorrect ? "✅ Richtig! " : "❌ Nicht ganz. "}</strong>${q.fb}</p>
             <button id="ex-nx" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold">Weiter →</button>
           </div>
         ` : ""}
@@ -1990,7 +1998,8 @@
     bindExamBar(body);
     body.querySelectorAll("[data-eo]").forEach(b => b.onclick = () => {
       ex.chosen = Number(b.dataset.eo); ex.answered = true;
-      if (ex.chosen === q.ans) {
+      const chosenOpt = currentOpts[ex.chosen];
+      if (chosenOpt.isCorrect) {
         ex.hits++;
         if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Prüfungsfrage", { correctDelta: 1 });
       } else ex.errors.push(ex.queue[ex.idx]);
@@ -2005,12 +2014,12 @@
     const rs = document.getElementById("ex-rs"); if (rs) rs.onclick = () => resetExam(S.exam.cat);
   }
   function resetExam(cat) {
-    const q = EXAM_QS.map((x, i) => ({ x, i })).filter(o => cat === "Alle" || o.x.cat === cat).map(o => o.i);
-    S.exam = { cat, queue: q, idx: 0, hits: 0, errors: [], answered: false, chosen: null }; saveS(); renderExam();
+    const q = shuffle(EXAM_QS.map((x, i) => ({ x, i })).filter(o => cat === "Alle" || o.x.cat === cat).map(o => o.i));
+    S.exam = { cat, queue: q, idx: 0, hits: 0, errors: [], answered: false, chosen: null, shuffledOpts: {} }; saveS(); renderExam();
   }
   function repeatExamErr() {
-    const errs = [...new Set(S.exam.errors)]; if (!errs.length) return;
-    S.exam = { cat: S.exam.cat, queue: errs, idx: 0, hits: 0, errors: [], answered: false, chosen: null }; saveS(); renderExam();
+    const errs = shuffle([...new Set(S.exam.errors)]); if (!errs.length) return;
+    S.exam = { cat: S.exam.cat, queue: errs, idx: 0, hits: 0, errors: [], answered: false, chosen: null, shuffledOpts: {} }; saveS(); renderExam();
   }
 
   /***************************************************************************
