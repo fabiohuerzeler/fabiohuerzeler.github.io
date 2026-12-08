@@ -22,20 +22,45 @@ export function ModulePage({ moduleId }: ModulePageProps) {
   const mod = MODULE_MAP[moduleId] ?? MODULES[0];
   const progress = profile.modules[mod.id] ?? createEmptyModuleProgress(mod.id);
 
-  // Every subject opens consistently on the unified ZHAW "Übersicht" tab
-  const [activeTab, setActiveTab] = useState<'overview' | string>('overview');
-  const activeTabRef = useRef<'overview' | string>('overview');
+  // Restore last active tab for this module from localStorage, or default to 'overview' for first-time visitors
+  const [activeTab, setActiveTab] = useState<'overview' | string>(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem('psychdle_last_module_tabs_v1') || '{}');
+      const last = stored[moduleId];
+      const modObj = MODULE_MAP[moduleId];
+      if (last && (last === 'overview' || modObj?.modes.some((m) => m.id === last))) {
+        return last;
+      }
+    } catch {}
+    return 'overview';
+  });
+
+  const activeTabRef = useRef<'overview' | string>(activeTab);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const iframeReadyRef = useRef(false);
 
   useEffect(() => {
     activeTabRef.current = activeTab;
-  }, [activeTab]);
+    try {
+      const stored = JSON.parse(localStorage.getItem('psychdle_last_module_tabs_v1') || '{}');
+      stored[moduleId] = activeTab;
+      localStorage.setItem('psychdle_last_module_tabs_v1', JSON.stringify(stored));
+    } catch {}
+  }, [activeTab, moduleId]);
 
-  // Reset to unified overview whenever the user switches to a different subject
+  // Restore last active tab whenever the user switches to a different subject
   useEffect(() => {
-    setActiveTab('overview');
-    activeTabRef.current = 'overview';
+    try {
+      const stored = JSON.parse(localStorage.getItem('psychdle_last_module_tabs_v1') || '{}');
+      const last = stored[moduleId];
+      const modObj = MODULE_MAP[moduleId];
+      const target = last && (last === 'overview' || modObj?.modes.some((m) => m.id === last)) ? last : 'overview';
+      setActiveTab(target);
+      activeTabRef.current = target;
+    } catch {
+      setActiveTab('overview');
+      activeTabRef.current = 'overview';
+    }
     iframeReadyRef.current = false;
   }, [moduleId, iframeVersion]);
 
