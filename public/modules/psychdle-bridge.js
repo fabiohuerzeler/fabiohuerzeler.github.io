@@ -44,13 +44,31 @@
     } catch (e) {}
   }
 
+  var navXpSuppressUntil = 0;
+
+  document.addEventListener(
+    'click',
+    function (event) {
+      var target = event.target;
+      if (target && typeof target.closest === 'function' && target.closest('.zhaw-nav-btn')) {
+        navXpSuppressUntil = Date.now() + 800;
+      }
+    },
+    true
+  );
+
+  function isNavSuppressed() {
+    return Date.now() < navXpSuppressUntil;
+  }
+
   function notifyState(rawJson, storageKey, isInitial) {
     postToParent({
       type: 'PSYCHDLE_MODULE_STATE',
       moduleId: moduleId,
       storageKey: storageKey,
       rawJson: rawJson,
-      isInitial: !!isInitial
+      isInitial: !!isInitial,
+      isNavigation: isNavSuppressed()
     });
   }
 
@@ -65,6 +83,7 @@
 
   // Direct complexity-weighted XP channel for all module games & exercises
   window.psychdleAwardXp = function (xp, reason, meta) {
+    if (isNavSuppressed()) return;
     var amount = Math.round(Number(xp) || 0);
     if (amount <= 0) return;
     var opts = meta && typeof meta === 'object' ? meta : {};
@@ -76,6 +95,37 @@
       correctDelta: Math.max(0, Math.round(Number(opts.correctDelta) || 0)),
       casesDelta: Math.max(0, Math.round(Number(opts.casesDelta) || 0))
     });
+  };
+
+  // Unified Back / Skip task navigation bar rendered identically across all 4 modules
+  window.zhawTaskNav = function (opts) {
+    var o = opts || {};
+    var canPrev = o.canPrev !== false;
+    var canSkip = o.canSkip !== false;
+    var prevAttr = o.prevId
+      ? ' id="' + o.prevId + '"'
+      : o.prevClick
+      ? ' onclick="' + o.prevClick + '"'
+      : '';
+    var skipAttr = o.skipId
+      ? ' id="' + o.skipId + '"'
+      : o.skipClick
+      ? ' onclick="' + o.skipClick + '"'
+      : '';
+    var label = o.label ? '<span class="zhaw-nav-pos">' + o.label + '</span>' : '';
+    return (
+      '<div class="zhaw-task-nav-bar" role="group" aria-label="Aufgabennavigation">' +
+      '<button type="button" class="zhaw-nav-btn zhaw-nav-prev"' +
+      prevAttr +
+      (canPrev ? '' : ' disabled') +
+      '>← Zurück</button>' +
+      label +
+      '<button type="button" class="zhaw-nav-btn zhaw-nav-skip"' +
+      skipAttr +
+      (canSkip ? '' : ' disabled') +
+      '>Überspringen →</button>' +
+      '</div>'
+    );
   };
 
   // 1. Update-safe localStorage interception (getItem + setItem) BEFORE module scripts run
@@ -185,8 +235,9 @@
     var rawText = (btn.textContent || '').replace(/\s+/g, ' ').trim();
     var lower = rawText.toLowerCase();
 
-    // Skip answer option buttons, card tiles, tabs, and mindmap nodes
+    // Skip unified task nav buttons, answer option buttons, card tiles, tabs, and mindmap nodes
     if (
+      btn.classList.contains('zhaw-nav-btn') ||
       btn.classList.contains('opt') ||
       btn.classList.contains('choice-btn') ||
       btn.classList.contains('mm-node') ||

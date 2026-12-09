@@ -2502,6 +2502,7 @@ function renderDefs() {
     </div>
 
     <div class="card">
+      ${window.zhawTaskNav({ prevClick: "prevDef()", skipClick: "nextDef()", canPrev: STATE.defIdx > 0, canSkip: STATE.defIdx < list.length - 1, label: `Karte ${STATE.defIdx+1} / ${list.length}` })}
       <div class="flex-between">
         <span class="slot-badge">Kachel ${kObj.num}: ${esc(kObj.title)}</span>
         <button class="xs" onclick="DEF_HINT=!DEF_HINT;renderDefs()">Hinweis einblenden</button>
@@ -2515,8 +2516,6 @@ function renderDefs() {
       <div class="flex-between mt-1">
         <div class="flex-row">
           <button class="primary" onclick="checkDef()">Prüfen</button>
-          <button class="sm" onclick="prevDef()">← Zurück</button>
-          <button class="sm" onclick="nextDef()">Weiter →</button>
         </div>
         <div class="status-btn-group">
           <button class="sm status-btn ${st==='sicher'?'active-sicher':''}" onclick="setDefStatus('${item.id}','sicher')">✓ Sicher</button>
@@ -2557,8 +2556,8 @@ function checkDef() {
   renderDefs();
 }
 function setDefStatus(id, val) { STATE.defStatus[id] = val; saveState(); renderDefs(); }
-function nextDef() { const l=getDefList(); STATE.defIdx=(STATE.defIdx+1)%l.length; DEF_RESULT=null; DEF_HINT=false; saveState(); renderDefs(); }
-function prevDef() { const l=getDefList(); STATE.defIdx=(STATE.defIdx-1+l.length)%l.length; DEF_RESULT=null; DEF_HINT=false; saveState(); renderDefs(); }
+function nextDef() { const l=getDefList(); if (STATE.defIdx < l.length - 1) { STATE.defIdx++; DEF_RESULT=null; DEF_HINT=false; saveState(); renderDefs(); } }
+function prevDef() { if (STATE.defIdx > 0) { STATE.defIdx--; DEF_RESULT=null; DEF_HINT=false; saveState(); renderDefs(); } }
 function resetDefs() {
   if (!DEF_RESET_ARMED) { DEF_RESET_ARMED = true; renderDefs(); return; }
   STATE.defStatus = {}; STATE.defIdx = 0; DEF_RESULT = null; DEF_RESET_ARMED = false;
@@ -2608,9 +2607,19 @@ function renderSys() {
   if (SYS_SUB === "connect") setTimeout(drawConnectLines, 20);
 }
 
+function stepConnectDeck(delta) {
+  const keys = Object.keys(CONNECT_DECKS);
+  const idx = keys.indexOf(CON_DECK);
+  const next = idx + delta;
+  if (next >= 0 && next < keys.length) { initConnect(keys[next]); renderSys(); }
+}
+
 function renderConnectHtml() {
+  const keys = Object.keys(CONNECT_DECKS);
+  const dIdx = keys.indexOf(CON_DECK);
   return `
     <div class="card">
+      ${window.zhawTaskNav({ prevClick: "stepConnectDeck(-1)", skipClick: "stepConnectDeck(1)", canPrev: dIdx > 0, canSkip: dIdx < keys.length - 1, label: `Deck ${dIdx + 1} / ${keys.length}` })}
       <div class="flex-between">
         <div class="flex-row">
           <strong>Deck:</strong>
@@ -2686,11 +2695,21 @@ function checkConnect() {
   renderSys();
 }
 
+function stepSortDeck(delta) {
+  const keys = Object.keys(SORT_DECKS);
+  const idx = keys.indexOf(SORT_DECK);
+  const next = idx + delta;
+  if (next >= 0 && next < keys.length) { initSort(keys[next]); renderSys(); }
+}
+
 function renderSortHtml() {
+  const keys = Object.keys(SORT_DECKS);
+  const dIdx = keys.indexOf(SORT_DECK);
   const deck = SORT_DECKS[SORT_DECK];
   const unplaced = SORT_POOL.filter(it => SORT_PLACED[it.id] === undefined);
   return `
     <div class="card">
+      ${window.zhawTaskNav({ prevClick: "stepSortDeck(-1)", skipClick: "stepSortDeck(1)", canPrev: dIdx > 0, canSkip: dIdx < keys.length - 1, label: `Deck ${dIdx + 1} / ${keys.length}` })}
       <div class="flex-between">
         <div class="flex-row">
           <strong>Deck:</strong>
@@ -2746,6 +2765,11 @@ function checkSort() {
   renderSys();
 }
 
+function stepMatrix(delta) {
+  const next = MAT_IDX + delta;
+  if (next >= 0 && next < MATRIX_ITEMS.length) { MAT_IDX = next; MAT_FB = null; renderSys(); }
+}
+
 function renderMatrixHtml() {
   const it = MATRIX_ITEMS[MAT_IDX];
   const easyOpts = [...new Set(MATRIX_ITEMS.map(x => x.easy))];
@@ -2756,6 +2780,7 @@ function renderMatrixHtml() {
 
   return `
     <div class="card">
+      ${window.zhawTaskNav({ prevClick: "stepMatrix(-1)", skipClick: "stepMatrix(1)", canPrev: MAT_IDX > 0, canSkip: MAT_IDX < MATRIX_ITEMS.length - 1, label: `${MAT_IDX+1} / ${MATRIX_ITEMS.length}` })}
       <div class="flex-between">
         <div class="flex-row">
           <button class="sm ${MAT_LVL==='easy'?'primary':''}" onclick="MAT_LVL='easy';MAT_FB=null;renderSys()">Leicht (Kachel)</button>
@@ -2834,11 +2859,45 @@ function renderDuel() {
   `;
 }
 
-function renderDuelCard() {  const it = DUEL_ITEMS[DUEL_IDX];  return `    <div class="card">      <div class="flex-between">        <span class="slot-badge">Duell ${DUEL_IDX+1} / ${DUEL_ITEMS.length}: ${esc(it.pair[0])} vs. ${esc(it.pair[1])}</span>        <button class="xs" onclick="DUEL_HINT=!DUEL_HINT;renderDuel()">Hinweis einblenden</button>      </div>      <p style="font-size:1.02rem; font-weight:600; margin:0.8rem 0;">${esc(it.q)}</p>      ${DUEL_HINT ? `<div class="hint-box mb-1">${esc(it.hint)}</div>` : ""}      <div class="choice-grid">        ${it.pair.map((p, i) => {          let cls = "";          if (DUEL_PICKED !== null) cls = (i===it.ans) ? "ok" : (i===DUEL_PICKED ? "bad" : "");          return `<button class="choice-btn ${cls}" ${DUEL_PICKED!==null?'disabled':''} onclick="pickDuel(${i})">${esc(p)}</button>`;        }).join("")}      </div>      ${DUEL_PICKED !== null ? `        <div class="fb-box ${DUEL_PICKED===it.ans?'fb-ok':'fb-bad'}">          <strong>${DUEL_PICKED===it.ans?'Stark abgegrenzt! (+15 XP)':'Verwechselt – schau dir den direkten Vergleich an:'}</strong>          <div class="compare-grid">            <div class="compare-col"><strong>${esc(it.pair[0])}</strong><p class="muted" style="margin:0.3rem 0 0 0;">${esc(it.cmp[0])}</p></div>            <div class="compare-col"><strong>${esc(it.pair[1])}</strong><p class="muted" style="margin:0.3rem 0 0 0;">${esc(it.cmp[1])}</p></div>          </div>        </div>      ` : ""}      <div class="flex-between mt-2" style="border-top:1px solid var(--border); padding-top:0.75rem;">
+function stepDuel(delta) {
+  const next = DUEL_IDX + delta;
+  if (next >= 0 && next < DUEL_ITEMS.length) { DUEL_IDX = next; DUEL_PICKED = null; DUEL_HINT = false; renderDuel(); }
+}
+
+function renderDuelCard() {
+  const it = DUEL_ITEMS[DUEL_IDX];
+  return `
+    <div class="card">
+      ${window.zhawTaskNav({ prevClick: "stepDuel(-1)", skipClick: "stepDuel(1)", canPrev: DUEL_IDX > 0, canSkip: DUEL_IDX < DUEL_ITEMS.length - 1, label: `Duell ${DUEL_IDX+1} / ${DUEL_ITEMS.length}` })}
+      <div class="flex-between">
+        <span class="slot-badge">Duell ${DUEL_IDX+1} / ${DUEL_ITEMS.length}: ${esc(it.pair[0])} vs. ${esc(it.pair[1])}</span>
+        <button class="xs" onclick="DUEL_HINT=!DUEL_HINT;renderDuel()">Hinweis einblenden</button>
+      </div>
+      <p style="font-size:1.02rem; font-weight:600; margin:0.8rem 0;">${esc(it.q)}</p>
+      ${DUEL_HINT ? `<div class="hint-box mb-1">${esc(it.hint)}</div>` : ""}
+      <div class="choice-grid">
+        ${it.pair.map((p, i) => {
+          let cls = "";
+          if (DUEL_PICKED !== null) cls = (i===it.ans) ? "ok" : (i===DUEL_PICKED ? "bad" : "");
+          return `<button class="choice-btn ${cls}" ${DUEL_PICKED!==null?'disabled':''} onclick="pickDuel(${i})">${esc(p)}</button>`;
+        }).join("")}
+      </div>
+      ${DUEL_PICKED !== null ? `
+        <div class="fb-box ${DUEL_PICKED===it.ans?'fb-ok':'fb-bad'}">
+          <strong>${DUEL_PICKED===it.ans?'Stark abgegrenzt! (+15 XP)':'Verwechselt – schau dir den direkten Vergleich an:'}</strong>
+          <div class="compare-grid">
+            <div class="compare-col"><strong>${esc(it.pair[0])}</strong><p class="muted" style="margin:0.3rem 0 0 0;">${esc(it.cmp[0])}</p></div>
+            <div class="compare-col"><strong>${esc(it.pair[1])}</strong><p class="muted" style="margin:0.3rem 0 0 0;">${esc(it.cmp[1])}</p></div>
+          </div>
+        </div>
+      ` : ""}
+      <div class="flex-between mt-2" style="border-top:1px solid var(--border); padding-top:0.75rem;">
         <span class="muted" style="font-size:0.85rem;">Frage ${DUEL_IDX+1} von ${DUEL_ITEMS.length}</span>
         <button class="primary sm" onclick="DUEL_IDX=(DUEL_IDX+1)%DUEL_ITEMS.length;DUEL_PICKED=null;DUEL_HINT=false;renderDuel()">Weiter →</button>
       </div>
-    </div>  `;}
+    </div>
+  `;
+}
 
 function pickDuel(i) { DUEL_PICKED = i; addXP(i===DUEL_ITEMS[DUEL_IDX].ans, 15, "Abgrenzungs-Duell"); renderDuel(); }
 
@@ -2849,6 +2908,7 @@ function renderFreetextCard() {
   const it = list[FT_IDX];
   return `
     <div class="card">
+      ${window.zhawTaskNav({ prevClick: "prevFreetext()", skipClick: "nextFreetext()", canPrev: FT_IDX > 0, canSkip: FT_IDX < list.length - 1, label: `${FT_IDX+1} / ${list.length}` })}
       <div class="flex-between">
         <div class="flex-row">
           <button class="xs ${FT_MODE==='alle'?'primary':''}" onclick="FT_MODE='alle';FT_IDX=0;FT_RES=null;renderDuel()">Alle</button>
@@ -2860,17 +2920,17 @@ function renderFreetextCard() {
       <div class="flex-row">
         <input type="text" id="ft-in" placeholder="Gesuchtes KVT-Konzept eintippen..." style="flex:1; min-width:220px;" onkeydown="if(event.key==='Enter')checkFreetext()">
         <button class="primary" onclick="checkFreetext()">Prüfen</button>
-        <button class="sm" onclick="nextFreetext()">Weiter →</button>
       </div>
       ${FT_RES ? `<div class="fb-box ${FT_RES.ok?'fb-ok':'fb-bad'}"><strong>${FT_RES.ok?'Richtig erkannt! (+20 XP)':'Lösung:'}</strong> ${esc(it.ans)}</div>` : ""}
     </div>
   `;
 }
+function prevFreetext() {
+  if (FT_IDX > 0) { FT_IDX--; FT_RES = null; renderDuel(); }
+}
 function nextFreetext() {
   const list = FT_MODE === "rep" ? FREETEXT_RECOG.filter(x => STATE.ftStatus[x.id] !== "sicher") : FREETEXT_RECOG;
-  FT_IDX = (FT_IDX + 1) % list.length;
-  FT_RES = null;
-  renderDuel();
+  if (FT_IDX < list.length - 1) { FT_IDX++; FT_RES = null; renderDuel(); }
 }
 
 function checkFreetext() {
@@ -2935,6 +2995,7 @@ function renderCases() {
   const stage2Done = CASE_CHECKED && c.transfer.every((_, qi) => CASE_STAGE2[qi] !== undefined);
 
   el.innerHTML = `
+    ${window.zhawTaskNav({ prevClick: "stepCase(-1)", skipClick: "stepCase(1)", canPrev: idx > 0, canSkip: idx < CASES.length - 1, label: `Fall ${idx+1} / ${CASES.length}` })}
     <div class="flex-between mb-1">
       <div class="flex-row" style="gap:0.5rem; align-items:center;">
         <span class="slot-badge">Fall ${idx+1} / ${CASES.length}</span>
@@ -2944,7 +3005,6 @@ function renderCases() {
         <span class="muted" style="font-size:0.82rem;">${esc(c.tag)}</span>
       </div>
       <div class="flex-row">
-        <button class="primary sm" onclick="advanceCase()">Nächster Fall →</button>
         ${CASE_SIM_IDX!==null ? `<button class="xs" onclick="CASE_SIM_IDX=null;resetCaseWork();renderCases()">Zurück zur Sequenz</button>` : ""}
       </div>
     </div>
@@ -3082,6 +3142,18 @@ function answerCaseStage2(qi, oi) {
   renderCases();
 }
 
+function stepCase(delta) {
+  const cur = getActiveCaseIdx();
+  const next = cur + delta;
+  if (next < 0 || next >= CASES.length) return;
+  if (CASE_SIM_IDX !== null) CASE_SIM_IDX = next;
+  else STATE.caseIdx = next;
+  resetCaseWork();
+  saveState();
+  renderCases();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function advanceCase() {
   if (CASE_SIM_IDX !== null) CASE_SIM_IDX = (CASE_SIM_IDX + 1) % CASES.length;
   else STATE.caseIdx = (STATE.caseIdx + 1) % CASES.length;
@@ -3110,12 +3182,39 @@ function renderSprint() {
   `;
 }
 
-function renderSprintDeckHtml() {  const it = SPRINT_DECK[SPR_IDX];  return `    <div class="card">      <div class="flex-between">        <span class="slot-badge">Sprint ${SPR_IDX+1} / ${SPRINT_DECK.length} · Tasten 1-4 nutzbar</span>        <div class="flex-row">          <button class="xs" onclick="SPR_HINT=!SPR_HINT;renderSprint()">Hinweis</button>          ${SPR_ERRORS.length ? `<button class="xs amber" onclick="SPR_IDX=SPR_ERRORS.shift();SPR_PICKED=null;SPR_HINT=false;renderSprint()">Fehler wiederholen (${SPR_ERRORS.length})</button>` : ""}        </div>      </div>      <h2 style="margin:0.8rem 0;">${esc(it.q)}</h2>      ${SPR_HINT ? `<div class="hint-box mb-1">${esc(it.hint)}</div>` : ""}      <div class="choice-grid">        ${it.opts.map((o, i) => {          let cls = "";          if (SPR_PICKED !== null) cls = (i===it.ans)?"ok":(i===SPR_PICKED?"bad":"");          return `<button class="choice-btn ${cls}" ${SPR_PICKED!==null?'disabled':''} onclick="pickSprint(${i})"><strong>${i+1}.</strong> ${esc(o)}</button>`;        }).join("")}      </div>
+function stepSprint(delta) {
+  const next = SPR_IDX + delta;
+  if (next >= 0 && next < SPRINT_DECK.length) { SPR_IDX = next; SPR_PICKED = null; SPR_HINT = false; renderSprint(); }
+}
+
+function renderSprintDeckHtml() {
+  const it = SPRINT_DECK[SPR_IDX];
+  return `
+    <div class="card">
+      ${window.zhawTaskNav({ prevClick: "stepSprint(-1)", skipClick: "stepSprint(1)", canPrev: SPR_IDX > 0, canSkip: SPR_IDX < SPRINT_DECK.length - 1, label: `Sprint ${SPR_IDX+1} / ${SPRINT_DECK.length}` })}
+      <div class="flex-between">
+        <span class="slot-badge">Sprint ${SPR_IDX+1} / ${SPRINT_DECK.length} · Tasten 1-4 nutzbar</span>
+        <div class="flex-row">
+          <button class="xs" onclick="SPR_HINT=!SPR_HINT;renderSprint()">Hinweis</button>
+          ${SPR_ERRORS.length ? `<button class="xs amber" onclick="SPR_IDX=SPR_ERRORS.shift();SPR_PICKED=null;SPR_HINT=false;renderSprint()">Fehler wiederholen (${SPR_ERRORS.length})</button>` : ""}
+        </div>
+      </div>
+      <h2 style="margin:0.8rem 0;">${esc(it.q)}</h2>
+      ${SPR_HINT ? `<div class="hint-box mb-1">${esc(it.hint)}</div>` : ""}
+      <div class="choice-grid">
+        ${it.opts.map((o, i) => {
+          let cls = "";
+          if (SPR_PICKED !== null) cls = (i===it.ans)?"ok":(i===SPR_PICKED?"bad":"");
+          return `<button class="choice-btn ${cls}" ${SPR_PICKED!==null?'disabled':''} onclick="pickSprint(${i})"><strong>${i+1}.</strong> ${esc(o)}</button>`;
+        }).join("")}
+      </div>
       <div class="flex-between mt-2" style="border-top:1px solid var(--border); padding-top:0.75rem;">
         <span class="muted" style="font-size:0.85rem;">Karte ${SPR_IDX+1} von ${SPRINT_DECK.length}</span>
         <button class="primary sm" onclick="SPR_IDX=(SPR_IDX+1)%SPRINT_DECK.length;SPR_PICKED=null;SPR_HINT=false;renderSprint()">Weiter →</button>
       </div>
-    </div>  `;}
+    </div>
+  `;
+}
 
 function pickSprint(i) {
   if (SPR_PICKED !== null) return;
@@ -3166,13 +3265,18 @@ function startExamTimer() {
   }, 1000);
 }
 
+function stepCompare(delta) {
+  const next = CMP_IDX + delta;
+  if (next >= 0 && next < COMPARE_CARDS.length) { CMP_IDX = next; CMP_PICKED = null; renderSprint(); }
+}
+
 function renderCompareHtml() {
   const c = COMPARE_CARDS[CMP_IDX];
   return `
     <div class="card">
+      ${window.zhawTaskNav({ prevClick: "stepCompare(-1)", skipClick: "stepCompare(1)", canPrev: CMP_IDX > 0, canSkip: CMP_IDX < COMPARE_CARDS.length - 1, label: `Vergleich ${CMP_IDX+1} / ${COMPARE_CARDS.length}` })}
       <div class="flex-between">
         <span class="slot-badge">Vergleich ${CMP_IDX+1} / ${COMPARE_CARDS.length}: ${esc(c.title)}</span>
-        <button class="primary sm" onclick="CMP_IDX=(CMP_IDX+1)%COMPARE_CARDS.length;CMP_PICKED=null;renderSprint()">Nächster Vergleich →</button>
       </div>
       <p style="font-weight:600; margin:0.75rem 0;">Quick-Check (ohne Spoiler): ${esc(c.q)}</p>
       <div class="choice-grid">
@@ -3280,6 +3384,7 @@ function renderExam30Html() {
 
   return `
     <div class="card">
+      ${window.zhawTaskNav({ prevClick: "stepExam30(-1)", skipClick: "stepExam30(1)", canPrev: ex.idx > 0, canSkip: ex.idx < ex.qs.length - 1, label: `Aufgabe ${ex.idx+1} / ${ex.qs.length}` })}
       <div class="flex-between">
         <span class="slot-badge">Aufgabe ${ex.idx+1} / ${ex.qs.length} · ${esc(q.type)} (Kachel ${kObj.num})</span>
         <div class="flex-row">
@@ -3303,6 +3408,15 @@ function renderExam30Html() {
       </div>
     </div>
   `;
+}
+
+function stepExam30(delta) {
+  const ex = STATE.activeExam;
+  if (!ex) return;
+  const next = ex.idx + delta;
+  if (next >= 0 && next < ex.qs.length) {
+    ex.idx = next; ex.showHint = false; saveState(); renderSprint();
+  }
 }
 
 function useExamHint() {

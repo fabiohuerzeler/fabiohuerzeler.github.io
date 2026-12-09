@@ -1565,6 +1565,7 @@ button:disabled {
       <!-- Sub 2A: Linien-Verbinden -->
       <div id="view-match">
         <div class="panel">
+          <div id="match-nav"></div>
           <div class="panel-header">
             <div>
               <h3>Linien-Verbinden (6 Paare)</h3>
@@ -1605,6 +1606,7 @@ button:disabled {
       <!-- Sub 2B: Kategorien-Sortierer -->
       <div id="view-sort" class="hidden">
         <div class="panel">
+          <div id="sort-nav"></div>
           <div class="panel-header">
             <div>
               <h3>Kategorien-Sortierer (Drag &amp; Drop oder Klick)</h3>
@@ -2969,6 +2971,7 @@ function renderConceptCheck() {
   document.getElementById('cc-progress-text').textContent = `Karte ${state.ccIndex + 1} von ${state.ccQueue.length} · Fortschritt automatisch gespeichert`;
 
   body.innerHTML = `
+    ${window.zhawTaskNav({ prevClick: "prevCC()", skipClick: "skipCC()", canPrev: state.ccIndex > 0, canSkip: state.ccIndex < state.ccQueue.length - 1, label: `Karte ${state.ccIndex + 1} / ${state.ccQueue.length}` })}
     <div class="check-prompt">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <span class="b-tag b${c.block}-bg">${esc(b.title)}</span>
@@ -2979,10 +2982,8 @@ function renderConceptCheck() {
     </div>
     <textarea id="cc-input" class="check-textarea" placeholder="Schreibe hier deine Stichworte hinein..."></textarea>
     <div class="action-row">
-      ${state.ccIndex > 0 ? '<button class="btn btn-secondary" onclick="prevCC()">← Zurück</button>' : ''}
       <button class="btn btn-primary" id="cc-eval-btn" onclick="evaluateCC('${c.id}')">Auswerten</button>
       <button class="btn btn-hint" onclick="document.getElementById('cc-hint').classList.remove('hidden')">Hinweis einblenden</button>
-      <button class="btn btn-secondary" onclick="nextCC()">Überspringen →</button>
     </div>
     <div id="cc-hint" class="hint-box hidden"><strong>Hinweis:</strong> ${esc(c.hint)}</div>
     <div id="cc-result"></div>
@@ -3074,8 +3075,48 @@ let matchRightOrder = [];
 let matchSelectedLeft = null;
 let matchLinks = {}; // leftIdx -> rightIdx
 let matchChecked = false;
+let matchHist = [];
+let matchHistIdx = -1;
+
+function saveMatchSnap() {
+  if (matchHistIdx >= 0 && matchHist[matchHistIdx]) {
+    matchHist[matchHistIdx] = {
+      pairs: matchPairsCurrent,
+      rightOrder: matchRightOrder,
+      links: Object.assign({}, matchLinks),
+      checked: matchChecked
+    };
+  }
+}
+
+function loadMatchSnap(idx) {
+  const snap = matchHist[idx];
+  if (!snap) return;
+  matchHistIdx = idx;
+  matchPairsCurrent = snap.pairs;
+  matchRightOrder = snap.rightOrder;
+  matchLinks = Object.assign({}, snap.links);
+  matchSelectedLeft = null;
+  matchChecked = snap.checked;
+  document.getElementById('match-hint').classList.add('hidden');
+  document.getElementById('match-feedback').innerHTML = '';
+  document.getElementById('match-check-btn').disabled = matchChecked;
+  renderMatchBoard();
+}
+
+function stepMatchRound(delta) {
+  saveMatchSnap();
+  const next = matchHistIdx + delta;
+  if (next < 0) return;
+  if (next < matchHist.length) {
+    loadMatchSnap(next);
+  } else {
+    initMatchRound();
+  }
+}
 
 function initMatchRound() {
+  saveMatchSnap();
   const flt = document.getElementById('match-filter').value;
   let pool = MATCH_PAIRS.slice();
   if (flt === 'sr') {
@@ -3091,6 +3132,9 @@ function initMatchRound() {
   matchSelectedLeft = null;
   matchLinks = {};
   matchChecked = false;
+  matchHist = matchHist.slice(0, matchHistIdx + 1);
+  matchHist.push({ pairs: matchPairsCurrent, rightOrder: matchRightOrder, links: {}, checked: false });
+  matchHistIdx = matchHist.length - 1;
 
   document.getElementById('match-hint').classList.add('hidden');
   document.getElementById('match-feedback').innerHTML = '';
@@ -3099,6 +3143,16 @@ function initMatchRound() {
 }
 
 function renderMatchBoard() {
+  const navEl = document.getElementById('match-nav');
+  if (navEl) {
+    navEl.innerHTML = window.zhawTaskNav({
+      prevClick: "stepMatchRound(-1)",
+      skipClick: "stepMatchRound(1)",
+      canPrev: matchHistIdx > 0,
+      canSkip: true,
+      label: `Runde ${Math.max(1, matchHistIdx + 1)}`
+    });
+  }
   const leftEl = document.getElementById('match-left');
   const rightEl = document.getElementById('match-right');
 
@@ -3261,7 +3315,29 @@ function initSortDeck() {
   renderSortBoard();
 }
 
+function stepSortDeck(delta) {
+  const keys = Object.keys(SORT_DECKS);
+  const idx = keys.indexOf(sortCurrentDeckKey);
+  const next = idx + delta;
+  if (next >= 0 && next < keys.length) {
+    document.getElementById('sort-deck-select').value = keys[next];
+    initSortDeck();
+  }
+}
+
 function renderSortBoard() {
+  const keys = Object.keys(SORT_DECKS);
+  const dIdx = keys.indexOf(sortCurrentDeckKey);
+  const navEl = document.getElementById('sort-nav');
+  if (navEl) {
+    navEl.innerHTML = window.zhawTaskNav({
+      prevClick: "stepSortDeck(-1)",
+      skipClick: "stepSortDeck(1)",
+      canPrev: dIdx > 0,
+      canSkip: dIdx < keys.length - 1,
+      label: `Deck ${dIdx + 1} / ${keys.length}`
+    });
+  }
   const deck = SORT_DECKS[sortCurrentDeckKey];
   const cardMap = Object.fromEntries(deck.cards.map(c => [c.id, c]));
 
@@ -3385,10 +3461,12 @@ function renderMatrix() {
   const body = document.getElementById('mx-body');
 
   if (lvl === 1) {
-    const idx = state.mxIdx[1] % MATRIX_L1.length;
+    const idx = Math.max(0, Math.min(state.mxIdx[1] || 0, MATRIX_L1.length - 1));
+    state.mxIdx[1] = idx;
     const item = MATRIX_L1[idx];
     document.getElementById('mx-subtitle').textContent = `Stufe 1 (Leicht): Konzept/Kerngedanke → passende Epoche/Schule im Klartext (${idx+1} von ${MATRIX_L1.length})`;
     body.innerHTML = `
+      ${window.zhawTaskNav({ prevClick: "prevMatrix(1)", skipClick: "skipMatrix(1)", canPrev: idx > 0, canSkip: idx < MATRIX_L1.length - 1, label: `${idx + 1} / ${MATRIX_L1.length}` })}
       <div class="check-prompt">
         <div style="font-size:0.8rem;font-weight:700;color:var(--text-light);">Welche Epoche, Theorie oder Autor:in wird hier beschrieben?</div>
         <div style="font-size:1.06rem;font-weight:700;margin-top:6px;color:var(--text);">${esc(item.q)}</div>
@@ -3403,11 +3481,13 @@ function renderMatrix() {
       <div id="mx-fb"></div>
     `;
   } else if (lvl === 2) {
-    const idx = state.mxIdx[2] % MATRIX_L2.length;
+    const idx = Math.max(0, Math.min(state.mxIdx[2] || 0, MATRIX_L2.length - 1));
+    state.mxIdx[2] = idx;
     const item = MATRIX_L2[idx];
     const cols = ['Modell der Psyche', 'Krankheitsmodell', 'Behandlungstechnik'];
     document.getElementById('mx-subtitle').textContent = `Stufe 2 (Mittel): Aussage aus TAB1–TAB6 → richtige Tabellen-Spalte wählen (${idx+1} von ${MATRIX_L2.length})`;
     body.innerHTML = `
+      ${window.zhawTaskNav({ prevClick: "prevMatrix(2)", skipClick: "skipMatrix(2)", canPrev: idx > 0, canSkip: idx < MATRIX_L2.length - 1, label: `${idx + 1} / ${MATRIX_L2.length}` })}
       <div class="check-prompt">
         <div style="font-size:0.8rem;font-weight:700;color:var(--text-light);">In welche der 3 Spalten der Übersichtstabellen (TAB1–TAB6) gehört diese Aussage?</div>
         <div style="font-size:1.06rem;font-weight:700;margin-top:6px;color:var(--text);">${esc(item.q)}</div>
@@ -3422,11 +3502,13 @@ function renderMatrix() {
       <div id="mx-fb"></div>
     `;
   } else {
-    const idx = state.mxIdx[3] % MATRIX_L3.length;
+    const idx = Math.max(0, Math.min(state.mxIdx[3] || 0, MATRIX_L3.length - 1));
+    state.mxIdx[3] = idx;
     const item = MATRIX_L3[idx];
     document.getElementById('mx-subtitle').textContent = `Stufe 3 (Schwer): Baue die vollständige Tabellen-Zeile aus 4 Dropdowns zusammen (${idx+1} von ${MATRIX_L3.length})`;
     const makeOpts = (arr) => '<option value="-1">– Bitte wählen –</option>' + arr.map((t, i) => `<option value="${i}">${esc(t)}</option>`).join('');
     body.innerHTML = `
+      ${window.zhawTaskNav({ prevClick: "prevMatrix(3)", skipClick: "skipMatrix(3)", canPrev: idx > 0, canSkip: idx < MATRIX_L3.length - 1, label: `${idx + 1} / ${MATRIX_L3.length}` })}
       <div class="check-prompt">
         <div style="font-size:0.8rem;font-weight:700;color:var(--text-light);">Konstruiere alle 4 Bausteine exakt gemäss den Übersichtstabellen:</div>
         <h3 style="margin-top:4px;">${esc(item.school)}</h3>
@@ -3456,7 +3538,6 @@ function renderMatrix() {
       <div class="action-row">
         <button class="btn btn-primary" id="mx3-check-btn" onclick="checkMatrixL3()">Alle 4 Felder prüfen</button>
         <button class="btn btn-hint" onclick="document.getElementById('mx-hint').classList.remove('hidden')">Hinweis einblenden</button>
-        <button class="btn btn-secondary" onclick="nextMatrix(3)">Überspringen →</button>
       </div>
       <div id="mx-hint" class="hint-box hidden"><strong>Hinweis:</strong> ${esc(item.hint)}</div>
       <div id="mx-fb"></div>
@@ -3539,8 +3620,24 @@ function checkMatrixL3() {
   </div>`;
 }
 
+function prevMatrix(lvl) {
+  if ((state.mxIdx[lvl] || 0) > 0) {
+    state.mxIdx[lvl] = (state.mxIdx[lvl] || 0) - 1;
+    saveState();
+    renderMatrix();
+  }
+}
+function skipMatrix(lvl) {
+  const max = lvl === 1 ? MATRIX_L1.length : (lvl === 2 ? MATRIX_L2.length : MATRIX_L3.length);
+  if ((state.mxIdx[lvl] || 0) < max - 1) {
+    state.mxIdx[lvl] = (state.mxIdx[lvl] || 0) + 1;
+    saveState();
+    renderMatrix();
+  }
+}
 function nextMatrix(lvl) {
-  state.mxIdx[lvl] = (state.mxIdx[lvl] || 0) + 1;
+  const max = lvl === 1 ? MATRIX_L1.length : (lvl === 2 ? MATRIX_L2.length : MATRIX_L3.length);
+  state.mxIdx[lvl] = ((state.mxIdx[lvl] || 0) + 1) % max;
   saveState();
   renderMatrix();
 }
@@ -4308,6 +4405,7 @@ function renderDuel() {
   document.getElementById('duel-progress-text').textContent = `Duell ${state.duelIdx + 1} von ${state.duelQueue.length} · ${state.duelSolvedIds.length}/${DUELS.length} gemeistert`;
 
   body.innerHTML = `
+    ${window.zhawTaskNav({ prevClick: "prevDuel()", skipClick: "skipDuel()", canPrev: state.duelIdx > 0, canSkip: state.duelIdx < state.duelQueue.length - 1, label: `Duell ${state.duelIdx + 1} / ${state.duelQueue.length}` })}
     <div class="check-prompt">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <span class="b-tag b${d.block}-bg">${esc(b.title)}</span>
@@ -4319,9 +4417,7 @@ function renderDuel() {
       ${d.options.map((opt, oi) => `<button class="opt-btn" id="duel-opt-${oi}" onclick="answerDuel('${d.id}',${oi})">${esc(opt)}</button>`).join('')}
     </div>
     <div class="action-row">
-      ${state.duelIdx > 0 ? '<button class="btn btn-secondary" onclick="prevDuel()">← Zurück</button>' : ''}
       <button class="btn btn-hint" onclick="document.getElementById('duel-hint').classList.remove('hidden')">Hinweis einblenden</button>
-      <button class="btn btn-secondary" onclick="nextDuel()">Überspringen →</button>
     </div>
     <div id="duel-hint" class="hint-box hidden"><strong>Hinweis:</strong> ${esc(d.hint)}</div>
     <div id="duel-fb"></div>
@@ -4364,7 +4460,6 @@ function answerDuel(did, oi) {
       <div style="margin-top:10px;font-weight:800;font-size:0.84rem;">Direkte Gegenüberstellung (Trennkriterien):</div>
       ${tableHtml}
       <div class="action-row">
-        ${state.duelIdx > 0 ? '<button class="btn btn-secondary btn-sm" onclick="prevDuel()">← Zurück</button>' : ''}
         <button class="btn btn-primary" onclick="nextDuel()">Nächstes Duell →</button>
       </div>
     </div>
@@ -4479,6 +4574,7 @@ function renderFreetext() {
   document.getElementById('ft-progress-text').textContent = `Aufgabe ${state.ftIdx + 1} von ${state.ftQueue.length} · ${sicherCnt}/${FREETEXT_ITEMS.length} sicher`;
 
   body.innerHTML = `
+    ${window.zhawTaskNav({ prevClick: "prevFreetext()", skipClick: "skipFreetext()", canPrev: state.ftIdx > 0, canSkip: state.ftIdx < state.ftQueue.length - 1, label: `${state.ftIdx + 1} / ${state.ftQueue.length}` })}
     <div class="check-prompt">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <span class="b-tag b${item.block}-bg">${esc(b.title)}</span>
@@ -4491,9 +4587,7 @@ function renderFreetext() {
       <button class="btn btn-primary" id="ft-check-btn" onclick="checkFreetext('${item.id}')">Prüfen</button>
     </div>
     <div class="action-row">
-      ${state.ftIdx > 0 ? '<button class="btn btn-secondary" onclick="prevFreetext()">← Zurück</button>' : ''}
       <button class="btn btn-hint" onclick="document.getElementById('ft-hint').classList.remove('hidden')">Hinweis einblenden</button>
-      <button class="btn btn-secondary" onclick="nextFreetext()">Überspringen →</button>
     </div>
     <div id="ft-hint" class="hint-box hidden"><strong>Hinweis:</strong> ${esc(item.hint)}</div>
     <div id="ft-fb"></div>
@@ -4707,6 +4801,7 @@ function renderCaseLab() {
   });
 
   body.innerHTML = `
+    ${window.zhawTaskNav({ prevClick: "prevCase()", skipClick: "skipCase()", canPrev: state.caseIdx > 0, canSkip: state.caseIdx < total - 1, label: `Fall ${state.caseIdx + 1} / ${total}` })}
     <div class="case-layout">
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -4715,10 +4810,8 @@ function renderCaseLab() {
         </div>
         <div class="vignette-box">${vigHtml}</div>
         <div class="action-row">
-          ${state.caseIdx > 0 ? '<button class="btn btn-secondary" onclick="prevCase()">← Vorheriger Fall</button>' : ''}
           <button class="btn btn-primary" ${caseStage1Done ? 'disabled' : ''} onclick="checkCaseStage1()">Stufe 1 prüfen (${caseSelectedIds.size} gewählt)</button>
           <button class="btn btn-hint" onclick="document.getElementById('case-hint').classList.remove('hidden')">Hinweis einblenden</button>
-          <button class="btn btn-secondary" onclick="skipCase()">Fall überspringen →</button>
         </div>
         <div id="case-hint" class="hint-box hidden"><strong>Hinweis:</strong> ${esc(cs.hint)}</div>
         ${s1FeedbackHtml}
@@ -5402,6 +5495,7 @@ function renderSprint() {
   document.getElementById('sprint-progress-text').textContent = `Karte ${state.sprintIdx + 1} von ${qLen} · ${state.sprintSolvedIds.length}/${SPRINT_DECK.length} gemeistert · Tastatur: 1–4`;
 
   body.innerHTML = `
+    ${window.zhawTaskNav({ prevClick: "prevSprint()", skipClick: "skipSprint()", canPrev: state.sprintIdx > 0, canSkip: state.sprintIdx < qLen - 1, label: `Karte ${state.sprintIdx + 1} / ${qLen}` })}
     <div class="check-prompt">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <span class="b-tag b${item.block}-bg">${esc(b.title)}</span>
@@ -5413,9 +5507,7 @@ function renderSprint() {
       ${sprintCurrentOpts.map((o, oi) => `<button class="opt-btn opt-btn-flex" id="sp-opt-${oi}" onclick="answerSprint(${oi})"><span class="kbd-badge">${oi+1}</span><span>${esc(o.text)}</span></button>`).join('')}
     </div>
     <div class="action-row">
-      ${state.sprintIdx > 0 ? '<button class="btn btn-secondary" onclick="prevSprint()">← Zurück</button>' : ''}
       <button class="btn btn-hint" onclick="document.getElementById('sp-hint').classList.remove('hidden')">Hinweis einblenden</button>
-      <button class="btn btn-secondary" onclick="nextSprint()">Überspringen →</button>
     </div>
     <div id="sp-hint" class="hint-box hidden"><strong>Hinweis:</strong> ${esc(item.hint)}</div>
     <div id="sp-fb"></div>
@@ -5556,6 +5648,7 @@ function renderWandel() {
   document.getElementById('wandel-progress-text').textContent = `Wandelkarte ${state.wandelIdx + 1} von ${state.wandelQueue.length} · Vergleichskästchen erscheinen erst nach deiner Antwort`;
 
   body.innerHTML = `
+    ${window.zhawTaskNav({ prevClick: "prevWandel()", skipClick: "skipWandel()", canPrev: state.wandelIdx > 0, canSkip: state.wandelIdx < state.wandelQueue.length - 1, label: `Wandel ${state.wandelIdx + 1} / ${state.wandelQueue.length}` })}
     <div class="check-prompt">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <span class="b-tag b${w.block}-bg">${esc(b.title)}</span>
@@ -5567,9 +5660,7 @@ function renderWandel() {
       ${wandelCurrentOpts.map((o, oi) => `<button class="opt-btn" id="wd-opt-${oi}" onclick="answerWandel('${w.id}',${oi})">${esc(o.text)}</button>`).join('')}
     </div>
     <div class="action-row">
-      ${state.wandelIdx > 0 ? '<button class="btn btn-secondary" onclick="prevWandel()">← Zurück</button>' : ''}
       <button class="btn btn-hint" onclick="document.getElementById('wd-hint').classList.remove('hidden')">Hinweis einblenden</button>
-      <button class="btn btn-secondary" onclick="nextWandel()">Überspringen →</button>
     </div>
     <div id="wd-hint" class="hint-box hidden"><strong>Hinweis:</strong> ${esc(w.hint)}</div>
     <div id="wd-fb"></div>
@@ -5694,9 +5785,11 @@ function renderMC() {
   const b = BLOCKS.find(x => x.id === item.block);
   document.getElementById('mc-progress-text').textContent = `Frage ${state.mcIdx + 1} von ${state.mcQueue.length} · Format: ${item.type === 'kprim' ? 'Kprim (4 Aussagen R/F)' : 'A-Typ (Einfachauswahl)'}`;
 
+  const mcNav = window.zhawTaskNav({ prevClick: "prevMC()", skipClick: "skipMC()", canPrev: state.mcIdx > 0, canSkip: state.mcIdx < state.mcQueue.length - 1, label: `Frage ${state.mcIdx + 1} / ${state.mcQueue.length}` });
   if (item.type === 'atyp') {
     mcAtypShuffled = shuffle(item.opts.map((t, i) => ({ text: t, isCorrect: i === item.answer })));
     body.innerHTML = `
+      ${mcNav}
       <div class="check-prompt">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="b-tag b${item.block}-bg">${esc(b.title)}</span>
@@ -5708,9 +5801,7 @@ function renderMC() {
         ${mcAtypShuffled.map((o, oi) => `<button class="opt-btn" id="mca-opt-${oi}" onclick="answerMCAtyp('${item.id}',${oi})"><strong>${String.fromCharCode(65+oi)})</strong> ${esc(o.text)}</button>`).join('')}
       </div>
       <div class="action-row">
-        ${state.mcIdx > 0 ? '<button class="btn btn-secondary" onclick="prevMC()">← Zurück</button>' : ''}
         <button class="btn btn-hint" onclick="document.getElementById('mc-hint').classList.remove('hidden')">Hinweis einblenden</button>
-        <button class="btn btn-secondary" onclick="nextMC()">Überspringen →</button>
       </div>
       <div id="mc-hint" class="hint-box hidden"><strong>Hinweis:</strong> ${esc(item.hint)}</div>
       <div id="mc-fb"></div>
@@ -5718,6 +5809,7 @@ function renderMC() {
   } else {
     mcKprimSelections = {};
     body.innerHTML = `
+      ${mcNav}
       <div class="check-prompt">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="b-tag b${item.block}-bg">${esc(b.title)}</span>
@@ -5736,10 +5828,8 @@ function renderMC() {
         </div>`).join('')}
       </div>
       <div class="action-row">
-        ${state.mcIdx > 0 ? '<button class="btn btn-secondary" onclick="prevMC()">← Zurück</button>' : ''}
         <button class="btn btn-primary" id="mc-kp-check" onclick="checkMCKprim('${item.id}')">Kprim auswerten</button>
         <button class="btn btn-hint" onclick="document.getElementById('mc-hint').classList.remove('hidden')">Hinweis einblenden</button>
-        <button class="btn btn-secondary" onclick="nextMC()">Überspringen →</button>
       </div>
       <div id="mc-hint" class="hint-box hidden"><strong>Hinweis:</strong> ${esc(item.hint)}</div>
       <div id="mc-fb"></div>
@@ -6020,6 +6110,13 @@ function renderExamTask() {
   document.getElementById('exam-subline').textContent = `Aufgabe ${ex.idx + 1} von ${ex.tasks.length} · Typ: ${EXAM_TYPE_LABELS[t.type]} · Block ${b.id}: ${b.short}`;
 
   const body = document.getElementById('exam-body');
+  const examNav = window.zhawTaskNav({
+    prevClick: "prevExamTask()",
+    skipClick: "skipExamTask()",
+    canPrev: ex.idx > 0,
+    canSkip: ex.idx < ex.tasks.length - 1,
+    label: `Aufgabe ${ex.idx + 1} / ${ex.tasks.length}`
+  });
   const headerBadges = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
     <span class="b-tag b${t.block}-bg">${esc(b.title)}</span>
     <span class="stat-pill" style="font-size:0.76rem;">Aufgabe ${ex.idx + 1}/30 · ${esc(EXAM_TYPE_LABELS[t.type])}</span>
@@ -6031,14 +6128,13 @@ function renderExamTask() {
     examCurrentExpl = item.expl;
     examCurrentShuffled = shuffle(item.opts.map((txt, i) => ({ text: txt, isCorrect: i === item.answer })));
     body.innerHTML = `
+      ${examNav}
       <div class="check-prompt">${headerBadges}<div style="font-size:1.03rem;font-weight:700;color:var(--text);">${esc(item.q)}</div></div>
       <div style="display:flex;flex-direction:column;gap:9px;">
         ${examCurrentShuffled.map((o, oi) => `<button class="opt-btn" id="ex-opt-${oi}" onclick="submitExamChoice(${oi})"><strong>${String.fromCharCode(65+oi)})</strong> ${esc(o.text)}</button>`).join('')}
       </div>
       <div class="action-row">
-        ${ex.idx > 0 ? '<button class="btn btn-secondary" onclick="prevExamTask()">← Zurück</button>' : ''}
         <button class="btn btn-hint" onclick="useExamHint()">Hinweis einblenden</button>
-        <button class="btn btn-secondary" onclick="advanceExam()">Überspringen →</button>
       </div>
       <div id="exam-hint" class="hint-box hidden"></div>
       <div id="exam-fb"></div>
@@ -6047,6 +6143,7 @@ function renderExamTask() {
     const item = MC_POOL.find(x => x.id === t.refId);
     examCurrentHint = item.hint;
     body.innerHTML = `
+      ${examNav}
       <div class="check-prompt">${headerBadges}<div style="font-size:1.03rem;font-weight:700;color:var(--text);">${esc(item.q)}</div>
       <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Kprim-Wertung: 4/4 = 1.0 Pkt · 3/4 = 0.5 Pkt · ≤2/4 = 0 Pkt</div></div>
       <div class="kprim-list">
@@ -6060,10 +6157,8 @@ function renderExamTask() {
         </div>`).join('')}
       </div>
       <div class="action-row">
-        ${ex.idx > 0 ? '<button class="btn btn-secondary" onclick="prevExamTask()">← Zurück</button>' : ''}
         <button class="btn btn-primary" id="ex-kp-check" onclick="submitExamKprim('${item.id}')">Kprim prüfen</button>
         <button class="btn btn-hint" onclick="useExamHint()">Hinweis einblenden</button>
-        <button class="btn btn-secondary" onclick="advanceExam()">Überspringen →</button>
       </div>
       <div id="exam-hint" class="hint-box hidden"></div>
       <div id="exam-fb"></div>
@@ -6074,6 +6169,7 @@ function renderExamTask() {
     examCurrentExpl = d.explanation;
     examCurrentShuffled = d.options.map(txt => ({ text: txt, isCorrect: txt === d.answer }));
     body.innerHTML = `
+      ${examNav}
       <div class="check-prompt">${headerBadges}<div style="font-size:0.82rem;color:var(--text-muted);font-weight:700;">Abgrenzung: ${esc(d.pairTitle)}</div>
       <div style="font-size:1.02rem;font-weight:700;margin-top:6px;color:var(--text);">${esc(d.scenario)}</div></div>
       <div class="option-grid">
@@ -6090,6 +6186,7 @@ function renderExamTask() {
       examCurrentExpl = 'Korrekte Zuordnung gemäss TAB1–TAB6: ' + m.a + '.';
       examCurrentShuffled = m.opts.map(txt => ({ text: txt, isCorrect: txt === m.a }));
       body.innerHTML = `
+        ${examNav}
         <div class="check-prompt">${headerBadges}<div style="font-size:0.82rem;color:var(--text-muted);font-weight:700;">Ordne den Kerngedanken der passenden Schule/Autor:in zu:</div>
         <div style="font-size:1.03rem;font-weight:700;margin-top:6px;color:var(--text);">${esc(m.q)}</div></div>
         <div class="option-grid">
@@ -6106,6 +6203,7 @@ function renderExamTask() {
       examCurrentExpl = 'Diese Aussage steht in der Spalte «' + m.a + '».';
       examCurrentShuffled = cols.map(txt => ({ text: txt, isCorrect: txt === m.a }));
       body.innerHTML = `
+        ${examNav}
         <div class="check-prompt">${headerBadges}<div style="font-size:0.82rem;color:var(--text-muted);font-weight:700;">In welche Spalte der Übersichtstabellen (TAB1–TAB6) gehört diese Aussage?</div>
         <div style="font-size:1.03rem;font-weight:700;margin-top:6px;color:var(--text);">${esc(m.q)}</div></div>
         <div class="option-grid">
@@ -6120,6 +6218,7 @@ function renderExamTask() {
     const ft = FREETEXT_ITEMS.find(x => x.id === t.refId);
     examCurrentHint = ft.hint;
     body.innerHTML = `
+      ${examNav}
       <div class="check-prompt">${headerBadges}<div style="font-size:0.82rem;color:var(--text-muted);font-weight:700;">Tippe den gesuchten Fachbegriff bzw. die Autor:in ein:</div>
       <div style="font-size:1.03rem;font-weight:700;margin-top:6px;color:var(--text);">${esc(ft.clue)}</div></div>
       <div class="ft-input-row">
@@ -6139,6 +6238,7 @@ function renderExamTask() {
     examCurrentExpl = sq.expl;
     examCurrentShuffled = shuffle(sq.opts.map((txt, i) => ({ text: txt, isCorrect: i === sq.answer })));
     body.innerHTML = `
+      ${examNav}
       <div class="check-prompt">${headerBadges}
         <div style="font-size:0.84rem;font-weight:800;color:var(--primary);margin-bottom:4px;">${esc(cs.title)}</div>
         <div style="font-size:0.88rem;color:var(--text);background:#ffffff;padding:10px 12px;border-radius:8px;border:1px solid var(--border);margin-bottom:10px;">${esc(plainVig)}</div>
@@ -6394,11 +6494,17 @@ function clearExamHistory() {
 }
 
 function prevCC() { if (state.ccIndex > 0) { state.ccIndex--; saveState(); renderConceptCheck(); } }
+function skipCC() { if (state.ccIndex < state.ccQueue.length - 1) { state.ccIndex++; saveState(); renderConceptCheck(); } }
 function prevDuel() { if (state.duelIdx > 0) { state.duelIdx--; saveState(); renderDuel(); } }
+function skipDuel() { if (state.duelIdx < state.duelQueue.length - 1) { state.duelIdx++; saveState(); renderDuel(); } }
 function prevFreetext() { if (state.ftIdx > 0) { state.ftIdx--; saveState(); renderFreetext(); } }
+function skipFreetext() { if (state.ftIdx < state.ftQueue.length - 1) { state.ftIdx++; saveState(); renderFreetext(); } }
 function prevSprint() { if (state.sprintIdx > 0) { state.sprintIdx--; saveState(); renderSprint(); } }
+function skipSprint() { if (state.sprintIdx < state.sprintQueue.length - 1) { state.sprintIdx++; saveState(); renderSprint(); } }
 function prevWandel() { if (state.wandelIdx > 0) { state.wandelIdx--; saveState(); renderWandel(); } }
+function skipWandel() { if (state.wandelIdx < state.wandelQueue.length - 1) { state.wandelIdx++; saveState(); renderWandel(); } }
 function prevMC() { if (state.mcIdx > 0) { state.mcIdx--; saveState(); renderMC(); } }
+function skipMC() { if (state.mcIdx < state.mcQueue.length - 1) { state.mcIdx++; saveState(); renderMC(); } }
 function prevCase() {
   if (state.caseIdx > 0) {
     state.caseIdx--;
@@ -6411,18 +6517,29 @@ function prevCase() {
   }
 }
 function skipCase() {
-  state.caseIdx++;
-  caseSelectedIds = new Set();
-  caseStage1Done = false;
-  caseStage2Answered = {};
-  caseSearchTerm = '';
-  saveState();
-  renderCaseLab();
+  if (state.caseIdx < CASES.length - 1) {
+    state.caseIdx++;
+    caseSelectedIds = new Set();
+    caseStage1Done = false;
+    caseStage2Answered = {};
+    caseSearchTerm = '';
+    saveState();
+    renderCaseLab();
+  }
 }
 function prevExamTask() {
   const ex = state.activeExam;
   if (ex && ex.idx > 0) {
     ex.idx--;
+    saveState();
+    renderExamTask();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+function skipExamTask() {
+  const ex = state.activeExam;
+  if (ex && ex.idx < ex.tasks.length - 1) {
+    ex.idx++;
     saveState();
     renderExamTask();
     window.scrollTo({ top: 0, behavior: 'smooth' });

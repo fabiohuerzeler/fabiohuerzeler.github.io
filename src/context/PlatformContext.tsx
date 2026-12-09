@@ -64,7 +64,12 @@ export interface PlatformContextValue {
   dismissBadgeUnlock: () => void;
   dismissToast: (id: string) => void;
   pushToast: (toast: Omit<PlatformToast, 'id'>) => void;
-  handleModuleStateUpdate: (moduleId: ModuleId, rawJson: string, isInitial?: boolean) => void;
+  handleModuleStateUpdate: (
+    moduleId: ModuleId,
+    rawJson: string,
+    isInitial?: boolean,
+    isNavigation?: boolean,
+  ) => void;
   awardDirectXp: (
     moduleId: ModuleId,
     xp: number,
@@ -884,7 +889,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   );
 
   const handleModuleStateUpdate = useCallback(
-    (moduleId: ModuleId, rawJson: string, isInitial = false) => {
+    (moduleId: ModuleId, rawJson: string, isInitial = false, isNavigation = false) => {
       let parsedRaw: Record<string, unknown> | null = null;
       try {
         const obj = JSON.parse(rawJson);
@@ -911,10 +916,10 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         recentDirect.moduleId === moduleId &&
         Date.now() - recentDirect.at < 800;
 
-      const rawEarnedXp =
-        isInitial || handledDirectly
-          ? 0
-          : deltaMastered * 15 + deltaCorrect * 10 + deltaCases * 40;
+      const suppressXp = isInitial || isNavigation || handledDirectly;
+      const rawEarnedXp = suppressXp
+        ? 0
+        : deltaMastered * 15 + deltaCorrect * 10 + deltaCases * 40;
       const earnedXp = Math.min(MAX_XP_STEP_PER_SYNC, rawEarnedXp);
 
       const currentWeek = getIsoWeekId();
@@ -924,7 +929,8 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       const nextLevel = computeLevelFromXp(nextXp);
 
       const hasActivity =
-        earnedXp > 0 || (!isInitial && (deltaMastered > 0 || deltaCorrect > 0 || deltaCases > 0));
+        !isNavigation &&
+        (earnedXp > 0 || (!isInitial && (deltaMastered > 0 || deltaCorrect > 0 || deltaCases > 0)));
       const streakUpdate = hasActivity
         ? computeUpdatedStreak(prevProfile.lastActiveDate, prevProfile.streak)
         : { streak: prevProfile.streak, lastActiveDate: prevProfile.lastActiveDate };
@@ -944,11 +950,11 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         longestStreak: Math.max(prevProfile.longestStreak, streakUpdate.streak),
         lastActiveDate: streakUpdate.lastActiveDate,
         totalCorrect: Math.max(
-          prevProfile.totalCorrect + (handledDirectly ? 0 : deltaCorrect),
+          prevProfile.totalCorrect + (suppressXp ? 0 : deltaCorrect),
           Object.values(nextModules).reduce((s, m) => s + m.correctCount, 0),
         ),
         casesCompleted: Math.max(
-          prevProfile.casesCompleted + (handledDirectly ? 0 : deltaCases),
+          prevProfile.casesCompleted + (suppressXp ? 0 : deltaCases),
           Object.values(nextModules).reduce((s, m) => s + m.casesCompleted, 0),
         ),
         modules: nextModules,

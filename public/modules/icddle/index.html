@@ -3,6 +3,7 @@
 <head>
   <script src="/modules/psychdle-bridge.js" data-module="icddle"></script>
   <script src="/modules/icddle/lab60-data.js"></script>
+  <script src="/modules/icddle/exam61-data.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ICDdle beta · Interaktiver ICD-10 Diagnosetrainer (KP1 ZHAW)</title>
@@ -767,6 +768,85 @@
       justify-content: center;
       font-size: 2.2rem;
     }
+
+    /* =====================================================================
+       TAB 6: KP1 PRÜFUNGSFRAGEN (61 FRAGEN: SINGLE / MULTI / ZUORDNUNG)
+       ===================================================================== */
+    #sec-exam .ex-ctx {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-left: 4px solid #4F46E5;
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: #1E293B;
+    }
+    #sec-exam .ex-ctx-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #3730A3;
+      margin-bottom: 5px;
+    }
+    #sec-exam .ex-opt-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      line-height: 1.45;
+    }
+    #sec-exam .ex-chk {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      border: 2px solid #94A3B8;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: #FFFFFF;
+    }
+    #sec-exam .opt.sel .ex-chk { background: #4F46E5; border-color: #4F46E5; }
+    #sec-exam .opt.ok .ex-chk { background: #059669; border-color: #059669; }
+    #sec-exam .opt.er .ex-chk { background: #DC2626; border-color: #DC2626; }
+    #sec-exam .opt.miss { border-color: #D97706; background: #FFFBEB; color: #92400E; }
+    #sec-exam .opt.miss .ex-chk { background: #D97706; border-color: #D97706; }
+    #sec-exam .ex-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    #sec-exam .ex-match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #sec-exam .ex-match-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid #E2E8F0;
+      background: #F8FAFC;
+    }
+    #sec-exam .ex-match-row.ok { background: #ECFDF5; border-color: #6EE7B7; }
+    #sec-exam .ex-match-row.er { background: #FEF2F2; border-color: #FCA5A5; }
+    #sec-exam .ex-match-left { font-size: 0.83rem; font-weight: 600; color: #0F172A; line-height: 1.45; }
+    #sec-exam .ex-match-sol { font-size: 0.75rem; font-weight: 700; color: #065F46; margin-top: 5px; line-height: 1.4; }
+    @media (max-width: 720px) {
+      #sec-exam .ex-match-row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -1031,32 +1111,7 @@
     { t:"10. Demenz / Neurokognitiv (F0 → 6D7*/6D8* & 6E6*)", c10:"F0 Organische inkl. symptomatischer Störungen.", c11:"Aufteilung F0 in Neurokognitive Störungen (6D7*/6D8*) & Sekundäre Syndrome (6E6*); Demenzen neu in ZWEI Kapiteln (Kap. 06 Syndrom + Kap. 08 Biomarker).", q:"Warum stehen Demenzen in ICD-11 in ZWEI Kapiteln?", o:["Kap. 06 = Syndrom/psychische Dysfunktion; Kap. 08 = Biomarker/Pathophysiologie.","Kap. 06 Männer, Kap. 08 Frauen.","< 65 J. vs. > 65 J.","Keine psychische Diagnose mehr."], a:0 }
   ];
 
-  const EXAM_QS = [
-    { b:"Block 2", q:"Welche Aussage zur depressiven Episode (F32) nach ICD-10 trifft zu?", o:["Leicht/mittel: ≥ 2 Hauptsymptome; schwer: alle 3 Hauptsymptome; Dauer i. d. R. ≥ 2 Wochen.","Person muss konstant traurig sein.","Schlafstörungen sind ein Hauptsymptom.","Verlauf ist egal."], a:0, f:"VL 3 Folie 28." },
-    { b:"Block 2", q:"Wodurch unterscheidet sich Hypomanie (F30.0) zentral von Manie (F30.1)?", o:["Geringere Intensität, ≥ 4 Tage (statt ≥ 1 Wo.), keine Psychose und kein schwerer beruflicher/sozialer Einbruch.","Nur bei Frauen.","Immer Grössenwahn.","Dauert mind. 1 Monat."], a:0, f:"VL 3 Folie 38." },
-    { b:"Block 2", q:"Welcher Anteil der unipolaren Depressionen verläuft rezidivierend vs. einphasig (VL 3)?", o:["Ca. 75 % rezidivierend, nur ca. 25 % einphasig (15–30 % chronisch).","Ca. 80 % einphasig.","100 % chronisch.","50 % bipolar."], a:0, f:"VL 3 Folie 35." },
-    { b:"Block 2", q:"Bei welcher Angststörung sind Frauen und Männer etwa gleich häufig betroffen (~1:1)?", o:["Soziale Phobie (F40.1).","Spezifische Phobie (F40.2).","Agoraphobie (F40.0).","Angststörungen insgesamt."], a:0, f:"Ausnahme bei Angststörungen: Soziale Phobie ~1:1." },
-    { b:"Block 2", q:"Welches ist die häufigste einzelne Angststörung (DEGS1 10,3 %), wird aber selten behandelt?", o:["Spezifische (isolierte) Phobie (F40.2).","Panikstörung (F41.0).","Agoraphobie (F40.0).","GAS (F41.1)."], a:0, f:"VL 3 Folie 62." },
-    { b:"Block 2", q:"Welcher Aspekt spricht NICHT für eine Zwangsstörung (F42) nach ICD-10?", o:["Der Gedanke wird als von aussen eingegeben erlebt.","Der Gedanke wird als sinnlos erlebt.","Der Gedanke drängt sich ungewollt auf.","Der Gedanke führt zu innerer Anspannung."], a:0, f:"Quiz 2: Von aussen eingegeben = Ich-Störung (Gedankeneingebung)!" },
-    { b:"Block 2", q:"Wie lassen sich Zwangssymptome (F42) am klarsten von Wahnphänomenen abgrenzen?", o:["Wahnphänomene sind durch Unkorrigierbarkeit und fehlendes Argumentationsbedürfnis gekennzeichnet.","Wahn ist stets korrigierbar.","Zwänge ohne Leidensdruck.","Zwänge sind angenehm."], a:0, f:"Quiz 2 Frage 16." },
-    { b:"Block 2", q:"Welche Aussage zu somatoformen Störungen (F45) in KP1 stimmt?", o:["ICD-10-Diagnosekriterien sind NICHT prüfungsrelevant (nur Erscheinungsbild); F45.3 am häufigsten; ~75 % Komorbidität.","Alle F45-Einzelkriterien auswendig.","Komorbiditäten < 10 %.","Symptome werden vorgetäuscht."], a:0, f:"VL 3 Folien 12, 82–83." },
-    { b:"Block 3", q:"Welche Traumaart trägt laut Maercker (VL 4) das höchste PTBS-Risiko?", o:["Interpersonelle Typ-II-Traumen (z. B. wiederholter Missbrauch, Folter, Krieg).","Akzidentelle Typ-I-Traumen (Verkehrsunfall).","Leichte Streitigkeiten.","Einmalige Naturkatastrophe."], a:0, f:"VL 4 Folie 22." },
-    { b:"Block 3", q:"Welche Aussage zur Epidemiologie der PTBS (F43.1) ist korrekt?", o:["Häufigster Auslöser sind physische/sexuelle Übergriffe (~50 %); Frauen 2× häufiger; am häufigsten ≥ 3 Komorbiditäten.","LZ unter 1 %.","Ø ~65 % entwickeln eine PTBS.","Männer und Frauen 1:1."], a:0, f:"VL 4 Folien 28–29." },
-    { b:"Block 3", q:"Welche 3 Zusatzkriterien kennzeichnen die Komplexe PTBS (6B41) in ICD-11?", o:["Emotionsregulationsprobleme, negatives Selbstkonzept und anhaltende Beziehungsprobleme.","Wahn, Halluzinationen und Katatonie.","Essanfälle, Erbrechen und Amenorrhö.","Gedächtnisverlust, Aphasie und Apraxie."], a:0, f:"VL 4 Folie 27." },
-    { b:"Block 3", q:"Was versteht man unter «Polytoxikomanie»?", o:["Mehrfachabhängigkeit – gleichzeitige Einnahme/Abhängigkeit verschiedener Suchtmittel.","Substanzkonsum in der Manie.","Einmaliger Rausch.","Schädlicher Gebrauch ohne Abhängigkeit."], a:0, f:"VL 4 Folie 42." },
-    { b:"Block 3", q:"Wie viel Prozent der Schweizer Bevölkerung zeigen risikoreichen Alkoholkonsum bzw. 30-Tage-Cannabiskonsum (Obsan 2024)?", o:["Alkohol ~16 %, Cannabis ~4 %.","Alkohol 45 %, Cannabis 25 %.","Alkohol 2 %, Cannabis 15 %.","Alkohol 60 %, Cannabis 0,5 %."], a:0, f:"VL 4 Folien 54–55." },
-    { b:"Block 3", q:"Welches ist die klassische Symptomentrias der Wernicke-Enzephalopathie (Vit.-B1-Mangel)?", o:["Bewusstseinstrübung, Ataxie und Augenmuskelstörungen (Ophthalmoplegie/Nystagmus).","Fieber, Husten und Ausschlag.","Wahn, Stimmenhören und Stupor.","Amenorrhö, Kachexie und Lanugobehaarung."], a:0, f:"VL 4 Folie 63." },
-    { b:"Block 3", q:"Welches Merkmal ist KEIN zentrales ICD-10-Kriterium für Anorexia nervosa (F50.0)?", o:["Essanfälle mit anschliessendem Erbrechen.","Selbst herbeigeführtes Untergewicht (BMI ≤ 17,5).","Körperschemastörung / Gewichtsfurcht.","Amenorrhö."], a:0, f:"Quiz 3 Frage 11." },
-    { b:"Block 3", q:"Warum fällt die DD der Anorexie zu organischen Ursachen, Psychosen oder Depressionen meist nicht schwer?", o:["Weil bei den anderen Störungen meist keine tiefgreifende Körperschemastörung vorliegt.","Weil Anorexie immer Fieber macht.","Wegen eines Bluttests.","Weil Anorexie nie komorbid ist."], a:0, f:"VL 4 Folie 81." },
-    { b:"Block 4", q:"Welche Persönlichkeitsstörungen gehören zum Cluster B (dramatisch/emotional)?", o:["Dissoziale (F60.2), Borderline (F60.31), Histrionische (F60.4) und Narzisstische PS (F60.8).","Paranoide, Schizoide und Schizotype.","Ängstliche, Dependente und Anankastische.","Nur Borderline und Paranoid."], a:0, f:"VL 5 Folie 18." },
-    { b:"Block 4", q:"Welche Aussage zu Epidemiologie & Geschlecht bei PS (VL 5) stimmt?", o:["Gesamtprävalenz ~10 % (1:1); dissoziale PS ~80 % männlich; klinische BPS ~80 % weiblich (auch häufig bei männl. Gefängnisinsassen).","Gesamtprävalenz nur 2 %.","Keine Geschlechterunterschiede.","PS nehmen im Alter stark zu."], a:0, f:"VL 5 Folie 21." },
-    { b:"Block 4", q:"Welche beiden Haupt-Differenzialdiagnosen nennt VL 5 bei Persönlichkeitsstörungen?", o:["Andauernde Persönlichkeitsveränderungen (F62, z. B. F62.0) und organische PS (F07.0).","Nur Zwang und Phobien.","Nur Demenz.","Keine spezifischen DD möglich."], a:0, f:"VL 5 Folie 23." },
-    { b:"Block 4", q:"Welche Symptome gehören zur Negativsymptomatik (die 5 grossen A) der Schizophrenie?", o:["Alogie, Affektverflachung, Anhedonie, Asozialität (sozialer Rückzug) und Avolition.","Halluzinationen, Wahn, desorganisiertes Denken.","Gedächtnisverlust und Orientierungsstörung.","Anhaltende Trauer und Zwang."], a:0, f:"VL 5 Folie 31." },
-    { b:"Block 4", q:"Wann treten laut Risikostadien-Modell der Schizophrenie (Abb. 44.10) deutliche funktionale Defizite auf?", o:["Erst im «späten», eng definierten Risikostadium (vorher nur leicht bis moderat).","Schon im prämorbiden Stadium.","Nie vor dem 40. Lebensjahr.","Nur bei Frauen."], a:0, f:"VL 5 Folie 46." },
-    { b:"Block 4", q:"Wie lautet das 20-Jahres-Verlaufsergebnis der Schizophrenie laut Molstrom et al. (2022)?", o:["~59,7 % moderate or better (davon 24,2 % recovered), ~40,3 % poor outcome.","95 % verschlechtern sich zwingend.","90 % haben nie eine zweite Episode.","100 % geheilt."], a:0, f:"VL 5 Folie 48." },
-    { b:"Block 4", q:"Wie unterscheidet sich ein Delir klar von einer Demenz (F00–F03)?", o:["Beim Delir ist das Bewusstsein getrübt (akut, fluktuierend); bei Demenz ist das Bewusstsein ungetrübt (schleichend, > 6 Mon.).","Beide lassen sich nicht unterscheiden.","Delir dauert immer > 6 Mon.","Bei Demenz ist das Bewusstsein immer getrübt."], a:0, f:"VL 5 Folien 59 & 69." },
-    { b:"Block 4", q:"Wie hoch ist die Demenz-Prävalenz bei ≥ 65-Jährigen (EuroCoDe) und in welcher Altersgruppe am höchsten?", o:["Gesamt ≥ 65 J. ~10 % (9,99 %); am höchsten bei ≥ 90 Jahren (40,95 %); Alzheimer 60–80 % häufigste Ursache.","Gesamt 1 %, am höchsten bei 65–69 J.","Gesamt 50 %, meist Alkohol.","Männer deutlich häufiger betroffen."], a:0, f:"VL 5 Folien 66–67." }
-  ];
+  const EXAM_QS = window.ICDDLE_EXAM61 || [];
 
   /***************************************************************************
    * 4. STATE & PERSISTENZ (NAMESPACE: icddle_beta_v2_)
@@ -1078,7 +1133,7 @@
       dSub:"duel", dOrd:[], dIdx:0, dSc:0, dAns:null,
       ftSt:{}, ft:{ q:[], i:0, r:1, inp:"", done:false, auto:null, tip:false },
       // TAB 5: DIAGNOSE-LABOR
-      labI:0, labH:0, labP:0, labQH:0, labQT:0, labOrd:[],
+      labI:0, labH:0, labP:0, labQH:0, labQT:0, labOrd:[], labDoneIds:[],
       // TAB 6: ZEIT, ICD-11, PRÜFUNG
       eSub:"time",
       ts:{ q:[], i:0, h:0, err:[], ans:false, ch:null },
@@ -1287,6 +1342,7 @@
       </div>`;
     }
     b.innerHTML = bar + `<div class="card" style="max-width:780px;margin:0 auto;">
+      ${window.zhawTaskNav({ prevId: "ck-prev", skipId: "ck-skip", canPrev: c.i > 0, canSkip: c.i < tot - 1, label: `${c.i+1} / ${tot}` })}
       <div class="bet tx-xs bld mut mb2"><span>Durchgang ${c.r} · ${c.i+1} / ${tot}</span><span>Block ${d.block} · ${g.short}</span></div>
       <div class="pbar mb3"><div class="pfill" style="width:${Math.round(c.i/tot*100)}%"></div></div>
       <div style="text-align:center;margin-bottom:14px;">${lbdg(d.level)}<h2 class="bld mt2" style="font-size:1.35rem;">${d.code} · ${d.name}</h2>
@@ -1295,6 +1351,8 @@
       ${!c.done?`<div class="bet mt3"><span class="tx-xs mut">Stichwörter genügen.</span><button id="ck-go" class="btn btn-p">✓ Prüfen</button></div>`:res}
     </div>`;
     bindCkBar(b, rev);
+    const ckPrev=document.getElementById("ck-prev"); if (ckPrev) ckPrev.onclick=()=>{ if (c.i>0) { c.i--; c.inp=""; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); } };
+    const ckSkip=document.getElementById("ck-skip"); if (ckSkip) ckSkip.onclick=()=>{ if (c.i<tot-1) { c.i++; c.inp=""; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); } };
     const tp=document.getElementById("ck-tp"); if (tp) tp.onclick=()=>{ c.tip=true; saveS(); rT1Ck(); };
     const ta=document.getElementById("ck-in"); if (ta&&!c.done) { ta.focus(); ta.oninput=e=>{ c.inp=e.target.value; }; ta.onkeydown=e=>{ if (e.key==="Enter"&&(e.ctrlKey||e.metaKey)) evalCk(d); }; }
     const go=document.getElementById("ck-go"); if (go) go.onclick=()=>evalCk(d);
@@ -1359,6 +1417,7 @@
 
     const d = IMAP[st.q[st.i]], g = GMAP[d.groupId];
     b.innerHTML = `<div class="card" style="max-width:860px;margin:0 auto;">
+      ${window.zhawTaskNav({ prevId: "mx-prev", skipId: "mx-skip", canPrev: st.i > 0, canSkip: st.i < tot - 1, label: `${st.i+1} / ${tot}` })}
       <div class="bet mb2">
         <span class="tx-xs bld mut">${codeOnly?"🟡 Stufe Mittel (Gruppencode)":"🟢 Stufe Leicht (Gruppenname)"} · ${st.i+1} / ${tot} · Treffer: ${st.h} · Fehler: ${st.err.length}</span>
         <div class="row">${st.err.length?`<button id="mxrn" class="btn btn-sm">🔁 Fehler (${st.err.length})</button>`:""}<button id="mxrs" class="btn btn-sm btn-er">↺ Reset</button></div>
@@ -1391,6 +1450,8 @@
         </div>` : ""}
     </div>`;
 
+    const mxPrev=document.getElementById("mx-prev"); if (mxPrev) mxPrev.onclick=()=>{ if (st.i>0) { st.i--; st.ans=false; st.ch=null; saveS(); rMxGroup(key,codeOnly); } };
+    const mxSkip=document.getElementById("mx-skip"); if (mxSkip) mxSkip.onclick=()=>{ if (st.i<tot-1) { st.i++; st.ans=false; st.ch=null; saveS(); rMxGroup(key,codeOnly); } };
     const rn=document.getElementById("mxrn"); if (rn) rn.onclick=()=>{ S[key]={q:shuf([...new Set(st.err)]),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMxGroup(key,codeOnly); };
     document.getElementById("mxrs").onclick=()=>ask("Matrix-Trainer zurücksetzen?","Alle 60 Störungen werden neu gemischt.",()=>{ S[key]={q:shuf(ITEMS.map(x=>x.id)),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMxGroup(key,codeOnly); });
     b.querySelectorAll("[data-mg]").forEach(x=>x.onclick=()=>{
@@ -1432,6 +1493,7 @@
     const ok2 = s.d2===d.d2, ok3 = s.d3===d.d3, ok4 = s.d4===d.d4, allOk = ok2 && ok3 && ok4;
 
     b.innerHTML = `<div class="card" style="max-width:780px;margin:0 auto;">
+      ${window.zhawTaskNav({ prevId: "h-prev", skipId: "h-skip", canPrev: s.i > 0, canSkip: s.i < tot - 1, label: `${s.i+1} / ${tot}` })}
       <div class="bet mb2">
         <span class="tx-xs bld mut">🔴 Stufe Schwer · Code-Baukasten · ${s.i+1} / ${tot} · Treffer: ${s.h} · Fehler: ${s.err.length}</span>
         <div class="row">${s.err.length?`<button id="hrn" class="btn btn-sm">🔁 Fehler (${s.err.length})</button>`:""}<button id="hrs" class="btn btn-sm btn-er">↺ Reset</button></div>
@@ -1474,6 +1536,8 @@
         </div>` : ""}
     </div>`;
 
+    const hPrev=document.getElementById("h-prev"); if (hPrev) hPrev.onclick=()=>{ if (s.i>0) { s.i--; s.ans=false; saveS(); rMxHard(); } };
+    const hSkip=document.getElementById("h-skip"); if (hSkip) hSkip.onclick=()=>{ if (s.i<tot-1) { s.i++; s.ans=false; saveS(); rMxHard(); } };
     const rn=document.getElementById("hrn"); if (rn) rn.onclick=()=>{ S.mxH={q:shuf([...new Set(s.err)]),i:0,h:0,err:[],ans:false,d2:"3",d3:"0",d4:".0"}; saveS(); rMxHard(); };
     document.getElementById("hrs").onclick=()=>ask("Code-Baukasten zurücksetzen?","Alle 60 Einträge werden neu gemischt.",()=>{ S.mxH={q:shuf(ITEMS.map(x=>x.id)),i:0,h:0,err:[],ans:false,d2:"3",d3:"0",d4:".0"}; saveS(); rMxHard(); });
     document.getElementById("hd2").onchange=e=>{ s.d2=e.target.value; rMxHard(); };
@@ -1508,6 +1572,7 @@
     }
     const sc=F1_SCEN[f1g.i], built=f1g.s+f1g.c, tgt=sc.s+sc.c, ok=built===tgt;
     b.innerHTML = `<div class="card" style="max-width:780px;margin:0 auto;">
+      ${window.zhawTaskNav({ prevId: "f1-prev", skipId: "f1-skip", canPrev: f1g.i > 0, canSkip: f1g.i < F1_SCEN.length - 1, label: `${f1g.i+1} / ${F1_SCEN.length}` })}
       <div class="bet tx-xs bld mut mb2"><span>⚗️ F1-Matrix (Substanz × Erscheinungsbild) · ${f1g.i+1} / ${F1_SCEN.length}</span><span>Treffer: ${f1g.h}</span></div>
       <div class="pbar mb3"><div class="pfill" style="width:${Math.round(f1g.i/F1_SCEN.length*100)}%"></div></div>
       <blockquote class="bq mb3">${sc.t}</blockquote>
@@ -1522,6 +1587,8 @@
         ${!f1g.ck ? `<button id="f1go" class="btn btn-p">✓ Code prüfen</button>`
           : `<div class="row"><strong class="tx-sm" style="color:${ok?"var(--ok)":"var(--er)"};">${ok?"✅ Korrekt!":`❌ Korrekt ist ${tgt}`}</strong><button id="f1nx" class="btn btn-p">Weiter →</button></div>`}
       </div></div>`;
+    const f1Prev=document.getElementById("f1-prev"); if (f1Prev) f1Prev.onclick=()=>{ if (f1g.i>0) { f1g.i--; f1g.ck=false; rF1Into(targetId); } };
+    const f1Skip=document.getElementById("f1-skip"); if (f1Skip) f1Skip.onclick=()=>{ if (f1g.i<F1_SCEN.length-1) { f1g.i++; f1g.ck=false; rF1Into(targetId); } };
     document.getElementById("f1s").onchange=e=>{ f1g.s=e.target.value; rF1Into(targetId); };
     document.getElementById("f1c").onchange=e=>{ f1g.c=e.target.value; rF1Into(targetId); };
     const go=document.getElementById("f1go"); if (go) go.onclick=()=>{
@@ -1541,6 +1608,7 @@
   // TAB 3: VERBINDEN & ZUORDNEN (LINIEN + PS-CLUSTER [10] + F1-MATRIX)
   // =========================================================================
   let lg = { l:[], r:[], lnk:{}, sel:null, ev:false };
+  let lgHist = [], lgIdx = -1;
   let clg = { it:[], sel:null, mis:0, fb:"" };
   function initLg() {
     let p = ITEMS;
@@ -1548,6 +1616,9 @@
     else if (["2","3","4"].includes(S.lFlt)) { const x=ITEMS.filter(d=>String(d.block)===S.lFlt); if (x.length>=6) p=x; }
     const ch=shuf(p).slice(0,6), cols=["#4f46e5","#059669","#d97706","#7c3aed","#db2777","#0d9488"];
     lg={ l:ch.map((d,i)=>({...d,col:cols[i]})), r:shuf(ch), lnk:{}, sel:null, ev:false };
+    lgHist = lgHist.slice(0, lgIdx + 1);
+    lgHist.push(lg);
+    lgIdx = lgHist.length - 1;
   }
   function initCl() { clg={ it:shuf(CL_IT).map(x=>({...x,ok:false})), sel:null, mis:0, fb:"" }; }
 
@@ -1576,6 +1647,7 @@
   function rLines() {
     const b=document.getElementById("t3b"), cnt=Object.keys(lg.lnk).length, h=lg.ev?lg.l.filter(x=>lg.lnk[x.id]===x.id).length:0;
     b.innerHTML = `<div class="card">
+      ${window.zhawTaskNav({ prevId: "lg-prev", skipId: "lg-skip", canPrev: lgIdx > 0, canSkip: true, label: `Runde ${lgIdx + 1}` })}
       <div class="bet tx-xs mut mb3"><span>Klicke links einen <strong>ICD-10-Code</strong> und rechts die passende <strong>Kernsymptomatik</strong>.</span><strong>Verbunden: ${cnt}/6</strong></div>
       <div id="lboard" class="lboard">
         <svg id="lsvg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;"></svg>
@@ -1591,6 +1663,8 @@
       </div>
       <div class="bet mt3">${lg.ev?`<strong class="tx-sm" style="color:${h===6?"var(--ok)":"var(--wn)"};">Ergebnis: ${h}/6 richtig!</strong><button id="lnx" class="btn btn-ok">Neue Runde →</button>`:`<span class="tx-xs mut">Alle 6 verbinden und prüfen.</span><button id="lck" ${cnt<6?"disabled":""} class="btn btn-p">✓ Prüfen</button>`}</div>
     </div>`;
+    const lgPrev=document.getElementById("lg-prev"); if (lgPrev) lgPrev.onclick=()=>{ if (lgIdx>0) { lgIdx--; lg=lgHist[lgIdx]; rLines(); } };
+    const lgSkip=document.getElementById("lg-skip"); if (lgSkip) lgSkip.onclick=()=>{ if (lgIdx<lgHist.length-1) { lgIdx++; lg=lgHist[lgIdx]; } else { initLg(); } rLines(); };
     b.querySelectorAll("[data-ll]").forEach(x=>x.onclick=()=>{ lg.sel=Number(x.dataset.ll); rLines(); });
     b.querySelectorAll("[data-lr]").forEach(x=>x.onclick=()=>{
       if (lg.sel===null) { toast("Zuerst links wählen","wn"); return; }
@@ -1676,6 +1750,7 @@
     }
     const q=DUELS[S.dOrd[S.dIdx]];
     b.innerHTML=`<div class="card" style="max-width:780px;margin:0 auto;">
+      ${window.zhawTaskNav({ prevId: "d-prev", skipId: "d-skip", canPrev: S.dIdx > 0, canSkip: S.dIdx < DUELS.length - 1, label: `${S.dIdx+1} / ${DUELS.length}` })}
       <div class="bet mb2"><span class="tx-xs bld mut">DD-Duell ${S.dIdx+1}/${DUELS.length} · Treffer: ${S.dSc}</span><button id="dsh" class="btn btn-sm">↻ Neu mischen</button></div>
       <div class="pbar mb3"><div class="pfill" style="width:${Math.round(S.dIdx/DUELS.length*100)}%"></div></div>
       <span class="bdg mb2" style="background:var(--erb);color:var(--er);border-color:#FECACA;">⚔️ ${q.p}</span>
@@ -1692,6 +1767,8 @@
         <div class="g2 mt3">${q.o.map(c=>{ const d=CMAP[c]; return d?`<div style="background:var(--alt);border:1px solid var(--bd);padding:10px;border-radius:9px;"><div class="tx-xs bld">${d.code} · ${d.name}</div><p class="tx-xs mut mt2">${d.summary}</p></div>`:""; }).join("")}</div>
         <div class="row mt3" style="justify-content:flex-end;"><button id="dnx" class="btn btn-p">Nächstes Duell →</button></div>`:""}
     </div>`;
+    const dPrev=document.getElementById("d-prev"); if (dPrev) dPrev.onclick=()=>{ if (S.dIdx>0) { S.dIdx--; S.dAns=null; saveS(); rDuel(); } };
+    const dSkip=document.getElementById("d-skip"); if (dSkip) dSkip.onclick=()=>{ if (S.dIdx<DUELS.length-1) { S.dIdx++; S.dAns=null; saveS(); rDuel(); } };
     document.getElementById("dsh").onclick=()=>{ S.dOrd=shuf(DUELS.map((_,i)=>i)); S.dIdx=0; S.dSc=0; S.dAns=null; saveS(); rDuel(); };
     b.querySelectorAll("[data-do]").forEach(x=>x.onclick=()=>{
       S.dAns=x.dataset.do; const ok=S.dAns===q.a;
@@ -1726,6 +1803,7 @@
       </div>`;
     }
     b.innerHTML=`<div class="card" style="max-width:780px;margin:0 auto;">
+      ${window.zhawTaskNav({ prevId: "ft-prev", skipId: "ft-skip", canPrev: f.i > 0, canSkip: f.i < tot - 1, label: `${f.i+1} / ${tot}` })}
       <div class="bet mb2"><span class="tx-xs bld mut">Durchgang ${f.r} · Zitat ${f.i+1}/${tot} · Sicher: ${ITEMS.length-rev.length}/${ITEMS.length}</span>
         <div class="row">${rev.length&&rev.length<ITEMS.length?`<button id="frn" class="btn btn-sm">🔁 Unsichere &amp; Wdh. (${rev.length})</button>`:""}<button id="frst" class="btn btn-sm btn-er">↺ Reset</button></div></div>
       <div class="pbar mb3"><div class="pfill" style="width:${Math.round(f.i/tot*100)}%"></div></div>
@@ -1737,6 +1815,8 @@
       </div>
       ${res}
     </div>`;
+    const ftPrev=document.getElementById("ft-prev"); if (ftPrev) ftPrev.onclick=()=>{ if (f.i>0) { f.i--; f.inp=""; f.done=false; f.auto=null; f.tip=false; saveS(); rFt(); } };
+    const ftSkip=document.getElementById("ft-skip"); if (ftSkip) ftSkip.onclick=()=>{ if (f.i<tot-1) { f.i++; f.inp=""; f.done=false; f.auto=null; f.tip=false; saveS(); rFt(); } };
     const rn=document.getElementById("frn"); if (rn) rn.onclick=()=>{ S.ft={q:shuf(rev),i:0,r:f.r+1,inp:"",done:false,auto:null,tip:false}; saveS(); rFt(); };
     document.getElementById("frst").onclick=()=>ask("Freitext zurücksetzen?","Alle 60 Zitate werden neu gemischt.",()=>{ S.ftSt={}; S.ft={q:shuf(ITEMS.map(x=>x.id)),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rFt(); });
     const tp=document.getElementById("ftip"); if (tp) tp.onclick=()=>{ f.tip=true; saveS(); rFt(); };
@@ -2127,6 +2207,7 @@
 
       <div class="lab-grid">
         <div class="lab-card">
+          ${window.zhawTaskNav({ prevId: "lab-prev", skipId: "lab-skip", canPrev: S.labI > 0, canSkip: S.labI < total - 1, label: `Fall ${S.labI + 1} / ${total}` })}
           <div class="lab-card-head">
             <div class="lab-badges">
               <span class="lab-badge">${labEsc(c.block)}</span>
@@ -2197,6 +2278,27 @@
         </div>
       </div>
     `;
+
+    const labPrev = document.getElementById("lab-prev");
+    if (labPrev) labPrev.onclick = () => {
+      if (S.labI > 0) {
+        S.labI -= 1;
+        saveS();
+        labRun.caseIdx = -1;
+        rT5Lab();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+    const labSkip = document.getElementById("lab-skip");
+    if (labSkip) labSkip.onclick = () => {
+      if (S.labI < total - 1) {
+        S.labI += 1;
+        saveS();
+        labRun.caseIdx = -1;
+        rT5Lab();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
 
     document.getElementById("lrst").onclick = () =>
       ask("Alle 60 Fälle zurücksetzen?", "Du startest wieder bei Fall 1 von 60. Dein bisheriger Fortschritt im Diagnose-Labor wird zurückgesetzt.", rstLab);
@@ -2285,7 +2387,12 @@
     if (nextBtn) {
       nextBtn.onclick = () => {
         if (!allDeepDone) return;
-        if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Diagnose-Fall abgeschlossen", { casesDelta: 1 });
+        if (!Array.isArray(S.labDoneIds)) S.labDoneIds = [];
+        const newlyDone = !S.labDoneIds.includes(c.id);
+        if (newlyDone) {
+          S.labDoneIds.push(c.id);
+          if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Diagnose-Fall abgeschlossen", { casesDelta: 1 });
+        }
         S.labI += 1;
         saveS();
         labRun.caseIdx = -1;
@@ -2301,6 +2408,7 @@
     S.labP = 0;
     S.labQH = 0;
     S.labQT = 0;
+    S.labDoneIds = [];
     S.labOrd = shuf(LAB_CASES_60.map((_, i) => i));
     saveS();
     labRun.caseIdx = -1;
@@ -2308,14 +2416,14 @@
   }
 
   // =========================================================================
-  // TAB 6: ZEITKRITERIEN (18), ICD-11 WANDEL (FIX: ERST NACH QUICK-CHECK!) & MC (24)
+  // TAB 6: ZEITKRITERIEN (18), ICD-11 WANDEL & KP1 PRÜFUNGSFRAGEN (61)
   // =========================================================================
   function rT6Exam() {
     const sec=document.getElementById("sec-exam");
     sec.innerHTML=`<div class="subtabs">
       <button id="e-t" class="stab ${S.eSub==="time"?"act":""}">⏱️ Zeitkriterien-Sprint (Alle 18)</button>
       <button id="e-i" class="stab ${S.eSub==="icd11"?"act":""}">🔄 ICD-10 → ICD-11 Wandel (10 Gruppen)</button>
-      <button id="e-m" class="stab ${S.eSub==="mc"?"act":""}">🎓 KP1 Prüfungsfragen (24 MC)</button>
+      <button id="e-m" class="stab ${S.eSub==="mc"?"act":""}">🎓 KP1 Prüfungsfragen (${EXAM_QS.length} Fragen)</button>
     </div><div id="eb"></div>`;
     document.getElementById("e-t").onclick=()=>{ S.eSub="time"; saveS(); rT6Exam(); };
     document.getElementById("e-i").onclick=()=>{ S.eSub="icd11"; saveS(); rT6Exam(); };
@@ -2341,6 +2449,7 @@
     }
     const currentOpts = t.shuffledOpts[t.i];
     b.innerHTML=`<div class="card" style="max-width:760px;margin:0 auto;">
+      ${window.zhawTaskNav({ prevId: "ts-prev", skipId: "ts-skip", canPrev: t.i > 0, canSkip: t.i < tot - 1, label: `${t.i+1} / ${tot}` })}
       <div class="bet mb2"><span class="tx-xs bld mut">Frage ${t.i+1}/${tot} · Treffer: ${t.h} · Tasten 1–4</span><button id="trs" class="btn btn-sm btn-er">↺ Alle 18 neu</button></div>
       <div class="pbar mb3"><div class="pfill" style="width:${Math.round(t.i/tot*100)}%"></div></div>
       <h3 class="bld mb3" style="font-size:1.05rem;">${q.q}</h3>
@@ -2350,6 +2459,8 @@
       }).join("")}</div>
       ${t.ans?`<div class="bet mt3"><strong class="tx-sm" style="color:${currentOpts[t.ch]?.isCorrect?"var(--ok)":"var(--er)"};">${currentOpts[t.ch]?.isCorrect?"✅ Richtig!":"❌ Nicht ganz!"}</strong><button id="tnx" class="btn btn-p">Weiter →</button></div>`:""}
     </div>`;
+    const tsPrev=document.getElementById("ts-prev"); if (tsPrev) tsPrev.onclick=()=>{ if (t.i>0) { t.i--; t.ans=false; t.ch=null; saveS(); rTime(); } };
+    const tsSkip=document.getElementById("ts-skip"); if (tsSkip) tsSkip.onclick=()=>{ if (t.i<tot-1) { t.i++; t.ans=false; t.ch=null; saveS(); rTime(); } };
     document.getElementById("trs").onclick=rstTime;
     b.querySelectorAll("[data-to]").forEach(x=>x.onclick=()=>pickTime(Number(x.dataset.to)));
     const nx=document.getElementById("tnx"); if (nx) nx.onclick=nextTime;
@@ -2374,16 +2485,10 @@
     const b=document.getElementById("eb"), c=ICD11_CARDS[S.i11Idx], ans=S.i11Ans[S.i11Idx];
     const doneCnt = Object.keys(S.i11Ans).length;
     b.innerHTML=`<div class="card" style="max-width:780px;margin:0 auto;">
+      ${window.zhawTaskNav({ prevId: "i11p", skipId: "i11n", canPrev: S.i11Idx > 0, canSkip: S.i11Idx < ICD11_CARDS.length - 1, label: `Gruppe ${S.i11Idx+1} / ${ICD11_CARDS.length}` })}
       <div class="bet mb3">
-        <div class="row">
-          <button id="i11p" ${S.i11Idx===0?"disabled":""} class="btn btn-sm">← Zurück</button>
-          <span class="bld tx-sm">Gruppe ${S.i11Idx+1} / ${ICD11_CARDS.length}</span>
-          <button id="i11n" ${S.i11Idx===ICD11_CARDS.length-1?"disabled":""} class="btn btn-sm">Weiter →</button>
-        </div>
-        <div class="row">
-          <span class="bdg b-kr">${doneCnt} / ${ICD11_CARDS.length} beantwortet</span>
-          <button id="i11r" class="btn btn-sm btn-er">↺ Reset</button>
-        </div>
+        <span class="bdg b-kr">${doneCnt} / ${ICD11_CARDS.length} beantwortet</span>
+        <button id="i11r" class="btn btn-sm btn-er">↺ Reset</button>
       </div>
 
       <h3 class="bld mb3" style="font-size:1.1rem;color:var(--pri);">${c.t}</h3>
@@ -2419,57 +2524,315 @@
   }
 
   function rMc() {
-    if (!S.mc.q.length || !S.mc.shuffledOpts) { S.mc={cat:"Alle",q:shuf(EXAM_QS.map((_,i)=>i)),i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); }
-    const b=document.getElementById("eb"), m=S.mc, tot=m.q.length;
-    const bar=`<div class="card" style="max-width:780px;margin:0 auto 14px;"><div class="bet">
-      <div class="row">${["Alle","Block 2","Block 3","Block 4"].map(c=>`<button data-mc="${c}" class="btn btn-sm ${m.cat===c?"btn-p":""}">${c}</button>`).join("")}</div>
-      <div class="row">${m.err.length?`<button id="mcre" class="btn btn-sm">🔁 Fehler (${m.err.length})</button>`:""}<button id="mcrs" class="btn btn-sm btn-er">↺ Reset</button></div>
-    </div></div>`;
-    if (m.i>=tot) {
-      b.innerHTML=bar+`<div class="card" style="max-width:520px;margin:0 auto;text-align:center;padding:28px;"><div style="font-size:2.3rem;">🎓</div><h3 class="bld mt2">Prüfungsfragen abgeschlossen!</h3><p class="tx-sm mut mt2 mb3">Treffer: <strong>${m.h}/${tot}</strong></p>
-        <div class="row" style="justify-content:center;">${m.err.length?`<button id="mcre2" class="btn btn-p">🔁 Nur Fehler (${m.err.length})</button>`:""}<button id="mcag" class="btn">↺ Nochmals</button></div></div>`;
-      bindMc(b); const r2=document.getElementById("mcre2"); if (r2) r2.onclick=repMc; document.getElementById("mcag").onclick=()=>rstMc(m.cat);
+    if (!EXAM_QS.length) {
+      document.getElementById("eb").innerHTML = `<div class="card"><p class="tx-sm mut">Prüfungsfragen konnten nicht geladen werden.</p></div>`;
       return;
     }
-    const qIndex=m.q[m.i];
-    const q=EXAM_QS[qIndex];
-    if (!m.shuffledOpts) m.shuffledOpts = {};
-    if (!m.shuffledOpts[m.i]) {
-      m.shuffledOpts[m.i] = shuf(q.o.map((text, oi) => ({ text, isCorrect: oi === q.a })));
-      saveS();
+    if (S.mc.ver !== 61 || !Array.isArray(S.mc.q) || !S.mc.q.length || S.mc.q.some(idx => !EXAM_QS[idx])) {
+      rstMc(S.mc.cat || "Alle");
+      return;
     }
-    const currentOpts = m.shuffledOpts[m.i];
-    b.innerHTML=bar+`<div class="card" style="max-width:780px;margin:0 auto;">
-      <div class="bet tx-xs bld mut mb2"><span>Frage ${m.i+1}/${tot} · ${q.b}</span><span>Treffer: ${m.h}</span></div>
-      <div class="pbar mb3"><div class="pfill" style="width:${Math.round(m.i/tot*100)}%"></div></div>
-      <h3 class="bld mb3" style="font-size:1.05rem;">${q.q}</h3>
-      <div style="display:flex;flex-direction:column;gap:8px;">${currentOpts.map((opt,oi)=>{
-        let cl=""; if (m.ans) cl=opt.isCorrect?"ok":oi===m.ch?"er":"dim";
-        return `<button data-mo="${oi}" ${m.ans?"disabled":""} class="opt ${cl}">${opt.text}</button>`;
-      }).join("")}</div>
-      ${m.ans?`<div class="bet mt3" style="background:#EEF2FF;border:1px solid #C7D2FE;padding:12px;border-radius:11px;"><p class="tx-sm" style="flex:1;"><strong>${currentOpts[m.ch]?.isCorrect?"✅ Richtig! ":"❌ Nicht ganz. "}</strong>${q.f}</p><button id="mnx" class="btn btn-p">Weiter →</button></div>`:""}
+    const b = document.getElementById("eb"), m = S.mc, tot = m.q.length;
+    const catCounts = {
+      "Alle": EXAM_QS.length,
+      "Block 2": EXAM_QS.filter(x => x.b === "Block 2").length,
+      "Block 3": EXAM_QS.filter(x => x.b === "Block 3").length,
+      "Block 4": EXAM_QS.filter(x => x.b === "Block 4").length
+    };
+    const bar = `<div class="card" style="max-width:820px;margin:0 auto 14px;"><div class="bet">
+      <div class="row">${["Alle","Block 2","Block 3","Block 4"].map(c => `<button data-mc="${c}" class="btn btn-sm ${m.cat===c?"btn-p":""}">${c} (${catCounts[c]})</button>`).join("")}</div>
+      <div class="row">${m.err.length ? `<button id="mcre" class="btn btn-sm">🔁 Fehler (${m.err.length})</button>` : ""}<button id="mcrs" class="btn btn-sm btn-er">↺ Reset</button></div>
+    </div></div>`;
+
+    if (m.i >= tot) {
+      const pctDone = tot ? Math.round((m.h / tot) * 100) : 0;
+      b.innerHTML = bar + `<div class="card" style="max-width:540px;margin:0 auto;text-align:center;padding:28px;">
+        <div style="font-size:2.4rem;">🎓</div>
+        <h3 class="bld mt2">Prüfungsfragen abgeschlossen!</h3>
+        <p class="tx-sm mut mt2 mb3">Exakte Treffer: <strong>${m.h} / ${tot} (${pctDone} %)</strong></p>
+        <div class="row" style="justify-content:center;">
+          ${m.err.length ? `<button id="mcre2" class="btn btn-p">🔁 Nur Fehler (${m.err.length})</button>` : ""}
+          <button id="mcag" class="btn">↺ Nochmals</button>
+        </div>
+      </div>`;
+      bindMc(b);
+      const r2 = document.getElementById("mcre2");
+      if (r2) r2.onclick = repMc;
+      document.getElementById("mcag").onclick = () => rstMc(m.cat);
+      return;
+    }
+
+    const qIndex = m.q[m.i];
+    const q = EXAM_QS[qIndex];
+    if (!m.shuffledOpts) m.shuffledOpts = {};
+
+    const typeLabel = q.type === "multi"
+      ? `<span class="bdg b-kr">Mehrfachauswahl</span>`
+      : q.type === "match"
+      ? `<span class="bdg b-tm">Zuordnung</span>`
+      : `<span class="bdg b-bi">Single Choice</span>`;
+
+    const ctxHtml = q.ctx ? `
+      <div class="ex-ctx">
+        <div class="ex-ctx-title">📋 ${labEsc(q.ctx.title)}</div>
+        <div>${labEsc(q.ctx.text)}</div>
+      </div>
+    ` : "";
+
+    let bodyHtml = "";
+    let feedbackBanner = "";
+
+    if (q.type === "single" || q.type === "multi") {
+      if (!m.shuffledOpts[m.i]) {
+        const correctSet = new Set(q.a || []);
+        m.shuffledOpts[m.i] = shuf(q.o.map((text, oi) => ({ text, isCorrect: correctSet.has(oi) })));
+        saveS();
+      }
+      const currentOpts = m.shuffledOpts[m.i];
+      const selArr = Array.isArray(m.sel) ? m.sel : [];
+      const selSet = new Set(selArr);
+
+      bodyHtml = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${currentOpts.map((opt, oi) => {
+            const isSel = q.type === "single" ? m.ch === oi : selSet.has(oi);
+            let cl = "";
+            let tag = "";
+            if (m.ans) {
+              if (opt.isCorrect && isSel) { cl = "ok"; tag = '<span class="ex-tag" style="color:#065F46;">✓ Richtig</span>'; }
+              else if (opt.isCorrect && !isSel) { cl = q.type === "multi" ? "miss" : "ok"; tag = q.type === "multi" ? '<span class="ex-tag" style="color:#92400E;">⚠️ Übersehen</span>' : '<span class="ex-tag" style="color:#065F46;">✓ Lösung</span>'; }
+              else if (!opt.isCorrect && isSel) { cl = "er"; tag = '<span class="ex-tag" style="color:#991B1B;">✗ Falsch</span>'; }
+              else { cl = "dim"; }
+            } else if (isSel) {
+              cl = "sel";
+            }
+            return `<button data-mo="${oi}" ${m.ans ? "disabled" : ""} class="opt ${cl}">
+              <div class="ex-opt-row">
+                <div style="display:flex;align-items:flex-start;gap:9px;flex:1;">
+                  ${q.type === "multi" ? `<span class="ex-chk">${isSel ? "✓" : ""}</span>` : ""}
+                  <span>${labEsc(opt.text)}</span>
+                </div>
+                ${tag}
+              </div>
+            </button>`;
+          }).join("")}
+        </div>
+        ${q.type === "multi" && !m.ans ? `
+          <div class="bet mt3">
+            <span class="tx-xs mut">Wähle alle zutreffenden Aussagen aus (${selArr.length} gewählt).</span>
+            <button id="mchk" ${selArr.length === 0 ? "disabled" : ""} class="btn btn-p">✓ Antworten prüfen</button>
+          </div>
+        ` : ""}
+      `;
+
+      if (m.ans) {
+        const isOk = Boolean(m.lastOk);
+        feedbackBanner = `
+          <div class="bet mt3" style="background:${isOk ? "#ECFDF5" : "#EEF2FF"};border:1px solid ${isOk ? "#A7F3D0" : "#C7D2FE"};padding:12px 14px;border-radius:11px;">
+            <p class="tx-sm" style="flex:1;line-height:1.5;">
+              <strong>${isOk ? "✅ Richtig! " : "❌ Nicht ganz. "}</strong>${labEsc(q.f)}
+            </p>
+            <button id="mnx" class="btn btn-p">Weiter →</button>
+          </div>
+        `;
+      }
+    } else if (q.type === "match") {
+      if (!m.shuffledOpts[m.i]) {
+        m.shuffledOpts[m.i] = {
+          rows: shuf(q.pairs.map((p, idx) => ({ idx, left: p.left, right: p.right }))),
+          choices: shuf([...new Set(q.pairs.map(p => p.right))])
+        };
+        saveS();
+      }
+      const matchData = m.shuffledOpts[m.i];
+      const mSel = (m.matchSel && typeof m.matchSel === "object") ? m.matchSel : {};
+      const filledCount = matchData.rows.filter(r => Boolean(mSel[r.idx])).length;
+      const allFilled = filledCount === matchData.rows.length;
+
+      bodyHtml = `
+        <div class="ex-match-list">
+          ${matchData.rows.map(r => {
+            const val = mSel[r.idx] || "";
+            const isRowOk = m.ans && val === r.right;
+            const rowCls = m.ans ? (isRowOk ? "ok" : "er") : "";
+            return `
+              <div class="ex-match-row ${rowCls}">
+                <div class="ex-match-left">${labEsc(r.left)}</div>
+                <div>
+                  <select data-msel="${r.idx}" ${m.ans ? "disabled" : ""}>
+                    <option value="">– Bitte zuordnen –</option>
+                    ${matchData.choices.map(ch => `<option value="${labEsc(ch)}" ${val === ch ? "selected" : ""}>${labEsc(ch)}</option>`).join("")}
+                  </select>
+                  ${m.ans && !isRowOk ? `<div class="ex-match-sol">✓ Richtig: ${labEsc(r.right)}</div>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        ${!m.ans ? `
+          <div class="bet mt3">
+            <span class="tx-xs mut">${filledCount} von ${matchData.rows.length} zugeordnet.</span>
+            <button id="mchk-match" ${!allFilled ? "disabled" : ""} class="btn btn-p">✓ Zuordnung prüfen</button>
+          </div>
+        ` : ""}
+      `;
+
+      if (m.ans) {
+        const rightCount = matchData.rows.filter(r => mSel[r.idx] === r.right).length;
+        const isOk = Boolean(m.lastOk);
+        feedbackBanner = `
+          <div class="bet mt3" style="background:${isOk ? "#ECFDF5" : "#EEF2FF"};border:1px solid ${isOk ? "#A7F3D0" : "#C7D2FE"};padding:12px 14px;border-radius:11px;">
+            <p class="tx-sm" style="flex:1;line-height:1.5;">
+              <strong>${isOk ? `✅ Alle ${rightCount}/${matchData.rows.length} richtig zugeordnet! ` : `❌ ${rightCount}/${matchData.rows.length} richtig zugeordnet. `}</strong>${labEsc(q.f)}
+            </p>
+            <button id="mnx" class="btn btn-p">Weiter →</button>
+          </div>
+        `;
+      }
+    }
+
+    b.innerHTML = bar + `<div class="card" style="max-width:820px;margin:0 auto;">
+      ${window.zhawTaskNav({ prevId: "mc-prev", skipId: "mc-skip", canPrev: m.i > 0, canSkip: m.i < tot - 1, label: `Frage ${m.i + 1} / ${tot}` })}
+      <div class="bet mb2">
+        <div class="row">
+          <span class="tx-xs bld mut">Frage ${m.i + 1} / ${tot} · ${labEsc(q.b)}</span>
+          ${typeLabel}
+        </div>
+        <span class="tx-xs bld mut">Treffer: ${m.h}</span>
+      </div>
+      <div class="pbar mb3"><div class="pfill" style="width:${Math.round((m.i / tot) * 100)}%"></div></div>
+      ${ctxHtml}
+      <h3 class="bld mb3" style="font-size:1.03rem;line-height:1.45;">${labEsc(q.q)}</h3>
+      ${bodyHtml}
+      ${feedbackBanner}
     </div>`;
+
     bindMc(b);
-    b.querySelectorAll("[data-mo]").forEach(x=>x.onclick=()=>{
-      const chosenOi=Number(x.dataset.mo);
-      m.ch=chosenOi; m.ans=true;
-      const chosenOpt = currentOpts[chosenOi];
-      if (chosenOpt.isCorrect){
-        m.h++;
-        if (window.psychdleAwardXp) window.psychdleAwardXp(20, "KP1 Prüfungsfrage", { correctDelta: 1 });
-        hit(true);
-      } else { m.err.push(m.q[m.i]); hit(false); }
-      saveS(); rMc();
-    });
-    const nx=document.getElementById("mnx"); if (nx) nx.onclick=()=>{ m.i++; m.ans=false; m.ch=null; saveS(); rMc(); };
+    const mcPrev = document.getElementById("mc-prev");
+    if (mcPrev) mcPrev.onclick = () => {
+      if (m.i > 0) {
+        m.i--; m.ans = false; m.ch = null; m.sel = []; m.matchSel = {}; m.lastOk = false;
+        saveS(); rMc();
+      }
+    };
+    const mcSkip = document.getElementById("mc-skip");
+    if (mcSkip) mcSkip.onclick = () => {
+      if (m.i < tot - 1) {
+        m.i++; m.ans = false; m.ch = null; m.sel = []; m.matchSel = {}; m.lastOk = false;
+        saveS(); rMc();
+      }
+    };
+
+    if (q.type === "single") {
+      const currentOpts = m.shuffledOpts[m.i];
+      b.querySelectorAll("[data-mo]").forEach(x => x.onclick = () => {
+        if (m.ans) return;
+        const chosenOi = Number(x.dataset.mo);
+        m.ch = chosenOi;
+        m.ans = true;
+        const isOk = Boolean(currentOpts[chosenOi]?.isCorrect);
+        m.lastOk = isOk;
+        if (isOk) {
+          m.h++;
+          if (window.psychdleAwardXp) window.psychdleAwardXp(20, "KP1 Prüfungsfrage", { correctDelta: 1 });
+          hit(true);
+        } else {
+          m.err.push(m.q[m.i]);
+          hit(false);
+        }
+        saveS();
+        rMc();
+      });
+    } else if (q.type === "multi") {
+      const currentOpts = m.shuffledOpts[m.i];
+      b.querySelectorAll("[data-mo]").forEach(x => x.onclick = () => {
+        if (m.ans) return;
+        const oi = Number(x.dataset.mo);
+        const cur = new Set(Array.isArray(m.sel) ? m.sel : []);
+        if (cur.has(oi)) cur.delete(oi);
+        else cur.add(oi);
+        m.sel = [...cur];
+        saveS();
+        rMc();
+      });
+      const chkBtn = document.getElementById("mchk");
+      if (chkBtn) chkBtn.onclick = () => {
+        if (m.ans) return;
+        const selSet = new Set(Array.isArray(m.sel) ? m.sel : []);
+        if (!selSet.size) return;
+        m.ans = true;
+        const isOk = currentOpts.every((opt, oi) => opt.isCorrect === selSet.has(oi));
+        m.lastOk = isOk;
+        if (isOk) {
+          m.h++;
+          if (window.psychdleAwardXp) window.psychdleAwardXp(25, "KP1 Prüfungsfrage (Mehrfachauswahl)", { correctDelta: 1 });
+          hit(true);
+        } else {
+          m.err.push(m.q[m.i]);
+          hit(false);
+        }
+        saveS();
+        rMc();
+      };
+    } else if (q.type === "match") {
+      const matchData = m.shuffledOpts[m.i];
+      b.querySelectorAll("[data-msel]").forEach(selEl => selEl.onchange = e => {
+        if (m.ans) return;
+        if (!m.matchSel || typeof m.matchSel !== "object") m.matchSel = {};
+        m.matchSel[Number(selEl.dataset.msel)] = e.target.value;
+        saveS();
+        rMc();
+      });
+      const chkMatchBtn = document.getElementById("mchk-match");
+      if (chkMatchBtn) chkMatchBtn.onclick = () => {
+        if (m.ans) return;
+        const mSel = m.matchSel || {};
+        m.ans = true;
+        const isOk = matchData.rows.every(r => mSel[r.idx] === r.right);
+        m.lastOk = isOk;
+        if (isOk) {
+          m.h++;
+          if (window.psychdleAwardXp) window.psychdleAwardXp(30, "KP1 Zuordnungsfrage", { correctDelta: 1 });
+          hit(true);
+        } else {
+          m.err.push(m.q[m.i]);
+          hit(false);
+        }
+        saveS();
+        rMc();
+      };
+    }
+
+    const nx = document.getElementById("mnx");
+    if (nx) nx.onclick = () => {
+      m.i++;
+      m.ans = false;
+      m.ch = null;
+      m.sel = [];
+      m.matchSel = {};
+      m.lastOk = false;
+      saveS();
+      rMc();
+    };
   }
   function bindMc(b) {
-    b.querySelectorAll("[data-mc]").forEach(x=>x.onclick=()=>rstMc(x.dataset.mc));
-    const re=document.getElementById("mcre"); if (re) re.onclick=repMc;
-    const rs=document.getElementById("mcrs"); if (rs) rs.onclick=()=>rstMc(S.mc.cat);
+    b.querySelectorAll("[data-mc]").forEach(x => x.onclick = () => rstMc(x.dataset.mc));
+    const re = document.getElementById("mcre"); if (re) re.onclick = repMc;
+    const rs = document.getElementById("mcrs"); if (rs) rs.onclick = () => rstMc(S.mc.cat);
   }
-  function rstMc(cat) { const q=shuf(EXAM_QS.map((x,i)=>({x,i})).filter(o=>cat==="Alle"||o.x.b===cat).map(o=>o.i)); S.mc={cat,q,i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); rMc(); }
-  function repMc() { const e=shuf([...new Set(S.mc.err)]); if (!e.length) return; S.mc={cat:S.mc.cat,q:e,i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); rMc(); }
+  function rstMc(cat) {
+    const q = shuf(EXAM_QS.map((x, i) => ({ x, i })).filter(o => cat === "Alle" || o.x.b === cat).map(o => o.i));
+    S.mc = { ver: 61, cat, q, i: 0, h: 0, err: [], ans: false, ch: null, sel: [], matchSel: {}, lastOk: false, shuffledOpts: {} };
+    saveS();
+    rMc();
+  }
+  function repMc() {
+    const e = shuf([...new Set(S.mc.err)]);
+    if (!e.length) return;
+    S.mc = { ver: 61, cat: S.mc.cat, q: e, i: 0, h: 0, err: [], ans: false, ch: null, sel: [], matchSel: {}, lastOk: false, shuffledOpts: {} };
+    saveS();
+    rMc();
+  }
 
   /***************************************************************************
    * 5. INIT

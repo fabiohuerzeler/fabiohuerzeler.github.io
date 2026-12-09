@@ -309,3 +309,70 @@ button.bg-slate-900:hover:not(:disabled) {
 td {
   font-variant-numeric: tabular-nums;
 }
+
+/* 8. Unified Task Navigation Bar (← Zurück / Überspringen →) across ALL games & modules */
+.zhaw-task-nav-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 8px 10px !important;
+  margin-bottom: 14px !important;
+  background-color: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.zhaw-nav-pos {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+  font-variant-numeric: tabular-nums !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+
+button.zhaw-nav-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  min-height: 36px !important;
+  padding: 6px 14px !important;
+  border-radius: 9px !important;
+  border: 1px solid #CBD5E1 !important;
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  order: unset !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease !important;
+}
+
+button.zhaw-nav-btn:hover:not(:disabled) {
+  background-color: #EBF4FB !important;
+  border-color: #005A9C !important;
+  color: #005A9C !important;
+}
+
+button.zhaw-nav-btn:active:not(:disabled) {
+  background-color: #DBEAFE !important;
+}
+
+button.zhaw-nav-btn:disabled {
+  opacity: 0.42 !important;
+  cursor: not-allowed !important;
+  background-color: #F8FAFC !important;
+  border-color: #E2E8F0 !important;
+  color: #94A3B8 !important;
+}
+

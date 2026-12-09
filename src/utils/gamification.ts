@@ -152,7 +152,9 @@ export function parseModuleProgress(moduleId: ModuleId, rawState: Record<string,
       safeNum(rawState.vigExplHits) +
       safeNum(sfsf.hits) +
       safeNum(exam.hits);
-    casesCompleted = Math.min(totalCases, safeNum(rawState.vigIdx));
+    casesCompleted = Array.isArray(rawState.vigDoneIds)
+      ? Math.min(totalCases, rawState.vigDoneIds.length)
+      : 0;
   } else if (moduleId === 'icddle') {
     const counts = countStatuses(rawState.st ?? rawState.statuses);
     mastered = counts.sicher;
@@ -172,7 +174,9 @@ export function parseModuleProgress(moduleId: ModuleId, rawState: Record<string,
       safeNum(mxH.h) +
       safeNum(ts.h) +
       safeNum(mc.h);
-    casesCompleted = Math.min(totalCases, safeNum(rawState.labI));
+    casesCompleted = Array.isArray(rawState.labDoneIds)
+      ? Math.min(totalCases, rawState.labDoneIds.length)
+      : 0;
   } else if (moduleId === 'kvtdle') {
     const counts = countStatuses(rawState.defStatus ?? rawState.statuses);
     mastered = counts.sicher;
@@ -188,13 +192,13 @@ export function parseModuleProgress(moduleId: ModuleId, rawState: Record<string,
     uncertain = counts.unsicher;
     repeat = counts.wiederholen;
     correctCount = safeNum(rawState.correctCount ?? rawState.right);
-    const completedCases = rawState.casesCompleted ?? rawState.caseDone;
+    const completedCases = rawState.caseDoneIds ?? rawState.casesCompleted ?? rawState.caseDone;
     if (Array.isArray(completedCases)) {
       casesCompleted = Math.min(totalCases, completedCases.length);
     } else if (completedCases && typeof completedCases === 'object') {
       casesCompleted = Math.min(totalCases, Object.keys(completedCases).length);
-    } else if (typeof rawState.caseIdx === 'number') {
-      casesCompleted = Math.min(totalCases, safeNum(rawState.caseIdx));
+    } else {
+      casesCompleted = 0;
     }
   } else {
     // Generic resilient parser for future added modules
@@ -279,9 +283,17 @@ export function mergeRawModuleStates(
       continue;
     }
 
+    // Union completed-case ID arrays (e.g. caseDoneIds, labDoneIds, vigDoneIds)
+    if (['caseDoneIds', 'labDoneIds', 'vigDoneIds'].includes(key) && (Array.isArray(a) || Array.isArray(b))) {
+      const listA = Array.isArray(a) ? a : [];
+      const listB = Array.isArray(b) ? b : [];
+      merged[key] = Array.from(new Set([...listA, ...listB]));
+      continue;
+    }
+
     // Preserve highest progress counters across updates & devices
     if (
-      ['vigIdx', 'duelScore', 'vigTotalHits', 'vigExplHits', 'labI', 'labH', 'labQH', 'dSc', 'right', 'total', 'xp', 'correctCount', 'totalCount'].includes(key) &&
+      ['duelScore', 'vigTotalHits', 'vigExplHits', 'labH', 'labQH', 'dSc', 'right', 'total', 'xp', 'correctCount', 'totalCount'].includes(key) &&
       (typeof a === 'number' || typeof b === 'number')
     ) {
       merged[key] = Math.max(safeNum(a), safeNum(b));

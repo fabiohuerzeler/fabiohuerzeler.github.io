@@ -128,7 +128,12 @@ export function ModulePage({ moduleId }: ModulePageProps) {
         data.moduleId === moduleId &&
         typeof data.rawJson === 'string'
       ) {
-        handleModuleStateUpdate(moduleId, data.rawJson, Boolean(data.isInitial));
+        handleModuleStateUpdate(
+          moduleId,
+          data.rawJson,
+          Boolean(data.isInitial),
+          Boolean(data.isNavigation),
+        );
       }
 
       // Keep Subject Tab Strip synced if an internal button inside the module jumps to another tab
