@@ -2,6 +2,7 @@
 <html lang="de-CH">
 <head>
   <script src="/modules/psychdle-bridge.js" data-module="icddle"></script>
+  <script src="/modules/icddle/lab60-data.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ICDdle beta · Interaktiver ICD-10 Diagnosetrainer (KP1 ZHAW)</title>
@@ -163,6 +164,609 @@
     .mt2 { margin-top: 8px; } .mt3 { margin-top: 12px; } .mb2 { margin-bottom: 8px; } .mb3 { margin-bottom: 12px; }
     .tx-xs { font-size: 0.75rem; } .tx-sm { font-size: 0.85rem; } .mut { color: var(--mut); } .bld { font-weight: 800; }
     .bq { background: var(--alt); border-left: 4px solid var(--pri); padding: 13px 15px; border-radius: 0 11px 11px 0; font-size: 0.94rem; font-weight: 600; }
+
+    /* =====================================================================
+       TAB 5: DIAGNOSE-LABOR (60 FÄLLE) — STRIKT AUF #sec-lab GEKAPSELT
+       ===================================================================== */
+    #sec-lab mark.evidence {
+      background-color: #FEF08A;
+      color: #0F172A;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    #sec-lab .lab-info {
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      background: #EEF2FF;
+      border: 1px solid #C7D2FE;
+      border-radius: 16px;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: #1E1B4B;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    #sec-lab .lab-info code {
+      background: rgba(255,255,255,.75);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    #sec-lab .lab-topbar {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(15,23,42,.04);
+    }
+    #sec-lab .lab-topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    #sec-lab .lab-stat-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    #sec-lab .lab-stat-pill {
+      padding: 5px 11px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      color: #334155;
+    }
+    #sec-lab .lab-stat-pill.ok { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    #sec-lab .lab-stat-pill.ind { background: #EEF2FF; border-color: #C7D2FE; color: #3730A3; }
+    #sec-lab .lab-stat-pill.amb { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+    #sec-lab .lab-pbar {
+      width: 100%;
+      height: 7px;
+      background: #F1F5F9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    #sec-lab .lab-pfill {
+      height: 100%;
+      background: linear-gradient(90deg, #4F46E5, #06B6D4);
+      transition: width 0.3s ease;
+    }
+    #sec-lab .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 20px;
+      align-items: start;
+    }
+    #sec-lab .lab-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: 0 1px 4px rgba(15,23,42,.05);
+    }
+    #sec-lab .lab-sidebar {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(15,23,42,.05);
+      position: sticky;
+      top: 138px;
+    }
+    @media (max-width: 1024px) {
+      #sec-lab .lab-grid { grid-template-columns: 1fr; }
+      #sec-lab .lab-sidebar { position: static; }
+    }
+    #sec-lab .lab-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    #sec-lab .lab-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    #sec-lab .lab-badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      border: 1px solid #E2E8F0;
+      background: #F1F5F9;
+      color: #334155;
+    }
+    #sec-lab .lab-badge.kriterien { background: #FAF5FF; color: #7E22CE; border-color: #E9D5FF; }
+    #sec-lab .lab-badge.bild { background: #F0F9FF; color: #0369A1; border-color: #BAE6FD; }
+    #sec-lab .lab-case-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 14px;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+    #sec-lab .lab-vignette {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 18px 20px;
+      color: #1E293B;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+    #sec-lab .lab-hint-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    #sec-lab .lab-hint-btn {
+      padding: 7px 13px;
+      background: #FFFBEB;
+      color: #78350F;
+      border: 1px solid #FDE68A;
+      border-radius: 11px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    #sec-lab .lab-hint-btn:hover { background: #FEF3C7; }
+    #sec-lab .lab-hint-box {
+      padding: 13px 15px;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #78350F;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+    #sec-lab .lab-result-banner {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      font-weight: 500;
+    }
+    #sec-lab .lab-result-banner.ok { background: #ECFDF5; border-color: #A7F3D0; color: #064E3B; }
+    #sec-lab .lab-result-banner.err { background: #FFF1F2; border-color: #FECDD3; color: #881337; }
+    #sec-lab .lab-result-banner .lab-target-hl { text-decoration: underline; font-weight: 800; }
+
+    /* Criteria Catalog Panel (Volle Kriterien) */
+    #sec-lab .lab-crit-panel {
+      margin-top: 14px;
+      padding: 18px;
+      background: rgba(238,242,255,0.65);
+      border: 1px solid #C7D2FE;
+      border-radius: 16px;
+    }
+    #sec-lab .lab-crit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    #sec-lab .lab-crit-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #1E1B4B;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    #sec-lab .lab-summary-box {
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: #312E81;
+      background: rgba(255,255,255,0.88);
+      border: 1px solid #E0E7FF;
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+    }
+    #sec-lab .lab-crit-sec { margin-bottom: 14px; }
+    #sec-lab .lab-crit-sec-title {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+      margin-bottom: 7px;
+    }
+    #sec-lab .lab-crit-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    #sec-lab .lab-crit-item {
+      font-size: 0.79rem;
+      line-height: 1.45;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #475569;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+    #sec-lab .lab-crit-item.met {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #064E3B;
+      font-weight: 600;
+    }
+    #sec-lab .lab-crit-ico { flex-shrink: 0; font-size: 0.86rem; line-height: 1.2; }
+    #sec-lab .lab-key-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #C7D2FE;
+    }
+    #sec-lab .lab-key-scroll {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid #C7D2FE;
+      background: #FFFFFF;
+    }
+    #sec-lab .lab-key-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      text-align: left;
+      color: #334155;
+    }
+    #sec-lab .lab-key-tbl thead {
+      background: #F1F5F9;
+      color: #1E293B;
+      border-bottom: 1px solid #C7D2FE;
+    }
+    #sec-lab .lab-key-tbl th, #sec-lab .lab-key-tbl td {
+      padding: 8px 10px;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    #sec-lab .lab-key-tbl tbody tr { border-top: 1px solid #F1F5F9; }
+    #sec-lab .lab-key-tbl tbody tr.lab-key-match {
+      background: #EEF2FF;
+      font-weight: 700;
+      color: #1E1B4B;
+    }
+    #sec-lab .lab-key-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      padding: 2px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    /* Erscheinungsbild Panel */
+    #sec-lab .lab-bild-panel {
+      margin-top: 14px;
+      padding: 18px;
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      border-radius: 16px;
+      color: #0C4A6E;
+    }
+    #sec-lab .lab-bild-note {
+      font-size: 0.76rem;
+      color: #0369A1;
+      margin-top: 8px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    /* Stage 2 Deepening Questions */
+    #sec-lab .lab-deep-sec {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 2px dashed #E2E8F0;
+    }
+    #sec-lab .lab-deep-heading {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    #sec-lab .lab-deep-card {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    #sec-lab .lab-deep-q {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 11px;
+      line-height: 1.45;
+    }
+    #sec-lab .lab-deep-opts { display: grid; gap: 7px; }
+    #sec-lab .lab-deep-opt {
+      width: 100%;
+      text-align: left;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1.5px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #1E293B;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.14s;
+      line-height: 1.45;
+    }
+    #sec-lab .lab-deep-opt:hover:not(:disabled) { background: #EEF2FF; border-color: #A5B4FC; }
+    #sec-lab .lab-deep-opt:disabled { cursor: default; }
+    #sec-lab .lab-deep-opt.ok { background: #D1FAE5; border-color: #34D399; color: #064E3B; font-weight: 700; }
+    #sec-lab .lab-deep-opt.err { background: #FFE4E6; border-color: #FB7185; color: #881337; }
+    #sec-lab .lab-deep-opt.dim { opacity: 0.58; color: #64748B; }
+    #sec-lab .lab-deep-letter { font-weight: 800; color: #64748B; margin-right: 7px; }
+    #sec-lab .lab-deep-oktag { color: #047857; font-size: 0.74rem; font-weight: 800; flex-shrink: 0; }
+    #sec-lab .lab-deep-fb {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid;
+      font-size: 0.78rem;
+      line-height: 1.55;
+    }
+    #sec-lab .lab-deep-fb.ok { background: #ECFDF5; border-color: #A7F3D0; color: #064E3B; }
+    #sec-lab .lab-deep-fb.err { background: #FFFBEB; border-color: #FDE68A; color: #78350F; }
+
+    /* Footer bar inside Case Card */
+    #sec-lab .lab-card-foot {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #F1F5F9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    #sec-lab .lab-next-btn {
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+    #sec-lab .lab-next-btn.ready { background: #059669; color: #FFFFFF; box-shadow: 0 2px 6px rgba(5,150,105,.25); }
+    #sec-lab .lab-next-btn.ready:hover { background: #047857; }
+    #sec-lab .lab-next-btn:disabled { background: #F1F5F9; color: #94A3B8; border-color: #E2E8F0; cursor: not-allowed; }
+
+    /* Right Sidebar: ICD-10 Diagnosis Sheet */
+    #sec-lab .lab-side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    #sec-lab .lab-side-title { font-size: 0.92rem; font-weight: 800; color: #0F172A; }
+    #sec-lab .lab-check-btn {
+      padding: 8px 14px;
+      background: #4F46E5;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 11px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+    #sec-lab .lab-check-btn:hover:not(:disabled) { background: #4338CA; }
+    #sec-lab .lab-check-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    #sec-lab .lab-chips-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 10px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    #sec-lab .lab-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #EEF2FF;
+      border: 1px solid #C7D2FE;
+      color: #1E1B4B;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    #sec-lab .lab-chip-rm {
+      border: none;
+      background: transparent;
+      color: #6366F1;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    #sec-lab .lab-chip-rm:hover { color: #312E81; }
+    #sec-lab .lab-search {
+      width: 100%;
+      padding: 9px 13px !important;
+      background: #F8FAFC !important;
+      border: 1.5px solid #E2E8F0 !important;
+      border-radius: 12px !important;
+      font-size: 0.78rem !important;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    #sec-lab .lab-search:focus {
+      border-color: #4F46E5 !important;
+      background: #FFFFFF !important;
+    }
+    #sec-lab .lab-diag-list {
+      display: block;
+      max-height: 520px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-right: 4px;
+    }
+    #sec-lab .lab-grp {
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+    #sec-lab .lab-grp + .lab-grp {
+      margin-top: 8px;
+    }
+    #sec-lab .lab-grp-btn {
+      width: 100%;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #1E293B;
+      transition: background 0.14s;
+    }
+    #sec-lab .lab-grp-btn:hover { background: #F1F5F9; }
+    #sec-lab .lab-grp-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    #sec-lab .lab-grp-dot { width: 10px; height: 10px; border-radius: 999px; flex-shrink: 0; }
+    #sec-lab .lab-grp-right { display: flex; align-items: center; gap: 6px; color: #64748B; font-weight: 500; flex-shrink: 0; font-size: 0.73rem; }
+    #sec-lab .lab-grp-items {
+      padding: 7px;
+      border-top: 1px solid #F1F5F9;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: #FFFFFF;
+    }
+    #sec-lab .lab-diag-row {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 0.76rem;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    #sec-lab .lab-diag-row:hover { background: #F8FAFC; }
+    #sec-lab .lab-diag-row.sel { background: #EEF2FF; border-color: #A5B4FC; font-weight: 700; color: #1E1B4B; }
+    #sec-lab .lab-diag-row.st-hit { background: #ECFDF5; border-color: #6EE7B7; font-weight: 700; color: #064E3B; }
+    #sec-lab .lab-diag-row.st-miss { background: #FFFBEB; border-color: #FCD34D; font-weight: 700; color: #78350F; }
+    #sec-lab .lab-diag-row.st-wrong { background: #FFF1F2; border-color: #FDA4AF; color: #881337; }
+    #sec-lab .lab-diag-row.st-dim { border-color: #F1F5F9; color: #64748B; opacity: 0.65; cursor: default; }
+    #sec-lab input[type="checkbox"] {
+      width: 15px !important;
+      height: 15px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 4px !important;
+      accent-color: #4F46E5;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+    #sec-lab .lab-diag-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: 1;
+      gap: 8px;
+      min-width: 0;
+    }
+    #sec-lab .lab-diag-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      color: #0F172A;
+      margin-right: 5px;
+    }
+    #sec-lab .lab-lvl-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    #sec-lab .lab-lvl-pill.kr { background: #F3E8FF; color: #6B21A8; }
+    #sec-lab .lab-lvl-pill.bi { background: #E0F2FE; color: #075985; }
+
+    /* Completion Screen */
+    #sec-lab .lab-done-card {
+      max-width: 620px;
+      margin: 28px auto;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 24px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(15,23,42,.06);
+    }
+    #sec-lab .lab-done-ico {
+      width: 72px;
+      height: 72px;
+      background: #D1FAE5;
+      color: #047857;
+      border-radius: 20px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+    }
   </style>
 </head>
 <body>
@@ -193,7 +797,7 @@
         <button data-tab="matrix" class="ntab">🧩 Matrix-Trainer</button>
         <button data-tab="connect" class="ntab">🔗 Verbinden &amp; Zuordnen</button>
         <button data-tab="duel" class="ntab">⚔️ DD-Duell &amp; Freitext</button>
-        <button data-tab="lab" class="ntab">🩺 Diagnose-Labor (15 Fälle)</button>
+        <button data-tab="lab" class="ntab">🩺 Diagnose-Labor (60 Fälle)</button>
         <button data-tab="exam" class="ntab">⚡ Zeitkriterien, ICD-11 &amp; Prüfung</button>
       </nav>
     </div>
@@ -392,68 +996,6 @@
     { p:"F00.0 Alzheimer (< 65 J.) vs. F00.1 Alzheimer (> 65 J.)", q:"58-Jähriger mit schleichend begonnener, rasch fortschreitender Demenz seit 10 Monaten bei klarem Bewusstsein, früh Aphasie und Apraxie.", o:["F00.0","F00.1"], a:"F00.0", w:"Beginn < 65 J. mit rascherer Progression und früher Aphasie/Apraxie → F00.0." }
   ];
 
-  const LAB_CASES = [
-    { id:1, t:"Frau M. (57 J.) – Niedergeschlagenheit & Früherwachen", txt:"[[Seit zwei Monaten|≥ 2 Wochen]] ist ihre [[Stimmung bedrückt|HS 1]] und sie wird [[rasch müde, alles kostet viel Energie|HS 2]]; über Enkelkinder freut sie sich noch. Dazu [[Früherwachen, Konzentrationsprobleme, Grübeln und Todesgedanken|4 ZS → 6 gesamt]]. [[Erste solche Phase|F32]], keine Psychose.", cc:["F32.1"],
-      q1:{ q:"Was ändert sich bei der Schweregradbestimmung der Depression in ICD-11?", o:["3 Cluster (affektiv, kognitiv, neurovegetativ) + Anzahl, Intensität & Funktionsbeeinträchtigung statt blosses Zählen.","Zeitkriterium wird auf 6 Wochen erhöht.","Antriebsmangel bleibt Hauptsymptom.","Nur noch leicht/schwer."], a:0, f:"ICD-11 nutzt 3 Cluster + Intensität und Funktionseinschränkung." },
-      q2:{ q:"Lebenszeitprävalenz & Komorbidität der unipolaren Depression (VL 3)?", o:["LZ 10–20 % (Frauen 2:1); ~75 % Komorbidität (v. a. Angst).","LZ 1–2 % (Männer häufiger); Komorbidität < 10 %.","LZ 40 %, 1:1.","Häufigste Komorbidität ist Schizophrenie."], a:0, f:"VL 3: LZ 10–20 % (Frauen 2:1), ~75 % komorbid." }
-    },
-    { id:2, t:"Frau K. (28 J.) – Hochphase nach früherer Depression", txt:"[[Seit 5 Tagen|≥ 4 Tage]] nur 4 Std. Schlaf, [[sehr gesprächig, produktiver als sonst|Hypomanie]], [[Arbeit leidet nicht|kein Einbruch]], keine Psychose. [[Vor 2 Jahren mittelgradige Depression (F32.1)|Frühere Episode → Bipolar!]].", cc:["F31.0"],
-      q1:{ q:"Wie wird Depression + Hypomanie in der ICD-11 klassifiziert?", o:["Als eigenständige Bipolare Störung Typ II (6A61).","Als eigenständige Hypomanie ohne Bipolar.","Wird in ICD-11 gestrichen.","Unter Dysthymie."], a:0, f:"Bipolar II (6A61) ist neu eigenständig in ICD-11." },
-      q2:{ q:"Epidemiologie bipolarer Störungen (VL 3)?", o:["LZ 3–6 %, Onset 17–25 J., KEINE Geschlechterunterschiede (1:1).","LZ 15 %, Frauen 3× häufiger.","LZ 0,5 %, Männer häufiger.","Sofortige Diagnose im 1. Monat."], a:0, f:"VL 3: LZ 3–6 %, Onset 17–25 J., 1:1." }
-    },
-    { id:3, t:"Herr L. (38 J.) – Angst in Zügen & Tunnels", txt:"Seit 2 Monaten überkommen ihn in [[Zügen, Tunnels und vollen Geschäften|≥ 2 Agoraphobie-Situationen]] [[Panikattacken mit Todes-/Ohnmachtsangst|Panik]] («Hier kann ich nicht weg!»). Er [[meidet nun ÖV und weite Autofahrten|Vermeidung]].", cc:["F40.01"],
-      q1:{ q:"Was ändert sich in der ICD-11 bei Angststörungen (6B0*)?", o:["Wegfall Trennung F40/F41, zwingende funktionelle Beeinträchtigung, Agoraphobie Fokus auf Flucht/Hilfe.","Agoraphobie wird gestrichen.","Funktionseinschränkung nicht mehr nötig.","Wird mit Zwang zusammengelegt."], a:0, f:"VL 3 Folie 59." },
-      q2:{ q:"Welche Angststörung hat die höchste Komorbidität (93,6 %)?", o:["Generalisierte Angststörung (F41.1).","Spezifische Phobie (F40.2).","Keine – Angst ist selten komorbid.","Nur Soziale Phobie."], a:0, f:"Tab. 18 (VL 3): GAS 93,6 %." }
-    },
-    { id:4, t:"Herr S. (35 J.) – Anhaltende Sorgen & Muskelspannung", txt:"[[Seit über einem Jahr|Mehrere Monate]] leidet er unter [[anhaltender, frei flottierender Angst und ständigen Sorgen um Frau, Kinder und Gesundheit|Sorgen]], [[verkrampfter Nackenmuskulatur und Gereiztheit|Motorische Spannung]] sowie vegetativen Beschwerden.", cc:["F41.1"],
-      q1:{ q:"Welches neue Alternativkriterium führt ICD-11 für die GAS (6B00) ein?", o:["Übermässige Besorgnis bzgl. konkreter Lebensbereiche (Familie, Gesundheit, Finanzen, Beruf).","Mind. 5 Panikattacken/Woche.","Dauer mindestens 5 Jahre.","Wegfall von Schlafstörungen."], a:0, f:"VL 3 Folie 59 & 61." },
-      q2:{ q:"Wie hoch ist die Lebenszeitprävalenz von Angststörungen insgesamt?", o:["Bis zu 20 % (häufigste Störungsgruppe), Frauen häufiger betroffen.","Unter 2 %.","Nur 5 %, Männer häufiger.","Ca. 50 %."], a:0, f:"VL 3 Folie 62." }
-    },
-    { id:5, t:"Herr T. (27 J.) – Kontamination & Waschrituale", txt:"[[Seit 8 Monaten täglich|≥ 2 Wo. meiste Tage]] [[als unsinnig erkannte eigene Gedanken, Keime zu verbreiten|Zwangsgedanken]] + [[stundenlanges ritualisiertes Händewaschen gegen Widerstand|Zwangshandlungen]], kommt kaum pünktlich zur Arbeit.", cc:["F42.2"],
-      q1:{ q:"Wesentliche Änderungen bei Zwangsstörungen (6B2*) in der ICD-11?", o:["Einsichtsgrad codierbar (Ich-Dystonie nicht zwingend), Zeitkriterium weg; neu im Kapitel: Hypochondrie (6B23), Horten (6B24), Skin-Picking (6B25).","Zeitkriterium steigt auf 4 Wochen.","Hypochondrie wird gestrichen.","Zwang wandert zu PS."], a:0, f:"VL 3 Folie 71." },
-      q2:{ q:"Prävalenz, Geschlecht & Komorbiditäten bei Zwang (VL 3)?", o:["LZ ~2 %, 1:1, Onset 19,5 J.; komorbid Depression (~30 %), Angst (~19 %), anankastische PS (24,7 %).","LZ 12 %, Frauen 4× häufiger.","Depression selten (< 5 %).","Histrionische PS am häufigsten."], a:0, f:"VL 3 Folien 72–74." }
-    },
-    { id:6, t:"Frau V. (44 J.) – Konstantes Herzstolpern o. B.", txt:"Seit 10 Monaten [[anhaltendes Herzstolpern, Brustdruck und Schwitzen|Vegetativ]], [[streng auf das Herz-Kreislauf-System beschränkt|1 Organsystem]], [[kardiologisch o. B.|keine organ. Erklärung]], [[konstant statt attackenartig|Abgrenzung Panik]].", cc:["F45.3"],
-      q1:{ q:"Fundamentaler Wandel bei somatoformen Störungen in ICD-11 (6C20)?", o:["Wegfall «medizinisch unerklärt»; Fokus auf «übermässige Aufmerksamkeit» + Schweregrad (leicht/mittel/schwer).","Mind. 12 unerklärte Symptome nötig.","Wird zu Psychosen verschoben.","Nur noch Schmerzen."], a:0, f:"VL 3 Folie 81." },
-      q2:{ q:"Epidemiologie von F45.3 (VL 3)?", o:["Häufigste somatoforme Störung (bis 25 %), KEINE Geschlechterunterschiede; Gesamtkomorbidität somatoform ~75 %.","Extrem selten (< 0,1 %).","Fast nur Frauen.","Komorbidität < 10 %."], a:0, f:"VL 3 Folien 82–83." }
-    },
-    { id:7, t:"Frau E. (33 J.) – 4 Monate nach gewaltsamem Überfall", txt:"Vor [[4 Monaten|Latenz Wo.–Mon.]] [[gewaltsam mit Messer überfallen|Trauma]]. [[Seit 2 Monaten|> 1 Monat]] [[Flashbacks & Alpträume|Intrusionen]], [[Vermeidung & emotionale Taubheit|Vermeidung/Numbing]], [[Schreckhaftigkeit & Hypervigilanz|Hyperarousal]].", cc:["F43.1"],
-      q1:{ q:"Neuerungen bei PTBS (6B40) in der ICD-11?", o:["Subjektives Traumaerleben, 3 Kernkriterien (Wiedererleben, Vermeidung, Bedrohungswahrnehmung) + NEU Komplexe PTBS (6B41) & Anhaltende Trauerstörung (6B42).","kPTBS ersetzt einfache PTBS.","Akute Belastungsreaktion bleibt in 6B4*.","Anpassungsstörung entfällt."], a:0, f:"VL 4 Folien 25 & 27." },
-      q2:{ q:"Epidemiologie & Komorbidität der PTBS (VL 4)?", o:["LZ 1–7 %, Frauen 2:1, sexuelle Gewalt ~50 % (Ø ~25 %); am häufigsten ≥ 3 Komorbiditäten (Depression, Sucht).","Ø ~65 % nach jedem Trauma.","Männer und Frauen 1:1.","Meist keine Komorbidität."], a:0, f:"VL 4 Folien 28–29." }
-    },
-    { id:8, t:"Herr R. (41 J.) – Wenige Stunden nach schwerem Unfall", txt:"[[Drei Stunden nach einem schweren Autounfall|Min.–Std.]] zunächst [[wie betäubt und eingeengt|Betäubung]], dann rasch wechselnd [[Angst, Verzweiflung, Überaktivität und Teilamnesie|wechselndes Bild]]. [[Nach 2 Tagen abgeklungen|≤ 3 Tage]].", cc:["F43.0"],
-      q1:{ q:"Was geschieht mit der Akuten Belastungsreaktion (F43.0) in der ICD-11?", o:["Sie fällt aus Kapitel 06 weg und wandert als QE84 in Kapitel 24 (keine krankheitswertige psychische Störung).","Sie wird mit PTBS zusammengelegt.","Sie dauert neu mindestens 1 Monat.","Sie wandert zu Angststörungen."], a:0, f:"VL 4 Folie 25." },
-      q2:{ q:"Wie entwickelt sich die Belastung nach Trauma laut Shalev/Bonanno (VL 4)?", o:["0–48 h ~90 % stark belastet, die grosse Mehrheit erholt sich jedoch spontan.","Fast alle (90 %) bleiben chronisch krank.","Niemand reagiert in den ersten 48 h.","Nur Kinder erholen sich."], a:0, f:"VL 4 Folie 20." }
-    },
-    { id:9, t:"Herr M. (40 J.) – Täglicher Alkohol & Morgenzittern", txt:"Berichtet [[starkes Verlangen (Craving)|K1]], [[gescheiterte Aufhörversuche|K2 Kontrolle]], [[morgendliches Zittern/Schwitzen/Übelkeit|K3 Entzug]] und [[Weiterkonsum trotz Gastritis & Jobverlust seit 1 Jahr|K6 + ≥ 1 Mon.]].", cc:["F10.2"],
-      q1:{ q:"Vereinfachung der Abhängigkeitskriterien in der ICD-11?", o:["3 statt 6 Kriterien (2 müssen zutreffen) + erweiterte Substanzliste + Verhaltenssüchte (6C5*) im selben Kapitel + Gefährlicher Gebrauch (Kap. 24).","10 statt 6 Kriterien.","Substanzliste verkleinert.","Abhängigkeit gestrichen."], a:0, f:"VL 4 Folien 48–51." },
-      q2:{ q:"Häufigste Komorbidität bei Substanzkonsum laut DHS (2015, VL 4)?", o:["Angststörungen (43–46 %, Platz 1), dann Affektiv (34–46 %), Psychosen (5–15 %), Essstörungen (5 %).","Psychosen (60 %).","Essstörungen (50 %).","Demenz (40 %)."], a:0, f:"VL 4 Folie 59." }
-    },
-    { id:10, t:"Herr W. (56 J.) – 48 Std. nach abruptem Alkoholstopp", txt:"Zwei Tage nach abruptem Absetzen von Alkohol [[starkes Schwitzen, Zittern, Pulsanstieg|Vegetativer Entzug]] PLUS [[zeitliche/örtliche Desorientiertheit, optische Halluzinationen (weisse Mäuse) und Krampfanfall|Delirium tremens]].", cc:["F10.4"],
-      q1:{ q:"Wie werden Suchterkrankungen in der ICD-11 strukturiert?", o:["Stoffgebundene (6C4*) und Verhaltenssüchte (6C5*, z. B. Gaming Disorder) gemeinsam in einem Kapitel; 17 Substanzgruppen.","Verhaltenssüchte bleiben bei Impulskontrollstörungen.","Alkoholentzug wird gestrichen.","Nur noch 5 Substanzen."], a:0, f:"VL 4 Folien 48–49." },
-      q2:{ q:"Wie hoch ist der Treatment Gap bei Alkoholabhängigkeit in Europa (Kohn et al.)?", o:["92,4 % bleiben unbehandelt.","Nur 10 % unbehandelt.","50 % unbehandelt.","0 % unbehandelt."], a:0, f:"VL 4 Folie 65." }
-    },
-    { id:11, t:"Luise (24 J.) – BMI 13,4 & Abführmittel", txt:"1,64 m, [[36 kg (BMI 13,4)|Untergewicht ≤ 17,5]], [[seit 3 J. Amenorrhö|Endokrin]], findet [[Bauch/Beine «viel zu dick»|Körperschema]], [[nimmt Abführmittel und erbricht nach gelegentlichen Essanfällen|Purging → F50.01]].", cc:["F50.01"],
-      q1:{ q:"Änderungen bei Essstörungen (6B8*) in der ICD-11?", o:["Binge-Eating (6B82) & ARFID (6B83) neu eigenständig, Fütterstörungen im selben Kapitel, Anorexie BMI ≤ 18,5, Bulimie ≥ 1×/Wo.","Binge-Eating gab es schon in ICD-10.","ARFID verlangt starke Gewichtssorgen.","Amenorrhö verschärft."], a:0, f:"VL 4 Folien 72–74." },
-      q2:{ q:"Prävalenz, Geschlecht & Mortalität der Anorexie (VL 4)?", o:["0,5–1 % junge Frauen (85–90 % weiblich), früherer Onset als Bulimie, Mortalität 8–20 % nach 10–20 Jahren.","5 % Männer, Mortalität < 1 %.","Bulimie beginnt früher.","Adipositas ist primäre psychische Störung."], a:0, f:"VL 4 Folien 80 & 83." }
-    },
-    { id:12, t:"Frau J. (23 J.) – Essanfälle bei Normalgewicht", txt:"[[Normalgewicht (BMI 21,5)|kein Untergewicht]], [[seit 5 Monaten 3×/Woche grosse Essattacken|≥ 2×/Wo. über 3 Mon.]] mit [[anschliessendem selbstinduziertem Erbrechen|Gegenmassnahme]] und starker Gewichtsfurcht.", cc:["F50.2"],
-      q1:{ q:"Wie ändert sich das Frequenzkriterium der Bulimia nervosa (6B81) in ICD-11?", o:["Von ≥ 2×/Woche auf ≥ 1×/Woche über 3 Monate reduziert; Essattacke klar definiert (Menge + Kontrollverlust).","Erhöht auf täglich.","Zeitraum auf 1 Jahr verlängert.","Bulimie wird gestrichen."], a:0, f:"VL 4 Folie 73." },
-      q2:{ q:"Prävalenz & Behandlungsquote bei Bulimia nervosa (VL 4)?", o:["1–3 % junge Frauen (85–90 % weiblich), Onset 18–35 J., ca. 80 % werden nicht behandelt.","0,1 %, 100 % behandelt.","Meist Männer ab 50 J.","Beginnt meist vor dem 12. LJ."], a:0, f:"VL 4 Folien 80 & 83." }
-    },
-    { id:13, t:"Patientin (20 J.) – Spannung & Selbstverletzung", txt:"Wegen [[unerträglicher innerer Spannung|Spannungsabbau]] [[Schnitte an Armen & 1,5 l Blutentnahme|Selbstverletzung]]. Seit Jugend [[emotionale Instabilität, unklare Identität, chronische Leere, instabile Beziehungen & Verlassensangst|Borderline-Muster]].", cc:["F60.31"],
-      q1:{ q:"Sonderstellung dieser Störung in der ICD-11?", o:["Dimensionales Modell (6D10 Schweregrad + 5 Domänen) – EINZIGE Ausnahme ist das «Borderline-Muster» (6D11.5).","15 neue PS-Kategorien.","Stabilitätskriterium 5 Jahre.","Borderline abgeschafft."], a:0, f:"VL 5 Folien 19–20." },
-      q2:{ q:"Epidemiologie & Geschlecht bei BPS (VL 5)?", o:["Allgemein 1 %, stationär 22 %; klinisch 80 % weiblich, aber 2.-häufigste PS bei männl. Gefängnisinsassen; Suizid bis 10 %.","PS gesamt nur 2 %.","Komorbidität < 10 %.","Nur Frauen betroffen."], a:0, f:"VL 5 Folien 21–22." }
-    },
-    { id:14, t:"Herr K. (25 J.) – Verfolgungswahn & Stimmen", txt:"[[Seit 6 Wochen fast täglich|≥ 1 Monat]] [[zwei kommentierende Stimmen|Gr. 3]] und [[Gedankeneingebung|Gr. 1]] sowie [[dauerhafte paranoide Verfolgungsideen|Paranoid]]. Drogenscreening & MRT o. B.", cc:["F20.0"],
-      q1:{ q:"Änderungen bei Schizophrenie (6A20) in der ICD-11?", o:["Abschwächung Schneider-Erstrang (≥ 2 aus 7), Dauer bleibt ≥ 1 Mon., Wegfall Subtypen → Verlaufs- & Symptomspezifikatoren.","Zeitkriterium 6 Monate.","Negativsymptome gestrichen.","Induzierte wahnhafte Störung neu."], a:0, f:"VL 5 Folien 43–45." },
-      q2:{ q:"Geschlecht, Prävalenz & 20-J.-Verlauf der Schizophrenie (VL 5)?", o:["LZ 0,7–1 %, ~50:50 (Männer früher); Molstrom (2022): ~40 % poor, ~60 % moderate+; Sucht sehr häufig.","Männer 4× häufiger.","90 % nur 1 Episode.","Sucht selten."], a:0, f:"VL 5 Folien 48, 52–53." }
-    },
-    { id:15, t:"Frau H. (79 J.) – Schleichender Gedächtnisabbau", txt:"[[Seit 2 Jahren|> 6 Monate]] [[schleichender, stetiger Abbau|Alzheimer]] von [[Merkfähigkeit, Denken & Raumorientierung|kortikal]] bei [[ungetrübtem Bewusstsein|kein Delir]]. Beginn mit [[77 Jahren|> 65 J. → F00.1]].", cc:["F00.1"],
-      q1:{ q:"Änderungen bei Demenzen in der ICD-11?", o:["F0 aufgeteilt in Neurokognitive Störungen (6D7*/6D8*) & Sekundäre Syndrome (6E6*); Demenzen neu in ZWEI Kapiteln (Kap. 06 Syndrom + Kap. 08 Biomarker).","Aus ICD-11 entfernt.","Zu PS verschoben.","Nur noch vaskuläre Demenz."], a:0, f:"VL 5 Folie 62." },
-      q2:{ q:"Prävalenz ≥ 65 J. (EuroCoDe) & Reversibilität bei Demenz (VL 5)?", o:["~10 % (9,99 %) bei ≥ 65 J. (Peak ≥ 90 J.: 40,95 %); JA, bis 10 % potenziell reversibel (z. B. Vit. B12, NPH).","1 % bei ≥ 65 J., nie reversibel.","50 % bei ≥ 65 J., meist Alkohol.","Männer häufiger."], a:0, f:"VL 5 Folien 66–67 & 70." }
-    }
-  ];
 
   const TIME_QS = [
     { q:"Akute Belastungsreaktion (F43.0) – Latenz & Dauer:", o:["Beginn Min.–Std., Dauer ≤ 3 Tage","Beginn ≤ 1 Mon., Dauer ≤ 6 Mon.","≥ 2 Wochen","> 6 Monate"], a:0 },
@@ -536,7 +1078,7 @@
       dSub:"duel", dOrd:[], dIdx:0, dSc:0, dAns:null,
       ftSt:{}, ft:{ q:[], i:0, r:1, inp:"", done:false, auto:null, tip:false },
       // TAB 5: DIAGNOSE-LABOR
-      labI:0, labH:0, labP:0, labQH:0, labQT:0,
+      labI:0, labH:0, labP:0, labQH:0, labQT:0, labOrd:[],
       // TAB 6: ZEIT, ICD-11, PRÜFUNG
       eSub:"time",
       ts:{ q:[], i:0, h:0, err:[], ans:false, ch:null },
@@ -1219,120 +1761,551 @@
   }
 
   // =========================================================================
-  // TAB 5: DIAGNOSE-LABOR (15 FÄLLE · STRENG SEQUENZIELL · ALLE 60!)
+  // TAB 5: DIAGNOSE-LABOR (60 FÄLLE · RANDOMISIERT · CODES F00–F60 SORTIERT)
   // =========================================================================
-  let lRun = { sel:new Set(), ck:false, q1:null, q2:null, open:new Set(["affektiv","angst"]), q:"" };
-  function fmtC(t, hl) { return t.replace(/\[\[([^|]+)\|([^\]]+)\]\]/g, (_,p,tg) => hl ? `<span class="clue">${p}<span class="ctag">${tg}</span></span>` : p); }
+  function labCodeKey(str) {
+    const m = String(str || "").match(/F(\d+)(?:\.(\d+))?/i);
+    if (!m) return [999, 1, String(str || "")];
+    return [Number(m[1]), m[2] !== undefined ? 1 : 0, m[2] || ""];
+  }
+  function labCompareCodes(aStr, bStr) {
+    const a = labCodeKey(aStr), b = labCodeKey(bStr);
+    if (a[0] !== b[0]) return a[0] - b[0];
+    if (a[1] !== b[1]) return a[1] - b[1];
+    if (a[2] !== b[2]) return a[2] < b[2] ? -1 : 1;
+    return String(aStr || "").localeCompare(String(bStr || ""), "de-CH");
+  }
+
+  const LAB_DATA = window.ICDDLE_LAB60 || { GROUPS: [], DIAGNOSES: [], CRITERIA_BANK: {}, CASES: [] };
+  const LAB_GROUPS = [...LAB_DATA.GROUPS].sort((a, b) => labCompareCodes(a.name, b.name));
+  const LAB_DIAGNOSES = [...LAB_DATA.DIAGNOSES].sort((a, b) => labCompareCodes(a.code, b.code));
+  const LAB_CRITERIA_BANK = LAB_DATA.CRITERIA_BANK;
+  const LAB_CASES_60 = LAB_DATA.CASES;
+
+  let labRun = {
+    caseIdx: -1,
+    selectedIds: new Set(),
+    checkedStage1: false,
+    stage1Correct: false,
+    showHint: false,
+    searchTerm: "",
+    openGroups: new Set(),
+    deepAnswers: {},
+    shuffledOrders: {}
+  };
+
+  function labEsc(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function labNormCode(str) {
+    return String(str || "").replace(/[–—]/g, "-");
+  }
+
+  function labEnsureOrder() {
+    const n = LAB_CASES_60.length;
+    if (!Array.isArray(S.labOrd) || S.labOrd.length !== n) {
+      S.labOrd = shuf(LAB_CASES_60.map((_, i) => i));
+      saveS();
+    }
+  }
+
+  function labInitCaseState(idx) {
+    labRun.caseIdx = idx;
+    labRun.selectedIds = new Set();
+    labRun.checkedStage1 = false;
+    labRun.stage1Correct = false;
+    labRun.showHint = false;
+    labRun.searchTerm = "";
+    labRun.openGroups = new Set();
+    labRun.deepAnswers = {};
+    labRun.shuffledOrders = {};
+    const c = LAB_CASES_60[idx];
+    if (c && Array.isArray(c.deepening)) {
+      c.deepening.forEach((q, qi) => {
+        labRun.shuffledOrders[qi] = shuf(q.options.map((_, i) => i));
+      });
+    }
+  }
+
+  function labHighlightVignette(c, checked) {
+    let html = labEsc(c.vignette);
+    if (!checked || !Array.isArray(c.evidence) || c.evidence.length === 0) return html;
+    const phrases = [...c.evidence]
+      .filter(Boolean)
+      .sort((a, b) => b.length - a.length)
+      .map(p => labEsc(p).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    if (!phrases.length) return html;
+    const regex = new RegExp(phrases.join("|"), "g");
+    return html.replace(regex, '<mark class="evidence">$&</mark>');
+  }
+
+  function labRenderCriteriaPanel(c) {
+    if (c.level === "erscheinungsbild") {
+      return `
+        <div class="lab-bild-panel">
+          <div class="lab-crit-head">
+            <h3 class="lab-crit-title" style="color:#0C4A6E;">Klinisches Erscheinungsbild &amp; Prüfungsfokus</h3>
+            <span class="lab-badge bild">Nur Erscheinungsbild / Logik</span>
+          </div>
+          <p style="font-size:0.84rem;line-height:1.6;">${labEsc(c.summaryNote)}</p>
+          <p class="lab-bild-note">
+            Prüfungshinweis: Für diese Diagnose sind im Modul KP1 ausschliesslich das klinische Erscheinungsbild bzw. die Klassifikationslogik prüfungsrelevant – keine Detail-Kriterien auswendig lernen.
+          </p>
+        </div>
+      `;
+    }
+
+    const bank = c.criteriaKey ? LAB_CRITERIA_BANK[c.criteriaKey] : null;
+    if (!bank) return "";
+    const metSet = new Set(c.metCriteria || []);
+
+    const sectionsHtml = bank.sections.map(sec => `
+      <div class="lab-crit-sec">
+        <div class="lab-crit-sec-title">${labEsc(sec.heading)}</div>
+        <ul class="lab-crit-list">
+          ${sec.items.map(it => {
+            const isMet = metSet.has(it.id);
+            return `
+              <li class="lab-crit-item ${isMet ? "met" : ""}">
+                <span class="lab-crit-ico">${isMet ? "✅" : "○"}</span>
+                <span>${labEsc(it.text)}</span>
+              </li>
+            `;
+          }).join("")}
+        </ul>
+      </div>
+    `).join("");
+
+    const rowsHtml = bank.keyRows.map(row => {
+      const normRow = labNormCode(row.code);
+      const isMatch = c.targetIds.some(tc => normRow.includes(labNormCode(tc)));
+      return `
+        <tr class="${isMatch ? "lab-key-match" : ""}">
+          <td><code class="lab-key-code">${labEsc(row.code)}</code></td>
+          <td>${labEsc(row.rule)}</td>
+        </tr>
+      `;
+    }).join("");
+
+    return `
+      <div class="lab-crit-panel">
+        <div class="lab-crit-head">
+          <h3 class="lab-crit-title"><span>📋</span> ${labEsc(bank.title)}</h3>
+          <span class="lab-badge kriterien">Volle ICD-10-Kriterien</span>
+        </div>
+        <div class="lab-summary-box">
+          <strong>Fall-Auflösung:</strong> ${labEsc(c.summaryNote)}
+        </div>
+        ${sectionsHtml}
+        <div class="lab-key-wrap">
+          <div class="lab-crit-sec-title">🔑 ${labEsc(bank.keyTitle)}</div>
+          <div class="lab-key-scroll">
+            <table class="lab-key-tbl">
+              <thead>
+                <tr>
+                  <th>ICD-10</th>
+                  <th>Schlüssel / erforderliche Kombination</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function labRenderDeepening(c) {
+    if (!Array.isArray(c.deepening) || c.deepening.length === 0) return "";
+    return `
+      <div class="lab-deep-sec">
+        <h3 class="lab-deep-heading"><span>🎯</span> Stufe 2: Gezielte Prüfungs-Vertiefungsfragen</h3>
+        ${c.deepening.map((q, qi) => {
+          const order = labRun.shuffledOrders[qi] || q.options.map((_, i) => i);
+          const ans = labRun.deepAnswers[qi];
+          const buttonsHtml = order.map((origIdx, dispIdx) => {
+            let cls = "lab-deep-opt";
+            if (ans) {
+              if (origIdx === q.correct) cls += " ok";
+              else if (dispIdx === ans.chosenDisplayIdx && origIdx !== q.correct) cls += " err";
+              else cls += " dim";
+            }
+            return `
+              <button data-lab-deep-q="${qi}" data-lab-deep-d="${dispIdx}" data-lab-deep-o="${origIdx}" ${ans ? "disabled" : ""} class="${cls}">
+                <span><span class="lab-deep-letter">${String.fromCharCode(65 + dispIdx)})</span>${labEsc(q.options[origIdx])}</span>
+                ${ans && origIdx === q.correct ? '<span class="lab-deep-oktag">✓ Richtig</span>' : ""}
+              </button>
+            `;
+          }).join("");
+
+          const feedbackHtml = ans ? `
+            <div class="lab-deep-fb ${ans.isCorrect ? "ok" : "err"}">
+              <strong style="display:block;margin-bottom:2px;">${ans.isCorrect ? "✅ Richtig!" : "❌ Nicht ganz."}</strong>
+              ${labEsc(q.expl)}
+            </div>
+          ` : "";
+
+          return `
+            <div class="lab-deep-card">
+              <div class="lab-deep-q">Vertiefungsfrage ${qi + 1} von ${c.deepening.length}: ${labEsc(q.q)}</div>
+              <div class="lab-deep-opts">${buttonsHtml}</div>
+              ${feedbackHtml}
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  function labRenderDiagnosisList(c) {
+    const targetSet = new Set(c.targetIds);
+    const term = labRun.searchTerm.trim().toLowerCase();
+
+    return LAB_GROUPS.map(g => {
+      const filteredDiags = LAB_DIAGNOSES.filter(d =>
+        d.group === g.id &&
+        (!term || d.code.toLowerCase().includes(term) || d.name.toLowerCase().includes(term))
+      );
+      if (filteredDiags.length === 0) return "";
+      const isOpen = term.length > 0 || labRun.openGroups.has(g.id);
+      const countSelected = filteredDiags.filter(d => labRun.selectedIds.has(d.id)).length;
+
+      return `
+        <div class="lab-grp">
+          <button data-lab-grp="${labEsc(g.id)}" class="lab-grp-btn">
+            <span class="lab-grp-left">
+              <span class="lab-grp-dot" style="background-color:${labEsc(g.color)}"></span>
+              <span>${labEsc(g.name)}</span>
+            </span>
+            <span class="lab-grp-right">
+              ${countSelected > 0 ? `<strong style="color:#4F46E5;">${countSelected} gewählt</strong>` : ""}
+              <span>(${filteredDiags.length})</span>
+              <span>${isOpen ? "▲" : "▼"}</span>
+            </span>
+          </button>
+          ${isOpen ? `
+            <div class="lab-grp-items">
+              ${filteredDiags.map(d => {
+                const isSel = labRun.selectedIds.has(d.id);
+                let rowCls = "lab-diag-row";
+                if (labRun.checkedStage1) {
+                  if (isSel && targetSet.has(d.id)) rowCls += " st-hit";
+                  else if (!isSel && targetSet.has(d.id)) rowCls += " st-miss";
+                  else if (isSel && !targetSet.has(d.id)) rowCls += " st-wrong";
+                  else rowCls += " st-dim";
+                } else if (isSel) {
+                  rowCls += " sel";
+                }
+                return `
+                  <div data-lab-diag="${labEsc(d.id)}" class="${rowCls}">
+                    <input type="checkbox" ${isSel ? "checked" : ""} ${labRun.checkedStage1 ? "disabled" : ""} />
+                    <div class="lab-diag-body">
+                      <span>
+                        <code class="lab-diag-code">${labEsc(d.code)}</code>
+                        <span>${labEsc(d.name)}</span>
+                      </span>
+                      <span class="lab-lvl-pill ${d.level === "kriterien" ? "kr" : "bi"}">
+                        ${d.level === "kriterien" ? "Kriterien" : "Bild"}
+                      </span>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function labBindDiagListEvents(container, c) {
+    if (!container) return;
+    container.querySelectorAll("[data-lab-grp]").forEach(btn => {
+      btn.onclick = () => {
+        const gid = btn.dataset.labGrp;
+        if (labRun.openGroups.has(gid)) labRun.openGroups.delete(gid);
+        else labRun.openGroups.add(gid);
+        container.innerHTML = labRenderDiagnosisList(c);
+        labBindDiagListEvents(container, c);
+      };
+    });
+    container.querySelectorAll("[data-lab-diag]").forEach(row => {
+      row.onclick = () => {
+        if (labRun.checkedStage1) return;
+        const id = row.dataset.labDiag;
+        if (labRun.selectedIds.has(id)) labRun.selectedIds.delete(id);
+        else labRun.selectedIds.add(id);
+        rT5Lab();
+      };
+    });
+  }
 
   function rT5Lab() {
-    const sec=document.getElementById("sec-lab"), tot=LAB_CASES.length;
-    if (S.labI >= tot) {
-      const pb=S.labP?Math.round(S.labH/S.labP*100):0, pq=S.labQT?Math.round(S.labQH/S.labQT*100):0;
-      sec.innerHTML=`<div class="card" style="max-width:560px;margin:0 auto;text-align:center;padding:28px;"><div style="font-size:2.6rem;">🎓</div>
-        <h2 class="bld mt2">Alle ${tot} Diagnose-Fälle gemeistert!</h2>
-        <div class="g2 mt3 mb3"><div style="background:var(--okb);border:1px solid #A7F3D0;padding:12px;border-radius:11px;"><div class="tx-xs bld" style="color:var(--ok);">ICD-10 TREFFER</div><div class="bld" style="font-size:1.3rem;">${S.labH}/${S.labP} (${pb}%)</div></div>
-        <div style="background:#EEF2FF;border:1px solid #C7D2FE;padding:12px;border-radius:11px;"><div class="tx-xs bld" style="color:var(--pri);">VERTIEFUNG</div><div class="bld" style="font-size:1.3rem;">${S.labQH}/${S.labQT} (${pq}%)</div></div></div>
-        <button id="lr-end" class="btn btn-p">↺ Alle ${tot} Fälle neu starten</button></div>`;
-      document.getElementById("lr-end").onclick=rstLab;
+    const sec = document.getElementById("sec-lab");
+    const total = LAB_CASES_60.length;
+
+    if (!total) {
+      sec.innerHTML = `<div class="card"><p class="tx-sm mut">Diagnose-Labor-Daten konnten nicht geladen werden.</p></div>`;
       return;
     }
 
-    const cs=LAB_CASES[S.labI], sq=lRun.q.trim().toLowerCase(), sc=[...lRun.sel], canNx=lRun.ck && lRun.q1!==null && lRun.q2!==null;
+    if (S.labI >= total) {
+      const acc = total > 0 ? Math.round((S.labH / total) * 100) : 0;
+      const qAcc = S.labQT > 0 ? Math.round((S.labQH / S.labQT) * 100) : 0;
+      sec.innerHTML = `
+        <div class="lab-done-card">
+          <div class="lab-done-ico">🏆</div>
+          <h2 class="bld" style="font-size:1.45rem;color:#0F172A;margin-bottom:10px;">🎉 Alle ${total} Fälle erfolgreich abgeschlossen!</h2>
+          <p class="tx-sm mut" style="margin-bottom:18px;line-height:1.65;">
+            Exakte Diagnose-Treffer: <strong style="color:#047857;">${S.labH} / ${total} (${acc} %)</strong><br />
+            Vertiefungsfragen: <strong style="color:#4338CA;">${S.labQH} / ${S.labQT} (${qAcc} %)</strong>
+          </p>
+          <button id="lr-end" class="btn btn-p" style="padding:11px 22px;border-radius:14px;">↺ Von Fall 1 neu starten</button>
+        </div>
+      `;
+      document.getElementById("lr-end").onclick = rstLab;
+      return;
+    }
+
+    labEnsureOrder();
+    const actualIdx = S.labOrd[S.labI];
+    if (labRun.caseIdx !== actualIdx) {
+      labInitCaseState(actualIdx);
+    }
+
+    const c = LAB_CASES_60[actualIdx];
+    const pct = Math.round((S.labI / total) * 100);
+    const allDeepDone = labRun.checkedStage1 && c.deepening.every((_, qi) => Boolean(labRun.deepAnswers[qi]));
+    const vignetteHtml = labHighlightVignette(c, labRun.checkedStage1);
+
+    const selectedChips = labRun.selectedIds.size === 0
+      ? '<span style="font-size:0.74rem;color:#94A3B8;font-style:italic;padding:0 2px;">Noch keine Diagnose gewählt. Wähle im Bogen unten aus.</span>'
+      : Array.from(labRun.selectedIds).map(id => {
+          const d = LAB_DIAGNOSES.find(x => x.id === id);
+          return `
+            <span class="lab-chip">
+              ${d ? labEsc(d.code + " " + d.name) : labEsc(id)}
+              ${!labRun.checkedStage1 ? `<button data-lab-rm="${labEsc(id)}" class="lab-chip-rm" title="Entfernen">×</button>` : ""}
+            </span>
+          `;
+        }).join("");
+
+    const targetObjs = c.targetIds.map(id => LAB_DIAGNOSES.find(d => d.id === id)).filter(Boolean);
+    const targetLabel = targetObjs.map(d => `${d.code} ${d.name}`).join(", ");
+
+    const activeEl = document.activeElement;
+    const wasSearchFocused = activeEl && activeEl.id === "labSearchInput";
+    const selStart = wasSearchFocused ? activeEl.selectionStart : null;
+
     sec.innerHTML = `
-      <div class="card">
-        <div class="bet mb2"><div class="row"><strong class="tx-sm">🩺 Fall ${S.labI+1} von ${tot}</strong><span class="bdg b-bi">Diagnose: ${S.labH}/${S.labP} · Vertiefung: ${S.labQH}/${S.labQT}</span></div><button id="lrst" class="btn btn-sm btn-er">↺ Alle Fälle zurücksetzen</button></div>
-        <div class="pbar"><div class="pfill" style="width:${Math.round(S.labI/tot*100)}%"></div></div>
+      <div class="lab-info">
+        <span style="font-size:1.05rem;line-height:1.2;">📘</span>
+        <div>
+          <strong>Prüfungsabgrenzung KP1 (ZHAW):</strong> Ausgelassen sind <code>F20.4–F20.6</code>, Exkurs Wochenbett, Ätiologie und Therapie.
+          Bei Diagnosen mit <strong>Volle Kriterien</strong> enthalten die Fälle alle prüfungsrelevanten Details und zeigen nach dem Prüfen den <strong>kompletten ICD-10-Kriterienkatalog &amp; Diagnoseschlüssel</strong>.
+          Bei <strong>Nur Erscheinungsbild</strong> wird bewusst nur das klinische Bild beschrieben.
+        </div>
       </div>
 
-      <div class="card">
-        <div class="bet mb2"><h2 class="bld" style="font-size:1.1rem;">${cs.t}</h2><span class="tx-xs mut">Schritt 1: Diagnose aus allen 60 ICD-10-Einträgen wählen</span></div>
-        <p style="background:var(--alt);border:1px solid var(--bd);border-radius:11px;padding:14px;font-size:.93rem;line-height:1.65;" class="mb3">${fmtC(cs.txt, lRun.ck)}</p>
-
-        <div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:11px;padding:10px 12px;" class="mb3">
-          <div class="tx-xs bld" style="color:#312E81;margin-bottom:5px;">Gewählte Diagnose(n) (${sc.length})</div>
-          ${!sc.length?`<span class="tx-xs mut">Noch keine gewählt – öffne unten eine Gruppe oder nutze die Suche.</span>`:`<div class="row">${sc.map(c=>{
-            const d=CMAP[c]; let bg="var(--pri)", bd="var(--pri)";
-            if (lRun.ck) { bg=cs.cc.includes(c)?"var(--ok)":"var(--er)"; bd=bg; }
-            return `<button data-lrm="${c}" ${lRun.ck?"disabled":""} class="btn btn-sm" style="background:${bg};border-color:${bd};color:#FFF;">${c} · ${d?d.name:""} ${!lRun.ck?"×":""}</button>`;
-          }).join("")}</div>`}
+      <div class="lab-topbar">
+        <div class="lab-topbar-row">
+          <div class="lab-stat-group">
+            <span class="lab-stat-pill">🩺 Fall ${S.labI + 1} / ${total}</span>
+            <span class="lab-stat-pill ok">Treffer: ${S.labH} / ${S.labP}</span>
+            <span class="lab-stat-pill ind">Vertiefung: ${S.labQH} / ${S.labQT}</span>
+          </div>
+          <button id="lrst" class="btn btn-sm btn-er">↺ Alle ${total} Fälle zurücksetzen</button>
         </div>
-
-        <div style="background:var(--alt);border:1px solid var(--bd);border-radius:12px;padding:12px;" class="mb3">
-          <div class="bet mb2"><div style="flex:1;min-width:200px;"><input id="lq" type="search" value="${lRun.q.replace(/"/g,"&quot;")}" placeholder="🔍 In allen 60 ICD-10-Einträgen suchen..." /></div>
-            <div class="row"><button id="loa" class="btn btn-sm">Alle auf</button><button id="lca" class="btn btn-sm">Alle zu</button></div></div>
-          <div style="display:flex;flex-direction:column;gap:6px;">${GROUPS.map(g=>{
-            const ds=ITEMS.filter(d=>d.groupId===g.id && (!sq||d.code.toLowerCase().includes(sq)||d.name.toLowerCase().includes(sq)));
-            if (sq&&!ds.length) return "";
-            const isO=sq?true:lRun.open.has(g.id), cnt=ITEMS.filter(d=>d.groupId===g.id&&lRun.sel.has(d.code)).length;
-            return `<div style="border:1.5px solid ${cnt?g.color:"var(--bd)"};border-radius:10px;background:#FFF;overflow:hidden;">
-              <button data-lg="${g.id}" style="width:100%;padding:9px 12px;border:none;background:#FFF;cursor:pointer;" class="bet">
-                <span class="tx-xs bld" style="color:${g.color};">B${g.block} · ${g.name} (${g.code})</span>
-                <span class="tx-xs mut">${cnt?`[${cnt} gewählt] `:""}${isO?"▲":"▼"}</span>
-              </button>
-              ${isO?`<div style="padding:8px 12px 11px;border-top:1px solid #F1F5F9;" class="row">${ds.map(d=>{
-                const isS=lRun.sel.has(d.code); let st=isS?"background:var(--pri);border-color:var(--pri);color:#FFF;":"";
-                if (lRun.ck) { const ok=cs.cc.includes(d.code); st=ok&&isS?"background:var(--ok);border-color:var(--ok);color:#FFF;":ok&&!isS?"background:var(--wnb);border-color:var(--wn);color:#92400E;":!ok&&isS?"background:var(--er);border-color:var(--er);color:#FFF;":"opacity:.45;"; }
-                return `<button data-lc="${d.code}" ${lRun.ck?"disabled":""} class="btn btn-sm" style="${st}">${d.code} · ${d.name}</button>`;
-              }).join("")}</div>`:""}
-            </div>`;
-          }).join("")}</div>
-        </div>
-
-        ${!lRun.ck?`<div class="row" style="justify-content:flex-end;"><button id="lev" ${!sc.length?"disabled":""} class="btn btn-ok">✓ Diagnose prüfen</button></div>`
-          :`<div style="background:var(--okb);border:1px solid #A7F3D0;padding:10px 13px;border-radius:10px;" class="tx-sm"><strong>Lösung:</strong> ${cs.cc.map(c=>`${c} (${CMAP[c].name})`).join(", ")} — Belegstellen sind oben im Falltext markiert!</div>`}
+        <div class="lab-pbar"><div class="lab-pfill" style="width:${pct}%"></div></div>
       </div>
 
-      <div class="card" style="${!lRun.ck?"opacity:.55;":""}">
-        <div class="bet mb2"><strong class="tx-sm" style="color:#0F766E;">Schritt 2: Vertiefungsfragen (ICD-11 &amp; Epidemiologie / DD)</strong>${!lRun.ck?`<span class="tx-xs mut">🔒 Zuerst Schritt 1 prüfen</span>`:""}</div>
-        ${[cs.q1,cs.q2].map((qq,qi)=>{
-          const ans=qi===0?lRun.q1:lRun.q2;
-          return `<div style="background:var(--alt);border:1px solid var(--bd);border-radius:11px;padding:12px;" class="mb2">
-            <div class="bld tx-sm mb2">${qi+1}. ${qq.q}</div>
-            <div class="g2">${qq.o.map((o,oi)=>{
-              let cl=""; if (ans!==null) cl=oi===qq.a?"ok":oi===ans?"er":"dim";
-              return `<button data-lq="${qi}" data-lo="${oi}" ${(!lRun.ck||ans!==null)?"disabled":""} class="opt ${cl}">${o}</button>`;
-            }).join("")}</div>
-            ${ans!==null?`<div class="tx-xs bld mt2" style="color:${ans===qq.a?"var(--ok)":"var(--er)"};">${ans===qq.a?"✅ ":"❌ "}${qq.f}</div>`:""}
-          </div>`;
-        }).join("")}
-        <div class="bet mt3" style="padding-top:10px;border-top:1px solid var(--bd);">
-          <span class="tx-xs mut">${canNx?"✅ Fall komplett abgeschlossen!":"Schliesse Schritt 1 und beide Fragen ab, um fortzufahren."}</span>
-          <button id="lnx" ${!canNx?"disabled":""} class="btn btn-p">${S.labI+1===tot?"Abschluss anzeigen →":"Nächster Fall →"}</button>
-        </div>
-      </div>`;
+      <div class="lab-grid">
+        <div class="lab-card">
+          <div class="lab-card-head">
+            <div class="lab-badges">
+              <span class="lab-badge">${labEsc(c.block)}</span>
+              <span class="lab-badge ${c.level === "kriterien" ? "kriterien" : "bild"}">
+                ${c.level === "kriterien" ? "Volle ICD-10-Kriterien" : "Nur Erscheinungsbild"}
+              </span>
+            </div>
+            <span class="tx-xs bld mut">Fall ${S.labI + 1} von ${total}</span>
+          </div>
 
-    document.getElementById("lrst").onclick=()=>ask("Alle 15 Fälle zurücksetzen?","Du startest wieder bei Fall 1 von 15.",rstLab);
-    const lq=document.getElementById("lq"); lq.oninput=e=>{ lRun.q=e.target.value; rT5Lab(); const x=document.getElementById("lq"); x.focus(); x.setSelectionRange(x.value.length,x.value.length); };
-    document.getElementById("loa").onclick=()=>{ lRun.open=new Set(GROUPS.map(g=>g.id)); rT5Lab(); };
-    document.getElementById("lca").onclick=()=>{ lRun.open=new Set(); rT5Lab(); };
-    sec.querySelectorAll("[data-lg]").forEach(x=>x.onclick=()=>{ const id=x.dataset.lg; if (lRun.open.has(id)) lRun.open.delete(id); else lRun.open.add(id); rT5Lab(); });
-    sec.querySelectorAll("[data-lc]").forEach(x=>x.onclick=()=>{ const c=x.dataset.lc; if (lRun.sel.has(c)) lRun.sel.delete(c); else lRun.sel.add(c); rT5Lab(); });
-    sec.querySelectorAll("[data-lrm]").forEach(x=>x.onclick=()=>{ lRun.sel.delete(x.dataset.lrm); rT5Lab(); });
-    const ev=document.getElementById("lev"); if (ev) ev.onclick=()=>{
-      lRun.ck=true;
-      const h=cs.cc.filter(c=>lRun.sel.has(c)).length;
-      const perfect=h===cs.cc.length&&lRun.sel.size===cs.cc.length;
-      const xp=h*20+(perfect?25:0);
-      if (xp>0 && window.psychdleAwardXp) window.psychdleAwardXp(xp, `Diagnose-Labor (${h}/${cs.cc.length})`, { correctDelta: h });
-      S.labH+=h; S.labP+=cs.cc.length; hit(perfect); cs.cc.forEach(c=>lRun.open.add(CMAP[c].groupId)); saveS(); rT5Lab();
+          <h2 class="lab-case-title">${labEsc(c.title)}</h2>
+          <div class="lab-vignette">${vignetteHtml}</div>
+
+          <div class="lab-hint-row">
+            <button id="labHintBtn" class="lab-hint-btn">
+              💡 ${labRun.showHint ? "Hinweis verbergen" : "Hinweis einblenden"}
+            </button>
+            <span class="tx-xs mut">Wähle rechts die passende(n) Diagnose(n) aus und prüfe sie.</span>
+          </div>
+
+          ${labRun.showHint ? `<div class="lab-hint-box"><strong>Prüfungshinweis:</strong> ${labEsc(c.hint)}</div>` : ""}
+
+          ${labRun.checkedStage1 ? `
+            <div class="lab-result-banner ${labRun.stage1Correct ? "ok" : "err"}">
+              ${labRun.stage1Correct
+                ? `<strong>✅ Exakter Treffer!</strong> Gesuchte Diagnose: <span class="lab-target-hl">${labEsc(targetLabel)}</span>. Die entscheidenden Belegstellen sind oben gelb markiert.`
+                : `<strong>❌ Nicht ganz.</strong> Gesuchte Diagnose: <span class="lab-target-hl">${labEsc(targetLabel)}</span>. Prüfe die gelben Belegstellen im Text und den ICD-10-Schlüssel unten.`}
+            </div>
+            ${labRenderCriteriaPanel(c)}
+            ${labRenderDeepening(c)}
+          ` : ""}
+
+          <div class="lab-card-foot">
+            <span class="tx-xs mut" style="font-weight:600;">
+              ${!labRun.checkedStage1
+                ? "Stufe 1 offen: Diagnose(n) im Bogen rechts auswählen &amp; prüfen"
+                : !allDeepDone
+                ? "Stufe 2 offen: Beide Vertiefungsfragen beantworten"
+                : "✅ Beide Stufen erfolgreich abgeschlossen!"}
+            </span>
+            <button id="labNextBtn" ${!allDeepDone ? "disabled" : ""} class="lab-next-btn ${allDeepDone ? "ready" : ""}">
+              ${S.labI + 1 < total ? "Nächster Fall →" : "Auswertung abschliessen ✓"}
+            </button>
+          </div>
+        </div>
+
+        <div class="lab-sidebar">
+          <div class="lab-side-head">
+            <h3 class="lab-side-title">📑 ICD-10 Diagnosebogen (60 Einträge)</h3>
+            <button id="labCheckBtn" ${labRun.checkedStage1 || labRun.selectedIds.size === 0 ? "disabled" : ""} class="lab-check-btn">
+              Diagnose prüfen
+            </button>
+          </div>
+
+          <div class="lab-chips-box">${selectedChips}</div>
+
+          <input
+            id="labSearchInput"
+            type="search"
+            class="lab-search"
+            value="${labEsc(labRun.searchTerm)}"
+            placeholder="Code oder Diagnose suchen (z. B. F31.3, Manie, PTBS)..."
+          />
+
+          <div id="labDiagList" class="lab-diag-list">
+            ${labRenderDiagnosisList(c)}
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("lrst").onclick = () =>
+      ask("Alle 60 Fälle zurücksetzen?", "Du startest wieder bei Fall 1 von 60. Dein bisheriger Fortschritt im Diagnose-Labor wird zurückgesetzt.", rstLab);
+
+    document.getElementById("labHintBtn").onclick = () => {
+      labRun.showHint = !labRun.showHint;
+      rT5Lab();
     };
-    sec.querySelectorAll("[data-lq]").forEach(x=>x.onclick=()=>{
-      const qi=Number(x.dataset.lq), oi=Number(x.dataset.lo), qq=qi===0?cs.q1:cs.q2;
-      if (qi===0) lRun.q1=oi; else lRun.q2=oi;
-      S.labQT++;
-      if (oi===qq.a){
-        S.labQH++;
-        if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Diagnose-Vertiefung", { correctDelta: 1 });
-        hit(true);
-      } else hit(false);
-      saveS(); rT5Lab();
+
+    sec.querySelectorAll("[data-lab-rm]").forEach(btn => {
+      btn.onclick = () => {
+        if (labRun.checkedStage1) return;
+        labRun.selectedIds.delete(btn.dataset.labRm);
+        rT5Lab();
+      };
     });
-    const nx=document.getElementById("lnx"); if (nx) nx.onclick=()=>{
-      if (window.psychdleAwardXp) window.psychdleAwardXp(45, "Diagnose-Fall abgeschlossen", { casesDelta: 1 });
-      S.labI++; saveS(); lRun={sel:new Set(),ck:false,q1:null,q2:null,open:new Set(["affektiv","angst"]),q:""}; rT5Lab(); window.scrollTo({top:0,behavior:"smooth"});
+
+    const diagListEl = document.getElementById("labDiagList");
+    labBindDiagListEvents(diagListEl, c);
+
+    const searchInp = document.getElementById("labSearchInput");
+    searchInp.oninput = e => {
+      labRun.searchTerm = e.target.value;
+      diagListEl.innerHTML = labRenderDiagnosisList(c);
+      labBindDiagListEvents(diagListEl, c);
     };
+
+    if (wasSearchFocused && searchInp) {
+      searchInp.focus();
+      if (selStart !== null) searchInp.setSelectionRange(selStart, selStart);
+    }
+
+    const checkBtn = document.getElementById("labCheckBtn");
+    if (checkBtn) {
+      checkBtn.onclick = () => {
+        if (labRun.selectedIds.size === 0 || labRun.checkedStage1) return;
+        labRun.checkedStage1 = true;
+        const targetSet = new Set(c.targetIds);
+        labRun.stage1Correct =
+          labRun.selectedIds.size === targetSet.size &&
+          [...targetSet].every(id => labRun.selectedIds.has(id));
+
+        S.labP += 1;
+        if (labRun.stage1Correct) {
+          S.labH += 1;
+          if (window.psychdleAwardXp) window.psychdleAwardXp(25, "Diagnose-Labor (exakter Treffer)", { correctDelta: 1 });
+          hit(true);
+        } else {
+          if (window.psychdleAwardXp) window.psychdleAwardXp(5, "Diagnose-Labor geprüft");
+          hit(false);
+        }
+
+        c.targetIds.forEach(id => {
+          const d = LAB_DIAGNOSES.find(x => x.id === id);
+          if (d) labRun.openGroups.add(d.group);
+        });
+        saveS();
+        rT5Lab();
+      };
+    }
+
+    sec.querySelectorAll("[data-lab-deep-q]").forEach(btn => {
+      btn.onclick = () => {
+        const qi = Number(btn.dataset.labDeepQ);
+        const dispIdx = Number(btn.dataset.labDeepD);
+        const origIdx = Number(btn.dataset.labDeepO);
+        if (labRun.deepAnswers[qi]) return;
+        const q = c.deepening[qi];
+        const isCorrect = origIdx === q.correct;
+        labRun.deepAnswers[qi] = { chosenDisplayIdx: dispIdx, isCorrect };
+        S.labQT += 1;
+        if (isCorrect) {
+          S.labQH += 1;
+          if (window.psychdleAwardXp) window.psychdleAwardXp(10, "Diagnose-Vertiefung", { correctDelta: 1 });
+          hit(true);
+        } else {
+          if (window.psychdleAwardXp) window.psychdleAwardXp(2, "Diagnose-Vertiefung bearbeitet");
+          hit(false);
+        }
+        saveS();
+        rT5Lab();
+      };
+    });
+
+    const nextBtn = document.getElementById("labNextBtn");
+    if (nextBtn) {
+      nextBtn.onclick = () => {
+        if (!allDeepDone) return;
+        if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Diagnose-Fall abgeschlossen", { casesDelta: 1 });
+        S.labI += 1;
+        saveS();
+        labRun.caseIdx = -1;
+        rT5Lab();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+    }
   }
-  function rstLab() { S.labI=0; S.labH=0; S.labP=0; S.labQH=0; S.labQT=0; saveS(); lRun={sel:new Set(),ck:false,q1:null,q2:null,open:new Set(["affektiv","angst"]),q:""}; rT5Lab(); }
+
+  function rstLab() {
+    S.labI = 0;
+    S.labH = 0;
+    S.labP = 0;
+    S.labQH = 0;
+    S.labQT = 0;
+    S.labOrd = shuf(LAB_CASES_60.map((_, i) => i));
+    saveS();
+    labRun.caseIdx = -1;
+    rT5Lab();
+  }
 
   // =========================================================================
   // TAB 6: ZEITKRITERIEN (18), ICD-11 WANDEL (FIX: ERST NACH QUICK-CHECK!) & MC (24)

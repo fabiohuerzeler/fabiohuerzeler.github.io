@@ -1,0 +1,392 @@
+/* === SCHRITT 3: Fälle 21–30 (F40.2–F41.1, F42.0–F42.2 & F45.0–F45.4) === */
+CASES.push(
+  // FALL 21: F40.2
+  {
+    id: 21,
+    targetIds: ['F40.2'],
+    block: 'Block 2 · Angststörungen',
+    title: 'Frau K. (27) – «Beim Anblick einer Spritze wird mir sofort schwarz vor Augen»',
+    level: 'kriterien',
+    criteriaKey: 'ANGST_PHOBIE',
+    metCriteria: ['p_prim', 'p_avoid', 'p_spez'],
+    vignette: 'Frau K., 27 Jahre, stellt sich vor, weil sie vor einer wichtigen Auslandsreise zwingend Impfungen benötigt, diese aber seit Jahren panisch vermeidet. Ihre ausgeprägte Angst ist streng auf den Anblick von Spritzen, Blutabnahmen und blutenden Wunden begrenzt. Schon beim Betreten eines Untersuchungszimmers mit Kanülen erlebt sie massive Angst, Schwindel, plötzlichen Blutdruck- und Pulsabfall (Bradykardie) und ist bei früheren Blutentnahmen bereits zweimal in Ohnmacht gefallen. Sie verschiebt daher notwendige Arzt- und Zahnarzttermine konsequent, was inzwischen zu erheblichem subjektivem Leiden führt. In Menschenmengen, im öffentlichen Verkehr, bei Vorträgen oder im sonstigen Alltag ist sie völlig angstfrei. Die Beschwerden sind primär Ausdruck von Angst und nicht Folge von Wahn, Zwang oder einer anderen Störung.',
+    evidence: ['streng auf den Anblick von Spritzen, Blutabnahmen und blutenden Wunden begrenzt', 'plötzlichen Blutdruck- und Pulsabfall (Bradykardie) und ist bei früheren Blutentnahmen bereits zweimal in Ohnmacht gefallen', 'verschiebt daher notwendige Arzt- und Zahnarzttermine konsequent', 'erheblichem subjektivem Leiden', 'In Menschenmengen, im öffentlichen Verkehr, bei Vorträgen oder im sonstigen Alltag ist sie völlig angstfrei'],
+    hint: 'Angst streng begrenzt auf ein umschriebenes Objekt/eine Situation + Vermeidung + typische Sonderreaktion bei Blut-/Spritzenphobie.',
+    summaryNote: 'Primäre Angst streng begrenzt auf ein umschriebenes Objekt/eine Situation (Blut/Spritzen, mit typischem vasovagalem Reflex: Bradykardie & Ohnmacht), deutliche Vermeidung und Leidensdruck → F40.2 Spezifische (isolierte) Phobien.',
+    deepening: [
+      {
+        q: 'Welche Besonderheit gilt epidemiologisch für die Spezifische Phobie (F40.2) innerhalb der Angststörungen?',
+        options: [
+          'Sie ist die häufigste Angststörung, wird aber selten behandelt.',
+          'Sie ist die seltenste Angststörung mit höchster Klinikrate.',
+          'Sie beginnt fast ausschliesslich erst nach dem 45. Lebensjahr.',
+          'Sie tritt viermal häufiger bei Männern als bei Frauen auf.'
+        ],
+        correct: 0,
+        expl: 'Die spezifische Phobie ist die häufigste einzelne Angsterkrankung (DEGS1 12-Monats-Prävalenz ca. 10,3 %); Betroffene suchen jedoch selten Behandlung auf, solange der Auslöser vermeidbar ist.'
+      },
+      {
+        q: 'Welche Kriterienänderung bringt die ICD-11 für die Spezifische Phobie (6B03) gegenüber der ICD-10?',
+        options: [
+          'Die Angst muss neu mindestens zwei verschiedene Objekte betreffen.',
+          'Vermeidung ist nicht mehr zwingend; Aushalten unter grosser Angst reicht.',
+          'Blut- und Spritzenphobien werden neu den somatoformen Störungen zugeordnet.',
+          'Die Diagnose darf neu erst ab einem Alter von 18 Jahren gestellt werden.'
+        ],
+        correct: 1,
+        expl: 'In der ICD-11 (6B03) ist aktives Vermeidungsverhalten nicht mehr zwingend erforderlich – auch das «Aushalten» der Situation unter intensiver Angst genügt (bei signifikanter funktioneller Beeinträchtigung).'
+      }
+    ]
+  },
+
+  // FALL 22: F41.0
+  {
+    id: 22,
+    targetIds: ['F41.0'],
+    block: 'Block 2 · Angststörungen',
+    title: 'Herr S. (32) – «Plötzlich aus heiterem Himmel dachte ich, ich sterbe»',
+    level: 'kriterien',
+    criteriaKey: 'ANGST_ANDERE',
+    metCriteria: ['a_p_freq', 'a_p_nodanger', 'a_p_unpred', 'a_p_free', 'a_p_excl'],
+    vignette: 'Herr S., 32 Jahre, suchte innerhalb der letzten vier Wochen bereits dreimal die Notfallstation auf. Jeweils völlig unerwartet – einmal abends auf dem Sofa, einmal am Schreibtisch und einmal beim Spaziergang – ohne jede objektive Gefahr und ohne Bindung an bestimmte Situationen überfielen ihn innerhalb weniger Minuten massivste Angstanfälle mit starkem Herzrasen (Tachykardie), Hitzewallungen, Brustschmerz, Beklemmungsgefühl, Zittern, Benommenheit, Schwitzen und intensiver Angst zu sterben oder die Kontrolle zu verlieren. Zwischen den etwa zwanzigminütigen Attacken ist er vergleichsweise angstfrei, sorgt sich aber zunehmend vor dem nächsten Anfall. Eine Agoraphobie oder andere phobische Vermeidung besteht nicht; ebenso fehlen depressive Episoden sowie kardiologische, endokrine oder substanzbedingte Ursachen.',
+    evidence: ['innerhalb der letzten vier Wochen bereits dreimal', 'völlig unerwartet', 'ohne jede objektive Gefahr und ohne Bindung an bestimmte Situationen', 'innerhalb weniger Minuten massivste Angstanfälle mit starkem Herzrasen (Tachykardie), Hitzewallungen, Brustschmerz, Beklemmungsgefühl, Zittern, Benommenheit, Schwitzen und intensiver Angst zu sterben', 'Zwischen den etwa zwanzigminütigen Attacken ist er vergleichsweise angstfrei', 'Agoraphobie oder andere phobische Vermeidung besteht nicht'],
+    hint: 'Mehrere spontane, unerwartete Panikattacken binnen ca. 1 Monat, angstfreie Intervalle und ausdrücklich KEINE F40-Phobie!',
+    summaryNote: 'Mehrere schwere vegetative Panikattacken innerhalb von 1 Monat ohne objektive Gefahr, nicht situationsgebunden, vergleichsweise angstfreie Intervalle und keine F40-Phobie → F41.0 Panikstörung.',
+    deepening: [
+      {
+        q: 'Welches Symptom tritt bei Panikattacken laut Vorlesung (Abb. B-4.6) prozentual am häufigsten auf?',
+        options: [
+          'Depersonalisation mit rund 85 Prozent aller Anfälle.',
+          'Angst vor Kontrollverlust mit rund 82 Prozent aller Anfälle.',
+          'Tachykardie (Herzrasen) mit rund 83,5 Prozent aller Anfälle.',
+          'Atemnot und Erstickungsgefühl mit rund 90 Prozent aller Anfälle.'
+        ],
+        correct: 2,
+        expl: 'In Abb. B-4.6 (VL 3 Folie 56) ist Tachykardie (83,5 %) das häufigste Symptom einer Panikattacke, gefolgt von Hitzewallungen (81,4 %), Beklemmungsgefühlen und Zittern (je 78,4 %).'
+      },
+      {
+        q: 'Was wird bei der Panikstörung in der ICD-11 (6B01) im Vergleich zur ICD-10 neu explizit diagnostisch relevant?',
+        options: [
+          'Eine Mindestdauer jeder einzelnen Panikattacke von zwei Stunden.',
+          'Die anhaltende Furcht vor erneuten Attacken (Erwartungsangst).',
+          'Das gleichzeitige Vorliegen einer schweren depressiven Episode.',
+          'Der Nachweis eines lebensbedrohlichen traumatischen Auslösers.'
+        ],
+        correct: 1,
+        expl: 'In der ICD-11 (6B01) sind die Furcht vor der Panikattacke selbst (Erwartungsangst) bzw. maladaptive Verhaltensänderungen zur Vermeidung weiterer Attacken neu explizit diagnostisch relevant.'
+      }
+    ]
+  },
+
+  // FALL 23: F41.1
+  {
+    id: 23,
+    targetIds: ['F41.1'],
+    block: 'Block 2 · Angststörungen',
+    title: 'Frau W. (48) – «Ich bin ständig in Alarmbereitschaft, dass etwas Schlimmes passiert»',
+    level: 'kriterien',
+    criteriaKey: 'ANGST_ANDERE',
+    metCriteria: ['a_g_dur', 'a_g_worry', 'a_g_motor', 'a_g_veg', 'a_g_excl'],
+    vignette: 'Frau W., 48 Jahre, schildert seit fast sieben Monaten eine nahezu tägliche, anhaltende und frei flottierende Angst, die nicht auf bestimmte Objekte oder Situationen begrenzt ist. Sie kreise ununterbrochen um realistisch unbegründete Befürchtungen, dass ihrem Mann auf dem Arbeitsweg ein Unfall zustossen, ihre Kinder schwer erkranken oder die Familie finanziell abrutschen könnten, und klagt über dauerhafte Nervosität und Konzentrationsstörungen. Daneben bestehen ausgeprägte motorische Spannung mit chronischen Nacken- und Spannungskopfschmerzen, feinem Zittern und der Unfähigkeit zu entspannen sowie vegetative Übererregbarkeit mit Schwitzen, Herzklopfen, Schwindel, Mundtrockenheit und Oberbauchbeschwerden. Die Kriterien für eine depressive Episode, Phobie, Panikstörung oder Zwangsstörung sind nicht erfüllt; Schilddrüse und Labor sind unauffällig.',
+    evidence: ['seit fast sieben Monaten eine nahezu tägliche, anhaltende und frei flottierende Angst', 'nicht auf bestimmte Objekte oder Situationen begrenzt', 'Befürchtungen, dass ihrem Mann auf dem Arbeitsweg ein Unfall zustossen, ihre Kinder schwer erkranken oder die Familie finanziell abrutschen könnten', 'Nervosität und Konzentrationsstörungen', 'motorische Spannung mit chronischen Nacken- und Spannungskopfschmerzen, feinem Zittern und der Unfähigkeit zu entspannen', 'vegetative Übererregbarkeit mit Schwitzen, Herzklopfen, Schwindel, Mundtrockenheit und Oberbauchbeschwerden'],
+    hint: 'Frei flottierende, monatelange Angst mit allen 3 Kernbereichen: Befürchtungen + motorische Spannung + vegetative Übererregbarkeit.',
+    summaryNote: 'Primäre, frei flottierende Angst über 7 Monate mit Befürchtungen/Sorgen, motorischer Spannung und vegetativer Übererregbarkeit bei Ausschluss anderer F3/F4-Störungen → F41.1 Generalisierte Angststörung.',
+    deepening: [
+      {
+        q: 'Wie hoch ist die 12-Monats-Komorbiditätsrate der Generalisierten Angststörung laut S3-Leitlinie (Jacobi et al., 2004)?',
+        options: [
+          'Sie liegt bei rund 25 Prozent (niedrigste Rate unter Angststörungen).',
+          'Sie liegt bei rund 50 Prozent (im mittleren Bereich aller Phobien).',
+          'Sie liegt bei rund 61,5 Prozent (identisch zur Spezifischen Phobie).',
+          'Sie liegt bei rund 93,6 Prozent (höchste Rate aller Angststörungen).'
+        ],
+        correct: 3,
+        expl: 'Mit 93,6 % weist die GAS die höchste Gesamtkomorbidität aller Angststörungen auf – allein 78,9 % haben eine komorbide depressive Störung und 48,1 % eine somatoforme Störung.'
+      },
+      {
+        q: 'Welches neue Alternativkriterium zur «frei flottierenden Angst» führt die ICD-11 bei der GAS (6B00) ein?',
+        options: [
+          'Übermässige Besorgnis bezogen auf konkrete alltägliche Lebensbereiche.',
+          'Mindestens drei nächtliche Panikattacken pro Kalenderwoche.',
+          'Ritualisiertes Kontrollverhalten von mindestens zwei Stunden täglich.',
+          'Strikte Vermeidung öffentlicher Verkehrsmittel und weiter Reisen.'
+        ],
+        correct: 0,
+        expl: 'In der ICD-11 (6B00) kann neben frei flottierender Angst alternativ eine übermässige Besorgnis hinsichtlich konkreter Lebensbereiche (Familie, Gesundheit, Finanzen, Schule, Beruf) vorliegen; zudem fallen frühere Ausschlusskriterien weg.'
+      }
+    ]
+  },
+
+  // FALL 24: F42.0
+  {
+    id: 24,
+    targetIds: ['F42.0'],
+    block: 'Block 2 · Zwangsstörungen',
+    title: 'Frau B. (29) – «Mir schiesst ständig das Bild in den Kopf, ich könnte mein Baby fallen lassen»',
+    level: 'kriterien',
+    criteriaKey: 'ZWANG',
+    metCriteria: ['z_t2w', 'z_own', 'z_res', 'z_nopl', 'z_rep', 'z_imp'],
+    vignette: 'Frau B., 29 Jahre, vertraut sich nach langem Zögern aus starker Scham einer Psychologin an. Seit vier Monaten drängen sich ihr fast jeden Tag stereotyp dieselben quälenden Vorstellungen und Handlungsimpulse auf, sie könnte versehentlich das Küchenmesser gegen ihren Partner richten oder ihr Kind fallen lassen. Sie erkennt diese Gedanken und Impulse klar als ihre eigenen (nicht von aussen eingegeben) und empfindet sie als zutiefst unsinnig, schrecklich und überhaupt nicht angenehm. Sie versucht täglich vergebens, die Gedanken zu unterdrücken und sich dagegen zu wehren, was massive innere Anspannung auslöst. Ausgeprägte sichtbare Wasch-, Kontroll- oder Zählrituale führt sie nicht aus. Die ständigen Gedanken stehen ganz im Vordergrund, rauben ihr Stunden am Tag und verursachen enormes Leiden; eine Depression oder Schizophrenie besteht nicht.',
+    evidence: ['Seit vier Monaten', 'fast jeden Tag stereotyp dieselben quälenden Vorstellungen und Handlungsimpulse', 'erkennt diese Gedanken und Impulse klar als ihre eigenen', 'zutiefst unsinnig, schrecklich und überhaupt nicht angenehm', 'versucht täglich vergebens, die Gedanken zu unterdrücken und sich dagegen zu wehren', 'Ausgeprägte sichtbare Wasch-, Kontroll- oder Zählrituale führt sie nicht aus', 'stehen ganz im Vordergrund, rauben ihr Stunden am Tag und verursachen enormes Leiden'],
+    hint: 'Alle 6 Zwangskriterien erfüllt (≥ 2 Wochen, eigene Gedanken, Widerstand, kein Lustgewinn, unangenehme Wiederholung, Leidensdruck) – und achte auf den Subtyp ohne dominierende Rituale!',
+    summaryNote: 'Alle 6 ICD-10-Zwangskriterien über 4 Monate (≥ 2 Wochen) erfüllt, ausschliesslich quälende Zwangsgedanken und aggressive Zwangsimpulse ohne offene Zwangshandlungen → F42.0 Vorwiegend Zwangsgedanken oder Grübelzwang.',
+    deepening: [
+      {
+        q: 'Wie hoch ist die Gefahr, dass Betroffene aggressive oder autoaggressive Zwangsimpulse tatsächlich ausführen?',
+        options: [
+          'Sie ist sehr hoch, weshalb sofortige Sicherheitsverwahrung nötig ist.',
+          'Sie liegt laut klinischen Daten bei rund 40 bis 50 Prozent.',
+          'Sie ist extrem gering, da Impulse den eigenen Wünschen widersprechen.',
+          'Sie steigt sprunghaft an, sobald Betroffene darüber sprechen.'
+        ],
+        correct: 2,
+        expl: 'Zwangsimpulse sind ich-dyston und widersprechen den eigenen Wünschen; die Gefahr einer tatsächlichen Ausführung ist extrem gering (Schutzmassnahmen sind i. d. R. nicht nötig).'
+      },
+      {
+        q: 'Wie verändert die ICD-11 die Rolle von Krankheitseinsicht (Ich-Dystonie) und Zeitkriterium bei der Zwangsstörung (6B20)?',
+        options: [
+          'Einsicht ist nicht mehr zwingend und das 2-Wochen-Kriterium entfällt.',
+          'Die Mindestdauer wird von zwei Wochen auf sechs Monate verlängert.',
+          'Ich-Dystonie wird als alleiniges Hauptkriterium noch strenger gefasst.',
+          'Zwangsimpulse werden neu unter den impulsiven PS-Typen codiert.'
+        ],
+        correct: 0,
+        expl: 'In der ICD-11 (6B20) ist Krankheitseinsicht/Ich-Dystonie nicht mehr zwingend (Grad der Einsicht wird neu codiert) und das explizite 2-Wochen-Zeitkriterium fällt zugunsten von Leidensdruck/Beeinträchtigung weg.'
+      }
+    ]
+  },
+
+  // FALL 25: F42.1
+  {
+    id: 25,
+    targetIds: ['F42.1'],
+    block: 'Block 2 · Zwangsstörungen',
+    title: 'Herr M. (23) – «Zwanzigmal Herd, Fenster und Türschloss prüfen vor dem Verlassen der Wohnung»',
+    level: 'kriterien',
+    criteriaKey: 'ZWANG',
+    metCriteria: ['z_t2w', 'z_own', 'z_res', 'z_nopl', 'z_rep', 'z_imp'],
+    vignette: 'Herr M., 23-jähriger Student, berichtet, dass er seit acht Monaten an fast jedem Tag über zwei Stunden damit verbringt, nach einem starren Ablauf alle Herdplatten, Steckdosen, Wasserhähne und das Türschloss zwanzig- bis dreissigmal zu kontrollieren und beim Zählen genau bei einer geraden Zahl aufzuhören. Er weiss genau, dass dieser Drang aus ihm selbst stammt und völlig übertrieben ist, erlebt das Ausführen der Rituale keineswegs als angenehm und versucht immer wieder vergebens, nach dem ersten Kontrollgang aufzuhören – doch sobald er Widerstand leistet, schiesst unerträgliche innere Anspannung und Angst ein. Isolierte, eigenständige Zwangsgedanken oder Grübelzwänge stehen nicht im Vordergrund; die Rituale dominieren vollständig, führen zu häufigem Zuspätkommen an der Hochschule und massivem Leidensdruck. Hinweise auf Schizophrenie, Depression oder organische Störungen bestehen nicht.',
+    evidence: ['seit acht Monaten an fast jedem Tag', 'nach einem starren Ablauf alle Herdplatten, Steckdosen, Wasserhähne und das Türschloss zwanzig- bis dreissigmal zu kontrollieren', 'weiss genau, dass dieser Drang aus ihm selbst stammt und völlig übertrieben ist', 'erlebt das Ausführen der Rituale keineswegs als angenehm', 'versucht immer wieder vergebens, nach dem ersten Kontrollgang aufzuhören', 'Isolierte, eigenständige Zwangsgedanken oder Grübelzwänge stehen nicht im Vordergrund; die Rituale dominieren vollständig', 'massivem Leidensdruck'],
+    hint: 'Alle 6 Zwangskriterien sind erfüllt – welches Erscheinungsbild dominiert hier eindeutig?',
+    summaryNote: 'Alle 6 ICD-10-Kriterien (8 Monate ≥ 2 Wochen, eigen, Widerstand, nicht angenehm, stereotyp, Tagesablauf beeinträchtigt) mit klar dominierenden Kontroll- und Zählritualen → F42.1 Vorwiegend Zwangshandlungen (Zwangsrituale).',
+    deepening: [
+      {
+        q: 'Was ist klinisch die häufigste einzelne Zwangshandlung gemäss Vorlesung und Lehrbuch?',
+        options: [
+          'Zwanghaftes Nachfragen bei fremden Personen.',
+          'Kontrollzwang (z. B. Türschloss, Herd, Fenster).',
+          'Zwanghaftes Horten von wertlosen Gegenständen.',
+          'Zwanghaftes Wiederholen religiöser Formeln.'
+        ],
+        correct: 1,
+        expl: 'Der Kontrollzwang ist die häufigste Zwangshandlung, neben Wasch-/Reinigungszwängen, Zähl- und Ordnungszwängen.'
+      },
+      {
+        q: 'Welcher Unterschied besteht beim Ersterkrankungsalter von Zwangsstörungen zwischen Männern und Frauen (Ruscio et al., 2010)?',
+        options: [
+          'Frauen erkranken im Mittel zehn Jahre früher als Männer.',
+          'Es gibt keinerlei Altersunterschied zwischen den Geschlechtern.',
+          'Jungen erkranken früher; rund ein Viertel schon vor dem 10. Lebensjahr.',
+          'Männer erkranken fast ausschliesslich erst nach dem 35. Lebensjahr.'
+        ],
+        correct: 2,
+        expl: 'Insgesamt ist die Prävalenz ausgeglichen (~2 %, Mittelwert Onset 19,5 J.), aber Jungen erkranken deutlich früher (ca. 25 % vor dem 10. LJ), während die Inzidenz bei Frauen ab dem 10. LJ steil ansteigt.'
+      }
+    ]
+  },
+
+  // FALL 26: F42.2
+  {
+    id: 26,
+    targetIds: ['F42.2'],
+    block: 'Block 2 · Zwangsstörungen',
+    title: 'Frau L. (34) – «Keime überall – und stundenlanges Händewaschen bis zum Ekzem»',
+    level: 'kriterien',
+    criteriaKey: 'ZWANG',
+    metCriteria: ['z_t2w', 'z_own', 'z_res', 'z_nopl', 'z_rep', 'z_imp'],
+    vignette: 'Frau L., 34 Jahre, leidet seit drei Jahren an den meisten Tagen unter permanent sich aufdrängenden Gedanken, durch Türklinken, Geldscheine oder Kleider anderer Menschen mit gefährlichen Keimen kontaminiert zu sein und ihre Familie zu vergiften. Unmittelbar darauf folgt das zwingende Bedürfnis, sich nach einem exakten Ritual mindestens zehn Minuten lang die Hände und Unterarme zu waschen sowie alle Einkäufe mit Desinfektionsmittel abzureiben, sodass bereits schmerzhafte Handekzeme entstanden sind. Sie erkennt die Gedanken als ihre eigenen und als unsinnig, empfindet weder Gedanken noch Waschen als angenehm und wehrt sich täglich zumindest gegen Teile der Rituale erfolglos. Beide Komponenten – Gedanken und Handlungen – sind gleichermassen stark ausgeprägt, dominieren ihren gesamten Tagesablauf und verursachen starken Leidensdruck. Eine Schizophrenie oder primäre Depression liegt nicht vor.',
+    evidence: ['seit drei Jahren an den meisten Tagen', 'sich aufdrängenden Gedanken, durch Türklinken, Geldscheine oder Kleider anderer Menschen mit gefährlichen Keimen kontaminiert zu sein', 'zwingende Bedürfnis, sich nach einem exakten Ritual mindestens zehn Minuten lang die Hände und Unterarme zu waschen', 'erkennt die Gedanken als ihre eigenen und als unsinnig', 'empfindet weder Gedanken noch Waschen als angenehm', 'wehrt sich täglich zumindest gegen Teile der Rituale erfolglos', 'Beide Komponenten – Gedanken und Handlungen – sind gleichermassen stark ausgeprägt'],
+    hint: 'Alle 6 Zwangskriterien erfüllt, und sowohl Kontaminationsgedanken als auch Waschrituale sind ausgeprägt vorhanden (~75 % aller Zwangsfälle!).',
+    summaryNote: 'Alle 6 ICD-10-Kriterien erfüllt mit gleichermassen ausgeprägten Kontaminations-Zwangsgedanken und Wasch-Zwangshandlungen → F42.2 Zwangsgedanken und -handlungen, gemischt.',
+    deepening: [
+      {
+        q: 'Welche zwei Komorbiditäten zählen bei Zwangsstörungen laut Brakoulias et al. (2017) zu den häufigsten?',
+        options: [
+          'Depressive Erkrankungen (~30 %) und anankastische PS (24,7 %).',
+          'Dissoziale PS (~35 %) und schizophrene Psychosen (28,0 %).',
+          'Bipolare Manien (~40 %) und Demenzen (22,5 %).',
+          'Histrionische PS (~30 %) und Alkoholhalluzinose (19,0 %).'
+        ],
+        correct: 0,
+        expl: 'Am häufigsten komorbid bei Zwangsstörungen sind depressive Erkrankungen (~30 % aktuell + ~30 % in Vorgeschichte), gefolgt von der anankastischen PS (24,7 %) und Angststörungen (GAS 19,3 %, spez. Phobie 19,2 %, soz. Phobie 18,5 %).'
+      },
+      {
+        q: 'Welche Diagnose wechselt in der ICD-11 neu in das Kapitel 6B2* («Zwangsstörung und verwandte Störungen»)?',
+        options: [
+          'Die Somatisierungsstörung (vormals F45.0).',
+          'Die Generalisierte Angststörung (vormals F41.1).',
+          'Die Anankastische Persönlichkeitsstörung (vormals F60.5).',
+          'Die Hypochondrische Störung (vormals F45.2) sowie Horten und Skin-Picking.'
+        ],
+        correct: 3,
+        expl: 'Neu im Kapitel 6B2* der ICD-11 stehen u. a. Körperdysmorphe Störung (6B21), Eigengeruchswahn (6B22), Hypochondrie (6B23 – vormals F45.2!), Pathologisches Horten (6B24) und körperbezogene repetitive Verhaltensstörungen (6B25: Trichotillomanie & Skin-Picking).'
+      }
+    ]
+  },
+
+  // FALL 27: F45.0 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 27,
+    targetIds: ['F45.0'],
+    block: 'Block 2 · Somatoforme Störungen',
+    title: 'Frau R. (46) – «Ein dicker Arztordner mit Beschwerden von Kopf bis Fuss»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Frau R., 46 Jahre, bringt zum Erstgespräch einen umfangreichen Ordner aus zahlreichen Facharztpraxen («Doctor-Hopping») mit. Seit Jahren leidet sie unter vielfältigen, ständig wechselnden körperlichen Beschwerden in ganz unterschiedlichen Organsystemen: wiederkehrende Bauch- und Rückenschmerzen, Übelkeit, Völlegefühl, zeitweise Klossgefühl im Hals, Schwindel, Sensibilitätsstörungen in den Fingern sowie schmerzhafte Menstruationsbeschwerden. Wiederholte internistische, neurologische und gynäkologische Abklärungen ergaben keinen ausreichenden organischen Befund. Sie erlebt hohen Leidensdruck, täuscht die Beschwerden keinesfalls absichtlich vor, lehnt aber psychologische Erklärungsmodelle hartnäckig ab und fordert immer neue körperliche Untersuchungen.',
+    evidence: ['umfangreichen Ordner aus zahlreichen Facharztpraxen («Doctor-Hopping»)', 'vielfältigen, ständig wechselnden körperlichen Beschwerden in ganz unterschiedlichen Organsystemen', 'keinen ausreichenden organischen Befund', 'täuscht die Beschwerden keinesfalls absichtlich vor', 'lehnt aber psychologische Erklärungsmodelle hartnäckig ab'],
+    hint: 'Klinisches Erscheinungsbild: MULTIPLE, wechselnde Beschwerden in VERSCHIEDENEN Organsystemen über lange Zeit ohne organischen Befund.',
+    summaryNote: 'Typisches Erscheinungsbild der Somatisierungsstörung (F45.0): multiple, wechselnde Körpersymptome in unterschiedlichen Organsystemen über Jahre ohne hinreichende organische Erklärung, Ablehnung psychologischer Modelle, hoher Leidensdruck, kein Vortäuschen.',
+    deepening: [
+      {
+        q: 'Wie hoch ist die Lebenszeitprävalenz der Somatisierungsstörung (F45.0) in der Allgemeinbevölkerung und wer ist häufiger betroffen?',
+        options: [
+          'Zwischen 10 und 15 Prozent; Männer sind deutlich häufiger betroffen.',
+          'Zwischen 2 und 4 Prozent; Frauen sind häufiger betroffen (Hausarzt bis 20 %).',
+          'Unter 0,2 Prozent; es bestehen keine Geschlechtsunterschiede.',
+          'Rund 25 Prozent; sie ist die häufigste einzelne somatoforme Störung.'
+        ],
+        correct: 1,
+        expl: 'Die Somatisierungsstörung hat eine Lebenszeitprävalenz von 2–4 % (in Hausarztpraxen bis 20 %) und betrifft häufiger Frauen. (Die häufigste somatoforme Störung ist hingegen die somatoforme autonome Funktionsstörung F45.3!)'
+      },
+      {
+        q: 'Welchen zentralen Paradigmenwechsel vollzieht die ICD-11 mit der neuen Diagnose «Somatische Belastungsstörung» (6C20)?',
+        options: [
+          'Körperliche Symptome müssen neu mindestens fünf Organsysteme betreffen.',
+          'Das Kriterium «medizinisch unerklärt» entfällt; entscheidend ist übermässige Aufmerksamkeit.',
+          'Die Diagnose darf nur noch bei vollständig fehlender organischer Erkrankung gestellt werden.',
+          'Hypochondrie und Dysmorphophobie werden neu als Unterformen von 6C20 integriert.'
+        ],
+        correct: 1,
+        expl: 'In der ICD-11 (6C20) entfällt das Ausschlusskriterium «medizinisch unerklärt» – auch bei realer körperlicher Krankheit zählt die eindeutig übermässige psychische Reaktion/Aufmerksamkeit, die nicht durch Rückversicherung gemildert wird.'
+      }
+    ]
+  },
+
+  // FALL 28: F45.2 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 28,
+    targetIds: ['F45.2'],
+    block: 'Block 2 · Somatoforme Störungen',
+    title: 'Herr F. (39) – «Die Ärzte übersehen bestimmt meinen Hirntumor»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr F., 39 Jahre, sucht innerhalb weniger Monate zum vierten Mal eine andere neurologische Praxis auf. Obwohl kaum auffällige körperliche Symptome bestehen – lediglich gelegentliches leichtes Druckgefühl an der Schläfe –, ist er anhaltend von der quälenden Befürchtung beherrscht, an einem unentdeckten bösartigen Hirntumor zu leiden. Zwei unauffällige MRT-Untersuchungen des Kopfes und ausführliche ärztliche Rückversicherungen beruhigen ihn jeweils höchstens für wenige Tage, bevor die Angst vor der schweren Erkrankung wieder völlig im Vordergrund steht. Ein unkorrigierbarer bizarrer Wahn liegt jedoch nicht vor.',
+    evidence: ['kaum auffällige körperliche Symptome bestehen', 'anhaltend von der quälenden Befürchtung beherrscht, an einem unentdeckten bösartigen Hirntumor zu leiden', 'Zwei unauffällige MRT-Untersuchungen des Kopfes und ausführliche ärztliche Rückversicherungen beruhigen ihn jeweils höchstens für wenige Tage', 'Angst vor der schweren Erkrankung wieder völlig im Vordergrund steht'],
+    hint: 'Im Vordergrund stehen hier NICHT multiple Körpersymptome, sondern die anhaltende Überzeugung/Angst vor einer schweren Krankheit trotz negativer Befunde.',
+    summaryNote: 'Typisches Erscheinungsbild der Hypochondrischen Störung (F45.2): anhaltende Befürchtung/Überzeugung einer schweren körperlichen Krankheit (Krankheitsangst im Vordergrund), Nicht-Akzeptieren negativer Befunde.',
+    deepening: [
+      {
+        q: 'Welche weitere Störung wird in der ICD-10 (im Gegensatz zur ICD-11) noch unter F45.2 (Hypochondrische Störung) mitcodiert?',
+        options: [
+          'Die Dysmorphophobie (Körperdysmorphe Störung).',
+          'Die Neurasthenie (anhaltende Erschöpfung).',
+          'Die artifizielle Störung (Münchhausen-Syndrom).',
+          'Die somatoforme autonome Funktionsstörung.'
+        ],
+        correct: 0,
+        expl: 'In der ICD-10 ist die Dysmorphophobie noch bei F45.2 eingeordnet; in der ICD-11 wandern sowohl die Körperdysmorphe Störung (6B21) als auch die Hypochondrie (6B23) in das Kapitel der Zwangsstörungen (6B2*).'
+      },
+      {
+        q: 'Wie unterscheiden sich somatoforme Störungen differenzialdiagnostisch von der artifiziellen Störung und von Simulation (Tab. 4)?',
+        options: [
+          'Bei somatoformen Störungen fehlen jeglicher Leidensdruck und Arztkontakte.',
+          'Bei artifizieller Störung geht es um äusseren materiellen Vorteil wie Rente.',
+          'Nur bei somatoformen Störungen entstehen die Symptome ohne absichtliches Vortäuschen.',
+          'Bei Simulation werden Symptome unbewusst erzeugt, um die Krankenrolle einzunehmen.'
+        ],
+        correct: 2,
+        expl: 'Somatoforme Störungen sind nicht vorgetäuscht. Bei der artifiziellen Störung werden Symptome absichtlich erzeugt für die Krankenrolle (ohne äusseren Vorteil), bei Simulation bewusst vorgetäuscht zur äusseren Vorteilssicherung (z. B. Rente).'
+      }
+    ]
+  },
+
+  // FALL 29: F45.3 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 29,
+    targetIds: ['F45.3'],
+    block: 'Block 2 · Somatoforme Störungen',
+    title: 'Herr N. (36) – «Mein Herz rast und sticht – es muss organisch krank sein»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr N., 36 Jahre, klagt seit über einem Jahr über Beschwerden, die ausschliesslich auf sein Herz-Kreislauf-System beschränkt sind. Er spürt wiederholt starkes Herzklopfen, Schwitzen, leichtes Zittern sowie ein unbestimmtes Druck- und Stechgefühl in der Brustgegend. Er beharrt hartnäckig darauf, dass eine Störung seines Herzens die Ursache sei, obwohl wiederholte EKGs, Belastungstests und kardiologische Untersuchungen keinerlei organische Herzerkrankung ergaben. Andere Organsysteme sind nicht betroffen; isolierte plötzliche Panikattacken mit Todesangst treten nicht auf.',
+    evidence: ['ausschliesslich auf sein Herz-Kreislauf-System beschränkt', 'starkes Herzklopfen, Schwitzen, leichtes Zittern sowie ein unbestimmtes Druck- und Stechgefühl', 'beharrt hartnäckig darauf, dass eine Störung seines Herzens die Ursache sei', 'keinerlei organische Herzerkrankung ergaben'],
+    hint: 'Auf EIN vegetativ innerviertes Organsystem beschränkt + Kombination objektivierbarer vegetativer Symptome und subjektiver Organbeschwerden.',
+    summaryNote: 'Typisches Erscheinungsbild der Somatoformen autonomen Funktionsstörung (F45.3, hier kardiovaskuläres System): Beschwerden beschränkt auf ein vegetativ innerviertes Organsystem mit vegetativen Symptomen + hartnäckigem Organbezug ohne organischen Befund.',
+    deepening: [
+      {
+        q: 'Welchen epidemiologischen Stellenwert hat die somatoforme autonome Funktionsstörung (F45.3) innerhalb der Gruppe F45?',
+        options: [
+          'Sie ist die seltenste Form und betrifft fast nur Frauen.',
+          'Sie tritt ausschliesslich als Folge von Alkoholmissbrauch auf.',
+          'Sie weist eine Punktprävalenz von unter 1 Prozent auf.',
+          'Sie ist die häufigste somatoforme Störung ohne Geschlechtsunterschiede.'
+        ],
+        correct: 3,
+        expl: 'Die somatoforme autonome Funktionsstörung (F45.3) ist die häufigste somatoforme Störung (Punktprävalenz bis zu 25 % in der Allgemeinbevölkerung) ohne Geschlechtsunterschiede.'
+      },
+      {
+        q: 'Wie lässt sich eine somatoforme Störung (F45) klinisch am klarsten von einer Panikstörung (F41.0) abgrenzen (Tab. 4)?',
+        options: [
+          'Panikstörungen sind attackenartig (10–60 Min.), somatoforme eher konstant.',
+          'Panikstörungen betreffen niemals das Herz-Kreislauf-System.',
+          'Somatoforme Störungen treten immer nur nachts im Schlaf auf.',
+          'Bei Panikstörungen finden sich stets pathologische Laborwerte.'
+        ],
+        correct: 0,
+        expl: 'Gemäss Tab. 4 (VL 3 Folie 84) zeigt die Panikstörung typischerweise abgrenzbare, attackenartige Symptome (10–60 Min.), während somatoforme Störungen ein eher konstantes und persistierendes Symptombild aufweisen.'
+      }
+    ]
+  },
+
+  // FALL 30: F45.4 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 30,
+    targetIds: ['F45.4'],
+    block: 'Block 2 · Somatoforme Störungen',
+    title: 'Frau P. (52) – «Der quälende Rückenschmerz bestimmt mein ganzes Leben»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Frau P., 52 Jahre, leidet seit über einem Jahr an einem andauernden, schweren und quälenden Schmerz im Rücken- und Schulterbereich, der das einzige dominierende Symptom darstellt. Orthopädische, neurologische und bildgebende Untersuchungen können die Intensität der Schmerzen nicht ausreichend körperlich erklären. Die Beschwerden begannen zeitlich im engen Zusammenhang mit schweren familiären Konflikten und einer belastenden Trennung, was Frau P. jedoch als mögliche Mitursache verneint. Ihre Schilderung wirkt stark appellativ, die genaue Schmerzlokalisation wechselt immer wieder ohne klare Periodik, und sie nimmt intensiv ärztliche Hilfe sowie regelmässig Schmerzmittel in Anspruch.',
+    evidence: ['andauernden, schweren und quälenden Schmerz im Rücken- und Schulterbereich, der das einzige dominierende Symptom darstellt', 'nicht ausreichend körperlich erklären', 'im engen Zusammenhang mit schweren familiären Konflikten und einer belastenden Trennung', 'Schilderung wirkt stark appellativ, die genaue Schmerzlokalisation wechselt immer wieder'],
+    hint: 'Andauernder, schwerer, quälender Schmerz als dominierendes Symptom ohne ausreichende organische Erklärung + emotionaler Konflikt.',
+    summaryNote: 'Typisches Erscheinungsbild der Anhaltenden somatoformen Schmerzstörung (F45.4): andauernder, quälender Schmerz als dominierendes Symptom ohne ausreichende organische Erklärung, verbunden mit emotionalem Konflikt/psychosozialer Belastung.',
+    deepening: [
+      {
+        q: 'Wie hoch ist die Gesamtkomorbidität bei somatoformen Störungen (F45) und welche Störung steht an erster Stelle?',
+        options: [
+          'Rund 15 Prozent; an erster Stelle stehen Essstörungen.',
+          'Rund 75 Prozent; an erster Stelle stehen depressive Störungen.',
+          'Rund 30 Prozent; an erster Stelle stehen schizophrene Psychosen.',
+          'Unter 10 Prozent; somatoforme Störungen treten meist isoliert auf.'
+        ],
+        correct: 1,
+        expl: 'Bei ca. 75 % der Patientinnen und Patienten mit somatoformen Störungen (Lehrbuch: ca. 2/3) liegt mindestens eine weitere psychische Störung vor – am häufigsten depressive Störungen, gefolgt von Angst- und Persönlichkeitsstörungen.'
+      },
+      {
+        q: 'Welche zwei somatoformen Störungen zeigen gemäss Vorlesung eine besonders deutliche Tendenz zur Chronifizierung?',
+        options: [
+          'Nur die undifferenzierte somatoforme Störung und die Neurasthenie.',
+          'Ausschliesslich die hypochondrische Störung bei jungen Erwachsenen.',
+          'Die Somatisierungsstörung (F45.0) und die somatoforme Schmerzstörung (F45.4).',
+          'Alle somatoformen Störungen remittieren fast immer spontan binnen 6 Monaten.'
+        ],
+        correct: 2,
+        expl: 'Laut Vorlesung 3 (Folie 85) zeigen insbesondere die Somatisierungsstörung (F45.0) und die anhaltende somatoforme Schmerzstörung (F45.4) eine deutliche Tendenz zur Chronifizierung (bei F45.4 zudem häufig Schmerzmittel-/Alkoholmissbrauch).'
+      }
+    ]
+  }
+);

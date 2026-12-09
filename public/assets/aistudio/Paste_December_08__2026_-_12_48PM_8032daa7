@@ -1,0 +1,314 @@
+/* === SCHRITT 6: Fälle 53–60 (Schizophrenie F20 Allg. & F20.0–F20.3; Demenz F00–F03, F00.0, F00.1) === */
+CASES.push(
+  // FALL 53: F20 (Allgemeine Kriterien)
+  {
+    id: 53,
+    targetIds: ['F20'],
+    block: 'Block 4 · Schizophrenie',
+    title: 'Herr U. (22) – «Fremde Gedanken werden mir eingegeben und zwei Stimmen diskutieren über mich»',
+    level: 'kriterien',
+    criteriaKey: 'SCHIZO_ALLG',
+    metCriteria: ['sc_1', 'sc_3', 'sc_6', 'sc_8', 'sc_t1m', 'sc_excl'],
+    vignette: 'Herr U., 22 Jahre, wird zur Abklärung der allgemeinen Schizophrenie-Kriterien vorgestellt. Seit nunmehr sechs Wochen bestehen fast ständig eindeutige Erlebnisse aus den obersten Symptomgruppen: Er beschreibt überzeugend, dass ihm fremde Gedanken von aussen in den Kopf eingegeben und seine eigenen Gedanken von anderen mitgehört werden (Gedankeneingebung und Gedankenausbreitung). Gleichzeitig hört er täglich zwei fremde Stimmen, die sich im Dialog über ihn unterhalten und sein Verhalten laufend kommentieren. Zudem fallen im Gespräch wiederholtes Gedankenabreissen mit Zerfahrenheit sowie deutliche Sprachverarmung und Affektverflachung auf. Eine ausgeprägte affektive Episode liegt nicht vor; eine Gehirnerkrankung, Substanzintoxikation oder Entzugssymptomatik wurden mittels Labor, Drogenscreening und MRT sicher ausgeschlossen.',
+    evidence: ['Seit nunmehr sechs Wochen bestehen fast ständig', 'fremde Gedanken von aussen in den Kopf eingegeben und seine eigenen Gedanken von anderen mitgehört werden (Gedankeneingebung und Gedankenausbreitung)', 'hört er täglich zwei fremde Stimmen, die sich im Dialog über ihn unterhalten und sein Verhalten laufend kommentieren', 'Gedankenabreissen mit Zerfahrenheit', 'Sprachverarmung und Affektverflachung', 'Gehirnerkrankung, Substanzintoxikation oder Entzugssymptomatik wurden mittels Labor, Drogenscreening und MRT sicher ausgeschlossen'],
+    hint: 'Prüfe die ICD-10-Verrechnungsregel (≥ 1 aus Gruppen 1–4 ODER ≥ 2 aus Gruppen 5–8), das Zeitkriterium (≥ 1 Monat!) und die Ausschlusskriterien.',
+    summaryNote: 'Mehrere eindeutige Symptome aus Gruppen 1–4 (Ich-Störungen + kommentierende/dialogische Stimmen) plus Gruppen 5–8 (formale Denkstörungen + Negativsymptome) fast ständig über 6 Wochen (≥ 1 Monat) bei Ausschluss organischer/substanzinduzierter/affektiver Ursachen → F20 Allgemeine Kriterien einer Schizophrenie.',
+    deepening: [
+      {
+        q: 'Welche vier wesentlichen Änderungen bringt die ICD-11 bei der Diagnose der Schizophrenie (6A20) gegenüber der ICD-10?',
+        options: [
+          'Zeitkriterium 6 Monate, neue Subtypen, Wegfall der Negativsymptome, Pflicht-MRT.',
+          'Mind. 2 von 7 Symptomen (Abschwächung Erstrang), Wegfall Subtypen, Verlaufs- & Symptomspezifikatoren.',
+          'Ein einzelnes Erstrangsymptom reicht weiterhin; Katatonie wird komplett gestrichen.',
+          'Schizophrenie und bipolare Störung werden zu einer einzigen Diagnose verschmolzen.'
+        ],
+        correct: 1,
+        expl: 'In der ICD-11 bleibt das Zeitkriterium ≥ 1 Monat gleich, aber es sind neu immer ≥ 2 von 7 Symptomen nötig (Abschwächung Schneider-Erstrang), die Subtypen F20.0–.6 entfallen, und es werden Verlaufsspezifikatoren (6A20.0–.2) und Symptomspezifikatoren (6A25) eingeführt.'
+      },
+      {
+        q: 'Wie verhalten sich Lebenszeitprävalenz und Geschlechterverteilung der Schizophrenie laut Vorlesung 5 (Folie 52)?',
+        options: [
+          'Lebenszeitprävalenz 5–7 Prozent; Frauen sind doppelt so häufig betroffen.',
+          'Lebenszeitprävalenz 0,7–1 Prozent; Verhältnis rund 50:50 (Männer erkranken früher).',
+          'Lebenszeitprävalenz 0,1 Prozent; Männer sind fünfmal häufiger betroffen.',
+          'Lebenszeitprävalenz 3–4 Prozent; ausschliesslich in westlichen Industrieländern.'
+        ],
+        correct: 1,
+        expl: 'Die Lebenszeitprävalenz liegt kulturunabhängig bei 0,7–1 %, das Geschlechterverhältnis bei ca. 50:50. Männer erkranken im Mittel früher (20–29 J.), Frauen zeigen einen zweigipfligen Verlauf (20–29 J. & 30–39 J.).'
+      }
+    ]
+  },
+
+  // FALL 54: F20.0 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 54,
+    targetIds: ['F20.0'],
+    block: 'Block 4 · Schizophrenie',
+    title: 'Herr N. (25) – «Die Nachbarn überwachen mich mit Mikrofonen und beschimpfen mich»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr N., 25 Jahre, kommt auf Drängen seiner Eltern in die Klinik, möchte eigentlich aber zur Polizei. Im Vordergrund seines seit Monaten bestehenden Krankheitsbildes stehen ausgeprägte, ziemlich dauerhafte paranoide Wahnvorstellungen: Er ist unerschütterlich überzeugt, dass Nachbarn seine Wohnung mit versteckten Mikrofonen abhören, ihn systematisch beobachten und vergiften wollen. Begleitet wird dies von täglichen akustischen Halluzinationen in Form drohender und kommentierender Stimmen. Auffällige katatone Bewegungsstörungen oder läppisch-grimassierende Affektveränderungen stehen nicht im Vordergrund.',
+    evidence: ['ziemlich dauerhafte paranoide Wahnvorstellungen: Er ist unerschütterlich überzeugt, dass Nachbarn seine Wohnung mit versteckten Mikrofonen abhören, ihn systematisch beobachten und vergiften wollen', 'Begleitet wird dies von täglichen akustischen Halluzinationen in Form drohender und kommentierender Stimmen', 'katatone Bewegungsstörungen oder läppisch-grimassierende Affektveränderungen stehen nicht im Vordergrund'],
+    hint: 'Die häufigste Subform der Schizophrenie: dauerhafte paranoide Wahnvorstellungen, meist begleitet von akustischen Halluzinationen.',
+    summaryNote: 'Typisches klinisches Erscheinungsbild der Paranoiden Schizophrenie (F20.0): häufigste Form, geprägt von dauerhaften paranoiden Wahnvorstellungen meist in Begleitung von akustischen Halluzinationen.',
+    deepening: [
+      {
+        q: 'Welche psychischen und körperlichen Komorbiditäten sind bei Schizophrenie laut Vorlesung 5 (Folie 53) besonders häufig?',
+        options: [
+          'Alkoholmissbrauch (57 % Männer), Drogen (21–41 %) und metabolische Erkrankungen.',
+          'Ausschliesslich isolierte spezifische Phobien ohne körperliche Begleiterkrankungen.',
+          'Essstörungen (70 %) und anankastische Persönlichkeitsstörung (60 %).',
+          'Sucht- und Stoffwechselerkrankungen treten seltener als in der Allgemeinbevölkerung auf.'
+        ],
+        correct: 0,
+        expl: 'Bei Schizophrenie sind Suchterkrankungen (57 % Alkoholmissbrauch bei Männern, 21–41 % Drogen v. a. Cannabis/Kokain), Depressionen/Angst/Zwang sowie unbehandelte körperliche (v. a. metabolische) Erkrankungen sehr häufig; Suizidrate ca. 4,9 %.'
+      },
+      {
+        q: 'Wodurch unterscheidet sich Stimmenhören MIT Behandlungsbedürftigkeit laut Johns et al. (2014, Abb. 44.6) von Stimmenhören OHNE Behandlungsbedürftigkeit?',
+        options: [
+          'Allein durch die Lautstärke und das Geschlecht der gehörten Stimmen.',
+          'Durch negative Inhalte, hohe Belastung, wenig Kontrolle, viel Macht und späteren Beginn (~21 J.).',
+          'Durch das vollständige Fehlen von Alltagsstressoren und Beginn vor dem 8. Lebensjahr.',
+          'Durch eine geringere Häufigkeit und kürzere Dauer der akustischen Wahrnehmungen.'
+        ],
+        correct: 1,
+        expl: 'Lautstärke, Anzahl und Geschlecht der Stimmen sind ähnlich; behandlungsbedürftiges Stimmenhören zeichnet sich durch negativen Inhalt, Belastung, geringe Kontrolle, hohe Macht der Stimmen, längere Dauer und späteren Beginn (±21 J. vs. ±12 J.) aus.'
+      }
+    ]
+  },
+
+  // FALL 55: F20.1 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 55,
+    targetIds: ['F20.1'],
+    block: 'Block 4 · Schizophrenie',
+    title: 'Herr F. (19) – «Unpassendes Kichern, Grimassieren und zielloses Verhalten»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr F., 19 Jahre, fällt seit einigen Monaten im Ausbildungsbetrieb und zu Hause durch massiv veränderte Affekte und desorganisiertes Verhalten auf. Ganz im Vordergrund stehen flache, situationsunpassende Gefühlsäusserungen: Mitten in ernsten Gesprächen beginnt er unvermittelt läppisch zu kichern, schneidet eigenartige Grimassen, zeigt bizarre Manierismen und wiederholt immer wieder dieselben zusammenhanglosen Sätze. Sein Verhalten wirkt antriebslos, völlig ziellos und ohne erkennbare innere Empfindung. Gelegentlich äussert er flüchtige, bruchstückhafte Wahnideen oder kurze Sinnestäuschungen, die jedoch keinesfalls das klinische Bild dominieren.',
+    evidence: ['Ganz im Vordergrund stehen flache, situationsunpassende Gefühlsäusserungen', 'unvermittelt läppisch zu kichern, schneidet eigenartige Grimassen, zeigt bizarre Manierismen und wiederholt immer wieder dieselben zusammenhanglosen Sätze', 'Verhalten wirkt antriebslos, völlig ziellos und ohne erkennbare innere Empfindung', 'flüchtige, bruchstückhafte Wahnideen oder kurze Sinnestäuschungen'],
+    hint: 'Welcher Schizophrenietyp ist primär durch affektive Veränderungen (flach/unpassend, Kichern, Grimassieren, Manierismen) bei nur flüchtigem Wahn geprägt?',
+    summaryNote: 'Typisches klinisches Erscheinungsbild der Hebephrenen Schizophrenie (F20.1): affektive Veränderungen (flach/unpassend, Kichern, Grimassieren, Manierismen), zielloses Verhalten und Antriebsverlust im Vordergrund; Wahn/Halluzinationen eher flüchtig und bruchstückhaft.',
+    deepening: [
+      {
+        q: 'Welche fünf Kernsymptome bilden die Negativsymptomatik der Schizophrenie («die 5 grossen A»)?',
+        options: [
+          'Alogie, Affektverflachung, Anhedonie, Asozialität und Avolition.',
+          'Agoraphobie, Amnesie, Ataxie, Aphasie und Apraxie.',
+          'Angst, Agitation, Aggression, Antriebssteigerung und Akinese.',
+          'Anorexie, Amenorrhö, Anämie, Agraphie und Alexie.'
+        ],
+        correct: 0,
+        expl: 'Die 5 grossen A der Negativsymptomatik sind: verminderte Expressivität (Alogie, Affektverflachung) und vermindertes Erleben (Anhedonie, Asozialität, Avolition).'
+      },
+      {
+        q: 'Was zeigt die ≥ 20-Jahres-Meta-Analyse von Molstrom et al. (2022) zum Langzeitverlauf der Schizophrenie?',
+        options: [
+          'Über 90 Prozent nehmen einen unaufhaltsam chronisch-verschlechternden Verlauf.',
+          'Knapp 60 Prozent erreichen ein «moderate or better» Outcome (24,2 % genesen).',
+          'Genau 5 Prozent erreichen ein günstiges Outcome, 95 Prozent bleiben dauerhaft akut.',
+          'Innerhalb von zwei Jahren genesen 98 Prozent vollständig ohne Rückfallrisiko.'
+        ],
+        correct: 1,
+        expl: 'Molstrom et al. (2022) widerlegen den Mythos eines zwangsläufig schlechten Verlaufs: 59,7 % erreichen ein «moderate or better» Outcome (davon 35,5 % «good or better» und 24,2 % «recovered»); im 10-Jahres-Follow-up (Morgan et al., 2014) hatten 67 % ein gutes Endstadium.'
+      }
+    ]
+  },
+
+  // FALL 56: F20.2 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 56,
+    targetIds: ['F20.2'],
+    block: 'Block 4 · Schizophrenie',
+    title: 'Frau W. (27) – «Stundenlanges regloses Verharren im Wechsel mit sinnloser Erregung»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Frau W., 27 Jahre, wird notfallmässig stationär eingewiesen, weil ganz im Vordergrund ihres schizophrenen Zustandsbildes dramatische psychomotorische Störungen stehen. Stundenlang verharrt sie vollkommen reglos und stumm im Stupor und Mutismus; wird ihr Arm von der Ärztin angehoben, bleibt er wie Wachs in der unnatürlichen Position stehen (wächserne Biegsamkeit). Auf einfache Aufforderungen reagiert sie teils mit unmotiviertem körperlichem Widerstand (Negativismus) oder mechanischer Befehlsausführung. Abrupt kippt dieser Zustand dann in Phasen sinnloser, ungerichteter motorischer Erregung mit stereotypen Körperhaltungen um.',
+    evidence: ['ganz im Vordergrund ihres schizophrenen Zustandsbildes dramatische psychomotorische Störungen stehen', 'reglos und stumm im Stupor und Mutismus', 'bleibt er wie Wachs in der unnatürlichen Position stehen (wächserne Biegsamkeit)', 'unmotiviertem körperlichem Widerstand (Negativismus)', 'Phasen sinnloser, ungerichteter motorischer Erregung mit stereotypen Körperhaltungen'],
+    hint: 'Welcher Schizophrenietyp ist durch ausgeprägte psychomotorische Extreme (Stupor/Mutismus ↔ Erregung, wächserne Biegsamkeit, Negativismus) gekennzeichnet?',
+    summaryNote: 'Typisches klinisches Erscheinungsbild der Katatonen Schizophrenie (F20.2): psychomotorische Störungen im Vordergrund im Wechsel zwischen Extremen (Stupor/Mutismus ↔ Erregung, Haltungsstereotypien, Negativismus, wächserne Biegsamkeit).',
+    deepening: [
+      {
+        q: 'Wo wird die Katatonie in der ICD-11 eingeordnet, nachdem die klassischen Schizophrenie-Subtypen entfallen?',
+        options: [
+          'Sie wird als eigenständige übergreifende Kategorie (6A4*) geführt.',
+          'Sie wird vollständig aus der ICD-11 gestrichen.',
+          'Sie wird den dissoziativen Bewegungsstörungen zugeordnet.',
+          'Sie darf nur noch als Nebenwirkung von Medikamenten codiert werden.'
+        ],
+        correct: 0,
+        expl: 'In der ICD-11 entfallen die Schizophrenie-Subtypen (F20.0–F20.6), und die Katatonie erhält eine eigene übergreifende Kategorie (6A4*), da sie auch bei anderen psychischen oder somatischen Störungen vorkommt.'
+      },
+      {
+        q: 'Welche F2-Diagnose wird laut Entscheidungsbaum (Abb. B-15.18) vergeben, wenn schizophreniecharakteristische Symptome akut beginnen, aber weniger als 1 Monat andauern?',
+        options: [
+          'Anhaltende wahnhafte Störung (F22).',
+          'Schizotype Störung (F21).',
+          'Akute vorübergehende psychotische Störung (F23).',
+          'Induzierte wahnhafte Störung (F24).'
+        ],
+        correct: 2,
+        expl: 'Bei akutem Beginn (≤ 2 Wochen) und Dauer der schizophreniecharakteristischen Symptome von weniger als 1 Monat wird F23 (akute vorübergehende / schizophreniforme psychotische Störung) codiert; ab > 1 Monat F20.'
+      }
+    ]
+  },
+
+  // FALL 57: F20.3 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 57,
+    targetIds: ['F20.3'],
+    block: 'Block 4 · Schizophrenie',
+    title: 'Herr P. (30) – «Eindeutige Schizophrenie, aber kein einzelner Subtyp dominiert»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr P., 30 Jahre, erfüllt seit zwei Monaten eindeutig die allgemeinen diagnostischen Kriterien einer Schizophrenie mit akustischen Halluzinationen, zerfahrenem Denken, Verfolgungsgedanken, vereinzelten motorischen Haltungsstereotypien und deutlicher Affektverflachung. Sein klinisches Bild weist damit gleichzeitig Elemente mehrerer schizophrener Unterformen auf, ohne dass paranoide Wahnvorstellungen, hebephrene Affektveränderungen oder katatone Psychomotorik so deutlich überwiegen würden, dass eine der spezifischen Subformen (F20.0, F20.1 oder F20.2) eindeutig passt.',
+    evidence: ['erfüllt seit zwei Monaten eindeutig die allgemeinen diagnostischen Kriterien einer Schizophrenie', 'Elemente mehrerer schizophrener Unterformen auf, ohne dass paranoide Wahnvorstellungen, hebephrene Affektveränderungen oder katatone Psychomotorik so deutlich überwiegen würden'],
+    hint: 'Allgemeine Schizophreniekriterien sind klar erfüllt, aber das Bild entspricht keiner der spezifischen Unterformen F20.0–F20.2.',
+    summaryNote: 'Typisches klinisches Erscheinungsbild der Undifferenzierten Schizophrenie (F20.3): allgemeine Schizophreniekriterien erfüllt, entspricht aber keiner einzelnen spezifischen Unterform bzw. vereint Merkmale mehrerer Subtypen ohne klare Dominanz.',
+    deepening: [
+      {
+        q: 'In welchem der frühen Risikostadien psychotischer Störungen (Keshavan et al., 2011, Abb. 44.10) treten erstmals «deutliche funktionale Defizite» und eine Verschlechterung der Positivsymptomatik auf?',
+        options: [
+          'Bereits im prämorbiden Stadium in der frühen Kindheit.',
+          'Im «frühen», breit definierten Risikostadium (Prodromalphase).',
+          'Im «späten», eng definierten Risikostadium (Ultra-High-Risk / UHR).',
+          'Erst Jahre nach Abklingen einer ersten psychotischen Episode.'
+        ],
+        correct: 2,
+        expl: 'Nach Keshavan et al. (2011) bestehen im frühen Risikostadium erst leichte bis moderate funktionale Defizite; erst im späten, eng definierten Risikostadium (UHR) kommen deutliche funktionale Defizite und fluktuierende/zunehmende Positivsymptome hinzu (ca. 73 % entwickeln nach 2 J. dennoch keine manifeste Psychose!).'
+      },
+      {
+        q: 'Wodurch ist die Schizoaffektive Störung (F25) in der ICD-10 gegenüber der Schizophrenie (F20) gekennzeichnet?',
+        options: [
+          'Ausgeprägte affektive und schizophrene Symptome treten in derselben Episode überlappend auf.',
+          'Affektive und psychotische Phasen wechseln sich stets streng getrennt über Jahre ab.',
+          'Es bestehen ausschliesslich isolierte Wahnideen ohne jede Stimmungsänderung.',
+          'Die Symptome dauern definitionsgemäss höchstens zwei Wochen an.'
+        ],
+        correct: 0,
+        expl: 'Bei F25 (Schizoaffektive Störungen) treten ausgeprägte affektive (manisch/depressiv) und schizophrene Symptome zumindest für einen Teil derselben Episode überlappend auf.'
+      }
+    ]
+  },
+
+  // FALL 58: F00-F03 (Allgemeine Demenzkriterien)
+  {
+    id: 58,
+    targetIds: ['F00-F03'],
+    block: 'Block 4 · Demenz / Neurokognitive Störungen',
+    title: 'Herr O. (74) – «Gedächtnis- und Denkabnahme seit zehn Monaten bei klarem Bewusstsein»',
+    level: 'kriterien',
+    criteriaKey: 'DEMENZ',
+    metCriteria: ['dm_mem', 'dm_thk', 'dm_adl', 'dm_clr', 'dm_aff', 'dm_t6m'],
+    vignette: 'Herr O., 74 Jahre, wird zur Abklärung eines allgemeinen demenziellen Syndroms (Ätiologie noch in Abklärung mittels Bildgebung und Labor) vorgestellt. Laut seiner Ehefrau bestehen seit inzwischen zehn Monaten fortschreitende Defizite sowohl im Gedächtnis (er vergisst kürzliche Gespräche, kauft falsche Dinge ein, kommt mit seinen Tabletten durcheinander) als auch in weiteren höheren kortikalen Funktionen wie Denken, Urteilsvermögen, Sprache (Wortfindungsstörungen) und Raumorientierung (findet von der Bushaltestelle das Wohnhaus nicht mehr). Diese Einbussen sind so ausgeprägt, dass seine persönlichen Aktivitäten des täglichen Lebens (Ankleiden, Körperhygiene, Essen) spürbar beeinträchtigt sind. Begleitend zeigen sich Antriebsverlust und gelegentliche Affektdurchbrüche. Herr O. ist jederzeit vollkommen wach und bewusstseinsklar; die Sinnesorgane funktionieren im altersüblichen Rahmen.',
+    evidence: ['Ätiologie noch in Abklärung', 'seit inzwischen zehn Monaten', 'Defizite sowohl im Gedächtnis (er vergisst kürzliche Gespräche, kauft falsche Dinge ein, kommt mit seinen Tabletten durcheinander)', 'weiteren höheren kortikalen Funktionen wie Denken, Urteilsvermögen, Sprache (Wortfindungsstörungen) und Raumorientierung', 'persönlichen Aktivitäten des täglichen Lebens (Ankleiden, Körperhygiene, Essen) spürbar beeinträchtigt', 'Antriebsverlust und gelegentliche Affektdurchbrüche', 'jederzeit vollkommen wach und bewusstseinsklar'],
+    hint: 'Ätiologie ist noch offen – prüfe die 6 allgemeinen ICD-10-Demenzkriterien: Gedächtnis + Denken, Alltagsbeeinträchtigung, klares Bewusstsein, nicht-kognitive Begleitveränderungen, Dauer > 6 Monate!',
+    summaryNote: 'Alle allgemeinen ICD-10-Demenzkriterien erfüllt (Gedächtnis- und Denkabnahme, Alltagsbeeinträchtigung, ungetrübtes Bewusstsein, Affekt-/Antriebsveränderung, Dauer 10 Monate > 6 Monate) bei noch offener Ursache → F00–F03 Allgemeine Kriterien einer Demenz.',
+    deepening: [
+      {
+        q: 'Welche zwei Merkmale grenzen ein Delir (F05) am klarsten von einer Demenz (F00–F03) ab (Tab. B-16.3)?',
+        options: [
+          'Delir zeigt schleichenden Beginn und klares Bewusstsein über mehr als 6 Monate.',
+          'Delir zeigt Bewusstseinstrübung, plötzlichen Beginn und akuten Verlauf (< 1 Monat).',
+          'Bei Demenz treten immer schwere Bewusstseinstrübung und nächtliche Schwankungen auf.',
+          'Delir und Demenz können niemals gleichzeitig bei derselben Person auftreten.'
+        ],
+        correct: 1,
+        expl: 'Das Delir zeichnet sich durch Bewusstseinstrübung, plötzlichen Beginn, kurzen Verlauf (Tage–Wochen, selten > 1 Monat) und ausgeprägte Befundschwankungen aus (Demenz: klares Bewusstsein, schleichend, > 6 Monate). Beide können aber als Doppeldiagnose F05.1 («umwölkte Demenz») koexistieren.'
+      },
+      {
+        q: 'Wie verankert die ICD-11 Demenzerkrankungen strukturell neu im Vergleich zur ICD-10?',
+        options: [
+          'Ausschliesslich in Kapitel 08 (Nervensystem); in Kapitel 06 entfallen sie komplett.',
+          'Doppelt in Kapitel 06 (Syndrom/psychische Dysfunktion) UND Kapitel 08 (Biomarker/Pathophysiologie).',
+          'Zusammen mit Persönlichkeitsstörungen im neuen Kapitel 6D1*.',
+          'Als Untergruppe der somatoformen Störungen im Kapitel 6C2*.'
+        ],
+        correct: 1,
+        expl: 'In der ICD-11 wird F0 aufgeteilt in Neurokognitive Störungen (6D7*/6D8*) und sekundäre Störungen (6E6*). Demenzen sind doppelt verankert: in Kap. 06 als psychopathologisches Syndrom (z. B. 6D80) und in Kap. 08 als zugrundeliegende Krankheit mit Biomarkern/Pathophysiologie (z. B. 8A20).'
+      }
+    ]
+  },
+
+  // FALL 59: F00.0 (Alzheimer, früher Beginn < 65 J.)
+  {
+    id: 59,
+    targetIds: ['F00.0'],
+    block: 'Block 4 · Demenz / Neurokognitive Störungen',
+    title: 'Frau K. (59) – «Rasch fortschreitende Demenz mit früher Sprach- und Handlungsstörung»',
+    level: 'kriterien',
+    criteriaKey: 'DEMENZ',
+    metCriteria: ['dm_mem', 'dm_thk', 'dm_adl', 'dm_clr', 'dm_aff', 'dm_t6m', 'dm_insid', 'dm_excl', 'dm_early'],
+    vignette: 'Frau K., 59 Jahre, zeigt seit rund vierzehn Monaten einen schleichend begonnenen, aber danach relativ rasch und stetig fortschreitenden kognitiven Abbau bei durchgängig klarem Bewusstsein. Neben deutlichen Gedächtnis- und Urteilsstörungen, die inzwischen ihre alltägliche Selbstversorgung (Ankleiden, Kochen, Hygiene) stark einschränken, traten bereits sehr früh ausgeprägte Störungen höherer kortikaler Funktionen auf: deutliche Sprachstörungen (Aphasie), Schreib- und Lesestörungen (Agraphie, Alexie) sowie Unfähigkeit, gewohnte komplexe Handlungsabläufe auszuführen (Apraxie), begleitet von sozialem Rückzug. Ein plötzlicher schlaganfallartiger Beginn oder frühe fokale Herdzeichen (z. B. Hemiparese) fehlten; Standardlabor (TSH, Vitamin B12) und cMRT schliessen vaskuläre Infarkte, Tumoren, Hydrozephalus und andere sekundäre Ursachen sicher aus. In der Familie erkrankte bereits ihre Mutter früh an derselben Krankheit.',
+    evidence: ['59 Jahre', 'seit rund vierzehn Monaten', 'schleichend begonnenen, aber danach relativ rasch und stetig fortschreitenden kognitiven Abbau', 'durchgängig klarem Bewusstsein', 'alltägliche Selbstversorgung (Ankleiden, Kochen, Hygiene) stark einschränken', 'traten bereits sehr früh ausgeprägte Störungen höherer kortikaler Funktionen auf: deutliche Sprachstörungen (Aphasie), Schreib- und Lesestörungen (Agraphie, Alexie) sowie Unfähigkeit, gewohnte komplexe Handlungsabläufe auszuführen (Apraxie)', 'Ein plötzlicher schlaganfallartiger Beginn oder frühe fokale Herdzeichen (z. B. Hemiparese) fehlten; Standardlabor (TSH, Vitamin B12) und cMRT schliessen vaskuläre Infarkte, Tumoren, Hydrozephalus und andere sekundäre Ursachen sicher aus'],
+    hint: 'Alle allgemeinen Demenz- + Alzheimer-Kriterien (schleichend, keine andere Ursache, kein apoplektischer Beginn) – achte auf das Alter (< 65 J.), den rascheren Verlauf und frühe Aphasie/Apraxie!',
+    summaryNote: 'Vollbild einer Alzheimer-Demenz (schleichender Beginn, > 6 Monate, klares Bewusstsein, Ausschluss anderer Ursachen) mit Beginn VOR dem 65. Lebensjahr (59 J.), rascherer Progression sowie früher Aphasie, Agraphie, Alexie und Apraxie → F00.0 Demenz bei Alzheimer-Krankheit mit frühem Beginn.',
+    deepening: [
+      {
+        q: 'Welcher Anteil aller Demenzerkrankungen hat laut Vorlesung 5 (Folie 70) eine potenziell reversible Ursache?',
+        options: [
+          'Kein einziger Fall – jede Demenz verläuft zwingend irreversibel progredient.',
+          'Bis zu 10 Prozent (z. B. Normaldruck-Hydrozephalus oder Vitamin-B12-Mangel).',
+          'Rund 45 Prozent aller Demenzfälle im Alter über 80 Jahren.',
+          'Über 60 Prozent aller Demenzfälle bei rechtzeitiger Schlaftherapie.'
+        ],
+        correct: 1,
+        expl: 'Eine Demenz kann progredient, konstant ODER reversibel verlaufen! Bis zu 10 % aller Demenzen haben bei rechtzeitiger Diagnose eine potenziell reversible Ursache (z. B. Normaldruck-Hydrozephalus, Vitamin-B12-Mangel, Hypothyreose).'
+      },
+      {
+        q: 'Ab welchem Punktwert im Mini-Mental-Status-Test (MMST, max. 30 Punkte) besteht gemäss Lehrbuch ein Hinweis auf eine beginnende Demenz?',
+        options: [
+          'Bei 26 Punkten oder weniger (27–30 Punkte gelten als normal).',
+          'Erst bei 15 Punkten oder weniger (16–30 Punkte gelten als normal).',
+          'Bereits bei 29 Punkten oder weniger.',
+          'Der MMST misst ausschliesslich depressive Verstimmungen.'
+        ],
+        correct: 0,
+        expl: 'Im MMST erreichen normale ältere Personen 27–30 Punkte; 26 oder weniger Punkte (bei Primärschulbildung) deuten auf eine beginnende Demenz hin (weitere Kurztests: DemTect, Uhren-Zeichnen-Test, MoCA; Basistestung: CERAD-Plus).'
+      }
+    ]
+  },
+
+  // FALL 60: F00.1 (Alzheimer, später Beginn > 65 J.)
+  {
+    id: 60,
+    targetIds: ['F00.1'],
+    block: 'Block 4 · Demenz / Neurokognitive Störungen',
+    title: 'Herr E. (81) – «Schleichend zunehmende Vergesslichkeit über Jahre nach dem 65. Lebensjahr»',
+    level: 'kriterien',
+    criteriaKey: 'DEMENZ',
+    metCriteria: ['dm_mem', 'dm_thk', 'dm_adl', 'dm_clr', 'dm_aff', 'dm_t6m', 'dm_insid', 'dm_excl', 'dm_late'],
+    vignette: 'Herr E., 81 Jahre, entwickelte ab dem 78. Lebensjahr einen sehr schleichenden, über nun drei Jahre langsam und stetig fortschreitenden kognitiven Abbau bei stets klarem Bewusstsein. Als Hauptmerkmal stehen ausgeprägte Gedächtnisstörungen im Vordergrund: Er vergisst kurz zurückliegende Ereignisse und Gespräche fast sofort, wiederholt dieselben Fragen, verwechselt Zeitabläufe (hält seine erwachsenen Kinder gelegentlich für seine Geschwister) und hat sein Urteilsvermögen sowie seine räumlich-konstruktiven Fähigkeiten (kann im Uhren-Zeichnen-Test keine Uhr mehr zeichnen) deutlich verloren. Inzwischen benötigt er täglich Hilfe beim Ankleiden und bei der Körperpflege; zudem wirkt er zunehmend antriebsarm. Ein apoplektischer Beginn oder fokale neurologische Herdzeichen fehlen; ausführliche Labor- und cMRT-Untersuchungen schliessen vaskuläre Infarkte, Vitamin-B12-Mangel, Schilddrüsenstörungen und andere Demenzursachen aus.',
+    evidence: ['81 Jahre, entwickelte ab dem 78. Lebensjahr', 'sehr schleichenden, über nun drei Jahre langsam und stetig fortschreitenden kognitiven Abbau', 'stets klarem Bewusstsein', 'Als Hauptmerkmal stehen ausgeprägte Gedächtnisstörungen im Vordergrund', 'hält seine erwachsenen Kinder gelegentlich für seine Geschwister', 'kann im Uhren-Zeichnen-Test keine Uhr mehr zeichnen', 'benötigt er täglich Hilfe beim Ankleiden und bei der Körperpflege', 'Ein apoplektischer Beginn oder fokale neurologische Herdzeichen fehlen; ausführliche Labor- und cMRT-Untersuchungen schliessen vaskuläre Infarkte, Vitamin-B12-Mangel, Schilddrüsenstörungen und andere Demenzursachen aus'],
+    hint: 'Alle Alzheimer-Kriterien erfüllt, klinischer Beginn deutlich NACH dem 65. Lebensjahr (78 J.) mit langsamer Progression und Gedächtnisstörungen als Hauptmerkmal.',
+    summaryNote: 'Vollbild einer Alzheimer-Demenz (schleichend, > 6 Monate, klares Bewusstsein, Ausschluss anderer Ursachen) mit Beginn NACH dem 65. Lebensjahr (78 J.), langsamer Progression und Gedächtnisstörungen als Hauptmerkmal → F00.1 Demenz bei Alzheimer-Krankheit mit spätem Beginn.',
+    deepening: [
+      {
+        q: 'Wie hoch ist die Demenz-Prävalenz laut EuroCoDe (Tab. B-16.5) bei Personen ab 65 Jahren gesamt und in der höchsten Altersgruppe (≥ 90 J.)?',
+        options: [
+          'Gesamt ≥ 65 J. rund 2 Prozent; bei ≥ 90-Jährigen rund 15 Prozent.',
+          'Gesamt ≥ 65 J. rund 10 Prozent (9,99 %); bei ≥ 90-Jährigen rund 41 Prozent (40,95 %).',
+          'Gesamt ≥ 65 J. rund 25 Prozent; bei ≥ 90-Jährigen rund 80 Prozent.',
+          'Gesamt ≥ 65 J. rund 5 Prozent; Männer sind deutlich häufiger betroffen als Frauen.'
+        ],
+        correct: 1,
+        expl: 'Laut EuroCoDe (VL 5 Folie 67) sind 9,99 % (~10 %) aller ≥ 65-Jährigen betroffen, mit exponentiellem Anstieg bis 40,95 % bei ≥ 90-Jährigen (Frauen 44,17 % vs. Männer 29,18 %); Alzheimer ist mit 60–80 % die häufigste Ursache.'
+      },
+      {
+        q: 'Welche Antwort- und Verhaltensmuster sprechen laut Tab. B-16.12 eher für eine Demenz und NICHT für eine Spätdepression (Pseudodemenz)?',
+        options: [
+          '«Weiss-nicht»-Antworten, Herausstellen eigener Defizite und unauffälliger Uhren-Test.',
+          'Annähernd richtige Antworten, Verbergen von Defiziten und gestörter Uhren-Test.',
+          'Rascher erkennbarer Beginn, konstant depressive Stimmung und schlechte Mitarbeit.',
+          'Ausgeprägte Tagesschwankungen mit ungestörter zeitlicher Orientierung.'
+        ],
+        correct: 1,
+        expl: 'Bei Demenz überwiegen annähernd richtige Antworten, Betroffene versuchen Defizite zu verbergen, arbeiten meist gut mit und zeigen gestörte Orientierung sowie Visuokonstruktion (Uhren-Test) – bei Spätdepression dagegen «Weiss-nicht»-Antworten, Klagen über Defizite und intakte Orientierung/Visuokonstruktion.'
+      }
+    ]
+  }
+);

@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICDdle Diagnose-Labor · 60 Fälle (KP1 ZHAW)</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    input, textarea, select, option {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border: 1.5px solid #cbd5e1;
+      color-scheme: light;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 20px;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: #f1f5f9;
+      border: 1px solid var(--border-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .pill.primary { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); border-color: #86efac; }
+
+    .btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .btn.primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn.success {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .btn.success:hover:not(:disabled) { background: #15803d; }
+    .btn.danger {
+      color: var(--err);
+      border-color: #fecaca;
+    }
+    .btn.danger:hover { background: var(--err-bg); }
+
+    .progress-track {
+      max-width: 1280px;
+      margin: 10px auto 0;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 20px auto 48px;
+      padding: 0 20px;
+    }
+
+    .info-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      margin-bottom: 18px;
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .lab-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .case-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge.kriterien { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
+    .badge.erscheinung { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    .badge.block { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+
+    .vignette-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 0.96rem;
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+
+    mark.evidence {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .hint-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      margin-top: 10px;
+      display: none;
+    }
+    .hint-box.show { display: block; }
+
+    .selected-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px;
+      min-height: 32px;
+      align-items: center;
+    }
+    .sel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #a5b4fc;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .sel-chip button {
+      border: none;
+      background: none;
+      color: #4338ca;
+      cursor: pointer;
+      font-weight: 700;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .sheet-scroll {
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .group-acc {
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .group-head {
+      width: 100%;
+      background: #f8fafc;
+      border: none;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--text);
+      text-align: left;
+    }
+    .group-head:hover { background: #f1f5f9; }
+    .group-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+    .group-body {
+      display: none;
+      padding: 8px;
+      background: #ffffff;
+      border-top: 1px solid var(--border-soft);
+    }
+    .group-acc.open .group-body { display: block; }
+
+    .diag-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      border: 1px solid transparent;
+      margin-bottom: 4px;
+      transition: background 0.12s;
+    }
+    .diag-item:hover { background: #f8fafc; }
+    .diag-item.checked { background: #eef2ff; border-color: #c7d2fe; }
+    .diag-item.correct-hit { background: var(--ok-bg); border-color: #86efac; }
+    .diag-item.missed-hit { background: var(--warn-bg); border-color: #fcd34d; }
+    .diag-item.wrong-hit { background: var(--err-bg); border-color: #fca5a5; }
+    .diag-item input[type="checkbox"] {
+      margin-top: 3px;
+      cursor: pointer;
+    }
+    .diag-code {
+      font-weight: 700;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+    .diag-meta {
+      margin-left: auto;
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .diag-meta.k { background: #ede9fe; color: #5b21b6; }
+    .diag-meta.e { background: #e0f2fe; color: #075985; }
+
+    .result-box {
+      margin-top: 16px;
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+    }
+    .result-box.ok { background: #f0fdf4; border-color: #86efac; }
+    .result-box.partial { background: #fffbeb; border-color: #fcd34d; }
+    .result-box.err { background: #fef2f2; border-color: #fca5a5; }
+
+    .criteria-panel {
+      margin-top: 16px;
+      background: #ffffff;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .criteria-panel h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      color: #312e81;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .crit-section {
+      margin-top: 10px;
+    }
+    .crit-section h4 {
+      margin: 0 0 6px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+    .crit-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 4px;
+    }
+    .crit-list li {
+      font-size: 0.85rem;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .crit-list li.met {
+      background: #f0fdf4;
+      border-color: #86efac;
+      font-weight: 600;
+      color: #14532d;
+    }
+    .key-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.82rem;
+    }
+    .key-table th, .key-table td {
+      border: 1px solid var(--border-soft);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .key-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+    .key-table tr.active-row {
+      background: #eef2ff;
+      font-weight: 700;
+    }
+
+    .deep-wrap {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 2px dashed var(--border-soft);
+    }
+    .deep-q {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .deep-q-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin: 0 0 10px;
+    }
+    .opt-grid {
+      display: grid;
+      gap: 7px;
+    }
+    .opt-btn {
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .opt-btn:hover:not(:disabled) { background: #eef2ff; border-color: #818cf8; }
+    .opt-btn.opt-ok { background: var(--ok-bg); border-color: #22c55e; color: #14532d; font-weight: 700; }
+    .opt-btn.opt-err { background: var(--err-bg); border-color: #ef4444; color: #7f1d1d; }
+    .deep-expl {
+      margin-top: 8px;
+      font-size: 0.83rem;
+      color: #334155;
+      background: #ffffff;
+      border-left: 3px solid var(--primary);
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+
+    .footer-actions {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .finish-card {
+      text-align: center;
+      padding: 36px 24px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>🩺 ICDdle Diagnose-Labor <span class="badge kriterien">60-Fälle-Edition</span></h1>
+      <p>KP1 Psychopathologie (ZHAW) · Streng sequenziell · Volle ICD-10-Kriterien &amp; Diagnoseschlüssel</p>
+    </div>
+    <div class="stats-bar">
+      <span class="pill primary" id="caseCounterPill">Fall 1 von 10</span>
+      <span class="pill ok" id="scorePill">Treffer: 0</span>
+      <span class="pill" id="xpPill">XP: 0</span>
+      <button class="btn danger" id="resetBtn" title="Fortschritt zurücksetzen">Neu starten</button>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</header>
+
+<main>
+  <div class="info-banner">
+    <strong>Prüfungsabgrenzung KP1:</strong> Ausgelassen sind <code>F20.4–F20.6</code>, Exkurs Wochenbett, Ätiologie und Therapie.
+    Bei Diagnosen mit <span class="badge kriterien">Volle Kriterien</span> enthalten die Fälle alle prüfungsrelevanten Details und zeigen nach dem Prüfen den <strong>kompletten ICD-10-Kriterienkatalog &amp; Diagnoseschlüssel</strong>.
+    Bei <span class="badge erscheinung">Nur Erscheinungsbild</span> wird bewusst nur das klinische Bild beschrieben.
+  </div>
+
+  <div id="appRoot"></div>
+</main>
+
+<script>
+/* ============================================================================
+   1. STÖRUNGSGRUPPEN & ALLE 60 PRÜFUNGSRELEVANTEN ICD-10-DIAGNOSEN
+   ============================================================================ */
+const GROUPS = [
+  { id: 'aff', name: 'Affektive Störungen (F30–F34)', block: 'Block 2', color: '#4f46e5' },
+  { id: 'ang', name: 'Angststörungen (F40–F41)', block: 'Block 2', color: '#2563eb' },
+  { id: 'zwa', name: 'Zwangsstörungen (F42)', block: 'Block 2', color: '#0891b2' },
+  { id: 'som', name: 'Somatoforme Störungen (F45)', block: 'Block 2', color: '#0d9488' },
+  { id: 'bel', name: 'Belastungsbezogene Störungen (F43)', block: 'Block 3', color: '#d97706' },
+  { id: 'sub', name: 'Substanzgebrauchsstörungen – Alkohol (F10)', block: 'Block 3', color: '#dc2626' },
+  { id: 'ess', name: 'Essstörungen (F50)', block: 'Block 3', color: '#db2777' },
+  { id: 'per', name: 'Persönlichkeitsstörungen (F60)', block: 'Block 4', color: '#7c3aed' },
+  { id: 'sch', name: 'Schizophrenie (F20)', block: 'Block 4', color: '#059669' },
+  { id: 'dem', name: 'Demenz / Neurokognitive Störungen (F00–F03)', block: 'Block 4', color: '#475569' }
+];
+
+const DIAGNOSES = [
+  // 1. Affektive (17)
+  { id: 'F30.0', code: 'F30.0', name: 'Hypomanie', group: 'aff', level: 'kriterien' },
+  { id: 'F30.1', code: 'F30.1', name: 'Manie ohne psychotische Symptome', group: 'aff', level: 'kriterien' },
+  { id: 'F30.2', code: 'F30.2', name: 'Manie mit psychotischen Symptomen', group: 'aff', level: 'kriterien' },
+  { id: 'F31.0', code: 'F31.0', name: 'Bipolare affektive Störung, ggw. hypomanische Episode', group: 'aff', level: 'kriterien' },
+  { id: 'F31.1', code: 'F31.1', name: 'Bipolare affektive Störung, ggw. manische Episode ohne psychotische Symptome', group: 'aff', level: 'kriterien' },
+  { id: 'F31.2', code: 'F31.2', name: 'Bipolare affektive Störung, ggw. manische Episode mit psychotischen Symptomen', group: 'aff', level: 'kriterien' },
+  { id: 'F31.3', code: 'F31.3', name: 'Bipolare affektive Störung, ggw. leichte oder mittelgradige depressive Episode', group: 'aff', level: 'kriterien' },
+  { id: 'F31.4', code: 'F31.4', name: 'Bipolare affektive Störung, ggw. schwere depressive Episode ohne psychotische Symptome', group: 'aff', level: 'kriterien' },
+  { id: 'F31.5', code: 'F31.5', name: 'Bipolare affektive Störung, ggw. schwere depressive Episode mit psychotischen Symptomen', group: 'aff', level: 'kriterien' },
+  { id: 'F31.6', code: 'F31.6', name: 'Bipolare affektive Störung, ggw. gemischte Episode', group: 'aff', level: 'kriterien' },
+  { id: 'F32.0', code: 'F32.0', name: 'Leichte depressive Episode', group: 'aff', level: 'kriterien' },
+  { id: 'F32.1', code: 'F32.1', name: 'Mittelgradige depressive Episode', group: 'aff', level: 'kriterien' },
+  { id: 'F32.2', code: 'F32.2', name: 'Schwere depressive Episode ohne psychotische Symptome', group: 'aff', level: 'kriterien' },
+  { id: 'F32.3', code: 'F32.3', name: 'Schwere depressive Episode mit psychotischen Symptomen', group: 'aff', level: 'kriterien' },
+  { id: 'F33', code: 'F33.0–F33.3', name: 'Rezidivierende depressive Störung', group: 'aff', level: 'kriterien' },
+  { id: 'F34.0', code: 'F34.0', name: 'Zyklothymia', group: 'aff', level: 'erscheinungsbild' },
+  { id: 'F34.1', code: 'F34.1', name: 'Dysthymia', group: 'aff', level: 'erscheinungsbild' },
+  // 2. Angst (6)
+  { id: 'F40.00', code: 'F40.00', name: 'Agoraphobie ohne Panikstörung', group: 'ang', level: 'kriterien' },
+  { id: 'F40.01', code: 'F40.01', name: 'Agoraphobie mit Panikstörung', group: 'ang', level: 'kriterien' },
+  { id: 'F40.1', code: 'F40.1', name: 'Soziale Phobien', group: 'ang', level: 'kriterien' },
+  { id: 'F40.2', code: 'F40.2', name: 'Spezifische (isolierte) Phobien', group: 'ang', level: 'kriterien' },
+  { id: 'F41.0', code: 'F41.0', name: 'Panikstörung (episodisch paroxysmale Angst)', group: 'ang', level: 'kriterien' },
+  { id: 'F41.1', code: 'F41.1', name: 'Generalisierte Angststörung', group: 'ang', level: 'kriterien' },
+  // 3. Zwang (3)
+  { id: 'F42.0', code: 'F42.0', name: 'Vorwiegend Zwangsgedanken oder Grübelzwang', group: 'zwa', level: 'kriterien' },
+  { id: 'F42.1', code: 'F42.1', name: 'Vorwiegend Zwangshandlungen (Zwangsrituale)', group: 'zwa', level: 'kriterien' },
+  { id: 'F42.2', code: 'F42.2', name: 'Zwangsgedanken und -handlungen, gemischt', group: 'zwa', level: 'kriterien' },
+  // 4. Somatoform (4)
+  { id: 'F45.0', code: 'F45.0', name: 'Somatisierungsstörung', group: 'som', level: 'erscheinungsbild' },
+  { id: 'F45.2', code: 'F45.2', name: 'Hypochondrische Störung', group: 'som', level: 'erscheinungsbild' },
+  { id: 'F45.3', code: 'F45.3', name: 'Somatoforme autonome Funktionsstörung', group: 'som', level: 'erscheinungsbild' },
+  { id: 'F45.4', code: 'F45.4', name: 'Anhaltende somatoforme Schmerzstörung', group: 'som', level: 'erscheinungsbild' },
+  // 5. Belastungsbezogene (3)
+  { id: 'F43.0', code: 'F43.0', name: 'Akute Belastungsreaktion', group: 'bel', level: 'kriterien' },
+  { id: 'F43.1', code: 'F43.1', name: 'Posttraumatische Belastungsstörung (PTBS)', group: 'bel', level: 'kriterien' },
+  { id: 'F43.2', code: 'F43.2', name: 'Anpassungsstörungen', group: 'bel', level: 'kriterien' },
+  // 6. Substanzgebrauch Alkohol (6)
+  { id: 'F10.0', code: 'F10.0', name: 'Akute Alkoholintoxikation', group: 'sub', level: 'erscheinungsbild' },
+  { id: 'F10.1', code: 'F10.1', name: 'Schädlicher Gebrauch von Alkohol', group: 'sub', level: 'erscheinungsbild' },
+  { id: 'F10.2', code: 'F10.2', name: 'Alkoholabhängigkeitssyndrom', group: 'sub', level: 'kriterien' },
+  { id: 'F10.3', code: 'F10.3', name: 'Alkoholentzugssyndrom', group: 'sub', level: 'erscheinungsbild' },
+  { id: 'F10.4', code: 'F10.4', name: 'Alkoholentzugssyndrom mit Delir (Delirium tremens)', group: 'sub', level: 'erscheinungsbild' },
+  { id: 'F10.5', code: 'F10.5', name: 'Psychotische Störung durch Alkohol (z. B. Alkoholhalluzinose)', group: 'sub', level: 'erscheinungsbild' },
+  // 7. Essstörungen (3)
+  { id: 'F50.00', code: 'F50.00', name: 'Anorexia nervosa, restriktiver Typus', group: 'ess', level: 'kriterien' },
+  { id: 'F50.01', code: 'F50.01', name: 'Anorexia nervosa, Binge-Eating/Purging-Typus', group: 'ess', level: 'kriterien' },
+  { id: 'F50.2', code: 'F50.2', name: 'Bulimia nervosa', group: 'ess', level: 'kriterien' },
+  // 8. Persönlichkeitsstörungen (10)
+  { id: 'F60', code: 'F60 (Allg.)', name: 'Allgemeine Kriterien einer Persönlichkeitsstörung', group: 'per', level: 'kriterien' },
+  { id: 'F60.0', code: 'F60.0', name: 'Paranoide Persönlichkeitsstörung', group: 'per', level: 'erscheinungsbild' },
+  { id: 'F60.1', code: 'F60.1', name: 'Schizoide Persönlichkeitsstörung', group: 'per', level: 'erscheinungsbild' },
+  { id: 'F60.2', code: 'F60.2', name: 'Dissoziale Persönlichkeitsstörung', group: 'per', level: 'erscheinungsbild' },
+  { id: 'F60.30', code: 'F60.30', name: 'Emotional instabile PS, impulsiver Typ', group: 'per', level: 'erscheinungsbild' },
+  { id: 'F60.31', code: 'F60.31', name: 'Emotional instabile PS, Borderline-Typ', group: 'per', level: 'erscheinungsbild' },
+  { id: 'F60.4', code: 'F60.4', name: 'Histrionische Persönlichkeitsstörung', group: 'per', level: 'erscheinungsbild' },
+  { id: 'F60.5', code: 'F60.5', name: 'Anankastische (zwanghafte) Persönlichkeitsstörung', group: 'per', level: 'erscheinungsbild' },
+  { id: 'F60.6', code: 'F60.6', name: 'Ängstliche (vermeidende) Persönlichkeitsstörung', group: 'per', level: 'erscheinungsbild' },
+  { id: 'F60.7', code: 'F60.7', name: 'Abhängige (dependente) Persönlichkeitsstörung', group: 'per', level: 'erscheinungsbild' },
+  // 9. Schizophrenie (5)
+  { id: 'F20', code: 'F20 (Allg.)', name: 'Allgemeine Kriterien einer Schizophrenie', group: 'sch', level: 'kriterien' },
+  { id: 'F20.0', code: 'F20.0', name: 'Paranoide Schizophrenie', group: 'sch', level: 'erscheinungsbild' },
+  { id: 'F20.1', code: 'F20.1', name: 'Hebephrene Schizophrenie', group: 'sch', level: 'erscheinungsbild' },
+  { id: 'F20.2', code: 'F20.2', name: 'Katatone Schizophrenie', group: 'sch', level: 'erscheinungsbild' },
+  { id: 'F20.3', code: 'F20.3', name: 'Undifferenzierte Schizophrenie', group: 'sch', level: 'erscheinungsbild' },
+  // 10. Demenz (3)
+  { id: 'F00-F03', code: 'F00–F03 (Allg.)', name: 'Allgemeine Kriterien einer Demenz', group: 'dem', level: 'kriterien' },
+  { id: 'F00.0', code: 'F00.0', name: 'Demenz bei Alzheimer-Krankheit, früher Beginn (< 65 J.)', group: 'dem', level: 'kriterien' },
+  { id: 'F00.1', code: 'F00.1', name: 'Demenz bei Alzheimer-Krankheit, später Beginn (> 65 J.)', group: 'dem', level: 'kriterien' }
+];
+
+/* ============================================================================
+   2. KOMPLETTE ICD-10-KRITERIEN- & DIAGNOSESCHLÜSSEL-BANK (18 Sets)
+   ============================================================================ */
+const CRITERIA_BANK = {
+  MANIA_HYPOMANIA: {
+    title: 'ICD-10 Kriterienkatalog: Hypomanie (F30.0) & Manie (F30.1 / F30.2) / Bipolar (F31.0–F31.2)',
+    sections: [
+      {
+        heading: 'Eingangs- & Hauptmerkmale (A-Kriterium)',
+        items: [
+          { id: 'm_mood_hypo', text: 'Anhaltend leicht gehobene oder gereizte Stimmung (Hypomanie)' },
+          { id: 'm_mood_full', text: 'Situationsinadäquat stark gehobene, expansive oder gereizte Stimmung (Manie)' },
+          { id: 'm_energy', text: 'Gesteigerte Energie, Überaktivität oder körperliche Unruhe' }
+        ]
+      },
+      {
+        heading: 'Zusatzsymptome (B-Kriterium: mind. 3 bei Hypomanie; mind. 3 [bei gereizter Stimmung mind. 4] bei Manie)',
+        items: [
+          { id: 'm_talk', text: 'Gesteigerte Gesprächigkeit / Rededrang (Logorrhö)' },
+          { id: 'm_flight', text: 'Ideenflucht oder subjektives Gefühl von Gedankenrasen (oft ich-synton)' },
+          { id: 'm_distract', text: 'Konzentrationsschwierigkeiten, Ablenkbarkeit oder ständiger Planwechsel' },
+          { id: 'm_sleep', text: 'Vermindertes Schlafbedürfnis (z. B. nur 2–3 Stunden ohne Müdigkeit)' },
+          { id: 'm_libido', text: 'Gesteigerte Libido / sexuelle Energie' },
+          { id: 'm_reckless', text: 'Leichtsinniges, rücksichtsloses Verhalten oder übermässige Einkäufe' },
+          { id: 'm_social', text: 'Verlust sozialer Hemmungen / übermässige Vertraulichkeit' },
+          { id: 'm_grand', text: 'Überhöhte Selbsteinschätzung oder Grössenideen' }
+        ]
+      },
+      {
+        heading: 'Zeit-, Funktions-, Psychose- & Verlaufskriterien',
+        items: [
+          { id: 'm_t4d', text: 'Zeitkriterium Hypomanie: mindestens 4 aufeinanderfolgende Tage' },
+          { id: 'm_t7d', text: 'Zeitkriterium Manie: mindestens 1 Woche (oder Hospitalisierung erforderlich)' },
+          { id: 'm_func_mild', text: 'Keine schwere Störung von Berufstätigkeit oder sozialer Ablehnung (Hypomanie)' },
+          { id: 'm_func_sev', text: 'Schwere Beeinträchtigung der normalen Berufstätigkeit und sozialer Aktivitäten (Manie)' },
+          { id: 'm_psych', text: 'Psychotische Symptome: Wahn (z. B. Grössen-/Verfolgungswahn), Halluzinationen oder unverständliche Ideenflucht/Stupor' },
+          { id: 'm_single', text: 'Verlauf: Erste / einzelne Episode (noch keine frühere affektive Episode → F30)' },
+          { id: 'm_bipolar', text: 'Verlauf: Mindestens 1 frühere affektive Episode in der Vorgeschichte → F31!' },
+          { id: 'm_excl', text: 'Ausschluss: Keine organische Hirnerkrankung und keine Substanz-/Medikamentenwirkung' }
+        ]
+      }
+    ],
+    keyTitle: 'ICD-10 Diagnoseschlüssel (F30 vs. F31.0–F31.2)',
+    keyRows: [
+      { code: 'F30.0', rule: '≥ 4 Tage · leicht gehoben/gereizt + ≥ 3 Zusatzsymptome · KEIN schwerer Funktionseinbruch · KEINE Psychose · 1. Episode' },
+      { code: 'F30.1', rule: '≥ 1 Woche · stark gehoben/gereizt + Überaktivität + ≥ 3 (bzw. 4) Zusatzsymptome · SCHWERE Funktionsstörung · KEINE Psychose · 1. Episode' },
+      { code: 'F30.2', rule: 'Wie F30.1 + Wahn, Halluzinationen oder unverständliche Ideenflucht/manischer Stupor · 1. Episode' },
+      { code: 'F31.0', rule: 'Hypomanie-Kriterien (wie F30.0) + mindestens 1 frühere affektive Episode (depressiv, manisch, hypomanisch oder gemischt)' },
+      { code: 'F31.1', rule: 'Manie ohne Psychose (wie F30.1) + mindestens 1 frühere affektive Episode (auch frühere Manie zählt!)' },
+      { code: 'F31.2', rule: 'Manie mit Psychose (wie F30.2) + mindestens 1 frühere affektive Episode' }
+    ]
+  },
+
+  DEPRESSION: {
+    title: 'ICD-10 Kriterienkatalog: Depressive Episode (F32 / F33 / bipolar F31.3–F31.5)',
+    sections: [
+      {
+        heading: '3 Hauptsymptome (ICD-10)',
+        items: [
+          { id: 'd_h1', text: 'H1: Depressive, gedrückte Stimmung (meiste Zeit des Tages, fast jeden Tag, kaum umgebungsabhängig)' },
+          { id: 'd_h2', text: 'H2: Interessenverlust oder Freudlosigkeit (Anhedonie) an normalerweise angenehmen Aktivitäten' },
+          { id: 'd_h3', text: 'H3: Verminderter Antrieb oder gesteigerte Ermüdbarkeit' }
+        ]
+      },
+      {
+        heading: '7 Zusatzsymptome (ICD-10)',
+        items: [
+          { id: 'd_z1', text: 'Z1: Vermindertes Selbstvertrauen oder Selbstwertgefühl' },
+          { id: 'd_z2', text: 'Z2: Unbegründete Selbstvorwürfe oder ausgeprägte, unangemessene Schuldgefühle' },
+          { id: 'd_z3', text: 'Z3: Wiederkehrende Gedanken an Tod/Suizid oder suizidales Verhalten' },
+          { id: 'd_z4', text: 'Z4: Vermindertes Denk- oder Konzentrationsvermögen, Unschlüssigkeit/Unentschlossenheit' },
+          { id: 'd_z5', text: 'Z5: Psychomotorische Agitiertheit oder Hemmung (subjektiv oder objektiv)' },
+          { id: 'd_z6', text: 'Z6: Schlafstörungen jeder Art (z. B. Einschlaf-/Durchschlafstörung, Früherwachen)' },
+          { id: 'd_z7', text: 'Z7: Appetitverlust (oder gesteigerter Appetit) mit Gewichtsveränderung (und/oder pessimistische Zukunftsperspektiven)' }
+        ]
+      },
+      {
+        heading: 'Zeit-, Psychose-, Ausschluss- & Verlaufskriterien',
+        items: [
+          { id: 'd_t2w', text: 'Zeitkriterium: Symptome bestehen mindestens 2 Wochen lang' },
+          { id: 'd_psych', text: 'Psychotische Symptome: Wahnideen (z. B. Schuld-/Verarmungs-/hypochondrischer Wahn), Halluzinationen oder depressiver Stupor' },
+          { id: 'd_single', text: 'Verlauf: Erste / einzelne depressive Episode ohne frühere Manie → F32' },
+          { id: 'd_recur', text: 'Verlauf: ≥ 2 depressive Episoden (mit mehreren Monaten Intervall), keine Manie → F33' },
+          { id: 'd_bipolar', text: 'Verlauf: Mindestens 1 frühere manische, hypomanische oder gemischte Episode → F31.3–F31.5!' },
+          { id: 'd_excl', text: 'Ausschluss: Keine organische Hirnerkrankung und kein Substanzmissbrauch als Ursache' }
+        ]
+      }
+    ],
+    keyTitle: 'ICD-10 Diagnoseschlüssel (Schweregrad & Verlauf)',
+    keyRows: [
+      { code: 'F32.0 / F33.0', rule: 'Leicht: ≥ 2 Hauptsymptome + ≥ 1–2 Zusatzsymptome (Gesamt 4–5) · ≥ 2 Wochen · keine Psychose · Alltag mit Mühe fortführbar' },
+      { code: 'F32.1 / F33.1', rule: 'Mittelgradig: ≥ 2 Hauptsymptome + ≥ 3 Zusatzsymptome (Gesamt 6–7) · ≥ 2 Wochen · keine Psychose · deutliche Alltagsschwierigkeiten' },
+      { code: 'F32.2 / F33.2', rule: 'Schwer ohne Psychose: ALLE 3 Hauptsymptome + ≥ 4–5 Zusatzsymptome (Gesamt ≥ 8) · ≥ 2 Wochen · keine Psychose' },
+      { code: 'F32.3 / F33.3', rule: 'Schwer mit Psychose: ALLE 3 Hauptsymptome + ≥ 4–5 Zusatzsymptome + Wahn, Halluzinationen oder depressiver Stupor' },
+      { code: 'F31.3', rule: 'Bipolar, ggw. leichte ODER mittelgradige depressive Episode (+ frühere Manie/Hypomanie/gemischte Episode)' },
+      { code: 'F31.4', rule: 'Bipolar, ggw. schwere depressive Episode OHNE psychotische Symptome (+ frühere Manie/Hypomanie/gemischte Episode)' },
+      { code: 'F31.5', rule: 'Bipolar, ggw. schwere depressive Episode MIT psychotischen Symptomen (+ frühere Manie/Hypomanie/gemischte Episode)' }
+    ]
+  },
+
+  BIPOLAR_MIXED: {
+    title: 'ICD-10 Kriterienkatalog: Bipolare affektive Störung, gemischte Episode (F31.6)',
+    sections: [
+      {
+        heading: 'Kernsymptomatik & Verlauf',
+        items: [
+          { id: 'mx_prior', text: 'Vorgeschichte: Mindestens 1 frühere gesicherte manische, hypomanische, depressive oder gemischte Episode' },
+          { id: 'mx_both', text: 'Gegenwärtig: Gleichzeitiges Auftreten ODER rascher Wechsel (innerhalb von Stunden) manischer/hypomanischer und depressiver Symptome' },
+          { id: 'mx_t2w', text: 'Zeitkriterium: Beide Symptomgruppen sind während des grössten Teils der Episode über mindestens 2 Wochen ausgeprägt vorhanden' },
+          { id: 'mx_excl', text: 'Ausschluss: Nicht durch organische Erkrankung oder psychotrope Substanzen bedingt' }
+        ]
+      }
+    ],
+    keyTitle: 'ICD-10 Diagnoseschlüssel (F31.6 vs. F38.0)',
+    keyRows: [
+      { code: 'F31.6', rule: 'Gemischte Episode (≥ 2 Wochen) + mindestens 1 frühere affektive Episode → Bipolare affektive Störung' },
+      { code: 'F38.0', rule: 'Einzelne gemischte affektive Episode OHNE frühere Episode (in KP1 nicht als eigener Fokuscode)' }
+    ]
+  },
+
+  ANGST_PHOBIE: {
+    title: 'ICD-10 Kriterienkatalog: Phobische Störungen (F40.00, F40.01, F40.1, F40.2)',
+    sections: [
+      {
+        heading: 'Allgemeine Phobie-Kriterien & Spezifika',
+        items: [
+          { id: 'p_prim', text: 'Psychische, verhaltensbezogene oder vegetative Symptome sind primär Ausdruck von Angst (nicht sekundär zu Wahn/Zwang)' },
+          { id: 'p_avoid', text: 'Vermeidung der phobischen Situation/des Objekts ist (oder war) ein hervortretendes Symptom' },
+          { id: 'p_agora', text: 'Agoraphobie: Angst in mind. 2 Situationen (Menschenmengen, öffentliche Plätze, weites Reisen, allein reisen; Flucht erschwert/keine Hilfe)' },
+          { id: 'p_panic', text: 'Zusätzlich wiederkehrende Panikattacken (→ 5. Stelle .01; Phobie hat Vorrang vor F41.0!)' },
+          { id: 'p_soz', text: 'Soziale Phobie: Furcht vor prüfender Beobachtung/negativer Bewertung in kleineren Gruppen (Erröten, Zittern, Übelkeit; als übertrieben erkannt)' },
+          { id: 'p_spez', text: 'Spezifische Phobie: Angst streng auf ein umschriebenes Objekt/eine spezifische Situation begrenzt + erhebliches Leiden' }
+        ]
+      }
+    ],
+    keyTitle: 'ICD-10 Diagnoseschlüssel & Hierarchieregel (F40)',
+    keyRows: [
+      { code: 'F40.00', rule: 'Agoraphobie (≥ 2 typische Situationen + Vermeidung) OHNE Panikstörung' },
+      { code: 'F40.01', rule: 'Agoraphobie MIT Panikstörung (Hierarchieregel: Phobie hat Vorrang vor F41.0!)' },
+      { code: 'F40.1', rule: 'Soziale Phobien (kleinere Gruppen, Bewertungsangst + Vermeidung; bei Überschneidung hat Agoraphobie Vorrang)' },
+      { code: 'F40.2', rule: 'Spezifische (isolierte) Phobien (umschriebenes Objekt/Situation + Vermeidung; Krankheitsängste → F45.2!)' }
+    ]
+  },
+
+  ANGST_ANDERE: {
+    title: 'ICD-10 Kriterienkatalog: Panikstörung (F41.0) & Generalisierte Angststörung (F41.1)',
+    sections: [
+      {
+        heading: 'Panikstörung (F41.0) – Bedingungen',
+        items: [
+          { id: 'a_p_freq', text: 'Mehrere schwere vegetative Angstanfälle (Panikattacken) innerhalb von etwa 1 Monat' },
+          { id: 'a_p_nodanger', text: 'Auftreten unter Umständen ohne objektive Gefahr' },
+          { id: 'a_p_unpred', text: 'Nicht auf bekannte oder vorhersehbare Situationen begrenzt (spontan/unerwartet)' },
+          { id: 'a_p_free', text: 'Vergleichsweise angstfreie Zeiträume zwischen den Attacken (Erwartungsangst häufig)' },
+          { id: 'a_p_excl', text: 'Ausschluss: Keine F40-Phobie als Hauptursache und keine primäre depressive Episode' }
+        ]
+      },
+      {
+        heading: 'Generalisierte Angststörung (F41.1) – Bedingungen',
+        items: [
+          { id: 'a_g_dur', text: 'Primäre Angstsymptome an den meisten Tagen über mehrere Wochen, meist mehrere Monate (frei flottierend)' },
+          { id: 'a_g_worry', text: 'Befürchtungen: Sorgen über zukünftiges Unglück, Nervosität, Konzentrationsschwierigkeiten' },
+          { id: 'a_g_motor', text: 'Motorische Spannung: körperliche Unruhe, Spannungskopfschmerz, Zittern, Unfähigkeit zu entspannen' },
+          { id: 'a_g_veg', text: 'Vegetative Übererregbarkeit: Benommenheit, Schwitzen, Tachykardie/Tachypnoe, Oberbauchbeschwerden, Schwindel, Mundtrockenheit' },
+          { id: 'a_g_excl', text: 'Ausschluss: Kriterien für Depression (F32), Phobie (F40), Panikstörung (F41.0) oder Zwang (F42) nicht voll erfüllt' }
+        ]
+      }
+    ],
+    keyTitle: 'ICD-10 Diagnoseschlüssel (F41.0 vs. F41.1 vs. F40.01)',
+    keyRows: [
+      { code: 'F41.0', rule: 'Mehrere spontane, unerwartete Panikattacken in ~1 Monat · ohne F40-Phobie · angstfreie Intervalle' },
+      { code: 'F41.1', rule: 'Anhaltende frei flottierende Angst über Wochen/Monate mit Befürchtungen + motorischer Spannung + vegetativer Übererregbarkeit' },
+      { code: 'F40.01', rule: 'Wenn Panikattacken im Rahmen einer etablierten Agoraphobie auftreten → Phobie hat Vorrang!' }
+    ]
+  },
+
+  ZWANG: {
+    title: 'ICD-10 Kriterienkatalog: Zwangsstörung (F42.0, F42.1, F42.2)',
+    sections: [
+      {
+        heading: 'Alle 6 Pflichtkriterien nach ICD-10',
+        items: [
+          { id: 'z_t2w', text: 'Zeitkriterium: Zwangsgedanken und/oder -handlungen an den meisten Tagen über mindestens 2 Wochen' },
+          { id: 'z_own', text: 'Als eigene Gedanken oder Impulse erkannt (nicht von aussen eingegeben → sonst Ich-Störung!)' },
+          { id: 'z_res', text: 'Gegen wenigstens einen Gedanken oder eine Handlung wird noch erfolglos Widerstand geleistet' },
+          { id: 'z_nopl', text: 'Ausführung ist an sich nicht angenehm (kurzfristige Spannungsreduktion gilt nicht als Lustgewinn)' },
+          { id: 'z_rep', text: 'Gedanken, Vorstellungen oder Impulse wiederholen sich in unangenehmer, stereotyper Weise' },
+          { id: 'z_imp', text: 'Steht ganz im Vordergrund, beeinträchtigt Tagesablauf und verursacht erhebliches Leiden (Ausschluss Schizophrenie/Depression)' }
+        ]
+      }
+    ],
+    keyTitle: 'ICD-10 Diagnoseschlüssel (Subtypen F42)',
+    keyRows: [
+      { code: 'F42.0', rule: 'Alle 6 Kriterien erfüllt · vorwiegend Zwangsgedanken, Zwangsimpulse oder Grübelzwang (keine dominierenden Rituale)' },
+      { code: 'F42.1', rule: 'Alle 6 Kriterien erfüllt · vorwiegend Zwangshandlungen / Zwangsrituale (z. B. Kontroll-, Wasch-, Ordnungszwang)' },
+      { code: 'F42.2', rule: 'Alle 6 Kriterien erfüllt · Zwangsgedanken und Zwangshandlungen gemischt (häufigste Form, ca. 75 %)' }
+    ]
+  },
+
+  BELASTUNG: {
+    title: 'ICD-10 Kriterienkatalog: Reaktionen auf schwere Belastungen & Anpassungsstörungen (F43.0–F43.2)',
+    sections: [
+      {
+        heading: 'F43.0 Akute Belastungsreaktion',
+        items: [
+          { id: 'b_abr_trig', text: 'Aussergewöhnliche körperliche oder seelische Belastung bei psychisch nicht manifest gestörter Person' },
+          { id: 'b_abr_lat', text: 'Unmittelbarer Beginn (Minuten bis Stunden nach Ereignis)' },
+          { id: 'b_abr_sym', text: 'Initiale Betäubung (Bewusstseinseinengung, Desorientiertheit), dann rasch wechselnd Angst/Depression/Ärger/Rückzug/Überaktivität' },
+          { id: 'b_abr_dur', text: 'Vorübergehende Dauer: Abklingen nach Stunden bis maximal 3 Tagen' }
+        ]
+      },
+      {
+        heading: 'F43.1 Posttraumatische Belastungsstörung (PTBS – Fokus)',
+        items: [
+          { id: 'b_pt_trig', text: 'Zwingendes Traumakriterium: Ereignis aussergewöhnlicher Bedrohung / katastrophenartigen Ausmasses' },
+          { id: 'b_pt_intr', text: 'Wiedererleben / Intrusionen: sich aufdrängende Erinnerungen, Flashbacks, Alpträume' },
+          { id: 'b_pt_av', text: 'Vermeidung traumaassoziierter Reize + emotionale Taubheit (Numbing), Gleichgültigkeit, Anhedonie' },
+          { id: 'b_pt_hyp', text: 'Hyperarousal (vegetative Übererregtheit): Vigilanzsteigerung, übermässige Schreckhaftigkeit, Schlaflosigkeit' },
+          { id: 'b_pt_lat', text: 'Zeitkriterium: Latenz von Wochen bis Monaten (i. d. R. < 6 Mon.), Symptomatik dauert > 1 Monat an' }
+        ]
+      },
+      {
+        heading: 'F43.2 Anpassungsstörungen',
+        items: [
+          { id: 'b_anp_trig', text: 'Identifizierbare psychosoziale Belastung / einschneidende Lebensveränderung (kein katastrophales Extremtrauma nötig)' },
+          { id: 'b_anp_time', text: 'Beginn innerhalb von 1 Monat nach Ereignis; Dauer meist ≤ 6 Monate (Ausnahme F43.21 bis 2 Jahre)' },
+          { id: 'b_anp_sym', text: 'Subjektive Bedrängnis, affektive Symptome (Depression, Angst, Sorgen) & Beeinträchtigung der Alltagsroutine (keine normale Trauer/andere Störung)' }
+        ]
+      }
+    ],
+    keyTitle: 'ICD-10 Diagnoseschlüssel (Auslöser × Latenz × Dauer)',
+    keyRows: [
+      { code: 'F43.0', rule: 'Aussergewöhnliche Belastung · Latenz Minuten–Stunden · Dauer ≤ 3 Tage · initiale Betäubung + rascher Symptomwechsel' },
+      { code: 'F43.1', rule: 'Katastrophales Trauma · Latenz Wochen–Monate · Dauer > 1 Monat · Intrusionen + Vermeidung/Numbing + Hyperarousal' },
+      { code: 'F43.2', rule: 'Lebensveränderung · Latenz ≤ 1 Monat · Dauer meist ≤ 6 Monate · gestörte Anpassung, Kriterien anderer Störungen nicht erfüllt' },
+      { code: 'F62.0', rule: 'Katastrophale Extrembelastung (Folter, KZ, Geiselhaft) · Mindestdauer ≥ 2 Jahre · meist irreversibel' }
+    ]
+  },
+
+  ALKOHOL_ABH: {
+    title: 'ICD-10 Leitlinien: Alkoholabhängigkeitssyndrom (F10.2) – 6 Kriterien (Tab. B-12.3)',
+    sections: [
+      {
+        heading: 'Die 6 ICD-10-Abhängigkeitskriterien (mind. 3 über ≥ 1 Monat oder wiederholt im letzten Jahr)',
+        items: [
+          { id: 's_1', text: '1. Starkes Verlangen oder eine Art Zwang, Alkohol zu konsumieren (Craving)' },
+          { id: 's_2', text: '2. Verminderte Kontrollfähigkeit bezüglich Beginn, Beendigung und Menge des Konsums' },
+          { id: 's_3', text: '3. Körperliches Entzugssyndrom bei Beendigung/Reduktion (oder Konsum zur Linderung von Entzug)' },
+          { id: 's_4', text: '4. Nachweis einer Toleranz (höhere Dosen erforderlich für die gleiche Wirkung)' },
+          { id: 's_5', text: '5. Fortschreitende Vernachlässigung anderer Vergnügen oder Interessen (hoher Zeitaufwand)' },
+          { id: 's_6', text: '6. Anhaltender Konsum trotz Nachweis eindeutiger schädlicher Folgen (körperlich, psychisch oder sozial)' }
+        ]
+      }
+    ],
+    keyTitle: 'ICD-10 Diagnoseschlüssel F10 (Substanz × klinisches Erscheinungsbild)',
+    keyRows: [
+      { code: 'F10.0', rule: 'Akute Intoxikation (vorübergehender Rauschzustand)' },
+      { code: 'F10.1', rule: 'Schädlicher Gebrauch (nachweisbare Gesundheitsschädigung, aber < 3 Abhängigkeitskriterien)' },
+      { code: 'F10.2', rule: 'Abhängigkeitssyndrom: ≥ 3 der 6 Kriterien über ≥ 1 Monat (oder wiederholt im Jahr)' },
+      { code: 'F10.3 / .4 / .5', rule: '.3 Entzugssyndrom (vegetativ) · .4 Entzug mit Delir (Desorientiertheit/Halluzinationen) · .5 Psychotische Störung (Halluzinose)' }
+    ]
+  },
+
+  ESSSTOERUNG: {
+    title: 'ICD-10 Kriterienkatalog: Anorexia nervosa (F50.00 / F50.01) & Bulimia nervosa (F50.2)',
+    sections: [
+      {
+        heading: 'Anorexia nervosa (F50.0) – 5 ICD-10-Kriterien',
+        items: [
+          { id: 'e_an_wt', text: '1. Tatsächliches Körpergewicht ≥ 15 % unter Norm ODER BMI ≤ 17,5 kg/m²' },
+          { id: 'e_an_self', text: '2. Selbst herbeigeführter Gewichtsverlust durch Vermeidung hochkalorischer Nahrung (± aktive Massnahmen)' },
+          { id: 'e_an_body', text: '3. Körperschemastörung («zu dick» trotz Untergewicht), tiefe Angst vor Gewichtszunahme, niedrige Gewichtsschwelle' },
+          { id: 'e_an_endo', text: '4. Umfassende endokrine Störung (Frauen: Amenorrhö; Männer: Libido-/Potenzverlust)' },
+          { id: 'e_an_pub', text: '5. Bei Beginn vor Pubertät: verzögerte/gehemmte pubertäre Entwicklungsschritte' },
+          { id: 'e_an_purge', text: 'Subtyp-Entscheidung: Aktive Gegenmassnahmen (Erbrechen, Laxanzien, ggf. Essanfälle) vorhanden → F50.01' }
+        ]
+      },
+      {
+        heading: 'Bulimia nervosa (F50.2) – 4 ICD-10-Kriterien',
+        items: [
+          { id: 'e_bu_binge', text: 'A. Häufige Essattacken: mindestens 2× pro Woche über einen Zeitraum von 3 Monaten' },
+          { id: 'e_bu_crave', text: 'B. Andauernde Beschäftigung mit Essen, unwiderstehliche Gier oder Esszwang' },
+          { id: 'e_bu_comp', text: 'C. Mindestens 1 gegensteuernde Massnahme (Erbrechen, Laxanzien, Hungerperioden, Appetitzügler/Diuretika)' },
+          { id: 'e_bu_body', text: 'D. Selbstwahrnehmung als «zu dick» + sich aufdrängende Furcht vor Gewichtszunahme (bei meist Normalgewicht!)' }
+        ]
+      }
+    ],
+    keyTitle: 'ICD-10 Diagnoseschlüssel (F50.00 vs. F50.01 vs. F50.2)',
+    keyRows: [
+      { code: 'F50.00', rule: 'Anorexie-Kriterien erfüllt (BMI ≤ 17,5) · KEINE aktiven Purging-Massnahmen (rein restriktiv / Sport)' },
+      { code: 'F50.01', rule: 'Anorexie-Kriterien erfüllt (BMI ≤ 17,5) · MIT aktiven Gegenmassnahmen (Erbrechen, Laxanzien, ggf. Essanfälle)' },
+      { code: 'F50.2', rule: 'Bulimia nervosa: ≥ 2 Essattacken/Wo. über 3 Monate + Gegenmassnahmen + Körperschemastörung · KEIN deutliches Untergewicht (BMI > 17,5)' }
+    ]
+  },
+
+  PS_ALLG: {
+    title: 'ICD-10 Allgemeine Kriterien einer Persönlichkeitsstörung (F60 – alle 6 erforderlich)',
+    sections: [
+      {
+        heading: 'Die 6 allgemeinen ICD-10-Kriterien (Ebene 1)',
+        items: [
+          { id: 'ps_1', text: '1. Deutliche Normabweichung in MEHR ALS EINEM von 4 Bereichen: Kognition, Affektivität, Impulskontrolle, zwischenmenschliche Beziehungen' },
+          { id: 'ps_2', text: '2. Verhalten ist situationsübergreifend unflexibel, unangepasst oder unzweckmässig' },
+          { id: 'ps_3', text: '3. Persönlicher Leidensdruck UND/ODER nachteiliger Einfluss auf die soziale Umwelt' },
+          { id: 'ps_4', text: '4. Stabil, von langer Dauer, Beginn im späten Kindesalter oder in der Adoleszenz' },
+          { id: 'ps_5', text: '5. Nicht durch das Vorliegen oder die Folge einer anderen psychischen Störung erklärbar' },
+          { id: 'ps_6', text: '6. Ausschluss einer organischen Erkrankung, Verletzung oder Funktionsstörung des Gehirns' }
+        ]
+      }
+    ],
+    keyTitle: 'ICD-10 Diagnoseschlüssel (F60 vs. F62.0 vs. F07.0)',
+    keyRows: [
+      { code: 'F60', rule: 'Alle 6 allgemeinen Kriterien erfüllt (Beginn Kindheit/Adoleszenz, > 1 Bereich, unflexibel, kein organischer Grund)' },
+      { code: 'F62.0', rule: 'Persönlichkeitsänderung erst NACH katastrophaler Extrembelastung (≥ 2 Jahre) bei zuvor unauffälliger Persönlichkeit' },
+      { code: 'F07.0', rule: 'Persönlichkeitsänderung infolge einer Hirnerkrankung oder Hirnschädigung' }
+    ]
+  },
+
+  SCHIZO_ALLG: {
+    title: 'ICD-10 Allgemeine Kriterien einer Schizophrenie (F20)',
+    sections: [
+      {
+        heading: 'Symptomgruppen 1–4 (Erstrang-nah: mind. 1 eindeutiges Symptom reicht!)',
+        items: [
+          { id: 'sc_1', text: 'Gruppe 1: Gedankenlautwerden, Gedankeneingebung, Gedankenentzug oder Gedankenausbreitung' },
+          { id: 'sc_2', text: 'Gruppe 2: Kontroll-/Beeinflussungswahn, Gefühl des Gemachten oder Wahnwahrnehmungen' },
+          { id: 'sc_3', text: 'Gruppe 3: Kommentierende oder dialogische Stimmen' },
+          { id: 'sc_4', text: 'Gruppe 4: Anhaltender, kulturell unangemessener oder völlig unrealistischer (bizarrer) Wahn' }
+        ]
+      },
+      {
+        heading: 'Symptomgruppen 5–8 (mind. 2 Symptome erforderlich, falls Gruppen 1–4 nicht erfüllt)',
+        items: [
+          { id: 'sc_5', text: 'Gruppe 5: Anhaltende Halluzinationen jeder Sinnesmodalität' },
+          { id: 'sc_6', text: 'Gruppe 6: Gedankenabreissen oder -einschiebungen (Zerfahrenheit, Danebenreden, Neologismen)' },
+          { id: 'sc_7', text: 'Gruppe 7: Katatone Symptome (Erregung, Haltungsstereotypien, Negativismus, Stupor, wächserne Biegsamkeit)' },
+          { id: 'sc_8', text: 'Gruppe 8: Negative Symptome (Apathie, Sprachverarmung/Alogie, verflachter/inadäquater Affekt)' }
+        ]
+      },
+      {
+        heading: 'Zeit- & Ausschlusskriterien',
+        items: [
+          { id: 'sc_t1m', text: 'Zeitkriterium: Symptome fast ständig während mindestens 1 Monats (NICHT 6 Monate!)' },
+          { id: 'sc_excl', text: 'Ausschluss: Keine eindeutige Gehirnerkrankung, keine Intoxikation, kein Entzug, keine primär affektive Episode' }
+        ]
+      }
+    ],
+    keyTitle: 'ICD-10 Diagnoseschlüssel (F20 vs. F22 vs. F23 vs. F25)',
+    keyRows: [
+      { code: 'F20', rule: '≥ 1 Symptom aus Gr. 1–4 ODER ≥ 2 Symptome aus Gr. 5–8 · fast ständig ≥ 1 Monat · kein organischer/Substanz-Auslöser' },
+      { code: 'F23', rule: 'Akuter Beginn (≤ 2 Wo.), schizophreniforme Symptome dauern < 1 Monat an' },
+      { code: 'F22', rule: 'Ausschliesslich anhaltender Wahn ≥ 3 Monate ohne Halluzinationen und ohne bizarres Verhalten' },
+      { code: 'F25', rule: 'Affektive UND schizophrene Symptome treten überlappend in derselben Episode auf' }
+    ]
+  },
+
+  DEMENZ: {
+    title: 'ICD-10 Kriterienkatalog: Demenz allgemein (F00–F03) & Alzheimer-Demenz (F00.0 / F00.1)',
+    sections: [
+      {
+        heading: 'Allgemeine Demenzkriterien (F00–F03)',
+        items: [
+          { id: 'dm_mem', text: '1. Abnahme des Gedächtnisses (Aufnahme, Speicherung, Wiedergabe neuer, später auch alter Infos)' },
+          { id: 'dm_thk', text: '2. Abnahme weiterer höherer kortikaler Funktionen (Denken, Urteilsvermögen, Orientierung, Sprache, Praxie)' },
+          { id: 'dm_adl', text: '3. Ausmass beeinträchtigt persönliche Aktivitäten des täglichen Lebens (Waschen, Ankleiden, Essen, Hygiene)' },
+          { id: 'dm_clr', text: '4. Ungetrübtes (klares) Bewusstsein (Abgrenzung zum Delir F05!)' },
+          { id: 'dm_aff', text: '5. Begleitend (teils vorausgehend): Verminderung von Affektkontrolle, Motivation oder Sozialverhalten' },
+          { id: 'dm_t6m', text: '6. Mindestdauer: Symptome und Beeinträchtigungen bestehen seit mindestens 6 Monaten (> 6 Monate)' }
+        ]
+      },
+      {
+        heading: 'Spezifische Alzheimer-Kriterien (F00.0 vs. F00.1)',
+        items: [
+          { id: 'dm_insid', text: 'Schleichender Beginn mit langsamer, stetiger Verschlechterung über Jahre' },
+          { id: 'dm_excl', text: 'Ausschluss anderer systemischer/zerebraler Ursachen (z. B. TSH, Vit. B12, Hydrozephalus) & kein apoplektischer Beginn / frühe fokale Herdzeichen' },
+          { id: 'dm_early', text: 'F00.0 Früher Beginn (< 65 J.): relativ rasche Verschlechterung, früh Aphasie, Agraphie, Alexie, Apraxie' },
+          { id: 'dm_late', text: 'F00.1 Später Beginn (> 65 J., oft späte 70er): langsamere Progression, Gedächtnisstörungen im Vordergrund' }
+        ]
+      }
+    ],
+    keyTitle: 'ICD-10 Diagnoseschlüssel (F00–F03, F00.0, F00.1 vs. Delir/MCI)',
+    keyRows: [
+      { code: 'F00–F03', rule: 'Gedächtnis- + Denkabnahme + Alltagsbeeinträchtigung + klares Bewusstsein + Dauer > 6 Monate' },
+      { code: 'F00.0', rule: 'Alzheimer-Kriterien + Beginn VOR dem 65. Lebensjahr (rascher, früh Aphasie/Apraxie/Alexie/Agraphie)' },
+      { code: 'F00.1', rule: 'Alzheimer-Kriterien + Beginn NACH dem 65. Lebensjahr (langsamer, Gedächtnisstörung führend)' },
+      { code: 'Delir / MCI', rule: 'Delir (F05): plötzlich, Bewusstseinstrübung, < 1 Monat · MCI: Alltags-Selbstständigkeit bleibt erhalten' }
+    ]
+  }
+};
+
+/* ============================================================================
+   3. FALLVIGNETTEN-DATENBANK (Schritt 1: Fälle 1–10 · F30.0–F31.6)
+   ============================================================================ */
+const CASES = [
+  // FALL 1: F30.0
+  {
+    id: 1,
+    targetIds: ['F30.0'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Herr L. (31) – «So produktiv wie seit Jahren nicht»',
+    level: 'kriterien',
+    criteriaKey: 'MANIA_HYPOMANIA',
+    metCriteria: ['m_mood_hypo', 'm_energy', 'm_talk', 'm_distract', 'm_sleep', 'm_social', 'm_t4d', 'm_func_mild', 'm_single', 'm_excl'],
+    vignette: 'Herr L., 31-jähriger Grafiker, wird auf Wunsch seiner Partnerin erstmals ambulant vorgestellt. Seit genau sechs Tagen sei seine Stimmung auffallend heiter und leicht gereizt, sobald man ihn unterbreche. Er habe deutlich mehr Energie als üblich, schlafe nur noch vier statt sieben Stunden ohne tagsüber müde zu sein, rede auffallend viel und schnell und beginne gleichzeitig mehrere neue Kreativprojekte, wobei er sich leicht ablenken lasse. Gegenüber Kunden trete er ungewöhnlich vertraulich auf. Seine reguläre Arbeit im Studio erledige er bislang weiterhin zuverlässig und ohne soziale Ablehnung oder grössere Konflikte. Wahnideen oder Halluzinationen bestehen nicht. Eine frühere depressive, manische oder hypomanische Episode gab es in seinem Leben noch nie; Drogenkonsum und körperliche Erkrankungen wurden ausgeschlossen.',
+    evidence: ['Seit genau sechs Tagen', 'auffallend heiter und leicht gereizt', 'deutlich mehr Energie', 'schlafe nur noch vier statt sieben Stunden', 'rede auffallend viel und schnell', 'leicht ablenken', 'ungewöhnlich vertraulich', 'Arbeit im Studio erledige er bislang weiterhin zuverlässig', 'Wahnideen oder Halluzinationen bestehen nicht', 'frühere depressive, manische oder hypomanische Episode gab es in seinem Leben noch nie'],
+    hint: 'Prüfe Dauer (≥ 4 Tage vs. ≥ 1 Woche), Funktionsniveau im Alltag und ob es bereits frühere affektive Episoden gab.',
+    summaryNote: 'Erste affektive Episode über 6 Tage (≥ 4 Tage) mit leicht gehobener/gereizter Stimmung, gesteigerter Energie und 4 Zusatzsymptomen ohne schweren Funktionseinbruch und ohne Psychose → F30.0 Hypomanie.',
+    deepening: [
+      {
+        q: 'Welche Änderung bringt die ICD-11 bei der Kategorie «Manische Episode» (vormals F30) im Vergleich zur ICD-10?',
+        options: [
+          'Die Mindestdauer einer Hypomanie wird von vier Tagen auf zwei Wochen erhöht.',
+          'Die eigenständige Kategorie Manie entfällt; eine einzelne manische Episode genügt für Bipolar Typ I.',
+          'Psychotische Symptome können neu bereits im Rahmen einer Hypomanie codiert werden.',
+          'Bipolare Störungen werden in der ICD-11 unter den schizoaffektiven Störungen eingeordnet.'
+        ],
+        correct: 1,
+        expl: 'In der ICD-11 entfällt die isolierte Diagnose «Manische Episode»: Bereits eine einzelne manische oder gemischte Episode reicht für Bipolar Typ I (6A60). Zudem ist erhöhte Energie/Aktivität zwingend als 2. Hauptkriterium gefordert.'
+      },
+      {
+        q: 'Wie hoch ist die Lebenszeitprävalenz bipolarer Störungen insgesamt laut Vorlesung ungefähr?',
+        options: [
+          'Zwischen 10 und 20 Prozent der Bevölkerung.',
+          'Unter 0,5 Prozent der Bevölkerung.',
+          'Zwischen 3 und 6 Prozent der Bevölkerung.',
+          'Etwa 25 Prozent bei Frauen und 5 Prozent bei Männern.'
+        ],
+        correct: 2,
+        expl: 'Bipolare Störungen haben eine Lebenszeitprävalenz von ca. 3–6 % (Bipolar I ~1 %, Bipolar II ~2–3 %) bei weitgehend ausgeglichenem Geschlechterverhältnis (1:1).'
+      }
+    ]
+  },
+
+  // FALL 2: F30.1
+  {
+    id: 2,
+    targetIds: ['F30.1'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Frau M. (26) – «Alles ist möglich, Schlaf ist Zeitverschwendung»',
+    level: 'kriterien',
+    criteriaKey: 'MANIA_HYPOMANIA',
+    metCriteria: ['m_mood_full', 'm_energy', 'm_talk', 'm_flight', 'm_distract', 'm_sleep', 'm_reckless', 'm_social', 'm_grand', 'm_t7d', 'm_func_sev', 'm_single', 'm_excl'],
+    vignette: 'Frau M., 26-jährige Juristin, wird nach zehn Tagen eskalierender Symptomatik von ihrer Familie in die Klinik gebracht. Ihre Stimmung ist situationsunangemessen euphorisch-expansiv und kippt bei Widerspruch abrupt in Gereiztheit. Sie schläft seit über einer Woche kaum noch zwei Stunden pro Nacht, spricht ohne Punkt und Komma (Logorrhö) und springt im Gespräch ideenflüchtig von Thema zu Thema, was sie selbst als geniale geistige Höchstleistung erlebt. Sie gab in einer Woche 18 000 Franken für Luxusartikel aus, hielt fremde Passanten für künftige Geschäftspartner und erschien seit fünf Tagen nicht mehr im Büro, sodass ihr die fristlose Kündigung droht. Wahngewissheit oder Halluzinationen liegen nicht vor. Es handelt sich um ihre allererste psychische Auffälligkeit überhaupt; Labor, Drogenscreening und somatischer Befund sind unauffällig.',
+    evidence: ['nach zehn Tagen', 'situationsunangemessen euphorisch-expansiv', 'kaum noch zwei Stunden pro Nacht', 'spricht ohne Punkt und Komma (Logorrhö)', 'ideenflüchtig', '18 000 Franken für Luxusartikel', 'erschien seit fünf Tagen nicht mehr im Büro', 'Wahngewissheit oder Halluzinationen liegen nicht vor', 'allererste psychische Auffälligkeit überhaupt'],
+    hint: 'Achte auf die Dauer (> 1 Woche), den schweren beruflichen/sozialen Einbruch, fehlende Psychose und die leere Vorgeschichte.',
+    summaryNote: 'Erste Episode über 10 Tage (≥ 1 Woche) mit schwerer sozialer/beruflicher Beeinträchtigung, Logorrhö, Ideenflucht, Schlafbedürfnis↓ und Enthemmung ohne psychotische Symptome → F30.1 Manie ohne psychotische Symptome.',
+    deepening: [
+      {
+        q: 'Welches Symptom tritt bei einer Manie gemäss Vorlesung (Abb. B-1.23) am häufigsten auf?',
+        options: [
+          'Ablenkbarkeit, dicht gefolgt von Ideenflucht und Logorrhö.',
+          'Systematisierter Verfolgungswahn, dicht gefolgt von Stimmenhören.',
+          'Hypersexualität, dicht gefolgt von Alkoholmissbrauch.',
+          'Katatoner Stupor, dicht gefolgt von Mutismus.'
+        ],
+        correct: 0,
+        expl: 'In Abb. B-1.23 führen Ablenkbarkeit (~98 %), Ideenflucht (~97 %) und Logorrhö (~96 %), noch vor Euphorie (~92 %) und Schlafstörungen (~90 %).'
+      },
+      {
+        q: 'Wie erleben Patientinnen und Patienten eine manische Ideenflucht typischerweise?',
+        options: [
+          'Als von aussen eingegebene fremde Gedanken (Ich-Störung).',
+          'Als quälende, als unsinnig erkannte Zwangsgedanken.',
+          'Als unangenehme Denkhemmung mit starkem Leidensdruck.',
+          'Meist ich-synton als angenehme geistige Leistungssteigerung.'
+        ],
+        correct: 3,
+        expl: 'Die manische Ideenflucht wird im Unterschied zu Zwangsgedanken oder Gedankeneingebung meist ich-synton als erhöhte Kreativität und Leistungsfähigkeit erlebt.'
+      }
+    ]
+  },
+
+  // FALL 3: F30.2
+  {
+    id: 3,
+    targetIds: ['F30.2'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Herr K. (29) – «Ich bin der auserwählte Friedensstifter»',
+    level: 'kriterien',
+    criteriaKey: 'MANIA_HYPOMANIA',
+    metCriteria: ['m_mood_full', 'm_energy', 'm_talk', 'm_flight', 'm_sleep', 'm_grand', 'm_t7d', 'm_func_sev', 'm_psych', 'm_single', 'm_excl'],
+    vignette: 'Herr K., 29 Jahre, wird nach zwölf Tagen akuter Veränderung notfallmässig stationär aufgenommen. Er ist hochgradig euphorisch, ununterbrochen in Bewegung, schläft seit über einer Woche fast gar nicht und spricht extrem laut, schnell und kaum unterbrechbar. Er ist felsenfest und unkorrigierbar davon überzeugt, direkt von höheren Mächten beauftragt worden zu sein, innerhalb einer Woche den Weltfrieden zu stiften, und hört nachts eine lobende Stimme, die ihm geheime Missionen bestätigt. Im Beruf ist er seit zehn Tagen vollständig arbeitsunfähig, da er im Grossraumbüro auf Tische stieg und Reden hielt. In seiner bisherigen Lebensgeschichte traten niemals depressive, hypomanische oder manische Episoden auf; ein Drogenscreening sowie eine neurologische Abklärung blieben ohne Befund.',
+    evidence: ['nach zwölf Tagen', 'hochgradig euphorisch, ununterbrochen in Bewegung', 'schläft seit über einer Woche fast gar nicht', 'spricht extrem laut, schnell und kaum unterbrechbar', 'felsenfest und unkorrigierbar davon überzeugt, direkt von höheren Mächten beauftragt', 'hört nachts eine lobende Stimme', 'seit zehn Tagen vollständig arbeitsunfähig', 'niemals depressive, hypomanische oder manische Episoden'],
+    hint: 'Erste manische Episode (≥ 1 Woche) plus unkorrigierbarer Grössenwahn und akustische Halluzinationen.',
+    summaryNote: 'Vollbild einer ersten manischen Episode (12 Tage) mit stimmungskongruentem Grössenwahn und akustischen Halluzinationen → F30.2 Manie mit psychotischen Symptomen.',
+    deepening: [
+      {
+        q: 'Welche psychische Störung gehört im Erwachsenenalter laut Tab. 15 zu den zentralen Differenzialdiagnosen bipolarer/manischer Störungen?',
+        options: [
+          'Eine isolierte Tierphobie ohne weitere Begleitsymptomatik.',
+          'Eine anhaltende somatoforme Schmerzstörung.',
+          'Eine Schizophrenie oder eine schizoaffektive Episode.',
+          'Eine reine Dyslexie mit Beginn in der Primarschule.'
+        ],
+        correct: 2,
+        expl: 'Bei manischen Episoden mit psychotischen Symptomen sind im Erwachsenenalter insbesondere Schizophrenie, schizoaffektive Episoden und Borderline-PS (sowie organische/substanzinduzierte Ursachen) abzugrenzen.'
+      },
+      {
+        q: 'Wann muss in der ICD-10 von F30 (Manische Episode) auf F31 (Bipolare affektive Störung) gewechselt werden?',
+        options: [
+          'Erst wenn mindestens drei manische Episoden aufgetreten sind.',
+          'Sobald insgesamt mindestens zwei affektive Episoden vorliegen (auch zwei Manien).',
+          'Nur wenn nach einer Manie eine schwere depressive Episode folgt.',
+          'Bereits bei einer einzelnen Manie, sobald Wahnideen dazukommen.'
+        ],
+        correct: 1,
+        expl: 'In der ICD-10 ist F30 streng auf eine einzelne Episode beschränkt. Sobald eine zweite affektive Episode (egal ob manisch oder depressiv) auftritt, wird F31 codiert.'
+      }
+    ]
+  },
+
+  // FALL 4: F31.0
+  {
+    id: 4,
+    targetIds: ['F31.0'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Frau S. (34) – «Nach der Depression endlich wieder voller Schwung»',
+    level: 'kriterien',
+    criteriaKey: 'MANIA_HYPOMANIA',
+    metCriteria: ['m_mood_hypo', 'm_energy', 'm_talk', 'm_sleep', 'm_libido', 'm_reckless', 'm_t4d', 'm_func_mild', 'm_bipolar', 'm_excl'],
+    vignette: 'Frau S., 34 Jahre, war vor zwei Jahren wegen einer dreimonatigen mittelgradigen depressiven Episode in ambulanter Behandlung. Aktuell berichtet sie in einer Verlaufskontrolle, dass sie sich seit fünf Tagen ungewöhnlich beschwingt, tatkräftig und optimistisch fühle. Sie komme plötzlich mit viereinhalb Stunden Schlaf aus, spreche im Team auffallend viel, habe ein deutlich gesteigertes sexuelles Verlangen und habe spontan drei teure Wochenendtrips gebucht. Im Beruf erledige sie ihre Aufgaben weiterhin ohne gravierende Einbussen und wird sozial nicht ausgegrenzt. Psychotische Symptome fehlen vollständig; eine somatische Ursache oder Substanzwirkung liegt nicht vor.',
+    evidence: ['vor zwei Jahren wegen einer dreimonatigen mittelgradigen depressiven Episode', 'seit fünf Tagen ungewöhnlich beschwingt, tatkräftig', 'viereinhalb Stunden Schlaf', 'spreche im Team auffallend viel', 'deutlich gesteigertes sexuelles Verlangen', 'spontan drei teure Wochenendtrips gebucht', 'Aufgaben weiterhin ohne gravierende Einbussen', 'Psychotische Symptome fehlen vollständig'],
+    hint: 'Die aktuelle Symptomatik entspricht einer Hypomanie (5 Tage, kein Funktionsverlust) – aber schau genau auf die Vorgeschichte!',
+    summaryNote: 'Gegenwärtig hypomanische Episode (5 Tage, ≥ 3 Zusatzsymptome, kein Funktionseinbruch) bei gesicherter früherer depressiver Episode → F31.0 Bipolare affektive Störung, ggw. hypomanische Episode (typisch für Bipolar-II-Verlauf).',
+    deepening: [
+      {
+        q: 'Wie wird der hier beschriebene Verlauf (depressive Episoden + ausschliesslich Hypomanien, nie volle Manie) benannt?',
+        options: [
+          'Bipolar-II-Störung (in ICD-11 neu eigenständig als 6A61).',
+          'Bipolar-I-Störung (in ICD-11 neu eigenständig als 6A60).',
+          'Zyklothymia (anhaltende leichte Stimmungsinstabilität).',
+          'Rezidivierende depressive Störung mit somatischem Syndrom.'
+        ],
+        correct: 0,
+        expl: 'Bipolar II bezeichnet den Wechsel zwischen depressiven und ausschliesslich hypomanischen Episoden (ohne jemals eine volle Manie gehabt zu haben). In der ICD-10 fällt sie unter F31, in der ICD-11 ist sie neu eigenständig (6A61).'
+      },
+      {
+        q: 'Wie lange dauert es bei bipolaren Störungen im klinischen Alltag häufig bis zur korrekten Diagnosestellung?',
+        options: [
+          'Meist weniger als zwei Wochen nach dem ersten Symptom.',
+          'Im Durchschnitt nur rund zwei bis drei Monate.',
+          'Erst nach durchschnittlich zwanzig bis dreissig Jahren.',
+          'Oft erst fünf bis zehn Jahre nach Erkrankungsbeginn.'
+        ],
+        correct: 3,
+        expl: 'Laut Vorlesung (Block 2) werden bipolare Störungen oft erst 5–10 Jahre nach Beginn korrekt diagnostiziert, da Hypomanien häufig nicht als behandlungsbedürftig erlebt werden.'
+      }
+    ]
+  },
+
+  // FALL 5: F31.1
+  {
+    id: 5,
+    targetIds: ['F31.1'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Herr R. (38) – «Zweite Hochphase ohne Schlaf»',
+    level: 'kriterien',
+    criteriaKey: 'MANIA_HYPOMANIA',
+    metCriteria: ['m_mood_full', 'm_energy', 'm_talk', 'm_flight', 'm_distract', 'm_sleep', 'm_social', 'm_grand', 'm_t7d', 'm_func_sev', 'm_bipolar', 'm_excl'],
+    vignette: 'Herr R., 38-jähriger Betriebsökonom, hatte bereits mit 24 Jahren eine stationär behandelte manische Episode ohne depressive Vorgeschichte. Seit neun Tagen zeigt er erneut eine massiv übersteigerte, teils stark gereizte Stimmung und pausenlose Umtriebigkeit. Er schläft kaum noch zwei Stunden, verfasst nächtelang seitenlange Mails an den Verwaltungsrat mit unrealistischen Übernahmeplänen, redet wie ein Wasserfall und lässt sich durch kleinste Geräusche ablenken. Im Betrieb kam es durch enthemmte, grenzüberschreitende Kommentare zu einer sofortigen Freistellung. Hinweise auf Wahn oder Halluzinationen ergeben sich in der Exploration nicht; Substanzkonsum und organische Ursachen wurden ausgeschlossen.',
+    evidence: ['bereits mit 24 Jahren eine stationär behandelte manische Episode', 'Seit neun Tagen', 'massiv übersteigerte, teils stark gereizte Stimmung', 'pausenlose Umtriebigkeit', 'kaum noch zwei Stunden', 'redet wie ein Wasserfall', 'enthemmte, grenzüberschreitende Kommentare zu einer sofortigen Freistellung', 'Hinweise auf Wahn oder Halluzinationen ergeben sich in der Exploration nicht'],
+    hint: 'Achtung Prüfungsfalle: Auch zwei manische Episoden OHNE jemals eine Depression zählen in der ICD-10 als bipolar!',
+    summaryNote: 'Aktuell volle Manie ohne Psychose (9 Tage, schwere Funktionsstörung) plus eine frühere manische Episode → F31.1 Bipolare affektive Störung, ggw. manische Episode ohne psychotische Symptome.',
+    deepening: [
+      {
+        q: 'Welche vier Störungsgruppen zählen laut Vorlesung zu den häufigsten Komorbiditäten bipolarer Störungen?',
+        options: [
+          'Zwangsstörungen, Demenzen, Somatisierungsstörung und Tic-Störungen.',
+          'Angststörungen, Persönlichkeitsstörungen, ADHS und Alkohol-/Drogenabusus.',
+          'Spezifische Phobien, Essstörungen, Autismus und Schlafwandeln.',
+          'Schizophrenie, Korsakow-Syndrom, Hypochondrie und Mutismus.'
+        ],
+        correct: 1,
+        expl: 'Die vier in Vorlesung 3 (Folie 43) genannten Hauptkomorbiditäten bipolarer Störungen sind Angststörungen, Persönlichkeitsstörungen, ADHS sowie Alkohol- und Drogenabusus.'
+      },
+      {
+        q: 'Welches Geschlechterverhältnis gilt bei bipolaren affektiven Störungen insgesamt?',
+        options: [
+          'Frauen sind doppelt so häufig betroffen wie Männer (2:1).',
+          'Männer sind dreimal so häufig betroffen wie Frauen (3:1).',
+          'Frauen und Männer sind in etwa gleich häufig betroffen (1:1).',
+          'Männer erkranken fast ausschliesslich an Bipolar II.'
+        ],
+        correct: 2,
+        expl: 'Im Gegensatz zur unipolaren Depression (2:1 Frauen) ist das Geschlechterverhältnis bei bipolaren Störungen ausgeglichen (1:1); lediglich Rapid Cycling kommt bei Frauen häufiger vor.'
+      }
+    ]
+  },
+
+  // FALL 6: F31.2
+  {
+    id: 6,
+    targetIds: ['F31.2'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Frau T. (42) – «Das Fernsehen sendet meine Gedanken»',
+    level: 'kriterien',
+    criteriaKey: 'MANIA_HYPOMANIA',
+    metCriteria: ['m_mood_full', 'm_energy', 'm_talk', 'm_flight', 'm_sleep', 'm_grand', 'm_t7d', 'm_func_sev', 'm_psych', 'm_bipolar', 'm_excl'],
+    vignette: 'Frau T., 42 Jahre, ist seit acht Jahren wegen wiederkehrender depressiver Episoden und einer früheren Hypomanie bekannt. Seit zwei Wochen hat sich ihr Zustand drastisch verändert: Sie ist extrem überdreht, schläft seit zehn Tagen praktisch nicht mehr, redet unaufhörlich mit kaum noch nachvollziehbaren Gedankensprüngen und verschenkte ihren gesamten Hausrat auf der Strasse. Zudem ist sie unkorrigierbar davon überzeugt, sie sei die heimliche Präsidentin Europas und Geheimdienste würden ihre Ideen über die Nachrichten direkt ausstrahlen; sie hört ausserdem befehlende Stimmen aus der Deckenlampe. Eine normale Alltags- und Berufsführung ist unmöglich. Organische Ursachen und Drogenkonsum wurden laborchemisch ausgeschlossen.',
+    evidence: ['wegen wiederkehrender depressiver Episoden und einer früheren Hypomanie bekannt', 'Seit zwei Wochen', 'extrem überdreht, schläft seit zehn Tagen praktisch nicht mehr', 'redet unaufhörlich mit kaum noch nachvollziehbaren Gedankensprüngen', 'unkorrigierbar davon überzeugt, sie sei die heimliche Präsidentin Europas', 'hört ausserdem befehlende Stimmen', 'normale Alltags- und Berufsführung ist unmöglich'],
+    hint: 'Bekannte bipolare Vorgeschichte + aktuelle Manie über 2 Wochen + Wahn und akustische Halluzinationen.',
+    summaryNote: 'Aktuell volle manische Episode (2 Wochen) mit ausgeprägtem Wahn und Stimmenhören bei bekannter bipolarer Vorgeschichte → F31.2 Bipolare affektive Störung, ggw. manische Episode mit psychotischen Symptomen.',
+    deepening: [
+      {
+        q: 'In welchem typischen Alter beginnt eine bipolare affektive Störung am häufigsten?',
+        options: [
+          'Zwischen dem 45. und 60. Lebensjahr.',
+          'Bereits vor dem 10. Lebensjahr.',
+          'Zwischen dem 17. und 25. Lebensjahr.',
+          'Meist erst nach dem 65. Lebensjahr.'
+        ],
+        correct: 2,
+        expl: 'Der typische Ersterkrankungszeitraum bipolarer Störungen liegt im späten Jugend- und frühen Erwachsenenalter zwischen 17 und 25 Jahren.'
+      },
+      {
+        q: 'Wie hoch ist der Anteil bipolarer Patientinnen und Patienten, der im Lebensverlauf mindestens einen Suizidversuch unternimmt?',
+        options: [
+          'Etwa 25 bis 50 Prozent der Betroffenen.',
+          'Etwa 1 bis 3 Prozent der Betroffenen.',
+          'Etwa 5 bis 8 Prozent der Betroffenen.',
+          'Über 85 Prozent der Betroffenen.'
+        ],
+        correct: 0,
+        expl: 'Das Suizidrisiko bei bipolaren Störungen ist sehr hoch: 25–50 % der Betroffenen unternehmen im Lebensverlauf mindestens einen Suizidversuch.'
+      }
+    ]
+  },
+
+  // FALL 7: F31.3
+  {
+    id: 7,
+    targetIds: ['F31.3'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Herr B. (36) – «Seit drei Wochen im Tief nach dem Sommerhoch»',
+    level: 'kriterien',
+    criteriaKey: 'DEPRESSION',
+    metCriteria: ['d_h1', 'd_h2', 'd_z1', 'd_z4', 'd_z6', 'd_z7', 'd_t2w', 'd_bipolar', 'd_excl'],
+    vignette: 'Herr B., 36 Jahre, hatte im letzten Sommer eine zehntägige manische Episode mit stationärem Aufenthalt. Seit drei Wochen fühlt er sich nun fast durchgehend tief niedergeschlagen und hat sämtliches Interesse an seinem geliebten Sport und an Freunden verloren. Sein Selbstvertrauen sei im Keller, er könne sich im Büro kaum noch auf Texte konzentrieren, schlafe nachts sehr schlecht durch und habe kaum noch Appetit (3 kg Gewichtsverlust). Er schleppt sich zwar noch mit grosser Mühe zur Arbeit, schafft aber nur noch die Hälfte seiner Aufgaben und zieht sich abends völlig zurück. Suizidgedanken, ausgeprägte Schuldgefühle oder psychotische Symptome verneint er glaubhaft. Körperliche Ursachen und Substanzkonsum wurden ausgeschlossen.',
+    evidence: ['im letzten Sommer eine zehntägige manische Episode', 'Seit drei Wochen', 'fast durchgehend tief niedergeschlagen', 'sämtliches Interesse an seinem geliebten Sport und an Freunden verloren', 'Selbstvertrauen sei im Keller', 'kaum noch auf Texte konzentrieren', 'schlafe nachts sehr schlecht durch', 'kaum noch Appetit', 'schleppt sich zwar noch mit grosser Mühe zur Arbeit', 'psychotische Symptome verneint er'],
+    hint: 'Zähle die Depressionssymptome (2 Haupt- + 4 Zusatzsymptome = mittelgradig) und vergiss die manische Episode vom Sommer nicht!',
+    summaryNote: 'Aktuell 2 Hauptsymptome + 4 Zusatzsymptome (Gesamt 6 = mittelgradige depressive Episode, 3 Wochen) bei früherer manischer Episode → F31.3 Bipolare affektive Störung, ggw. leichte oder mittelgradige depressive Episode.',
+    deepening: [
+      {
+        q: 'Welche Episodenart überwiegt im Langzeitverlauf bei bipolaren Störungen zeitlich deutlich?',
+        options: [
+          'Voll ausgeprägte manische Episoden mit Psychose.',
+          'Depressive Phasen überwiegen deutlich.',
+          'Gemischte Episoden machen über 80 Prozent aus.',
+          'Manische und depressive Phasen dauern exakt gleich lang.'
+        ],
+        correct: 1,
+        expl: 'Bipolare Patientinnen und Patienten sind rund 50 % der Zeit symptomatisch, wobei depressive Phasen zeitlich deutlich überwiegen.'
+      },
+      {
+        q: 'Welches klinische Merkmal spricht bei einer aktuellen Depression eher für einen bipolaren als für einen unipolaren Hintergrund?',
+        options: [
+          'Ein Ersterkrankungsalter erst nach dem 60. Lebensjahr.',
+          'Eine vollständig unauffällige Familienanamnese.',
+          'Ein frühes Ersterkrankungsalter (< 25 J.) und Hypersomnie.',
+          'Ein langsamer, schleichender Beginn über mehrere Jahre.'
+        ],
+        correct: 2,
+        expl: 'Hinweise auf eine bipolare Depression (Kap. 1.2.6) sind u. a. Ersterkrankungsalter < 25 J., positive Familienanamnese, rascher Beginn, Hypersomnie/Hyperphagie, psychotische Symptome und Affektlabilität.'
+      }
+    ]
+  },
+
+  // FALL 8: F31.4
+  {
+    id: 8,
+    targetIds: ['F31.4'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Frau N. (45) – «Völlig gelähmt, aber klar im Kopf»',
+    level: 'kriterien',
+    criteriaKey: 'DEPRESSION',
+    metCriteria: ['d_h1', 'd_h2', 'd_h3', 'd_z1', 'd_z2', 'd_z3', 'd_z4', 'd_z5', 'd_z6', 'd_z7', 'd_t2w', 'd_bipolar', 'd_excl'],
+    vignette: 'Frau N., 45 Jahre, war vor vier Jahren wegen einer schweren Manie hospitalisiert. Seit fünf Wochen ist sie nicht mehr in der Lage, das Bett zu verlassen oder ihren Beruf auszuüben. Ihre Stimmung ist tief verzweifelt und überhaupt nicht aufhellbar, sie empfindet an nichts mehr Freude und fühlt sich wie bleiern erschöpft ohne jeden Antrieb. Sie quält sich mit massiven, unbegründeten Schuldgefühlen gegenüber ihren Kindern, hält sich für völlig wertlos, kann keinerlei Entscheidungen treffen, liegt ab vier Uhr morgens wach, hat fünf Kilogramm abgenommen und wirkt psychomotorisch deutlich verlangsamt. Zudem äussert sie wiederkehrende Todeswünsche («Ich will einfach einschlafen und nicht mehr aufwachen»). Sie bleibt jedoch realitätsprüfend und hat weder Wahnideen noch Halluzinationen. Somatische Ursachen wurden ausgeschlossen.',
+    evidence: ['vor vier Jahren wegen einer schweren Manie hospitalisiert', 'Seit fünf Wochen', 'tief verzweifelt und überhaupt nicht aufhellbar', 'empfindet an nichts mehr Freude', 'bleiern erschöpft ohne jeden Antrieb', 'massiven, unbegründeten Schuldgefühlen', 'hält sich für völlig wertlos', 'keinerlei Entscheidungen treffen', 'ab vier Uhr morgens wach', 'fünf Kilogramm abgenommen', 'psychomotorisch deutlich verlangsamt', 'wiederkehrende Todeswünsche', 'weder Wahnideen noch Halluzinationen'],
+    hint: 'Prüfe: Alle 3 Hauptsymptome + 7 Zusatzsymptome (= schwer), keine Psychose, plus frühere Manie!',
+    summaryNote: 'Alle 3 Hauptsymptome + 7 Zusatzsymptome (≥ 8 gesamt, 5 Wochen) ohne psychotische Symptome bei früherer Manie → F31.4 Bipolare affektive Störung, ggw. schwere depressive Episode ohne psychotische Symptome.',
+    deepening: [
+      {
+        q: 'Wie wird der Schweregrad einer depressiven Episode in der ICD-11 im Unterschied zur ICD-10 bestimmt?',
+        options: [
+          'Ausschliesslich durch die Mindestdauer (2, 4 oder 8 Wochen).',
+          'Durch die Trennung in genau drei Haupt- und sieben Zusatzsymptome.',
+          'Durch Anzahl und Ausprägung der Symptome plus Funktionsbeeinträchtigung.',
+          'Allein über das Vorliegen oder Fehlen von Suizidgedanken.'
+        ],
+        correct: 2,
+        expl: 'In der ICD-11 entfällt die Unterscheidung in Haupt- und Zusatzsymptome. Der Schweregrad wird qualitativ anhand von Anzahl, Intensität der Symptome und Ausmass der Funktionsbeeinträchtigung bestimmt.'
+      },
+      {
+        q: 'Welche Besonderheit gilt in der ICD-11 bezüglich psychotischer Symptome bei depressiven Episoden?',
+        options: [
+          'Sie können neu bereits bei mittelgradigen Episoden codiert werden.',
+          'Sie führen automatisch zur Diagnose einer Schizophrenie.',
+          'Sie werden bei bipolaren Depressionen nicht mehr erfasst.',
+          'Sie dürfen erst nach sechs Monaten Krankheitsdauer codiert werden.'
+        ],
+        correct: 0,
+        expl: 'In der ICD-11 sind psychotische Symptome neu schon bei mittelgradigen depressiven Episoden codierbar (nicht erst bei schweren wie in der ICD-10).'
+      }
+    ]
+  },
+
+  // FALL 9: F31.5
+  {
+    id: 9,
+    targetIds: ['F31.5'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Herr D. (51) – «Ich habe die Familie finanziell ruiniert»',
+    level: 'kriterien',
+    criteriaKey: 'DEPRESSION',
+    metCriteria: ['d_h1', 'd_h2', 'd_h3', 'd_z1', 'd_z2', 'd_z3', 'd_z4', 'd_z5', 'd_z6', 'd_z7', 'd_t2w', 'd_psych', 'd_bipolar', 'd_excl'],
+    vignette: 'Herr D., 51 Jahre, litt in seinen Dreissigern zweimal an ausgeprägten manischen Episoden. Seit vier Wochen ist er vollständig arbeitsunfähig, tief niedergeschlagen, freudlos und antriebslos. Er schläft kaum, isst fast nichts mehr, kann sich nicht konzentrieren, wirkt stark verlangsamt, hält sich für komplett wertlos und trägt sich mit konkreten Suizidgedanken. Trotz objektiver Kontoauszüge mit soliden Ersparnissen ist er unkorrigierbar davon überzeugt, er habe seine ganze Familie in den totalen Bankrott gestürzt und alle müssten nun verhungern (Verarmungswahn); zudem höre er nachts vorwurfsvolle Stimmen, die ihn als «Verbrecher» beschimpfen. Organische Ursachen und Substanzkonsum sind ausgeschlossen.',
+    evidence: ['zweimal an ausgeprägten manischen Episoden', 'Seit vier Wochen', 'tief niedergeschlagen, freudlos und antriebslos', 'schläft kaum, isst fast nichts mehr', 'nicht konzentrieren', 'stark verlangsamt', 'komplett wertlos', 'konkreten Suizidgedanken', 'unkorrigierbar davon überzeugt, er habe seine ganze Familie in den totalen Bankrott gestürzt', 'vorwurfsvolle Stimmen'],
+    hint: 'Schwere depressive Episode (alle 3 Haupt- + zahlreiche Zusatzsymptome) + Verarmungswahn/Stimmen + frühere Manien.',
+    summaryNote: 'Schwere depressive Episode (alle 3 Haupt- + 7 Zusatzsymptome, 4 Wochen) mit synthymem Verarmungswahn und Stimmenhören bei früheren Manien → F31.5 Bipolare affektive Störung, ggw. schwere depressive Episode mit psychotischen Symptomen.',
+    deepening: [
+      {
+        q: 'Welche Wahninhalte gelten bei einer psychotischen Depression als typisch stimmungskongruent (synthym)?',
+        options: [
+          'Grössenwahn, Abstammungswahn und Erfinderwahn.',
+          'Schuldwahn, Verarmungswahn und hypochondrischer Wahn.',
+          'Liebeswahn, Eifersuchtswahn und Querulantenwahn.',
+          'Technischer Kontrollwahn und Gedankenausbreitung.'
+        ],
+        correct: 1,
+        expl: 'Typische synthyme (stimmungskongruente) Wahnthemen bei einer schweren depressiven Episode sind Schuldwahn, Verarmungswahn und hypochondrischer (nihilistischer) Wahn.'
+      },
+      {
+        q: 'Was ist bei der Differenzialdiagnose zwischen F31.5 und einer schizoaffektiven Störung (F25) entscheidend?',
+        options: [
+          'Ob der Patient älter oder jünger als 40 Jahre ist.',
+          'Ob die depressiven Symptome länger als eine Woche dauern.',
+          'Ob die psychotischen Symptome den Kriterien einer Schizophrenie entsprechen.',
+          'Ob Schlafstörungen und Appetitverlust gleichzeitig auftreten.'
+        ],
+        correct: 2,
+        expl: 'Laut Entscheidungsbaum (Abb. B-15.18) wird F25 diagnostiziert, wenn bei gleichzeitigem affektivem Syndrom die psychotische Symptomatik die Kriterien für Schizophrenie erfüllt (nicht blosser synthymer Wahn).'
+      }
+    ]
+  },
+
+  // FALL 10: F31.6
+  {
+    id: 10,
+    targetIds: ['F31.6'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Frau W. (33) – «Rastlos aufgedreht und im selben Moment verzweifelt»',
+    level: 'kriterien',
+    criteriaKey: 'BIPOLAR_MIXED',
+    metCriteria: ['mx_prior', 'mx_both', 'mx_t2w', 'mx_excl'],
+    vignette: 'Frau W., 33 Jahre, hatte vor drei Jahren eine gesicherte depressive Episode und im Jahr darauf eine zweiwöchige Manie. Seit drei Wochen erlebt sie nun einen extrem quälenden Zustand, in dem sich manische und depressive Symptome gleichzeitig vermischen und teils innerhalb weniger Stunden abrupt abwechseln: Sie ist motorisch hochgradig getrieben, redet überstürzt mit rasenden Gedanken und schläft kaum drei Stunden, bricht aber im nächsten Augenblick in tiefe Verzweiflung, Weinkrämpfe, Gefühle völliger Wertlosigkeit und akute Suizidgedanken aus. Dieser gemischte Zustand prägt den grössten Teil der letzten drei Wochen. Substanzkonsum und körperliche Ursachen wurden ausgeschlossen.',
+    evidence: ['vor drei Jahren eine gesicherte depressive Episode und im Jahr darauf eine zweiwöchige Manie', 'Seit drei Wochen', 'manische und depressive Symptome gleichzeitig vermischen und teils innerhalb weniger Stunden abrupt abwechseln', 'motorisch hochgradig getrieben, redet überstürzt mit rasenden Gedanken', 'bricht aber im nächsten Augenblick in tiefe Verzweiflung, Weinkrämpfe, Gefühle völliger Wertlosigkeit'],
+    hint: 'Gleichzeitiges Auftreten bzw. rascher Wechsel manischer und depressiver Symptome über mindestens 2 Wochen bei bipolarer Vorgeschichte!',
+    summaryNote: 'Ausgeprägte Mischung und rascher Wechsel manischer und depressiver Symptome über 3 Wochen (≥ 2 Wochen) bei bekannter bipolarer Vorgeschichte → F31.6 Bipolare affektive Störung, ggw. gemischte Episode.',
+    deepening: [
+      {
+        q: 'Welches Zeitkriterium fordert die ICD-10 für eine gegenwärtig gemischte bipolare Episode (F31.6)?',
+        options: [
+          'Mindestens 4 aufeinanderfolgende Tage.',
+          'Mindestens 1 Woche durchgehend.',
+          'Mindestens 2 Wochen lang.',
+          'Mindestens 6 Monate lang.'
+        ],
+        correct: 2,
+        expl: 'Für F31.6 müssen sowohl manische/hypomanische als auch depressive Symptome während des grössten Teils der gegenwärtigen Episode mindestens 2 Wochen lang ausgeprägt vorhanden sein.'
+      },
+      {
+        q: 'Welche Störung zählt laut Tab. 15 eher im Kindes- und Jugendalter (weniger im höheren Erwachsenenalter) zu den bipolaren Differenzialdiagnosen?',
+        options: [
+          'ADHS sowie narzisstische und antisoziale Persönlichkeitsstörung.',
+          'Dysthymia sowie schizoaffektive Episode.',
+          'Demenz vom Alzheimer-Typ mit spätem Beginn.',
+          'Anhaltende somatoforme Schmerzstörung.'
+        ],
+        correct: 0,
+        expl: 'In Tab. 15 (VL 3, Folie 44) werden ADHS, Verhaltensstörungen sowie narzisstische und antisoziale PS spezifisch im Kindes- und Jugendalter gelistet, während Dysthymia und schizoaffektive Episoden im Erwachsenenalter dazukommen.'
+      }
+    ]
+  }
+];
+
+/* === HIER SCHRITT 2 EINFÜGEN (Fälle 11–20) === */
+/* === HIER SCHRITT 3 EINFÜGEN (Fälle 21–30) === */
+/* === HIER SCHRITT 4 EINFÜGEN (Fälle 31–42) === */
+/* === HIER SCHRITT 5 EINFÜGEN (Fälle 43–52) === */
+/* === HIER SCHRITT 6 EINFÜGEN (Fälle 53–60) === */
+
+/* ============================================================================
+   4. APP-LOGIK (Streng sequenziell, Kriterien-Schlüssel, gemischte Vertiefungsfragen)
+   ============================================================================ */
+const STORAGE_KEY = 'icddle_labor60_v1_state';
+
+let state = loadState();
+let selectedIds = new Set();
+let checkedStage1 = false;
+let stage1Correct = false;
+let deepAnswers = {}; // { qIdx: { chosenDisplayIdx, isCorrect, shuffledOrder } }
+let currentShuffles = {}; // { qIdx: [origIdx0, origIdx1, ...] }
+let searchTerm = '';
+let openGroups = new Set(['aff']);
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { currentIdx: 0, hits: 0, xp: 0, finished: false };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function highlightEvidence(text, phrases) {
+  let html = escapeHtml(text);
+  if (!phrases || !phrases.length) return html;
+  phrases.forEach(p => {
+    const safeP = escapeHtml(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    html = html.replace(new RegExp(safeP, 'g'), `<mark class="evidence">$&</mark>`);
+  });
+  return html;
+}
+
+function deterministicShuffle(length, seed) {
+  const arr = Array.from({ length }, (_, i) => i);
+  let s = seed;
+  for (let i = arr.length - 1; i > 0; i--) {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    const j = s % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function initCaseWorkspace() {
+  selectedIds = new Set();
+  checkedStage1 = false;
+  stage1Correct = false;
+  deepAnswers = {};
+  currentShuffles = {};
+  searchTerm = '';
+  const c = CASES[state.currentIdx];
+  if (c && c.deepening) {
+    c.deepening.forEach((q, qi) => {
+      // Zufaelliges Durchmischen pro Durchlauf, sodass Position nie vorhersehbar ist
+      const order = Array.from({ length: q.options.length }, (_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      currentShuffles[qi] = order;
+    });
+  }
+}
+
+function updateHeader() {
+  const total = CASES.length;
+  const shownNum = state.finished ? total : Math.min(state.currentIdx + 1, total);
+  document.getElementById('caseCounterPill').textContent = `Fall ${shownNum} von ${total}`;
+  document.getElementById('scorePill').textContent = `Treffer: ${state.hits}`;
+  document.getElementById('xpPill').textContent = `XP: ${state.xp}`;
+  const pct = total ? Math.round(((state.finished ? total : state.currentIdx) / total) * 100) : 0;
+  document.getElementById('progressFill').style.width = `${pct}%`;
+}
+
+function renderCriteriaPanel(c) {
+  if (c.level === 'erscheinungsbild') {
+    return `
+      <div class="criteria-panel">
+        <h3>
+          <span>Klinisches Erscheinungsbild &amp; Prüfungsfokus</span>
+          <span class="badge erscheinung">Nur Erscheinungsbild / Logik</span>
+        </h3>
+        <p style="margin:6px 0 0;font-size:0.86rem;">${escapeHtml(c.summaryNote)}</p>
+        <p style="margin:8px 0 0;font-size:0.8rem;color:var(--muted);">
+          <strong>Prüfungshinweis:</strong> Für diese Diagnose sind im Modul KP1 ausschliesslich das klinische Erscheinungsbild bzw. die Klassifikationslogik prüfungsrelevant – keine Detail-Kriterien auswendig lernen.
+        </p>
+      </div>
+    `;
+  }
+
+  const bank = CRITERIA_BANK[c.criteriaKey];
+  if (!bank) return '';
+  const metSet = new Set(c.metCriteria || []);
+  const targetCodes = c.targetIds;
+
+  const sectionsHtml = bank.sections.map(sec => `
+    <div class="crit-section">
+      <h4>${escapeHtml(sec.heading)}</h4>
+      <ul class="crit-list">
+        ${sec.items.map(it => {
+          const isMet = metSet.has(it.id);
+          return `<li class="${isMet ? 'met' : ''}">
+            <span>${isMet ? '✅' : '○'}</span>
+            <span>${escapeHtml(it.text)}</span>
+          </li>`;
+        }).join('')}
+      </ul>
+    </div>
+  `).join('');
+
+  const keyRowsHtml = bank.keyRows.map(row => {
+    const isMatch = targetCodes.some(tc => row.code.includes(tc));
+    return `<tr class="${isMatch ? 'active-row' : ''}">
+      <td style="white-space:nowrap;"><code>${escapeHtml(row.code)}</code></td>
+      <td>${escapeHtml(row.rule)}</td>
+    </tr>`;
+  }).join('');
+
+  return `
+    <div class="criteria-panel">
+      <h3>
+        <span>📋 ${escapeHtml(bank.title)}</span>
+        <span class="badge kriterien">Volle ICD-10-Kriterien</span>
+      </h3>
+      <p style="margin:4px 0 10px;font-size:0.85rem;color:#334155;">
+        <strong>Fall-Auflösung:</strong> ${escapeHtml(c.summaryNote)}
+      </p>
+      ${sectionsHtml}
+      <div class="crit-section">
+        <h4>🔑 ${escapeHtml(bank.keyTitle)}</h4>
+        <table class="key-table">
+          <thead><tr><th>ICD-10</th><th>Schlüssel / erforderliche Kombination</th></tr></thead>
+          <tbody>${keyRowsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderDeepening(c) {
+  if (!checkedStage1) return '';
+  const qsHtml = c.deepening.map((q, qi) => {
+    const order = currentShuffles[qi] || q.options.map((_, i) => i);
+    const ans = deepAnswers[qi];
+    const optsHtml = order.map((origIdx, dispIdx) => {
+      let cls = 'opt-btn';
+      if (ans) {
+        if (origIdx === q.correct) cls += ' opt-ok';
+        else if (dispIdx === ans.chosenDisplayIdx && origIdx !== q.correct) cls += ' opt-err';
+      }
+      return `<button class="${cls}" data-qi="${qi}" data-disp="${dispIdx}" data-orig="${origIdx}" ${ans ? 'disabled' : ''}>
+        ${String.fromCharCode(65 + dispIdx)}) ${escapeHtml(q.options[origIdx])}
+      </button>`;
+    }).join('');
+
+    return `
+      <div class="deep-q">
+        <p class="deep-q-title">Vertiefungsfrage ${qi + 1} von ${c.deepening.length}: ${escapeHtml(q.q)}</p>
+        <div class="opt-grid">${optsHtml}</div>
+        ${ans ? `<div class="deep-expl"><strong>${ans.isCorrect ? '✅ Richtig!' : '❌ Nicht ganz.'}</strong> ${escapeHtml(q.expl)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  return `<div class="deep-wrap"><h3 style="margin:0 0 10px;font-size:0.98rem;">🎯 Stufe 2: Gezielte Prüfungs-Vertiefungsfragen</h3>${qsHtml}</div>`;
+}
+
+function renderSheet(c) {
+  const q = searchTerm.trim().toLowerCase();
+  const targetSet = new Set(c.targetIds);
+
+  return GROUPS.map(g => {
+    const items = DIAGNOSES.filter(d => d.group === g.id && (!q || d.code.toLowerCase().includes(q) || d.name.toLowerCase().includes(q)));
+    if (!items.length) return '';
+    const selInGroup = items.filter(d => selectedIds.has(d.id)).length;
+    const isOpen = q.length > 0 || openGroups.has(g.id);
+
+    const itemsHtml = items.map(d => {
+      const isSel = selectedIds.has(d.id);
+      let cls = 'diag-item';
+      if (checkedStage1) {
+        if (isSel && targetSet.has(d.id)) cls += ' correct-hit';
+        else if (!isSel && targetSet.has(d.id)) cls += ' missed-hit';
+        else if (isSel && !targetSet.has(d.id)) cls += ' wrong-hit';
+      } else if (isSel) {
+        cls += ' checked';
+      }
+      return `
+        <label class="${cls}">
+          <input type="checkbox" data-diag="${d.id}" ${isSel ? 'checked' : ''} ${checkedStage1 ? 'disabled' : ''} />
+          <span><span class="diag-code">${escapeHtml(d.code)}</span> ${escapeHtml(d.name)}</span>
+          <span class="diag-meta ${d.level === 'kriterien' ? 'k' : 'e'}">${d.level === 'kriterien' ? 'Kriterien' : 'Bild'}</span>
+        </label>
+      `;
+    }).join('');
+
+    return `
+      <div class="group-acc ${isOpen ? 'open' : ''}">
+        <button type="button" class="group-head" data-toggle-group="${g.id}">
+          <span><span class="group-dot" style="background:${g.color};"></span>${escapeHtml(g.name)}</span>
+          <span style="font-size:0.78rem;color:var(--muted);">${selInGroup > 0 ? `<strong>${selInGroup} gewählt</strong> · ` : ''}${items.length}</span>
+        </button>
+        <div class="group-body">${itemsHtml}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function render() {
+  updateHeader();
+  const root = document.getElementById('appRoot');
+
+  if (state.finished || state.currentIdx >= CASES.length) {
+    const total = CASES.length;
+    const pct = total ? Math.round((state.hits / total) * 100) : 0;
+    root.innerHTML = `
+      <div class="card finish-card">
+        <h2>🎉 Alle ${total} geladenen Fälle abgeschlossen!</h2>
+        <p style="font-size:1.05rem;color:var(--muted);">
+          Exakte Diagnose-Treffer: <strong>${state.hits} / ${total} (${pct} %)</strong> · Gesamt-XP: <strong>${state.xp}</strong>
+        </p>
+        <p style="font-size:0.88rem;color:var(--muted);max-width:560px;margin:12px auto;">
+          Sobald du die weiteren Blöcke (Schritte 2–6) einfügst, erweitert sich dieses Diagnose-Labor automatisch bis auf alle 60 prüfungsrelevanten Fälle.
+        </p>
+        <button class="btn primary" id="restartAfterFinishBtn">Von Fall 1 neu starten</button>
+      </div>
+    `;
+    document.getElementById('restartAfterFinishBtn').onclick = resetAll;
+    return;
+  }
+
+  const c = CASES[state.currentIdx];
+  const allDeepDone = checkedStage1 && c.deepening.every((_, qi) => Boolean(deepAnswers[qi]));
+
+  const selectedChips = Array.from(selectedIds).map(id => {
+    const d = DIAGNOSES.find(x => x.id === id);
+    return `<span class="sel-chip">${escapeHtml(d.code)} ${escapeHtml(d.name)}${!checkedStage1 ? ` <button type="button" data-remove="${id}">×</button>` : ''}</span>`;
+  }).join('');
+
+  let resultBanner = '';
+  if (checkedStage1) {
+    const targetObjs = c.targetIds.map(id => DIAGNOSES.find(d => d.id === id));
+    const targetLabel = targetObjs.map(d => `${d.code} ${d.name}`).join(', ');
+    if (stage1Correct) {
+      resultBanner = `<div class="result-box ok"><strong>✅ Exakter Treffer!</strong> Gesuchte Diagnose: <strong>${escapeHtml(targetLabel)}</strong>. Die entscheidenden Belegstellen sind oben gelb markiert.</div>`;
+    } else {
+      resultBanner = `<div class="result-box err"><strong>❌ Noch nicht exakt.</strong> Gesuchte Diagnose: <strong>${escapeHtml(targetLabel)}</strong>. Prüfe die gelben Belegstellen im Text und den ICD-10-Schlüssel unten.</div>`;
+    }
+  }
+
+  root.innerHTML = `
+    <div class="lab-grid">
+      <!-- LINKE SPALTE: FALLVIGNETTE, AUFLÖSUNG & VERTIEFUNG -->
+      <div class="card">
+        <div class="case-header">
+          <div>
+            <span class="badge block">${escapeHtml(c.block)}</span>
+            <span class="badge ${c.level === 'kriterien' ? 'kriterien' : 'erscheinung'}">
+              ${c.level === 'kriterien' ? 'Volle ICD-10-Kriterien' : 'Nur Erscheinungsbild'}
+            </span>
+          </div>
+          <span style="font-size:0.82rem;font-weight:700;color:var(--muted);">Fall ${state.currentIdx + 1} / ${CASES.length}</span>
+        </div>
+
+        <h2 style="margin:0 0 12px;font-size:1.1rem;">${escapeHtml(c.title)}</h2>
+
+        <div class="vignette-box">
+          ${checkedStage1 ? highlightEvidence(c.vignette, c.evidence) : escapeHtml(c.vignette)}
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn" id="toggleHintBtn">💡 Hinweis einblenden</button>
+          <span style="font-size:0.8rem;color:var(--muted);">Wähle rechts die passende(n) Diagnose(n) aus und prüfe dann.</span>
+        </div>
+        <div class="hint-box" id="hintBox">${escapeHtml(c.hint)}</div>
+
+        ${resultBanner}
+        ${checkedStage1 ? renderCriteriaPanel(c) : ''}
+        ${renderDeepening(c)}
+
+        <div class="footer-actions">
+          <span style="font-size:0.82rem;color:var(--muted);">
+            ${!checkedStage1 ? 'Stufe 1 offen: Diagnose(n) prüfen' : (!allDeepDone ? 'Stufe 2 offen: Beide Vertiefungsfragen beantworten' : '✅ Beide Stufen abgeschlossen!')}
+          </span>
+          <button type="button" class="btn success" id="nextCaseBtn" ${allDeepDone ? '' : 'disabled'}>
+            ${state.currentIdx + 1 < CASES.length ? 'Nächster Fall →' : 'Auswertung abschliessen ✓'}
+          </button>
+        </div>
+      </div>
+
+      <!-- RECHTE SPALTE: VOLLSTÄNDIGER 60-DIAGNOSEN-BOGEN -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <h3 style="margin:0;font-size:1rem;">📑 ICD-10 Diagnosebogen (60 Einträge)</h3>
+          <button type="button" class="btn primary" id="checkStage1Btn" ${checkedStage1 || selectedIds.size === 0 ? 'disabled' : ''}>
+            Diagnose prüfen
+          </button>
+        </div>
+
+        <div class="selected-bar">
+          ${selectedChips || '<span style="font-size:0.8rem;color:var(--muted);">Noch keine Diagnose ausgewählt.</span>'}
+        </div>
+
+        <input type="text" id="diagSearchInput" class="search-input" placeholder="Code oder Diagnose suchen (z. B. F31.3, Manie, PTBS)..." value="${escapeHtml(searchTerm)}" />
+
+        <div class="sheet-scroll" id="sheetScroll">
+          ${renderSheet(c)}
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Event-Bindings
+  document.getElementById('toggleHintBtn').onclick = () => {
+    document.getElementById('hintBox').classList.toggle('show');
+  };
+
+  const searchEl = document.getElementById('diagSearchInput');
+  searchEl.oninput = (e) => {
+    searchTerm = e.target.value;
+    const pos = e.target.selectionStart;
+    document.getElementById('sheetScroll').innerHTML = renderSheet(c);
+    bindSheetEvents(c);
+    searchEl.setSelectionRange(pos, pos);
+  };
+
+  document.querySelectorAll('[data-remove]').forEach(btn => {
+    btn.onclick = () => {
+      selectedIds.delete(btn.getAttribute('data-remove'));
+      render();
+    };
+  });
+
+  document.getElementById('checkStage1Btn').onclick = () => {
+    checkedStage1 = true;
+    const targetSet = new Set(c.targetIds);
+    stage1Correct = selectedIds.size === targetSet.size && [...targetSet].every(id => selectedIds.has(id));
+    if (stage1Correct) {
+      state.hits += 1;
+      state.xp += 25;
+    } else {
+      state.xp += 5;
+    }
+    // Betroffene Gruppen automatisch aufklappen, damit Treffer/Verpasste sichtbar sind
+    c.targetIds.forEach(id => {
+      const d = DIAGNOSES.find(x => x.id === id);
+      if (d) openGroups.add(d.group);
+    });
+    saveState();
+    render();
+  };
+
+  document.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.onclick = () => {
+      const qi = Number(btn.getAttribute('data-qi'));
+      const dispIdx = Number(btn.getAttribute('data-disp'));
+      const origIdx = Number(btn.getAttribute('data-orig'));
+      const isCorrect = origIdx === c.deepening[qi].correct;
+      deepAnswers[qi] = { chosenDisplayIdx: dispIdx, isCorrect };
+      state.xp += isCorrect ? 10 : 2;
+      saveState();
+      render();
+    };
+  });
+
+  document.getElementById('nextCaseBtn').onclick = () => {
+    if (state.currentIdx + 1 < CASES.length) {
+      state.currentIdx += 1;
+      initCaseWorkspace();
+    } else {
+      state.finished = true;
+    }
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  bindSheetEvents(c);
+}
+
+function bindSheetEvents(c) {
+  document.querySelectorAll('[data-toggle-group]').forEach(btn => {
+    btn.onclick = () => {
+      const gid = btn.getAttribute('data-toggle-group');
+      if (openGroups.has(gid)) openGroups.delete(gid);
+      else openGroups.add(gid);
+      btn.parentElement.classList.toggle('open');
+    };
+  });
+
+  document.querySelectorAll('input[data-diag]').forEach(cb => {
+    cb.onchange = () => {
+      const id = cb.getAttribute('data-diag');
+      if (cb.checked) selectedIds.add(id);
+      else selectedIds.delete(id);
+      render();
+    };
+  });
+}
+
+function resetAll() {
+  if (!confirm('Fortschritt im Diagnose-Labor wirklich komplett zurücksetzen?')) return;
+  state = { currentIdx: 0, hits: 0, xp: 0, finished: false };
+  saveState();
+  initCaseWorkspace();
+  render();
+}
+
+document.getElementById('resetBtn').onclick = resetAll;
+
+// Start
+initCaseWorkspace();
+render();
+</script>
+</body>
+</html>

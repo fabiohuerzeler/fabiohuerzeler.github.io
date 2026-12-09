@@ -1,0 +1,392 @@
+/* === SCHRITT 5: Fälle 43–52 (Persönlichkeitsstörungen: F60 Allg. & F60.0–F60.7) === */
+CASES.push(
+  // FALL 43: F60 (Allgemeine Kriterien)
+  {
+    id: 43,
+    targetIds: ['F60'],
+    block: 'Block 4 · Persönlichkeitsstörungen',
+    title: 'Herr V. (34) – «Schon seit der Jugend überall dasselbe starre Muster»',
+    level: 'kriterien',
+    criteriaKey: 'PS_ALLG',
+    metCriteria: ['ps_1', 'ps_2', 'ps_3', 'ps_4', 'ps_5', 'ps_6'],
+    vignette: 'Herr V., 34 Jahre, wird zur diagnostischen Einordnung auf Ebene 1 abgeklärt, bevor ein spezifischer Subtyp geprüft wird. Seine charakteristischen inneren Erfahrungs- und Verhaltensmuster weichen seit der späten Kindheit und Adoleszenz stabil und lang andauernd deutlich von den kulturell erwarteten Normen ab – und zwar gleichzeitig in mehreren Bereichen: Kognition (Wahrnehmung seiner selbst und anderer), Affektivität, Impulskontrolle und Gestaltung zwischenmenschlicher Beziehungen. Dieses Muster zeigt sich sowohl im Beruf als auch in Partnerschaften und im Freundeskreis völlig unflexibel und unangepasst. Obwohl Herr V. selbst nur mässigen Leidensdruck äussert, führt sein Verhalten dauerhaft zu erheblichen Konflikten und einem nachteiligen Einfluss auf seine soziale Umwelt. Andere psychische Störungen des Erwachsenenalters sowie eine organische Erkrankung, Verletzung oder Funktionsstörung des Gehirns wurden als Ursache sicher ausgeschlossen.',
+    evidence: ['seit der späten Kindheit und Adoleszenz stabil und lang andauernd', 'gleichzeitig in mehreren Bereichen: Kognition (Wahrnehmung seiner selbst und anderer), Affektivität, Impulskontrolle und Gestaltung zwischenmenschlicher Beziehungen', 'völlig unflexibel und unangepasst', 'nachteiligen Einfluss auf seine soziale Umwelt', 'Andere psychische Störungen des Erwachsenenalters sowie eine organische Erkrankung, Verletzung oder Funktionsstörung des Gehirns wurden als Ursache sicher ausgeschlossen'],
+    hint: 'Prüfe alle 6 allgemeinen ICD-10-Kriterien für Ebene 1: Abweichung in > 1 Bereich, Unflexibilität, Leidensdruck ODER sozial nachteilig, Beginn Kindheit/Adoleszenz, Ausschluss anderer psychischer & organischer Störungen.',
+    summaryNote: 'Alle 6 allgemeinen ICD-10-Kriterien einer Persönlichkeitsstörung sind vollständig erfüllt (inkl. Beginn in Kindheit/Adoleszenz und sozialer Beeinträchtigung trotz geringem eigenem Leidensdruck) → F60 Allgemeine Kriterien einer Persönlichkeitsstörung.',
+    deepening: [
+      {
+        q: 'Welchen tiefgreifenden Paradigmenwechsel vollzieht die ICD-11 bei Persönlichkeitsstörungen (6D10/6D11)?',
+        options: [
+          'Sie erweitert die acht spezifischen Kategorien auf fünfzehn neue Subtypen.',
+          'Sie wechselt ins dimensionale Modell; nur das Borderline-Muster bleibt erhalten.',
+          'Sie verlangt neu einen Nachweis ab dem sechsten Lebensjahr.',
+          'Sie verlagert sämtliche Persönlichkeitsstörungen in Kapitel 24.'
+        ],
+        correct: 1,
+        expl: 'Die ICD-11 ersetzt die kategorialen PS-Typen durch ein dimensionales Modell: (1) allgemeine Kriterien (Dauer ≥ 2 Jahre), (2) Schweregrad 6D10 (.0 leicht/.1 mittel/.2 schwer), (3) 5 maladaptive Traits (6D11.0–.4) und als einziger Muster-Specifier das Borderline-Muster (6D11.5).'
+      },
+      {
+        q: 'Welche zwei Haupt-Differenzialdiagnosen nennt Vorlesung 5 (Folie 23) übergreifend für Persönlichkeitsstörungen?',
+        options: [
+          'Andauernde Persönlichkeitsveränderungen (F62) und organische PS (F07).',
+          'Spezifische Phobien (F40.2) und akute Belastungsreaktionen (F43.0).',
+          'Somatisierungsstörungen (F45.0) und Bulimia nervosa (F50.2).',
+          'Zyklothymia (F34.0) und akute Alkoholintoxikationen (F10.0).'
+        ],
+        correct: 0,
+        expl: 'Laut VL 5 (Folie 23, Caspar 2018) sind die beiden zentralen Haupt-Differenzialdiagnosen F62 (andauernde Persönlichkeitsveränderungen, insb. F62.0 nach Extrembelastung) und F07 (organische Persönlichkeitsstörungen infolge Hirnerkrankung/-schädigung).'
+      }
+    ]
+  },
+
+  // FALL 44: F60.0 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 44,
+    targetIds: ['F60.0'],
+    block: 'Block 4 · Persönlichkeitsstörungen',
+    title: 'Herr R. (44) – «Hinter jeder freundlichen Geste steckt eine Intrige gegen mich»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr R., 44 Jahre, fällt seit seiner Jugend durch ein durchgängiges Muster von tiefem Misstrauen und hoher Kränkbarkeit auf. Er deutet neutrale oder freundliche Bemerkungen von Arbeitskollegen konsequent als feindselige Herabsetzungen, trägt jahrelang Groll gegen Personen, die ihn einmal kritisiert haben, und beharrt in Nachbarschaftsstreitigkeiten äusserst streitsüchtig auf seinen vermeintlichen Rechten. Seiner Partnerin begegnet er mit anhaltender, völlig unbegründeter Eifersucht und kontrolliert heimlich ihre Nachrichten. Ein bizarrer psychotischer Wahn oder Halluzinationen liegen nicht vor.',
+    evidence: ['durchgängiges Muster von tiefem Misstrauen und hoher Kränkbarkeit', 'deutet neutrale oder freundliche Bemerkungen von Arbeitskollegen konsequent als feindselige Herabsetzungen', 'trägt jahrelang Groll', 'streitsüchtig auf seinen vermeintlichen Rechten', 'anhaltender, völlig unbegründeter Eifersucht'],
+    hint: 'Cluster A: Durchgängiges Misstrauen, Nachtragen von Groll, Kränkbarkeit, streitsüchtiges Beharren auf Rechten und unbegründete Eifersucht (ohne Psychose).',
+    summaryNote: 'Typisches Erscheinungsbild der Paranoiden Persönlichkeitsstörung (F60.0, Cluster A): Misstrauen, Missdeuten neutraler Handlungen als feindlich, Groll, streitsüchtiges Bestehen auf Rechten und Eifersucht.',
+    deepening: [
+      {
+        q: 'Welchem Cluster (Hauptgruppe) wird die Paranoide Persönlichkeitsstörung zugeordnet?',
+        options: [
+          'Cluster C (ängstlich, vermeidend).',
+          'Cluster B (dramatisch, emotional, launisch).',
+          'Cluster A (sonderbar, exzentrisch).',
+          'Sie gehört keinem der drei Cluster an.'
+        ],
+        correct: 2,
+        expl: 'Cluster A («sonderbar, exzentrisch») umfasst die paranoide (F60.0), schizoide (F60.1) und im DSM-5 die schizotypische PS (in ICD-10 als F21 bei F2 eingeordnet).'
+      },
+      {
+        q: 'Wie hoch ist die Punktprävalenz aller Persönlichkeitsstörungen insgesamt in Deutschland laut Vorlesung?',
+        options: [
+          'Bei rund 1 Prozent der Bevölkerung.',
+          'Bei rund 10 Prozent der Bevölkerung.',
+          'Bei rund 25 Prozent der Bevölkerung.',
+          'Bei rund 0,5 Prozent der Bevölkerung.'
+        ],
+        correct: 1,
+        expl: 'Die Gesamt-Punktprävalenz aller Persönlichkeitsstörungen liegt bei ca. 10 % bei insgesamt ausgeglichenem Geschlechterverhältnis (mit deutlichen Unterschieden bei einzelnen Subtypen).'
+      }
+    ]
+  },
+
+  // FALL 45: F60.1 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 45,
+    targetIds: ['F60.1'],
+    block: 'Block 4 · Persönlichkeitsstörungen',
+    title: 'Herr M. (39) – «Ich brauche niemanden und verspüre dabei auch keine Einsamkeit»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr M., 39-jähriger Archivmitarbeiter, lebt seit jeher vollkommen einzelgängerisch und zieht isolierte, abstrakte Tätigkeiten jedem menschlichen Kontakt vor. Er wirkt emotional kühl, unnahbar und distanziert, zeigt kaum Interesse an Freundschaften, familiären Bindungen oder sexuellen Beziehungen und reagiert auf Lob wie auf Kritik weitgehend gleichgültig. Anders als sozial ängstliche Menschen verspürt er keinerlei Sehnsucht nach Nähe und leidet nicht unter seiner Isolation; gesellschaftliche Konventionen nimmt er kaum wahr.',
+    evidence: ['vollkommen einzelgängerisch und zieht isolierte, abstrakte Tätigkeiten jedem menschlichen Kontakt vor', 'emotional kühl, unnahbar und distanziert', 'kaum Interesse an Freundschaften, familiären Bindungen oder sexuellen Beziehungen', 'reagiert auf Lob wie auf Kritik weitgehend gleichgültig', 'verspürt er keinerlei Sehnsucht nach Nähe'],
+    hint: 'Cluster A: Emotionale Kühle, einzelgängerisches Leben und Gleichgültigkeit gegenüber sozialen Beziehungen (KEIN Wunsch nach Nähe!).',
+    summaryNote: 'Typisches Erscheinungsbild der Schizoiden Persönlichkeitsstörung (F60.1, Cluster A): mangelndes Interesse an sozialen Beziehungen, emotionale Kühle/Distanz, einzelgängerischer Lebensstil, Indifferenz gegenüber Lob/Kritik.',
+    deepening: [
+      {
+        q: 'Worin liegt der zentrale klinische Unterschied zwischen der Schizoiden PS (F60.1) und der Ängstlich-vermeidenden PS (F60.6)?',
+        options: [
+          'Schizoide meiden Nähe aus Kritikangst; Ängstliche sind gleichgültig.',
+          'Schizoide sind sozial indifferent; Ängstliche sehnen sich stark nach Nähe.',
+          'Schizoide zeigen Halluzinationen; Ängstliche zeigen Zwangsrituale.',
+          'Schizoide gehören zu Cluster C; Ängstliche gehören zu Cluster A.'
+        ],
+        correct: 1,
+        expl: 'Ängstlich-vermeidende Patientinnen und Patienten leiden unter ihrer Isolation und sehnen sich stark nach Akzeptanz und Nähe (meiden aber aus Angst vor Zurückweisung), während schizoide Personen sozialen Beziehungen weitgehend indifferent gegenüberstehen.'
+      },
+      {
+        q: 'Welches der fünf dominanten maladaptiven Merkmale der ICD-11 (6D11) bildet die schizoide Kernproblematik am direktesten ab?',
+        options: [
+          'Enthemmung (6D11.3).',
+          'Anankasmus (6D11.4).',
+          'Dissozialität (6D11.2).',
+          'Distanziertheit (6D11.1).'
+        ],
+        correct: 3,
+        expl: '«Distanziertheit» (6D11.1) beschreibt sowohl soziale Distanziertheit (Vermeidung von Beziehungen/Intimität) als auch emotionale Distanziertheit (Reserviertheit, reduzierter Gefühlsausdruck).'
+      }
+    ]
+  },
+
+  // FALL 46: F60.2 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 46,
+    targetIds: ['F60.2'],
+    block: 'Block 4 · Persönlichkeitsstörungen',
+    title: 'Herr K. (31) – «Regeln sind nur für Dummköpfe – die Opfer sind selbst schuld»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr K., 31 Jahre, fiel bereits ab der Jugend durch wiederholte Betrugsdelikte, Sachbeschädigungen und gewalttätige Auseinandersetzungen auf. Er zeigt ein herzloses Unbeteiligtsein gegenüber den Gefühlen seiner Opfer, missachtet soziale Normen und Verpflichtungen dauerhaft und empfindet keinerlei Schuldbewusstsein oder Reue – selbst nach mehreren gerichtlichen Strafen änderte er sein Verhalten nicht. Beziehungen geht er zwar leicht ein, bricht sie aber rasch wieder ab, sobald kein Nutzen mehr besteht. Bei kleinster Frustration reagiert er aggressiv und rationalisiert seine Taten damit, dass andere schwach seien und es verdient hätten, ausgenutzt zu werden.',
+    evidence: ['herzloses Unbeteiligtsein gegenüber den Gefühlen seiner Opfer', 'missachtet soziale Normen und Verpflichtungen dauerhaft', 'keinerlei Schuldbewusstsein oder Reue', 'selbst nach mehreren gerichtlichen Strafen änderte er sein Verhalten nicht', 'Bei kleinster Frustration reagiert er aggressiv', 'rationalisiert seine Taten damit, dass andere schwach seien'],
+    hint: 'Cluster B: Mangelndes Mitgefühl und fehlendes Schuldbewusstsein, Normverstösse, niedrige Aggressionsschwelle, kein Lernen aus Bestrafung.',
+    summaryNote: 'Typisches Erscheinungsbild der Dissozialen Persönlichkeitsstörung (F60.2, Cluster B): Empathiemangel, Missachtung sozialer Regeln, fehlendes Schuldbewusstsein, kein Lernen aus Bestrafung, niedrige Frustrationstoleranz und Rationalisierung.',
+    deepening: [
+      {
+        q: 'Welche Geschlechterverteilung zeigt sich laut Vorlesung und Lehrbuch übereinstimmend bei der Dissozialen PS (F60.2)?',
+        options: [
+          'Rund 80 Prozent der Betroffenen sind weiblich.',
+          'Frauen und Männer sind exakt gleich häufig betroffen.',
+          'Rund 80 Prozent der Betroffenen sind männlich.',
+          'Sie kommt ausschliesslich bei Männern über 40 Jahren vor.'
+        ],
+        correct: 2,
+        expl: 'Studien zeigen übereinstimmend, dass ca. 80 % der Menschen mit dissozialer PS männlich sind (Allgemeinbevölkerung ca. 3–7 % Männer vs. 1–2 % Frauen).'
+      },
+      {
+        q: 'Wie hoch ist der Anteil der Menschen mit einer Persönlichkeitsstörung, die zusätzlich die Kriterien mindestens einer weiteren PS erfüllen?',
+        options: [
+          'Unter 5 Prozent (PS sind hochgradig trennscharf).',
+          'Etwa 50 Prozent (hohe Achse-II-Komorbidität).',
+          'Etwa 15 Prozent (nur innerhalb von Cluster A).',
+          'Über 95 Prozent (fast alle haben vier PS).'
+        ],
+        correct: 1,
+        expl: 'Etwa 50 % der Menschen mit einer PS erfüllen gleichzeitig die Kriterien einer weiteren PS (und 65 % weisen eine weitere psychische Achse-I-Störung auf – ein starkes Argument für das dimensionale ICD-11-Modell).'
+      }
+    ]
+  },
+
+  // FALL 47: F60.30 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 47,
+    targetIds: ['F60.30'],
+    block: 'Block 4 · Persönlichkeitsstörungen',
+    title: 'Herr D. (28) – «Bei Kritik explodiere ich sofort, ohne über Folgen nachzudenken»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr D., 28 Jahre, gerät seit der späten Jugend wiederholt in massive Konflikte im Berufs- und Privatleben, weil er extrem impulsiv und ohne jede Berücksichtigung möglicher Konsequenzen handelt. Seine Stimmung ist unbeständig und unberechenbar; sobald seine impulsiven Handlungen kritisiert oder unterbunden werden, kommt es zu heftigen Streitereien und kaum kontrollierbaren Ausbrüchen von Wut oder Gewalt. Handlungen, die nicht unmittelbar belohnt werden, bricht er rasch ab. Ein chronisches Gefühl innerer Leere, tiefgreifende Identitätsunsicherheit, selbstverletzendes Verhalten oder panische Angst vor dem Verlassenwerden bestehen bei ihm hingegen nicht.',
+    evidence: ['extrem impulsiv und ohne jede Berücksichtigung möglicher Konsequenzen handelt', 'Stimmung ist unbeständig und unberechenbar', 'heftigen Streitereien und kaum kontrollierbaren Ausbrüchen von Wut oder Gewalt', 'Handlungen, die nicht unmittelbar belohnt werden, bricht er rasch ab', 'chronisches Gefühl innerer Leere, tiefgreifende Identitätsunsicherheit, selbstverletzendes Verhalten oder panische Angst vor dem Verlassenwerden bestehen bei ihm hingegen nicht'],
+    hint: 'Achte auf die 5. Stelle bei F60.3: Impulsivität, unberechenbare Stimmung und Wutausbrüche stehen im Zentrum – OHNE Borderline-Kernmerkmale (innere Leere, Selbstverletzung, Verlassensangst)!',
+    summaryNote: 'Typisches Erscheinungsbild der Emotional instabilen PS, impulsiver Typ (F60.30, Cluster B): impulsive Handlungen ohne Konsequenzprüfung, launische Stimmung, Streitlust und Wut-/Gewaltausbrüche ohne die zusätzlichen Borderline-Kriterien.',
+    deepening: [
+      {
+        q: 'Welcher Unterschied zeigt sich klinisch in der Geschlechterverteilung zwischen F60.30 (impulsiver Typ) und F60.31 (Borderline-Typ)?',
+        options: [
+          'Der Borderline-Typ wird häufiger bei Männern, der impulsive bei Frauen gestellt.',
+          'Der Borderline-Typ wird im klinischen Setting häufiger bei Frauen, der impulsive bei Männern gestellt.',
+          'Beide Unterformen werden fast ausschliesslich bei Männern diagnostiziert.',
+          'Beide Unterformen treten im klinischen Setting exakt im Verhältnis 1:1 auf.'
+        ],
+        correct: 1,
+        expl: 'Im klinischen Bereich sind bis zu 80 % der BPS-Diagnosen weiblich (Frauen häufiger Borderline-Typ, Männer häufiger impulsiver Typ) – allerdings ist BPS auch die zweithäufigste PS bei männlichen Gefängnisinsassen.'
+      },
+      {
+        q: 'Wie wird der impulsive Typ (F60.30) im Vergleich zwischen ICD-10 und DSM-5 eingeordnet?',
+        options: [
+          'Er ist im DSM-5 als eigene Persönlichkeitsstörung in Cluster A geführt.',
+          'Er wird im DSM-5 den disruptiven, Impulskontroll- und Sozialverhaltensstörungen zugeordnet.',
+          'Er wird im DSM-5 gemeinsam mit der Zwangsstörung klassifiziert.',
+          'Er entspricht im DSM-5 exakt der abhängigen Persönlichkeitsstörung.'
+        ],
+        correct: 1,
+        expl: 'Während die ICD-10 F60.3 in impulsiven Typ (.30) und Borderline-Typ (.31) unterteilt, wird der impulsive Typ im DSM-5 den disruptiven, Impulskontroll- und Sozialverhaltensstörungen zugeordnet.'
+      }
+    ]
+  },
+
+  // FALL 48: F60.31 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 48,
+    targetIds: ['F60.31'],
+    block: 'Block 4 · Persönlichkeitsstörungen',
+    title: 'Frau S. (23) – «Unerträgliche innere Spannung, Leere und Angst, verlassen zu werden»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Frau S., 23 Jahre, berichtet seit der frühen Jugend über extreme, rasch einschiessende Affektschwankungen und intensive, als peinigend erlebte innere Anspannungszustände. Um diese Anspannung kurzfristig abzubauen, fügt sie sich wiederholt nicht-suizidale Schnittverletzungen an den Unterarmen zu; zudem bestehen chronische Suizidgedanken und ein anhaltendes Gefühl innerer Leere. Ihr Selbstbild, ihre beruflichen Ziele und inneren Präferenzen erlebt sie als zutiefst unklar und brüchig. Ihre Beziehungen sind äusserst intensiv, aber hochgradig instabil – schwankend zwischen Idealisierung und abrupter Abwertung, getrieben von einer massiven Angst vor dem Verlassenwerden.',
+    evidence: ['extreme, rasch einschiessende Affektschwankungen und intensive, als peinigend erlebte innere Anspannungszustände', 'nicht-suizidale Schnittverletzungen an den Unterarmen', 'chronische Suizidgedanken und ein anhaltendes Gefühl innerer Leere', 'Selbstbild, ihre beruflichen Ziele und inneren Präferenzen erlebt sie als zutiefst unklar', 'äusserst intensiv, aber hochgradig instabil', 'massiven Angst vor dem Verlassenwerden'],
+    hint: 'Cluster B: Instabilität in Affekt, Selbstbild und Beziehungen + chronische innere Leere + Selbstverletzung/Suizidalität + Verlassensangst.',
+    summaryNote: 'Typisches Erscheinungsbild der Emotional instabilen PS, Borderline-Typ (F60.31, Cluster B): Instabilität von Affektregulation, Selbstbild und Beziehungen, chronische innere Leere, Selbstverletzung/Suizidalität und Verlassensangst.',
+    deepening: [
+      {
+        q: 'Welche Prävalenz- und Suizidzahlen gelten laut Vorlesung für die Borderline-Persönlichkeitsstörung (BPS)?',
+        options: [
+          'Allgemeinbevölkerung ~1 % (stationär ~22 %); Suizidrate bis zu 10 %.',
+          'Allgemeinbevölkerung ~10 % (stationär ~2 %); Suizidrate unter 1 %.',
+          'Allgemeinbevölkerung ~5 % (stationär ~5 %); keine erhöhte Suizidalität.',
+          'Allgemeinbevölkerung ~0,1 % (stationär ~1 %); Suizidrate über 40 %.'
+        ],
+        correct: 0,
+        expl: 'Die BPS hat in der Allgemeinbevölkerung eine Punktprävalenz von ca. 1 % (LZ ~5,5 %), macht aber ca. 22 % der stationären und 12 % der ambulanten psychiatrischen Patientinnen und Patienten aus; Suizidrate bis 10 %.'
+      },
+      {
+        q: 'Was zeigen Langzeitstudien (Kap. 23.6.4) über die diagnostische Stabilität der Borderline-PS?',
+        options: [
+          'Sie bleibt bei über 95 Prozent lebenslang unverändert voll bestehen.',
+          'Nach 2 Jahren erfüllen 35 % und nach 10 Jahren 90 % die Kriterien nicht mehr.',
+          'Sie verschlechtert sich im höheren Lebensalter bei fast allen Betroffenen.',
+          'Bereits nach zwei Monaten remittieren über 80 Prozent vollständig.'
+        ],
+        correct: 1,
+        expl: 'Die BPS ist deutlich weniger stabil als lange angenommen: 35 % nach 2 Jahren und 90 % nach 10 Jahren erfüllen die Diagnosekriterien nicht mehr (funktionelle Beeinträchtigungen können jedoch fortbestehen).'
+      }
+    ]
+  },
+
+  // FALL 49: F60.4 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 49,
+    targetIds: ['F60.4'],
+    block: 'Block 4 · Persönlichkeitsstörungen',
+    title: 'Frau L. (35) – «Immer auf der Bühne, dramatisch und voller Verlangen nach Aufmerksamkeit»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Frau L., 35 Jahre, betritt den Raum ausgesprochen auffällig gekleidet und schildert ihre Lebensgeschichte äusserst weitschweifig, theatralisch und dramatisierend. Sie wirkt zunächst charmant und extravertiert, doch ihre heftig gezeigten Gefühlsausbrüche erscheinen merkwürdig oberflächlich und wechseln innerhalb von Minuten. Sie verspürt ein fast suchtartiges Bedürfnis, ständig im Mittelpunkt zu stehen, Aufmerksamkeit und Bewunderung zu erhalten, betont stark ihre äussere Attraktivität, verhält sich teils unangemessen verführerisch und lässt sich leicht von aktuellen Meinungen anderer beeinflussen. In engeren Beziehungen wirkt ihr Auftreten oft unecht und oberflächlich.',
+    evidence: ['weitschweifig, theatralisch und dramatisierend', 'Gefühlsausbrüche erscheinen merkwürdig oberflächlich und wechseln innerhalb von Minuten', 'suchtartiges Bedürfnis, ständig im Mittelpunkt zu stehen, Aufmerksamkeit und Bewunderung zu erhalten', 'betont stark ihre äussere Attraktivität, verhält sich teils unangemessen verführerisch', 'lässt sich leicht von aktuellen Meinungen anderer beeinflussen'],
+    hint: 'Cluster B: Dramatisierung, Selbstinszenierung, Aufmerksamkeitsbedürfnis, theatralische/oberflächliche Affektivität, Suggestibilität.',
+    summaryNote: 'Typisches Erscheinungsbild der Histrionischen Persönlichkeitsstörung (F60.4, Cluster B): Dramatisierung, Egozentrismus, starkes Verlangen im Mittelpunkt zu stehen, oberflächliche/labile Affekte, Fokus auf Attraktivität und Suggestibilität.',
+    deepening: [
+      {
+        q: 'Welche psychische Störungsgruppe weist gemäss Vorlesung 5 (Folie 22) insgesamt die höchste Achse-I-Komorbidität bei Persönlichkeitsstörungen auf?',
+        options: [
+          'Angststörungen mit 50 bis 60 Prozent.',
+          'Depressive Störungen mit rund 20 Prozent.',
+          'Schizophrene Psychosen mit 45 Prozent.',
+          'Demenzen mit 35 bis 40 Prozent.'
+        ],
+        correct: 0,
+        expl: 'Laut VL 5 (Folie 22) liegen bei PS Angststörungen mit 50–60 % an erster Stelle, gefolgt von Essstörungen (~50 %) und depressiven Störungen (~40 %); insgesamt haben 65 % aller PS-Patienten (85 % bei BPS) eine weitere psychische Störung.'
+      },
+      {
+        q: 'Wo ist die Narzisstische Persönlichkeitsstörung in der ICD-10 (im Unterschied zum DSM-5) eingeordnet?',
+        options: [
+          'Als eigene Hauptkategorie unter F60.45.',
+          'Als Untertyp der dissozialen Persönlichkeitsstörung (F60.2).',
+          'Nur in der Restkategorie «Sonstige spezifische PS» (F60.8).',
+          'Als affektive Störung im Kapitel F38.'
+        ],
+        correct: 2,
+        expl: 'Die narzisstische PS hat in der ICD-10 keine eigene Hauptkategorie, sondern fällt unter F60.8 (Sonstige spezifische PS; im DSM-5 ist sie eigenständig in Cluster B geführt).'
+      }
+    ]
+  },
+
+  // FALL 50: F60.5 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 50,
+    targetIds: ['F60.5'],
+    block: 'Block 4 · Persönlichkeitsstörungen',
+    title: 'Herr H. (46) – «Perfektionismus, starre Pläne und Angst vor dem kleinsten Fehler»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr H., 46-jähriger Abteilungsleiter, widmet seit Beginn seines Berufslebens nahezu seine gesamte Zeit der Arbeit, Struktur und Ordnung. Er verliert sich pedantisch in Details, erstellt starre Listen und Zeitpläne und kann Aufgaben kaum an Mitarbeitende delegieren, weil diese sie «nicht exakt nach seinen Standards» erledigen würden. Bei Umstrukturierungen im Betrieb gerät er durch übermässige Zweifel, Vorsicht und Entscheidungsunfähigkeit in erhebliche Arbeitsstörungen. Gegenüber Kollegen wirkt er rigide, eigensinnig und emotional reserviert. Quälende, als unsinnig erlebte Zwangsgedanken oder stereotype Wasch- und Kontrollrituale liegen bei ihm jedoch nicht vor.',
+    evidence: ['verliert sich pedantisch in Details, erstellt starre Listen und Zeitpläne', 'kann Aufgaben kaum an Mitarbeitende delegieren', 'übermässige Zweifel, Vorsicht und Entscheidungsunfähigkeit', 'rigide, eigensinnig und emotional reserviert', 'Quälende, als unsinnig erlebte Zwangsgedanken oder stereotype Wasch- und Kontrollrituale liegen bei ihm jedoch nicht vor'],
+    hint: 'Cluster C: Durchgehendes Muster von Perfektionismus, Pedanterie, Kontrolle und Rigidität – OHNE echte ich-dystone Zwangsgedanken/-handlungen!',
+    summaryNote: 'Typisches Erscheinungsbild der Anankastischen (zwanghaften) Persönlichkeitsstörung (F60.5, Cluster C): Perfektionismus, Detailversessenheit, starre Regeln/Kontrolle, Delegations- und Entscheidungsprobleme ohne echte Zwangsgedanken/-handlungen.',
+    deepening: [
+      {
+        q: 'Wie grenzt sich die Anankastische PS (F60.5) entscheidend von einer Zwangsstörung (F42) ab?',
+        options: [
+          'Bei der anankastischen PS fehlen echte, ich-dystone Zwangsgedanken und -handlungen.',
+          'Die anankastische PS dauert höchstens sechs Monate und heilt spontan aus.',
+          'Bei der Zwangsstörung sind Perfektionismus und Ordnung stets ich-synton.',
+          'Die anankastische PS tritt ausschliesslich zusammen mit Halluzinationen auf.'
+        ],
+        correct: 0,
+        expl: 'Die für die Zwangsstörung (F42) charakteristischen, sich quälend aufdrängenden Zwangsgedanken und Zwangshandlungen fehlen bei der anankastischen PS; stattdessen prägt ein ich-syntoner Lebensstil aus Perfektionismus, Kontrolle und Rigidität das Bild.'
+      },
+      {
+        q: 'Welches der fünf dominanten Merkmale der ICD-11 (6D11) stammt NICHT direkt aus dem Big-Five-Persönlichkeitsmodell, sondern wurde neu etabliert?',
+        options: [
+          'Negative Affektivität (6D11.0).',
+          'Distanziertheit (6D11.1).',
+          'Anankasmus (6D11.4).',
+          'Enthemmung (6D11.3).'
+        ],
+        correct: 2,
+        expl: 'Laut Lehrbuch (Kap. 23.4) etabliert die ICD-11 mit «Anankasmus» (Perfektionismus, starre Regeln/Routinen, rigide Gefühls-/Verhaltenskontrolle) einen neuen Faktor, der nicht einfach aus dem Fünf-Faktoren-Modell abgeleitet ist.'
+      }
+    ]
+  },
+
+  // FALL 51: F60.6 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 51,
+    targetIds: ['F60.6'],
+    block: 'Block 4 · Persönlichkeitsstörungen',
+    title: 'Frau T. (27) – «Ich wünsche mir so sehr Freundschaften, aber jeder wird mich ablehnen»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Frau T., 27 Jahre, leidet seit ihrer Jugend unter andauernden Gefühlen von Anspannung, Besorgnis und tiefer Selbstunsicherheit. Sie ist zutiefst überzeugt, im Vergleich zu anderen sozial unbeholfen, unattraktiv und minderwertig zu sein. Gleichzeitig verspürt sie eine starke Sehnsucht nach Zuneigung, Akzeptanz und Zugehörigkeit – doch aus übertriebener Furcht vor Kritik, Missbilligung oder Bloßstellung vermeidet sie berufliche Beförderungen und soziale Kontakte nahezu vollständig. Auf neue Menschen lässt sie sich nur dann ein, wenn sie sich absolut sicher fühlt, gemocht zu werden, und hält sonst schmerzhaften Sicherheitsabstand.',
+    evidence: ['andauernden Gefühlen von Anspannung, Besorgnis und tiefer Selbstunsicherheit', 'überzeugt, im Vergleich zu anderen sozial unbeholfen, unattraktiv und minderwertig zu sein', 'starke Sehnsucht nach Zuneigung, Akzeptanz und Zugehörigkeit', 'aus übertriebener Furcht vor Kritik, Missbilligung oder Bloßstellung vermeidet sie berufliche Beförderungen und soziale Kontakte nahezu vollständig', 'nur dann ein, wenn sie sich absolut sicher fühlt, gemocht zu werden'],
+    hint: 'Cluster C: Negatives Selbstbild, Anspannung, Kritikangst und soziales Vermeiden TROTZ starkem Wunsch nach Nähe und Akzeptanz.',
+    summaryNote: 'Typisches Erscheinungsbild der Ängstlichen (vermeidenden) Persönlichkeitsstörung (F60.6, Cluster C): chronische Anspannung, Minderwertigkeitsgefühl, extreme Angst vor Ablehnung/Kritik und soziales Vermeidungsverhalten bei starker Sehnsucht nach Nähe.',
+    deepening: [
+      {
+        q: 'Worin unterscheidet sich die Ängstlich-vermeidende PS (F60.6) in ihrer Reaktion auf Beziehungsunsicherheit von der Abhängigen PS (F60.7)?',
+        options: [
+          'Ängstlich-vermeidende klammern sich an; Abhängige ziehen sich distanziert zurück.',
+          'Ängstlich-vermeidende gehen auf Distanz/Rückzug; Abhängige verstärken Anklammern.',
+          'Beide zeigen keinerlei Selbstunsicherheit oder Angst vor Zurückweisung.',
+          'Ängstlich-vermeidende gehören zu Cluster B; Abhängige zu Cluster A.'
+        ],
+        correct: 1,
+        expl: 'Beide leiden an geringem Selbstwert, doch ängstlich-vermeidende Personen reagieren auf Unsicherheit mit Rückzug und Sicherheitsabstand, während abhängige Personen Nähe bedingungslos suchen und ihr submissives Anklammern verstärken.'
+      },
+      {
+        q: 'Welche drei spezifischen PS werden laut Vorlesung 4 besonders häufig komorbid bei Essstörungen beobachtet?',
+        options: [
+          'Paranoide, schizoide und dissoziale Persönlichkeitsstörung.',
+          'Ängstlich-vermeidende, anankastische und emotional instabile (Borderline) PS.',
+          'Ausschliesslich die histrionische und narzisstische PS.',
+          'Persönlichkeitsstörungen treten bei Essstörungen kaum komorbid auf.'
+        ],
+        correct: 1,
+        expl: 'Bei Essstörungen treten als häufigste komorbide PS die ängstlich-vermeidende (F60.6), die anankastische (F60.5) und die emotional instabile PS (Borderline, F60.31) auf.'
+      }
+    ]
+  },
+
+  // FALL 52: F60.7 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 52,
+    targetIds: ['F60.7'],
+    block: 'Block 4 · Persönlichkeitsstörungen',
+    title: 'Frau B. (49) – «Ohne jemanden an meiner Seite kann ich nicht einmal den Alltag entscheiden»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Frau B., 49 Jahre, kommt nach der Trennung von ihrem langjährigen Partner in einer schweren Krise in die Sprechstunde. Zeit ihres Erwachsenenlebens nahm sie sich selbst als hilflos, schwach und unfähig wahr, allein für sich zu sorgen. Sie überliess ihrem Partner bereitwillig fast alle wichtigen Lebens- und Alltagsentscheidungen, brauchte selbst bei Kleinigkeiten zahllose Ratschläge und Bestätigungen und ordnete ihre eigenen Wünsche und Bedürfnisse vollständig unter. Selbst angemessene eigene Ansprüche wagte sie aus ständiger, lähmender Angst vor dem Verlassenwerden niemals zu äussern und vermied jeden Konflikt um jeden Preis.',
+    evidence: ['nahm sie sich selbst als hilflos, schwach und unfähig wahr, allein für sich zu sorgen', 'überliess ihrem Partner bereitwillig fast alle wichtigen Lebens- und Alltagsentscheidungen', 'brauchte selbst bei Kleinigkeiten zahllose Ratschläge und Bestätigungen', 'ordnete ihre eigenen Wünsche und Bedürfnisse vollständig unter', 'ständiger, lähmender Angst vor dem Verlassenwerden', 'vermied jeden Konflikt um jeden Preis'],
+    hint: 'Cluster C: Selbstbild als hilflos/inkompetent, vollständige Unterordnung, Delegieren von Entscheidungen und starke Angst vor dem Alleinsein.',
+    summaryNote: 'Typisches Erscheinungsbild der Abhängigen (dependenten) Persönlichkeitsstörung (F60.7, Cluster C): Hilflosigkeitsselbstbild, Unterordnung eigener Bedürfnisse, Delegieren von Alltags-/Lebensentscheidungen, massive Verlassensangst und Krisen nach Trennung.',
+    deepening: [
+      {
+        q: 'Aus welchem Anlass suchen Menschen mit einer Abhängigen PS (F60.7) gemäss Lehrbuch (Kap. 23.6.2) typischerweise erstmals professionelle Hilfe?',
+        options: [
+          'Wegen einer komorbiden Störung oder nach Verlust einer Partnerschaft.',
+          'Wegen frühkindlicher Halluzinationen und Sprachverarmung.',
+          'Auf gerichtliche Weisung nach wiederholten Gewaltdelikten.',
+          'Wegen manischer Phasen mit extremem Schlafmangel.'
+        ],
+        correct: 0,
+        expl: 'Personen mit dependenter PS kommen i. d. R. nicht wegen ihrer Persönlichkeitszüge selbst, sondern wegen komorbider Störungen (Depression, Angst, Alkohol) oder nach dem Verlust/Abbruch einer zentralen Beziehung.'
+      },
+      {
+        q: 'Wie verändert sich die Häufigkeit von Persönlichkeitsstörungen gemäss Vorlesung 5 (Folie 21) tendenziell im höheren Lebensalter?',
+        options: [
+          'Sie steigt ab dem 65. Lebensjahr exponentiell auf über 40 Prozent.',
+          'Es zeigt sich eine Tendenz zur Abnahme im Alter.',
+          'Sie verdoppelt sich nach der Pensionierung bei Männern.',
+          'Sie bleibt vom 15. bis zum 90. Lebensjahr exakt konstant.'
+        ],
+        correct: 1,
+        expl: 'Laut VL 5 (Folie 21) besteht bei Persönlichkeitsstörungen eine Tendenz zur Abnahme im Alter; zudem sind Stadtbevölkerung und sozial schwächere Schichten häufiger betroffen.'
+      }
+    ]
+  }
+);

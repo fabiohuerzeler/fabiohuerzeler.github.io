@@ -76,15 +76,15 @@ export const MODULES: ModuleConfig[] = [
     courseCode: 'KP1 · ZHAW',
     subtitle: 'ICD-10 Diagnosetrainer & ICD-11',
     description:
-      '10 Diagnosegruppen, 60 Störungsbilder, Matrix-Trainer, Differentialdiagnostik-Duelle, 15 klinische Fälle und Zeitkriterien.',
+      '10 Diagnosegruppen, 60 Störungsbilder, Matrix-Trainer, Differentialdiagnostik-Duelle, 60 klinische Fälle und Zeitkriterien.',
     accentColor: '#4338CA',
     accentSoft: '#EEF2FF',
     totalItems: 60,
     itemLabel: 'Diagnosen',
-    totalCases: 15,
+    totalCases: 60,
     caseLabel: 'Diagnose-Fälle',
     modesCount: 6,
-    highlights: ['60 ICD-10 Codes', '15 Diagnose-Fälle', 'Zeitkriterien & ICD-11'],
+    highlights: ['60 ICD-10 Codes', '60 Diagnose-Fälle', 'Zeitkriterien & ICD-11'],
     modes: [
       {
         id: 'mindmap',
@@ -118,7 +118,7 @@ export const MODULES: ModuleConfig[] = [
         id: 'lab',
         emoji: '🩺',
         label: 'Diagnose-Labor',
-        description: '15 klinische Fallvignetten Schritt für Schritt codieren und klinisch begründen.',
+        description: '60 klinische Fallvignetten mit vollen ICD-10-Kriterienkatalogen Schritt für Schritt codieren.',
         category: 'fall',
       },
       {

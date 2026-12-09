@@ -1,0 +1,392 @@
+/* === SCHRITT 2: Fälle 11–20 (F32.0–F34.1 & F40.00–F40.1) === */
+CASES.push(
+  // FALL 11: F32.0
+  {
+    id: 11,
+    targetIds: ['F32.0'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Frau A. (28) – «Alles kostet mich seit Wochen doppelt so viel Kraft»',
+    level: 'kriterien',
+    criteriaKey: 'DEPRESSION',
+    metCriteria: ['d_h1', 'd_h2', 'd_z1', 'd_z6', 'd_t2w', 'd_single', 'd_excl'],
+    vignette: 'Frau A., 28-jährige Kindergärtnerin, meldet sich erstmals wegen einer seit drei Wochen anhaltenden Veränderung ihrer Stimmung. Sie fühle sich fast jeden Tag gedrückt und niedergeschlagen und habe die Freude an ihren gewohnten Freizeitaktivitäten verloren. Zudem zweifle sie spürbar an ihrem Selbstvertrauen und liege abends oft lange wach mit Einschlafstörungen. Antrieb, Appetit und Konzentration seien zwar etwas angespannt, aber nicht ausgeprägt beeinträchtigt; Schuldgefühle, psychomotorische Veränderungen oder Suizidgedanken verneint sie klar. Trotz der spürbaren Belastung bewältigt sie ihren Berufsalltag und ihre sozialen Kontakte noch mit einiger Mühe. Frühere depressive, manische oder hypomanische Phasen gab es nie; psychotische Symptome, körperliche Erkrankungen und Substanzkonsum liegen nicht vor.',
+    evidence: ['erstmals', 'seit drei Wochen', 'fast jeden Tag gedrückt und niedergeschlagen', 'Freude an ihren gewohnten Freizeitaktivitäten verloren', 'zweifle sie spürbar an ihrem Selbstvertrauen', 'Einschlafstörungen', 'bewältigt sie ihren Berufsalltag und ihre sozialen Kontakte noch mit einiger Mühe', 'Frühere depressive, manische oder hypomanische Phasen gab es nie', 'psychotische Symptome, körperliche Erkrankungen und Substanzkonsum liegen nicht vor'],
+    hint: 'Zähle exakt: Wie viele Hauptsymptome (von 3) und wie viele Zusatzsymptome (von 7) sind erfüllt? Und kann sie den Alltag noch fortführen?',
+    summaryNote: 'Erste depressive Episode (3 Wochen ≥ 2 Wochen) mit 2 Hauptsymptomen (gedrückte Stimmung, Freudverlust) + 2 Zusatzsymptomen (Selbstvertrauen↓, Schlafstörung) = 4 Symptome gesamt, ohne Psychose, Alltag mit Mühe fortführbar → F32.0 Leichte depressive Episode.',
+    deepening: [
+      {
+        q: 'Welches Einzelsymptom kommt bei Depressionen laut Vorlesung (Abb. B-1.8) am häufigsten vor?',
+        options: [
+          'Wahnideen, knapp vor Suizidversuchen.',
+          'Schlafstörungen, knapp vor gedrückter Stimmung.',
+          'Appetitstörungen, knapp vor Hoffnungslosigkeit.',
+          'Konzentrationsstörungen, knapp vor Müdigkeit.'
+        ],
+        correct: 1,
+        expl: 'In Abb. B-1.8 führen Schlafstörungen noch vor gedrückter Stimmung, Konzentrationsstörungen, Suizidgedanken und Müdigkeit.'
+      },
+      {
+        q: 'Wie hoch ist die Lebenszeitprävalenz unipolarer Depressionen laut Vorlesung insgesamt?',
+        options: [
+          'Zwischen 10 und 20 Prozent (Frauen doppelt so häufig).',
+          'Zwischen 1 und 3 Prozent (Männer doppelt so häufig).',
+          'Zwischen 3 und 6 Prozent (ausgeglichenes Verhältnis).',
+          'Über 35 Prozent (bei beiden Geschlechtern identisch).'
+        ],
+        correct: 0,
+        expl: 'Die Lebenszeitprävalenz unipolarer Depressionen liegt bei ca. 10–20 % (Männer 8–12 %, Frauen 10–25 %; Geschlechterverhältnis rund 2:1).'
+      }
+    ]
+  },
+
+  // FALL 12: F32.1
+  {
+    id: 12,
+    targetIds: ['F32.1'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Herr P. (39) – «Im Büro schaffe ich kaum noch einen klaren Gedanken»',
+    level: 'kriterien',
+    criteriaKey: 'DEPRESSION',
+    metCriteria: ['d_h1', 'd_h2', 'd_z1', 'd_z4', 'd_z6', 'd_z7', 'd_t2w', 'd_single', 'd_excl'],
+    vignette: 'Herr P., 39-jähriger Projektleiter, stellt sich erstmals nach vier Wochen anhaltender Beschwerden vor. Seine Stimmung ist fast durchgehend gedrückt und kaum aufhellbar, und er hat das Interesse an seinem Verein und an Treffen mit Freunden verloren. Zusätzlich leidet er unter deutlich vermindertem Selbstwertgefühl, starken Konzentrations- und Entscheidungsschwierigkeiten im Beruf, täglichen Durchschlafstörungen sowie ausgeprägtem Appetitverlust mit vier Kilogramm Gewichtsabnahme. Er hat erhebliche Schwierigkeiten, seine beruflichen Aufgaben und alltäglichen Verpflichtungen weiterzuführen, und liess sich zuletzt teilweise krankschreiben. Suizidgedanken, ausgeprägte Schuldgefühle, psychomotorische Hemmung oder psychotische Symptome liegen nicht vor. Es gab bisher nie frühere depressive oder manische Episoden; somatische Ursachen und Substanzgebrauch wurden ausgeschlossen.',
+    evidence: ['erstmals nach vier Wochen', 'fast durchgehend gedrückt', 'Interesse an seinem Verein und an Treffen mit Freunden verloren', 'deutlich vermindertem Selbstwertgefühl', 'starken Konzentrations- und Entscheidungsschwierigkeiten', 'täglichen Durchschlafstörungen', 'ausgeprägtem Appetitverlust mit vier Kilogramm Gewichtsabnahme', 'erhebliche Schwierigkeiten, seine beruflichen Aufgaben und alltäglichen Verpflichtungen weiterzuführen', 'nie frühere depressive oder manische Episoden'],
+    hint: 'Zähle die Symptome genau durch: 2 Hauptsymptome + 4 Zusatzsymptome = 6 Symptome gesamt, 1. Episode.',
+    summaryNote: 'Erste depressive Episode (4 Wochen) mit 2 Hauptsymptomen + 4 Zusatzsymptomen (= 6 Symptome gesamt), deutlichen Alltagsschwierigkeiten und ohne Psychose → F32.1 Mittelgradige depressive Episode.',
+    deepening: [
+      {
+        q: 'Welche Änderung nimmt die ICD-11 beim ehemaligen Hauptsymptom «Antriebsmangel / erhöhte Ermüdbarkeit» vor?',
+        options: [
+          'Es wird vollständig aus den Depressionskriterien gestrichen.',
+          'Es wird als einziges Pflichtsymptom für schwere Episoden definiert.',
+          'Es wechselt ins neurovegetative Cluster statt ins affektive Cluster.',
+          'Es gilt neu ausschliesslich als Kriterium der Dysthymie.'
+        ],
+        correct: 2,
+        expl: 'In der ICD-11 gibt es 3 Cluster: Im affektiven Cluster bleiben nur gedrückte Stimmung und Interessen-/Freudverlust, während reduzierte Energie/Erschöpfung neu im neurovegetativen Cluster III liegt.'
+      },
+      {
+        q: 'Welche vier Störungsgruppen gehören laut Vorlesung zu den häufigsten Komorbiditäten unipolarer Depressionen?',
+        options: [
+          'Angst-, somatoforme, Ess- und Alkoholgebrauchsstörungen.',
+          'Schizophrenie, Demenzen, Tic-Störungen und Autismus.',
+          'Dissoziale PS, Spielsucht, Delir und Katatonie.',
+          'Spezifische Phobien, Narkolepsie, Pica und Mutismus.'
+        ],
+        correct: 0,
+        expl: 'Rund 75 % der depressiven Patientinnen und Patienten haben mindestens eine weitere psychische Störung – am häufigsten Angststörungen, somatoforme Störungen, Essstörungen und Alkoholabusus/-abhängigkeit.'
+      }
+    ]
+  },
+
+  // FALL 13: F32.2
+  {
+    id: 13,
+    targetIds: ['F32.2'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Frau H. (47) – «Nur noch innere Leere und völlige Erschöpfung»',
+    level: 'kriterien',
+    criteriaKey: 'DEPRESSION',
+    metCriteria: ['d_h1', 'd_h2', 'd_h3', 'd_z1', 'd_z2', 'd_z3', 'd_z4', 'd_z5', 'd_z6', 'd_z7', 'd_t2w', 'd_single', 'd_excl'],
+    vignette: 'Frau H., 47 Jahre, wird nach sechs Wochen schwerer Symptomatik stationär aufgenommen. Ihre Stimmung ist tief niedergeschlagen bis hin zum Gefühl der Gefühllosigkeit, sie empfindet keinerlei Freude mehr und ist völlig antriebslos sowie erschöpft. Sie macht sich fortwährend unbegründete Schuldvorwürfe, hält sich für vollkommen wertlos, kann selbst kleinste Alltagsentscheidungen nicht mehr treffen, spricht sehr leise und wirkt motorisch stark gehemmt. Seit Wochen erwacht sie jeden Morgen gegen drei Uhr, hat sechs Kilogramm abgenommen und berichtet von wiederkehrenden Suizidgedanken. Eine Fortführung ihrer Berufstätigkeit und häuslicher Aufgaben ist komplett unmöglich. Wahnvorstellungen, Halluzinationen oder ein Stupor bestehen nicht. Frühere affektive Episoden lagen niemals vor; Schilddrüsenwerte, Labor und Bildgebung sind unauffällig.',
+    evidence: ['nach sechs Wochen', 'tief niedergeschlagen bis hin zum Gefühl der Gefühllosigkeit', 'empfindet keinerlei Freude mehr', 'völlig antriebslos sowie erschöpft', 'unbegründete Schuldvorwürfe', 'vollkommen wertlos', 'kleinste Alltagsentscheidungen nicht mehr treffen', 'motorisch stark gehemmt', 'erwacht sie jeden Morgen gegen drei Uhr', 'sechs Kilogramm abgenommen', 'wiederkehrenden Suizidgedanken', 'Wahnvorstellungen, Halluzinationen oder ein Stupor bestehen nicht', 'Frühere affektive Episoden lagen niemals vor'],
+    hint: 'Alle 3 Hauptsymptome + alle 7 Zusatzsymptome (= 10 Symptome), keine Psychose, erste Episode.',
+    summaryNote: 'Erste Episode (6 Wochen) mit allen 3 Hauptsymptomen + 7 Zusatzsymptomen (≥ 8 gesamt) und völliger Alltagsunfähigkeit ohne psychotische Symptome → F32.2 Schwere depressive Episode ohne psychotische Symptome.',
+    deepening: [
+      {
+        q: 'Wie hoch ist die Suizidrate bei Menschen mit depressiven Störungen laut Vorlesung ungefähr?',
+        options: [
+          'Zwischen 1 und 2 Prozent der Betroffenen.',
+          'Zwischen 35 und 50 Prozent der Betroffenen.',
+          'Unter 0,5 Prozent der Betroffenen.',
+          'Zwischen 10 und 15 Prozent der Betroffenen.'
+        ],
+        correct: 3,
+        expl: 'Die Suizidrate bei Depressionen liegt bei ca. 10–15 % (gegenüber ca. 0,01 % in der Allgemeinbevölkerung), und 20–60 % unternehmen im Verlauf einen Suizidversuch.'
+      },
+      {
+        q: 'Wie wird «Burn-out» differenzialdiagnostisch gegenüber einer Depression in der ICD-10 eingeordnet?',
+        options: [
+          'Als eigene affektive Hauptdiagnose unter F32.8.',
+          'Als Zusatzcodierung im Kapitel Z, nicht als eigenständige Krankheit.',
+          'Als Unterform der Anpassungsstörung unter F43.21.',
+          'Als leichte somatoforme Erschöpfungsstörung unter F45.8.'
+        ],
+        correct: 1,
+        expl: '«Burn-out» ist keine definierte psychische Krankheit, sondern eine nicht operationalisierte Zusatzcodierung im Kapitel Z der ICD-10; differenzialdiagnostisch muss stets geprüft werden, ob eine Depression vorliegt.'
+      }
+    ]
+  },
+
+  // FALL 14: F32.3
+  {
+    id: 14,
+    targetIds: ['F32.3'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Herr G. (58) – «Mein Magen ist verfault und ich bin schuld an allem»',
+    level: 'kriterien',
+    criteriaKey: 'DEPRESSION',
+    metCriteria: ['d_h1', 'd_h2', 'd_h3', 'd_z1', 'd_z2', 'd_z3', 'd_z4', 'd_z5', 'd_z6', 'd_z7', 'd_t2w', 'd_psych', 'd_single', 'd_excl'],
+    vignette: 'Herr G., 58 Jahre, wird notfallmässig in die Klinik eingewiesen, nachdem er seit vier Wochen zunehmend verstummte und das Haus nicht mehr verliess. Er ist tief depressiv, völlig freudlos und antriebslos, schläft kaum noch, verweigert das Essen mit deutlichem Gewichtsverlust, kann keinem Gespräch folgen, wirkt psychomotorisch erstarrt und äussert konkrete Todeswünsche. Darüber hinaus ist er trotz unauffälliger ärztlicher Befunde unkorrigierbar davon überzeugt, sein gesamter Magen-Darm-Trakt sei innerlich verfault (hypochondrischer Wahn) und er habe durch eine kleine Steuerungenauigkeit vor zwanzig Jahren das ganze Land in ein Unglück gestürzt (Schuldwahn). In seiner Vorgeschichte traten niemals frühere depressive oder manische Episoden auf; organische Hirnerkrankungen und Substanzgebrauch wurden ausgeschlossen.',
+    evidence: ['seit vier Wochen', 'tief depressiv, völlig freudlos und antriebslos', 'schläft kaum noch, verweigert das Essen', 'keinem Gespräch folgen', 'psychomotorisch erstarrt', 'konkrete Todeswünsche', 'unkorrigierbar davon überzeugt, sein gesamter Magen-Darm-Trakt sei innerlich verfault', 'das ganze Land in ein Unglück gestürzt', 'niemals frühere depressive oder manische Episoden'],
+    hint: 'Schwere erste depressive Episode mit allen 3 Hauptsymptomen + zahlreichen Zusatzsymptomen PLUS hypochondrischem Wahn und Schuldwahn.',
+    summaryNote: 'Erste schwere depressive Episode (4 Wochen, alle 3 Haupt- + 7 Zusatzsymptome) mit synthymem Schuld- und hypochondrischem Wahn → F32.3 Schwere depressive Episode mit psychotischen Symptomen.',
+    deepening: [
+      {
+        q: 'Welches Kriterium grenzt eine larvierte (somatisierte) Depression entscheidend von einer somatoformen Störung ab?',
+        options: [
+          'Das Vorliegen von depressiver Stimmung, Freud- und/oder Antriebsverlust.',
+          'Eine Krankheitsdauer von mindestens zwei Jahren ohne Unterbruch.',
+          'Das vollständige Fehlen körperlicher Beschwerden im Erstgespräch.',
+          'Das Auftreten von mindestens zwei Panikattacken pro Woche.'
+        ],
+        correct: 0,
+        expl: 'Auch wenn körperliche Beschwerden vordergründig geschildert werden, ist für die larvierte Depression entscheidend, dass Depressionskernsymptome (depressive Stimmung, Interessen-/Freudlosigkeit, Antriebsstörung) vorhanden sind.'
+      },
+      {
+        q: 'Welcher klinische Faktor unterscheidet eine normale (einfache) Trauerreaktion typischerweise von einer depressiven Episode?',
+        options: [
+          'Trauer dauert immer mindestens zwölf Monate ohne Besserung.',
+          'Bei Trauer stehen schwere Schuld- und Verarmungswahnideen im Zentrum.',
+          'Trauernde bleiben meist auf Positives ansprechbar und ohne Schuldgefühle.',
+          'Bei Trauer besteht immer ein vollständiger depressiver Stupor.'
+        ],
+        correct: 2,
+        expl: 'Eine einfache Trauerreaktion klingt meist binnen ~2 Monaten ab, Betroffene bleiben zumeist auf Positives ansprechbar und zeigen typischerweise keine Selbstzweifel oder Schuldgefühle.'
+      }
+    ]
+  },
+
+  // FALL 15: F33
+  {
+    id: 15,
+    targetIds: ['F33'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Frau E. (41) – «Schon zum dritten Mal im dunklen Loch»',
+    level: 'kriterien',
+    criteriaKey: 'DEPRESSION',
+    metCriteria: ['d_h1', 'd_h2', 'd_h3', 'd_z1', 'd_z2', 'd_z4', 'd_z6', 'd_z7', 'd_t2w', 'd_recur', 'd_excl'],
+    vignette: 'Frau E., 41 Jahre, kommt zum dritten Mal in zehn Jahren mit einer depressiven Phase in Behandlung. Zwischen den früheren, jeweils rund dreimonatigen Episoden war sie jeweils mehrere Jahre lang völlig beschwerdefrei und voll arbeitsfähig. Eine manische, hypomanische oder gemischte Episode ist in ihrem ganzen Leben niemals aufgetreten. Seit fünf Wochen bestehen nun erneut täglich eine gedrückte Stimmung, vollständiger Interessenverlust, starke Ermüdbarkeit, vermindertes Selbstvertrauen, unangemessene Selbstvorwürfe, Konzentrationsstörungen, frühmorgendliches Erwachen und Appetitverlust. Psychotische Symptome fehlen; Labor und somatischer Status sind unauffällig.',
+    evidence: ['zum dritten Mal in zehn Jahren', 'jeweils mehrere Jahre lang völlig beschwerdefrei', 'manische, hypomanische oder gemischte Episode ist in ihrem ganzen Leben niemals aufgetreten', 'Seit fünf Wochen', 'gedrückte Stimmung, vollständiger Interessenverlust, starke Ermüdbarkeit', 'vermindertes Selbstvertrauen, unangemessene Selbstvorwürfe, Konzentrationsstörungen, frühmorgendliches Erwachen und Appetitverlust'],
+    hint: 'Dritte depressive Episode mit langen gesunden Intervallen dazwischen und KEINER manischen/hypomanischen Vorgeschichte!',
+    summaryNote: 'Wiederholte (3.) depressive Episode von ≥ 2 Wochen Dauer, getrennt durch jahrelange symptomfreie Intervalle, ohne jemals eine Manie/Hypomanie → F33.0–F33.3 Rezidivierende depressive Störung (aktuell schwer ohne Psychose, F33.2).',
+    deepening: [
+      {
+        q: 'Wie viel Prozent aller unipolaren Depressionen nehmen laut Vorlesung einen rezidivierenden Verlauf?',
+        options: [
+          'Nur rund 15 Prozent der Betroffenen.',
+          'Etwa 75 Prozent der Betroffenen.',
+          'Genau 50 Prozent der Betroffenen.',
+          'Knapp 25 Prozent der Betroffenen.'
+        ],
+        correct: 1,
+        expl: 'Nur ca. 25 % der Depressionen verlaufen einphasig; rund 75 % verlaufen rezidivierend (im Mittel ca. 4 Episoden im Leben), und 15–30 % chronifizieren.'
+      },
+      {
+        q: 'Welche Bedingung gilt in der ICD-10 für den Abstand zwischen den Episoden einer rezidivierenden depressiven Störung (F33)?',
+        options: [
+          'Mindestens zwei Wochen ohne schwere Symptome.',
+          'Mindestens zwei Jahre vollständige Abstinenz.',
+          'Mehrere Monate ohne deutliche Stimmungsstörung.',
+          'Genau dreissig Tage ohne Schlafstörungen.'
+        ],
+        correct: 2,
+        expl: 'F33 erfordert mindestens zwei depressive Episoden (je ≥ 2 Wochen), die durch mehrere Monate ohne deutliche Stimmungsstörung getrennt sind, ohne frühere manische Episoden.'
+      }
+    ]
+  },
+
+  // FALL 16: F34.0 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 16,
+    targetIds: ['F34.0'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Herr V. (30) – «Ständiges leichtes Auf und Ab seit Jahren»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr V., 30 Jahre, berichtet über eine seit Jahren anhaltende Instabilität seiner Stimmung. Immer wieder erlebe er Phasen leicht gedrückter, lustloser Stimmung, die sich mit zahlreichen Perioden leicht gehobener, tatkräftiger Stimmung abwechseln. Keine dieser Schwankungen war jedoch jemals so schwer oder lang anhaltend, dass das Bild einer ausgeprägten depressiven Episode oder einer bipolaren affektiven Störung mit Manie erfüllt gewesen wäre.',
+    evidence: ['seit Jahren anhaltende Instabilität seiner Stimmung', 'Phasen leicht gedrückter, lustloser Stimmung', 'zahlreichen Perioden leicht gehobener, tatkräftiger Stimmung', 'niemals so schwer oder lang anhaltend'],
+    hint: 'Achte auf das klinische Erscheinungsbild: dauerhafte leichte Schwankungen in beide Richtungen unterhalb der Episodenschwelle.',
+    summaryNote: 'Typisches klinisches Erscheinungsbild der Zyklothymia (F34.0): anhaltende Stimmungsinstabilität mit zahlreichen Perioden leichter Depression und leicht gehobener Stimmung unterhalb der Schwelle für F31 oder F33.',
+    deepening: [
+      {
+        q: 'Welches Störungsbild bezeichnete der historische Begriff «Zyklothymie» früher im Gegensatz zur heutigen ICD-10-Verwendung?',
+        options: [
+          'Eine vorübergehende saisonale Herbst-Winter-Depression.',
+          'Die bipolare affektive Psychose (manisch-depressive Krankheit).',
+          'Eine schwere schizophrene Psychose mit Katatonie.',
+          'Eine chronische Angststörung mit Panikattacken.'
+        ],
+        correct: 1,
+        expl: 'Historisch war «Zyklothymie» ein Synonym für die bipolare Psychose; in der modernen ICD-10 bezeichnet «Zyklothymia» (F34.0) hingegen die chronische, leichtgradige Stimmungsinstabilität.'
+      },
+      {
+        q: 'Wie wird die Zyklothyme Störung in der ICD-11 klassifiziert?',
+        options: [
+          'Sie wird in das Kapitel der Persönlichkeitsstörungen verschoben.',
+          'Sie entfällt komplett als eigenständige Diagnose.',
+          'Sie wird als 6A62 im Bereich der bipolaren Störungen geführt.',
+          'Sie wird unter den Anpassungsstörungen als 6B43 codiert.'
+        ],
+        correct: 2,
+        expl: 'In der ICD-11 stehen im Bereich der bipolaren Störungen Bipolar Typ I (6A60), Bipolar Typ II (6A61) und die Zyklothyme Störung (6A62) nebeneinander.'
+      }
+    ]
+  },
+
+  // FALL 17: F34.1 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 17,
+    targetIds: ['F34.1'],
+    block: 'Block 2 · Affektive Störungen',
+    title: 'Frau O. (37) – «Wie ein dauerhafter grauer Schleier über den Jahren»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Frau O., 37 Jahre, schildert, dass über ihrem gesamten Leben seit mehreren Jahren eine gleichförmige, leicht depressive Grundstimmung liege. Sie fühle sich chronisch etwas müde, bedrückt und wenig genussfähig, funktioniere im Alltag aber weiterhin. Die Beschwerden waren über all die Jahre hinweg nie so stark ausgeprägt, dass sie das Vollbild einer depressiven Episode erreicht hätten; gehobene Phasen kennt sie nicht.',
+    evidence: ['seit mehreren Jahren eine gleichförmige, leicht depressive Grundstimmung', 'chronisch etwas müde, bedrückt und wenig genussfähig', 'nie so stark ausgeprägt, dass sie das Vollbild einer depressiven Episode erreicht hätten', 'gehobene Phasen kennt sie nicht'],
+    hint: 'Klinisches Erscheinungsbild einer langjährigen, rein depressiven Verstimmung unterhalb der Episodenschwelle (ähnlich der früheren «neurotischen Depression»).',
+    summaryNote: 'Typisches klinisches Erscheinungsbild der Dysthymia (F34.1): chronische (≥ 2 Jahre) depressive Verstimmung geringen Ausprägungsgrades ohne volle depressive Episode und ohne gehobene Phasen.',
+    deepening: [
+      {
+        q: 'Wie bezeichnet man in der klinischen Psychopathologie das Auftreten einer vollen depressiven Episode auf dem Boden einer bestehenden Dysthymia?',
+        options: [
+          'Als sogenannte «doppelte Depression».',
+          'Als sogenannte «Bipolar-II-Störung».',
+          'Als sogenannte «Zyklothymia».',
+          'Als sogenannte «larvierte Depression».'
+        ],
+        correct: 0,
+        expl: 'Tritt zusätzlich zu einer chronischen Dysthymia eine akute depressive Episode auf, spricht man von einer «doppelten Depression» (chronische Verlaufsform).'
+      },
+      {
+        q: 'Welchem älteren historischen Konzept zeigt die Dysthymia (F34.1) laut Lehrbuch grosse Ähnlichkeit?',
+        options: [
+          'Der endogenen melancholischen Psychose.',
+          'Der psychogenen bzw. neurotischen Depression.',
+          'Der somatogenen Altersdepression.',
+          'Der katatonen Schizophrenie.'
+        ],
+        correct: 1,
+        expl: 'Die Dysthymia (F34.1) zeigt gemäss Lehrbuch (Kap. 1.1.1) inhaltliche Ähnlichkeit zum älteren Konzept der «neurotischen Depression».'
+      }
+    ]
+  },
+
+  // FALL 18: F40.00
+  {
+    id: 18,
+    targetIds: ['F40.00'],
+    block: 'Block 2 · Angststörungen',
+    title: 'Frau C. (44) – «Bloß nicht allein in den Zug oder in ein volles Einkaufszentrum»',
+    level: 'kriterien',
+    criteriaKey: 'ANGST_PHOBIE',
+    metCriteria: ['p_prim', 'p_avoid', 'p_agora'],
+    vignette: 'Frau C., 44 Jahre, berichtet über seit einem Jahr stark einschränkende Ängste, die ausschliesslich auftreten, wenn sie sich in grösseren Menschenmengen, auf belebten öffentlichen Plätzen oder allein im Fernzug befindet. Sie fürchtet dann intensiv, ihr könnte schwindelig werden oder sie könne die Kontrolle verlieren, ohne rasch fliehen oder rechtzeitig Hilfe erreichen zu können. Inzwischen meidet sie Einkaufszentren, öffentliche Verkehrsmittel und Reisen ohne Begleitung vollständig und verlässt das Quartier kaum noch allein. Spontane, plötzliche Panikattacken mit Todesangst sind bei ihr bislang niemals aufgetreten. Die Symptome sind primär Ausdruck von Angst und nicht Folge von Wahn oder Zwangsgedanken; organische Ursachen wurden ausgeschlossen.',
+    evidence: ['in grösseren Menschenmengen, auf belebten öffentlichen Plätzen oder allein im Fernzug', 'ohne rasch fliehen oder rechtzeitig Hilfe erreichen zu können', 'meidet sie Einkaufszentren, öffentliche Verkehrsmittel und Reisen ohne Begleitung vollständig', 'Spontane, plötzliche Panikattacken mit Todesangst sind bei ihr bislang niemals aufgetreten', 'primär Ausdruck von Angst und nicht Folge von Wahn oder Zwangsgedanken'],
+    hint: 'Angst in ≥ 2 typischen Flucht-/Hilfe-Situationen + deutliche Vermeidung – und achte genau auf die 5. Stelle (.00 vs. .01)!',
+    summaryNote: 'Primäre Angst in 3 typischen agoraphobischen Situationen (Menschenmengen, öffentliche Plätze, allein reisen) mit ausgeprägtem Vermeidungsverhalten OHNE Panikstörung → F40.00 Agoraphobie ohne Panikstörung.',
+    deepening: [
+      {
+        q: 'Wie ist der unbehandelte Spontanverlauf der Agoraphobie laut Vorlesung einzuschätzen?',
+        options: [
+          'Fast immer rasche Spontanremission binnen sechs Monaten.',
+          'Starke Tendenz zur Chronifizierung mit Ausweitung der Vermeidung.',
+          'Verläuft meist episodisch mit jahrelangen völlig freien Intervallen.',
+          'Geht fast ausschliesslich in eine schizophrene Psychose über.'
+        ],
+        correct: 1,
+        expl: 'Ohne Behandlung zeigt die Agoraphobie eine starke Tendenz zur Chronifizierung; durch Erwartungsangst («Angst vor der Angst») und Vermeidung droht bis hin zum völligen Rückzug in die Wohnung.'
+      },
+      {
+        q: 'Wie verändert die ICD-11 die Diagnosekriterien der Agoraphobie (6B02) im Vergleich zur ICD-10?',
+        options: [
+          'Sie verlangt neu zwingend mindestens zwei Panikattacken pro Woche.',
+          'Sie legt den Fokus stärker auf das Kernthema (Flucht/Hilfe) statt starrer Ortslisten.',
+          'Sie ordnet die Agoraphobie neu dem Kapitel der Zwangsstörungen zu.',
+          'Sie streicht das Kriterium einer funktionellen Beeinträchtigung.'
+        ],
+        correct: 1,
+        expl: 'In der ICD-11 (6B02) liegt der Fokus stärker auf der Kernsymptomatik (Angst vor erschwerter Flucht / fehlender Hilfe bzw. spezifischen negativen Konsequenzen) statt auf einer starren Aufzählung einzelner Plätze; zugleich ist funktionelle Beeinträchtigung zwingend.'
+      }
+    ]
+  },
+
+  // FALL 19: F40.01
+  {
+    id: 19,
+    targetIds: ['F40.01'],
+    block: 'Block 2 · Angststörungen',
+    title: 'Herr J. (35) – «Herzrasen im Tunnel und Angst vor dem Verlassen des Hauses»',
+    level: 'kriterien',
+    criteriaKey: 'ANGST_PHOBIE',
+    metCriteria: ['p_prim', 'p_avoid', 'p_agora', 'p_panic'],
+    vignette: 'Herr J., 35 Jahre, erlitt vor acht Monaten erstmals im vollbesetzten S-Bahn-Tunnel einen massiven, wenige Minuten dauernden Angstanfall mit Herzrasen, Atemnot, Schwindel, Schweissausbrüchen und Todesangst. Seither wiederholten sich solche schweren Panikattacken mehrfach, sowohl im öffentlichen Verkehr als auch beim Einkaufen. Aus Angst vor einem erneuten Anfall ohne Fluchtweg und ohne rasche Hilfe vermeidet er heute konsequent Menschenmengen, öffentliche Plätze, weite Reisen von zu Hause und jede Fahrt allein im Zug oder Tram. Die Beschwerden sind primär Ausdruck von Angst; eine kardiologische und endokrinologische Abklärung war unauffällig.',
+    evidence: ['massiven, wenige Minuten dauernden Angstanfall mit Herzrasen, Atemnot, Schwindel, Schweissausbrüchen und Todesangst', 'wiederholten sich solche schweren Panikattacken mehrfach', 'ohne Fluchtweg und ohne rasche Hilfe', 'vermeidet er heute konsequent Menschenmengen, öffentliche Plätze, weite Reisen von zu Hause und jede Fahrt allein'],
+    hint: 'Achtung ICD-10-Hierarchieregel: Hier liegen sowohl eine Agoraphobie als auch wiederkehrende Panikattacken vor – was hat Vorrang?',
+    summaryNote: 'Agoraphobie (≥ 2 typische Situationen + Vermeidung) kombiniert mit wiederkehrenden Panikattacken → Nach der ICD-10-Hierarchieregel hat die Phobie Vorrang vor F41.0 → F40.01 Agoraphobie mit Panikstörung.',
+    deepening: [
+      {
+        q: 'Welche Hierarchieregel gilt in der ICD-10, wenn Panikattacken im Rahmen einer etablierten phobischen Störung auftreten?',
+        options: [
+          'Die Panikstörung (F41.0) hat immer Vorrang vor jeder Phobie.',
+          'Die Phobie (F40) hat Vorrang; die Panik gilt als Schweregradzeichen.',
+          'Beide Hauptdiagnosen (F40.00 und F41.0) müssen getrennt codiert werden.',
+          'Es wird stattdessen automatisch eine Generalisierte Angststörung codiert.'
+        ],
+        correct: 1,
+        expl: 'In der ICD-10 hat eine etablierte F40-Phobie Vorrang vor F41.0; eine Panikstörung (F41.0) darf nur als Hauptdiagnose vergeben werden, wenn keine F40-Phobie vorliegt.'
+      },
+      {
+        q: 'Welche zwei psychischen Störungsgruppen sind laut S3-Leitlinie (Jacobi et al., 2004) insgesamt am häufigsten komorbid mit Angststörungen?',
+        options: [
+          'Depressive Störungen (36,7 %) und somatoforme Störungen (26,3 %).',
+          'Essstörungen (38,0 %) und Zwangsstörungen (29,5 %).',
+          'Schizophrenie (24,0 %) und bipolare Störungen (21,0 %).',
+          'Alkoholabhängigkeit (45,0 %) und Demenzen (18,0 %).'
+        ],
+        correct: 0,
+        expl: 'Laut Tab. 18 (VL 3 Folie 63) stehen bei Angststörungen depressive Störungen (36,7 %) und somatoforme Störungen (26,3 %) klar an erster und zweiter Stelle, gefolgt von Alkoholabhängigkeit (5,6 %) und Zwang (5,0 %).'
+      }
+    ]
+  },
+
+  // FALL 20: F40.1
+  {
+    id: 20,
+    targetIds: ['F40.1'],
+    block: 'Block 2 · Angststörungen',
+    title: 'Herr Z. (24) – «Wenn alle mich in der Sitzung anschauen, werde ich knallrot»',
+    level: 'kriterien',
+    criteriaKey: 'ANGST_PHOBIE',
+    metCriteria: ['p_prim', 'p_avoid', 'p_soz'],
+    vignette: 'Herr Z., 24-jähriger Masterstudent, sucht Hilfe wegen extremer Angst in überschaubaren sozialen Situationen, in denen er im Mittelpunkt stehen oder kritisch beobachtet werden könnte – etwa bei Referaten in Seminargruppen, beim gemeinsamen Essen in der Mensa oder bei Vorstellungsgesprächen. Er fürchtet intensiv, sich zu blamieren und negativ bewertet zu werden; in diesen Momenten errötet er stark, seine Hände zittern, er meidet den Blickkontakt und spürt Übelkeit. Er weiss selbst, dass seine Angst übertrieben ist, meldet sich aber dennoch konsequent von Seminaren mit Präsentationspflicht ab und sagt Einladungen zu kleinen Gruppenabenden ab. In anonymen Menschenmengen oder im Zug fühlt er sich dagegen völlig unbeschwert. Die Symptome sind primär Angst und nicht durch Wahn oder andere Störungen bedingt.',
+    evidence: ['überschaubaren sozialen Situationen, in denen er im Mittelpunkt stehen oder kritisch beobachtet werden könnte', 'fürchtet intensiv, sich zu blamieren und negativ bewertet zu werden', 'errötet er stark, seine Hände zittern, er meidet den Blickkontakt und spürt Übelkeit', 'weiss selbst, dass seine Angst übertrieben ist', 'meldet sich aber dennoch konsequent von Seminaren mit Präsentationspflicht ab', 'In anonymen Menschenmengen oder im Zug fühlt er sich dagegen völlig unbeschwert'],
+    hint: 'Angst vor prüfender Beobachtung in kleineren Gruppen (nicht anonymen Menschenmengen!) + Erröten/Zittern + Vermeidung.',
+    summaryNote: 'Primäre Angst vor negativer Bewertung in kleineren sozialen Gruppen mit typischer vegetativer Begleitsymptomatik (Erröten, Zittern, Übelkeit), Krankheitseinsicht und Vermeidung → F40.1 Soziale Phobien.',
+    deepening: [
+      {
+        q: 'Welche Besonderheit weist die Soziale Phobie (F40.1) hinsichtlich der Geschlechterverteilung im Vergleich zu den übrigen Angststörungen auf?',
+        options: [
+          'Männer sind dreimal häufiger betroffen als Frauen.',
+          'Frauen sind viermal häufiger betroffen als Männer.',
+          'Männer und Frauen sind etwa gleich häufig betroffen.',
+          'Sie tritt ausschliesslich bei Männern unter 30 Jahren auf.'
+        ],
+        correct: 2,
+        expl: 'Während Frauen bei Angststörungen insgesamt häufiger betroffen sind, sind Männer und Frauen bei der Sozialen Phobie in etwa gleich häufig betroffen (LZ-Prävalenz ca. 4–8 %).'
+      },
+      {
+        q: 'Welche Angststörungen können in der ICD-11 (Kapitel 6B0*) dank der Lebensspannenperspektive neu auch im Erwachsenenalter diagnostiziert werden?',
+        options: [
+          'Trennungsangststörung (6B05) und Selektiver Mutismus (6B06).',
+          'Hypochondrische Störung (6B23) und Pathologisches Horten (6B24).',
+          'Akute Belastungsreaktion (QE84) und Komplexe PTBS (6B41).',
+          'Somatische Belastungsstörung (6C20) und Binge-Eating (6B82).'
+        ],
+        correct: 0,
+        expl: 'Durch den Wegfall von F93 («Emotionale Störungen des Kindesalters») gehören Trennungsangststörung (6B05) und Selektiver Mutismus (6B06) in der ICD-11 zu Kapitel 6B0* und sind neu über die gesamte Lebensspanne diagnostizierbar.'
+      }
+    ]
+  }
+);

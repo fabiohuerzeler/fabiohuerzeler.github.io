@@ -1,0 +1,470 @@
+/* === SCHRITT 4: Fälle 31–42 (Block 3 komplett: F43.0–F43.2, F10.0–F10.5 & F50.00–F50.2) === */
+CASES.push(
+  // FALL 31: F43.0
+  {
+    id: 31,
+    targetIds: ['F43.0'],
+    block: 'Block 3 · Belastungsbezogene Störungen',
+    title: 'Frau M. (33) – «Unmittelbar nach dem Hausbrand wie betäubt und völlig ausser sich»',
+    level: 'kriterien',
+    criteriaKey: 'BELASTUNG',
+    metCriteria: ['b_abr_trig', 'b_abr_lat', 'b_abr_sym', 'b_abr_dur'],
+    vignette: 'Frau M., 33 Jahre, bislang psychisch völlig unauffällig, entkommt bei einem plötzlichen nächtlichen Wohnungsbrand nur knapp den Flammen und verliert ihr gesamtes Zuhause. Bereits dreissig Minuten nach dem Ereignis wirkt sie an der Einsatzstelle wie in einem Zustand der «Betäubung» mit deutlich eingeengtem Bewusstsein, zeitlicher Desorientiertheit und Unfähigkeit, einfache Fragen der Feuerwehr zu verarbeiten. In den folgenden Stunden wechseln sich massive Angst, verzweifeltes Weinen, heftige Ärgerausbrüche, unruhige Überaktivität und abrupter sozialer Rückzug rasch ab, begleitet von Herzrasen und Zittern. Für Teile der Rettung besteht eine partielle Amnesie. Bereits nach achtundvierzig Stunden klingen sämtliche Symptome vollständig ab.',
+    evidence: ['bislang psychisch völlig unauffällig', 'plötzlichen nächtlichen Wohnungsbrand', 'Bereits dreissig Minuten nach dem Ereignis', 'Zustand der «Betäubung» mit deutlich eingeengtem Bewusstsein, zeitlicher Desorientiertheit', 'wechseln sich massive Angst, verzweifeltes Weinen, heftige Ärgerausbrüche, unruhige Überaktivität und abrupter sozialer Rückzug rasch ab', 'Bereits nach achtundvierzig Stunden klingen sämtliche Symptome vollständig ab'],
+    hint: 'Prüfe genau Latenzzeit (Minuten bis Stunden), initiale Betäubung + raschen Symptomwechsel und maximale Dauer (≤ 3 Tage)!',
+    summaryNote: 'Unmittelbare Reaktion (30 Min.) auf eine aussergewöhnliche Belastung bei psychisch unauffälliger Person mit initialer «Betäubung», rasch wechselndem gemischtem Bild und Abklingen nach 48 Stunden (≤ 3 Tage) → F43.0 Akute Belastungsreaktion.',
+    deepening: [
+      {
+        q: 'Was geschieht mit der Akuten Belastungsreaktion (F43.0) beim Übergang von der ICD-10 zur ICD-11?',
+        options: [
+          'Sie wird in die Komplexe PTBS integriert und deutlich ausgeweitet.',
+          'Sie fällt aus Kapitel 06 weg und wird neu in Kapitel 24 (QE84) geführt.',
+          'Sie erhält neu eine Mindestdauer von vierzehn aufeinanderfolgenden Tagen.',
+          'Sie wird als Unterform der Panikstörung im Kapitel 6B0* eingeordnet.'
+        ],
+        correct: 1,
+        expl: 'In der ICD-11 fällt die Akute Belastungsreaktion als psychische Störung aus Kapitel 06 weg (neu QE84 in Kapitel 24), da sie kein spezifischer Prädiktor für chronische Traumafolgestörungen ist.'
+      },
+      {
+        q: 'Wie hoch ist der Anteil traumatisierter Menschen, die sich gemäss Vorlesung (Shalev et al., 2009; Bonanno et al., 2004) wieder erholen?',
+        options: [
+          'Die grosse Mehrheit erholt sich; nur etwa 7–10 Prozent bleiben chronisch belastet.',
+          'Rund die Hälfte erholt sich; die andere Hälfte entwickelt lebenslange PTBS.',
+          'Nur knapp ein Viertel erholt sich ohne langfristige Traumafolgestörung.',
+          'Fast niemand erholt sich spontan; über 80 Prozent chronifizieren dauerhaft.'
+        ],
+        correct: 0,
+        expl: 'Unmittelbar nach dem Trauma (0–48 Std.) zeigen ca. 90 % schweren Distress, nach 2 Tagen bis 1 Monat noch ca. 30 %, und nur ein kleiner Anteil (ca. 7–10 %) bleibt chronisch belastet – die grosse Mehrheit erholt sich.'
+      }
+    ]
+  },
+
+  // FALL 32: F43.1
+  {
+    id: 32,
+    targetIds: ['F43.1'],
+    block: 'Block 3 · Belastungsbezogene Störungen',
+    title: 'Herr A. (40) – «Die Bilder des bewaffneten Überfalls überrollen mich noch Monate danach»',
+    level: 'kriterien',
+    criteriaKey: 'BELASTUNG',
+    metCriteria: ['b_pt_trig', 'b_pt_intr', 'b_pt_av', 'b_pt_hyp', 'b_pt_lat'],
+    vignette: 'Herr A., 40-jähriger Tankstellenmitarbeiter, wurde vor fünf Monaten bei einem bewaffneten Raubüberfall mit einer Pistole am Kopf mit dem Tod bedroht. Rund sechs Wochen nach dem Ereignis setzten anhaltende Beschwerden ein, die nun seit über drei Monaten bestehen: Täglich drängen sich ihm quälende innere Bilder und realistische Flashbacks des Überfalls auf, und nachts schreckt er aus wiederkehrenden Alpträumen hoch. Er meidet den Tatort, dunkle Strassen und jegliche Gespräche über die Tat strikt; gleichzeitig fühlt er sich innerlich betäubt, emotional abgestumpft und gleichgültig gegenüber Freunden und früheren Hobbys. Zudem befindet er sich in ständiger vegetativer Übererregtheit mit gesteigerter Wachsamkeit (Vigilanzsteigerung), extremer Schreckhaftigkeit bei leisen Geräuschen und anhaltender Schlaflosigkeit. Organische Ursachen und Substanzkonsum wurden ausgeschlossen.',
+    evidence: ['bei einem bewaffneten Raubüberfall mit einer Pistole am Kopf mit dem Tod bedroht', 'Rund sechs Wochen nach dem Ereignis', 'seit über drei Monaten bestehen', 'quälende innere Bilder und realistische Flashbacks', 'wiederkehrenden Alpträumen', 'meidet den Tatort, dunkle Strassen und jegliche Gespräche über die Tat strikt', 'innerlich betäubt, emotional abgestumpft und gleichgültig', 'vegetativer Übererregtheit mit gesteigerter Wachsamkeit (Vigilanzsteigerung), extremer Schreckhaftigkeit bei leisen Geräuschen und anhaltender Schlaflosigkeit'],
+    hint: 'Zwingendes Traumakriterium + Latenz Wochen bis Monate + Dauer > 1 Monat + Intrusionen + Vermeidung/Numbing + Hyperarousal!',
+    summaryNote: 'Katastrophales Trauma (interpersonelles Typ-I-Trauma) mit 6-wöchiger Latenz, > 3 Monaten Dauer sowie allen drei Symptomclustern (Intrusionen, Vermeidung/Numbing, Hyperarousal) → F43.1 Posttraumatische Belastungsstörung (PTBS).',
+    deepening: [
+      {
+        q: 'Welche drei zusätzlichen Kriterien erfordert die neue Diagnose «Komplexe PTBS» (6B41) in der ICD-11 über die 3 PTBS-Kerncluster hinaus?',
+        options: [
+          'Halluzinationen, systematisierten Wahn und formale Denkstörungen.',
+          'Zwangshandlungen, Panikattacken und somatoforme Schmerzsyndrome.',
+          'Emotionsregulationsprobleme, negatives Selbstkonzept und Beziehungsprobleme.',
+          'Kognitive Gedächtnisabnahme, Desorientiertheit und Bewusstseinstrübung.'
+        ],
+        correct: 2,
+        expl: 'Die Komplexe PTBS (6B41) steht in der ICD-11 eigenständig neben der einfachen PTBS (6B40) und verlangt zusätzlich Störungen der Selbstorganisation: Emotionsregulationsprobleme, negatives Selbstkonzept und anhaltende Beziehungsprobleme.'
+      },
+      {
+        q: 'Welche Aussage zur Komorbidität bei der PTBS trifft gemäss Vorlesung (Kessler et al., 1995; Brady et al., 2000) zu?',
+        options: [
+          'Über 50 Prozent haben drei oder mehr weitere Diagnosen, am häufigsten Depression.',
+          'Über 70 Prozent der PTBS-Betroffenen weisen keinerlei weitere Störung auf.',
+          'Die häufigste Komorbidität ist mit über 60 Prozent eine Zwangsstörung.',
+          'Substanzstörungen kommen bei PTBS kaum vor und liegen unter 5 Prozent.'
+        ],
+        correct: 0,
+        expl: 'Am häufigsten treten bei PTBS ≥ 3 weitere Diagnosen auf (> 50 %); an erster Stelle steht die Majore Depression (~48 %), gefolgt von Alkohol- (~40 %) und Drogenmissbrauch/-abhängigkeit (~31 %).'
+      }
+    ]
+  },
+
+  // FALL 33: F43.2
+  {
+    id: 33,
+    targetIds: ['F43.2'],
+    block: 'Block 3 · Belastungsbezogene Störungen',
+    title: 'Herr U. (46) – «Seit der unerwarteten Kündigung und Scheidung finde ich keinen Tritt mehr»',
+    level: 'kriterien',
+    criteriaKey: 'BELASTUNG',
+    metCriteria: ['b_anp_trig', 'b_anp_time', 'b_anp_sym'],
+    vignette: 'Herr U., 46 Jahre, verlor vor rund drei Monaten überraschend seine langjährige Stelle, nachdem kurz zuvor seine Ehe zerbrochen war. Drei Wochen nach diesem Einschnitt entwickelten sich deutliche subjektive Bedrängnis, gedrückte und ängstliche Stimmung, ständige Besorgnis über die Zukunft sowie das Gefühl, im Alltag nicht mehr zurechtzukommen und die tägliche Routine kaum noch bewältigen zu können. Ein katastrophales, lebensbedrohliches Trauma lag nicht vor; Intrusionen oder Flashbacks fehlen. Die Kriterien einer vollständigen depressiven Episode (F32), einer Angststörung oder einer normalen Trauerreaktion sind nicht erfüllt. Im Verlauf der letzten Wochen zeichnet sich nach nun insgesamt drei Monaten eine langsame Stabilisierung ab.',
+    evidence: ['verlor vor rund drei Monaten überraschend seine langjährige Stelle, nachdem kurz zuvor seine Ehe zerbrochen war', 'Drei Wochen nach diesem Einschnitt', 'subjektive Bedrängnis, gedrückte und ängstliche Stimmung, ständige Besorgnis über die Zukunft sowie das Gefühl, im Alltag nicht mehr zurechtzukommen', 'Ein katastrophales, lebensbedrohliches Trauma lag nicht vor', 'Kriterien einer vollständigen depressiven Episode (F32), einer Angststörung oder einer normalen Trauerreaktion sind nicht erfüllt', 'insgesamt drei Monaten'],
+    hint: 'Einschneidende Lebensveränderung (kein Extremtrauma), Beginn innerhalb von 1 Monat, Dauer ≤ 6 Monate, Kriterien anderer Störungen nicht erfüllt.',
+    summaryNote: 'Identifizierbare Lebensveränderung mit Beginn innerhalb von 3 Wochen (≤ 1 Monat), Dauer von 3 Monaten (≤ 6 Monate), gemischten affektiven Symptomen und Alltagsbeeinträchtigung ohne Erfüllung anderer F-Diagnosen → F43.2 Anpassungsstörungen.',
+    deepening: [
+      {
+        q: 'Durch welche zwei geschärften Kernmerkmale wird die Anpassungsstörung (6B43) in der ICD-11 präzisiert?',
+        options: [
+          'Gedankliche Überbeschäftigung mit dem Stressor und mangelnde Anpassung.',
+          'Flashbacks im Hier und Jetzt und vegetative Übererregtheit.',
+          'Initiale Bewusstseinseinengung und Abklingen binnen drei Tagen.',
+          'Anhaltende Wesensänderung über mindestens zwei volle Jahre.'
+        ],
+        correct: 0,
+        expl: 'In der ICD-11 bleibt die Anpassungsstörung (6B43) eigenständig, wird aber durch zwei Kernmerkmale präzisiert: (1) gedankliche Überbeschäftigung mit dem Ereignis/Folgen und (2) mangelnde Anpassung mit deutlicher Funktionsbeeinträchtigung.'
+      },
+      {
+        q: 'Welcher der vier prototypischen Verläufe nach belastenden Ereignissen (Bonanno et al., 2011) tritt insgesamt am häufigsten auf?',
+        options: [
+          'Chronifizierung auf dauerhaft hohem Symptomniveau.',
+          'Verzögerter Beginn nach anfänglich stabiler Phase.',
+          'Resilienz mit konstant niedriger und stabiler Symptomatik.',
+          'Wiederholter Wechsel zwischen Manie und Depression.'
+        ],
+        correct: 2,
+        expl: 'Die vier Verläufe nach Bonanno et al. (2011) sind Resilienz (am häufigsten), Erholung (Recovery), Chronifizierung und verzögerter Beginn (Delayed onset).'
+      }
+    ]
+  },
+
+  // FALL 34: F10.0 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 34,
+    targetIds: ['F10.0'],
+    block: 'Block 3 · Substanzgebrauchsstörungen',
+    title: 'Herr T. (22) – «Schwankender Gang, verwaschene Sprache und starker Alkoholgeruch»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr T., 22 Jahre, wird in der Nacht nach einer ausgelassenen Vereinsfeier von Freunden auf die Notfallstation begleitet. Er riecht intensiv nach Alkohol (Foetor alcoholicus), spricht stark verwaschen (Dysarthrie), schwankt breitbeinig beim Gehen (Ataxie) und zeigt einen deutlichen Blickrichtungsnystagmus. Seine Stimmung wechselt abrupt zwischen ausgelassener Enthemmung und gereizter Aggressivität, seine Reaktionsfähigkeit und Auffassung sind akut deutlich eingeschränkt. Nach mehreren Stunden Schlaf und Ausnüchterung bilden sich alle Erscheinungen vollständig zurück; Hinweise auf ein chronisches Trinkmuster oder Entzugssymptome bestehen nicht.',
+    evidence: ['riecht intensiv nach Alkohol (Foetor alcoholicus)', 'spricht stark verwaschen (Dysarthrie), schwankt breitbeinig beim Gehen (Ataxie) und zeigt einen deutlichen Blickrichtungsnystagmus', 'Stimmung wechselt abrupt zwischen ausgelassener Enthemmung und gereizter Aggressivität', 'Nach mehreren Stunden Schlaf und Ausnüchterung bilden sich alle Erscheinungen vollständig zurück'],
+    hint: 'Klinisches Erscheinungsbild eines vorübergehenden akuten Rauschzustands nach Alkoholaufnahme (4. Stelle der F10-Matrix!).',
+    summaryNote: 'Typisches klinisches Erscheinungsbild der Akuten Alkoholintoxikation (F10.0): vorübergehender Rauschzustand mit Störungen von Bewusstsein, Kognition, Affekt, Verhalten und Motorik (Ataxie, Dysarthrie, Nystagmus, Foetor alcoholicus).',
+    deepening: [
+      {
+        q: 'Nach welcher zweidimensionalen Logik sind Substanzgebrauchsstörungen (F10–F19) in der ICD-10 aufgebaut?',
+        options: [
+          '3. Stelle bezeichnet die Substanzklasse, 4. Stelle das klinische Erscheinungsbild.',
+          '3. Stelle bezeichnet den Schweregrad, 4. Stelle das Ersterkrankungsalter.',
+          '3. Stelle bezeichnet das Erscheinungsbild, 4. Stelle die Substanzklasse.',
+          '3. Stelle trennt stoffgebundene von nicht-stoffgebundenen Verhaltenssüchten.'
+        ],
+        correct: 0,
+        expl: 'In der ICD-10 codiert die 3. Stelle die Substanz (z. B. F10 Alkohol, F12 Cannabinoide, F14 Kokain) und die 4. Stelle das klinische Erscheinungsbild (.0 Intoxikation bis .7 Restzustand). Nicht-stoffgebundene Süchte liegen in ICD-10 noch unter F63.'
+      },
+      {
+        q: 'Wie definiert Lindenmeyer (2001) laut Vorlesung ein Suchtmittel?',
+        options: [
+          'Jeder Stoff, der ausschliesslich körperliche Entzugssymptome erzeugt.',
+          'Ein Stoff, dessen unangenehme Nebenwirkung durch erneute Einnahme gestoppt wird.',
+          'Jede illegale Substanz, die in geringen Mengen halluzinogen wirkt.',
+          'Ein Stoff, der nur bei täglichem Konsum über fünf Jahre wirkt.'
+        ],
+        correct: 1,
+        expl: 'Lindenmeyer (2001, VL 4 Folie 38): «Ein Stoff ist dann ein Suchtmittel, wenn er nach einer angenehmen Hauptwirkung eine unangenehme Nebenwirkung erzeugt, die durch erneute Einnahme der Substanz gestoppt werden kann.»'
+      }
+    ]
+  },
+
+  // FALL 35: F10.1 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 35,
+    targetIds: ['F10.1'],
+    block: 'Block 3 · Substanzgebrauchsstörungen',
+    title: 'Frau W. (43) – «Erhöhte Leberwerte und Gastritis durch regelmässiges Feierabendtrinken»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Frau W., 43 Jahre, sucht ihre Hausärztin wegen wiederkehrender Magenschmerzen auf. Die Untersuchung zeigt eine chronische Magenschleimhautentzündung (Gastritis) sowie deutlich erhöhte Leberwerte (γ-GT), die nachweislich auf ihren seit Monaten übermässigen, regelmässigen Weinkonsum am Abend zurückzuführen sind. Ein unüberwindbares Verlangen (Craving), Kontrollverlust beim Trinken, Toleranzsteigerung, körperliche Entzugssymptome oder eine Vernachlässigung beruflicher und privater Interessen bestehen bei ihr jedoch nicht.',
+    evidence: ['chronische Magenschleimhautentzündung (Gastritis) sowie deutlich erhöhte Leberwerte (γ-GT)', 'nachweislich auf ihren seit Monaten übermässigen, regelmässigen Weinkonsum am Abend zurückzuführen', 'Ein unüberwindbares Verlangen (Craving), Kontrollverlust beim Trinken, Toleranzsteigerung, körperliche Entzugssymptome oder eine Vernachlässigung beruflicher und privater Interessen bestehen bei ihr jedoch nicht'],
+    hint: 'Nachweisbare körperliche Gesundheitsschädigung durch Alkohol, aber OHNE Zeichen eines Abhängigkeitssyndroms!',
+    summaryNote: 'Typisches klinisches Erscheinungsbild des Schädlichen Gebrauchs von Alkohol (F10.1): Konsummuster führt nachweislich zu körperlicher oder psychischer Gesundheitsschädigung, ohne dass ein Abhängigkeitssyndrom vorliegt.',
+    deepening: [
+      {
+        q: 'Wie hoch ist laut Obsan (2024) der Anteil der Schweizer Bevölkerung ab 15 Jahren mit risikoreichem Alkoholkonsum?',
+        options: [
+          'Rund 4 Prozent der Bevölkerung.',
+          'Rund 16 Prozent der Bevölkerung.',
+          'Rund 38 Prozent der Bevölkerung.',
+          'Rund 1,9 Prozent der Bevölkerung.'
+        ],
+        correct: 1,
+        expl: 'Gemäss Obsan (2024, VL 4 Folien 54–56) weisen ca. 16 % der Schweizer Bevölkerung einen risikoreichen Alkoholkonsum auf (Cannabis in den letzten 30 Tagen: ca. 4 %; illegale Substanzen ohne Cannabis in 12 Monaten: 1,9 %).'
+      },
+      {
+        q: 'Wo ordnet die ICD-11 die neue Kategorie «Gefährlicher Substanzgebrauch» (QE1*) ein?',
+        options: [
+          'Als Untercode direkt innerhalb des Abhängigkeitssyndroms (6C40).',
+          'Zusammen mit Glücksspielstörungen unter den Verhaltenssüchten (6C5*).',
+          'In Kapitel 24 (Faktoren, die den Gesundheitszustand beeinflussen).',
+          'In Kapitel 08 bei den neurologischen Stoffwechselerkrankungen.'
+        ],
+        correct: 2,
+        expl: '«Gefährlicher Substanzgebrauch» (QE1*) erfasst risikoreichen Konsum vor manifestem Schaden und liegt in der ICD-11 nicht in Kapitel 06, sondern in Kapitel 24.'
+      }
+    ]
+  },
+
+  // FALL 36: F10.2
+  {
+    id: 36,
+    targetIds: ['F10.2'],
+    block: 'Block 3 · Substanzgebrauchsstörungen',
+    title: 'Herr K. (49) – «Ohne meine Flasche am Abend geht nichts mehr – trotz Warnung des Arztes»',
+    level: 'kriterien',
+    criteriaKey: 'ALKOHOL_ABH',
+    metCriteria: ['s_1', 's_2', 's_3', 's_4', 's_5', 's_6'],
+    vignette: 'Herr K., 49 Jahre, stellt sich nach Drängen seiner Ehefrau vor. Seit über einem Jahr verspürt er täglich einen übermächtigen, kaum beherrschbaren Drang, Alkohol zu trinken (Craving). Mehrere Versuche, den Konsum zu beenden oder auf ein Glas zu begrenzen, sind gescheitert – sobald er anfängt, verliert er regelmässig die Kontrolle über die Menge. Um dieselbe beruhigende Wirkung wie früher zu spüren, muss er inzwischen fast die doppelte Menge konsumieren. Lässt er den Alkohol einen Tag weg, treten morgendliches Händezittern und Schweissausbrüche auf, die sofort nachlassen, sobald er ein Bier trinkt. Seine früheren Hobbys und Freundschaften hat er vollständig vernachlässigt, und obwohl sein Arzt bereits eine alkoholbedingte Fettleber festgestellt und er eine berufliche Abmahnung erhalten hat, setzt er den Konsum unverändert fort.',
+    evidence: ['Seit über einem Jahr', 'übermächtigen, kaum beherrschbaren Drang, Alkohol zu trinken (Craving)', 'verliert er regelmässig die Kontrolle über die Menge', 'fast die doppelte Menge konsumieren', 'morgendliches Händezittern und Schweissausbrüche auf, die sofort nachlassen, sobald er ein Bier trinkt', 'früheren Hobbys und Freundschaften hat er vollständig vernachlässigt', 'obwohl sein Arzt bereits eine alkoholbedingte Fettleber festgestellt und er eine berufliche Abmahnung erhalten hat, setzt er den Konsum unverändert fort'],
+    hint: 'Prüfe die 6 ICD-10-Abhängigkeitskriterien (Tab. B-12.3): Wie viele sind über ≥ 1 Monat erfüllt?',
+    summaryNote: 'Alle 6 von 6 ICD-10-Abhängigkeitskriterien (≥ 3 nötig) über mehr als 1 Jahr erfüllt (Craving, Kontrollverlust, Toleranz, Entzug, Vernachlässigung von Interessen, Weiterkonsum trotz Schäden) → F10.2 Alkoholabhängigkeitssyndrom.',
+    deepening: [
+      {
+        q: 'Wie vereinfacht die ICD-11 die diagnostischen Kriterien für eine Substanzabhängigkeit (6C4*) gegenüber der ICD-10?',
+        options: [
+          'Neu genügen mindestens zwei von drei Kernkriterien statt drei von sechs.',
+          'Neu müssen zwingend alle sechs ICD-10-Kriterien über zwei Jahre erfüllt sein.',
+          'Neu ist ausschliesslich der Nachweis erhöhter Leberwerte entscheidend.',
+          'Neu wird nicht mehr zwischen schädlichem Gebrauch und Abhängigkeit getrennt.'
+        ],
+        correct: 0,
+        expl: 'Die ICD-11 vereinfacht auf 3 Kernkriterien (mindestens 2 nötig): (1) verminderte Kontrolle, (2) Priorität über Alltag/Weiterkonsum trotz Folgen, (3) physiologische Merkmale (Toleranz/Entzug). Zudem werden Verhaltenssüchte (6C5*) in dieselbe Oberkategorie aufgenommen.'
+      },
+      {
+        q: 'Wie gross ist die Behandlungslücke (Treatment Gap) bei Alkoholerkrankungen in Europa laut Kohn et al. (2004)?',
+        options: [
+          'Rund 25 Prozent bleiben unbehandelt (niedrigste Lücke aller Störungen).',
+          'Rund 50 Prozent bleiben unbehandelt (wie bei Depressionen).',
+          'Rund 92,4 Prozent bleiben unbehandelt (grösste Lücke aller Störungen).',
+          'Rund 68 Prozent bleiben unbehandelt (hinter Schizophrenie).'
+        ],
+        correct: 2,
+        expl: 'Mit 92,4 % in Europa weisen Alkoholerkrankungen die mit Abstand grösste Behandlungslücke aller psychischen Störungen auf; zudem sinkt die Lebenserwartung um ca. 20 % (~15 Jahre) und 10–15 % begehen Suizid.'
+      }
+    ]
+  },
+
+  // FALL 37: F10.3 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 37,
+    targetIds: ['F10.3'],
+    block: 'Block 3 · Substanzgebrauchsstörungen',
+    title: 'Herr B. (53) – «Zittern, Schweissausbrüche und Herzrasen zwölf Stunden nach dem letzten Glas»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr B., 53 Jahre und seit Jahren alkoholabhängig, hat gestern Abend nach einem Streit beschlossen, abrupt gar keinen Alkohol mehr zu trinken. Zwölf Stunden später wird er in der Hausarztpraxis vorstellig: Er schwitzt stark, zeigt ein deutliches grobschlägiges Händezittern, hat erhöhten Puls und erhöhten Blutdruck, klagt über Übelkeit, Schlafstörungen, starke Angst und ausgeprägte psychomotorische Unruhe. Er bleibt dabei jederzeit vollständig wach, örtlich sowie zeitlich orientiert und berichtet weder über Halluzinationen noch über Wahnideen.',
+    evidence: ['abrupt gar keinen Alkohol mehr zu trinken', 'schwitzt stark, zeigt ein deutliches grobschlägiges Händezittern, hat erhöhten Puls und erhöhten Blutdruck, klagt über Übelkeit, Schlafstörungen, starke Angst und ausgeprägte psychomotorische Unruhe', 'jederzeit vollständig wach, örtlich sowie zeitlich orientiert und berichtet weder über Halluzinationen noch über Wahnideen'],
+    hint: 'Typische vegetative Entzugssymptomatik nach abruptem Absetzen von Alkohol – OHNE Desorientiertheit, Wahn oder Halluzinationen!',
+    summaryNote: 'Typisches klinisches Erscheinungsbild des unkomplizierten Alkoholentzugssyndroms (F10.3): vegetative Symptomatik (Schwitzen, Zittern, Puls-/Blutdruckanstieg, Angst, Unruhe, Übelkeit) nach Absetzen ohne delirante Zeichen.',
+    deepening: [
+      {
+        q: 'Welche psychische Störungsgruppe ist gemäss Deutscher Hauptstelle für Suchtfragen (2015) am häufigsten komorbid mit Substanzkonsum?',
+        options: [
+          'Psychosen (45–50 Prozent der Fälle).',
+          'Essstörungen (38–42 Prozent der Fälle).',
+          'Angststörungen (43–46 Prozent der Fälle).',
+          'Demenzen (30–35 Prozent der Fälle).'
+        ],
+        correct: 2,
+        expl: 'Laut DHS (2015, VL 4 Folie 59) stehen Angststörungen mit 43–46 % an erster Stelle, gefolgt von affektiven Erkrankungen (34–46 %), Psychosen (5–15 %) und Essstörungen (5 %).'
+      },
+      {
+        q: 'Was passiert im 4-Stufen-Modell der Alkoholabhängigkeit (Abb. B-12.6) typischerweise erst in der 4. Stufe (Chronische Phase) mit der Alkoholtoleranz?',
+        options: [
+          'Es kommt zu einer Toleranzabnahme (Verträglichkeit nimmt wieder ab).',
+          'Die Toleranz steigt auf das Zehnfache ohne körperliche Schäden.',
+          'Die Toleranz bleibt exakt konstant wie in der präalkoholischen Phase.',
+          'Erste Gedächtnislücken (Blackouts) treten überhaupt erst in Stufe 4 auf.'
+        ],
+        correct: 0,
+        expl: 'Im 4-Stufen-Modell (Abb. B-12.6) nimmt die Toleranz in Stufe 1 (präalkoholisch) zu, Blackouts und heimliches Trinken folgen in Stufe 2 (prodromal), Kontrollverlust in Stufe 3 (kritisch), und in Stufe 4 (chronisch) kommt es u. a. zu morgendlichem Trinken und Toleranzabnahme!'
+      }
+    ]
+  },
+
+  // FALL 38: F10.4 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 38,
+    targetIds: ['F10.4'],
+    block: 'Block 3 · Substanzgebrauchsstörungen',
+    title: 'Herr G. (57) – «Nach der Operation plötzlich desorientiert und sieht kleine Tiere an der Wand»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr G., 57 Jahre, wurde wegen eines komplizierten Beinbruchs operiert; sein langjähriger hoher Alkoholkonsum war bei Eintritt verschwiegen worden. Zwei Tage nach der Operation entwickelt er auf der Station ein lebensbedrohliches Zustandsbild: Neben massivem Schwitzen, heftigem Tremor, starkem Puls- und Blutdruckanstieg sowie motorischer Unruhe wird er zunehmend bewusstseinsgetrübt und zeitlich sowie örtlich völlig desorientiert. Er greift erregt in die Luft, weil er optisch kleine Käfer über die Bettdecke krabbeln sieht, äussert flüchtige Verfolgungsideen und erleidet kurz darauf einen zerebralen Krampfanfall.',
+    evidence: ['langjähriger hoher Alkoholkonsum', 'Zwei Tage nach der Operation', 'massivem Schwitzen, heftigem Tremor, starkem Puls- und Blutdruckanstieg sowie motorischer Unruhe', 'bewusstseinsgetrübt und zeitlich sowie örtlich völlig desorientiert', 'optisch kleine Käfer über die Bettdecke krabbeln sieht', 'zerebralen Krampfanfall'],
+    hint: 'Vegetative Entzugssymptomatik PLUS neuropsychiatrische Vollbildsymptome (Desorientiertheit, optische Halluzinationen, Wahn, Krampfanfall)!',
+    summaryNote: 'Typisches klinisches Erscheinungsbild des Alkoholentzugssyndroms mit Delir / Delirium tremens (F10.4): schwere vegetative Entzugszeichen kombiniert mit Bewusstseinstrübung, Desorientiertheit, Halluzinationen, Wahn und ggf. Krampfanfällen (oft nach OP/Erkrankung ausgelöst).',
+    deepening: [
+      {
+        q: 'Welche klassische Symptomentrias kennzeichnet die durch Vitamin-B1-Mangel (Thiamin) ausgelöste Wernicke-Enzephalopathie bei Alkoholabhängigkeit?',
+        options: [
+          'Fieber, Hautausschlag und Gelenkschmerzen.',
+          'Bewusstseinstrübung, Ataxie und Augenmuskelstörungen.',
+          'Logorrhö, Ideenflucht und Grössenwahn.',
+          'Amenorrhö, Lanugobehaarung und Kachexie.'
+        ],
+        correct: 1,
+        expl: 'Die Wernicke-Enzephalopathie tritt bei ca. 10 % chronisch Alkoholabhängiger infolge von Thiamin-(Vitamin-B1-)Mangel auf und zeigt die Trias: Bewusstseinstrübung, Ataxie und Augenmuskelstörungen (Ophthalmoplegie/Nystagmus).'
+      },
+      {
+        q: 'Wie viel Prozent der 20-Jährigen in der Schweiz haben laut Quednow et al. (2022) bereits einmal Codein (nicht-medizinisch) konsumiert?',
+        options: [
+          'Rund 16,4 Prozent (Jungs 19,1 %, Mädchen 13,9 %).',
+          'Rund 68,4 Prozent (Jungs 74,2 %, Mädchen 62,8 %).',
+          'Rund 2,1 Prozent (Jungs 2,5 %, Mädchen 1,7 %).',
+          'Rund 42,0 Prozent (Jungs 46,0 %, Mädchen 38,0 %).'
+        ],
+        correct: 0,
+        expl: 'Laut Zürcher Kohorte (Quednow et al., 2022, VL 4 Folie 57): Alkohol ~88 %, Tabak 85,2 %, Cannabis 68,4 %, Codein 16,4 % (M 19,1 / F 13,9), Ecstasy 15,4 % (M 18,1 / F 12,9), Kokain 12,4 % (M 15,1 / F 9,7).'
+      }
+    ]
+  },
+
+  // FALL 39: F10.5 (NUR ERSCHEINUNGSBILD!)
+  {
+    id: 39,
+    targetIds: ['F10.5'],
+    block: 'Block 3 · Substanzgebrauchsstörungen',
+    title: 'Herr D. (47) – «Bei klarem Bewusstsein höre ich während des Trinkens bedrohliche Stimmen»',
+    level: 'erscheinungsbild',
+    criteriaKey: null,
+    metCriteria: [],
+    vignette: 'Herr D., 47 Jahre mit langjährigem schwerem Alkoholkonsum, kommt hochgradig verängstigt in die psychiatrische Notaufnahme. Während einer mehrtägigen Trinkphase begannen plötzlich lebhafte akustische Halluzinationen: Er hört deutlich mehrere fremde Stimmen, die ihn beschimpfen und ihm drohen, weshalb er überzeugt ist, Nachbarn würden ihn über die Wände hinweg angreifen. Im Unterschied zu einem Delir ist Herr D. dabei vollständig bewusstseinsklar sowie zeitlich, örtlich und zur Person sauber orientiert; ausgeprägte vegetative Entzugssymptome stehen nicht im Vordergrund. Unter Abstinenz bilden sich die Halluzinationen innerhalb von zwei Wochen weitgehend zurück.',
+    evidence: ['langjährigem schwerem Alkoholkonsum', 'Während einer mehrtägigen Trinkphase', 'lebhafte akustische Halluzinationen: Er hört deutlich mehrere fremde Stimmen, die ihn beschimpfen und ihm drohen', 'vollständig bewusstseinsklar sowie zeitlich, örtlich und zur Person sauber orientiert', 'bilden sich die Halluzinationen innerhalb von zwei Wochen weitgehend zurück'],
+    hint: 'Lebhafte akustische Halluzinationen und Wahn während/unmittelbar nach schwerem Alkoholkonsum bei KLAREM Bewusstsein (kein Delir!).',
+    summaryNote: 'Typisches klinisches Erscheinungsbild der Psychotischen Störung durch Alkohol / Alkoholhalluzinose (F10.5): lebhafte Halluzinationen, Wahn und Erregung während oder unmittelbar nach Substanzkonsum bei klarem Bewusstsein und meist raschem Rückgang.',
+    deepening: [
+      {
+        q: 'Welche beiden Suchterkrankungen sind laut deutschem Sucht-Survey (2018) mit Abstand am häufigsten?',
+        options: [
+          'Cannabisabhängigkeit (5 Mio.) und Kokainabhängigkeit (3 Mio.).',
+          'Glücksspielsucht (5 Mio.) und Internetsucht (3 Mio.).',
+          'Analgetikaabhängigkeit (5 Mio.) und Amphetamine (3 Mio.).',
+          'Tabakabhängigkeit (5 Mio.) und Alkoholabhängigkeit/-missbrauch (3 Mio.).'
+        ],
+        correct: 3,
+        expl: 'Tabakabhängigkeit (5 Mio.) und Alkoholabhängigkeit/-missbrauch (3 Mio.) führen mit grossem Abstand (dahinter Analgetika 1,6 Mio.); die 12-Monats-Prävalenz irgendeiner Substanzstörung in DE beträgt 16,7 % inkl. Nikotin (5,7 % ohne Nikotin).'
+      },
+      {
+        q: 'Worauf ist bei der Differenzialdiagnose zwischen Depression und Alkoholabhängigkeit klinisch besonders zu achten?',
+        options: [
+          'Alkohol wird oft als Selbstmedikation genutzt; komorbid besteht hohes Suizidrisiko.',
+          'Depressionen und Alkoholabhängigkeit schliessen sich diagnostisch gegenseitig aus.',
+          'Alkoholbedingte Verstimmungen erfüllen niemals depressive Symptomkriterien.',
+          'Sekundärer Alkoholismus tritt ausschliesslich bei bipolaren Manien auf.'
+        ],
+        correct: 0,
+        expl: 'Depressive Patientinnen und Patienten nutzen Alkohol häufig zur Selbstmedikation (hohe Suizidalität!), und umgekehrt werden alkoholbedingte Verstimmungen oft fälschlich als alleinige, sozial akzeptiertere Depression diagnostiziert.'
+      }
+    ]
+  },
+
+  // FALL 40: F50.00
+  {
+    id: 40,
+    targetIds: ['F50.00'],
+    block: 'Block 3 · Essstörungen',
+    title: 'Frau E. (18) – «BMI 15,8, strenge Kalorienpläne, aber nie Erbrechen»',
+    level: 'kriterien',
+    criteriaKey: 'ESSSTOERUNG',
+    metCriteria: ['e_an_wt', 'e_an_self', 'e_an_body', 'e_an_endo'],
+    vignette: 'Frau E., 18-jährige Gymnasiastin, wird von ihren besorgten Eltern vorgestellt. Innerhalb eines Jahres hat sie ihr Körpergewicht selbst herbeigeführt um über 22 Prozent auf 44 Kilogramm bei 1,67 Meter Körpergrösse (BMI 15,8 kg/m²) gesenkt, indem sie sämtliche hochkalorischen, als «dickmachend» erlebten Lebensmittel konsequent meidet, akribisch Kalorientabellen führt, täglich exzessiv joggt und für ihre Familie aufwendige Menüs kocht, ohne selbst in Gesellschaft zu essen. Trotz massiver Magerkeit ist sie felsenfest überzeugt, Bauch und Oberschenkel seien viel zu dick, und hat panische Angst vor jeder Gewichtszunahme. Ihre Menstruation ist seit acht Monaten ohne hormonelle Verhütung vollständig ausgeblieben (Amenorrhö). Heisshungerattacken, selbstinduziertes Erbrechen, Abführmittel oder Diuretika verneint sie glaubhaft; organische Ursachen (z. B. Hyperthyreose, Tumoren) sind ausgeschlossen.',
+    evidence: ['selbst herbeigeführt um über 22 Prozent auf 44 Kilogramm bei 1,67 Meter Körpergrösse (BMI 15,8 kg/m²)', 'sämtliche hochkalorischen, als «dickmachend» erlebten Lebensmittel konsequent meidet', 'felsenfest überzeugt, Bauch und Oberschenkel seien viel zu dick, und hat panische Angst vor jeder Gewichtszunahme', 'Menstruation ist seit acht Monaten ohne hormonelle Verhütung vollständig ausgeblieben (Amenorrhö)', 'Heisshungerattacken, selbstinduziertes Erbrechen, Abführmittel oder Diuretika verneint sie glaubhaft'],
+    hint: 'Prüfe alle ICD-10-Kriterien der Anorexia nervosa (BMI ≤ 17,5, selbst herbeigeführt, Körperschemastörung, Amenorrhö) und achte auf die 5. Stelle (.00 vs. .01)!',
+    summaryNote: 'Alle ICD-10-Kriterien der Anorexia nervosa erfüllt (BMI 15,8 ≤ 17,5, selbst herbeigeführte Restriktion, Körperschemastörung, Amenorrhö) OHNE aktive Purging-Massnahmen oder Essanfälle → F50.00 Anorexia nervosa, restriktiver Typus.',
+    deepening: [
+      {
+        q: 'Welche Änderungen bringt die ICD-11 bei den Kriterien der Anorexia nervosa (6B80) gegenüber der ICD-10?',
+        options: [
+          'BMI-Grenze auf ≤ 18,5 angehoben, > 20 % Verlust in 6 Mon., Amenorrhö entfällt.',
+          'BMI-Grenze auf ≤ 15,0 gesenkt und Amenorrhö über mindestens 12 Monate Pflicht.',
+          'Körperschemastörung entfällt komplett und Erbrechen wird zum Pflichtkriterium.',
+          'Die Diagnose wird neu nur noch bei Jugendlichen unter 18 Jahren vergeben.'
+        ],
+        correct: 0,
+        expl: 'In der ICD-11 (6B80) wird die BMI-Schwelle auf ≤ 18,5 angehoben, ein rascher Gewichtsverlust (> 20 % in 6 Monaten) neu berücksichtigt, entstigmatisierend formuliert und die Amenorrhö als Pflichtkriterium gestrichen.'
+      },
+      {
+        q: 'Wie hoch ist die Langzeitmortalität (10–20 Jahre) der Anorexia nervosa und welcher Faktor gilt prognostisch als besonders ungünstig?',
+        options: [
+          'Mortalität 1–2 Prozent; Beginn erst nach dem 25. Lebensjahr ungünstig.',
+          'Mortalität 8–20 Prozent; Erkrankungsbeginn vor dem 11. Lebensjahr ungünstig.',
+          'Mortalität unter 0,5 Prozent; alle Fälle remittieren nach 5 Jahren.',
+          'Mortalität 40–50 Prozent; Prognose unabhängig vom Erkrankungsalter.'
+        ],
+        correct: 1,
+        expl: 'Die Anorexia nervosa hat eine sehr hohe Mortalität von 8–20 % nach 10–20 Jahren (> 10× höhere Letalität), bis zu 40 % verlaufen chronisch, und ein Erkrankungsbeginn vor dem 11. Lebensjahr gilt als prognostisch schlecht.'
+      }
+    ]
+  },
+
+  // FALL 41: F50.01
+  {
+    id: 41,
+    targetIds: ['F50.01'],
+    block: 'Block 3 · Essstörungen',
+    title: 'Frau L. (21) – «Untergewicht von BMI 16,2 – zusätzlich Erbrechen und Abführmittel»',
+    level: 'kriterien',
+    criteriaKey: 'ESSSTOERUNG',
+    metCriteria: ['e_an_wt', 'e_an_self', 'e_an_body', 'e_an_endo', 'e_an_purge'],
+    vignette: 'Frau L., 21 Jahre, wiegt bei 1,70 Meter Körpergrösse nur noch 46,8 Kilogramm (BMI 16,2 kg/m², über 18 Prozent unter dem erwarteten Gewicht). Sie meidet tagsüber fast jede hochkalorische Nahrung, wiegt sich heimlich dreimal täglich und empfindet ihren stark abgemagerten Körper weiterhin als «aufgedunsen und viel zu dick» mit intensiver Angst vor Gewichtszunahme. Ihre Regelblutung bleibt seit sieben Monaten aus; körperlich zeigen sich Kälteempfindlichkeit, feine Flaumbehaarung (Lanugo) und ein Kaliummangel (Hypokaliämie). Zusätzlich kommt es zweimal wöchentlich zu Episoden, in denen sie nach kleinen oder grösseren Essmengen selbstinduziertes Erbrechen auslöst und regelmässig Abführmittel (Laxanzien) einnimmt, um das niedrige Gewicht weiter zu drücken. Somatische Grunderkrankungen wurden ausgeschlossen.',
+    evidence: ['46,8 Kilogramm (BMI 16,2 kg/m², über 18 Prozent unter dem erwarteten Gewicht)', 'meidet tagsüber fast jede hochkalorische Nahrung', 'empfindet ihren stark abgemagerten Körper weiterhin als «aufgedunsen und viel zu dick» mit intensiver Angst vor Gewichtszunahme', 'Regelblutung bleibt seit sieben Monaten aus', 'selbstinduziertes Erbrechen auslöst und regelmässig Abführmittel (Laxanzien) einnimmt'],
+    hint: 'Achtung klassische Prüfungsfalle: Trotz Erbrechen und Laxanzien liegt hier ein deutliches Untergewicht (BMI 16,2 ≤ 17,5) vor – ist das Bulimie oder Anorexie?',
+    summaryNote: 'Sämtliche Kriterien der Anorexia nervosa (BMI 16,2 ≤ 17,5, Körperschemastörung, Amenorrhö) PLUS aktive Purging-Massnahmen (Erbrechen, Laxanzien) → F50.01 Anorexia nervosa, Binge-Eating/Purging-Typus (Untergewicht hat Vorrang vor F50.2!).',
+    deepening: [
+      {
+        q: 'Welches Kriterium entscheidet bei gleichzeitigem Erbrechen/Purging eindeutig zwischen F50.01 (Anorexie) und F50.2 (Bulimie)?',
+        options: [
+          'Die Häufigkeit des Erbrechens pro Kalenderwoche.',
+          'Das Vorliegen einer Körperschemastörung und Gewichtsfurcht.',
+          'Das Körpergewicht (deutliches Untergewicht BMI ≤ 17,5 spricht für F50.01).',
+          'Das Geschlecht der betroffenen Person im Erstgespräch.'
+        ],
+        correct: 2,
+        expl: 'Sobald deutliches, selbst herbeigeführtes Untergewicht (BMI ≤ 17,5) vorliegt, wird auch bei Essanfällen und Erbrechen Anorexia nervosa vom Binge-Eating/Purging-Typus (F50.01) diagnostiziert – nicht Bulimia nervosa.'
+      },
+      {
+        q: 'Welche lebensbedrohliche körperliche Folge kann bei Essstörungen insbesondere durch Erbrechen/Laxanzien und Hypokaliämie entstehen?',
+        options: [
+          'Schwere, potenziell tödliche Herzrhythmusstörungen.',
+          'Eine irreversible akute Lungenentzündung.',
+          'Ein dauerhafter Bluthochdruck über 220 mmHg.',
+          'Eine genetische Veränderung der Blutgruppe.'
+        ],
+        correct: 0,
+        expl: 'Elektrolytverschiebungen – insbesondere Hypokaliämie (Kaliummangel) – können zu lebensbedrohlichen Herzrhythmusstörungen führen; weitere Folgen sind Kachexie, Osteoporose, Anämie, Lanugo und reversible zerebrale Atrophie.'
+      }
+    ]
+  },
+
+  // FALL 42: F50.2
+  {
+    id: 42,
+    targetIds: ['F50.2'],
+    block: 'Block 3 · Essstörungen',
+    title: 'Frau S. (24) – «Heimliche Fressanfälle und anschliessendes Erbrechen bei Normalgewicht»',
+    level: 'kriterien',
+    criteriaKey: 'ESSSTOERUNG',
+    metCriteria: ['e_bu_binge', 'e_bu_crave', 'e_bu_comp', 'e_bu_body'],
+    vignette: 'Frau S., 24-jährige Studentin, hat bei 1,68 Meter Körpergrösse ein stabiles Normalgewicht von 60 Kilogramm (BMI 21,3 kg/m²). Seit sechs Monaten kreisen ihre Gedanken unaufhörlich um Essen, Kalorien und ihre Figur, verbunden mit einer unwiderstehlichen Gier und Zwang zu essen. Drei- bis viermal pro Woche kommt es zu heimlichen, anfallsartigen Essattacken, bei denen sie binnen kurzer Zeit riesige Mengen hochkalorischer Lebensmittel verschlingt («Syndrom des leeren Kühlschranks»). Von starken Schuldgefühlen und panischer Furcht vor Gewichtszunahme getrieben, löst sie unmittelbar danach selbstinduziertes Erbrechen aus und legt zwischen den Attacken strenge Hungerperioden ein. Sie erlebt sich trotz Normalgewicht als «zu dick» und setzt sich eine streng niedrige Gewichtsgrenze. Körperlich fallen geschwollene Ohrspeicheldrüsen (Parotisschwellung), Zahnschmelzschäden und kleine Schwielen am Handrücken auf; organische Ursachen fehlen.',
+    evidence: ['stabiles Normalgewicht von 60 Kilogramm (BMI 21,3 kg/m²)', 'Seit sechs Monaten', 'unwiderstehlichen Gier und Zwang zu essen', 'Drei- bis viermal pro Woche kommt es zu heimlichen, anfallsartigen Essattacken', 'löst sie unmittelbar danach selbstinduziertes Erbrechen aus und legt zwischen den Attacken strenge Hungerperioden ein', 'erlebt sich trotz Normalgewicht als «zu dick» und setzt sich eine streng niedrige Gewichtsgrenze'],
+    hint: 'Alle 4 ICD-10-Kriterien erfüllt (≥ 2 Essattacken/Woche über ≥ 3 Monate, Esszwang, Gegenmassnahmen, Körperschemastörung) bei Normalgewicht!',
+    summaryNote: 'Alle 4 ICD-10-Kriterien der Bulimia nervosa über 6 Monate (3–4×/Woche Essattacken, Esszwang, Erbrechen/Hungerperioden, Körperschemastörung) bei Normalgewicht (BMI 21,3) → F50.2 Bulimia nervosa.',
+    deepening: [
+      {
+        q: 'Welche zwei neuen eigenständigen Essstörungsdiagnosen führt die ICD-11 (6B8*) ein und wie ändert sich die Frequenz bei Bulimie (6B81)?',
+        options: [
+          'Binge-Eating (6B82) & ARFID (6B83) neu; Bulimie neu ≥ 1×/Woche über 3 Monate.',
+          'Adipositas (6B82) & Orthorexie (6B83) neu; Bulimie neu ≥ 5×/Woche über 6 Monate.',
+          'Pica (6B82) & Anorexie-Purging (6B83) neu; Bulimie-Frequenz unverändert.',
+          'Keine neuen Diagnosen; Bulimie entfällt komplett zugunsten von Binge-Eating.'
+        ],
+        correct: 0,
+        expl: 'In der ICD-11 kommen Binge-Eating-Störung (6B82) und vermeidend-restriktive Ernährungsstörung (6B83, ARFID) neu als eigenständige Diagnosen hinzu; bei Bulimia nervosa sinkt die Mindestfrequenz von 2× auf 1× pro Woche über 3 Monate.'
+      },
+      {
+        q: 'Welches Merkmal erleichtert laut Vorlesung die Differenzialdiagnose von Essstörungen gegenüber organischen, affektiven oder psychotischen Ursachen am meisten?',
+        options: [
+          'Das Fehlen von Schlafstörungen und depressiver Verstimmung.',
+          'Die bei anderen Störungen meist fehlende tiefgreifende Körperschemastörung.',
+          'Der ausschliessliche Beginn von Essstörungen nach dem 30. Lebensjahr.',
+          'Die stets fehlende Komorbidität mit Persönlichkeitsstörungen.'
+        ],
+        correct: 1,
+        expl: 'Die Differenzialdiagnose fällt laut Vorlesung (VL 4 Folie 81) meist nicht schwer, weil bei organischen, depressiven oder psychotischen Ursachen in der Regel keine tiefgreifende Körperschemastörung vorliegt. (Komorbiditäten wie Depression, Angst und PS sind hingegen sehr häufig!)'
+      }
+    ]
+  }
+);
