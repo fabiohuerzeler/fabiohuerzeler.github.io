@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Play } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, ChevronDown, Play } from 'lucide-react';
 import { MODULES, MODULE_MAP, createEmptyModuleProgress } from '../data/modules';
 import { usePlatform } from '../context/PlatformContext';
 import type { ModuleId, ModuleMode } from '../types/platform';
@@ -209,19 +209,24 @@ export function ModulePage({ moduleId }: ModulePageProps) {
               })}
             </div>
 
-            {/* Mobile Subject Switcher */}
-            <select
-              aria-label="Fach wechseln"
-              value={moduleId}
-              onChange={(e) => navigate(MODULE_MAP[e.target.value as ModuleId].route)}
-              className="min-h-[36px] rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-800 lg:hidden"
-            >
-              {MODULES.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.emoji} {m.title}
-                </option>
-              ))}
-            </select>
+            {/* Mobile / Tablet Subject Switcher */}
+            <div className="relative inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border-[1.5px] border-[#005A9C]/50 bg-[#EFF6FF] px-3 py-1.5 text-xs font-bold text-[#005A9C] shadow-xs transition-colors hover:border-[#005A9C] hover:bg-[#DBEAFE] focus-within:border-[#005A9C] focus-within:ring-2 focus-within:ring-[#005A9C]/30 lg:hidden">
+              <ArrowLeftRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="whitespace-nowrap">Fach wechseln</span>
+              <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <select
+                aria-label="Fach wechseln"
+                value={moduleId}
+                onChange={(e) => navigate(MODULE_MAP[e.target.value as ModuleId].route)}
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+              >
+                {MODULES.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.emoji} {m.title}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             {/* Compact Tabular Progress & XP */}
             <div className="flex items-center gap-2 text-xs text-slate-600 whitespace-nowrap shrink-0">
