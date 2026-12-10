@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYSTEMdle — Systemische Ansätze (PS1-2 · ZHAW)</title>
+  <script src="/modules/psychdle-bridge.js" data-module="systemdle"></script>
+  <script src="./data.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --accent: #0F766E;
+      --accent-soft: #F0FDFA;
+      --accent-border: #99F6E4;
+      --zhaw: #005A9C;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --line: #E2E8F0;
+      --ok: #15803D;
+      --ok-bg: #F0FDF4;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --err: #B91C1C;
+      --err-bg: #FEF2F2;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+    input, textarea, select, option {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      color-scheme: light;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--zhaw);
+      box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.14);
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 16px 14px 48px; }
+    .subtabs {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-bottom: 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 6px;
+    }
+    .stab {
+      appearance: none; border: 1px solid transparent; background: transparent;
+      color: var(--muted); font-weight: 600; font-size: 13px;
+      padding: 8px 13px; border-radius: 9px; cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .stab:hover { background: #F1F5F9; color: var(--ink); }
+    .stab.active {
+      background: var(--accent-soft); color: var(--accent);
+      border-color: var(--accent-border); font-weight: 700;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .card-hd {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--ink); }
+    .h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--ink); }
+    .mut { color: var(--muted); font-size: 13.5px; }
+    .tx-xs { font-size: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .grid-blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 700; padding: 3px 9px;
+      border-radius: 999px; border: 1px solid var(--line);
+      background: #F8FAFC; color: var(--muted);
+    }
+    .btn {
+      appearance: none; border: 1.5px solid #CBD5E1; background: #fff;
+      color: var(--ink); font-weight: 600; font-size: 13.5px;
+      padding: 8px 14px; border-radius: 10px; cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: #94A3B8; background: #F8FAFC; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--zhaw); color: #fff; border-color: var(--zhaw); }
+    .btn-primary:hover:not(:disabled) { background: #004A80; border-color: #004A80; }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-accent:hover:not(:disabled) { background: #115E59; border-color: #115E59; }
+    .btn-sm { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+    .btn-sicher.on { background: #DCFCE7; border-color: #16A34A; color: #166534; }
+    .btn-unsicher.on { background: #FEF3C7; border-color: #D97706; color: #92400E; }
+    .btn-wiederholen.on { background: #FEE2E2; border-color: #DC2626; color: #991B1B; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .filter-bar input[type="search"], .filter-bar input[type="text"] {
+      flex: 1 1 220px; padding: 8px 12px; font-size: 13.5px;
+    }
+    .filter-bar select { padding: 8px 10px; font-size: 13px; }
+    .item-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px; display: flex; flex-direction: column; gap: 8px;
+      border-top: 3px solid var(--accent);
+    }
+    .hint-box {
+      background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E3A8A;
+      border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin: 10px 0;
+    }
+    .fb-ok { background: var(--ok-bg); border: 1px solid #86EFAC; color: #14532D; border-radius: 10px; padding: 12px; margin-top: 12px; }
+    .fb-warn { background: var(--warn-bg); border: 1px solid #FCD34D; color: #78350F; border-radius: 10px; padding: 12px; margin-top: 12px; }
+    .fb-err { background: var(--err-bg); border: 1px solid #FCA5A5; color: #7F1D1D; border-radius: 10px; padding: 12px; margin-top: 12px; }
+    .opt-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+    .opt {
+      width: 100%; text-align: left; padding: 11px 14px; border-radius: 10px;
+      border: 1.5px solid #CBD5E1; background: #fff; color: var(--ink);
+      font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.13s ease;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--zhaw); background: #F0F9FF; }
+    .opt.sel { border-color: var(--zhaw); background: #EFF6FF; font-weight: 700; }
+    .opt.ok { border-color: #16A34A; background: #DCFCE7; color: #14532D; font-weight: 700; }
+    .opt.bad { border-color: #DC2626; background: #FEE2E2; color: #7F1D1D; }
+    .kprim-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+      background: #fff; margin-bottom: 8px;
+    }
+    .kprim-btns { display: flex; gap: 6px; shrink: 0; }
+    .kprim-btn {
+      padding: 6px 12px; border-radius: 8px; border: 1.5px solid #CBD5E1;
+      background: #fff; color: var(--ink); font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .kprim-btn.on { background: var(--zhaw); border-color: var(--zhaw); color: #fff; }
+    .kprim-row.ok { border-color: #16A34A; background: #F0FDF4; }
+    .kprim-row.bad { border-color: #DC2626; background: #FEF2F2; }
+    .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 10px; }
+    .compare-box { background: #F8FAFC; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .vignette-box {
+      background: #FFFDF7; border: 1.5px solid #E2E8F0; border-radius: 12px;
+      padding: 16px; font-size: 14.5px; line-height: 1.7; color: #0F172A;
+    }
+    mark.ev-mark {
+      background: #FEF08A; color: #0F172A; padding: 1px 4px; border-radius: 4px;
+      font-weight: 600;
+    }
+    .lab-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 820px) { .lab-grid { grid-template-columns: 1fr; } }
+    .lab-group { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; overflow: hidden; background: #fff; }
+    .lab-group-hd {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 12px; border: 0; background: #F8FAFC; color: var(--ink);
+      font-weight: 700; font-size: 13px; cursor: pointer; text-align: left;
+    }
+    .lab-group-body { padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
+    .lab-item-row {
+      display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px;
+      border: 1px solid transparent; cursor: pointer; font-size: 13px; background: #fff;
+    }
+    .lab-item-row:hover { background: #F8FAFC; }
+    .lab-item-row.sel { background: #EFF6FF; border-color: #93C5FD; font-weight: 600; }
+    .lab-item-row.hit { background: #DCFCE7; border-color: #16A34A; }
+    .lab-item-row.miss { background: #FEF3C7; border-color: #F59E0B; }
+    .lab-item-row.fp { background: #FEE2E2; border-color: #DC2626; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; background: #EFF6FF; border: 1px solid #BFDBFE;
+      color: #1E40AF; font-size: 12.5px; font-weight: 600;
+    }
+    .chip button { border: 0; background: transparent; color: inherit; cursor: pointer; font-weight: 800; padding: 0; }
+    /* Connect SVG Board */
+    .conn-board { position: relative; display: grid; grid-template-columns: 1fr 60px 1fr; gap: 8px; align-items: stretch; }
+    .conn-col { display: flex; flex-direction: column; gap: 8px; position: relative; z-index: 2; }
+    .conn-node {
+      padding: 10px 12px; border-radius: 10px; border: 1.5px solid #CBD5E1;
+      background: #fff; color: var(--ink); font-size: 13px; font-weight: 600;
+      text-align: left; cursor: pointer; min-height: 44px;
+    }
+    .conn-node.active { border-color: var(--zhaw); background: #EFF6FF; box-shadow: 0 0 0 2px rgba(0,90,156,0.18); }
+    .conn-node.linked { border-color: #64748B; background: #F8FAFC; }
+    .conn-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    /* Sort Board */
+    .sort-buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+    .sort-bucket {
+      border: 1.5px dashed #94A3B8; border-radius: 12px; padding: 10px;
+      min-height: 110px; background: #F8FAFC; cursor: pointer;
+    }
+    .sort-bucket.target { border-color: var(--zhaw); background: #EFF6FF; }
+    .sort-card {
+      padding: 8px 10px; border-radius: 9px; border: 1.5px solid #CBD5E1;
+      background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 6px;
+    }
+    .sort-card.sel { border-color: var(--zhaw); background: #EFF6FF; }
+    .sort-card.ok { border-color: #16A34A; background: #DCFCE7; }
+    .sort-card.bad { border-color: #DC2626; background: #FEE2E2; }
+    /* Progress Bars */
+    .pbar { height: 8px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+    .pbar > div { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .empty-pkg {
+      text-align: center; padding: 34px 20px; border: 1.5px dashed #CBD5E1;
+      border-radius: 14px; background: #fff;
+    }
+    .mm-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tbl th, .tbl td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    .tbl th { font-weight: 700; color: var(--muted); background: #F8FAFC; }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app"></div>
+
+  <script>
+    const D = window.SYSTEMDLE_DATA || {
+      manifest: { id: "systemdle", title: "SYSTEMdle", storageKey: "systemdle_v1_state", totalItems: 64, totalCases: 8 },
+      blocks: [], items: [], connectDecks: [], sortDecks: [], matrixItems: [],
+      duels: [], freetextItems: [], cases: [], sprintMeta: null, sprintItems: [],
+      compareCards: [], examQuestions: []
+    };
+
+    const STORE_KEY = (D.manifest && D.manifest.storageKey) || "systemdle_v1_state";
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+    function norm(s) {
+      return String(s || "")
+        .toLowerCase()
+        .replace(/ß/g, "ss")
+        .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          dp[i][j] = a[i - 1] === b[j - 1]
+            ? dp[i - 1][j - 1]
+            : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+        }
+      }
+      return dp[m][n];
+    }
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    const SYS_BLOCK_TINT = {
+      b1: { bg: "#F0FDFA", bd: "#99F6E4" },
+      b2: { bg: "#F0F9FF", bd: "#BAE6FD" },
+      b3: { bg: "#EEF2FF", bd: "#C7D2FE" },
+      b4: { bg: "#F5F3FF", bd: "#DDD6FE" },
+      b5: { bg: "#FFFBEB", bd: "#FDE68A" },
+      b6: { bg: "#FDF2F8", bd: "#FBCFE8" },
+      b7: { bg: "#F0FDF4", bd: "#BBF7D0" },
+      b8: { bg: "#EFF6FF", bd: "#BFDBFE" }
+    };
+    function blockById(id) {
+      const b = (D.blocks || []).find(x => x.id === id) || { id: id || "", short: "Allgemein", title: "Allgemein", color: "#0F766E" };
+      const t = SYS_BLOCK_TINT[b.id] || { bg: "#F8FAFC", bd: "#CBD5E1" };
+      return Object.assign({}, b, t);
+    }
+    function itemById(id) {
+      return (D.items || []).find(x => x.id === id);
+    }
+
+    function defaultState() {
+      return {
+        tab: "tab1",
+        sub: { tab1: "overview", tab2: "connect", tab3: "duel", tab4: "lab", tab5: "exam" },
+        statuses: {},
+        correctCount: 0,
+        caseDoneIds: [],
+        defIdx: 0,
+        defFilter: "all",
+        defDir: "fwd",
+        duelIdx: 0,
+        duelBlock: "all",
+        ftIdx: 0,
+        ftBlock: "all",
+        caseIdx: 0,
+        sprintIdx: 0,
+        sprintWrongIds: [],
+        sprintOnlyWrong: false,
+        cmpIdx: 0,
+        mcIdx: 0,
+        mcBlock: "all",
+        mcType: "all",
+        mcWrongIds: [],
+        mcOnlyWrong: false,
+        activeExam: null,
+        examHistory: []
+      };
+    }
+
+    let S = defaultState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            S = Object.assign(defaultState(), parsed);
+            S.sub = Object.assign(defaultState().sub, parsed.sub || {});
+            if (!S.statuses || typeof S.statuses !== "object") S.statuses = {};
+            if (!Array.isArray(S.caseDoneIds)) S.caseDoneIds = [];
+            if (!Array.isArray(S.sprintWrongIds)) S.sprintWrongIds = [];
+            if (!Array.isArray(S.mcWrongIds)) S.mcWrongIds = [];
+            if (!Array.isArray(S.examHistory)) S.examHistory = [];
+          }
+        }
+      } catch (e) {}
+    }
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+    }
+
+    // Transient UI state (not persisted)
+    const UI = {
+      ovLayout: "radial",
+      search: "",
+      blockFilter: "all",
+      depthFilter: "all",
+      statusFilter: "all",
+      mmSelectedId: null,
+      defInput: "",
+      defHint: false,
+      defRes: null,
+      // Connect
+      conDeckIdx: 0,
+      conHist: [],
+      conHistIdx: -1,
+      conSelLeft: null,
+      conPairsMap: {},
+      conChecked: false,
+      // Sort
+      sortDeckIdx: 0,
+      sortAssign: {},
+      sortSelCard: null,
+      sortChecked: false,
+      // Matrix
+      mxIdx: 0,
+      mxLevel: "easy",
+      mxChoice: "",
+      mxHard: ["", "", ""],
+      mxHint: false,
+      mxChecked: false,
+      // Duel
+      duelHint: false,
+      duelPick: null,
+      // Freetext
+      ftInput: "",
+      ftHint: false,
+      ftRes: null,
+      // Case lab
+      caseActiveIdx: -1,
+      caseSelIds: new Set(),
+      caseOpenBlocks: new Set(),
+      caseSearch: "",
+      caseHint: false,
+      caseStage1Done: false,
+      caseStage1Correct: false,
+      caseDeepAns: {},
+      // Sprint
+      sprintHint: false,
+      sprintPick: null,
+      // Compare
+      cmpPick: null,
+      // Exam pool
+      mcHint: false,
+      mcPick: null,
+      mcMultiSel: new Set(),
+      mcKprimSel: {},
+      mcChecked: false,
+      // 30-task exam transient
+      exHintShown: false,
+      exInput: "",
+      exMulti: new Set(),
+      exKprim: {}
+    };
+
+    function awardXp(xp, reason, meta) {
+      if (meta && meta.correctDelta) {
+        S.correctCount = (S.correctCount || 0) + meta.correctDelta;
+      }
+      if (window.psychdleAwardXp) {
+        window.psychdleAwardXp(xp, reason, meta);
+      }
+    }
+
+    function navBar(opts) {
+      if (typeof window.zhawTaskNav === "function") {
+        return window.zhawTaskNav(opts);
+      }
+      return "";
+    }
+
+    function applyOrder(list, key) {
+      if (!UI.orders || !UI.orders[key]) return list;
+      const inList = new Set(list);
+      const res = [];
+      const seen = new Set();
+      for (const item of UI.orders[key]) {
+        if (inList.has(item) && !seen.has(item)) {
+          res.push(item);
+          seen.add(item);
+        }
+      }
+      for (const item of list) {
+        if (!seen.has(item)) res.push(item);
+      }
+      return res;
+    }
+
+    function shuffleListOrder(list, key, curIdx) {
+      if (!UI.orders) UI.orders = {};
+      if (!list || list.length < 2) return false;
+      const copy = list.slice();
+      const avoid = copy[Math.max(0, Math.min(curIdx || 0, copy.length - 1))];
+      if (typeof window.zhawShuffleInPlace === "function") {
+        window.zhawShuffleInPlace(copy, avoid);
+      } else {
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+      }
+      UI.orders[key] = copy;
+      return true;
+    }
+
+    window.switchTab = function (tabId) {
+      const valid = ["tab1", "tab2", "tab3", "tab4", "tab5"];
+      S.tab = valid.includes(tabId) ? tabId : "tab1";
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+
+    function setSub(tabId, subId) {
+      S.sub[tabId] = subId;
+      saveState();
+      render();
+    }
+
+    function setItemStatus(id, status, fromCheck) {
+      const prev = S.statuses[id];
+      if (!fromCheck && prev === status) {
+        delete S.statuses[id];
+      } else {
+        S.statuses[id] = status;
+        if (status === "sicher" && prev !== "sicher") {
+          awardXp(fromCheck ? 20 : 12, fromCheck ? "Definitions-Check (Sicher)" : "Konzept sicher beherrscht", { correctDelta: 1 });
+        } else if (status === "unsicher" && fromCheck) {
+          awardXp(8, "Definitions-Check (Teilweise)");
+        }
+      }
+      saveState();
+      render();
+    }
+
+    function emptyPackageCard(title, pkgName, desc) {
+      return `
+        <div class="empty-pkg">
+          <div style="font-size:32px;margin-bottom:8px;">📦</div>
+          <h3 class="h3">${esc(title)}</h3>
+          <p class="mut" style="max-width:520px;margin:6px auto 12px;">${esc(desc)}</p>
+          <span class="pill">Wartet auf ${esc(pkgName)}</span>
+        </div>
+      `;
+    }
+
+    // ==================== TAB 1: MINDMAP & SELBSTCHECK ====================
+    function renderTab1() {
+      const rawSub = S.sub.tab1 || "overview";
+      const sub = rawSub === "defcheck" ? "defcheck" : "overview";
+      const totalItems = (D.items || []).length || 44;
+      const tabsHtml = `
+        <div class="subtabs">
+          <button type="button" class="stab ${sub === "overview" ? "active" : ""}" onclick="setSub('tab1','overview')">🗺️ Übersicht</button>
+          <button type="button" class="stab ${sub === "defcheck" ? "active" : ""}" onclick="setSub('tab1','defcheck')">✍️ SYSTEMdle Definitions-Check (1–${totalItems})</button>
+        </div>
+      `;
+      if (sub === "defcheck") return tabsHtml + renderDefCheck();
+      return tabsHtml + renderOverview();
+    }
+
+    function renderHumandleCard(it, clickable) {
+      const blk = blockById(it.blockId);
+      const st = S.statuses[it.id] || "open";
+      const isSel = MM_H.activeItem === it.id;
+      return `
+        <div style="background:${blk.bg};border:1px solid ${isSel ? "#005A9C" : blk.bd};border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;${isSel ? "box-shadow:0 0 0 2px rgba(0,90,156,0.22);" : ""}">
+          <div ${clickable ? `style="cursor:pointer;" onclick="systemdleMmSelectLeaf('${esc(blk.id)}','${esc(it.id)}')"` : ""}>
+            <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;">
+              <span style="font-weight:800;font-size:14px;color:#0F172A;line-height:1.35;">${it.code ? esc(it.code) + " · " : ""}${esc(it.name)}</span>
+              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.85);color:${esc(blk.color)};border:1px solid ${blk.bd};white-space:nowrap;">${it.depth === "ueberblick" ? "Überblick" : "Kernwissen"}</span>
+            </div>
+            <p style="font-size:12.8px;color:#334155;margin:6px 0 0 0;line-height:1.5;">${esc(it.shortDef)}</p>
+          </div>
+          <div class="row" style="justify-content:space-between;align-items:center;gap:6px;padding-top:8px;border-top:1px solid rgba(15,23,42,0.07);">
+            <span style="font-size:11.5px;font-weight:700;color:${esc(blk.color)};">${esc(blk.short)}</span>
+            <div class="row" style="gap:4px;">
+              ${[["sicher","Sicher ✅","#16A34A"],["unsicher","Unsicher ⚠️","#D97706"],["wiederholen","Wdh. 🔁","#DC2626"]].map(([v,l,c]) =>
+                `<button type="button" onclick="event.stopPropagation();setItemStatus('${esc(it.id)}','${v}',false)" style="padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;border:1px solid ${st===v?c:"#CBD5E1"};background:${st===v?c:"rgba(255,255,255,0.85)"};color:${st===v?"#FFFFFF":"#475569"};cursor:pointer;">${l}</button>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      const items = D.items || [];
+      if (!items.length) {
+        return emptyPackageCard(
+          "44 Kernkonzepte bereit für Paket 2",
+          "Paket 2 (items)",
+          "Sobald Paket 2 (Kernkonzepte) geladen ist, erscheinen hier alle durchsuchbaren Karten, die Radial-Mindmap und der Definitions-Check."
+        );
+      }
+
+      const q = norm(UI.search);
+      const flt = UI.statusFilter || "all";
+      const filtered = items.filter(it => {
+        const st = S.statuses[it.id] || "open";
+        const okF = flt === "all" || st === flt;
+        const okQ = !q || norm([it.name, it.code, it.shortDef, it.details, it.example, (it.keywords || []).join(" ")].join(" ")).includes(q);
+        return okF && okQ;
+      });
+      const showRadial = UI.ovLayout === "radial" && !q && flt === "all";
+
+      const filterBar = `
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <input type="text" id="ov-search" placeholder="🔍 Alle ${items.length} Konzepte durchsuchen (Name, Definition, Code)..." value="${esc(UI.search)}" oninput="UI.search=this.value;renderPreserveFocus('ov-search')" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid #CBD5E1;font-size:14px;" />
+          <div class="row" style="gap:7px;">
+            ${[["all","Alle"],["open","Offen"],["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([k,l]) => `
+              <button type="button" onclick="UI.statusFilter='${k}';render()" style="padding:7px 13px;border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid ${flt===k?"#005A9C":"#E2E8F0"};background:${flt===k?"#005A9C":"#F8FAFC"};color:${flt===k?"#FFFFFF":"#475569"};">${l}</button>
+            `).join("")}
+            <button type="button" onclick="UI.ovLayout=UI.ovLayout==='radial'?'grid':'radial';render()" style="padding:7px 13px;border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid #99F6E4;background:#F0FDFA;color:#115E59;">
+              ${UI.ovLayout === "radial" ? "⊞ Kachel-Ansicht" : "🕸️ Radial-Mindmap"}
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (showRadial) {
+        return filterBar + renderMindmap();
+      }
+
+      return filterBar + `
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+            <h3 class="h3" style="margin:0;font-size:15px;">Konzepte (${filtered.length} von ${items.length})</h3>
+            <span class="tx-xs mut">Status wird automatisch gespeichert</span>
+          </div>
+          ${!filtered.length ? `<p class="mut" style="text-align:center;padding:24px 0;">Keine Treffer für diesen Filter.</p>` : `
+            <div class="grid-2">
+              ${filtered.map(it => renderHumandleCard(it, false)).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function toggleBlockFilter(id) {
+      UI.blockFilter = UI.blockFilter === id ? "all" : id;
+      render();
+    }
+    function resetStatuses() {
+      S.statuses = {};
+      saveState();
+      render();
+    }
+
+    function mmBuildTip(x, y, text, color, vw, vh) {
+      if (!text) return "";
+      const label = text.length > 46 ? text.slice(0, 44) + "…" : text;
+      const w = Math.max(96, Math.round(label.length * 6.9 + 24));
+      const h = 28;
+      const pad = 10;
+      let tx = x - w / 2;
+      if (tx < pad) tx = pad;
+      if (tx + w > vw - pad) tx = vw - pad - w;
+      let ty = y - 22 - h;
+      if (ty < pad) ty = y + 20;
+      if (ty + h > vh - pad) ty = vh - pad - h;
+      return `
+        <g style="pointer-events:none;">
+          <rect x="${tx + 1}" y="${ty + 2}" width="${w}" height="${h}" rx="9" fill="#0F172A" opacity="0.16" />
+          <rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="9" fill="#0F172A" stroke="${esc(color || "#FFFFFF")}" stroke-width="1.8" />
+          <text x="${tx + w / 2}" y="${ty + 18}" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">${esc(label)}</text>
+        </g>
+      `;
+    }
+
+    const MM_H = { activeBlock: null, activeItem: null, tipMap: {} };
+
+    function renderSystemdleBelowHtml() {
+      if (!MM_H.activeBlock) return "";
+      if (MM_H.activeItem) {
+        const sel = itemById(MM_H.activeItem);
+        if (!sel) return "";
+        const selBlk = blockById(sel.blockId);
+        const selSt = S.statuses[sel.id] || "open";
+        return `
+          <div class="card" style="margin-top:12px;border:2px solid ${esc(selBlk.color)};">
+            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+              <div class="row">
+                <span class="pill" style="background:${selBlk.bg};color:${esc(selBlk.color)};border-color:${selBlk.bd};">${esc(selBlk.title)}</span>
+                <button type="button" class="btn btn-sm" onclick="systemdleMmSelectBlock('${esc(selBlk.id)}')">← Alle in ${esc(selBlk.short)}</button>
+              </div>
+              ${sel.source ? `<span class="tx-xs mut">${esc(sel.source)}</span>` : ""}
+            </div>
+            <h3 class="h3" style="margin:0 0 8px;">${sel.code ? esc(sel.code) + " · " : ""}${esc(sel.name)}</h3>
+            <div style="background:${selBlk.bg};border:1px solid ${selBlk.bd};border-radius:11px;padding:12px 14px;margin-bottom:12px;">
+              <p style="margin:0 0 6px;font-size:13.8px;color:#0F172A;">${esc(sel.shortDef)}</p>
+              ${sel.details ? `<p style="margin:0 0 6px;font-size:13px;color:#334155;">${esc(sel.details)}</p>` : ""}
+              ${sel.example ? `<p style="margin:0;font-size:12.6px;font-style:italic;color:#475569;">Beispiel: ${esc(sel.example)}</p>` : ""}
+            </div>
+            <div class="row" style="justify-content:space-between;padding-top:10px;border-top:1px solid #E2E8F0;">
+              <span class="tx-xs mut" style="font-weight:700;">Selbstcheck-Status:</span>
+              <div class="row" style="gap:5px;">
+                ${[["sicher","Sicher ✅","#16A34A"],["unsicher","Unsicher ⚠️","#D97706"],["wiederholen","Wdh. 🔁","#DC2626"]].map(([v,l,c]) =>
+                  `<button type="button" onclick="setItemStatus('${esc(sel.id)}','${v}',false)" style="padding:5px 10px;border-radius:9px;font-size:12px;font-weight:700;border:1px solid ${selSt===v?c:"#CBD5E1"};background:${selSt===v?c:"#FFFFFF"};color:${selSt===v?"#FFFFFF":"#475569"};cursor:pointer;">${l}</button>`).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      const blk = blockById(MM_H.activeBlock);
+      const bItems = (D.items || []).filter(it => it.blockId === MM_H.activeBlock);
+      if (!blk) return "";
+      return `
+        <div class="card" style="margin-top:12px;border-top:4px solid ${esc(blk.color)};">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+            <h3 class="h3" style="margin:0;color:${esc(blk.color)};">${esc(blk.title)}</h3>
+            <span class="tx-xs mut">${bItems.length} Konzepte · Fahre über einen äusseren Knoten für die Einzelansicht</span>
+          </div>
+          <div class="grid-2">
+            ${bItems.map(it => renderHumandleCard(it, true)).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function syncHumandleMmDom() {
+      const blocks = D.blocks || [];
+      blocks.forEach(rawB => {
+        const b = blockById(rawB.id);
+        const vis = b.id === MM_H.activeBlock;
+        const gLeaves = document.getElementById("sys-leaves-" + b.id);
+        if (gLeaves) gLeaves.style.display = vis ? "" : "none";
+        const bLn = document.getElementById("sys-base-" + b.id);
+        if (bLn) { bLn.setAttribute("stroke-width", vis ? "3.5" : "2"); bLn.setAttribute("opacity", vis ? "0.9" : "0.45"); }
+        const hubRect = document.getElementById("sys-hub-" + b.id);
+        const hubT1 = document.getElementById("sys-hub-t1-" + b.id);
+        const hubT2 = document.getElementById("sys-hub-t2-" + b.id);
+        if (hubRect) { hubRect.setAttribute("fill", vis ? b.color : b.bg); hubRect.setAttribute("stroke-width", vis ? "2.8" : "2"); }
+        if (hubT1) hubT1.setAttribute("fill", vis ? "#FFFFFF" : "#0F172A");
+        if (hubT2) hubT2.setAttribute("fill", vis ? "#E2E8F0" : "#475569");
+      });
+      (D.items || []).forEach(it => {
+        const b = blockById(it.blockId);
+        const isSel = MM_H.activeItem === it.id;
+        const dot = document.getElementById("sys-dot-" + it.id);
+        const ln = document.getElementById("sys-line-" + it.id);
+        if (dot) {
+          dot.setAttribute("r", isSel ? "10" : "7.5");
+          dot.setAttribute("stroke", isSel ? "#005A9C" : (b ? b.color : "#334155"));
+          dot.setAttribute("stroke-width", isSel ? "3.2" : "2.1");
+        }
+        if (ln) {
+          ln.setAttribute("stroke-width", isSel ? "2.6" : "1.5");
+          ln.setAttribute("opacity", isSel ? "0.92" : "0.48");
+        }
+      });
+      const tip = document.getElementById("systemdle-mm-tip");
+      if (tip) {
+        tip.innerHTML = (MM_H.activeItem && MM_H.tipMap[MM_H.activeItem]) ? MM_H.tipMap[MM_H.activeItem] : "";
+      }
+      const below = document.getElementById("systemdle-mm-below");
+      if (below) below.innerHTML = renderSystemdleBelowHtml();
+    }
+
+    window.systemdleMmSelectBlock = function (bid) {
+      if (MM_H.activeBlock === bid && MM_H.activeItem === null) return;
+      MM_H.activeBlock = bid;
+      MM_H.activeItem = null;
+      syncHumandleMmDom();
+    };
+    window.systemdleMmSelectLeaf = function (bid, iid) {
+      if (MM_H.activeBlock === bid && MM_H.activeItem === iid) return;
+      MM_H.activeBlock = bid;
+      MM_H.activeItem = iid;
+      UI.mmSelectedId = iid;
+      syncHumandleMmDom();
+    };
+    window.systemdleMmReset = function () {
+      MM_H.activeBlock = null;
+      MM_H.activeItem = null;
+      syncHumandleMmDom();
+    };
+
+    function renderMindmap() {
+      const blocks = D.blocks || [];
+      const items = D.items || [];
+      if (!items.length) {
+        return emptyPackageCard("Radial-Mindmap", "Paket 2 (items)", "Die interaktive Radial-Mindmap aller 8 Blöcke und 64 Konzepte wird automatisch generiert, sobald Paket 2 geladen ist.");
+      }
+      const vw = 1080, vh = 700;
+      const cx = 540, cy = 350, rxBlock = 215, ryBlock = 188, rxItem = 372, ryItem = 296;
+      let baseLines = "", leafGroups = "", blockNodes = "";
+      MM_H.tipMap = {};
+
+      blocks.forEach((rawB, bi) => {
+        const b = blockById(rawB.id);
+        const bAngle = (bi / blocks.length) * Math.PI * 2 - Math.PI / 2;
+        const bx = Math.round((cx + Math.cos(bAngle) * rxBlock) * 10) / 10;
+        const by = Math.round((cy + Math.sin(bAngle) * ryBlock) * 10) / 10;
+        const isVis = MM_H.activeBlock === b.id;
+
+        baseLines += `<line id="sys-base-${esc(b.id)}" x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="${esc(b.color)}" stroke-width="${isVis ? 3.5 : 2}" opacity="${isVis ? 0.9 : 0.45}" />`;
+        const bItems = items.filter(it => it.blockId === b.id);
+        const si = bItems.filter(it => S.statuses[it.id] === "sicher").length;
+        const span = (Math.PI * 2) / blocks.length * 0.84;
+        let gLines = "", gDots = "";
+        bItems.forEach((it, ii) => {
+          const frac = bItems.length === 1 ? 0 : (ii / (bItems.length - 1)) - 0.5;
+          const ang = bAngle + frac * span;
+          const ix = Math.round((cx + Math.cos(ang) * rxItem) * 10) / 10;
+          const iy = Math.round((cy + Math.sin(ang) * ryItem) * 10) / 10;
+          const st = S.statuses[it.id];
+          const fill = st === "sicher" ? "#16A34A" : st === "unsicher" ? "#D97706" : st === "wiederholen" ? "#DC2626" : "#FFFFFF";
+          const isSel = MM_H.activeItem === it.id;
+          const stroke = isSel ? "#005A9C" : b.color;
+          const tipLabel = `${it.code ? it.code + " · " : ""}${it.name}`;
+          MM_H.tipMap[it.id] = mmBuildTip(ix, iy, tipLabel, b.color, vw, vh);
+
+          gLines += `<line id="sys-line-${esc(it.id)}" x1="${bx}" y1="${by}" x2="${ix}" y2="${iy}" stroke="${esc(b.color)}" stroke-width="${isSel ? 2.6 : 1.5}" opacity="${isSel ? 0.92 : 0.48}" />`;
+          gDots += `
+            <g style="cursor:pointer;"
+               onmouseenter="systemdleMmSelectLeaf('${esc(b.id)}','${esc(it.id)}')"
+               onclick="systemdleMmSelectLeaf('${esc(b.id)}','${esc(it.id)}')">
+              <circle cx="${ix}" cy="${iy}" r="15" fill="transparent" />
+              <circle id="sys-dot-${esc(it.id)}" cx="${ix}" cy="${iy}" r="${isSel ? 10 : 7.5}" fill="${fill}" stroke="${esc(stroke)}" stroke-width="${isSel ? 3.2 : 2.1}" />
+              <title>${esc(tipLabel)}</title>
+            </g>
+          `;
+        });
+        leafGroups += `<g id="sys-leaves-${esc(b.id)}" style="${isVis ? "" : "display:none;"}">${gLines}${gDots}</g>`;
+
+        const pillW = Math.max(128, Math.round(b.short.length * 7.1 + 26));
+        blockNodes += `
+          <g style="cursor:pointer;"
+             onmouseenter="systemdleMmSelectBlock('${esc(b.id)}')"
+             onclick="systemdleMmSelectBlock('${esc(b.id)}')">
+            <rect id="sys-hub-${esc(b.id)}" x="${bx - pillW / 2}" y="${by - 21}" width="${pillW}" height="42" rx="12" fill="${isVis ? esc(b.color) : esc(b.bg)}" stroke="${esc(b.color)}" stroke-width="${isVis ? 2.8 : 2}" />
+            <text id="sys-hub-t1-${esc(b.id)}" x="${bx}" y="${by - 3}" text-anchor="middle" fill="${isVis ? "#FFFFFF" : "#0F172A"}" font-size="10.8" font-weight="800">${esc(b.short)}</text>
+            <text id="sys-hub-t2-${esc(b.id)}" x="${bx}" y="${by + 12}" text-anchor="middle" fill="${isVis ? "#E2E8F0" : "#475569"}" font-size="9" font-weight="700">${si}/${bItems.length}</text>
+            <title>${esc(b.title)}</title>
+          </g>
+        `;
+      });
+
+      const initTip = (MM_H.activeItem && MM_H.tipMap[MM_H.activeItem]) ? MM_H.tipMap[MM_H.activeItem] : "";
+
+      return `
+        <div class="mm-wrap">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <span class="mut tx-xs">Fahre über einen Bereich oder einen äusseren Knoten zum Auswählen (bleibt aktiv bis zum nächsten Knoten · Klick ins Zentrum setzt zurück).</span>
+            <div class="row tx-xs">
+              <span class="pill" style="background:#DCFCE7;color:#166534;">● Sicher</span>
+              <span class="pill" style="background:#FEF3C7;color:#92400E;">● Unsicher</span>
+              <span class="pill" style="background:#FEE2E2;color:#991B1B;">● Wiederholen</span>
+            </div>
+          </div>
+          <svg viewBox="0 0 ${vw} ${vh}" style="width:100%;max-height:580px;display:block;margin:0 auto;">
+            <ellipse cx="${cx}" cy="${cy}" rx="${rxBlock}" ry="${ryBlock}" fill="none" stroke="#E2E8F0" stroke-dasharray="4 4" />
+            <ellipse cx="${cx}" cy="${cy}" rx="${rxItem}" ry="${ryItem}" fill="none" stroke="#E2E8F0" stroke-dasharray="3 5" />
+            ${baseLines}
+            ${leafGroups}
+            ${blockNodes}
+            <g style="cursor:pointer;" onclick="systemdleMmReset()">
+              <circle cx="${cx}" cy="${cy}" r="50" fill="#0F172A" stroke="#FFFFFF" stroke-width="3" />
+              <text x="${cx}" y="${cy - 10}" text-anchor="middle" fill="#5EEAD4" font-size="10" font-weight="800" letter-spacing="1">PS1-2</text>
+              <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="800">SYSTEMdle</text>
+              <text x="${cx}" y="${cy + 20}" text-anchor="middle" fill="#CBD5E1" font-size="9.5" font-weight="600">${blocks.length} Blöcke · ${items.length}</text>
+              <title>Auswahl zurücksetzen</title>
+            </g>
+            <g id="systemdle-mm-tip">${initTip}</g>
+          </svg>
+        </div>
+        <div id="systemdle-mm-below">${renderSystemdleBelowHtml()}</div>
+      `;
+    }
+
+    const SYS_DEF_REV = (D.reversePrompts && typeof D.reversePrompts === "object") ? D.reversePrompts : {};
+    function buildSysRevPrompt(it) {
+      if (it.reversePrompt) return it.reversePrompt;
+      if (SYS_DEF_REV[it.id] && SYS_DEF_REV[it.id].prompt) return SYS_DEF_REV[it.id].prompt;
+      let txt = String(it.shortDef || "");
+      const nameParts = String(it.name || "")
+        .replace(/[():,;/«»"\u201e\u201c]/g, " ")
+        .split(/\s+/)
+        .filter(w => w.length >= 5);
+      for (const part of nameParts) {
+        const escaped = part.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
+        txt = txt.replace(new RegExp(escaped + "[a-zäöüA-ZÄÖÜ]*", "gi"), "[…]");
+      }
+      return "«" + txt + "»";
+    }
+
+    function getDefPool() {
+      const items = D.items || [];
+      let pool = items;
+      if (S.defFilter === "review") {
+        const rev = items.filter(it => S.statuses[it.id] !== "sicher");
+        pool = rev.length ? rev : items;
+      }
+      return applyOrder(pool, "def");
+    }
+    function setDefDir(dir) {
+      if ((S.defDir || "fwd") === dir) return;
+      S.defDir = dir;
+      UI.defInput = "";
+      UI.defHint = false;
+      UI.defRes = null;
+      saveState();
+      render();
+    }
+    function stepDef(delta) {
+      const pool = getDefPool();
+      const next = S.defIdx + delta;
+      if (next >= 0 && next < pool.length) {
+        S.defIdx = next;
+        UI.defInput = "";
+        UI.defHint = false;
+        UI.defRes = null;
+        saveState();
+        render();
+      }
+    }
+    function shuffleDef() {
+      const pool = getDefPool();
+      if (!shuffleListOrder(pool, "def", S.defIdx)) return;
+      S.defIdx = 0;
+      UI.defInput = "";
+      UI.defHint = false;
+      UI.defRes = null;
+      saveState();
+      render();
+    }
+    function checkDef() {
+      const pool = getDefPool();
+      const it = pool[S.defIdx];
+      if (!it) return;
+      const txt = norm(UI.defInput);
+      const kws = (it.keywords || []).map(k => norm(k)).filter(Boolean);
+      const matched = kws.filter(k => txt.includes(k));
+      const missed = kws.filter(k => !txt.includes(k));
+      const ratio = kws.length ? matched.length / kws.length : (txt.length >= 12 ? 1 : 0);
+      const suggested = ratio >= 0.65 ? "sicher" : ratio >= 0.3 ? "unsicher" : "wiederholen";
+      UI.defRes = { matched, missed, ratio, suggested };
+      setItemStatus(it.id, suggested, true);
+    }
+    function checkDefRev() {
+      const pool = getDefPool();
+      const it = pool[S.defIdx];
+      if (!it) return;
+      const raw = norm(UI.defInput);
+      const getTargets = item => {
+        const rev = SYS_DEF_REV[item.id];
+        const noParen = String(item.name || "").replace(/\([^)]*\)/g, " ");
+        const extra = [
+          ...(Array.isArray(item.reverseAliases) ? item.reverseAliases : []),
+          ...(Array.isArray(item.synonyms) ? item.synonyms : []),
+          ...(Array.isArray(item.aliases) ? item.aliases : []),
+          ...(rev && Array.isArray(rev.aliases) ? rev.aliases : [])
+        ];
+        return [...new Set([item.name, noParen, ...extra].map(norm).filter(Boolean))];
+      };
+      let suggested = "wiederholen";
+      if (raw.length >= 3) {
+        const targets = getTargets(it);
+        const exactOrClose = targets.some(t => t === raw || (t.length >= 5 && raw.length >= 4 && levenshtein(raw, t) <= (t.length >= 10 ? 2 : 1)));
+        if (exactOrClose) {
+          suggested = UI.defHint ? "unsicher" : "sicher";
+        } else if (raw.length >= 4) {
+          const isOther = (D.items || []).some(o => o.id !== it.id && getTargets(o).some(t => t === raw || (t.length >= 6 && levenshtein(raw, t) <= 1)));
+          if (!isOther) {
+            const stop = new Set(["systemische","systemisches","systemischer","therapie","ansatz","modell","ansaetze","modell","theorie","prozess","therapieprozess","grundhaltung","entwicklung","geschichte","wirksamkeit","methoden","techniken","vorgehen","begruender","stile","grundbegriffe","elemente","phasen","nach","und","oder","vs","der","die","das","des","von","im","mit","fuer","ueber"]);
+            const sigParts = targets.flatMap(t => t.split(" ")).filter(w => w.length >= 5 && !stop.has(w));
+            if (sigParts.some(p => raw.includes(p.slice(0, 6)) || (raw.length >= 5 && p.includes(raw)))) {
+              suggested = "unsicher";
+            }
+          }
+        }
+      }
+      UI.defRes = { rev: true, suggested, tipUsed: UI.defHint && suggested === "unsicher" };
+      setItemStatus(it.id, suggested, true);
+    }
+    function renderDefCheck() {
+      const items = D.items || [];
+      if (!items.length) {
+        return emptyPackageCard("Definitions- & Konzept-Check", "Paket 2 (items)", "Sobald Paket 2 geladen ist, kannst du alle 64 Konzepte aktiv in eigenen Worten abrufen und per Spaced Repetition trainieren.");
+      }
+      if (!S.defDir) S.defDir = "fwd";
+      const isRev = S.defDir === "rev";
+      const pool = getDefPool();
+      if (S.defIdx >= pool.length) S.defIdx = Math.max(0, pool.length - 1);
+      const it = pool[S.defIdx];
+      const blk = blockById(it.blockId);
+      const st = S.statuses[it.id] || "";
+      const revPrompt = buildSysRevPrompt(it);
+
+      const dirBar = `
+        <div class="card" style="padding:11px 15px;margin-bottom:12px;">
+          <div class="row" style="justify-content:space-between;gap:8px;">
+            <span class="tx-xs mut" style="font-weight:700;">Abfragerichtung:</span>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-sm ${!isRev ? "btn-primary" : ""}" onclick="setDefDir('fwd')">📝 Konzept → Definition</button>
+              <button type="button" class="btn btn-sm ${isRev ? "btn-primary" : ""}" onclick="setDefDir('rev')">🔄 Definition → Konzept</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const bodyHtml = isRev ? `
+          <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+            <span class="pill" style="color:#005A9C;background:#EFF6FF;border-color:#BFDBFE;">Umgekehrt-Modus</span>
+            <div class="row">
+              <button type="button" class="btn btn-sm ${S.defFilter === "all" ? "btn-primary" : ""}" onclick="S.defFilter='all';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defHint=false;saveState();render()">Alle (${items.length})</button>
+              <button type="button" class="btn btn-sm ${S.defFilter === "review" ? "btn-primary" : ""}" onclick="S.defFilter='review';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defHint=false;saveState();render()">Nur Offene/Unsichere</button>
+            </div>
+          </div>
+          <p class="mut" style="margin:0 0 8px;font-size:13.5px;">Welches systemische Konzept bzw. Modell entspricht dieser Beschreibung?</p>
+          <blockquote style="margin:0 0 12px;padding:12px 15px;background:#F8FAFC;border-left:4px solid #005A9C;border-radius:0 10px 10px 0;font-size:15px;font-weight:600;line-height:1.55;color:#0F172A;">${esc(revPrompt)}</blockquote>
+          ${UI.defHint ? `<div class="hint-box">💡 Themenblock: <b>${esc(blk.title)}</b></div>` : ""}
+          <div class="row" style="flex-wrap:nowrap;gap:8px;">
+            <input type="text" id="def-in" style="flex:1;padding:10px 12px;font-size:14.5px;" placeholder="Konzept oder Modell eintippen (z. B. Autopoiese, Viabilität, Joining)..." value="${esc(UI.defInput)}" ${UI.defRes ? "disabled" : ""} oninput="UI.defInput=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();checkDefRev();}" />
+            ${!UI.defRes ? `<button type="button" class="btn btn-primary" style="white-space:nowrap;" onclick="checkDefRev()">✓ Prüfen</button>` : ""}
+          </div>
+          <div class="row" style="margin-top:10px;">
+            ${!UI.defRes ? `<button type="button" class="btn" onclick="UI.defHint=!UI.defHint;render()">${UI.defHint ? "Block-Hinweis ausblenden" : "💡 Themenblock als Hinweis anzeigen"}</button>` : ""}
+            ${UI.defRes && S.defIdx < pool.length - 1 ? `<button type="button" class="btn btn-primary" onclick="stepDef(1)">Nächstes Konzept →</button>` : ""}
+          </div>
+          ${UI.defRes ? `
+            <div class="${UI.defRes.suggested === "sicher" ? "fb-ok" : UI.defRes.suggested === "unsicher" ? "fb-warn" : "fb-err"}">
+              <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+                <strong>Einstufung: ${UI.defRes.suggested === "sicher" ? "Sicher ✅" : UI.defRes.suggested === "unsicher" ? "Unsicher ⚠️" : "Wiederholen 🔁"}${UI.defRes.tipUsed ? " (mit Block-Hinweis)" : ""}</strong>
+                <span class="pill" style="color:${esc(blk.color)};">${esc(blk.short)}</span>
+              </div>
+              <div style="background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:10px;padding:10px 12px;margin-top:6px;">
+                <div style="font-weight:800;font-size:15px;color:#0F172A;margin-bottom:4px;">${esc(it.name)}</div>
+                <div style="font-size:13.5px;">${esc(it.shortDef)}</div>
+                ${it.details ? `<div style="margin-top:6px;font-size:12.5px;color:#475569;">${esc(it.details)}</div>` : ""}
+              </div>
+              <div class="row" style="margin-top:10px;">
+                <span class="tx-xs" style="font-weight:700;">Selbsteinschätzung anpassen:</span>
+                <button type="button" class="btn btn-sm btn-sicher ${st === "sicher" ? "on" : ""}" onclick="setItemStatus('${esc(it.id)}','sicher',false)">✓ Sicher</button>
+                <button type="button" class="btn btn-sm btn-unsicher ${st === "unsicher" ? "on" : ""}" onclick="setItemStatus('${esc(it.id)}','unsicher',false)">~ Unsicher</button>
+                <button type="button" class="btn btn-sm btn-wiederholen ${st === "wiederholen" ? "on" : ""}" onclick="setItemStatus('${esc(it.id)}','wiederholen',false)">↺ Wiederholen</button>
+              </div>
+            </div>
+          ` : ""}
+      ` : `
+          <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+            <span class="pill" style="color:${esc(blk.color)};">${esc(blk.short)}</span>
+            <div class="row">
+              <button type="button" class="btn btn-sm ${S.defFilter === "all" ? "btn-primary" : ""}" onclick="S.defFilter='all';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defHint=false;saveState();render()">Alle (${items.length})</button>
+              <button type="button" class="btn btn-sm ${S.defFilter === "review" ? "btn-primary" : ""}" onclick="S.defFilter='review';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defHint=false;saveState();render()">Nur Offene/Unsichere</button>
+            </div>
+          </div>
+          <h2 class="h2" style="margin-bottom:6px;">${esc(it.name)}</h2>
+          <p class="mut" style="margin:0 0 10px;">Erkläre das Konzept stichwortartig in eigenen Worten.</p>
+          ${UI.defHint && it.hint ? `<div class="hint-box">💡 ${esc(it.hint)}</div>` : ""}
+          <textarea id="def-ta" rows="4" style="width:100%;padding:10px 12px;font-size:14px;" placeholder="Deine Definition oder Stichworte... (Strg+Enter zum Prüfen)" oninput="UI.defInput=this.value" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey))checkDef()">${esc(UI.defInput)}</textarea>
+          <div class="row" style="margin-top:10px;">
+            ${it.hint ? `<button type="button" class="btn" onclick="UI.defHint=!UI.defHint;render()">${UI.defHint ? "Hinweis ausblenden" : "Hinweis anzeigen"}</button>` : ""}
+            <button type="button" class="btn btn-primary" onclick="checkDef()">Prüfen</button>
+          </div>
+          ${UI.defRes ? `
+            <div class="${UI.defRes.suggested === "sicher" ? "fb-ok" : UI.defRes.suggested === "unsicher" ? "fb-warn" : "fb-err"}">
+              <div style="font-weight:800;margin-bottom:4px;">Musterdefinition:</div>
+              <div>${esc(it.shortDef)}</div>
+              ${it.details ? `<div style="margin-top:6px;font-size:13px;">${esc(it.details)}</div>` : ""}
+              ${(UI.defRes.matched.length || UI.defRes.missed.length) ? `
+                <div style="margin-top:8px;font-size:12.5px;">
+                  ${UI.defRes.matched.length ? `<div>✓ Erkannt: <b>${esc(UI.defRes.matched.join(", "))}</b></div>` : ""}
+                  ${UI.defRes.missed.length ? `<div>○ Ergänzen: <b>${esc(UI.defRes.missed.join(", "))}</b></div>` : ""}
+                </div>
+              ` : ""}
+              <div class="row" style="margin-top:10px;">
+                <span class="tx-xs" style="font-weight:700;">Selbsteinschätzung anpassen:</span>
+                <button type="button" class="btn btn-sm btn-sicher ${st === "sicher" ? "on" : ""}" onclick="setItemStatus('${esc(it.id)}','sicher',false)">✓ Sicher</button>
+                <button type="button" class="btn btn-sm btn-unsicher ${st === "unsicher" ? "on" : ""}" onclick="setItemStatus('${esc(it.id)}','unsicher',false)">~ Unsicher</button>
+                <button type="button" class="btn btn-sm btn-wiederholen ${st === "wiederholen" ? "on" : ""}" onclick="setItemStatus('${esc(it.id)}','wiederholen',false)">↺ Wiederholen</button>
+              </div>
+            </div>
+          ` : ""}
+      `;
+
+      return dirBar + `
+        <div class="card">
+          ${navBar({ prevClick: "stepDef(-1)", skipClick: "stepDef(1)", shuffleClick: "shuffleDef()", canPrev: S.defIdx > 0, canSkip: S.defIdx < pool.length - 1, canShuffle: pool.length > 1, label: `Konzept ${S.defIdx + 1} / ${pool.length}` })}
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
+    // ==================== TAB 2: VERBINDEN & SORTIEREN ====================
+    function renderTab2() {
+      const sub = S.sub.tab2 || "connect";
+      const hasMx = (D.matrixItems || []).length > 0;
+      const tabsHtml = `
+        <div class="subtabs">
+          <button type="button" class="stab ${sub === "connect" ? "active" : ""}" onclick="setSub('tab2','connect')">🔗 Linien-Verbinden</button>
+          <button type="button" class="stab ${sub === "sort" ? "active" : ""}" onclick="setSub('tab2','sort')">🗂️ Kategorien-Sortierer</button>
+          ${hasMx ? `<button type="button" class="stab ${sub === "matrix" ? "active" : ""}" onclick="setSub('tab2','matrix')">🧩 3-Stufen-Matrix</button>` : ""}
+        </div>
+      `;
+      if (sub === "sort") return tabsHtml + renderSort();
+      if (sub === "matrix" && hasMx) return tabsHtml + renderMatrix();
+      return tabsHtml + renderConnect();
+    }
+
+    function initConnectRound(deckIdx, pushNew) {
+      const decks = D.connectDecks || [];
+      if (!decks.length) return;
+      UI.conDeckIdx = Math.max(0, Math.min(deckIdx, decks.length - 1));
+      const deck = decks[UI.conDeckIdx];
+      const sample = shuffle(deck.pairs || []).slice(0, Math.min(6, (deck.pairs || []).length));
+      const round = {
+        deckIdx: UI.conDeckIdx,
+        left: sample.map((p, i) => ({ id: "L" + i, text: p.left, match: "R" + i })),
+        right: shuffle(sample.map((p, i) => ({ id: "R" + i, text: p.right })))
+      };
+      if (pushNew || UI.conHistIdx < 0) {
+        UI.conHist = UI.conHist.slice(0, UI.conHistIdx + 1);
+        UI.conHist.push(round);
+        UI.conHistIdx = UI.conHist.length - 1;
+      }
+      UI.conSelLeft = null;
+      UI.conPairsMap = {};
+      UI.conChecked = false;
+    }
+    function stepConnect(delta) {
+      if (delta < 0 && UI.conHistIdx > 0) {
+        UI.conHistIdx--;
+        UI.conSelLeft = null;
+        UI.conPairsMap = {};
+        UI.conChecked = false;
+        render();
+      } else if (delta > 0) {
+        if (UI.conHistIdx < UI.conHist.length - 1) {
+          UI.conHistIdx++;
+          UI.conSelLeft = null;
+          UI.conPairsMap = {};
+          UI.conChecked = false;
+        } else {
+          initConnectRound(UI.conDeckIdx, true);
+        }
+        render();
+      }
+    }
+    function shuffleConnect() {
+      initConnectRound(UI.conDeckIdx, true);
+      render();
+    }
+    function clickConnLeft(id) {
+      if (UI.conChecked) return;
+      UI.conSelLeft = UI.conSelLeft === id ? null : id;
+      render();
+    }
+    function clickConnRight(rid) {
+      if (UI.conChecked || !UI.conSelLeft) return;
+      for (const k of Object.keys(UI.conPairsMap)) {
+        if (UI.conPairsMap[k] === rid) delete UI.conPairsMap[k];
+      }
+      UI.conPairsMap[UI.conSelLeft] = rid;
+      UI.conSelLeft = null;
+      render();
+    }
+    function checkConnect() {
+      const round = UI.conHist[UI.conHistIdx];
+      if (!round || UI.conChecked) return;
+      UI.conChecked = true;
+      let hits = 0;
+      round.left.forEach(l => { if (UI.conPairsMap[l.id] === l.match) hits++; });
+      const xp = hits * 5 + (hits === round.left.length ? 15 : 0);
+      if (xp > 0) awardXp(xp, `Linien-Verbinden (${hits}/${round.left.length})`, { correctDelta: hits });
+      saveState();
+      render();
+    }
+    function drawConnectLines() {
+      const board = document.getElementById("conn-board");
+      const svg = document.getElementById("conn-svg");
+      const round = UI.conHist[UI.conHistIdx];
+      if (!board || !svg || !round) return;
+      const br = board.getBoundingClientRect();
+      let html = "";
+      round.left.forEach(l => {
+        const rid = UI.conPairsMap[l.id];
+        if (!rid) return;
+        const le = board.querySelector(`[data-cl="${l.id}"]`);
+        const re = board.querySelector(`[data-cr="${rid}"]`);
+        if (!le || !re) return;
+        const lr = le.getBoundingClientRect();
+        const rr = re.getBoundingClientRect();
+        const x1 = lr.right - br.left;
+        const y1 = lr.top + lr.height / 2 - br.top;
+        const x2 = rr.left - br.left;
+        const y2 = rr.top + rr.height / 2 - br.top;
+        const ok = rid === l.match;
+        const color = UI.conChecked ? (ok ? "#16A34A" : "#DC2626") : "#005A9C";
+        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2.5" stroke-linecap="round" />`;
+      });
+      svg.innerHTML = html;
+    }
+    function renderConnect() {
+      const decks = D.connectDecks || [];
+      if (!decks.length) {
+        return emptyPackageCard("Linien-Verbinden", "Paket 3 (connectDecks)", "Sobald Paket 3 geladen ist, kannst du Begründer, Arbeitsfoki, Studienbefunde und Konzepte per SVG-Linien verbinden.");
+      }
+      if (UI.conHistIdx < 0 || !UI.conHist[UI.conHistIdx]) initConnectRound(UI.conDeckIdx, true);
+      const round = UI.conHist[UI.conHistIdx];
+      const linkedCount = Object.keys(UI.conPairsMap).length;
+      const hits = UI.conChecked ? round.left.filter(l => UI.conPairsMap[l.id] === l.match).length : 0;
+
+      setTimeout(drawConnectLines, 20);
+      return `
+        <div class="card">
+          ${navBar({ prevClick: "stepConnect(-1)", skipClick: "stepConnect(1)", shuffleClick: "shuffleConnect()", canPrev: UI.conHistIdx > 0, canSkip: true, canShuffle: true, label: `Runde ${UI.conHistIdx + 1}` })}
+          <div class="row" style="margin-bottom:12px;">
+            ${decks.map((dk, i) => `<button type="button" class="btn btn-sm ${UI.conDeckIdx === i ? "btn-primary" : ""}" onclick="initConnectRound(${i},true);render()">${esc(dk.title)}</button>`).join("")}
+          </div>
+          <p class="mut tx-xs" style="margin:0 0 10px;">Klicke zuerst links einen Begriff, dann rechts die passende Zuordnung.</p>
+          <div class="conn-board" id="conn-board">
+            <svg class="conn-svg" id="conn-svg"></svg>
+            <div class="conn-col">
+              ${round.left.map(l => `<button type="button" data-cl="${l.id}" class="conn-node ${UI.conSelLeft === l.id ? "active" : UI.conPairsMap[l.id] ? "linked" : ""}" onclick="clickConnLeft('${l.id}')">${esc(l.text)}</button>`).join("")}
+            </div>
+            <div></div>
+            <div class="conn-col">
+              ${round.right.map(r => {
+                const isLinked = Object.values(UI.conPairsMap).includes(r.id);
+                return `<button type="button" data-cr="${r.id}" class="conn-node ${isLinked ? "linked" : ""}" onclick="clickConnRight('${r.id}')">${esc(r.text)}</button>`;
+              }).join("")}
+            </div>
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <button type="button" class="btn" onclick="UI.conPairsMap={};UI.conSelLeft=null;UI.conChecked=false;render()">Zurücksetzen</button>
+            <button type="button" class="btn btn-primary" ${linkedCount < round.left.length || UI.conChecked ? "disabled" : ""} onclick="checkConnect()">Prüfen (${linkedCount}/${round.left.length})</button>
+            ${UI.conChecked ? `<button type="button" class="btn btn-accent" onclick="stepConnect(1)">Neue Runde →</button>` : ""}
+          </div>
+          ${UI.conChecked ? `<div class="${hits === round.left.length ? "fb-ok" : "fb-warn"}"><b>${hits} von ${round.left.length} Paaren korrekt verbunden.</b></div>` : ""}
+        </div>
+      `;
+    }
+
+    function getSortDecks() {
+      return applyOrder(D.sortDecks || [], "sortDecks");
+    }
+    function getSortCards(deck) {
+      if (!deck) return [];
+      UI.sortCardOrder = UI.sortCardOrder || {};
+      const cards = deck.cards || [];
+      if (!UI.sortCardOrder[deck.id] || UI.sortCardOrder[deck.id].length !== cards.length) {
+        UI.sortCardOrder[deck.id] = shuffle(cards.map(c => c.id));
+      }
+      const byId = new Map(cards.map(c => [c.id, c]));
+      return UI.sortCardOrder[deck.id].map(id => byId.get(id)).filter(Boolean);
+    }
+    function stepSortDeck(delta) {
+      const decks = getSortDecks();
+      const next = UI.sortDeckIdx + delta;
+      if (next >= 0 && next < decks.length) {
+        UI.sortDeckIdx = next;
+        UI.sortAssign = {};
+        UI.sortSelCard = null;
+        UI.sortChecked = false;
+        render();
+      }
+    }
+    function shuffleSortDecks() {
+      const decks = getSortDecks();
+      if (!decks.length) return;
+      UI.sortCardOrder = {};
+      if (decks.length > 1) {
+        shuffleListOrder(decks, "sortDecks", UI.sortDeckIdx);
+        UI.sortDeckIdx = 0;
+      }
+      UI.sortAssign = {};
+      UI.sortSelCard = null;
+      UI.sortChecked = false;
+      render();
+    }
+    function assignSortCard(catId) {
+      if (UI.sortChecked || !UI.sortSelCard) return;
+      UI.sortAssign[UI.sortSelCard] = catId;
+      UI.sortSelCard = null;
+      render();
+    }
+    function checkSort() {
+      const deck = getSortDecks()[UI.sortDeckIdx];
+      if (!deck || UI.sortChecked) return;
+      UI.sortChecked = true;
+      let hits = 0;
+      (deck.cards || []).forEach(c => { if (UI.sortAssign[c.id] === c.categoryId) hits++; });
+      const xp = hits * 4 + (hits === (deck.cards || []).length ? 15 : 0);
+      if (xp > 0) awardXp(xp, `Kategorien-Sortierer (${hits}/${deck.cards.length})`, { correctDelta: hits });
+      saveState();
+      render();
+    }
+    function renderSort() {
+      const decks = getSortDecks();
+      if (!decks.length) {
+        return emptyPackageCard("Kategorien-Sortierer", "Paket 3 (sortDecks)", "Sobald Paket 3 geladen ist, kannst du Konzepte per Klick oder Drag & Drop in Kategorien einsortieren.");
+      }
+      const deck = decks[UI.sortDeckIdx] || decks[0];
+      const cards = getSortCards(deck);
+      const unassigned = cards.filter(c => !UI.sortAssign[c.id]);
+      const hits = UI.sortChecked ? cards.filter(c => UI.sortAssign[c.id] === c.categoryId).length : 0;
+
+      return `
+        <div class="card">
+          ${navBar({ prevClick: "stepSortDeck(-1)", skipClick: "stepSortDeck(1)", shuffleClick: "shuffleSortDecks()", canPrev: UI.sortDeckIdx > 0, canSkip: UI.sortDeckIdx < decks.length - 1, canShuffle: true, label: `Deck ${UI.sortDeckIdx + 1} / ${decks.length}` })}
+          <div class="row" style="margin-bottom:10px;">
+            ${decks.map((dk, i) => `<button type="button" class="btn btn-sm ${UI.sortDeckIdx === i ? "btn-primary" : ""}" onclick="UI.sortDeckIdx=${i};UI.sortAssign={};UI.sortSelCard=null;UI.sortChecked=false;render()">${esc(dk.title)}</button>`).join("")}
+          </div>
+          <p class="mut tx-xs" style="margin:0 0 10px;">Klicke eine Karte an (oder ziehe sie) und wähle dann unten die passende Kategorie.</p>
+          <div class="row" style="margin-bottom:12px;">
+            ${unassigned.map(c => `
+              <div draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${esc(c.id)}')" class="sort-card ${UI.sortSelCard === c.id ? "sel" : ""}" onclick="UI.sortSelCard=(UI.sortSelCard==='${esc(c.id)}'?null:'${esc(c.id)}');render()">
+                ${esc(c.text)}
+              </div>
+            `).join("") || `<span class="mut tx-xs">Alle Karten zugeordnet — jetzt prüfen!</span>`}
+          </div>
+          <div class="sort-buckets">
+            ${(deck.categories || []).map(cat => {
+              const placed = cards.filter(c => UI.sortAssign[c.id] === cat.id);
+              return `
+                <div class="sort-bucket ${UI.sortSelCard ? "target" : ""}" onclick="assignSortCard('${esc(cat.id)}')" ondragover="event.preventDefault()" ondrop="event.preventDefault();if(!UI.sortChecked){UI.sortAssign[event.dataTransfer.getData('text/plain')]='${esc(cat.id)}';render();}">
+                  <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">${esc(cat.label)}</div>
+                  ${placed.map(c => {
+                    const isWrong = UI.sortChecked && c.categoryId !== cat.id;
+                    const cls = UI.sortChecked ? (c.categoryId === cat.id ? "ok" : "bad") : "";
+                    const rightCat = isWrong ? (deck.categories || []).find(ct => ct.id === c.categoryId) : null;
+                    return `<div class="sort-card ${cls}" onclick="event.stopPropagation();if(!UI.sortChecked){delete UI.sortAssign['${esc(c.id)}'];render();}">
+                      <div>${esc(c.text)}</div>
+                      ${isWrong ? `<div style="margin-top:4px;font-size:11.5px;font-weight:600;color:#991B1B;">→ ${esc(rightCat ? rightCat.label : "")}${c.hint ? ` · ${esc(c.hint)}` : ""}</div>` : ""}
+                    </div>`;
+                  }).join("")}
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <button type="button" class="btn" onclick="UI.sortAssign={};UI.sortSelCard=null;UI.sortChecked=false;if(UI.sortCardOrder)delete UI.sortCardOrder['${esc(deck.id)}'];render()">Zurücksetzen</button>
+            <button type="button" class="btn btn-primary" ${unassigned.length > 0 || UI.sortChecked ? "disabled" : ""} onclick="checkSort()">Prüfen</button>
+          </div>
+          ${UI.sortChecked ? `<div class="${hits === cards.length ? "fb-ok" : "fb-warn"}"><b>${hits} von ${cards.length} Karten richtig einsortiert.</b></div>` : ""}
+        </div>
+      `;
+    }
+
+    function getMatrixList() {
+      return applyOrder(D.matrixItems || [], "matrix");
+    }
+    function stepMatrix(delta) {
+      const list = getMatrixList();
+      const next = UI.mxIdx + delta;
+      if (next >= 0 && next < list.length) {
+        UI.mxIdx = next;
+        UI.mxChoice = "";
+        UI.mxHard = ["", "", ""];
+        UI.mxHint = false;
+        UI.mxChecked = false;
+        render();
+      }
+    }
+    function shuffleMatrix() {
+      const list = getMatrixList();
+      if (!shuffleListOrder(list, "matrix", UI.mxIdx)) return;
+      UI.mxIdx = 0;
+      UI.mxChoice = "";
+      UI.mxHard = ["", "", ""];
+      UI.mxHint = false;
+      UI.mxChecked = false;
+      render();
+    }
+    function renderMatrix() {
+      const list = getMatrixList();
+      if (!list.length) return "";
+      const it = list[UI.mxIdx] || list[0];
+      const opts = [...new Set(list.map(x => UI.mxLevel === "easy" ? x.easy : x.mid))].filter(Boolean);
+      const isOk = UI.mxChecked && (UI.mxLevel === "easy" ? UI.mxChoice === it.easy : UI.mxChoice === it.mid);
+      return `
+        <div class="card">
+          ${navBar({ prevClick: "stepMatrix(-1)", skipClick: "stepMatrix(1)", shuffleClick: "shuffleMatrix()", canPrev: UI.mxIdx > 0, canSkip: UI.mxIdx < list.length - 1, canShuffle: list.length > 1, label: `Matrix ${UI.mxIdx + 1} / ${list.length}` })}
+          <div class="row" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-sm ${UI.mxLevel === "easy" ? "btn-primary" : ""}" onclick="UI.mxLevel='easy';UI.mxChecked=false;UI.mxChoice='';render()">Leicht</button>
+            <button type="button" class="btn btn-sm ${UI.mxLevel === "mid" ? "btn-primary" : ""}" onclick="UI.mxLevel='mid';UI.mxChecked=false;UI.mxChoice='';render()">Mittel</button>
+          </div>
+          <h3 class="h3">${esc(it.prompt)}</h3>
+          ${UI.mxHint && it.hint ? `<div class="hint-box">💡 ${esc(it.hint)}</div>` : ""}
+          <div class="opt-list">
+            ${opts.map(o => `<button type="button" class="opt ${UI.mxChoice === o ? "sel" : ""}" onclick="if(!UI.mxChecked){UI.mxChoice='${esc(o)}';render();}">${esc(o)}</button>`).join("")}
+          </div>
+          <div class="row">
+            ${it.hint ? `<button type="button" class="btn" onclick="UI.mxHint=!UI.mxHint;render()">Hinweis anzeigen</button>` : ""}
+            <button type="button" class="btn btn-primary" ${!UI.mxChoice || UI.mxChecked ? "disabled" : ""} onclick="UI.mxChecked=true;if(UI.mxChoice===(UI.mxLevel==='easy'?'${esc(it.easy)}':'${esc(it.mid)}')){awardXp(15,'Matrix-Trainer',{correctDelta:1});saveState();}render();">Prüfen</button>
+          </div>
+          ${UI.mxChecked ? `<div class="${isOk ? "fb-ok" : "fb-err"}"><b>${isOk ? "Richtig!" : "Lösung: " + esc(UI.mxLevel === "easy" ? it.easy : it.mid)}</b>${it.explanation ? `<div style="margin-top:4px;">${esc(it.explanation)}</div>` : ""}</div>` : ""}
+        </div>
+      `;
+    }
+
+    // ==================== TAB 3: ABGRENZUNG & FREITEXT ====================
+    function renderTab3() {
+      const sub = S.sub.tab3 || "duel";
+      const tabsHtml = `
+        <div class="subtabs">
+          <button type="button" class="stab ${sub === "duel" ? "active" : ""}" onclick="setSub('tab3','duel')">⚔️ Abgrenzungs-Duell</button>
+          <button type="button" class="stab ${sub === "freetext" ? "active" : ""}" onclick="setSub('tab3','freetext')">⌨️ Freitext-Erkennung</button>
+        </div>
+      `;
+      return tabsHtml + (sub === "freetext" ? renderFreetext() : renderDuel());
+    }
+
+    function getDuelPool() {
+      const all = D.duels || [];
+      const pool = S.duelBlock === "all" ? all : all.filter(d => d.blockId === S.duelBlock);
+      return applyOrder(pool, "duel");
+    }
+    function stepDuel(delta) {
+      const pool = getDuelPool();
+      const next = S.duelIdx + delta;
+      if (next >= 0 && next < pool.length) {
+        S.duelIdx = next;
+        UI.duelHint = false;
+        UI.duelPick = null;
+        saveState();
+        render();
+      }
+    }
+    function shuffleDuel() {
+      const pool = getDuelPool();
+      if (!shuffleListOrder(pool, "duel", S.duelIdx)) return;
+      S.duelIdx = 0;
+      UI.duelHint = false;
+      UI.duelPick = null;
+      saveState();
+      render();
+    }
+    function pickDuel(idx) {
+      if (UI.duelPick !== null) return;
+      const d = getDuelPool()[S.duelIdx];
+      if (!d) return;
+      UI.duelPick = idx;
+      if (idx === d.correctIndex) {
+        awardXp(15, "Abgrenzungs-Duell", { correctDelta: 1 });
+        saveState();
+      }
+      render();
+    }
+    function renderDuel() {
+      const all = D.duels || [];
+      if (!all.length) {
+        return emptyPackageCard("Abgrenzungs-Duell", "Paket 4 (duels)", "Sobald Paket 4 geladen ist, trainierst du hier typische Verwechslungspaare mit direkter Gegenüberstellung nach dem Antworten.");
+      }
+      const pool = getDuelPool();
+      if (S.duelIdx >= pool.length) S.duelIdx = Math.max(0, pool.length - 1);
+      const d = pool[S.duelIdx];
+      const blk = blockById(d.blockId);
+      const answered = UI.duelPick !== null;
+      const isOk = answered && UI.duelPick === d.correctIndex;
+
+      return `
+        <div class="card">
+          ${navBar({ prevClick: "stepDuel(-1)", skipClick: "stepDuel(1)", shuffleClick: "shuffleDuel()", canPrev: S.duelIdx > 0, canSkip: S.duelIdx < pool.length - 1, canShuffle: pool.length > 1, label: `Duell ${S.duelIdx + 1} / ${pool.length}` })}
+          <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+            <span class="pill" style="color:${esc(blk.color)};">${esc(blk.short)}</span>
+            <select onchange="S.duelBlock=this.value;S.duelIdx=0;UI.duelPick=null;UI.duelHint=false;saveState();render()">
+              <option value="all" ${S.duelBlock === "all" ? "selected" : ""}>Alle Blöcke (${all.length})</option>
+              ${(D.blocks || []).map(b => `<option value="${esc(b.id)}" ${S.duelBlock === b.id ? "selected" : ""}>${esc(b.short)}</option>`).join("")}
+            </select>
+          </div>
+          <p style="font-size:15.5px;font-weight:700;margin:0 0 12px;">${esc(d.prompt)}</p>
+          ${UI.duelHint && d.hint ? `<div class="hint-box">💡 ${esc(d.hint)}</div>` : ""}
+          <div class="opt-list">
+            ${(d.options || []).map((opt, i) => {
+              let cls = "";
+              if (answered) {
+                if (i === d.correctIndex) cls = "ok";
+                else if (i === UI.duelPick) cls = "bad";
+              }
+              return `<button type="button" class="opt ${cls}" ${answered ? "disabled" : ""} onclick="pickDuel(${i})">${esc(opt)}</button>`;
+            }).join("")}
+          </div>
+          <div class="row">
+            ${!answered && d.hint ? `<button type="button" class="btn" onclick="UI.duelHint=!UI.duelHint;render()">${UI.duelHint ? "Hinweis ausblenden" : "Hinweis anzeigen"}</button>` : ""}
+            ${answered && S.duelIdx < pool.length - 1 ? `<button type="button" class="btn btn-primary" onclick="stepDuel(1)">Weiter →</button>` : ""}
+          </div>
+          ${answered ? `
+            <div class="${isOk ? "fb-ok" : "fb-err"}">
+              <div style="font-weight:800;">${isOk ? "✓ Exakt abgegrenzt!" : "✗ Lösung: " + esc(d.options[d.correctIndex])}</div>
+              <p style="margin:6px 0 0;">${esc(d.explanation)}</p>
+              ${d.comparison ? `
+                <div class="compare-grid">
+                  <div class="compare-box">
+                    <div style="font-weight:800;margin-bottom:4px;">${esc(d.comparison.leftTitle)}</div>
+                    <ul style="margin:0;padding-left:18px;font-size:13px;">${(d.comparison.leftPoints || []).map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+                  </div>
+                  <div class="compare-box">
+                    <div style="font-weight:800;margin-bottom:4px;">${esc(d.comparison.rightTitle)}</div>
+                    <ul style="margin:0;padding-left:18px;font-size:13px;">${(d.comparison.rightPoints || []).map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function getFtPool() {
+      const all = D.freetextItems || [];
+      const pool = S.ftBlock === "all" ? all : all.filter(x => x.blockId === S.ftBlock);
+      return applyOrder(pool, "ft");
+    }
+    function stepFt(delta) {
+      const pool = getFtPool();
+      const next = S.ftIdx + delta;
+      if (next >= 0 && next < pool.length) {
+        S.ftIdx = next;
+        UI.ftInput = "";
+        UI.ftHint = false;
+        UI.ftRes = null;
+        saveState();
+        render();
+      }
+    }
+    function shuffleFt() {
+      const pool = getFtPool();
+      if (!shuffleListOrder(pool, "ft", S.ftIdx)) return;
+      S.ftIdx = 0;
+      UI.ftInput = "";
+      UI.ftHint = false;
+      UI.ftRes = null;
+      saveState();
+      render();
+    }
+    function checkFt() {
+      const it = getFtPool()[S.ftIdx];
+      if (!it || UI.ftRes) return;
+      const val = norm(UI.ftInput);
+      const targets = [it.answer, ...(it.accepted || [])].map(norm).filter(Boolean);
+      const ok = val.length > 0 && targets.some(t => val === t || (t.length >= 5 && levenshtein(val, t) <= 2));
+      UI.ftRes = { ok };
+      if (ok) {
+        awardXp(20, "Freitext-Erkennung", { correctDelta: 1 });
+        saveState();
+      }
+      render();
+    }
+    function renderFreetext() {
+      const all = D.freetextItems || [];
+      if (!all.length) {
+        return emptyPackageCard("Freitext-Erkennung", "Paket 4 (freetextItems)", "Sobald Paket 4 geladen ist, kannst du hier Fachbegriffe anhand realistischer Aussagen frei eintippen (inkl. Tippfehler-Toleranz).");
+      }
+      const pool = getFtPool();
+      if (S.ftIdx >= pool.length) S.ftIdx = Math.max(0, pool.length - 1);
+      const it = pool[S.ftIdx];
+      const blk = blockById(it.blockId);
+
+      return `
+        <div class="card">
+          ${navBar({ prevClick: "stepFt(-1)", skipClick: "stepFt(1)", shuffleClick: "shuffleFt()", canPrev: S.ftIdx > 0, canSkip: S.ftIdx < pool.length - 1, canShuffle: pool.length > 1, label: `Freitext ${S.ftIdx + 1} / ${pool.length}` })}
+          <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+            <span class="pill" style="color:${esc(blk.color)};">${esc(blk.short)}</span>
+            <select onchange="S.ftBlock=this.value;S.ftIdx=0;UI.ftInput='';UI.ftRes=null;UI.ftHint=false;saveState();render()">
+              <option value="all" ${S.ftBlock === "all" ? "selected" : ""}>Alle Blöcke (${all.length})</option>
+              ${(D.blocks || []).map(b => `<option value="${esc(b.id)}" ${S.ftBlock === b.id ? "selected" : ""}>${esc(b.short)}</option>`).join("")}
+            </select>
+          </div>
+          <p style="font-size:15.5px;font-weight:700;margin:0 0 12px;">${esc(it.prompt)}</p>
+          ${UI.ftHint && it.hint ? `<div class="hint-box">💡 ${esc(it.hint)}</div>` : ""}
+          <input type="text" id="ft-in" style="width:100%;padding:10px 12px;font-size:14.5px;" placeholder="Gesuchten Fachbegriff eintippen..." value="${esc(UI.ftInput)}" ${UI.ftRes ? "disabled" : ""} oninput="UI.ftInput=this.value" onkeydown="if(event.key==='Enter')checkFt()" />
+          <div class="row" style="margin-top:10px;">
+            ${!UI.ftRes && it.hint ? `<button type="button" class="btn" onclick="UI.ftHint=!UI.ftHint;render()">${UI.ftHint ? "Hinweis ausblenden" : "Hinweis anzeigen"}</button>` : ""}
+            ${!UI.ftRes ? `<button type="button" class="btn btn-primary" onclick="checkFt()">Prüfen</button>` : ""}
+            ${UI.ftRes && S.ftIdx < pool.length - 1 ? `<button type="button" class="btn btn-primary" onclick="stepFt(1)">Weiter →</button>` : ""}
+          </div>
+          ${UI.ftRes ? `
+            <div class="${UI.ftRes.ok ? "fb-ok" : "fb-err"}">
+              <b>${UI.ftRes.ok ? "✓ Korrekt erkannt!" : "✗ Gesucht war: " + esc(it.answer)}</b>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    // ==================== TAB 4: FALL- & PRAXISLABOR ====================
+    function getCaseList() {
+      return applyOrder(D.cases || [], "cases");
+    }
+    function initCaseRun(idx) {
+      UI.caseActiveIdx = idx;
+      UI.caseSelIds = new Set();
+      UI.caseOpenBlocks = new Set((D.blocks || []).map(b => b.id));
+      UI.caseSearch = "";
+      UI.caseHint = false;
+      UI.caseStage1Done = false;
+      UI.caseStage1Correct = false;
+      UI.caseDeepAns = {};
+    }
+    function stepCase(delta) {
+      const cases = getCaseList();
+      const next = S.caseIdx + delta;
+      if (next >= 0 && next < cases.length) {
+        S.caseIdx = next;
+        saveState();
+        initCaseRun(S.caseIdx);
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+    function shuffleCases() {
+      const cases = getCaseList();
+      if (!shuffleListOrder(cases, "cases", S.caseIdx)) return;
+      S.caseIdx = 0;
+      saveState();
+      initCaseRun(0);
+      render();
+    }
+    function highlightEvidence(text, quotes) {
+      if (!quotes || !quotes.length) return esc(text);
+      let html = esc(text);
+      quotes.forEach(ev => {
+        const qEsc = esc(ev.quote);
+        if (qEsc && html.includes(qEsc)) {
+          html = html.replace(qEsc, `<mark class="ev-mark">${qEsc}</mark>`);
+        }
+      });
+      return html;
+    }
+    function checkCaseStage1() {
+      const c = getCaseList()[S.caseIdx];
+      if (!c || UI.caseStage1Done || UI.caseSelIds.size === 0) return;
+      UI.caseStage1Done = true;
+      const targets = new Set(c.targetIds || []);
+      const hits = [...targets].filter(id => UI.caseSelIds.has(id)).length;
+      const exact = UI.caseSelIds.size === targets.size && hits === targets.size;
+      UI.caseStage1Correct = exact;
+      if (exact) {
+        awardXp(25, "Falllabor (exakter Treffer)", { correctDelta: 1 });
+      } else if (hits > 0) {
+        awardXp(10, `Falllabor (${hits}/${targets.size} Treffer)`, { correctDelta: hits });
+      } else {
+        awardXp(5, "Falllabor geprüft");
+      }
+      saveState();
+      render();
+    }
+    function pickCaseDeep(qi, oi) {
+      const c = getCaseList()[S.caseIdx];
+      if (!c || UI.caseDeepAns[qi] !== undefined) return;
+      const q = (c.deepening || [])[qi];
+      UI.caseDeepAns[qi] = oi;
+      if (oi === q.correctIndex) {
+        awardXp(12, "Falllabor Vertiefung", { correctDelta: 1 });
+        saveState();
+      }
+      render();
+    }
+    function completeCaseAndNext() {
+      const cases = getCaseList();
+      const c = cases[S.caseIdx];
+      if (!c) return;
+      const newlyDone = !S.caseDoneIds.includes(c.id);
+      if (newlyDone) {
+        S.caseDoneIds.push(c.id);
+        awardXp(30, "Praxisfall abgeschlossen", { casesDelta: 1 });
+      }
+      if (S.caseIdx < cases.length - 1) S.caseIdx++;
+      saveState();
+      initCaseRun(S.caseIdx);
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function renderTab4() {
+      const cases = getCaseList();
+      if (!cases.length) {
+        return emptyPackageCard("Fall- & Praxislabor (8 Vignetten)", "Paket 5 (cases)", "Sobald Paket 5 geladen ist, bearbeitest du hier 8 realitätsnahe Therapiesitzungs-Vignetten im 2-Stufen-Verfahren inkl. gelber Textbeleg-Markierung.");
+      }
+      if (S.caseIdx >= cases.length) S.caseIdx = Math.max(0, cases.length - 1);
+      if (UI.caseActiveIdx !== S.caseIdx) initCaseRun(S.caseIdx);
+      const c = cases[S.caseIdx];
+      const targets = new Set(c.targetIds || []);
+      const deep = c.deepening || [];
+      const allDeepDone = UI.caseStage1Done && deep.every((_, qi) => UI.caseDeepAns[qi] !== undefined);
+      const q = norm(UI.caseSearch);
+
+      return `
+        <div class="card">
+          ${navBar({ prevClick: "stepCase(-1)", skipClick: "stepCase(1)", shuffleClick: "shuffleCases()", canPrev: S.caseIdx > 0, canSkip: S.caseIdx < cases.length - 1, canShuffle: cases.length > 1, label: `Fall ${S.caseIdx + 1} / ${cases.length}` })}
+          <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+            <h2 class="h2">${esc(c.title)}</h2>
+            <span class="pill" style="background:#F0FDF4;color:#15803D;border-color:#BBF7D0;">✓ ${S.caseDoneIds.length} / ${cases.length} gelöst</span>
+          </div>
+          <div class="lab-grid">
+            <div>
+              <div class="vignette-box">
+                ${UI.caseStage1Done ? highlightEvidence(c.vignette, c.evidenceQuotes) : esc(c.vignette)}
+              </div>
+              ${UI.caseHint && c.hint ? `<div class="hint-box">💡 ${esc(c.hint)}</div>` : ""}
+              ${!UI.caseStage1Done && c.hint ? `<div style="margin-top:8px;"><button type="button" class="btn btn-sm" onclick="UI.caseHint=!UI.caseHint;render()">${UI.caseHint ? "Hinweis ausblenden" : "Hinweis anzeigen"}</button></div>` : ""}
+
+              ${UI.caseStage1Done ? `
+                <div class="${UI.caseStage1Correct ? "fb-ok" : "fb-warn"}">
+                  <div style="font-weight:800;margin-bottom:6px;">${UI.caseStage1Correct ? "✓ Alle Kernkonzepte exakt identifiziert!" : "Auswertung & Textbelege:"}</div>
+                  ${(c.evidenceQuotes || []).map(ev => {
+                    const it = itemById(ev.itemId);
+                    return `
+                      <div style="margin-bottom:8px;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid #E2E8F0;">
+                        <div style="font-weight:700;font-size:13px;color:#0F172A;">${esc(it ? it.name : ev.itemId)}</div>
+                        <div style="font-size:12.5px;margin:3px 0;"><mark class="ev-mark">«${esc(ev.quote)}»</mark></div>
+                        <div class="mut tx-xs">${esc(ev.reason)}</div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+
+                ${deep.length ? `
+                  <div class="card" style="margin-top:12px;margin-bottom:0;">
+                    <h3 class="h3">Stufe 2: Vertiefungsfragen zum Fall</h3>
+                    ${deep.map((dq, qi) => {
+                      const ans = UI.caseDeepAns[qi];
+                      return `
+                        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);">
+                          <div style="font-weight:700;font-size:14px;margin-bottom:6px;">${qi + 1}. ${esc(dq.question)}</div>
+                          <div class="opt-list">
+                            ${(dq.options || []).map((o, oi) => {
+                              let cls = "";
+                              if (ans !== undefined) {
+                                if (oi === dq.correctIndex) cls = "ok";
+                                else if (oi === ans) cls = "bad";
+                              }
+                              return `<button type="button" class="opt ${cls}" ${ans !== undefined ? "disabled" : ""} onclick="pickCaseDeep(${qi},${oi})">${esc(o)}</button>`;
+                            }).join("")}
+                          </div>
+                          ${ans !== undefined ? `<div class="${ans === dq.correctIndex ? "fb-ok" : "fb-err"}" style="margin-top:6px;">${esc(dq.explanation)}</div>` : ""}
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                ` : ""}
+
+                <div class="row" style="margin-top:12px;">
+                  <button type="button" class="btn btn-accent" ${allDeepDone ? "" : "disabled"} onclick="completeCaseAndNext()">
+                    ${S.caseIdx < cases.length - 1 ? "Fall abschliessen & Nächster Fall →" : "Fall abschliessen ✓"}
+                  </button>
+                </div>
+              ` : ""}
+            </div>
+
+            <div>
+              <div class="card" style="margin-bottom:0;">
+                <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+                  <span style="font-weight:800;font-size:14px;">Konzeptbogen (${UI.caseSelIds.size} gewählt)</span>
+                  <button type="button" class="btn btn-primary btn-sm" ${UI.caseStage1Done || UI.caseSelIds.size === 0 ? "disabled" : ""} onclick="checkCaseStage1()">Prüfen</button>
+                </div>
+                <div class="row" style="margin-bottom:8px;">
+                  ${[...UI.caseSelIds].map(id => {
+                    const it = itemById(id);
+                    return `<span class="chip">${esc(it ? it.name : id)}${!UI.caseStage1Done ? `<button type="button" onclick="UI.caseSelIds.delete('${esc(id)}');render()">×</button>` : ""}</span>`;
+                  }).join("") || `<span class="tx-xs mut">Wähle unten alle im Falltext belegten Konzepte aus.</span>`}
+                </div>
+                <input type="search" id="lab-search" style="width:100%;padding:7px 10px;font-size:13px;margin-bottom:8px;" placeholder="Konzept suchen..." value="${esc(UI.caseSearch)}" oninput="UI.caseSearch=this.value;renderPreserveFocus('lab-search')" />
+                ${(D.blocks || []).map(b => {
+                  const bItems = (D.items || []).filter(it => it.blockId === b.id && (!q || norm(it.name + " " + it.shortDef).includes(q)));
+                  if (!bItems.length) return "";
+                  const open = UI.caseOpenBlocks.has(b.id) || q.length > 0;
+                  return `
+                    <div class="lab-group">
+                      <button type="button" class="lab-group-hd" onclick="if(UI.caseOpenBlocks.has('${esc(b.id)}'))UI.caseOpenBlocks.delete('${esc(b.id)}');else UI.caseOpenBlocks.add('${esc(b.id)}');render()">
+                        <span><span style="color:${esc(b.color)};">●</span> ${esc(b.short)} (${bItems.length})</span>
+                        <span>${open ? "▲" : "▼"}</span>
+                      </button>
+                      ${open ? `
+                        <div class="lab-group-body">
+                          ${bItems.map(it => {
+                            const sel = UI.caseSelIds.has(it.id);
+                            let cls = sel ? "sel" : "";
+                            if (UI.caseStage1Done) {
+                              if (sel && targets.has(it.id)) cls = "hit";
+                              else if (!sel && targets.has(it.id)) cls = "miss";
+                              else if (sel && !targets.has(it.id)) cls = "fp";
+                            }
+                            return `
+                              <div class="lab-item-row ${cls}" onclick="if(!UI.caseStage1Done){if(UI.caseSelIds.has('${esc(it.id)}'))UI.caseSelIds.delete('${esc(it.id)}');else UI.caseSelIds.add('${esc(it.id)}');render();}">
+                                <input type="checkbox" ${sel ? "checked" : ""} style="pointer-events:none;" />
+                                <span>${esc(it.name)}</span>
+                              </div>
+                            `;
+                          }).join("")}
+                        </div>
+                      ` : ""}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== TAB 5: SPRINT, VERGLEICH, MC & 30ER-PRÜFUNG ====================
+    function renderTab5() {
+      const sub = S.sub.tab5 || "exam";
+      const tabsHtml = `
+        <div class="subtabs">
+          <button type="button" class="stab ${sub === "sprint" ? "active" : ""}" onclick="setSub('tab5','sprint')">⚡ Ebenen-Sprint</button>
+          <button type="button" class="stab ${sub === "compare" ? "active" : ""}" onclick="setSub('tab5','compare')">⚖️ Modellvergleiche</button>
+          <button type="button" class="stab ${sub === "exam" ? "active" : ""}" onclick="setSub('tab5','exam')">📝 Prüfungsfragen-Pool</button>
+          <button type="button" class="stab ${sub === "sim30" ? "active" : ""}" onclick="setSub('tab5','sim30')">🎓 30er-Prüfung &amp; Verlauf</button>
+        </div>
+      `;
+      if (sub === "sprint") return tabsHtml + renderSprint();
+      if (sub === "compare") return tabsHtml + renderCompare();
+      if (sub === "sim30") return tabsHtml + renderSim30();
+      return tabsHtml + renderMcPool();
+    }
+
+    function getSprintPool() {
+      const all = D.sprintItems || [];
+      let pool = all;
+      if (S.sprintOnlyWrong) {
+        const w = all.filter(x => S.sprintWrongIds.includes(x.id));
+        if (w.length) pool = w;
+      }
+      if (!UI.order) UI.order = {};
+      if (!UI.order.sprint && all.length > 1) {
+        UI.order.sprint = shuffle(all.map(x => x.id));
+      }
+      return applyOrder(pool, "sprint");
+    }
+    function stepSprint(delta) {
+      const pool = getSprintPool();
+      const next = S.sprintIdx + delta;
+      if (next >= 0 && next < pool.length) {
+        S.sprintIdx = next;
+        UI.sprintPick = null;
+        UI.sprintHint = false;
+        saveState();
+        render();
+      }
+    }
+    function shuffleSprint() {
+      const pool = getSprintPool();
+      if (!shuffleListOrder(pool, "sprint", S.sprintIdx)) return;
+      S.sprintIdx = 0;
+      UI.sprintPick = null;
+      UI.sprintHint = false;
+      saveState();
+      render();
+    }
+    function pickSprint(oi) {
+      if (UI.sprintPick !== null) return;
+      const it = getSprintPool()[S.sprintIdx];
+      if (!it) return;
+      UI.sprintPick = oi;
+      if (oi === it.correctIndex) {
+        S.sprintWrongIds = S.sprintWrongIds.filter(id => id !== it.id);
+        awardXp(12, "Ebenen-Sprint", { correctDelta: 1 });
+      } else if (!S.sprintWrongIds.includes(it.id)) {
+        S.sprintWrongIds.push(it.id);
+      }
+      saveState();
+      render();
+    }
+    function renderSprint() {
+      const all = D.sprintItems || [];
+      if (!all.length) {
+        return emptyPackageCard("Ebenen-Sprint", "Paket 6 (sprintItems)", "Sobald Paket 6 geladen ist, trainierst du hier die zentrale Querschnittsdimension im Voll-Deck-Sprint (Tasten 1–4).");
+      }
+      const pool = getSprintPool();
+      if (S.sprintIdx >= pool.length) S.sprintIdx = Math.max(0, pool.length - 1);
+      const it = pool[S.sprintIdx];
+      const choices = (D.sprintMeta && D.sprintMeta.choices) || it.choices || [];
+      const answered = UI.sprintPick !== null;
+
+      return `
+        <div class="card">
+          ${navBar({ prevClick: "stepSprint(-1)", skipClick: "stepSprint(1)", shuffleClick: "shuffleSprint()", canPrev: S.sprintIdx > 0, canSkip: S.sprintIdx < pool.length - 1, canShuffle: pool.length > 1, label: `Sprint ${S.sprintIdx + 1} / ${pool.length}` })}
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <span class="pill">${esc((D.sprintMeta && D.sprintMeta.title) || "Voll-Deck-Sprint")}</span>
+            ${S.sprintWrongIds.length ? `<button type="button" class="btn btn-sm ${S.sprintOnlyWrong ? "btn-primary" : ""}" onclick="S.sprintOnlyWrong=!S.sprintOnlyWrong;S.sprintIdx=0;UI.sprintPick=null;saveState();render()">${S.sprintOnlyWrong ? "Alle zeigen" : "Nur Fehler (" + S.sprintWrongIds.length + ")"}</button>` : ""}
+          </div>
+          <p style="font-size:16px;font-weight:700;margin:0 0 12px;">${esc(it.prompt)}</p>
+          ${UI.sprintHint && it.hint ? `<div class="hint-box">💡 ${esc(it.hint)}</div>` : ""}
+          <div class="opt-list">
+            ${choices.map((ch, i) => {
+              let cls = "";
+              if (answered) {
+                if (i === it.correctIndex) cls = "ok";
+                else if (i === UI.sprintPick) cls = "bad";
+              }
+              return `<button type="button" class="opt ${cls}" ${answered ? "disabled" : ""} onclick="pickSprint(${i})"><span class="pill" style="margin-right:8px;">${i + 1}</span>${esc(ch)}</button>`;
+            }).join("")}
+          </div>
+          <div class="row">
+            ${!answered && it.hint ? `<button type="button" class="btn" onclick="UI.sprintHint=!UI.sprintHint;render()">Hinweis anzeigen</button>` : ""}
+            ${answered && S.sprintIdx < pool.length - 1 ? `<button type="button" class="btn btn-primary" onclick="stepSprint(1)">Weiter →</button>` : ""}
+          </div>
+          ${answered ? `<div class="${UI.sprintPick === it.correctIndex ? "fb-ok" : "fb-err"}"><b>${UI.sprintPick === it.correctIndex ? "✓ Richtig!" : "✗ Lösung: " + esc(choices[it.correctIndex])}</b>${it.explanation ? `<div style="margin-top:4px;">${esc(it.explanation)}</div>` : ""}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function getCompareList() {
+      return applyOrder(D.compareCards || [], "compare");
+    }
+    function stepCompare(delta) {
+      const all = getCompareList();
+      const next = S.cmpIdx + delta;
+      if (next >= 0 && next < all.length) {
+        S.cmpIdx = next;
+        UI.cmpPick = null;
+        saveState();
+        render();
+      }
+    }
+    function shuffleCompare() {
+      const all = getCompareList();
+      if (!shuffleListOrder(all, "compare", S.cmpIdx)) return;
+      S.cmpIdx = 0;
+      UI.cmpPick = null;
+      saveState();
+      render();
+    }
+    function pickCompare(oi) {
+      if (UI.cmpPick !== null) return;
+      const c = getCompareList()[S.cmpIdx];
+      if (!c) return;
+      UI.cmpPick = oi;
+      if (oi === c.correctIndex) {
+        awardXp(15, "Modellvergleich", { correctDelta: 1 });
+        saveState();
+      }
+      render();
+    }
+    function renderCompare() {
+      const all = getCompareList();
+      if (!all.length) {
+        return emptyPackageCard("Modellvergleiche", "Paket 6 (compareCards)", "Sobald Paket 6 geladen ist, erscheinen hier aktive Quick-Checks, deren Vergleichsboxen erst nach deiner Antwort aufgeklappt werden.");
+      }
+      if (S.cmpIdx >= all.length) S.cmpIdx = Math.max(0, all.length - 1);
+      const c = all[S.cmpIdx];
+      const answered = UI.cmpPick !== null;
+
+      return `
+        <div class="card">
+          ${navBar({ prevClick: "stepCompare(-1)", skipClick: "stepCompare(1)", shuffleClick: "shuffleCompare()", canPrev: S.cmpIdx > 0, canSkip: S.cmpIdx < all.length - 1, canShuffle: all.length > 1, label: `Vergleich ${S.cmpIdx + 1} / ${all.length}` })}
+          <span class="pill" style="margin-bottom:8px;">${esc(c.topic)}</span>
+          <p style="font-size:15.5px;font-weight:700;margin:6px 0 12px;">${esc(c.question)}</p>
+          <div class="opt-list">
+            ${(c.options || []).map((o, i) => {
+              let cls = "";
+              if (answered) {
+                if (i === c.correctIndex) cls = "ok";
+                else if (i === UI.cmpPick) cls = "bad";
+              }
+              return `<button type="button" class="opt ${cls}" ${answered ? "disabled" : ""} onclick="pickCompare(${i})">${esc(o)}</button>`;
+            }).join("")}
+          </div>
+          ${answered ? `
+            <div class="${UI.cmpPick === c.correctIndex ? "fb-ok" : "fb-err"}">
+              <b>${UI.cmpPick === c.correctIndex ? "✓ Richtig!" : "✗ Lösung: " + esc(c.options[c.correctIndex])}</b>
+              <div class="compare-grid">
+                <div class="compare-box"><div style="font-weight:800;margin-bottom:4px;">${esc(c.leftLabel)}</div><div style="font-size:13px;">${esc(c.leftText)}</div></div>
+                <div class="compare-box"><div style="font-weight:800;margin-bottom:4px;">${esc(c.rightLabel)}</div><div style="font-size:13px;">${esc(c.rightText)}</div></div>
+              </div>
+              ${c.takeaway ? `<div style="margin-top:8px;font-weight:700;font-size:13px;">Merksatz: ${esc(c.takeaway)}</div>` : ""}
+            </div>
+            ${S.cmpIdx < all.length - 1 ? `<div style="margin-top:10px;"><button type="button" class="btn btn-primary" onclick="stepCompare(1)">Weiter →</button></div>` : ""}
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function normalizeMcType(t, questionText) {
+      const s = String(t || "atyp").toLowerCase();
+      if (s === "kprim") return "kprim";
+      if (s === "multi" || s === "typn" || s === "typ_n" || s === "typ n") return "multi";
+      if (s === "a-" || s === "aminus") return "a-";
+      if (questionText && /\(typ\s*a-\)/i.test(String(questionText))) return "a-";
+      return "atyp";
+    }
+    function mcTypeBadge(t, questionText) {
+      const k = normalizeMcType(t, questionText);
+      if (k === "kprim") return "Kprim (4 Aussagen R/F)";
+      if (k === "multi") return "Typ N / Mehrfachauswahl";
+      if (k === "a-") return "Typ A- (Negativ-Auswahl)";
+      return "Typ A+ (Single Choice)";
+    }
+    function getMcPool() {
+      let pool = D.examQuestions || [];
+      if (S.mcBlock !== "all") pool = pool.filter(q => q.blockId === S.mcBlock);
+      if (S.mcType !== "all") pool = pool.filter(q => normalizeMcType(q.type, q.question) === S.mcType);
+      if (S.mcOnlyWrong) {
+        const w = pool.filter(q => S.mcWrongIds.includes(q.id));
+        if (w.length) pool = w;
+      }
+      return applyOrder(pool, "mc");
+    }
+    function resetMcTransient() {
+      UI.mcHint = false;
+      UI.mcPick = null;
+      UI.mcMultiSel = new Set();
+      UI.mcKprimSel = {};
+      UI.mcChecked = false;
+    }
+    function stepMc(delta) {
+      const pool = getMcPool();
+      const next = S.mcIdx + delta;
+      if (next >= 0 && next < pool.length) {
+        S.mcIdx = next;
+        resetMcTransient();
+        saveState();
+        render();
+      }
+    }
+    function shuffleMc() {
+      const pool = getMcPool();
+      if (!shuffleListOrder(pool, "mc", S.mcIdx)) return;
+      S.mcIdx = 0;
+      resetMcTransient();
+      saveState();
+      render();
+    }
+    function checkMcQuestion(q) {
+      const kind = normalizeMcType(q.type);
+      UI.mcChecked = true;
+      let score = 0;
+      if (kind === "kprim") {
+        const stmts = q.statements || [];
+        let hits = 0;
+        stmts.forEach((st, i) => { if (UI.mcKprimSel[i] === st.isTrue) hits++; });
+        score = hits === stmts.length ? 1 : hits === stmts.length - 1 ? 0.5 : 0;
+      } else if (kind === "multi") {
+        const exp = new Set(q.correctIndices || []);
+        const exact = UI.mcMultiSel.size === exp.size && [...exp].every(i => UI.mcMultiSel.has(i));
+        score = exact ? 1 : 0;
+      } else {
+        score = UI.mcPick === q.correctIndex ? 1 : 0;
+      }
+      if (score >= 1) {
+        S.mcWrongIds = S.mcWrongIds.filter(id => id !== q.id);
+        awardXp(kind === "kprim" || kind === "multi" ? 25 : 20, `Prüfungsfrage (${mcTypeBadge(q.type, q.question)})`, { correctDelta: 1 });
+      } else if (score === 0.5) {
+        awardXp(10, "Kprim (3/4 — 0.5 Punkte)");
+        if (!S.mcWrongIds.includes(q.id)) S.mcWrongIds.push(q.id);
+      } else if (!S.mcWrongIds.includes(q.id)) {
+        S.mcWrongIds.push(q.id);
+      }
+      saveState();
+      render();
+    }
+    function renderMcPool() {
+      const all = D.examQuestions || [];
+      if (!all.length) {
+        return emptyPackageCard("Prüfungsfragen-Pool (40 MC-Fragen)", "Paket 6 (examQuestions)", "Sobald Paket 6 geladen ist, trainierst du hier alle 40 realistischen ZHAW-Fragen in den Formaten A+/A-, Typ N und Kprim.");
+      }
+      const pool = getMcPool();
+      if (!pool.length) {
+        return `<div class="card"><p class="mut">Keine Fragen für diesen Filter.</p><button type="button" class="btn" onclick="S.mcBlock='all';S.mcType='all';S.mcOnlyWrong=false;S.mcIdx=0;resetMcTransient();render()">Filter zurücksetzen</button></div>`;
+      }
+      if (S.mcIdx >= pool.length) S.mcIdx = Math.max(0, pool.length - 1);
+      const q = pool[S.mcIdx];
+      const kind = normalizeMcType(q.type);
+      const blk = blockById(q.blockId);
+
+      let bodyHtml = "";
+      if (kind === "kprim") {
+        const stmts = q.statements || [];
+        const allPicked = stmts.every((_, i) => UI.mcKprimSel[i] !== undefined);
+        bodyHtml = `
+          <div>
+            ${stmts.map((st, i) => {
+              const v = UI.mcKprimSel[i];
+              const rCls = UI.mcChecked ? (v === st.isTrue ? "ok" : "bad") : "";
+              return `
+                <div class="kprim-row ${rCls}">
+                  <div style="font-size:14px;"><b>${String.fromCharCode(65 + i)}.</b> ${esc(st.text)}</div>
+                  <div class="kprim-btns">
+                    <button type="button" class="kprim-btn ${v === true ? "on" : ""}" ${UI.mcChecked ? "disabled" : ""} onclick="UI.mcKprimSel[${i}]=true;render()">Richtig</button>
+                    <button type="button" class="kprim-btn ${v === false ? "on" : ""}" ${UI.mcChecked ? "disabled" : ""} onclick="UI.mcKprimSel[${i}]=false;render()">Falsch</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <div class="row" style="margin-top:10px;">
+            ${!UI.mcChecked && q.hint ? `<button type="button" class="btn" onclick="UI.mcHint=!UI.mcHint;render()">Hinweis anzeigen</button>` : ""}
+            ${!UI.mcChecked ? `<button type="button" class="btn btn-primary" ${allPicked ? "" : "disabled"} onclick="checkMcQuestion(getMcPool()[S.mcIdx])">Prüfen</button>` : ""}
+          </div>
+        `;
+      } else if (kind === "multi") {
+        const exp = new Set(q.correctIndices || []);
+        bodyHtml = `
+          <div class="opt-list">
+            ${(q.options || []).map((o, i) => {
+              const sel = UI.mcMultiSel.has(i);
+              let cls = sel ? "sel" : "";
+              if (UI.mcChecked) {
+                if (exp.has(i)) cls = "ok";
+                else if (sel) cls = "bad";
+              }
+              return `<button type="button" class="opt ${cls}" ${UI.mcChecked ? "disabled" : ""} onclick="if(UI.mcMultiSel.has(${i}))UI.mcMultiSel.delete(${i});else UI.mcMultiSel.add(${i});render()">${sel ? "☑ " : "☐ "}${esc(o)}</button>`;
+            }).join("")}
+          </div>
+          <div class="row">
+            ${!UI.mcChecked && q.hint ? `<button type="button" class="btn" onclick="UI.mcHint=!UI.mcHint;render()">Hinweis anzeigen</button>` : ""}
+            ${!UI.mcChecked ? `<button type="button" class="btn btn-primary" ${UI.mcMultiSel.size ? "" : "disabled"} onclick="checkMcQuestion(getMcPool()[S.mcIdx])">Prüfen</button>` : ""}
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="opt-list">
+            ${(q.options || []).map((o, i) => {
+              let cls = "";
+              if (UI.mcChecked) {
+                if (i === q.correctIndex) cls = "ok";
+                else if (i === UI.mcPick) cls = "bad";
+              }
+              return `<button type="button" class="opt ${cls}" ${UI.mcChecked ? "disabled" : ""} onclick="UI.mcPick=${i};checkMcQuestion(getMcPool()[S.mcIdx])">${esc(o)}</button>`;
+            }).join("")}
+          </div>
+          ${!UI.mcChecked && q.hint ? `<div class="row"><button type="button" class="btn" onclick="UI.mcHint=!UI.mcHint;render()">Hinweis anzeigen</button></div>` : ""}
+        `;
+      }
+
+      let fbHtml = "";
+      if (UI.mcChecked) {
+        let isFull = false, label = "";
+        if (kind === "kprim") {
+          const hits = (q.statements || []).filter((st, i) => UI.mcKprimSel[i] === st.isTrue).length;
+          isFull = hits === q.statements.length;
+          label = `${hits}/${q.statements.length} korrekt (${hits === 4 ? "1.0 Pkt." : hits === 3 ? "0.5 Pkt." : "0 Pkt."})`;
+        } else if (kind === "multi") {
+          const exp = new Set(q.correctIndices || []);
+          isFull = UI.mcMultiSel.size === exp.size && [...exp].every(i => UI.mcMultiSel.has(i));
+          label = isFull ? "✓ Alle zutreffenden Antworten korrekt!" : "✗ Nicht vollständig korrekt.";
+        } else {
+          isFull = UI.mcPick === q.correctIndex;
+          label = isFull ? "✓ Richtig!" : "✗ Lösung: " + esc((q.options || [])[q.correctIndex]);
+        }
+        fbHtml = `
+          <div class="${isFull ? "fb-ok" : "fb-err"}">
+            <div style="font-weight:800;margin-bottom:4px;">${label}</div>
+            <div>${esc(q.explanation || "")}</div>
+          </div>
+          ${S.mcIdx < pool.length - 1 ? `<div style="margin-top:10px;"><button type="button" class="btn btn-primary" onclick="stepMc(1)">Weiter →</button></div>` : ""}
+        `;
+      }
+
+      return `
+        <div class="card">
+          ${navBar({ prevClick: "stepMc(-1)", skipClick: "stepMc(1)", shuffleClick: "shuffleMc()", canPrev: S.mcIdx > 0, canSkip: S.mcIdx < pool.length - 1, canShuffle: pool.length > 1, label: `Frage ${S.mcIdx + 1} / ${pool.length}` })}
+          <div class="filter-bar">
+            <span class="pill" style="color:${esc(blk.color)};">${esc(blk.short)}</span>
+            <span class="pill">${esc(mcTypeBadge(q.type, q.question))}</span>
+            <select onchange="S.mcBlock=this.value;S.mcIdx=0;resetMcTransient();saveState();render()">
+              <option value="all" ${S.mcBlock === "all" ? "selected" : ""}>Alle Blöcke</option>
+              ${(D.blocks || []).map(b => `<option value="${esc(b.id)}" ${S.mcBlock === b.id ? "selected" : ""}>${esc(b.short)}</option>`).join("")}
+            </select>
+            <select onchange="S.mcType=this.value;S.mcIdx=0;resetMcTransient();saveState();render()">
+              <option value="all" ${S.mcType === "all" ? "selected" : ""}>Alle Formate</option>
+              <option value="atyp" ${S.mcType === "atyp" ? "selected" : ""}>Typ A+</option>
+              <option value="a-" ${S.mcType === "a-" ? "selected" : ""}>Typ A-</option>
+              <option value="multi" ${S.mcType === "multi" ? "selected" : ""}>Typ N / Multi</option>
+              <option value="kprim" ${S.mcType === "kprim" ? "selected" : ""}>Kprim</option>
+            </select>
+            ${S.mcWrongIds.length ? `<button type="button" class="btn btn-sm ${S.mcOnlyWrong ? "btn-primary" : ""}" onclick="S.mcOnlyWrong=!S.mcOnlyWrong;S.mcIdx=0;resetMcTransient();saveState();render()">Nur Fehler (${S.mcWrongIds.length})</button>` : ""}
+          </div>
+          <p style="font-size:15.5px;font-weight:700;margin:0 0 10px;">${esc(q.question)}</p>
+          ${UI.mcHint && q.hint ? `<div class="hint-box">💡 ${esc(q.hint)}</div>` : ""}
+          ${bodyHtml}
+          ${fbHtml}
+        </div>
+      `;
+    }
+
+    // ==================== 30ER-PRÜFUNGSMODUS + SUM-UP + VERLAUF ====================
+    function buildExam30Pool() {
+      const tasks = [];
+      (D.examQuestions || []).forEach(q => tasks.push({ kind: "mc", blockId: q.blockId, label: mcTypeBadge(q.type, q.question), data: q }));
+      (D.duels || []).forEach(d => tasks.push({ kind: "duel", blockId: d.blockId, label: "Abgrenzungs-Duell", data: d }));
+      (D.sprintItems || []).forEach(s => {
+        const it = itemById(s.itemId);
+        tasks.push({ kind: "sprint", blockId: it ? it.blockId : "b1", label: "Sprint", data: s });
+      });
+      (D.compareCards || []).forEach(c => tasks.push({ kind: "compare", blockId: "b4", label: "Vergleich", data: c }));
+      (D.freetextItems || []).forEach(f => tasks.push({ kind: "freetext", blockId: f.blockId, label: "Freitext", data: f }));
+      return shuffle(tasks).slice(0, 30);
+    }
+    function startExam30() {
+      const tasks = buildExam30Pool();
+      if (!tasks.length) return;
+      S.activeExam = {
+        startedAt: Date.now(),
+        tasks,
+        idx: 0,
+        answers: {},
+        hintsUsed: 0,
+        finished: false
+      };
+      UI.exHintShown = false;
+      UI.exInput = "";
+      UI.exMulti = new Set();
+      UI.exKprim = {};
+      saveState();
+      render();
+    }
+    function stepExam30(delta) {
+      const ex = S.activeExam;
+      if (!ex) return;
+      const next = ex.idx + delta;
+      if (next >= 0 && next < ex.tasks.length) {
+        ex.idx = next;
+        UI.exHintShown = false;
+        UI.exInput = "";
+        UI.exMulti = new Set();
+        UI.exKprim = {};
+        saveState();
+        render();
+      }
+    }
+    function shuffleExam30() {
+      const ex = S.activeExam;
+      if (!ex || !ex.tasks || ex.tasks.length < 2) return;
+      const curTask = ex.tasks[ex.idx];
+      const paired = ex.tasks.map((t, i) => ({ t, a: ex.answers ? ex.answers[i] : undefined }));
+      if (typeof window.zhawShuffleInPlace === "function") {
+        window.zhawShuffleInPlace(paired, paired[ex.idx]);
+      } else {
+        for (let i = paired.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [paired[i], paired[j]] = [paired[j], paired[i]];
+        }
+      }
+      ex.tasks = paired.map(p => p.t);
+      const nextAnswers = {};
+      paired.forEach((p, i) => { if (p.a !== undefined) nextAnswers[i] = p.a; });
+      ex.answers = nextAnswers;
+      let nextIdx = paired.findIndex(p => p.a === undefined && p.t !== curTask);
+      if (nextIdx < 0) nextIdx = paired.findIndex(p => p.a === undefined);
+      ex.idx = nextIdx >= 0 ? nextIdx : 0;
+      UI.exHintShown = false;
+      UI.exInput = "";
+      UI.exMulti = new Set();
+      UI.exKprim = {};
+      saveState();
+      render();
+    }
+    function recordExamAnswer(score, detail) {
+      const ex = S.activeExam;
+      if (!ex || ex.answers[ex.idx]) return;
+      ex.answers[ex.idx] = { score, detail };
+      saveState();
+      render();
+    }
+    function finishExam30() {
+      const ex = S.activeExam;
+      if (!ex || ex.finished) return;
+      ex.finished = true;
+      const total = ex.tasks.length;
+      let earned = 0;
+      const byBlock = {};
+      const byType = {};
+      ex.tasks.forEach((t, i) => {
+        const a = ex.answers[i] || { score: 0 };
+        earned += a.score;
+        const b = t.blockId || "all";
+        if (!byBlock[b]) byBlock[b] = { earned: 0, total: 0 };
+        byBlock[b].earned += a.score;
+        byBlock[b].total += 1;
+        if (!byType[t.label]) byType[t.label] = { earned: 0, total: 0 };
+        byType[t.label].earned += a.score;
+        byType[t.label].total += 1;
+      });
+      const pct = Math.round((earned / Math.max(1, total)) * 100);
+      const sec = Math.max(1, Math.round((Date.now() - ex.startedAt) / 1000));
+      const xp = Math.round(earned * 5) + (pct >= 80 ? 40 : 15);
+      awardXp(xp, `30er-Prüfung abgeschlossen (${pct}%)`, { correctDelta: Math.round(earned) });
+      S.examHistory.push({
+        attempt: S.examHistory.length + 1,
+        date: new Date().toLocaleDateString("de-CH"),
+        earned, total, pct, sec, hints: ex.hintsUsed, xp, byBlock, byType
+      });
+      saveState();
+      render();
+    }
+    function renderSim30() {
+      const avail = buildExam30Pool().length;
+      if (!avail) {
+        return emptyPackageCard("30-Aufgaben-Prüfungsmodus", "Paket 4–6", "Sobald Prüfungsaufgaben geladen sind, startet hier der gemischte 30-Aufgaben-Prüfungsmodus mit Schwächenanalyse und Verlaufsvergleich.");
+      }
+      const ex = S.activeExam;
+      if (!ex) {
+        return `
+          <div class="card">
+            <h2 class="h2">🎓 30-Aufgaben-Prüfungssimulation</h2>
+            <p class="mut">Zieht bis zu ${avail} gemischte Aufgaben aus allen verfügbaren Aufgabentypen und Blöcken — mit Schwächenanalyse pro Block &amp; Format sowie Vergleich mit früheren Versuchen.</p>
+            <button type="button" class="btn btn-accent" onclick="startExam30()">Prüfung starten (${avail} Aufgaben)</button>
+          </div>
+          ${renderExamHistory()}
+        `;
+      }
+      if (ex.finished) {
+        const last = S.examHistory[S.examHistory.length - 1];
+        const prev = S.examHistory.length > 1 ? S.examHistory[S.examHistory.length - 2] : null;
+        const delta = prev ? last.pct - prev.pct : null;
+        return `
+          <div class="card">
+            <h2 class="h2">Auswertung · Versuch #${last.attempt}</h2>
+            <div class="row" style="margin:12px 0;">
+              <span class="pill" style="font-size:14px;padding:6px 12px;">🎯 ${last.earned} / ${last.total} Pkt. (${last.pct}%)</span>
+              ${delta !== null ? `<span class="pill" style="color:${delta >= 0 ? "#15803D" : "#B91C1C"};">${delta >= 0 ? "+" : ""}${delta}% zum Vorversuch</span>` : ""}
+              <span class="pill">⏱ ${Math.floor(last.sec / 60)}m ${last.sec % 60}s</span>
+              <span class="pill">💡 ${last.hints} Hinweise</span>
+              <span class="pill" style="color:#005A9C;">+${last.xp} XP</span>
+            </div>
+            <h3 class="h3">Schwächenanalyse nach Themenblock</h3>
+            ${Object.entries(last.byBlock).map(([bid, st]) => {
+              const p = Math.round((st.earned / Math.max(1, st.total)) * 100);
+              const col = p >= 80 ? "#16A34A" : p >= 50 ? "#D97706" : "#DC2626";
+              return `
+                <div style="margin-bottom:8px;">
+                  <div class="row" style="justify-content:space-between;font-size:13px;"><b>${esc(blockById(bid).title)}</b><span>${p}% (${st.earned}/${st.total})</span></div>
+                  <div class="pbar"><div style="width:${p}%;background:${col};"></div></div>
+                </div>
+              `;
+            }).join("")}
+            <h3 class="h3" style="margin-top:14px;">Nach Aufgabentyp</h3>
+            ${Object.entries(last.byType).map(([lbl, st]) => {
+              const p = Math.round((st.earned / Math.max(1, st.total)) * 100);
+              const col = p >= 80 ? "#16A34A" : p >= 50 ? "#D97706" : "#DC2626";
+              return `
+                <div style="margin-bottom:8px;">
+                  <div class="row" style="justify-content:space-between;font-size:13px;"><span>${esc(lbl)}</span><span>${p}%</span></div>
+                  <div class="pbar"><div style="width:${p}%;background:${col};"></div></div>
+                </div>
+              `;
+            }).join("")}
+            <div class="row" style="margin-top:14px;">
+              <button type="button" class="btn btn-accent" onclick="startExam30()">Neue Prüfung starten</button>
+              <button type="button" class="btn" onclick="S.activeExam=null;saveState();render()">Zur Übersicht</button>
+            </div>
+          </div>
+          ${renderExamHistory()}
+        `;
+      }
+
+      const t = ex.tasks[ex.idx];
+      const ans = ex.answers[ex.idx];
+      const answeredCount = Object.keys(ex.answers).length;
+      const d = t.data;
+      const choices = t.kind === "sprint" ? ((D.sprintMeta && D.sprintMeta.choices) || d.choices || []) : (d.options || []);
+      const prompt = d.question || d.prompt || "";
+      const isKprim = t.kind === "mc" && normalizeMcType(d.type) === "kprim";
+      const isMulti = t.kind === "mc" && normalizeMcType(d.type) === "multi";
+
+      let taskBody = "";
+      if (t.kind === "freetext") {
+        taskBody = `
+          <input type="text" style="width:100%;padding:10px 12px;font-size:14.5px;" placeholder="Fachbegriff eintippen..." value="${esc(UI.exInput)}" ${ans ? "disabled" : ""} oninput="UI.exInput=this.value" />
+          ${!ans ? `<div style="margin-top:10px;"><button type="button" class="btn btn-primary" onclick="const v=norm(UI.exInput);const tg=[S.activeExam.tasks[S.activeExam.idx].data.answer,...(S.activeExam.tasks[S.activeExam.idx].data.accepted||[])].map(norm);recordExamAnswer(tg.some(x=>v===x||(x.length>=5&&levenshtein(v,x)<=2))?1:0,v)">Prüfen</button></div>` : ""}
+        `;
+      } else if (isKprim) {
+        const stmts = d.statements || [];
+        const ready = stmts.every((_, i) => UI.exKprim[i] !== undefined);
+        taskBody = `
+          ${stmts.map((st, i) => `
+            <div class="kprim-row ${ans ? (UI.exKprim[i] === st.isTrue ? "ok" : "bad") : ""}">
+              <div style="font-size:14px;"><b>${String.fromCharCode(65 + i)}.</b> ${esc(st.text)}</div>
+              <div class="kprim-btns">
+                <button type="button" class="kprim-btn ${UI.exKprim[i] === true ? "on" : ""}" ${ans ? "disabled" : ""} onclick="UI.exKprim[${i}]=true;render()">Richtig</button>
+                <button type="button" class="kprim-btn ${UI.exKprim[i] === false ? "on" : ""}" ${ans ? "disabled" : ""} onclick="UI.exKprim[${i}]=false;render()">Falsch</button>
+              </div>
+            </div>
+          `).join("")}
+          ${!ans ? `<button type="button" class="btn btn-primary" ${ready ? "" : "disabled"} onclick="const st=S.activeExam.tasks[S.activeExam.idx].data.statements;const h=st.filter((s,i)=>UI.exKprim[i]===s.isTrue).length;recordExamAnswer(h===4?1:h===3?0.5:0,h+'/4')">Prüfen</button>` : ""}
+        `;
+      } else if (isMulti) {
+        taskBody = `
+          <div class="opt-list">
+            ${choices.map((o, i) => `<button type="button" class="opt ${UI.exMulti.has(i) ? "sel" : ""}" ${ans ? "disabled" : ""} onclick="if(UI.exMulti.has(${i}))UI.exMulti.delete(${i});else UI.exMulti.add(${i});render()">${UI.exMulti.has(i) ? "☑ " : "☐ "}${esc(o)}</button>`).join("")}
+          </div>
+          ${!ans ? `<button type="button" class="btn btn-primary" ${UI.exMulti.size ? "" : "disabled"} onclick="const e=new Set(S.activeExam.tasks[S.activeExam.idx].data.correctIndices||[]);recordExamAnswer(UI.exMulti.size===e.size&&[...e].every(x=>UI.exMulti.has(x))?1:0,'multi')">Prüfen</button>` : ""}
+        `;
+      } else {
+        taskBody = `
+          <div class="opt-list">
+            ${choices.map((o, i) => {
+              let cls = "";
+              if (ans) {
+                if (i === d.correctIndex) cls = "ok";
+                else if (i === ans.detail) cls = "bad";
+              }
+              return `<button type="button" class="opt ${cls}" ${ans ? "disabled" : ""} onclick="recordExamAnswer(${i}===S.activeExam.tasks[S.activeExam.idx].data.correctIndex?1:0,${i})">${esc(o)}</button>`;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="card">
+          ${navBar({ prevClick: "stepExam30(-1)", skipClick: "stepExam30(1)", shuffleClick: "shuffleExam30()", canPrev: ex.idx > 0, canSkip: ex.idx < ex.tasks.length - 1, canShuffle: ex.tasks.length > 1, label: `Aufgabe ${ex.idx + 1} / ${ex.tasks.length}` })}
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <div class="row"><span class="pill">${esc(t.label)}</span><span class="pill">${esc(blockById(t.blockId).short)}</span></div>
+            <span class="tx-xs mut">${answeredCount} / ${ex.tasks.length} beantwortet</span>
+          </div>
+          <p style="font-size:15.5px;font-weight:700;margin:0 0 10px;">${esc(prompt)}</p>
+          ${UI.exHintShown && d.hint ? `<div class="hint-box">💡 ${esc(d.hint)}</div>` : ""}
+          ${taskBody}
+          <div class="row" style="margin-top:10px;">
+            ${!ans && d.hint && !UI.exHintShown ? `<button type="button" class="btn" onclick="UI.exHintShown=true;S.activeExam.hintsUsed++;saveState();render()">Hinweis anzeigen</button>` : ""}
+            ${ans && ex.idx < ex.tasks.length - 1 ? `<button type="button" class="btn btn-primary" onclick="stepExam30(1)">Weiter →</button>` : ""}
+            ${answeredCount >= ex.tasks.length || ex.idx === ex.tasks.length - 1 ? `<button type="button" class="btn btn-accent" onclick="finishExam30()">Prüfung auswerten ✓</button>` : ""}
+          </div>
+          ${ans ? `<div class="${ans.score >= 1 ? "fb-ok" : ans.score > 0 ? "fb-warn" : "fb-err"}"><b>${ans.score >= 1 ? "✓ Richtig" : ans.score > 0 ? "~ Teilpunkt (0.5)" : "✗ Falsch"}</b>${d.explanation ? `<div style="margin-top:4px;">${esc(d.explanation)}</div>` : d.answer ? `<div style="margin-top:4px;">Lösung: ${esc(d.answer)}</div>` : ""}</div>` : ""}
+        </div>
+      `;
+    }
+    function renderExamHistory() {
+      if (!S.examHistory.length) return "";
+      return `
+        <div class="card">
+          <h3 class="h3">Verlauf früherer Prüfungsläufe</h3>
+          <table class="tbl">
+            <thead><tr><th>#</th><th>Datum</th><th>Ergebnis</th><th>Veränderung</th><th>Hinweise</th></tr></thead>
+            <tbody>
+              ${S.examHistory.map((h, i) => {
+                const p = i > 0 ? S.examHistory[i - 1] : null;
+                const dl = p ? h.pct - p.pct : null;
+                return `<tr><td>${h.attempt}</td><td>${esc(h.date)}</td><td><b>${h.pct}%</b> (${h.earned}/${h.total})</td><td>${dl === null ? "—" : (dl >= 0 ? "+" : "") + dl + "%"}</td><td>${h.hints}</td></tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // Keyboard shortcuts 1-4 for Sprint
+    document.addEventListener("keydown", function (e) {
+      if (S.tab === "tab5" && S.sub.tab5 === "sprint" && UI.sprintPick === null) {
+        const n = Number(e.key);
+        if (n >= 1 && n <= 4) pickSprint(n - 1);
+      }
+    });
+
+    function renderPreserveFocus(inputId) {
+      const el = document.getElementById(inputId);
+      const pos = el ? el.selectionStart : null;
+      render();
+      const next = document.getElementById(inputId);
+      if (next) {
+        next.focus();
+        if (pos !== null && typeof next.setSelectionRange === "function") {
+          next.setSelectionRange(pos, pos);
+        }
+      }
+    }
+
+    function render() {
+      const root = document.getElementById("app");
+      if (!root) return;
+      let html = "";
+      if (S.tab === "tab1") html = renderTab1();
+      else if (S.tab === "tab2") html = renderTab2();
+      else if (S.tab === "tab3") html = renderTab3();
+      else if (S.tab === "tab4") html = renderTab4();
+      else html = renderTab5();
+      root.innerHTML = html;
+    }
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>

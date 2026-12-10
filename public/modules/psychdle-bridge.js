@@ -1,4 +1,17 @@
 (function () {
+  try {
+    var fetchDesc = Object.getOwnPropertyDescriptor(window, 'fetch');
+    if (fetchDesc && fetchDesc.get && !fetchDesc.set && fetchDesc.configurable) {
+      var _fetch = window.fetch;
+      Object.defineProperty(window, 'fetch', {
+        get: function () { return _fetch; },
+        set: function (val) { _fetch = val; },
+        configurable: true,
+        enumerable: true
+      });
+    }
+  } catch (e) {}
+
   var scriptEl = document.currentScript;
   var moduleId = (scriptEl && scriptEl.getAttribute('data-module')) || '';
   if (!moduleId) return;
@@ -9,20 +22,26 @@
     amdpdle: ['amdpdle_beta_v1_state'],
     icddle: ['icddle_beta_v2_state'],
     kvtdle: ['kvtdle_v1_state'],
-    freuddle: ['psydyn_b3_state']
+    freuddle: ['psydyn_b3_state'],
+    humandle: ['humandle_v1_state'],
+    systemdle: ['systemdle_v1_state']
   };
   var KEY_PREFIXES = {
     amdpdle: ['amdpdle_'],
     icddle: ['icddle_'],
     kvtdle: ['kvtdle_'],
-    freuddle: ['psydyn_', 'freuddle_']
+    freuddle: ['psydyn_', 'freuddle_'],
+    humandle: ['humandle_'],
+    systemdle: ['systemdle_']
   };
 
   var DEFAULT_FIRST_TAB = {
     amdpdle: 'mindmap',
     icddle: 'mindmap',
     kvtdle: 'board',
-    freuddle: 'tab1'
+    freuddle: 'tab1',
+    humandle: 'tab1',
+    systemdle: 'tab1'
   };
 
   function isModuleStateKey(key) {
@@ -97,11 +116,32 @@
     });
   };
 
-  // Unified Back / Skip task navigation bar rendered identically across all 4 modules
+  // Fisher-Yates in-place shuffle ensuring the first element changes when length > 1
+  window.zhawShuffleInPlace = function (arr, avoidFirst) {
+    if (!Array.isArray(arr) || arr.length <= 1) return arr;
+    var prevFirst = arguments.length >= 2 ? avoidFirst : arr[0];
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    if (prevFirst !== undefined && arr[0] === prevFirst) {
+      var k = 1 + Math.floor(Math.random() * (arr.length - 1));
+      var t2 = arr[0];
+      arr[0] = arr[k];
+      arr[k] = t2;
+    }
+    return arr;
+  };
+
+  // Unified Back / Shuffle / Skip task navigation bar rendered identically across all 5 modules
   window.zhawTaskNav = function (opts) {
     var o = opts || {};
     var canPrev = o.canPrev !== false;
     var canSkip = o.canSkip !== false;
+    var hasShuffle = !!(o.shuffleId || o.shuffleClick);
+    var canShuffle = o.canShuffle !== false;
     var prevAttr = o.prevId
       ? ' id="' + o.prevId + '"'
       : o.prevClick
@@ -112,14 +152,28 @@
       : o.skipClick
       ? ' onclick="' + o.skipClick + '"'
       : '';
+    var shuffleAttr = o.shuffleId
+      ? ' id="' + o.shuffleId + '"'
+      : o.shuffleClick
+      ? ' onclick="' + o.shuffleClick + '"'
+      : '';
     var label = o.label ? '<span class="zhaw-nav-pos">' + o.label + '</span>' : '';
+    var shuffleBtn = hasShuffle
+      ? '<button type="button" class="zhaw-nav-btn zhaw-nav-shuffle"' +
+        shuffleAttr +
+        (canShuffle ? '' : ' disabled') +
+        ' title="Aufgabenreihenfolge zufällig mischen" aria-label="Aufgabenreihenfolge mischen">🔀 Mischen</button>'
+      : '';
+    var mid = hasShuffle
+      ? '<div class="zhaw-nav-mid">' + label + shuffleBtn + '</div>'
+      : label;
     return (
       '<div class="zhaw-task-nav-bar" role="group" aria-label="Aufgabennavigation">' +
       '<button type="button" class="zhaw-nav-btn zhaw-nav-prev"' +
       prevAttr +
       (canPrev ? '' : ' disabled') +
       '>← Zurück</button>' +
-      label +
+      mid +
       '<button type="button" class="zhaw-nav-btn zhaw-nav-skip"' +
       skipAttr +
       (canSkip ? '' : ' disabled') +
@@ -187,6 +241,8 @@
       } else if (moduleId === 'freuddle') {
         if (typeof window.showScreen === 'function') window.showScreen('app');
         if (typeof window.switchTab === 'function') window.switchTab(target);
+      } else if ((moduleId === 'humandle' || moduleId === 'systemdle') && typeof window.switchTab === 'function') {
+        window.switchTab(target);
       } else {
         // Generic fallback for future modules: click button[data-tab="..."] or call switchTab
         var btn = document.querySelector('[data-tab="' + target + '"]');
@@ -391,6 +447,14 @@
       window.switchTab = function (tab, sub) {
         if (typeof window.showScreen === 'function') window.showScreen('app');
         var res = origFreud.apply(this, arguments);
+        notifyActiveTab(tab);
+        normalizeControls();
+        return res;
+      };
+    } else if ((moduleId === 'humandle' || moduleId === 'systemdle') && typeof window.switchTab === 'function') {
+      var origHuman = window.switchTab;
+      window.switchTab = function (tab) {
+        var res = origHuman.apply(this, arguments);
         notifyActiveTab(tab);
         normalizeControls();
         return res;

@@ -151,7 +151,7 @@ export function parseModuleProgress(moduleId: ModuleId, rawState: Record<string,
       safeNum(rawState.vigTotalHits) +
       safeNum(rawState.vigExplHits) +
       safeNum(sfsf.hits) +
-      safeNum(exam.hits);
+      Math.max(safeNum(rawState.examTotalHits), safeNum(exam.hits));
     casesCompleted = Array.isArray(rawState.vigDoneIds)
       ? Math.min(totalCases, rawState.vigDoneIds.length)
       : 0;
@@ -200,6 +200,15 @@ export function parseModuleProgress(moduleId: ModuleId, rawState: Record<string,
     } else {
       casesCompleted = 0;
     }
+  } else if (moduleId === 'humandle' || moduleId === 'systemdle') {
+    const counts = countStatuses(rawState.statuses);
+    mastered = counts.sicher;
+    uncertain = counts.unsicher;
+    repeat = counts.wiederholen;
+    correctCount = safeNum(rawState.correctCount);
+    casesCompleted = Array.isArray(rawState.caseDoneIds)
+      ? Math.min(totalCases, rawState.caseDoneIds.length)
+      : 0;
   } else {
     // Generic resilient parser for future added modules
     for (const key of KNOWN_STATUS_MAP_KEYS) {
@@ -293,7 +302,7 @@ export function mergeRawModuleStates(
 
     // Preserve highest progress counters across updates & devices
     if (
-      ['duelScore', 'vigTotalHits', 'vigExplHits', 'labH', 'labQH', 'dSc', 'right', 'total', 'xp', 'correctCount', 'totalCount'].includes(key) &&
+      ['duelScore', 'vigTotalHits', 'vigExplHits', 'examTotalHits', 'labH', 'labQH', 'dSc', 'right', 'total', 'xp', 'correctCount', 'totalCount'].includes(key) &&
       (typeof a === 'number' || typeof b === 'number')
     ) {
       merged[key] = Math.max(safeNum(a), safeNum(b));
@@ -363,6 +372,12 @@ export function evaluateBadges(profile: UserProfile): string[] {
   }
   if ((profile.modules.freuddle?.progressPct ?? 0) >= 50) {
     earned.add('freud_pro');
+  }
+  if ((profile.modules.humandle?.progressPct ?? 0) >= 50) {
+    earned.add('human_pro');
+  }
+  if ((profile.modules.systemdle?.progressPct ?? 0) >= 50) {
+    earned.add('system_pro');
   }
 
   return BADGES.map((b) => b.id).filter((id) => earned.has(id));

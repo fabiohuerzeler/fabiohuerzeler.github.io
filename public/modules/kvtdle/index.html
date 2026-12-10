@@ -505,12 +505,11 @@
 <!-- HAUPT-NAVIGATION -->
 <nav class="main-nav" id="main-nav">
   <div class="main-nav-inner">
-    <button class="nav-tab active" data-tab="board">1. 10-Kachel-Board</button>
-    <button class="nav-tab" data-tab="defs">2. Definitions-Check</button>
-    <button class="nav-tab" data-tab="sys">3. Verbinden, Sortieren &amp; Matrix</button>
-    <button class="nav-tab" data-tab="duel">4. Abgrenzungs-Duell &amp; Freitext</button>
-    <button class="nav-tab" data-tab="cases">5. Fall-Nachweis-Labor (6 Fälle)</button>
-    <button class="nav-tab" data-tab="sprint">6. Sprint, Vergleiche &amp; 30er-Prüfung</button>
+    <button class="nav-tab active" data-tab="board">1. Mindmap &amp; Selbstcheck</button>
+    <button class="nav-tab" data-tab="sys">2. Verbinden, Sortieren &amp; Matrix</button>
+    <button class="nav-tab" data-tab="duel">3. Abgrenzungs-Duell &amp; Freitext</button>
+    <button class="nav-tab" data-tab="cases">4. Fall-Nachweis-Labor (6 Fälle)</button>
+    <button class="nav-tab" data-tab="sprint">5. Sprint, Vergleiche &amp; 30er-Prüfung</button>
   </div>
 </nav>
 
@@ -865,7 +864,7 @@ const KACHELN = [
         ],
         sara: "Verwahrlosung bei leiblicher Mutter; 6 Monate desolates Kinderheim; Adoptivmutter belastet/inkonsequent/konfliktvermeidend; Adoptivvater bisher abwesend; Konkurrenz mit unauffälligem Adoptivbruder.",
         quiz: {
-          q: "Was ist ein typischer familiärer Umweltfaktor in der kontextüllen Analyse?",
+          q: "Was ist ein typischer familiärer Umweltfaktor in der kontextuellen Analyse?",
           opts: [
             "Inkonsequentes, konfliktvermeidendes Erziehungsverhalten und mangelnde Ko-Regulation",
             "Herzklopfen in der Krise",
@@ -988,7 +987,7 @@ const KACHELN = [
       {
         id: "k8_akt", title: "1. Aktueller Auslöser",
         def: [
-          "Psychische, somatische oder soziale Belastungen oder einschneidende Lebensereignisse im zeitlichen Vorfeld der aktüllen Krise/Anmeldung.",
+          "Psychische, somatische oder soziale Belastungen oder einschneidende Lebensereignisse im zeitlichen Vorfeld der aktuellen Krise/Anmeldung.",
           "Beispiele: Trennung, Konflikt, drohende ausserfamiliäre Platzierung, Chronifizierung mit wiederholten Kriseninterventionen, verpasste Beförderung."
         ],
         sara: "Chronifizierung des (para-)suizidalen Verhaltens mit 3. stationärer Krisenintervention; zunehmende Belastung der Adoptiveltern und Androhung einer Heimunterbringung.",
@@ -1075,19 +1074,19 @@ const KACHELN = [
         id: "k9_w2", title: "3. 2. Welle (Kognition)",
         def: [
           "Fokus auf Bewusstmachen und Korrigieren dysfunktionaler Gedanken, logischer Fehler und Grundannahmen.",
-          "Kerninterventionen: Psychödukation (Problemeinsicht), Kognitive Umstrukturierung (Wilken), Sokratischer Dialog / geleitetes Entdecken, 7-Spalten-Gedankenprotokoll (Beck), Verhaltensexperiment / Realitätstest (einstellungskonträre Erfahrung), Disputation absoluter Forderungen (Ellis), Selbstverbalisationstraining (Meichenbaum), Ressourcenaktivierung."
+          "Kerninterventionen: Psychoedukation (Problemeinsicht), Kognitive Umstrukturierung (Wilken), Sokratischer Dialog / geleitetes Entdecken, 7-Spalten-Gedankenprotokoll (Beck), Verhaltensexperiment / Realitätstest (einstellungskonträre Erfahrung), Disputation absoluter Forderungen (Ellis), Selbstverbalisationstraining (Meichenbaum), Ressourcenaktivierung."
         ],
-        sara: "1) Psychödukation & Kognitive Umstrukturierung: Problemeinsicht stärken, negative Grundannahmen über sich/andere hinterfragen. 2) Ressourcenaktivierung & Elternunterstützung im Umgang mit SVV.",
+        sara: "1) Psychoedukation & Kognitive Umstrukturierung: Problemeinsicht stärken, negative Grundannahmen über sich/andere hinterfragen. 2) Ressourcenaktivierung & Elternunterstützung im Umgang mit SVV.",
         quiz: {
           q: "Was ist das Hauptziel eines Verhaltensexperiments (Realitätstest) in der 2. Welle?",
           opts: [
-            "Bewusste Herbeiführung einer schemakonträren Erfahrung, damit Veränderung nicht nur intellektüll, sondern auch emotional erlebbar wird",
+            "Bewusste Herbeiführung einer schemakonträren Erfahrung, damit Veränderung nicht nur intellektuell, sondern auch emotional erlebbar wird",
             "Den Patienten durch logische Argumentation zu überreden",
             "Gedanken komplett zu unterdrücken",
             "Eine rein passive Entspannung herbeizuführen"
           ],
           ans: 0,
-          hint: "Erfahrungsorientiertes Lernen statt nur 'kalter' intellektüller Einsicht."
+          hint: "Erfahrungsorientiertes Lernen statt nur 'kalter' intellektueller Einsicht."
         }
       },
       {
@@ -1181,26 +1180,173 @@ const DEFINITIONS = [
   { id:"d15", k:"k5", term:"Prädisponierende Personenfaktoren", hint:"Biologisch/hereditär & psychische Entwicklung.", keys:["biologisch","hereditär","genetisch","temperament","regulation","selbstbild","prädisponierend"], model:"In der Person liegende Vulnerabilitätsfaktoren wie genetische/somatische Dispositionen, pränatale Einflüsse, Temperament, frühe Regulationsstörungen, Defizite der Emotionsregulation oder negatives Selbstbild." },
   { id:"d16", k:"k6", term:"Prädisponierende Umweltfaktoren", hint:"Familiäre & soziale Belastungen in der Lerngeschichte.", keys:["familiär","sozial","eltern","erziehung","bindung","peer","ausgrenzung","heim"], model:"Äussere Belastungsfaktoren der Lebensgeschichte wie Verwahrlosung, Heimaufenthalt, inkonsequentes/überfordertes Elternverhalten, fehlende Ko-Regulation sowie Ausgrenzung in der Peergruppe oder Anschluss an auffällige Peers." },
   { id:"d17", k:"k7", term:"4 Grundbedürfnisse (Grawe / Epstein / Deci & Ryan)", hint:"Bindung, Selbstwert, Kontrolle/Orientierung, Autonomie.", keys:["bindung","selbstwert","kontrolle","orientierung","autonomie","primärbedürfnis"], model:"Die vier zentralen Grundbedürfnisse sind Bindung/Zugehörigkeit (Primärbedürfnis), Selbstwert/-akzeptanz, Orientierung/Kontrolle sowie Autonomie/Freiheit." },
-  { id:"d18", k:"k7", term:"Konsistenz, Inkongruenz und Diskordanz (Grawe)", hint:"Gesundheit vs. 2 Formen von Inkonsistenz.", keys:["konsistenz","inkonsistenz","inkongruenz","diskordanz","erfahrung","schema","konflikt"], model:"Konsistenz bedeutet ausgeglichene Grundbedürfnisbefriedigung. Inkonsistenz entsteht durch Inkongruenz (aktuelle Erfahrung widerspricht dem Schema) oder Diskordanz (zwei Schemata stehen im Konflikt züinander)." },
+  { id:"d18", k:"k7", term:"Konsistenz, Inkongruenz und Diskordanz (Grawe)", hint:"Gesundheit vs. 2 Formen von Inkonsistenz.", keys:["konsistenz","inkonsistenz","inkongruenz","diskordanz","erfahrung","schema","konflikt"], model:"Konsistenz bedeutet ausgeglichene Grundbedürfnisbefriedigung. Inkonsistenz entsteht durch Inkongruenz (aktuelle Erfahrung widerspricht dem Schema) oder Diskordanz (zwei Schemata stehen im Konflikt zueinander)." },
   { id:"d19", k:"k8", term:"Vulnerabilitäts-Stress-Modell (4 Faktorgruppen)", hint:"Prädisponierend, auslösend, aufrechterhaltend, schützend.", keys:["prädisponierend","auslösend","aufrechterhaltend","schützend","ressourcen","stress"], model:"Erklärt psychische Störungen aus dem Zusammenspiel von prädisponierenden (Vulnerabilität), auslösenden (akute Stressoren), aufrechterhaltenden (Kreisläufe) und schützenden/gesundheitsfördernden Faktoren (Ressourcen)." },
   { id:"d20", k:"k9", term:"Personale vs. soziale Ressourcen", hint:"Stärken in der Person vs. Unterstützung im Umfeld.", keys:["personal","sozial","interessen","kompetenz","stärken","eltern","unterstützung","beziehung"], model:"Personale Ressourcen sind individuelle Stärken, Interessen, Kompetenzen und Zukunftsvisionen; soziale Ressourcen sind tragfähige Beziehungen, Engagement der Familie oder unterstützende Systeme." },
   { id:"d21", k:"k9", term:"Stimuluskontrolle (1. Welle)", hint:"Geplante Kontrolle vorausgehender Reize (S).", keys:["vorausgehend","reiz","stimulus","kontrolle","entfern","umfeld","s"], model:"Verhaltensbeeinflussung durch geplante Anwendung und Kontrolle der dem Zielverhalten vorausgehenden Reizbedingungen (z. B. keine scharfen Gegenstände im Zimmer horten, aufgeräumter Arbeitsplatz)." },
   { id:"d22", k:"k9", term:"Extinktion, Gegenkonditionierung & Habituation", hint:"3 Prozesse zur Auflösung klassischer Konditionierung.", keys:["extinktion","löschung","gegenkonditionierung","habituation","antagonistisch","cs","ucs"], model:"Extinktion/Löschung: CS ohne UCS (aktiver Hemmprozess, spontane Erholung möglich). Gegenkonditionierung: CS mit antagonistischem UCS (z. B. Entspannung) koppeln. Habituation: wiederholte Darbietung führt zu umkehrbarer Abnahme der Orientierungsreaktion." },
   { id:"d23", k:"k9", term:"Exposition & Konfrontation (1. Welle)", hint:"Abbau von Vermeidung (in-vivo, in-sensu, interozeptiv).", keys:["vermeidung","konfrontation","in-vivo","in-sensu","interozeptiv","desensibilisierung","flooding","neubewertung"], model:"Gezielte Aufhebung von Vermeidungsverhalten (gestuft bis Flooding; in-vivo, in-sensu, interozeptiv) zur Realitätsbeobachtung, Stopp negativer Erwartungen, Neubewertung und Generalisierung." },
   { id:"d24", k:"k9", term:"Aktivitätsaufbau & Verstärkerpläne (1. Welle)", hint:"Positiv verstärkende Aktivitäten (Depression) & systematische C+.", keys:["aktivität","positiv","verstärk","depression","protokoll","sozial","materiell","verhaltensaufbau"], model:"Aktivitätsaufbau fördert gezielt positiv verstärkende Tätigkeiten gegen Inaktivität/Grübeln. Verstärkerpläne nutzen soziale, materielle oder Aktivitätsverstärker systematisch zum Verhaltensaufbau." },
-  { id:"d25", k:"k9", term:"Sokratischer Dialog (2. Welle)", hint:"Geleitetes Entdecken statt Überreden.", keys:["geleitet","entdecken","fragen","relativier","selbst","perspektive","realität","überreden"], model:"Realitätsüberprüfung durch geleitetes Entdecken: Therapeut:in entkräftet Sichtweisen nicht direktiv, sondern leitet die Person durch Fragen an, Verzerrungen selbst zu erkennen und glaubwürdige neü Bewertungen zu finden." },
+  { id:"d25", k:"k9", term:"Sokratischer Dialog (2. Welle)", hint:"Geleitetes Entdecken statt Überreden.", keys:["geleitet","entdecken","fragen","relativier","selbst","perspektive","realität","überreden"], model:"Realitätsüberprüfung durch geleitetes Entdecken: Therapeut:in entkräftet Sichtweisen nicht direktiv, sondern leitet die Person durch Fragen an, Verzerrungen selbst zu erkennen und glaubwürdige neue Bewertungen zu finden." },
   { id:"d26", k:"k9", term:"7-Spalten-Gedankenprotokoll (Beck)", hint:"Situation, Gefühl, automatischer Gedanke ('hot thought'), Pro/Contra, neuer Gedanke, Stimmung.", keys:["situation","gefühl","automatisch","heiss","pro","contra","neu","stimmung"], model:"Spaltentechnik: 1. Situation, 2. Gefühle (0-100%), 3. Automatische Gedanken (heisser Gedanke), 4. Evidenz dafür, 5. Evidenz dagegen, 6. Realistischer neuer Gedanke, 7. Stimmungsänderung." },
   { id:"d27", k:"k9", term:"Verhaltensexperiment / Realitätstest (2. Welle)", hint:"Schemakonträre Erfahrung in der Realität.", keys:["schemakonträr","erfahrung","validität","testen","emotional","kognitiv","realität"], model:"Bewusste Herbeiführung einer einstellungs-/schemakonträren Erfahrung, um Überzeugungen empirisch zu testen und erfahrungsorientiertes Lernen (kognitiv UND emotional) zu ermöglichen." },
-  { id:"d28", k:"k9", term:"4 Arten der Selbstverbalisation (Meichenbaum)", hint:"Orientierung, Bewältigung, Ermutigung/Aushalten, Bewertung/Verstärkung.", keys:["orientierung","planung","bewältigung","ermutigung","aushalten","bewertung","verstärkung"], model:"Verhaltenssteürndes inneres Sprechen in 4 Phasen: 1. Orientierung/Planung, 2. Eigene Bewältigungsmöglichkeiten, 3. Ermutigung zum Aushalten bei Angst, 4. Bewertung und Selbstverstärkung." },
+  { id:"d28", k:"k9", term:"4 Arten der Selbstverbalisation (Meichenbaum)", hint:"Orientierung, Bewältigung, Ermutigung/Aushalten, Bewertung/Verstärkung.", keys:["orientierung","planung","bewältigung","ermutigung","aushalten","bewertung","verstärkung"], model:"Verhaltenssteuerndes inneres Sprechen in 4 Phasen: 1. Orientierung/Planung, 2. Eigene Bewältigungsmöglichkeiten, 3. Ermutigung zum Aushalten bei Angst, 4. Bewertung und Selbstverstärkung." },
   { id:"d29", k:"k9", term:"Schematherapie-Modusmodell (Young, 3a. Welle)", hint:"Kindmodi, Elternmodi, Bewältigungsmodi, gesunde:r Erwachsene:r.", keys:["kind","eltern","bewältigung","gesund","erwachsen","stühle","imagination","heilen","entmachten"], model:"Unterscheidet Kindmodi (verletzt/wütend/glücklich -> trösten/versorgen), fordernde/strafende Elternmodi (-> entmachten), Bewältigungsmodi (-> reduzieren) und den gesunden Erwachsenen (-> stärken)." },
   { id:"d30", k:"k9", term:"Dual-Prozessmodell (Typ-1 vs. Typ-2)", hint:"90% automatisch/experienziell vs. 10% bewusst/rational.", keys:["typ 1","typ 2","automatisch","schnell","bewusst","langsam","experienziell","rational","90","10"], model:"Typ-1-Prozesse (ca. 90%): evolutionär älter, schnell, automatisch, emotional-körperlich, experienziell. Typ-2-Prozesse (ca. 10%): langsam, bewusst, analytisch, absichtsvoll regulierend, verbal-begrifflich." },
   { id:"d31", k:"k9", term:"Achtsamkeit & Veränderungsmechanismen (3b. Welle)", hint:"Absichtsvoll, gegenwärtiger Moment, nicht-wertend; Defusion & Reaktivitätsabstinenz.", keys:["gegenwärtig","moment","absicht","nicht wertend","akzeptanz","defusion","dezentrierung","flexibilität"], model:"Intentionale, nicht-wertende Aufmerksamkeit auf den gegenwärtigen Moment (Kabat-Zinn). Mechanismen: Dezentrierung/Defusion, Reaktivitätsabstinenz, Exposition, psychologische Flexibilität, Werte, Selbstmitgefühl." },
   { id:"d32", k:"k9", term:"DBT: Zielhierarchie, Spannungskurve & Stresstoleranz", hint:"Linehan: Suizid/SVV zuerst; Validierung & Veränderung; ab 70 Skills.", keys:["linehan","suizid","validierung","veränderung","70","stresstoleranz","radikale akzeptanz","kettenanalyse"], model:"Dialektik aus Validierung UND Veränderung; Zielhierarchie (Suizidalität/SVV zuerst); Spannungskurve (ab Stufe 70 Stresstoleranzskills wie Ablenkung/5 Sinne/Radikale Akzeptanz); Kettenanalyse & Diary Card." },
   { id:"d33", k:"k9", term:"ACT: Kognitive Fusion, Defusion & Werte (Hayes)", hint:"Gedanken != Realität; Erlebnisvermeidung abbauen; Hexaflex.", keys:["fusion","defusion","erlebnisvermeidung","akzeptanz","werte","flexibilität","hexaflex","hayes"], model:"ACT fördert psychologische Flexibilität durch 6 Hexaflex-Prozesse: kognitive Defusion (Abstand von Gedanken), Akzeptanz (statt Erlebnisvermeidung), Gegenwart, Selbst-als-Kontext, Werte und werteorientiertes Handeln." },
-  { id:"d34", k:"k10", term:"Biomedizinisches vs. Kontextuelles Modell (Wampold)", hint:"Technik verordnen vs. Allianz, echte Beziehung & Erwartungen.", keys:["biomedizinisch","kontextuell","allianz","beziehung","erwartung","diagnose","technik","wampold"], model:"Im biomedizinischen Modell verordnet der Experte evidenzbasierte Techniken zur Symptomreduktion. Im kontextüllen Modell wirken echte Beziehung, Erwartungen/Allianz und gesundheitsfördernde Massnahmen zusammen." },
+  { id:"d34", k:"k10", term:"Biomedizinisches vs. Kontextuelles Modell (Wampold)", hint:"Technik verordnen vs. Allianz, echte Beziehung & Erwartungen.", keys:["biomedizinisch","kontextuell","allianz","beziehung","erwartung","diagnose","technik","wampold"], model:"Im biomedizinischen Modell verordnet der Experte evidenzbasierte Techniken zur Symptomreduktion. Im kontextuellen Modell wirken echte Beziehung, Erwartungen/Allianz und gesundheitsfördernde Massnahmen zusammen." },
   { id:"d35", k:"k10", term:"5 allgemeine Wirkfaktoren nach Grawe & Duales Modell", hint:"Beziehung, Ressourcen, Aktualisierung, Klärung, Bewältigung + Methoden-/Motivationsstrang.", keys:["beziehung","ressourcen","problemaktualisierung","klärung","problembewältigung","methodenstrang","motivationsstrang"], model:"Grawe: Therapeutische Beziehung, Ressourcenaktivierung, Problemaktualisierung, motivationale Klärung, aktive Problembewältigung. Duales Modell (Schulte & Eifert): Methodenstrang + Motivationsstrang." },
   { id:"d36", k:"k10", term:"6 Beziehungsmotive (Sachse) & TTMC-Rollen", hint:"Anerkennung, Wichtigkeit, Verlässlichkeit, Solidarität, Autonomie, Grenzen + 4 Rollen.", keys:["anerkennung","wichtigkeit","verlässlichkeit","solidarität","autonomie","grenzen","elternteil","sokratisch","trainer","experte"], model:"Sachse: Anerkennung, Wichtigkeit, Verlässlichkeit, Solidarität, Autonomie, Grenzen ('füttern statt triggern'). TTMC-Rollen: 1. nährender Elternteil, 2. sokratische/r Lehrer:in, 3. erfahrene/r Trainer:in, 4./5. beratende/r Experte:in." }
 ];
+
+const DEF_REV = {
+  d1: {
+    prompt: "«Im verhaltensanalytischen Modell erfasst dieser erste Baustein jene Auslöser, die dem problematischen Verhalten unmittelbar vorangehen – unterteilt in innere Zustände (z. B. Grübeln, Erwartungen, Drang) und äussere Kontextreize (z. B. Ort, Zeit, anwesende Personen, verfügbare Objekte).»",
+    aliases: ["vorausgehende bedingungen", "vorausgehende bedingungen s", "s", "stimulus", "situation", "ausloesende bedingungen", "internal vs external", "interne und externe bedingungen", "situationsvariable", "s-variable", "s variable", "stimulusbedingungen"]
+  },
+  d2: {
+    prompt: "«Das zentrale zu erklärende Verhalten wird in der Verhaltensanalyse systematisch auf vier Dimensionen aufgeschlüsselt: Gedanken/Bewertungen, Gefühle, körperliche Begleitreaktionen sowie beobachtbare Handlungen oder Verhaltensdefizite.»",
+    aliases: ["4 ebenen des problemverhaltens", "4 ebenen", "vier ebenen", "problemverhalten", "reaktion", "r", "r-variable", "r variable", "reaktionsebenen", "4 reaktionsebenen", "vier reaktionsebenen", "verhaltensebenen", "4 ebenen r"]
+  },
+  d3: {
+    prompt: "«Zwei operante Lernprinzipien, die beide die Auftretenswahrscheinlichkeit eines Verhaltens erhöhen: einmal durch das Hinzufügen eines angenehmen Reizes und einmal durch das Entfernen oder Beenden eines unangenehmen Zustands (z. B. rascher Spannungs- oder Angstabfall).»",
+    aliases: ["positive vs negative verstaerkung", "positive und negative verstaerkung", "verstaerkung", "verstaerkungsarten", "c+ c-", "c+ / c-", "c+ vs c-", "positiv negativ verstaerkung", "operante verstaerkung", "positive negative verstaerkung"]
+  },
+  d4: {
+    prompt: "«Zwei operante Lernprinzipien, die beide die Auftretenswahrscheinlichkeit eines Verhaltens senken: einmal durch das Darbieten eines unangenehmen, aversiven Reizes und einmal durch den Entzug eines positiven Reizes (Response Cost).»",
+    aliases: ["bestrafung typ i vs bestrafung typ ii", "bestrafung typ 1 vs typ 2", "bestrafung typ i und typ ii", "bestrafung typ 1 und 2", "bestrafung", "bestrafungsarten", "typ i und typ ii", "typ 1 und typ 2", "direkte und indirekte bestrafung", "bestrafung typ i vs ii"]
+  },
+  d5: {
+    prompt: "«Dieser Baustein der Verhaltensanalyse beschreibt einerseits die zeitliche Nähe (Kontiguität) und Regelmässigkeit zwischen Verhalten und Folge – wobei unregelmässige Kopplung die höchste Löschungsresistenz erzeugt – sowie andererseits die Gesamtsumme aller günstigen und ungünstigen Folgen.»",
+    aliases: ["kontingenz", "kontingenz und verstaerkerbilanz", "verstaerkerbilanz", "k", "k-variable", "k variable", "kontingenz k", "kontingenzverhaeltnis", "kontingenz verstaerkerbilanz"]
+  },
+  d6: {
+    prompt: "«Unterscheidung danach, wann Verhaltensfolgen eintreten: Unmittelbar folgende innere oder äussere Effekte steuern das Verhalten direkt und machen seinen Zweck verständlich, während sich durch wiederholtes Auftreten spätere Folgebelastungen und Chronifizierung aufbauen.»",
+    aliases: ["kurzfristige vs langfristige konsequenzen", "kurzfristige und langfristige konsequenzen", "konsequenzen", "funktionalitaet", "c", "c-variable", "c variable", "kurz- und langfristige konsequenzen", "kurz vs langfristige konsequenzen", "verhaltensfolgen", "kurzfristige langfristige konsequenzen"]
+  },
+  d7: {
+    prompt: "«Dieser mittlere Baustein der funktionalen Bedingungsanalyse bündelt situationsübergreifend stabile biologisch-physiologische sowie lebensgeschichtlich erworbene psychologische Personmerkmale wie Grundannahmen, Schemata, Bewältigungsmuster und Kompetenzen bzw. Defizite.»",
+    aliases: ["organismusvariable", "organismus", "o", "o-variable", "o variable", "organismusvariable o", "organismusvariable im sorkc modell", "organismusvariable im sorkc", "organismusvariable sorkc"]
+  },
+  d8: {
+    prompt: "«Drei charakteristische negative Denkmuster bei Depression, die gleichzeitig die Wahrnehmung der eigenen Person (wertlos, unfähig), der Umwelt (enttäuschend, ablehnend) und der Zukunft (eingeengt, aussichtslos) prägen.»",
+    aliases: ["kognitive triade", "kognitive triade nach beck", "triade nach beck", "beck triade", "depressive triade", "triade"]
+  },
+  d9: {
+    prompt: "«Klassische Systematik typischer kognitiver Verzerrungen mit sechs Mustern: willkürliches Schlussfolgern, selektives Verallgemeinern, Übergeneralisieren, Maximieren & Minimieren, Personalisieren sowie Schwarz-Weiss-Denken.»",
+    aliases: ["6 logische fehler", "6 logische fehler nach beck", "logische fehler", "logische fehler nach beck", "kognitive verzerrungen", "denkfehler nach beck", "kognitive fehler", "beck denkfehler", "sechs logische fehler"]
+  },
+  d10: {
+    prompt: "«In der kognitiven Verhaltenstherapie lassen sich irrationale Überzeugungen auf drei starre, dogmatische Muss-Forderungen («demands») zurückführen – gerichtet an sich selbst (Perfektion), an andere (zuvorkommende Behandlung) und an die Lebensumstände.»",
+    aliases: ["3 grundlegende imperative", "3 grundlegende imperative nach ellis", "3 imperative", "drei imperative", "imperative nach ellis", "imperative", "muss-forderungen", "muss forderungen", "ellis imperative", "revt imperative", "3 imperative nach ellis"]
+  },
+  d11: {
+    prompt: "«Sekundäre Angst und Belastung gegenüber den eigenen psychischen Beschwerden – etwa die «Angst vor der Angst» oder Scham über eigene Reaktionen –, die wesentlich zur Aufrechterhaltung und Chronifizierung beiträgt.»",
+    aliases: ["symptom stress", "symptomstress", "symptom stress ellis", "symptom stress nach ellis", "sekundaere angst", "angst vor der angst", "sekundaeres problem"]
+  },
+  d12: {
+    prompt: "«Evolutionär verankerte Reaktionsbereitschaften auf starke Bedrohung: Überkompensation bzw. Gegenangriff, aktive Flucht/Vermeidung, Erstarren oder Überanpassung/Unterwerfung sowie dissoziatives Abschalten (Shut-down) bei emotionaler Überflutung.»",
+    aliases: ["4 biologische bewaeltigungsstrategien", "4f", "4f modell", "4f-strategien", "4f strategien", "fight flight freeze faint", "fight flight freeze fawn faint", "biologische bewaeltigungsstrategien", "vier biologische bewaeltigungsstrategien"]
+  },
+  d13: {
+    prompt: "«Zweistufige Gefühlsunterscheidung: Einerseits tief liegende, direkt aus einem aktivierten Schema entspringende Gefühle (oft Scham, Einsamkeit, Furcht) mit Bezug zu Grundbedürfnissen – andererseits äusserlich sichtbare, oft instrumentelle Folge- oder Schutzreaktionen darauf (z. B. Wut oder Niedergeschlagenheit).»",
+    aliases: ["primaere vs sekundaere emotionen", "primaere und sekundaere emotionen", "primaere sekundaere emotionen", "primaere emotionen", "sekundaere emotionen", "emotionsebenen"]
+  },
+  d14: {
+    prompt: "«Vier Mechanismen erklären, weshalb tief verankerte Grundannahmen trotz Gegenbeweisen stabil bleiben: passende Informationen werden selektiv bevorzugt oder verzerrt, widersprechende ignoriert, hohe emotionale Erregung blockiert Verarbeitungskapazität und korrigierende Erfahrungen werden vermieden.»",
+    aliases: ["warum sind schemata veraenderungsresistent", "veraenderungsresistenz von schemata", "veraenderungsresistenz", "schemata veraenderungsresistent", "stabilitaet von schemata", "schemaresistenz", "schemaerhaltung", "warum schemata stabil sind", "schemaverfestigung"]
+  },
+  d15: {
+    prompt: "«Im Menschen selbst angelegte Verletzlichkeitsmerkmale aus der Entwicklung – etwa genetisch-somatische Dispositionen, pränatale Einflüsse, Temperament, frühe Regulationsstörungen, Defizite der Emotionsregulation oder ein negatives Selbstbild.»",
+    aliases: ["praedisponierende personenfaktoren", "personenfaktoren", "individuelle vulnerabilitaetsfaktoren", "praedisponierende personfaktoren", "personfaktoren"]
+  },
+  d16: {
+    prompt: "«Äussere lebensgeschichtliche Belastungen aus dem sozialen Umfeld wie Verwahrlosung, Heimaufenthalt, überfordertes oder inkonsequentes Elternverhalten, mangelnde Ko-Regulation sowie Ausgrenzung in der Gleichaltrigengruppe.»",
+    aliases: ["praedisponierende umweltfaktoren", "umweltfaktoren", "soziale belastungsfaktoren", "familiare umweltfaktoren", "umfeldfaktoren"]
+  },
+  d17: {
+    prompt: "«Vier zentrale menschliche Kernmotive der psychologischen Funktionsfähigkeit: Bindung/Zugehörigkeit (als Basis), Selbstwertschutz/-erhöhung, Orientierung und Kontrolle sowie Autonomie und Freiheit.»",
+    aliases: ["4 grundbeduerfnisse", "vier grundbeduerfnisse", "grundbeduerfnisse", "grundbeduerfnisse nach grawe", "grawe grundbeduerfnisse", "4 grundbeduerfnisse grawe", "menschliche grundbeduerfnisse"]
+  },
+  d18: {
+    prompt: "«Theoretischer Rahmen zur Übereinstimmung im psychischen Geschehen: Ausgeglichene Bedürfnisbefriedigung steht zwei Spannungsformen gegenüber – einmal dem Widerspruch zwischen aktuellem Erleben und innerem Schema, und einmal dem Konflikt zweier unvereinbarer Schemata untereinander.»",
+    aliases: ["konsistenz inkongruenz und diskordanz", "konsistenztheorie", "konsistenz inkongruenz diskordanz", "inkongruenz und diskordanz", "konsistenz und inkonsistenz", "inkonsistenz", "grawe konsistenztheorie", "konsistenz"]
+  },
+  d19: {
+    prompt: "«Ätiologisches Rahmenmodell, das psychische Erkrankungen aus dem Zusammenspiel von vier Bedingungsgruppen erklärt: vorbestehende Verletzlichkeit, akute Belastungsauslöser, sich selbst verstärkende Kreisläufe sowie schützende Stärken.»",
+    aliases: ["vulnerabilitaets-stress-modell", "vulnerabilitaets stress modell", "vulnerabilitaetsstressmodell", "diathese-stress-modell", "diathese stress modell", "4 faktorgruppen", "vier faktorgruppen"]
+  },
+  d20: {
+    prompt: "«Zweiteilung der schützenden Stärken in der Therapieplanung: einerseits individuelle Fähigkeiten, Interessen, Kompetenzen und Zukunftsvisionen – andererseits tragfähige Beziehungen, engagierte Angehörige und stützende Netzwerke.»",
+    aliases: ["personale vs soziale ressourcen", "personale und soziale ressourcen", "ressourcen", "ressourcenarten", "personale ressourcen", "soziale ressourcen"]
+  },
+  d21: {
+    prompt: "«Verhaltenstherapeutische Technik der 1. Welle, bei der vorausgehende Umgebungsreize vor dem Zielverhalten gezielt umgestaltet oder entfernt werden (z. B. keine scharfen Gegenstände im Zimmer lagern, strukturierter Arbeitsplatz).»",
+    aliases: ["stimuluskontrolle", "reizkontrolle", "stimuluskontrolle 1 welle", "stimulus kontrolle"]
+  },
+  d22: {
+    prompt: "«Drei klassische Lernprozesse zum Abbau erlernter Reiz-Reaktions-Kopplungen: wiederholte Darbietung des Auslösereizes ohne ursprüngliche Folge (aktiver Hemmprozess), Verknüpfung mit einer unvereinbaren Gegenreaktion (z. B. Entspannung) sowie umkehrbare Gewöhnung der Orientierungsreaktion.»",
+    aliases: ["extinktion gegenkonditionierung und habituation", "extinktion gegenkonditionierung habituation", "loeschung gegenkonditionierung habituation", "extinktion", "gegenkonditionierung", "habituation", "loeschung"]
+  },
+  d23: {
+    prompt: "«Gezielte, systematische Aufhebung von Vermeidungsverhalten – gestuft oder massiert (Flooding), real, in der Vorstellung oder über Körperempfindungen – zur Realitätsprüfung, Korrektur negativer Erwartungen und Generalisierung.»",
+    aliases: ["exposition und konfrontation", "exposition", "konfrontation", "expositionstherapie", "konfrontationsverfahren", "expositionsbehandlung", "exposition konfrontation"]
+  },
+  d24: {
+    prompt: "«Zwei operante Aufbauverfahren der 1. Welle: gezieltes Planen und Protokollieren positiv erlebter Alltagstätigkeiten gegen Rückzug und Grübeln sowie der systematische Einsatz sozialer, materieller oder tätigkeitsbezogener Belohnungen.»",
+    aliases: ["aktivitaetsaufbau und verstaerkerplaene", "aktivitaetsaufbau", "verstaerkerplaene", "verhaltensaktivierung", "aktivitaetsaufbau verstaerkerplaene", "verstaerkerplan"]
+  },
+  d25: {
+    prompt: "«Kognitive Gesprächstechnik des geleiteten Entdeckens: Die Therapeutin widerlegt Sichtweisen nicht belehrend, sondern führt die Person durch offene Fragen dazu, Denkverzerrungen selbst zu prüfen und glaubwürdigere Bewertungen zu entwickeln.»",
+    aliases: ["sokratischer dialog", "sokratische gespraechsfuehrung", "geleitetes entdecken", "sokratisches fragen", "sokratischer dialog 2 welle"]
+  },
+  d26: {
+    prompt: "«Strukturierte Arbeitsblatt-Technik der kognitiven Umstrukturierung in sieben Schritten: Ausgangslage, Gefühlsstärke (0–100%), automatischer «heisser» Gedanke, Belege dafür, Belege dagegen, ausgewogener Alternativgedanke und erneute Gefühlsbewertung.»",
+    aliases: ["7-spalten-gedankenprotokoll", "7 spalten gedankenprotokoll", "sieben-spalten-protokoll", "7 spalten protokoll", "gedankenprotokoll", "spaltentechnik", "gedankentagebuch", "7 spalten technik", "sieben spalten gedankenprotokoll"]
+  },
+  d27: {
+    prompt: "«Geplantes praktisches Ausprobieren einer schemakonträren Handlung im Alltag, um überdauernde Befürchtungen empirisch zu überprüfen und nicht nur verstandesmässiges, sondern auch emotionales Umlernen zu ermöglichen.»",
+    aliases: ["verhaltensexperiment", "realitaetstest", "verhaltensexperiment realitaetstest", "verhaltensexperimente", "realitaetspruefung", "empirischer realitaetstest"]
+  },
+  d28: {
+    prompt: "«Gezieltes verhaltenssteuerndes inneres Sprechen in vier aufeinanderfolgenden Phasen: vorbereitende Orientierung und Planung, Abrufen eigener Bewältigungsmöglichkeiten, Ermutigung zum Durchhalten bei Angst sowie abschliessende Bewertung und Selbstbelohnung.»",
+    aliases: ["4 arten der selbstverbalisation", "selbstverbalisation", "selbstinstruktion", "selbstinstruktionstraining", "meichenbaum", "vier arten der selbstverbalisation", "selbstverbalisation nach meichenbaum"]
+  },
+  d29: {
+    prompt: "«Integratives Modell der 3a. Welle mit vier aktuellen Erlebens- und Verhaltenszuständen: verletzte/wütende/glückliche kindliche Anteile (versorgen), fordernde/strafende verinnerlichte Elternanteile (entmachten), dysfunktionale Schutzanteile (abbauen) sowie den gesunden erwachsenen Anteil (stärken).»",
+    aliases: ["schematherapie-modusmodell", "schematherapie modusmodell", "modusmodell", "schematherapie", "modusmodell nach young", "young modusmodell", "schemamodi", "modusarbeit"]
+  },
+  d30: {
+    prompt: "«Zwei-Systeme-Modell der Informationsverarbeitung: Rund 90% laufen evolutionär alt, blitzschnell, automatisch und körperlich-erlebnisorientiert ab, während ca. 10% langsam, bewusst, analytisch und absichtsvoll regulierend arbeiten.»",
+    aliases: ["dual-prozessmodell", "dual prozessmodell", "duales prozessmodell", "typ-1 vs typ-2", "typ 1 vs typ 2", "typ 1 und typ 2", "zwei-systeme-modell", "zwei systeme modell", "dual process model"]
+  },
+  d31: {
+    prompt: "«Absichtsvolle, nicht-wertende Lenkung der Aufmerksamkeit auf den gegenwärtigen Augenblick (nach Kabat-Zinn) – wirksam über Dezentrierung, Verzicht auf automatische Reaktivität, Exposition, psychologische Flexibilität, Werteorientierung und Selbstmitgefühl.»",
+    aliases: ["achtsamkeit", "achtsamkeit und veraenderungsmechanismen", "mindfulness", "achtsamkeitsbasierte verfahren", "kabat-zinn", "achtsamkeit 3b welle"]
+  },
+  d32: {
+    prompt: "«Dialektisches Therapieverfahren aus Validierung und Veränderung: klare Priorisierung von Suizidalität/Selbstverletzung an oberster Stelle, hochgradige Anspannung ab Stufe 70 gezielt mit Notfall-Skills (z. B. 5 Sinne, radikale Akzeptanz) regulieren sowie Kettenanalyse und Tagebuchkarte.»",
+    aliases: ["dbt", "dialektisch-behaviorale therapie", "dialektisch behaviorale therapie", "dbt zielhierarchie", "stresstoleranz", "spannungskurve", "dbt zielhierarchie spannungskurve stresstoleranz", "linehan"]
+  },
+  d33: {
+    prompt: "«Verfahren der 3b. Welle, das psychologische Flexibilität über sechs vernetzte Kernprozesse stärkt: Gedanken als blosse Gedanken betrachten statt mit ihnen zu verschmelzen, innere Erfahrungen annehmen statt sie zu vermeiden, Präsenz, Selbst-als-Kontext und engagiertes Handeln nach persönlichen Leitbildern.»",
+    aliases: ["act", "akzeptanz- und commitmenttherapie", "akzeptanz und commitmenttherapie", "acceptance and commitment therapy", "hexaflex", "kognitive defusion", "act kognitive fusion defusion und werte", "hayes"]
+  },
+  d34: {
+    prompt: "«Zwei gegensätzliche Erklärungsrahmen psychotherapeutischer Wirksamkeit: einmal verordnet die Fachperson spezifische evidenzbasierte Techniken zur Symptomreduktion – im Gegenmodell wirken echte Beziehung, Erwartungen/Allianz und gesundheitsfördernde Handlungen gemeinsam.»",
+    aliases: ["biomedizinisches vs kontextuelles modell", "biomedizinisches und kontextuelles modell", "kontextuelles modell", "wampold", "wampold modell", "biomedizinisch vs kontextuell", "kontextuelles modell wampold"]
+  },
+  d35: {
+    prompt: "«Kombination aus fünf schulenübergreifenden Veränderungsmechanismen (Beziehung, Ressourcenaktivierung, Problemaktualisierung, motivationale Klärung, aktive Problembewältigung) sowie der Verzahnung von Methoden- und Motivationsstrang (Schulte & Eifert).»",
+    aliases: ["5 allgemeine wirkfaktoren", "5 allgemeine wirkfaktoren nach grawe", "allgemeine wirkfaktoren", "wirkfaktoren nach grawe", "grawe wirkfaktoren", "duales modell", "5 wirkfaktoren", "fuenf wirkfaktoren"]
+  },
+  d36: {
+    prompt: "«Verbindung aus sechs interaktionellen Grundmotiven (Anerkennung, Wichtigkeit, Verlässlichkeit, Solidarität, Autonomie, Grenzen – «füttern statt triggern») und vier flexiblen therapeutischen Haltungen – vom nährenden Elternteil über sokratische Lehrperson und Trainer:in bis zur beratenden Expert:in.»",
+    aliases: ["6 beziehungsmotive", "beziehungsmotive", "beziehungsmotive nach sachse", "sachse beziehungsmotive", "ttmc-rollen", "ttmc rollen", "ttmc", "6 beziehungsmotive und ttmc-rollen", "komplementaere beziehungsgestaltung"]
+  }
+};
 
 /* === 3. DATEN FÜR TAB 3 (VERBINDEN, SORTIEREN, MATRIX) === */
 const CONNECT_DECKS = {
@@ -1222,7 +1368,7 @@ const CONNECT_DECKS = {
       ["2. Absichtsbildung (Bewusstsein, aber Ambivalenz)", "Sokratische/r Lehrer:in (Selbst-Neubewertung)"],
       ["3. Vorbereitung (Absicht, Änderung anzugehen)", "Erfahrene/r Trainer:in (Selbstverpflichtung)"],
       ["4. Handlung (aktive Schritte zur Veränderung)", "Beratende/r Experte:in (korrektive Erfahrungen)"],
-      ["5. Aufrechterhaltung (stabile neü Muster)", "Beratende/r Experte:in (Selbststärkung, Prophylaxe)"],
+      ["5. Aufrechterhaltung (stabile neue Muster)", "Beratende/r Experte:in (Selbststärkung, Prophylaxe)"],
       ["Widerstand / Stagnation im Prozess", "Beziehungskredit aufbauen (Validierung & Akzeptanz)"]
     ]
   },
@@ -1358,7 +1504,7 @@ const DUEL_ITEMS = [
     q:"Ein Phobiker wird schrittweise mit dem gefürchteten Reiz (Pferd) konfrontiert und koppelt diesen gleichzeitig gezielt mit tiefer Entspannung.",
     ans:1,
     hint:"Wird der CS einfach ohne UCS gezeigt oder aktiv mit einem gegenteiligen Reiz gekoppelt?",
-    cmp:["Wiederholte Darbietung des CS ohne UCS (aktiver Hemmprozess, spontane Erholung möglich).", "Koppelung des CS mit einem antagonistischen UCS (z. B. Entspannung), um eine neü Reaktion zu lernen."]
+    cmp:["Wiederholte Darbietung des CS ohne UCS (aktiver Hemmprozess, spontane Erholung möglich).", "Koppelung des CS mit einem antagonistischen UCS (z. B. Entspannung), um eine neue Reaktion zu lernen."]
   },
   {
     pair:["Prädisponierender Faktor", "Auslösender Faktor"],
@@ -1372,7 +1518,7 @@ const DUEL_ITEMS = [
     q:"Eine Patientin möchte sich unbedingt von ihren Eltern abgrenzen (Autonomie), hat aber gleichzeitig panische Angst, deren Liebe zu verlieren (Bindung).",
     ans:1,
     hint:"Widerspruch zwischen Erfahrung und Schema ODER Konflikt zwischen zwei Schemata?",
-    cmp:["Aktuelle Erfahrung stimmt nicht mit den eigenen motivationalen Schemata überein.", "Zwei gleichzeitig aktivierte motivationale Schemata stehen in direktem Konflikt züinander."]
+    cmp:["Aktuelle Erfahrung stimmt nicht mit den eigenen motivationalen Schemata überein.", "Zwei gleichzeitig aktivierte motivationale Schemata stehen in direktem Konflikt zueinander."]
   },
   {
     pair:["Kognitive Ebene (R_kog)", "Emotionale Ebene (R_emo)"],
@@ -1521,7 +1667,7 @@ const CASES = [
       res_s:{ l:"Soziale Ressourcen", m:"Engagement der Adoptiveltern, genügend gute Erziehungskompetenzen", kw:["eltern","engagement","erziehung"] },
       w1_1:{ l:"1. Welle – Intervention 1 + Ziel", m:"Stimuluskontrolle: keine scharfen Gegenstände im Zimmer horten", kw:["stimuluskontrolle","scharf","kling","entfern"] },
       w1_2:{ l:"1. Welle – Intervention 2 + Ziel", m:"Habituation / Skillstraining: Coping mit Drang & Alternativverhalten", kw:["habituation","skill","alternativ","drang"] },
-      w2_1:{ l:"2. Welle – Intervention 1 + Ziel", m:"Psychödukation & Kognitive Umstrukturierung: Einsicht stärken, Grundannahmen hinterfragen", kw:["psychödukation","kognitiv","umstruktur","grundannahm","hinterfrag"] },
+      w2_1:{ l:"2. Welle – Intervention 1 + Ziel", m:"Psychoedukation & Kognitive Umstrukturierung: Einsicht stärken, Grundannahmen hinterfragen", kw:["psychoedukation","kognitiv","umstruktur","grundannahm","hinterfrag"] },
       w2_2:{ l:"2. Welle – Intervention 2 + Ziel", m:"Ressourcenaktivierung & Elternunterstützung im Umgang mit SVV", kw:["ressource","eltern","unterstütz"] },
       w3_1:{ l:"3. Welle – Intervention 1 + Ziel", m:"Achtsamkeit & DBT-Stresstoleranzskills: Distanzierung & Spannungsregulation", kw:["achtsamkeit","dbt","stresstoleranz","distanz","spannung"] },
       w3_2:{ l:"3. Welle – Intervention 2 + Ziel", m:"Akzeptanz & Werteorientierung (ACT): Orientierung an eigenen Werten (Reisen/Musik)", kw:["akzeptanz","wert","act"] },
@@ -1537,7 +1683,7 @@ const CASES = [
       k6:[ {t:"Verwahrlosung & desolates Kinderheim",ok:true}, {t:"Inkonsequente Mutter, abwesender Vater & Ausgrenzung Peers",ok:true}, {t:"Freude an Musik und Tanzen",ok:false} ],
       k7:[ {t:"Bindung (Verwahrlosung, Konkurrenz Bruder)",ok:true}, {t:"Selbstwert (Ausgrenzung seit Kindergarten)",ok:true}, {t:"Kontrolle (inkonsequente Erziehung/Regulation)",ok:true}, {t:"Autonomie (Unterwerfung aus Verlustangst)",ok:true} ],
       k8:[ {t:"Chronifizierung & 3. stationäre Krise",ok:true}, {t:"Belastung Eltern & Androhung Heimunterbringung",ok:true}, {t:"Adoption im Säuglingsalter",ok:false} ],
-      k9:[ {t:"Ressourcen: Tanzen/Musik/Reisen + Elternengagement",ok:true}, {t:"1. Welle: Stimuluskontrolle & Habituation/Skillstraining",ok:true}, {t:"2. Welle: Psychödukation/Kognitive Umstrukturierung & Ressourcenaktivierung",ok:true}, {t:"3. Welle: Achtsamkeit/DBT-Skills & ACT-Werteorientierung",ok:true}, {t:"Direktive Konfrontation ohne Validierung",ok:false} ],
+      k9:[ {t:"Ressourcen: Tanzen/Musik/Reisen + Elternengagement",ok:true}, {t:"1. Welle: Stimuluskontrolle & Habituation/Skillstraining",ok:true}, {t:"2. Welle: Psychoedukation/Kognitive Umstrukturierung & Ressourcenaktivierung",ok:true}, {t:"3. Welle: Achtsamkeit/DBT-Skills & ACT-Werteorientierung",ok:true}, {t:"Direktive Konfrontation ohne Validierung",ok:false} ],
       k10:[ {t:"Motivorientiert: Wichtigkeit, Verlässlichkeit, Anerkennung",ok:true}, {t:"Rolle: Ambivalenz beachten & emotionale Not validieren",ok:true}, {t:"Beziehung ignorieren und nur Technik verordnen",ok:false} ]
     },
     transfer: [
@@ -1642,7 +1788,7 @@ const CASES = [
       s_int2:{ l:"S-Internal 2", m:"Grunderschöpfung und Angst vor negativer Bewertung", kw:["erschöpf","angst","bewert"] },
       s_ext1:{ l:"S-External 1", m:"Berufliche Teambesprechung zur Urlaubsplanung", kw:["team","besprech","urlaub"] },
       s_ext2:{ l:"S-External 2", m:"Kolleginnen möchten ebenfalls in den Sommerferien Urlaub", kw:["kolleg","sommer","ferien","konflikt"] },
-      r_kog:{ l:"R-Kognitiv", m:"'Jetzt sind sie saür', 'Ich bin viel zu egoistisch', 'Ich muss mich noch mehr anstrengen'", kw:["saür","egoistisch","anstreng","rabenmutter"] },
+      r_kog:{ l:"R-Kognitiv", m:"'Jetzt sind sie sauer', 'Ich bin viel zu egoistisch', 'Ich muss mich noch mehr anstrengen'", kw:["sauer","egoistisch","anstreng","rabenmutter"] },
       r_emo:{ l:"R-Emotional", m:"Schuldgefühle, schlechtes Gewissen, Angst vor Ablehnung", kw:["schuld","gewissen","angst","ablehnung"] },
       r_phy:{ l:"R-Physiologisch", m:"Anspannung, Unruhe, Nervosität, Nackenverspannungen, Bluthochdruck", kw:["anspannung","unruhe","nervos","nacken","blutdruck"] },
       r_mot:{ l:"R-Motorisch", m:"Schweigen, zu Boden schauen, späteres Grübeln & Überstunden, sozialer Rückzug", kw:["schweig","boden","grübel","mehr arbeit","rückzug"] },
@@ -1656,7 +1802,7 @@ const CASES = [
       c_le_n:{ l:"C lang extern -", m:"Keine Überprüfung ihrer Annahmen, Überlastung & Konflikte in Familie", kw:["überprüf","familie","kinder","überlast"] },
       o_ga1:{ l:"Grundannahme 1", m:"'Ich bin eine schlechte Altenpflegerin, Mutter und Ehefrau.'", kw:["schlecht","mutter","pflegerin"] },
       o_ga2:{ l:"Grundannahme 2", m:"'Ich muss perfekt funktionieren und darf keine eigenen Bedürfnisse haben.'", kw:["perfekt","bedürfnis","egoistisch","muss"] },
-      o_ga3:{ l:"Grundannahme 3", m:"'Wenn ich mich abgrenze, werde ich abgelehnt.'", kw:["abgrenz","ablehn","saür"] },
+      o_ga3:{ l:"Grundannahme 3", m:"'Wenn ich mich abgrenze, werde ich abgelehnt.'", kw:["abgrenz","ablehn","sauer"] },
       o_bs1:{ l:"Bewältigungsstrategie 1 (+ Bedürfnis)", m:"Konfliktvermeidung/Schweigen (Flight/Freeze; Bindung)", kw:["vermeid","schweig","bindung","freeze","flight"] },
       o_bs2:{ l:"Bewältigungsstrategie 2 (+ Bedürfnis)", m:"Überdurchschnittliche Leistung/Überkompensation (Selbstwert & Kontrolle)", kw:["leistung","mehr arbeit","kompens","selbstwert","kontrolle"] },
       o_bs3:{ l:"Bewältigungsstrategie 3 (+ Bedürfnis)", m:"Sozialer Rückzug von Familie/Ehemann (Schutz vor Überforderung/Autonomie)", kw:["rückzug","ruhe","autonomie"] },
@@ -1666,7 +1812,7 @@ const CASES = [
       uf2:{ l:"Umweltfaktor 2", m:"Chronischer Zeitdruck und hohe Arbeitsbelastung in der Altenpflege", kw:["zeitdruck","arbeit","pflege","belast"] },
       gb_bin:{ l:"Grundbedürfnis Bindung", m:"Angst vor Ablehnung durch Kolleginnen, Rückzug vom Ehemann", kw:["ablehnung","kolleg","ehemann","rückzug"] },
       gb_sw:{ l:"Grundbedürfnis Selbstwert", m:"Globale Selbstabwertung ('Rabenmutter', 'schlechte Pflegerin')", kw:["rabenmutter","abwert","schlecht","selbstwert"] },
-      gb_kon:{ l:"Grundbedürfnis Kontrolle/Orientierung", m:"Gefühl 'alles wächst über den Kopf', daürnder Zeitdruck", kw:["kopf","zeitdruck","überforder"] },
+      gb_kon:{ l:"Grundbedürfnis Kontrolle/Orientierung", m:"Gefühl 'alles wächst über den Kopf', dauernder Zeitdruck", kw:["kopf","zeitdruck","überforder"] },
       gb_aut:{ l:"Grundbedürfnis Autonomie", m:"Eigene Wünsche (Urlaub, Pause) werden unterdrückt", kw:["urlaub","wunsch","unterdrück","eigen"] },
       af1:{ l:"Auslösender Faktor 1", m:"Anhaltende Überlastung bei der Arbeit & Urlaubskonflikt im Team", kw:["überlast","arbeit","urlaub","team"] },
       af2:{ l:"Auslösender Faktor 2", m:"Zunehmende Erschöpfung mit lautem Reagieren bei Kindern & Arztbesuch", kw:["erschöpf","kinder","laut","arzt"] },
@@ -1695,7 +1841,7 @@ const CASES = [
     },
     transfer: [
       { q:"Welcher logische Fehler nach Beck zeigt sich in 'Wenn ich nicht immer ausgeglichen bin, bin ich eine schlechte Mutter'?", opts:["Dichotomes Denken (Schwarz-Weiss-Denken)","Personalisieren","Maximieren"], ans:0, exp:"Nur zwei extreme Kategorien (immer ausgeglichen vs. schlechte Mutter) ohne Abstufungen." },
-      { q:"Warum ist bei Frau A. zu Beginn eine empathisch-validierende Haltung wichtiger als sofortiges Fordern?", opts:["Weil sie im Beruf und Alltag bereits permanent gefordert wird und Entlastung braucht","Weil sie gar keine Problemeinsicht hat","Weil Verhaltenstherapie nie anleitend arbeitet"], ans:0, exp:"Funktional-flexible Beziehungsgestaltung (Lammers 2017): Wer daürnd gefordert wird, braucht zuerst Verständnis/Entlastung." }
+      { q:"Warum ist bei Frau A. zu Beginn eine empathisch-validierende Haltung wichtiger als sofortiges Fordern?", opts:["Weil sie im Beruf und Alltag bereits permanent gefordert wird und Entlastung braucht","Weil sie gar keine Problemeinsicht hat","Weil Verhaltenstherapie nie anleitend arbeitet"], ans:0, exp:"Funktional-flexible Beziehungsgestaltung (Lammers 2017): Wer dauernd gefordert wird, braucht zuerst Verständnis/Entlastung." }
     ]
   },
   {
@@ -1751,7 +1897,7 @@ const CASES = [
       res_s:{ l:"Soziale Ressourcen", m:"Unterstützende Familie (bei Klärung von Grenzen)", kw:["familie","eltern","unterstütz"] },
       w1_1:{ l:"1. Welle – Intervention 1 + Ziel", m:"Exposition mit Reaktionsverhinderung (ERP): Gemeinsame Mahlzeiten ohne Neutralisieren", kw:["exposition","reaktionsverhinderung","mahlzeit","neutralis"] },
       w1_2:{ l:"1. Welle – Intervention 2 + Ziel", m:"Aktivitätsaufbau ausserhalb des Elternhauses (soziale Kontakte fördern)", kw:["aktivität","kontakt","ausserhalb"] },
-      w2_1:{ l:"2. Welle – Intervention 1 + Ziel", m:"Psychödukation & Entpathologisierung: Aggressive Gedanken sind häufig & kein Handlungsbeweis", kw:["psychödukation","entpatholog","häufig","normal"] },
+      w2_1:{ l:"2. Welle – Intervention 1 + Ziel", m:"Psychoedukation & Entpathologisierung: Aggressive Gedanken sind häufig & kein Handlungsbeweis", kw:["psychoedukation","entpatholog","häufig","normal"] },
       w2_2:{ l:"2. Welle – Intervention 2 + Ziel", m:"Verhaltensexperiment ('Rosa Kaninchen'): Paradoxie der Gedankenunterdrückung erleben", kw:["verhaltensexperiment","kaninchen","unterdrück","paradox"] },
       w3_1:{ l:"3. Welle – Intervention 1 + Ziel", m:"ACT Kognitive Defusion: Gedanken als Gedanken beobachten statt Fusion ('Gedanke = Tat')", kw:["defusion","act","fusion","beobacht"] },
       w3_2:{ l:"3. Welle – Intervention 2 + Ziel", m:"Achtsamkeit & Wertearbeit: Eigene Autonomie-Werte (Ablösung) entwickeln", kw:["achtsamkeit","wert","autonomie","ablösung"] },
@@ -1827,7 +1973,7 @@ const CASES = [
       res_s:{ l:"Soziale Ressourcen", m:"Guter, unterstützender Freundeskreis", kw:["freund"] },
       w1_1:{ l:"1. Welle – Intervention 1 + Ziel", m:"Exposition (interozeptiv & in vivo im ÖV ohne Flucht): Habituation & Abbau Vermeidung", kw:["exposition","in vivo","interozeptiv","habituation","zug"] },
       w1_2:{ l:"1. Welle – Intervention 2 + Ziel", m:"Progressive Muskelrelaxation (PMR): Basisanspannung senken", kw:["pmr","entspannung","anspannung"] },
-      w2_1:{ l:"2. Welle – Intervention 1 + Ziel", m:"Sokratischer Dialog & Psychödukation (Teufelskreis Angst): Katastrophengedanken prüfen", kw:["sokratisch","psychödukation","teufelskreis","katastroph"] },
+      w2_1:{ l:"2. Welle – Intervention 1 + Ziel", m:"Sokratischer Dialog & Psychoedukation (Teufelskreis Angst): Katastrophengedanken prüfen", kw:["sokratisch","psychoedukation","teufelskreis","katastroph"] },
       w2_2:{ l:"2. Welle – Intervention 2 + Ziel", m:"Verhaltensexperiment & Selbstverbalisation (Meichenbaum): 'Herzrasen ist ungefährlich' erleben", kw:["verhaltensexperiment","selbstverbalisation","meichenbaum","erleb"] },
       w3_1:{ l:"3. Welle – Intervention 1 + Ziel", m:"Achtsamkeit (Körperwahrnehmung ohne Bewertung): Puls beobachten ohne Panikspirale", kw:["achtsamkeit","beobacht","nicht wertend","puls"] },
       w3_2:{ l:"3. Welle – Intervention 2 + Ziel", m:"ACT Akzeptanz & Werteorientierung: Angst akzeptieren für den Wert Freiheit/Studium", kw:["act","akzeptanz","wert","freiheit","studium"] },
@@ -1961,7 +2107,7 @@ const COMPARE_CARDS = [
   },
   {
     title:"Beck vs. Ellis vs. Meichenbaum (2. Welle)",
-    q:"Wer entwickelte das Stressimpfungstraining und die 4 Arten verhaltenssteürnder Selbstverbalisationen?",
+    q:"Wer entwickelte das Stressimpfungstraining und die 4 Arten verhaltenssteuernder Selbstverbalisationen?",
     opts:["Aaron Beck","Albert Ellis","Donald Meichenbaum"], ans:2,
     leftTitle:"Beck & Ellis", left:["Beck: Kognitive Triade, automatische Gedanken, 6 logische Fehler, 7-Spalten-Protokoll, Sokratischer Dialog.","Ellis (REVT): 3 dogmatische Imperative ('Muss'), Disputation, Symptom Stress."],
     rightTitle:"Meichenbaum", right:["Selbstverbalisationstherapie & Stressimpfungstraining.","4 Arten: Orientierung, Bewältigung, Ermutigung/Aushalten, Bewertung/Verstärkung.","Training über Modelllernen, Rollenspiel und Realsituation."]
@@ -1984,7 +2130,7 @@ const SPRINT_DECK = [
   { q:"7-Spalten-Gedankenprotokoll", opts:["1. Welle","2. Welle","3a. Welle","3b. Welle"], ans:1, hint:"Beck: Heisser Gedanke, Pro/Contra, neuer Gedanke." },
   { q:"Verhaltensexperiment / Realitätstest", opts:["1. Welle","2. Welle","3a. Welle","3b. Welle"], ans:1, hint:"Schemakonträre Erfahrung testen." },
   { q:"3 Imperative & Symptom Stress (Ellis)", opts:["1. Welle","2. Welle","3a. Welle","3b. Welle"], ans:1, hint:"Rational-Emotive Verhaltenstherapie." },
-  { q:"4 Selbstverbalisationen (Meichenbaum)", opts:["1. Welle","2. Welle","3a. Welle","3b. Welle"], ans:1, hint:"Verhaltenssteürndes inneres Sprechen." },
+  { q:"4 Selbstverbalisationen (Meichenbaum)", opts:["1. Welle","2. Welle","3a. Welle","3b. Welle"], ans:1, hint:"Verhaltenssteuerndes inneres Sprechen." },
   { q:"Modusmodell & Stühlearbeit (Young)", opts:["1. Welle","2. Welle","3a. Welle","3b. Welle"], ans:2, hint:"Schematherapie / emotionsfokussiert." },
   { q:"Primäre vs. sekundäre Emotionen (Greenberg)", opts:["1. Welle","2. Welle","3a. Welle","3b. Welle"], ans:2, hint:"Emotionsfokussierte Therapie." },
   { q:"DBT-Spannungskurve & Stresstoleranzskills", opts:["1. Welle","2. Welle","3a. Welle","3b. Welle"], ans:3, hint:"Linehan, ab Stufe 70." },
@@ -2014,6 +2160,7 @@ const DEFAULT_STATE = {
   defStatus: {},      // id -> 'sicher'|'unsicher'|'wiederholen'
   subStatus: {},      // subappId -> 'sicher'|'unsicher'|'wiederholen'
   defIdx: 0,
+  defDir: "fwd",      // 'fwd' | 'rev'
   ftStatus: {},       // ftId -> 'sicher'|'unsicher'|'wiederholen'
   caseIdx: 0,         // sequenzieller Fall-Index 0..5
   caseDone: {},       // caseId -> { score, pct, date }
@@ -2103,6 +2250,10 @@ function updateHeader() {
 }
 
 function showView(view) {
+  if (view === "defs") {
+    BOARD_SUB = "defs";
+    view = "board";
+  }
   CURRENT_VIEW = view;
   const views = ["start","board","defs","sys","duel","cases","sprint"];
   views.forEach(v => document.getElementById("view-"+v).classList.toggle("hidden", v !== view));
@@ -2112,7 +2263,6 @@ function showView(view) {
   });
   if (view === "start") renderStart();
   if (view === "board") renderBoard();
-  if (view === "defs") renderDefs();
   if (view === "sys") renderSys();
   if (view === "duel") renderDuel();
   if (view === "cases") renderCases();
@@ -2226,7 +2376,8 @@ function start30ExamFromStart() {
 /* =========================================================================
    TAB 1: 10-KACHEL-BOARD & KACHEL-DETAIL-STUDIO
    ========================================================================= */
-let BOARD_MODE = "grid"; // grid | mindmap
+let BOARD_SUB = "overview"; // overview | defs
+let BOARD_MODE = "mindmap"; // mindmap | grid
 let BOARD_FILTER = "alle";
 let BOARD_SEARCH = "";
 let ACTIVE_KACHEL = null;
@@ -2238,39 +2389,62 @@ function getKachelProgress(k) {
   return { done, total, pct: Math.round(done/total*100) };
 }
 
+function renderBoardSubtabsHtml() {
+  return `
+    <div class="subtabs" style="margin-bottom:14px;">
+      <button type="button" class="stab ${BOARD_SUB === "overview" ? "act" : ""}" onclick="BOARD_SUB='overview';ACTIVE_KACHEL=null;renderBoard()">🗺️ Übersicht</button>
+      <button type="button" class="stab ${BOARD_SUB === "defs" ? "act" : ""}" onclick="BOARD_SUB='defs';ACTIVE_KACHEL=null;renderBoard()">✍️ KVT Definitions-Check (1–${DEFINITIONS.length})</button>
+    </div>
+  `;
+}
+
 function renderBoard() {
   const el = document.getElementById("view-board");
-  if (ACTIVE_KACHEL) { renderKachelStudio(el); return; }
+  if (BOARD_SUB === "defs") {
+    el.innerHTML = renderBoardSubtabsHtml() + `<div id="kvt-defs-mount"></div>`;
+    renderDefs();
+    return;
+  }
+  if (ACTIVE_KACHEL) {
+    el.innerHTML = renderBoardSubtabsHtml() + `<div id="kvt-studio-mount"></div>`;
+    renderKachelStudio(document.getElementById("kvt-studio-mount"));
+    return;
+  }
 
   const q = norm(BOARD_SEARCH);
   const blocks = [
-    { id:"situativ", title:"Situative Analyse (SORKC)", color:"var(--situativ)" },
-    { id:"kontext", title:"Kontextuelle Analyse (Makro)", color:"var(--kontext)" },
-    { id:"therapie", title:"Therapieplanung (inkl. Ressourcen) & Beziehungsgestaltung", color:"var(--therapie)" }
+    { id:"situativ", title:"Situative Analyse (SORKC)", color:"#4f46e5", bg:"#eef2ff", bd:"#c7d2fe" },
+    { id:"kontext", title:"Kontextuelle Analyse (Makro)", color:"#d97706", bg:"#fffbeb", bd:"#fde68a" },
+    { id:"therapie", title:"Therapieplanung (inkl. Ressourcen) & Beziehungsgestaltung", color:"#059669", bg:"#ecfdf5", bd:"#a7f3d0" }
   ];
+  const showRadial = BOARD_MODE === "mindmap" && !q && BOARD_FILTER === "alle";
+  const allSubsCount = KACHELN.reduce((acc, k) => acc + k.subapps.length, 0);
 
   let bodyHtml = "";
-  if (BOARD_MODE === "mindmap") {
+  if (showRadial) {
     bodyHtml = renderMindmapHtml();
   } else {
+    let matchedCount = 0;
+    let blocksHtml = "";
     blocks.forEach(blk => {
       const ks = KACHELN.filter(k => k.block === blk.id).filter(k => {
-        if (q && !norm(k.title + " " + k.summary + " " + k.subapps.map(s=>s.title).join(" ")).includes(q)) return false;
+        if (q && !norm(k.title + " " + k.summary + " " + k.subapps.map(s => s.title + " " + (s.def||[]).join(" ")).join(" ")).includes(q)) return false;
         if (BOARD_FILTER === "alle") return true;
-        return k.subapps.some(s => (STATE.subStatus[s.id]||"") === BOARD_FILTER);
+        return k.subapps.some(s => (STATE.subStatus[s.id] || "offen") === BOARD_FILTER);
       });
       if (!ks.length) return;
-      bodyHtml += `
+      matchedCount += ks.length;
+      blocksHtml += `
         <div class="block-section">
           <div class="block-header"><span class="block-dot" style="background:${blk.color}"></span>${blk.title}</div>
           <div class="kachel-grid">
             ${ks.map(k => {
               const p = getKachelProgress(k);
               return `
-                <div class="kachel-card blk-${k.block}" onclick="openKachel('${k.id}')">
+                <div class="kachel-card blk-${k.block}" style="background:${blk.bg};border-color:${blk.bd};" onclick="openKachel('${k.id}')">
                   <div class="kachel-top">
                     <div>
-                      <div class="kachel-num">KACHEL ${k.num}</div>
+                      <div class="kachel-num" style="color:${blk.color};">KACHEL ${k.num}</div>
                       <h3 class="kachel-title">${esc(k.title)}</h3>
                     </div>
                     <span class="slot-badge">${esc(k.slotBadge)}</span>
@@ -2279,8 +2453,8 @@ function renderBoard() {
                   <div class="chip-row">
                     ${k.subapps.map(s => {
                       const st = STATE.subStatus[s.id];
-                      const dot = st==="sicher" ? "✓ " : st==="unsicher" ? "? " : st==="wiederholen" ? "! " : "";
-                      return `<span class="chip">${dot}${esc(s.title)}</span>`;
+                      const dot = st==="sicher" ? "✅ " : st==="unsicher" ? "⚠️ " : st==="wiederholen" ? "🔁 " : "";
+                      return `<span class="chip" style="background:rgba(255,255,255,0.85);">${dot}${esc(s.title)}</span>`;
                     }).join("")}
                   </div>
                   <div class="progress-wrap" style="margin-top:auto; width:100%;">
@@ -2294,54 +2468,321 @@ function renderBoard() {
         </div>
       `;
     });
+    bodyHtml = `
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:0.85rem;">
+          <h3 style="margin:0;font-size:0.95rem;">Kacheln (${matchedCount} von ${KACHELN.length})</h3>
+          <span class="muted" style="font-size:0.78rem;">Status wird automatisch gespeichert</span>
+        </div>
+        ${blocksHtml || '<p class="muted" style="text-align:center;padding:1.5rem 0;">Keine Treffer für diesen Filter.</p>'}
+      </div>
+    `;
   }
 
   el.innerHTML = `
-    <div class="board-controls">
-      <div class="flex-row">
-        <button class="${BOARD_MODE==='grid'?'primary':''} sm" onclick="BOARD_MODE='grid';renderBoard()">10-Kachel-Grid</button>
-        <button class="${BOARD_MODE==='mindmap'?'primary':''} sm" onclick="BOARD_MODE='mindmap';renderBoard()">Radial-Mindmap (Grawe)</button>
-      </div>
-      <div class="flex-row">
-        <input type="text" placeholder="Kachel oder Unterapp suchen..." value="${esc(BOARD_SEARCH)}" oninput="BOARD_SEARCH=this.value;renderBoard()" style="min-width:210px;">
-        <select onchange="BOARD_FILTER=this.value;renderBoard()">
-          <option value="alle" ${BOARD_FILTER==='alle'?'selected':''}>Alle Status</option>
-          <option value="sicher" ${BOARD_FILTER==='sicher'?'selected':''}>Sicher</option>
-          <option value="unsicher" ${BOARD_FILTER==='unsicher'?'selected':''}>Unsicher</option>
-          <option value="wiederholen" ${BOARD_FILTER==='wiederholen'?'selected':''}>Wiederholen</option>
-        </select>
-        <button class="danger sm" onclick="resetBoardStatus()">Board-Status zurücksetzen</button>
+    ${renderBoardSubtabsHtml()}
+    <div class="card" style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1rem;">
+      <input id="kvt-mm-search" type="text" placeholder="🔍 Alle ${KACHELN.length} Kacheln &amp; ${allSubsCount} Unterapps durchsuchen (Titel, Definition)..." value="${esc(BOARD_SEARCH)}" style="width:100%;padding:0.62rem 0.9rem;border-radius:12px;border:1px solid #cbd5e1;font-size:0.88rem;">
+      <div class="flex-row" style="gap:0.45rem;">
+        ${[["alle","Alle"],["offen","Offen"],["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([k,l]) => `
+          <button data-kvt-flt="${k}" style="padding:0.44rem 0.85rem;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid ${BOARD_FILTER===k?"#005a9c":"#e2e8f0"};background:${BOARD_FILTER===k?"#005a9c":"#f8fafc"};color:${BOARD_FILTER===k?"#ffffff":"#475569"};">${l}</button>
+        `).join("")}
+        <button id="kvt-layout-btn" style="padding:0.44rem 0.85rem;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid #99f6e4;background:#f0fdfa;color:#115e59;">
+          ${BOARD_MODE==="mindmap"?"⊞ Kachel-Ansicht":"🕸️ Radial-Mindmap"}
+        </button>
       </div>
     </div>
-    ${bodyHtml || '<div class="card muted">Keine Kacheln für diesen Filter gefunden.</div>'}
+    ${bodyHtml}
+  `;
+
+  const inp = document.getElementById("kvt-mm-search");
+  if (inp) {
+    inp.oninput = e => {
+      BOARD_SEARCH = e.target.value;
+      renderBoard();
+      const x = document.getElementById("kvt-mm-search");
+      if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); }
+    };
+  }
+  el.querySelectorAll("[data-kvt-flt]").forEach(b => b.onclick = () => { BOARD_FILTER = b.dataset.kvtFlt; renderBoard(); });
+  const lb = document.getElementById("kvt-layout-btn");
+  if (lb) lb.onclick = () => { BOARD_MODE = BOARD_MODE === "mindmap" ? "grid" : "mindmap"; renderBoard(); };
+}
+
+const KVT_MM = { activeK: null, activeSub: null, tipMap: {} };
+
+function buildKvtMmTip(x, y, text, color) {
+  if (!text) return "";
+  const vw = 1260, vh = 830;
+  const label = text.length > 46 ? text.slice(0, 44) + "…" : text;
+  const w = Math.max(100, Math.round(label.length * 6.9 + 24));
+  const h = 28;
+  const pad = 10;
+  let tx = x - w / 2;
+  if (tx < pad) tx = pad;
+  if (tx + w > vw - pad) tx = vw - pad - w;
+  let ty = y - 22 - h;
+  if (ty < pad) ty = y + 20;
+  if (ty + h > vh - pad) ty = vh - pad - h;
+  return `<g style="pointer-events:none;">
+    <rect x="${tx + 1}" y="${ty + 2}" width="${w}" height="${h}" rx="9" fill="#0f172a" opacity="0.16"/>
+    <rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="9" fill="#0f172a" stroke="${color || '#ffffff'}" stroke-width="1.8"/>
+    <text x="${tx + w / 2}" y="${ty + 18}" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">${esc(label)}</text>
+  </g>`;
+}
+
+const KVT_BLK_STYLE = {
+  situativ: { color:"#4f46e5", bg:"#eef2ff", bd:"#c7d2fe" },
+  kontext:  { color:"#d97706", bg:"#fffbeb", bd:"#fde68a" },
+  therapie: { color:"#059669", bg:"#ecfdf5", bd:"#a7f3d0" }
+};
+
+function renderKvtSubCard(k, sub, si) {
+  const bs = KVT_BLK_STYLE[k.block] || { color:"#005a9c", bg:"#f0f9ff", bd:"#bae6fd" };
+  const st = STATE.subStatus[sub.id] || "offen";
+  const isSel = KVT_MM.activeK === k.id && KVT_MM.activeSub === si;
+  return `
+    <div style="background:${bs.bg};border:1px solid ${isSel ? "#005a9c" : bs.bd};border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;${isSel ? "box-shadow:0 0 0 2px rgba(0,90,156,0.22);" : ""}">
+      <div style="cursor:pointer;" onclick="kvtMmSelectSub('${k.id}',${si})">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <span style="font-weight:800;font-size:0.88rem;color:#0f172a;">${k.num}.${si + 1} ${esc(sub.title)}</span>
+          <button type="button" class="xs" onclick="event.stopPropagation();openKachelSub('${k.id}',${si})" style="flex-shrink:0;">Öffnen →</button>
+        </div>
+        ${sub.def && sub.def.length ? `<p style="margin:6px 0 0 0;font-size:0.78rem;color:#334155;line-height:1.45;">${esc(sub.def[0])}</p>` : ""}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding-top:8px;border-top:1px solid rgba(15,23,42,0.07);">
+        <span style="font-size:0.72rem;font-weight:700;color:${bs.color};">Kachel ${k.num}</span>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          ${[["sicher","Sicher ✅","#16a34a"],["unsicher","Unsicher ⚠️","#d97706"],["wiederholen","Wdh. 🔁","#dc2626"]].map(([v,l,c]) =>
+            `<button type="button" onclick="event.stopPropagation();setSubStatus('${sub.id}','${v}')" style="padding:4px 8px;border-radius:8px;font-size:0.7rem;font-weight:700;border:1px solid ${st===v?c:"#cbd5e1"};background:${st===v?c:"rgba(255,255,255,0.85)"};color:${st===v?"#ffffff":"#475569"};cursor:pointer;">${l}</button>`).join("")}
+        </div>
+      </div>
+    </div>
   `;
 }
 
-function renderMindmapHtml() {
-  const cx = 480, cy = 250, rx = 340, ry = 185;
-  const nodes = KACHELN.map((k, i) => {
-    const angle = (-Math.PI/2) + (i * 2 * Math.PI / KACHELN.length);
-    return { k, x: cx + rx * Math.cos(angle), y: cy + ry * Math.sin(angle) };
+function renderKvtMmBelowHtml() {
+  if (!KVT_MM.activeK) return "";
+  const k = KACHELN.find(x => x.id === KVT_MM.activeK);
+  if (!k) return "";
+  const bs = KVT_BLK_STYLE[k.block] || { color:"#005a9c", bg:"#f0f9ff", bd:"#bae6fd" };
+
+  if (KVT_MM.activeSub !== null) {
+    const sub = k.subapps[KVT_MM.activeSub] || k.subapps[0];
+    const st = STATE.subStatus[sub.id] || "offen";
+    return `
+      <div style="margin-top:0.9rem;padding:1.1rem 1.25rem;border-radius:14px;border:2px solid ${bs.color};background:#ffffff;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0.6rem;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:0.76rem;font-weight:800;padding:3px 10px;border-radius:999px;background:${bs.bg};color:${bs.color};">Kachel ${k.num} · ${esc(k.title)}</span>
+            <button type="button" class="xs" onclick="kvtMmSelectKachel('${k.id}')">← Alle in Kachel ${k.num}</button>
+          </div>
+          <button type="button" class="sm primary" onclick="openKachelSub('${k.id}',${KVT_MM.activeSub})">Unterapp öffnen →</button>
+        </div>
+        <h3 style="margin:0.35rem 0 0.5rem 0;font-size:1.08rem;color:#0f172a;">${k.num}.${KVT_MM.activeSub + 1} ${esc(sub.title)}</h3>
+        <div style="background:${bs.bg};border:1px solid ${bs.bd};border-radius:11px;padding:10px 14px;margin-bottom:0.75rem;">
+          <ul style="margin:0 0 0 1.1rem;font-size:0.84rem;color:#1e293b;line-height:1.5;">${sub.def.map(d => `<li>${esc(d)}</li>`).join("")}</ul>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;border-top:1px solid #e2e8f0;">
+          <span style="font-size:0.76rem;font-weight:700;color:#64748b;">Selbstcheck-Status:</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${[["sicher","Sicher ✅","#16a34a"],["unsicher","Unsicher ⚠️","#d97706"],["wiederholen","Wdh. 🔁","#dc2626"]].map(([v,l,c]) =>
+              `<button type="button" onclick="setSubStatus('${sub.id}','${v}')" style="padding:5px 10px;border-radius:9px;font-size:0.74rem;font-weight:700;border:1px solid ${st===v?c:"#cbd5e1"};background:${st===v?c:"#ffffff"};color:${st===v?"#ffffff":"#475569"};cursor:pointer;">${l}</button>`).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div style="margin-top:0.9rem;padding:1.1rem 1.25rem;border-radius:14px;border:1px solid #e2e8f0;border-top:4px solid ${bs.color};background:#ffffff;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0.65rem;">
+        <div>
+          <h3 style="margin:0;font-size:1rem;color:${bs.color};">Kachel ${k.num} · ${esc(k.title)}</h3>
+          <div class="muted" style="font-size:0.78rem;margin-top:2px;">${k.subapps.length} Unterapps · Fahre über einen äusseren Knoten für die Einzelansicht</div>
+        </div>
+        <button type="button" class="sm primary" onclick="openKachel('${k.id}')">Kachel öffnen →</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;">
+        ${k.subapps.map((sub, si) => renderKvtSubCard(k, sub, si)).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function syncKvtMmDom() {
+  KACHELN.forEach(k => {
+    const vis = KVT_MM.activeK === k.id;
+    const bs = KVT_BLK_STYLE[k.block] || { color:"#005a9c", bg:"#f0f9ff" };
+    const gL = document.getElementById("kvt-leaves-" + k.id);
+    if (gL) gL.style.display = vis ? "" : "none";
+    const bLn = document.getElementById("kvt-base-" + k.id);
+    if (bLn) { bLn.setAttribute("stroke-width", vis ? "3.5" : "2"); bLn.setAttribute("stroke-opacity", vis ? "0.9" : "0.4"); }
+    const rH = document.getElementById("kvt-hub-" + k.id);
+    const tH = document.getElementById("kvt-hub-t-" + k.id);
+    const tH2 = document.getElementById("kvt-hub-t2-" + k.id);
+    const tSub = document.getElementById("kvt-hub-sub-" + k.id);
+    if (rH) { rH.setAttribute("fill", vis ? bs.color : bs.bg); rH.setAttribute("stroke-width", vis ? "2.8" : "2"); }
+    if (tH) tH.setAttribute("fill", vis ? "#ffffff" : "#0f172a");
+    if (tH2) tH2.setAttribute("fill", vis ? "#ffffff" : "#0f172a");
+    if (tSub) tSub.setAttribute("fill", vis ? "#e2e8f0" : "#475569");
+    k.subapps.forEach((sub, si) => {
+      const isSel = KVT_MM.activeK === k.id && KVT_MM.activeSub === si;
+      const dot = document.getElementById(`kvt-dot-${k.id}-${si}`);
+      const ln = document.getElementById(`kvt-line-${k.id}-${si}`);
+      if (dot) {
+        dot.setAttribute("r", isSel ? "10" : "7.8");
+        dot.setAttribute("stroke", isSel ? "#005a9c" : bs.color);
+        dot.setAttribute("stroke-width", isSel ? "3.2" : "2.1");
+      }
+      if (ln) {
+        ln.setAttribute("stroke-width", isSel ? "2.8" : "1.6");
+        ln.setAttribute("stroke-opacity", isSel ? "0.95" : "0.55");
+      }
+    });
   });
-  const colMap = { situativ:"#4f46e5", kontext:"#d97706", therapie:"#059669" };
+  const tip = document.getElementById("kvt-mm-tip");
+  if (tip) {
+    const key = KVT_MM.activeK && KVT_MM.activeSub !== null ? `${KVT_MM.activeK}:${KVT_MM.activeSub}` : null;
+    tip.innerHTML = (key && KVT_MM.tipMap[key]) ? KVT_MM.tipMap[key] : "";
+  }
+  const below = document.getElementById("kvt-mm-below");
+  if (below) below.innerHTML = renderKvtMmBelowHtml();
+}
+
+window.kvtMmSelectKachel = function(kid) {
+  if (KVT_MM.activeK === kid && KVT_MM.activeSub === null) return;
+  KVT_MM.activeK = kid;
+  KVT_MM.activeSub = null;
+  syncKvtMmDom();
+};
+window.kvtMmSelectSub = function(kid, si) {
+  if (KVT_MM.activeK === kid && KVT_MM.activeSub === si) return;
+  KVT_MM.activeK = kid;
+  KVT_MM.activeSub = si;
+  syncKvtMmDom();
+};
+window.kvtMmReset = function() {
+  KVT_MM.activeK = null;
+  KVT_MM.activeSub = null;
+  syncKvtMmDom();
+};
+function openKachelSub(kid, si) {
+  ACTIVE_KACHEL = KACHELN.find(k => k.id === kid);
+  ACTIVE_SUB_IDX = si || 0;
+  renderBoard();
+}
+
+function wrapKvtLabel(str) {
+  if (str.length <= 20) return [str];
+  const words = str.split(" ");
+  if (words.length <= 2 && /^\d+\.$/.test(words[0])) return [str];
+  let bestIdx = 1, bestMax = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const l1 = words.slice(0, i).join(" ");
+    const l2 = words.slice(i).join(" ");
+    const m = Math.max(l1.length, l2.length);
+    if (m < bestMax) { bestMax = m; bestIdx = i; }
+  }
+  return [words.slice(0, bestIdx).join(" "), words.slice(bestIdx).join(" ")];
+}
+
+function renderMindmapHtml() {
+  const vw = 1260, vh = 830;
+  const cx = 630, cy = 415, rxK = 332, ryK = 244, rxSub = 524, rySub = 364;
+  let baseLines = "", leafGroups = "", kachelHtml = "";
+  KVT_MM.tipMap = {};
+
+  KACHELN.forEach((k, ki) => {
+    const midA = -Math.PI / 2 + (ki / KACHELN.length) * Math.PI * 2;
+    const kx = Math.round((cx + rxK * Math.cos(midA)) * 10) / 10;
+    const ky = Math.round((cy + ryK * Math.sin(midA)) * 10) / 10;
+    const bs = KVT_BLK_STYLE[k.block] || { color:"#005a9c", bg:"#f0f9ff" };
+    const col = bs.color;
+    const isVis = KVT_MM.activeK === k.id;
+    const prog = getKachelProgress(k);
+
+    baseLines += `<line id="kvt-base-${k.id}" x1="${cx}" y1="${cy}" x2="${kx}" y2="${ky}" stroke="${col}" stroke-width="${isVis ? 3.5 : 2}" stroke-opacity="${isVis ? 0.9 : 0.4}"/>`;
+
+    const subSpan = Math.min(0.7, 0.24 * Math.max(1, k.subapps.length - 1));
+    let gLines = "", gDots = "";
+    k.subapps.forEach((sub, si) => {
+      const frac = k.subapps.length === 1 ? 0 : (si / (k.subapps.length - 1)) - 0.5;
+      const sa = midA + frac * subSpan;
+      const sx = Math.round((cx + rxSub * Math.cos(sa)) * 10) / 10;
+      const sy = Math.round((cy + rySub * Math.sin(sa)) * 10) / 10;
+      const st = STATE.subStatus[sub.id];
+      const fill = st === "sicher" ? "#16a34a" : st === "unsicher" ? "#d97706" : st === "wiederholen" ? "#dc2626" : "#ffffff";
+      const isSel = KVT_MM.activeK === k.id && KVT_MM.activeSub === si;
+      const tipLabel = `${k.num}.${si + 1} ${sub.title}`;
+      KVT_MM.tipMap[`${k.id}:${si}`] = buildKvtMmTip(sx, sy, tipLabel, col);
+
+      gLines += `<line id="kvt-line-${k.id}-${si}" x1="${kx}" y1="${ky}" x2="${sx}" y2="${sy}" stroke="${col}" stroke-width="${isSel ? 2.8 : 1.6}" stroke-opacity="${isSel ? 0.95 : 0.55}"/>`;
+      gDots += `
+        <g style="cursor:pointer;"
+           onmouseenter="kvtMmSelectSub('${k.id}',${si})"
+           onclick="kvtMmSelectSub('${k.id}',${si})">
+          <circle cx="${sx}" cy="${sy}" r="15" fill="transparent"/>
+          <circle id="kvt-dot-${k.id}-${si}" cx="${sx}" cy="${sy}" r="${isSel ? 10 : 7.8}" fill="${fill}" stroke="${isSel ? '#005a9c' : col}" stroke-width="${isSel ? 3.2 : 2.1}"/>
+          <title>${esc(tipLabel)}</title>
+        </g>
+      `;
+    });
+    leafGroups += `<g id="kvt-leaves-${k.id}" style="${isVis ? "" : "display:none;"}">${gLines}${gDots}</g>`;
+
+    const fullLabel = `${k.num}. ${k.title}`;
+    const lines = wrapKvtLabel(fullLabel);
+    const maxLineLen = Math.max(...lines.map(l => l.length));
+    const pillW = Math.max(134, Math.round(maxLineLen * 7.2 + 28));
+    const pillH = lines.length > 1 ? 52 : 42;
+    const textFill = isVis ? "#ffffff" : "#0f172a";
+    const subFill = isVis ? "#e2e8f0" : "#475569";
+    const textSvg = lines.length > 1
+      ? `<text id="kvt-hub-t-${k.id}" x="${kx}" y="${ky - 10}" text-anchor="middle" fill="${textFill}" font-size="10.1" font-weight="800">${esc(lines[0])}</text>
+         <text id="kvt-hub-t2-${k.id}" x="${kx}" y="${ky + 3}" text-anchor="middle" fill="${textFill}" font-size="10.1" font-weight="800">${esc(lines[1])}</text>
+         <text id="kvt-hub-sub-${k.id}" x="${kx}" y="${ky + 17}" text-anchor="middle" fill="${subFill}" font-size="8.8" font-weight="700">${prog.done}/${prog.total}</text>`
+      : `<text id="kvt-hub-t-${k.id}" x="${kx}" y="${ky - 3}" text-anchor="middle" fill="${textFill}" font-size="10.2" font-weight="800">${esc(lines[0])}</text>
+         <text id="kvt-hub-sub-${k.id}" x="${kx}" y="${ky + 12}" text-anchor="middle" fill="${subFill}" font-size="8.8" font-weight="700">${prog.done}/${prog.total}</text>`;
+    kachelHtml += `
+      <g class="mm-node" style="cursor:pointer;"
+         onmouseenter="kvtMmSelectKachel('${k.id}')"
+         onclick="kvtMmSelectKachel('${k.id}')">
+        <rect id="kvt-hub-${k.id}" x="${kx - pillW / 2}" y="${ky - pillH / 2}" width="${pillW}" height="${pillH}" rx="12" fill="${isVis ? col : bs.bg}" stroke="${col}" stroke-width="${isVis ? 2.8 : 2}"/>
+        ${textSvg}
+        <title>${esc(fullLabel)}</title>
+      </g>
+    `;
+  });
+
+  const selKey = KVT_MM.activeK && KVT_MM.activeSub !== null ? `${KVT_MM.activeK}:${KVT_MM.activeSub}` : null;
+  const initTip = (selKey && KVT_MM.tipMap[selKey]) ? KVT_MM.tipMap[selKey] : "";
+
   return `
     <div class="mindmap-wrap">
-      <p class="muted" style="margin:0 0 0.5rem 0;">Klicke auf eine Kachel im Konsistenzmodell-Netz, um direkt ihre Unterapps zu öffnen.</p>
-      <svg class="mindmap-svg" viewBox="0 0 960 500">
-        ${nodes.map(n => `<line x1="${cx}" y1="${cy}" x2="${n.x}" y2="${n.y}" stroke="${colMap[n.k.block]}" stroke-width="2.5" stroke-opacity="0.35"/>`).join("")}
-        <g>
-          <ellipse cx="${cx}" cy="${cy}" rx="112" ry="44" fill="#0f172a"/>
-          <text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">Konsistenzmodell (Grawe)</text>
-          <text x="${cx}" y="${cy+14}" text-anchor="middle" fill="#cbd5e1" font-size="11">10 Nachweis-Kacheln</text>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0.5rem;">
+        <span class="muted" style="font-size:0.82rem;">Fahre über einen Bereich oder einen äusseren Knoten zum Auswählen (bleibt aktiv bis zum nächsten Knoten · Klick ins Zentrum setzt zurück).</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:0.75rem;font-weight:700;">
+          <span style="padding:2px 9px;border-radius:999px;background:#dcfce7;color:#166534;">● Sicher</span>
+          <span style="padding:2px 9px;border-radius:999px;background:#fef3c7;color:#92400e;">● Unsicher</span>
+          <span style="padding:2px 9px;border-radius:999px;background:#fee2e2;color:#991b1b;">● Wiederholen</span>
+        </div>
+      </div>
+      <svg class="mindmap-svg" viewBox="0 0 ${vw} ${vh}" style="width:100%;max-height:600px;display:block;margin:0 auto;">
+        <ellipse cx="${cx}" cy="${cy}" rx="${rxK}" ry="${ryK}" fill="none" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+        <ellipse cx="${cx}" cy="${cy}" rx="${rxSub}" ry="${rySub}" fill="none" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+        ${baseLines}
+        ${leafGroups}
+        ${kachelHtml}
+        <g style="cursor:pointer;" onclick="kvtMmReset()">
+          <circle cx="${cx}" cy="${cy}" r="54" fill="#0f172a" stroke="#ffffff" stroke-width="3"/>
+          <text x="${cx}" y="${cy - 10}" text-anchor="middle" fill="#5eead4" font-size="10" font-weight="800" letter-spacing="1">KVT</text>
+          <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Konsistenzmodell</text>
+          <text x="${cx}" y="${cy + 20}" text-anchor="middle" fill="#cbd5e1" font-size="9.8" font-weight="600">10 Kacheln · 28 Sub</text>
+          <title>Auswahl zurücksetzen</title>
         </g>
-        ${nodes.map(n => `
-          <g class="mm-node" onclick="openKachel('${n.k.id}')">
-            <rect x="${n.x-90}" y="${n.y-24}" width="180" height="48" rx="10" fill="#ffffff" stroke="${colMap[n.k.block]}" stroke-width="2.5"/>
-            <text x="${n.x}" y="${n.y-4}" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">${n.k.num}. ${esc(n.k.title.slice(0,24))}</text>
-            <text x="${n.x}" y="${n.y+12}" text-anchor="middle" fill="#64748b" font-size="9.5">${esc(n.k.slotBadge)}</text>
-          </g>
-        `).join("")}
+        <g id="kvt-mm-tip">${initTip}</g>
       </svg>
+      <div id="kvt-mm-below">${renderKvtMmBelowHtml()}</div>
     </div>
   `;
 }
@@ -2441,7 +2882,7 @@ function answerSubQuiz(sid, idx) {
   renderBoard();
 }
 function setSubStatus(sid, val) {
-  STATE.subStatus[sid] = val;
+  STATE.subStatus[sid] = STATE.subStatus[sid] === val ? "" : val;
   saveState();
   renderBoard();
 }
@@ -2461,19 +2902,62 @@ let DEF_MODE = "alle"; // alle | rep
 let DEF_HINT = false;
 let DEF_RESULT = null;
 let DEF_RESET_ARMED = false;
+let DEF_INP = "";
+let DEF_ORDER = null;
 
 function getDefList() {
-  if (DEF_MODE === "rep") {
-    return DEFINITIONS.filter(d => STATE.defStatus[d.id] === "unsicher" || STATE.defStatus[d.id] === "wiederholen");
+  if (!Array.isArray(DEF_ORDER) || DEF_ORDER.length !== DEFINITIONS.length) {
+    DEF_ORDER = DEFINITIONS.map((_, i) => i);
   }
-  return DEFINITIONS;
+  const ordered = DEF_ORDER.map(i => DEFINITIONS[i]);
+  if (DEF_MODE === "rep") {
+    return ordered.filter(d => STATE.defStatus[d.id] === "unsicher" || STATE.defStatus[d.id] === "wiederholen");
+  }
+  return ordered;
+}
+function shuffleDefs() {
+  const list = getDefList();
+  const curId = list[STATE.defIdx] ? list[STATE.defIdx].id : null;
+  DEF_ORDER = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(DEF_ORDER.slice()) : shuffle(DEF_ORDER);
+  const nextList = getDefList();
+  if (nextList.length > 1 && curId && nextList[0].id === curId) {
+    const pos0 = DEF_ORDER.indexOf(DEFINITIONS.findIndex(d => d.id === nextList[0].id));
+    const pos1 = DEF_ORDER.indexOf(DEFINITIONS.findIndex(d => d.id === nextList[1].id));
+    if (pos0 >= 0 && pos1 >= 0) { const t = DEF_ORDER[pos0]; DEF_ORDER[pos0] = DEF_ORDER[pos1]; DEF_ORDER[pos1] = t; }
+  }
+  STATE.defIdx = 0; DEF_RESULT = null; DEF_HINT = false; DEF_INP = "";
+  saveState(); renderDefs();
+}
+
+function setDefDir(dir) {
+  if ((STATE.defDir || "fwd") === dir) return;
+  STATE.defDir = dir;
+  DEF_RESULT = null;
+  DEF_HINT = false;
+  DEF_INP = "";
+  saveState();
+  renderDefs();
 }
 
 function renderDefs() {
-  const el = document.getElementById("view-defs");
+  const el = document.getElementById("kvt-defs-mount") || document.getElementById("view-defs");
+  if (!el) return;
+  if (!STATE.defDir) STATE.defDir = "fwd";
+  const isRev = STATE.defDir === "rev";
+  const dirBar = `
+    <div class="card" style="padding:0.75rem 1rem;margin-bottom:0.85rem;">
+      <div class="flex-between" style="gap:0.5rem;">
+        <span class="muted" style="font-size:0.78rem;font-weight:700;">Abfragerichtung:</span>
+        <div class="flex-row" style="gap:0.4rem;">
+          <button type="button" class="sm ${!isRev ? "primary" : ""}" onclick="setDefDir('fwd')">📝 Konzept → Definition</button>
+          <button type="button" class="sm ${isRev ? "primary" : ""}" onclick="setDefDir('rev')">🔄 Definition → Konzept</button>
+        </div>
+      </div>
+    </div>
+  `;
   const list = getDefList();
   if (!list.length) {
-    el.innerHTML = `
+    el.innerHTML = dirBar + `
       <div class="card">
         <div class="flex-between">
           <h2 style="margin:0;">Definitions-Check</h2>
@@ -2488,21 +2972,41 @@ function renderDefs() {
   const item = list[STATE.defIdx];
   const kObj = KACHELN.find(k => k.id === item.k);
   const st = STATE.defStatus[item.id] || "";
+  const revObj = DEF_REV[item.id];
 
-  el.innerHTML = `
-    <div class="flex-between mb-1">
-      <div class="flex-row">
-        <button class="sm ${DEF_MODE==='alle'?'primary':''}" onclick="DEF_MODE='alle';STATE.defIdx=0;DEF_RESULT=null;DEF_HINT=false;renderDefs()">Alle (${DEFINITIONS.length})</button>
-        <button class="sm ${DEF_MODE==='rep'?'primary':''}" onclick="DEF_MODE='rep';STATE.defIdx=0;DEF_RESULT=null;DEF_HINT=false;renderDefs()">Nur Unsichere &amp; Wiederholen</button>
+  const cardBody = isRev ? `
+      <div class="flex-between">
+        <span class="slot-badge">KVT-Konzept · Umgekehrt-Modus</span>
+        <button class="xs" onclick="DEF_HINT=!DEF_HINT;renderDefs()">${DEF_HINT ? "Kachel-Hinweis ausblenden" : "💡 Kachel als Hinweis anzeigen"}</button>
       </div>
-      <div class="flex-row">
-        <span class="stat-pill">Karte ${STATE.defIdx+1} / ${list.length}</span>
-        <button class="danger sm" onclick="resetDefs()">${DEF_RESET_ARMED?'Wirklich zurücksetzen?':'Status zurücksetzen'}</button>
-      </div>
-    </div>
+      <p class="muted" style="margin:0.55rem 0 0.45rem 0;font-size:0.84rem;">Welches KVT-Konzept oder Verfahren entspricht dieser Beschreibung?</p>
+      <blockquote style="margin:0 0 0.8rem 0;padding:0.9rem 1.05rem;background:#F8FAFC;border-left:4px solid #005A9C;border-radius:0 10px 10px 0;font-size:0.96rem;font-weight:600;line-height:1.55;color:#0F172A;">${esc(revObj ? revObj.prompt : item.model)}</blockquote>
+      ${DEF_HINT ? `<div class="hint-box mb-1"><strong>Hinweis:</strong> Kachel ${kObj.num} · ${esc(kObj.title)}</div>` : ""}
 
-    <div class="card">
-      ${window.zhawTaskNav({ prevClick: "prevDef()", skipClick: "nextDef()", canPrev: STATE.defIdx > 0, canSkip: STATE.defIdx < list.length - 1, label: `Karte ${STATE.defIdx+1} / ${list.length}` })}
+      <div class="flex-row" style="flex-wrap:nowrap;gap:0.5rem;">
+        <input type="text" id="def-input" value="${esc(DEF_INP)}" placeholder="KVT-Konzept eintippen (z. B. Sokratischer Dialog, DBT, 4F)..." style="flex:1;min-width:200px;" oninput="DEF_INP=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();checkDefRev();}" />
+        <button class="primary" style="white-space:nowrap;" onclick="checkDefRev()">✓ Prüfen</button>
+      </div>
+
+      <div class="flex-between mt-1">
+        <div class="status-btn-group">
+          <button class="sm status-btn ${st==='sicher'?'active-sicher':''}" onclick="setDefStatus('${item.id}','sicher')">✓ Sicher</button>
+          <button class="sm status-btn ${st==='unsicher'?'active-unsicher':''}" onclick="setDefStatus('${item.id}','unsicher')">? Unsicher</button>
+          <button class="sm status-btn ${st==='wiederholen'?'active-wiederholen':''}" onclick="setDefStatus('${item.id}','wiederholen')">! Wiederholen</button>
+        </div>
+        ${DEF_RESULT && STATE.defIdx < list.length - 1 ? `<button class="primary sm" onclick="nextDef()">Nächstes Konzept →</button>` : ""}
+      </div>
+
+      ${DEF_RESULT ? `
+        <div class="fb-box ${DEF_RESULT.cls}">
+          <div><strong>Einstufung: ${DEF_RESULT.lbl}${DEF_RESULT.tipUsed ? " (mit Kachel-Hinweis)" : ""}</strong> · <span style="opacity:0.85;">Kachel ${kObj.num}: ${esc(kObj.title)}</span></div>
+          <div class="spick-box mt-1">
+            <strong>Gesuchtes Konzept:</strong> ${esc(item.term)}<br>
+            <span style="display:inline-block;margin-top:0.35rem;"><strong>Musterdefinition:</strong> ${esc(item.model)}</span>
+          </div>
+        </div>
+      ` : ""}
+  ` : `
       <div class="flex-between">
         <span class="slot-badge">Kachel ${kObj.num}: ${esc(kObj.title)}</span>
         <button class="xs" onclick="DEF_HINT=!DEF_HINT;renderDefs()">Hinweis einblenden</button>
@@ -2511,7 +3015,7 @@ function renderDefs() {
       <p class="muted" style="margin:0 0 0.65rem 0;">Erkläre den Begriff oder die Regel in eigenen Worten (Stichworte reichen).</p>
       ${DEF_HINT ? `<div class="hint-box mb-1"><strong>Hinweis:</strong> ${esc(item.hint)}</div>` : ""}
 
-      <textarea id="def-input" rows="4" placeholder="Deine Definition oder Stichpunkte eingeben..."></textarea>
+      <textarea id="def-input" rows="4" placeholder="Deine Definition oder Stichpunkte eingeben... (Strg+Enter zum Prüfen)" oninput="DEF_INP=this.value" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey))checkDef()">${esc(DEF_INP)}</textarea>
 
       <div class="flex-between mt-1">
         <div class="flex-row">
@@ -2532,6 +3036,23 @@ function renderDefs() {
           <div class="spick-box mt-1"><strong>Musterdefinition (Sandbox):</strong><br>${esc(item.model)}</div>
         </div>
       ` : ""}
+  `;
+
+  el.innerHTML = dirBar + `
+    <div class="flex-between mb-1">
+      <div class="flex-row">
+        <button class="sm ${DEF_MODE==='alle'?'primary':''}" onclick="DEF_MODE='alle';STATE.defIdx=0;DEF_RESULT=null;DEF_HINT=false;DEF_INP='';renderDefs()">Alle (${DEFINITIONS.length})</button>
+        <button class="sm ${DEF_MODE==='rep'?'primary':''}" onclick="DEF_MODE='rep';STATE.defIdx=0;DEF_RESULT=null;DEF_HINT=false;DEF_INP='';renderDefs()">Nur Unsichere &amp; Wiederholen</button>
+      </div>
+      <div class="flex-row">
+        <span class="stat-pill">Karte ${STATE.defIdx+1} / ${list.length}</span>
+        <button class="danger sm" onclick="resetDefs()">${DEF_RESET_ARMED?'Wirklich zurücksetzen?':'Status zurücksetzen'}</button>
+      </div>
+    </div>
+
+    <div class="card">
+      ${window.zhawTaskNav({ prevClick: "prevDef()", skipClick: "nextDef()", shuffleClick: "shuffleDefs()", canPrev: STATE.defIdx > 0, canSkip: STATE.defIdx < list.length - 1, canShuffle: list.length > 1, label: `Karte ${STATE.defIdx+1} / ${list.length}` })}
+      ${cardBody}
     </div>
   `;
 }
@@ -2539,7 +3060,9 @@ function renderDefs() {
 function checkDef() {
   const list = getDefList();
   const item = list[STATE.defIdx];
-  const txt = norm(document.getElementById("def-input").value);
+  const rawEl = document.getElementById("def-input");
+  DEF_INP = rawEl ? rawEl.value : DEF_INP;
+  const txt = norm(DEF_INP);
   const hits = [], miss = [];
   item.keys.forEach(k => {
     if (txt.includes(norm(k))) hits.push(k);
@@ -2555,12 +3078,57 @@ function checkDef() {
   saveState();
   renderDefs();
 }
+
+function checkDefRev() {
+  const list = getDefList();
+  const item = list[STATE.defIdx];
+  const rawEl = document.getElementById("def-input");
+  DEF_INP = rawEl ? rawEl.value : DEF_INP;
+  const normRev = s => norm(s).replace(/-/g, " ").replace(/\s+/g, " ").trim();
+  const raw = normRev(DEF_INP);
+  const rawPlus = String(DEF_INP || "").toLowerCase().replace(/\s+/g, "");
+  let autoSt = "wiederholen";
+
+  const getTargets = it => {
+    const rev = DEF_REV[it.id];
+    const noParen = it.term.replace(/\([^)]*\)/g, " ");
+    return [...new Set([it.term, noParen, ...(rev ? rev.aliases : [])].map(normRev).filter(Boolean))];
+  };
+
+  if (raw.length >= 1) {
+    const targets = getTargets(item);
+    const specialPlus = item.id === "d3" && (rawPlus === "c+c-" || rawPlus === "c+/c-" || rawPlus === "c+vsc-" || rawPlus === "c+/c−");
+    const exactOrClose = specialPlus || targets.some(t => t === raw || (t.length >= 5 && raw.length >= 4 && levenshtein(raw, t) <= (t.length >= 10 ? 2 : 1)));
+    if (exactOrClose) {
+      autoSt = DEF_HINT ? "unsicher" : "sicher";
+    } else if (raw.length >= 4) {
+      const isOther = DEFINITIONS.some(o => o.id !== item.id && getTargets(o).some(t => t === raw || (t.length >= 6 && levenshtein(raw, t) <= 1)));
+      if (!isOther) {
+        const stop = new Set(["modell","therapie","welle","nach","und","oder","vs","arten","ebenen","faktoren","bedingungen","positive","negative","kurzfristige","langfristige","allgemeine","kognitive","grundlegende","biologische","praedisponierende","personale","soziale","primaere","sekundaere","warum","sind"]);
+        const sigParts = targets.flatMap(t => t.split(" ")).filter(w => w.length >= 5 && !stop.has(w));
+        if (sigParts.some(p => raw.includes(p.slice(0, 6)) || (raw.length >= 5 && p.includes(raw)))) {
+          autoSt = "unsicher";
+        }
+      }
+    }
+  }
+
+  let cls = "fb-bad", lbl = "Wiederholen 🔁";
+  if (autoSt === "sicher") { cls = "fb-ok"; lbl = "Sicher ✅"; addXP(true, 20, "Definitions-Check (Umgekehrt)"); }
+  else if (autoSt === "unsicher") { cls = "fb-warn"; lbl = "Unsicher ⚠️"; addXP(false, 8, "Definitions-Check (Umgekehrt · teilweise)", { allowPartial: true, correctDelta: 0 }); }
+  else { addXP(false, 0); }
+  STATE.defStatus[item.id] = autoSt;
+  DEF_RESULT = { cls, lbl, tipUsed: DEF_HINT && autoSt === "unsicher" };
+  saveState();
+  renderDefs();
+}
+
 function setDefStatus(id, val) { STATE.defStatus[id] = val; saveState(); renderDefs(); }
-function nextDef() { const l=getDefList(); if (STATE.defIdx < l.length - 1) { STATE.defIdx++; DEF_RESULT=null; DEF_HINT=false; saveState(); renderDefs(); } }
-function prevDef() { if (STATE.defIdx > 0) { STATE.defIdx--; DEF_RESULT=null; DEF_HINT=false; saveState(); renderDefs(); } }
+function nextDef() { const l=getDefList(); if (STATE.defIdx < l.length - 1) { STATE.defIdx++; DEF_RESULT=null; DEF_HINT=false; DEF_INP=""; saveState(); renderDefs(); } }
+function prevDef() { if (STATE.defIdx > 0) { STATE.defIdx--; DEF_RESULT=null; DEF_HINT=false; DEF_INP=""; saveState(); renderDefs(); } }
 function resetDefs() {
   if (!DEF_RESET_ARMED) { DEF_RESET_ARMED = true; renderDefs(); return; }
-  STATE.defStatus = {}; STATE.defIdx = 0; DEF_RESULT = null; DEF_RESET_ARMED = false;
+  STATE.defStatus = {}; STATE.defIdx = 0; DEF_RESULT = null; DEF_RESET_ARMED = false; DEF_INP = "";
   saveState(); renderDefs();
 }
 
@@ -2607,19 +3175,32 @@ function renderSys() {
   if (SYS_SUB === "connect") setTimeout(drawConnectLines, 20);
 }
 
+let CON_DECK_KEYS = null;
+function getConnectKeys() {
+  const all = Object.keys(CONNECT_DECKS);
+  if (!Array.isArray(CON_DECK_KEYS) || CON_DECK_KEYS.length !== all.length) CON_DECK_KEYS = all;
+  return CON_DECK_KEYS;
+}
 function stepConnectDeck(delta) {
-  const keys = Object.keys(CONNECT_DECKS);
+  const keys = getConnectKeys();
   const idx = keys.indexOf(CON_DECK);
   const next = idx + delta;
   if (next >= 0 && next < keys.length) { initConnect(keys[next]); renderSys(); }
 }
+function shuffleConnectDecks() {
+  const keys = getConnectKeys();
+  CON_DECK_KEYS = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(keys.slice(), CON_DECK) : shuffle(keys);
+  initConnect(CON_DECK_KEYS[0]);
+  CON_LEFT = shuffle(CON_LEFT);
+  renderSys();
+}
 
 function renderConnectHtml() {
-  const keys = Object.keys(CONNECT_DECKS);
+  const keys = getConnectKeys();
   const dIdx = keys.indexOf(CON_DECK);
   return `
     <div class="card">
-      ${window.zhawTaskNav({ prevClick: "stepConnectDeck(-1)", skipClick: "stepConnectDeck(1)", canPrev: dIdx > 0, canSkip: dIdx < keys.length - 1, label: `Deck ${dIdx + 1} / ${keys.length}` })}
+      ${window.zhawTaskNav({ prevClick: "stepConnectDeck(-1)", skipClick: "stepConnectDeck(1)", shuffleClick: "shuffleConnectDecks()", canPrev: dIdx > 0, canSkip: dIdx < keys.length - 1, canShuffle: keys.length > 1, label: `Deck ${dIdx + 1} / ${keys.length}` })}
       <div class="flex-between">
         <div class="flex-row">
           <strong>Deck:</strong>
@@ -2695,21 +3276,33 @@ function checkConnect() {
   renderSys();
 }
 
+let SORT_DECK_KEYS = null;
+function getSortKeys() {
+  const all = Object.keys(SORT_DECKS);
+  if (!Array.isArray(SORT_DECK_KEYS) || SORT_DECK_KEYS.length !== all.length) SORT_DECK_KEYS = all;
+  return SORT_DECK_KEYS;
+}
 function stepSortDeck(delta) {
-  const keys = Object.keys(SORT_DECKS);
+  const keys = getSortKeys();
   const idx = keys.indexOf(SORT_DECK);
   const next = idx + delta;
   if (next >= 0 && next < keys.length) { initSort(keys[next]); renderSys(); }
 }
+function shuffleSortDecks() {
+  const keys = getSortKeys();
+  SORT_DECK_KEYS = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(keys.slice(), SORT_DECK) : shuffle(keys);
+  initSort(SORT_DECK_KEYS[0]);
+  renderSys();
+}
 
 function renderSortHtml() {
-  const keys = Object.keys(SORT_DECKS);
+  const keys = getSortKeys();
   const dIdx = keys.indexOf(SORT_DECK);
   const deck = SORT_DECKS[SORT_DECK];
   const unplaced = SORT_POOL.filter(it => SORT_PLACED[it.id] === undefined);
   return `
     <div class="card">
-      ${window.zhawTaskNav({ prevClick: "stepSortDeck(-1)", skipClick: "stepSortDeck(1)", canPrev: dIdx > 0, canSkip: dIdx < keys.length - 1, label: `Deck ${dIdx + 1} / ${keys.length}` })}
+      ${window.zhawTaskNav({ prevClick: "stepSortDeck(-1)", skipClick: "stepSortDeck(1)", shuffleClick: "shuffleSortDecks()", canPrev: dIdx > 0, canSkip: dIdx < keys.length - 1, canShuffle: keys.length > 1, label: `Deck ${dIdx + 1} / ${keys.length}` })}
       <div class="flex-between">
         <div class="flex-row">
           <strong>Deck:</strong>
@@ -2765,13 +3358,24 @@ function checkSort() {
   renderSys();
 }
 
+let MAT_ORDER = null;
+function getMatItem(idx) {
+  if (!Array.isArray(MAT_ORDER) || MAT_ORDER.length !== MATRIX_ITEMS.length) MAT_ORDER = MATRIX_ITEMS.map((_, i) => i);
+  return MATRIX_ITEMS[MAT_ORDER[idx]];
+}
 function stepMatrix(delta) {
   const next = MAT_IDX + delta;
   if (next >= 0 && next < MATRIX_ITEMS.length) { MAT_IDX = next; MAT_FB = null; renderSys(); }
 }
+function shuffleMatrix() {
+  if (!Array.isArray(MAT_ORDER) || MAT_ORDER.length !== MATRIX_ITEMS.length) MAT_ORDER = MATRIX_ITEMS.map((_, i) => i);
+  const cur = MAT_ORDER[MAT_IDX];
+  MAT_ORDER = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(MAT_ORDER.slice(), cur) : shuffle(MAT_ORDER);
+  MAT_IDX = 0; MAT_FB = null; renderSys();
+}
 
 function renderMatrixHtml() {
-  const it = MATRIX_ITEMS[MAT_IDX];
+  const it = getMatItem(MAT_IDX);
   const easyOpts = [...new Set(MATRIX_ITEMS.map(x => x.easy))];
   const midOpts = [...new Set(MATRIX_ITEMS.map(x => x.mid))];
   const h0 = [...new Set(MATRIX_ITEMS.map(x => x.hard[0]))];
@@ -2780,7 +3384,7 @@ function renderMatrixHtml() {
 
   return `
     <div class="card">
-      ${window.zhawTaskNav({ prevClick: "stepMatrix(-1)", skipClick: "stepMatrix(1)", canPrev: MAT_IDX > 0, canSkip: MAT_IDX < MATRIX_ITEMS.length - 1, label: `${MAT_IDX+1} / ${MATRIX_ITEMS.length}` })}
+      ${window.zhawTaskNav({ prevClick: "stepMatrix(-1)", skipClick: "stepMatrix(1)", shuffleClick: "shuffleMatrix()", canPrev: MAT_IDX > 0, canSkip: MAT_IDX < MATRIX_ITEMS.length - 1, canShuffle: MATRIX_ITEMS.length > 1, label: `${MAT_IDX+1} / ${MATRIX_ITEMS.length}` })}
       <div class="flex-between">
         <div class="flex-row">
           <button class="sm ${MAT_LVL==='easy'?'primary':''}" onclick="MAT_LVL='easy';MAT_FB=null;renderSys()">Leicht (Kachel)</button>
@@ -2817,19 +3421,21 @@ function renderMatrixHtml() {
   `;
 }
 function checkMatrixEasy(val) {
-  const ok = val === MATRIX_ITEMS[MAT_IDX].easy;
+  const it = getMatItem(MAT_IDX);
+  const ok = val === it.easy;
   addXP(ok, 10, "Matrix-Trainer Leicht");
-  MAT_FB = { cls: ok?"fb-ok":"fb-bad", html: ok ? "<strong>Richtig!</strong>" : `<strong>Lösung:</strong> ${esc(MATRIX_ITEMS[MAT_IDX].easy)}` };
+  MAT_FB = { cls: ok?"fb-ok":"fb-bad", html: ok ? "<strong>Richtig!</strong>" : `<strong>Lösung:</strong> ${esc(it.easy)}` };
   renderSys();
 }
 function checkMatrixMid(val) {
-  const ok = val === MATRIX_ITEMS[MAT_IDX].mid;
+  const it = getMatItem(MAT_IDX);
+  const ok = val === it.mid;
   addXP(ok, 15, "Matrix-Trainer Mittel");
-  MAT_FB = { cls: ok?"fb-ok":"fb-bad", html: ok ? "<strong>Richtig!</strong>" : `<strong>Lösung:</strong> ${esc(MATRIX_ITEMS[MAT_IDX].mid)}` };
+  MAT_FB = { cls: ok?"fb-ok":"fb-bad", html: ok ? "<strong>Richtig!</strong>" : `<strong>Lösung:</strong> ${esc(it.mid)}` };
   renderSys();
 }
 function checkMatrixHard() {
-  const it = MATRIX_ITEMS[MAT_IDX];
+  const it = getMatItem(MAT_IDX);
   const vals = [document.getElementById("mh0").value, document.getElementById("mh1").value, document.getElementById("mh2").value];
   const okCount = vals.filter((v,i)=>v===it.hard[i]).length;
   const xp = okCount * 8 + (okCount === 3 ? 6 : 0);
@@ -2859,16 +3465,27 @@ function renderDuel() {
   `;
 }
 
+let DUEL_ORDER = null;
+function getDuelItem(idx) {
+  if (!Array.isArray(DUEL_ORDER) || DUEL_ORDER.length !== DUEL_ITEMS.length) DUEL_ORDER = DUEL_ITEMS.map((_, i) => i);
+  return DUEL_ITEMS[DUEL_ORDER[idx]];
+}
 function stepDuel(delta) {
   const next = DUEL_IDX + delta;
   if (next >= 0 && next < DUEL_ITEMS.length) { DUEL_IDX = next; DUEL_PICKED = null; DUEL_HINT = false; renderDuel(); }
 }
+function shuffleDuels() {
+  if (!Array.isArray(DUEL_ORDER) || DUEL_ORDER.length !== DUEL_ITEMS.length) DUEL_ORDER = DUEL_ITEMS.map((_, i) => i);
+  const cur = DUEL_ORDER[DUEL_IDX];
+  DUEL_ORDER = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(DUEL_ORDER.slice(), cur) : shuffle(DUEL_ORDER);
+  DUEL_IDX = 0; DUEL_PICKED = null; DUEL_HINT = false; renderDuel();
+}
 
 function renderDuelCard() {
-  const it = DUEL_ITEMS[DUEL_IDX];
+  const it = getDuelItem(DUEL_IDX);
   return `
     <div class="card">
-      ${window.zhawTaskNav({ prevClick: "stepDuel(-1)", skipClick: "stepDuel(1)", canPrev: DUEL_IDX > 0, canSkip: DUEL_IDX < DUEL_ITEMS.length - 1, label: `Duell ${DUEL_IDX+1} / ${DUEL_ITEMS.length}` })}
+      ${window.zhawTaskNav({ prevClick: "stepDuel(-1)", skipClick: "stepDuel(1)", shuffleClick: "shuffleDuels()", canPrev: DUEL_IDX > 0, canSkip: DUEL_IDX < DUEL_ITEMS.length - 1, canShuffle: DUEL_ITEMS.length > 1, label: `Duell ${DUEL_IDX+1} / ${DUEL_ITEMS.length}` })}
       <div class="flex-between">
         <span class="slot-badge">Duell ${DUEL_IDX+1} / ${DUEL_ITEMS.length}: ${esc(it.pair[0])} vs. ${esc(it.pair[1])}</span>
         <button class="xs" onclick="DUEL_HINT=!DUEL_HINT;renderDuel()">Hinweis einblenden</button>
@@ -2899,16 +3516,35 @@ function renderDuelCard() {
   `;
 }
 
-function pickDuel(i) { DUEL_PICKED = i; addXP(i===DUEL_ITEMS[DUEL_IDX].ans, 15, "Abgrenzungs-Duell"); renderDuel(); }
+function pickDuel(i) { DUEL_PICKED = i; addXP(i===getDuelItem(DUEL_IDX).ans, 15, "Abgrenzungs-Duell"); renderDuel(); }
+
+let FT_ORDER = null;
+function getFreetextList() {
+  if (!Array.isArray(FT_ORDER) || FT_ORDER.length !== FREETEXT_RECOG.length) FT_ORDER = FREETEXT_RECOG.map((_, i) => i);
+  const ordered = FT_ORDER.map(i => FREETEXT_RECOG[i]);
+  return FT_MODE === "rep" ? ordered.filter(x => STATE.ftStatus[x.id] !== "sicher") : ordered;
+}
+function shuffleFreetext() {
+  const list = getFreetextList();
+  const curId = list[FT_IDX] ? list[FT_IDX].id : null;
+  FT_ORDER = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(FT_ORDER.slice()) : shuffle(FT_ORDER);
+  const nextList = getFreetextList();
+  if (nextList.length > 1 && curId && nextList[0].id === curId) {
+    const p0 = FT_ORDER.indexOf(FREETEXT_RECOG.findIndex(x => x.id === nextList[0].id));
+    const p1 = FT_ORDER.indexOf(FREETEXT_RECOG.findIndex(x => x.id === nextList[1].id));
+    if (p0 >= 0 && p1 >= 0) { const t = FT_ORDER[p0]; FT_ORDER[p0] = FT_ORDER[p1]; FT_ORDER[p1] = t; }
+  }
+  FT_IDX = 0; FT_RES = null; renderDuel();
+}
 
 function renderFreetextCard() {
-  const list = FT_MODE === "rep" ? FREETEXT_RECOG.filter(x => STATE.ftStatus[x.id] !== "sicher") : FREETEXT_RECOG;
+  const list = getFreetextList();
   if (!list.length) return `<div class="card"><p>Alle Freitext-Konzepte sind sicher!</p><button class="primary sm" onclick="FT_MODE='alle';renderDuel()">Alle anzeigen</button></div>`;
   if (FT_IDX >= list.length) FT_IDX = 0;
   const it = list[FT_IDX];
   return `
     <div class="card">
-      ${window.zhawTaskNav({ prevClick: "prevFreetext()", skipClick: "nextFreetext()", canPrev: FT_IDX > 0, canSkip: FT_IDX < list.length - 1, label: `${FT_IDX+1} / ${list.length}` })}
+      ${window.zhawTaskNav({ prevClick: "prevFreetext()", skipClick: "nextFreetext()", shuffleClick: "shuffleFreetext()", canPrev: FT_IDX > 0, canSkip: FT_IDX < list.length - 1, canShuffle: list.length > 1, label: `${FT_IDX+1} / ${list.length}` })}
       <div class="flex-between">
         <div class="flex-row">
           <button class="xs ${FT_MODE==='alle'?'primary':''}" onclick="FT_MODE='alle';FT_IDX=0;FT_RES=null;renderDuel()">Alle</button>
@@ -2929,12 +3565,12 @@ function prevFreetext() {
   if (FT_IDX > 0) { FT_IDX--; FT_RES = null; renderDuel(); }
 }
 function nextFreetext() {
-  const list = FT_MODE === "rep" ? FREETEXT_RECOG.filter(x => STATE.ftStatus[x.id] !== "sicher") : FREETEXT_RECOG;
+  const list = getFreetextList();
   if (FT_IDX < list.length - 1) { FT_IDX++; FT_RES = null; renderDuel(); }
 }
 
 function checkFreetext() {
-  const list = FT_MODE === "rep" ? FREETEXT_RECOG.filter(x => STATE.ftStatus[x.id] !== "sicher") : FREETEXT_RECOG;
+  const list = getFreetextList();
   const it = list[FT_IDX];
   const val = norm(document.getElementById("ft-in").value);
   const ok = it.syns.some(s => val === norm(s) || levenshtein(val, norm(s)) <= 2);
@@ -2987,20 +3623,32 @@ const KACHEL_SLOT_KEYS = {
   k10:["bez_m","bez_r"]
 };
 
+let CASE_ORDER = null;
+function getOrderedCase(pos) {
+  if (!Array.isArray(CASE_ORDER) || CASE_ORDER.length !== CASES.length) CASE_ORDER = CASES.map((_, i) => i);
+  return CASES[CASE_ORDER[pos]];
+}
+function shuffleCases() {
+  if (!Array.isArray(CASE_ORDER) || CASE_ORDER.length !== CASES.length) CASE_ORDER = CASES.map((_, i) => i);
+  const cur = CASE_ORDER[getActiveCaseIdx()];
+  CASE_ORDER = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(CASE_ORDER.slice(), cur) : shuffle(CASE_ORDER);
+  CASE_SIM_IDX = null; STATE.caseIdx = 0; resetCaseWork(); saveState(); renderCases();
+}
+
 function renderCases() {
   const el = document.getElementById("view-cases");
   const idx = getActiveCaseIdx();
-  const c = CASES[idx];
+  const c = getOrderedCase(idx);
   const pctSeq = Math.round(((idx + (STATE.caseDone[c.id]?1:0)) / CASES.length) * 100);
   const stage2Done = CASE_CHECKED && c.transfer.every((_, qi) => CASE_STAGE2[qi] !== undefined);
 
   el.innerHTML = `
-    ${window.zhawTaskNav({ prevClick: "stepCase(-1)", skipClick: "stepCase(1)", canPrev: idx > 0, canSkip: idx < CASES.length - 1, label: `Fall ${idx+1} / ${CASES.length}` })}
+    ${window.zhawTaskNav({ prevClick: "stepCase(-1)", skipClick: "stepCase(1)", shuffleClick: "shuffleCases()", canPrev: idx > 0, canSkip: idx < CASES.length - 1, canShuffle: CASES.length > 1, label: `Fall ${idx+1} / ${CASES.length}` })}
     <div class="flex-between mb-1">
       <div class="flex-row" style="gap:0.5rem; align-items:center;">
         <span class="slot-badge">Fall ${idx+1} / ${CASES.length}</span>
         <select onchange="STATE.caseIdx=parseInt(this.value,10);resetCaseWork();renderCases()" style="font-size:0.86rem; padding:0.35rem 0.6rem;">
-          ${CASES.map((cs, i) => `<option value="${i}" ${i===idx?'selected':''}>${esc(cs.title)}</option>`).join("")}
+          ${CASE_ORDER.map((ci, i) => `<option value="${i}" ${i===idx?'selected':''}>${esc(CASES[ci].title)}</option>`).join("")}
         </select>
         <span class="muted" style="font-size:0.82rem;">${esc(c.tag)}</span>
       </div>
@@ -3106,7 +3754,7 @@ function toggleCasePick(kid, oi) {
 }
 
 function checkFullCase() {
-  const c = CASES[getActiveCaseIdx()];
+  const c = getOrderedCase(getActiveCaseIdx());
   let sum = 0;
   KACHELN.forEach(k => {
     let pct = 0;
@@ -3136,7 +3784,7 @@ function checkFullCase() {
 }
 
 function answerCaseStage2(qi, oi) {
-  const c = CASES[getActiveCaseIdx()];
+  const c = getOrderedCase(getActiveCaseIdx());
   CASE_STAGE2[qi] = oi;
   addXP(oi === c.transfer[qi].ans, 20, "Fall-Transferfrage");
   renderCases();
@@ -3182,16 +3830,27 @@ function renderSprint() {
   `;
 }
 
+let SPR_ORDER = null;
+function getSprintItem(idx) {
+  if (!Array.isArray(SPR_ORDER) || SPR_ORDER.length !== SPRINT_DECK.length) SPR_ORDER = SPRINT_DECK.map((_, i) => i);
+  return SPRINT_DECK[SPR_ORDER[idx]];
+}
 function stepSprint(delta) {
   const next = SPR_IDX + delta;
   if (next >= 0 && next < SPRINT_DECK.length) { SPR_IDX = next; SPR_PICKED = null; SPR_HINT = false; renderSprint(); }
 }
+function shuffleSprint() {
+  if (!Array.isArray(SPR_ORDER) || SPR_ORDER.length !== SPRINT_DECK.length) SPR_ORDER = SPRINT_DECK.map((_, i) => i);
+  const cur = SPR_ORDER[SPR_IDX];
+  SPR_ORDER = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(SPR_ORDER.slice(), cur) : shuffle(SPR_ORDER);
+  SPR_IDX = 0; SPR_PICKED = null; SPR_HINT = false; SPR_ERRORS = []; renderSprint();
+}
 
 function renderSprintDeckHtml() {
-  const it = SPRINT_DECK[SPR_IDX];
+  const it = getSprintItem(SPR_IDX);
   return `
     <div class="card">
-      ${window.zhawTaskNav({ prevClick: "stepSprint(-1)", skipClick: "stepSprint(1)", canPrev: SPR_IDX > 0, canSkip: SPR_IDX < SPRINT_DECK.length - 1, label: `Sprint ${SPR_IDX+1} / ${SPRINT_DECK.length}` })}
+      ${window.zhawTaskNav({ prevClick: "stepSprint(-1)", skipClick: "stepSprint(1)", shuffleClick: "shuffleSprint()", canPrev: SPR_IDX > 0, canSkip: SPR_IDX < SPRINT_DECK.length - 1, canShuffle: SPRINT_DECK.length > 1, label: `Sprint ${SPR_IDX+1} / ${SPRINT_DECK.length}` })}
       <div class="flex-between">
         <span class="slot-badge">Sprint ${SPR_IDX+1} / ${SPRINT_DECK.length} · Tasten 1-4 nutzbar</span>
         <div class="flex-row">
@@ -3218,7 +3877,7 @@ function renderSprintDeckHtml() {
 
 function pickSprint(i) {
   if (SPR_PICKED !== null) return;
-  const it = SPRINT_DECK[SPR_IDX];
+  const it = getSprintItem(SPR_IDX);
   SPR_PICKED = i;
   const ok = i === it.ans;
   if (!ok && !SPR_ERRORS.includes(SPR_IDX)) SPR_ERRORS.push(SPR_IDX);
@@ -3265,16 +3924,27 @@ function startExamTimer() {
   }, 1000);
 }
 
+let CMP_ORDER = null;
+function getCompareItem(idx) {
+  if (!Array.isArray(CMP_ORDER) || CMP_ORDER.length !== COMPARE_CARDS.length) CMP_ORDER = COMPARE_CARDS.map((_, i) => i);
+  return COMPARE_CARDS[CMP_ORDER[idx]];
+}
 function stepCompare(delta) {
   const next = CMP_IDX + delta;
   if (next >= 0 && next < COMPARE_CARDS.length) { CMP_IDX = next; CMP_PICKED = null; renderSprint(); }
 }
+function shuffleCompare() {
+  if (!Array.isArray(CMP_ORDER) || CMP_ORDER.length !== COMPARE_CARDS.length) CMP_ORDER = COMPARE_CARDS.map((_, i) => i);
+  const cur = CMP_ORDER[CMP_IDX];
+  CMP_ORDER = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(CMP_ORDER.slice(), cur) : shuffle(CMP_ORDER);
+  CMP_IDX = 0; CMP_PICKED = null; renderSprint();
+}
 
 function renderCompareHtml() {
-  const c = COMPARE_CARDS[CMP_IDX];
+  const c = getCompareItem(CMP_IDX);
   return `
     <div class="card">
-      ${window.zhawTaskNav({ prevClick: "stepCompare(-1)", skipClick: "stepCompare(1)", canPrev: CMP_IDX > 0, canSkip: CMP_IDX < COMPARE_CARDS.length - 1, label: `Vergleich ${CMP_IDX+1} / ${COMPARE_CARDS.length}` })}
+      ${window.zhawTaskNav({ prevClick: "stepCompare(-1)", skipClick: "stepCompare(1)", shuffleClick: "shuffleCompare()", canPrev: CMP_IDX > 0, canSkip: CMP_IDX < COMPARE_CARDS.length - 1, canShuffle: COMPARE_CARDS.length > 1, label: `Vergleich ${CMP_IDX+1} / ${COMPARE_CARDS.length}` })}
       <div class="flex-between">
         <span class="slot-badge">Vergleich ${CMP_IDX+1} / ${COMPARE_CARDS.length}: ${esc(c.title)}</span>
       </div>
@@ -3323,7 +3993,7 @@ function renderExam30Html() {
       <div class="card">
         <h2 style="margin:0 0 0.4rem 0;">30-Aufgaben-Random-Prüfung</h2>
         <p class="muted">30 zufällig gemischte Aufgaben quer durch alle 10 Nachweis-Kacheln, mit Timer, Hinweis-Zähler, Schwächenanalyse und Verlaufsspeicherung.</p>
-        <button class="primary mt-1" onclick="init30Exam()">Neü 30-Aufgaben-Prüfung starten</button>
+        <button class="primary mt-1" onclick="init30Exam()">Neue 30-Aufgaben-Prüfung starten</button>
       </div>
       ${histHtml}
     `;
@@ -3364,7 +4034,7 @@ function renderExam30Html() {
         </div>
         <div class="flex-row mt-2">
           <button class="emerald" onclick="openKachel('${weakest.id}');showView('board')">Schwächste Kachel üben (${esc(weakest.title)})</button>
-          <button class="primary" onclick="init30Exam()">Neü 30er-Prüfung starten</button>
+          <button class="primary" onclick="init30Exam()">Neue 30er-Prüfung starten</button>
           <button class="sm" onclick="STATE.activeExam=null;saveState();renderSprint()">Schliessen</button>
         </div>
       </div>
@@ -3384,7 +4054,7 @@ function renderExam30Html() {
 
   return `
     <div class="card">
-      ${window.zhawTaskNav({ prevClick: "stepExam30(-1)", skipClick: "stepExam30(1)", canPrev: ex.idx > 0, canSkip: ex.idx < ex.qs.length - 1, label: `Aufgabe ${ex.idx+1} / ${ex.qs.length}` })}
+      ${window.zhawTaskNav({ prevClick: "stepExam30(-1)", skipClick: "stepExam30(1)", shuffleClick: "shuffleExam30()", canPrev: ex.idx > 0, canSkip: ex.idx < ex.qs.length - 1, canShuffle: ex.qs.length > 1, label: `Aufgabe ${ex.idx+1} / ${ex.qs.length}` })}
       <div class="flex-between">
         <span class="slot-badge">Aufgabe ${ex.idx+1} / ${ex.qs.length} · ${esc(q.type)} (Kachel ${kObj.num})</span>
         <div class="flex-row">
@@ -3417,6 +4087,14 @@ function stepExam30(delta) {
   if (next >= 0 && next < ex.qs.length) {
     ex.idx = next; ex.showHint = false; saveState(); renderSprint();
   }
+}
+function shuffleExam30() {
+  const ex = STATE.activeExam;
+  if (!ex || !ex.qs || ex.qs.length <= 1) return;
+  const cur = ex.qs[ex.idx];
+  ex.qs = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(ex.qs.slice(), cur) : shuffle(ex.qs);
+  ex.idx = 0; ex.answers = {}; ex.shuffledOpts = {}; ex.showHint = false;
+  saveState(); renderSprint();
 }
 
 function useExamHint() {

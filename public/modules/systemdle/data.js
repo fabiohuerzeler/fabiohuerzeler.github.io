@@ -1,0 +1,3889 @@
+/* SYSTEMdle — Meta-Pack Data Store (PS1-2 · ZHAW)
+ * Populated incrementally from Paket 1 through Paket 6.
+ */
+window.SYSTEMDLE_DATA = {
+  manifest: {
+    id: "systemdle",
+    emoji: "🌀",
+    route: "/systemdle",
+    iframeSrc: "/modules/systemdle/index.html",
+    storageKey: "systemdle_v1_state",
+    title: "SYSTEMdle",
+    shortTitle: "SYSTEMdle",
+    courseCode: "PS1-2 · ZHAW",
+    subtitle: "Systemische Ansätze (A&O & Systemische Therapie)",
+    description:
+      "8 Themenblöcke, 64 Kernkonzepte und 8 Praxisfälle zu Systemtheorie, Konstruktivismus und Systemischer Therapie — abgestimmt auf die ZHAW-Moodle-Prüfung (A-Typ & Kprim im 2:1-Mix).",
+    accentColor: "#0F766E",
+    accentSoft: "#F0FDFA",
+    totalItems: 64,
+    itemLabel: "Konzepte",
+    totalCases: 8,
+    caseLabel: "Praxisfälle",
+    modesCount: 5,
+    highlights: ["64 Kernkonzepte", "8 Praxisfälle", "A-Typ & Kprim (2:1-Mix)"],
+    examType: "closed-book-mc",
+    modes: [
+      {
+        id: "tab1",
+        emoji: "🗺️",
+        label: "Mindmap & Selbstcheck",
+        description:
+          "Alle 8 Themenblöcke und 64 Kernkonzepte in Mindmap & Übersicht erkunden sowie vorwärts und umgekehrt abrufen.",
+        category: "lernen"
+      },
+      {
+        id: "tab2",
+        emoji: "🔗",
+        label: "Verbinden & Sortieren",
+        description:
+          "Theoretiker:innen, Schulen, Diagnostik-Dimensionen, Weltbilder und systemische Fragetypen sicher zuordnen.",
+        category: "ueben"
+      },
+      {
+        id: "tab3",
+        emoji: "⚔️",
+        label: "Abgrenzung & Freitext",
+        description:
+          "Typische Prüfungs-Verwechslungspaare trennscharf abgrenzen und zentrale Fachbegriffe frei abrufen.",
+        category: "ueben"
+      },
+      {
+        id: "tab4",
+        emoji: "🩺",
+        label: "Fall- & Praxislabor",
+        description:
+          "A&O- und klinisch-systemische Fälle anhand exakter Textbelege analysieren und in Stufe 2 vertiefen.",
+        category: "fall"
+      },
+      {
+        id: "tab5",
+        emoji: "⚡",
+        label: "Sprint, Vergleich & Prüfung",
+        description:
+          "Voll-Deck-Sprint, Modellvergleiche, realistische Prüfungsfragen (A+/A- & Kprim) und 30er-Prüfungssimulation trainieren.",
+        category: "pruefung"
+      }
+    ]
+  },
+
+  // Paket 1: 8 Themenblöcke
+  blocks: [
+    {
+      id: "b1",
+      short: "System & Kybernetik",
+      title: "1. Systemtheorie, Kybernetik & Selbstorganisation",
+      color: "#0F766E",
+      summary:
+        "Systembegriff, Übergang vom cartesianischen zum systemischen Weltbild, Kybernetik 1. und 2. Ordnung, Selbstorganisation, Chaos und Autopoiese."
+    },
+    {
+      id: "b2",
+      short: "Konstruktivismus",
+      title: "2. Radikaler Konstruktivismus & Evolution",
+      color: "#0369A1",
+      summary:
+        "Triviale vs. nicht-triviale Maschinen, Viabilität statt Wahrheit, operationale Schliessung, Strukturdeterminiertheit, strukturelle Kopplung und Koevolution."
+    },
+    {
+      id: "b3",
+      short: "Kommunikation & Sinn",
+      title: "3. Kommunikation, Unterscheiden & soziale Systeme",
+      color: "#4F46E5",
+      summary:
+        "Informationsschöpfung, Spencer-Browns Kalkül der Form, Inferenzleiter, Watzlawicks Axiome, Luhmanns soziale Systeme und Paradoxieentfaltung."
+    },
+    {
+      id: "b4",
+      short: "Synergetik & Ziele",
+      title: "4. Systemische Therapie: Ziele, Synergetik & Spannungsfelder",
+      color: "#7C3AED",
+      summary:
+        "Definition, Ziele und Wirkfaktoren der Systemischen Therapie, theoretische Zuflüsse, Synergetik, 8 generische Prinzipien und klinische Spannungsfelder."
+    },
+    {
+      id: "b5",
+      short: "Schulen I: Pioniere",
+      title: "5. Entstehungsgeschichte: Satir & Mehrgenerationen",
+      color: "#B45309",
+      summary:
+        "Historische Entwicklung und Wenden, Wachstumsorientierte Familientherapie nach Satir sowie die Mehrgenerationenansätze nach Bowen, Boszormenyi-Nagy und Stierlin."
+    },
+    {
+      id: "b6",
+      short: "Schulen II & Moderne",
+      title: "6. Schulen II: MRI, Struktur, Mailänder & Moderne",
+      color: "#BE185D",
+      summary:
+        "Kommunikationstheoretischer MRI-Ansatz, strukturelle Familientherapie, Mailänder Modell, Sprache der Veränderung sowie systemische Psychiatrie."
+    },
+    {
+      id: "b7",
+      short: "Haltung & Diagnostik",
+      title: "7. Haltung, Beziehung, Erstgespräch & Diagnostik",
+      color: "#15803D",
+      summary:
+        "Systemische Grundhaltung, Metastabilität und Instabilität, Ethik, Erstgespräch mit Joining, 4 A's der Auftragsklärung sowie systemische Diagnostik."
+    },
+    {
+      id: "b8",
+      short: "Methoden & Settings",
+      title: "8. Basisinterventionen & Settings",
+      color: "#1D4ED8",
+      summary:
+        "Genogrammarbeit, Ressourcenaktivierung und Reframing, systemische Fragetechniken, Skulpturverfahren, Arbeit mit inneren Anteilen und Therapiesettings."
+    }
+  ],
+
+  // Paket 2: 64 Kernkonzepte (2A: c01–c24 geladen)
+  items: [
+    {
+      id: "c01",
+      blockId: "b1",
+      code: "",
+      name: "System & Bio-psycho-soziales Modell",
+      shortDef: "Eine von ihrer Umwelt abgegrenzte, aus wechselwirkenden Elementen bestehende Einheit; der Mensch vereint biologische, psychische und soziale Subsysteme.",
+      details: "Nach Strunk und Schiepek (2006) ist ein System eine von der Umwelt abgegrenzte, funktional geschlossene Entität aus wechselwirkenden Elementen, die offen für Austauschprozesse mit ihrer Umwelt sein kann. Der Mensch wird als bio-psycho-soziales System verstanden (Bio: Körper, Organe, Zellen; Psycho: Kognition, Emotion; Sozial: Paar, Familie, Team, Organisation, Gesellschaft). Das Eisberg-Modell veranschaulicht zudem, dass nur ca. 10 % bewusst und sichtbar sind (Logik, Fakten, Verhalten), während ca. 90 % unbewusst und unsichtbar wirken (Psychologik, Intuition, innere Haltung).",
+      depth: "kern",
+      keywords: ["wechselwirkung", "umwelt", "abgegrenzt", "bio-psycho-sozial", "subsysteme"],
+      synonyms: ["systembegriff", "bio-psycho-soziales system", "eisbergmodell"],
+      reversePrompt: "«Eine von ihrer Umgebung abgegrenzte, funktional geschlossene Einheit aus wechselwirkenden Bestandteilen, bei der körperliche Prozesse, Kognitionen sowie Gefühle und zwischenmenschliche Gefüge wie Paar, Familie oder Gesellschaft untrennbar zusammenwirken.»",
+      reverseAliases: ["system", "systembegriff", "bio-psycho-soziales modell", "bio-psycho-soziales system", "system & bio-psycho-soziales modell", "biopsychosoziales modell"],
+      hint: "Griechisch «sýstema» bedeutet «das Zusammengestellte»; umfasst drei Ebenen des Menschen.",
+      example: "In verschiedenen Umwelten (z. B. Familie vs. Team) zeigt dieselbe Person unterschiedliche Merkmale und Verhaltensweisen.",
+      source: "Rey Teil 1, Folien 4, 6–10"
+    },
+    {
+      id: "c02",
+      blockId: "b1",
+      code: "",
+      name: "Zirkuläre Kausalität & Interpunktion",
+      shortDef: "Wechselseitige Rückkopplung, in der jedes Verhalten zugleich Ursache und Wirkung ist; Anfang und Ende setzt die beobachtende Person durch Interpunktion.",
+      details: "Statt geradliniger Ursache-Wirkungs-Ketten betrachtet das systemische Denken rückgekoppelte Kreisstrukturen (zirkuläre Kausalität): Wirkungen wirken auf Ursachen zurück, sodass jedes Verhalten jedes Beteiligten gleichzeitig Ursache und Folge des Verhaltens der anderen ist (Schmidt, 2011; Simon, 2023). In solchen vernetzten Systemen ist die Henne-Ei-Frage objektiv unentscheidbar. Erst durch «Interpunktion» (Bateson) setzt die beobachtende Person mehr oder weniger willkürlich Anfang und Ende einer Sequenz und konstruiert damit lineare Schuld- oder Ursachenzuschreibungen.",
+      depth: "kern",
+      keywords: ["rückkopplung", "ursache", "wirkung", "interpunktion", "henne-ei"],
+      synonyms: ["zirkularität", "zirkuläre kausalität", "interpunktion"],
+      reversePrompt: "«In vernetzten Rückkopplungsschleifen wirkt jedes Verhalten zugleich als Auslöser und als Folge des Verhaltens der anderen Beteiligten; was als Anfang und was als Ende der Kette gilt, legt die beobachtende Person erst durch eine willkürliche Grenzziehung fest.»",
+      reverseAliases: ["zirkuläre kausalität", "zirkularität", "interpunktion", "zirkuläre kausalität & interpunktion", "zirkulaere kausalitaet"],
+      hint: "Gegenmodell zur linearen Ursache-Wirkungs-Kette; verbunden mit der Henne-Ei-Problematik nach Bateson.",
+      example: "Ein Partner zieht sich zurück, weil der andere nörgelt — und der andere nörgelt, weil sich der erste zurückzieht.",
+      source: "Rey Teil 1, Folien 14–15, 36; Simon Kap. 1.2"
+    },
+    {
+      id: "c03",
+      blockId: "b1",
+      code: "",
+      name: "SystemischERes Denken (Varga von Kibéd)",
+      shortDef: "Fähigkeit, von festen Eigenschaftszuschreibungen abzusehen zugunsten von Relationen, Kontexten, Veränderungstendenzen und Choreografien.",
+      details: "Nach Matthias Varga von Kibéd ist A systemischer als B, wenn A in höherem Masse dazu befähigt, von der Zuschreibung von Eigenschaften an Systemelemente abzusehen und stattdessen Relationen, Strukturen (Systeme von Relationen), Kontexte, Kontextualisierungen, deren Veränderungstendenzen und schliesslich Choreografien (Regularitäten der Veränderungen) zu betrachten. Menschen gelten in dieser nichtkapitalistischen Sicht als Ort der Manifestation, nicht als Besitzer von Eigenschaften — im Sinne von Heinz von Foersters ethischem Imperativ, den Möglichkeitsraum zu erweitern.",
+      depth: "kern",
+      keywords: ["eigenschaftszuschreibung", "relationen", "kontext", "choreografie", "möglichkeitsraum"],
+      synonyms: ["systemischer", "varga von kibed", "kontextbezug"],
+      reversePrompt: "«Ansatz von Matthias Varga von Kibéd, bei dem man möglichst davon absieht, Personen oder Teilen feste Merkmale zuzuschreiben, und stattdessen Relationen, Kontexte, Veränderungstendenzen und Beziehungschoreografien betrachtet.»",
+      reverseAliases: ["systemischeres denken", "systemischer", "varga von kibed", "systemischeres denken (varga von kibéd)", "kontextbezug statt eigenschaftszuschreibung"],
+      hint: "Begriff mit betontem Komparativ am Wortende; «In der Beziehung miteinander reagieren wir so, als ob...»",
+      example: "Statt «Er ist stur» lautet die choreografische Perspektive: «In unserer Beziehung reagieren wir so, als ob er stur wäre.»",
+      source: "Rey Teil 1, Folien 16–19"
+    },
+    {
+      id: "c04",
+      blockId: "b1",
+      code: "",
+      name: "Kybernetik 1. vs. 2. Ordnung",
+      shortDef: "Kybernetik 1. Ordnung untersucht isolierte Regelkreise ohne Beobachter:in; Kybernetik 2. Ordnung beobachtet das Beobachten und schliesst die Beobachter:in ins System ein.",
+      details: "Kybernetik (griech. kybernetes = Steuermann, Norbert Wiener) erforscht Steuerung, Regelung und Rückkopplung. Kybernetik 1. Ordnung betrachtet isolierte Systeme (z. B. Thermostat-Regelkreis zur Homöostase) von aussen als Objekt ohne Einfluss der beobachtenden Person. Kybernetik 2. Ordnung («Kybernetik der Kybernetik», Heinz von Foerster) untersucht das übergeordnete System aus beobachtetem System und Beobachter:in («Beobachtung der Beobachtung»). Dadurch wird Systemtheorie zur Epistemologie, weil sich die beobachtende Person stets in ihrer Beschreibung reflektiert (vgl. Hörsaal-Experiment mit grossem und kleinem Ball).",
+      depth: "kern",
+      keywords: ["steuermannskunst", "regelkreis", "homöostase", "beobachter", "beobachtung der beobachtung"],
+      synonyms: ["kybernetik", "kybernetik 1 und 2", "kybernetik der kybernetik"],
+      reversePrompt: "«Gegenüberstellung zweier Perspektiven der Steuermannskunst: Einmal analysiert eine aussenstehende Fachperson einen isolierten Regelkreis wie ein Objekt, im anderen Fall wird das umfassendere Gefüge aus beobachtetem Geschehen und der sich selbst mitreflektierenden beobachtenden Person betrachtet.»",
+      reverseAliases: ["kybernetik 1. vs. 2. ordnung", "kybernetik 1 und 2", "kybernetik", "kybernetik erster und zweiter ordnung", "kybernetik 2. ordnung"],
+      hint: "Leitet sich vom griechischen Wort für Steuermann ab; zentrales Beispiel für die erste Stufe ist der Thermostat.",
+      example: "Beim Ball-Experiment an der Universität Illinois beschrieben männliche Studierende Aggression, Studentinnen eher die Opferperspektive.",
+      source: "Rey Teil 1, Folien 21–23; Simon Kap. 2.2 & 3.2"
+    },
+    {
+      id: "c05",
+      blockId: "b1",
+      code: "",
+      name: "Selbstorganisation, Entropie & Negentropie",
+      shortDef: "Selbstorganisation ordnet Systemelemente ohne äusseren Planer; durch Energiezufuhr bauen offene Systeme Entropie ab (Negentropie) und erzeugen emergente Strukturen.",
+      details: "Nach dem 2. Hauptsatz der Thermodynamik streben isolierte Systeme nach maximaler Unordnung (Entropie) und Ausgleich von Unterschieden. Energetisch offene Systeme können jedoch fern vom Gleichgewicht durch Energiezufuhr aus der Umwelt dissipative Strukturen (Ilya Prigogine) bilden und negative Entropie (Negentropie, Schrödinger) erzeugen. Die Abnahme von Entropie gilt bei Shannon und Weaver als Mass für Information («formation within»). Durch das Wechselspiel der Teile entstehen neue, nicht aus den Einzelteilen addierbare Eigenschaften des Ganzen (Emergenz).",
+      depth: "kern",
+      keywords: ["ordnung", "entropie", "negentropie", "dissipative strukturen", "emergenz"],
+      synonyms: ["selbstorganisation", "entropie", "negentropie", "dissipative strukturen"],
+      reversePrompt: "«Spontane Entstehung geordneter Muster allein durch das Wechselspiel der beteiligten Kräfte ohne äusseren Planer, indem ein energetisch offenes Gefüge durch Energiezufuhr Unordnung abbaut, Unterschiede bildet und damit neue Eigenschaften hervorbringt.»",
+      reverseAliases: ["selbstorganisation", "selbstorganisation, entropie & negentropie", "entropie und negentropie", "dissipative strukturen", "negentropie"],
+      hint: "Verbindet Thermodynamik (Unordnung vs. Ordnung), Prigogines Energieaufnahme und Emergenz.",
+      example: "In sozialen Systemen entsteht Struktur durch fortlaufende Kommunikation statt durch einen äusseren Organisator.",
+      source: "Rey Teil 1, Folien 31–33; Simon Kap. 2.3"
+    },
+    {
+      id: "c06",
+      blockId: "b1",
+      code: "",
+      name: "Deterministisches Chaos & Attraktoren",
+      shortDef: "Komplexe nichtlineare Systeme sind zwar regelgeleitet, aber wegen sensibler Abhängigkeit von Ausgangsbedingungen unberechenbar und bilden stabile Ordnungszustände (Attraktoren).",
+      details: "Die Chaos- und Komplexitätstheorie widerlegt das starke Kausalitätsprinzip (kleine Änderungen = kleine Wirkungen): In nichtlinearen Systemen können minimale Abweichungen maximale Folgen haben (deterministisches Chaos). Sie ruht auf drei Axiomen: streng deterministische Regeln, praktische Unberechenbarkeit und Musterbildung in Form von Attraktoren bzw. Eigenwerten (Punktattraktor, periodischer Attraktor, seltsamer Attraktor). Komplexe Systeme sind besonders anpassungs- und innovationsfähig, wenn sie in einem kritischen Zustand «am Rande des Chaos» operieren (Sandhaufen-Analogie nach Bak).",
+      depth: "kern",
+      keywords: ["nichtlinear", "attraktor", "eigenwert", "rand des chaos", "kausalitätsprinzip"],
+      synonyms: ["chaostheorie", "attraktoren", "deterministisches chaos", "komplexitätstheorie"],
+      reversePrompt: "«Zustand streng regelgeleiteter, aber durch nichtlineare Rückkopplungen praktisch unberechenbarer Dynamik, in der kleinste Abweichungen enorme Lawineneffekte auslösen und sich dennoch stabile Gleichgewichtspunkte oder periodische Zyklen herausbilden.»",
+      reverseAliases: ["deterministisches chaos", "chaostheorie", "attraktoren", "deterministisches chaos & attraktoren", "komplexitätstheorie"],
+      hint: "Bekannt durch die Sandhaufen-Analogie und rekursive Funktionen, die sich stabilen Eigenwerten annähern.",
+      example: "Ein einzelnes zusätzliches Sandkorn auf einem kritischen Sandhaufen kann mal kaum etwas bewirken und mal eine grosse Lawine auslösen.",
+      source: "Simon Kap. 2.3"
+    },
+    {
+      id: "c07",
+      blockId: "b1",
+      code: "",
+      name: "Autopoiese",
+      shortDef: "Fähigkeit lebender, psychischer und sozialer Systeme, die eigenen Bestandteile und Grenzen fortlaufend aus sich selbst heraus neu zu erzeugen.",
+      details: "Autopoiese (griech. auto = selbst, poiein = hervorbringen) wurde von den Biologen Humberto Maturana und Francisco Varela entwickelt und von Niklas Luhmann auf soziale Systeme übertragen. Während Selbstorganisation vorgegebene Elemente intern ordnet, erschaffen und erhalten autopoietische Systeme ihre eigenen Elemente selbst (3. Entwicklungsstufe der Systemtheorie). Ihre Organisationsform (abstraktes Prozessmuster) bleibt konstant, während Elemente sich erneuern. Sie sind energetisch offen, aber operational geschlossen und funktionieren nach dem Alles-oder-Nichts-Prinzip (Überleben oder Auflösung).",
+      depth: "kern",
+      keywords: ["selbsterzeugung", "elemente", "grenzen", "maturana", "zellmembran"],
+      synonyms: ["autopoiesis", "selbsterzeugung"],
+      reversePrompt: "«Von Maturana und Varela geprägtes Prinzip lebender Einheiten, die nicht bloss bestehende Teile ordnen, sondern ihre eigenen Bestandteile und ihre begrenzende Membran fortlaufend aus sich selbst heraus neu erschaffen und erhalten.»",
+      reverseAliases: ["autopoiese", "autopoiesis"],
+      hint: "Griechisch für «selbst hervorbringen»; klassisches biologisches Beispiel ist die Zelle und ihre Membran.",
+      example: "Die Zellmembran wird durch den Zellstoffwechsel gebildet, den sie zugleich begrenzt und erst ermöglicht.",
+      source: "Rey Teil 1, Folien 27–30, 33; Simon Kap. 2.1, 2.4, 3.5"
+    },
+    {
+      id: "c08",
+      blockId: "b1",
+      code: "",
+      name: "Mechanistisches vs. systemisches Weltbild",
+      shortDef: "Übergang von Descartes' Dualismus, Objektivität, Fremdsteuerung und zweiwertiger Logik hin zu Wirklichkeitskonstruktion, Selbststeuerung und Paradoxieintegration.",
+      details: "Descartes trennte geistige Welt (Res cogitans) und materielle Welt (Res extensa) und begründete den Reduktionismus mit Objektivitätsideal, linearer Kausalität und zweiwertiger Logik (wahr/falsch, tertium non datur). Königswieser und Hillebrand stellen diesem mechanistischen Weltbild (eine Wahrheit, schuldig/unschuldig, Macher:in, Befehl/Instruktion) das systemische Weltbild gegenüber: viele «Wahrheiten»/Thesen, Kontextabhängigkeit, Nützlichkeit, Selbstorganisation, Feedbackschleifen, Integration von Widersprüchen (Simons 10. Gebot), Reflexivität (die Theorie bezieht sich selbst mit ein) sowie Rollen wie Impulsgeber:in, Gärtner:in oder Coach:in.",
+      depth: "kern",
+      keywords: ["descartes", "objektivität", "wirklichkeitskonstruktion", "paradoxien", "reflexivität"],
+      synonyms: ["weltbild", "descartes", "zweiwertige logik", "10. gebot"],
+      reversePrompt: "«Gegenüberstellung zweier Grundparadigmen: Auf der einen Seite eine objektive Wahrheit, lineare Ursache-Wirkungs-Ketten, Fremdsteuerung und zweiwertige Logik; auf der anderen Seite viele Wirklichkeitskonstruktionen, Kontextabhängigkeit, Selbststeuerung und das Integrieren von Widersprüchen.»",
+      reverseAliases: ["mechanistisches vs. systemisches weltbild", "mechanistisches und systemisches weltbild", "systemisches weltbild", "weltbilder"],
+      hint: "Gegenüberstellung nach Königswieser & Hillebrand; beginnt wissenschaftsgeschichtlich bei Descartes.",
+      example: "Das 10. Gebot des systemischen Denkens (Simon): «Betrachte Paradoxien und Ambivalenzen als normal und erwartbar.»",
+      source: "Rey Teil 1, Folien 11–12, 35, 38; Simon Kap. 1.1"
+    },
+    {
+      id: "c09",
+      blockId: "b2",
+      code: "",
+      name: "Triviale vs. nicht-triviale Maschinen",
+      shortDef: "Triviale Systeme liefern vergangenheitsunabhängig und voraussagbar stets denselben Output; nicht-triviale Systeme verändern ihren inneren Zustand z und sind unvoraussagbar.",
+      details: "Nach Heinz von Foerster verknüpft eine triviale Maschine Eingabe x über eine feste Wirkungsfunktion y = f(x) deterministisch mit Ausgabe y; sie ist synthetisch determiniert, analytisch bestimmbar, vergangenheitsunabhängig und voraussagbar (z. B. Kaffeeautomat). Eine nicht-triviale Maschine besitzt zudem einen veränderlichen inneren Zustand z: y = f_y(x, z) und z' = f_z(x, z). Sie ist ebenfalls synthetisch determiniert, aber analytisch unbestimmbar (transcomputational), vergangenheitsabhängig und unvoraussagbar. Menschen, Familien, Organisationen und Gesellschaften sind nicht-triviale Systeme.",
+      depth: "kern",
+      keywords: ["innerer zustand", "vergangenheitsabhängig", "unvoraussagbar", "transcomputational", "synthetisch determiniert"],
+      synonyms: ["nicht-triviale maschine", "triviale maschine", "nichttriviale systeme"],
+      reversePrompt: "«Gegenüberstellung von zwei Typen nach Heinz von Foerster: Während der eine Typ vergangenheitsunabhängig, analytisch bestimmbar und voraussagbar stets denselben Output auf denselben Input liefert, verändert der andere Typ seinen inneren Zustand mit jeder Operation und bleibt analytisch unbestimmbar sowie unvoraussagbar.»",
+      reverseAliases: ["triviale vs. nicht-triviale maschinen", "triviale und nicht-triviale maschinen", "nicht-triviale maschine", "nichttriviale maschinen", "triviale maschinen"],
+      hint: "Beide Typen sind synthetisch determiniert, unterscheiden sich aber in drei weiteren Merkmalen (Witz-Beispiel).",
+      example: "Erzählt man einer Person denselben Witz viermal, lacht sie beim ersten Mal und schlägt beim vierten Mal zu — sie hat ihren inneren Zustand verändert.",
+      source: "Rey Teil 3, Folien 16–21; Simon Kap. 3.1"
+    },
+    {
+      id: "c10",
+      blockId: "b2",
+      code: "",
+      name: "Radikaler Konstruktivismus & Viabilität",
+      shortDef: "Erkenntnis bildet die Wirklichkeit nicht objektiv ab, sondern konstruiert viable (gangbare, passende) Modelle, die nicht mit Hindernissen in Konflikt geraten.",
+      details: "Ernst von Glasersfeld ersetzt das traditionelle Abbild- und Wahrheitskriterium durch Viabilität (Passung, Funktionieren, Überlebenstauglichkeit). Konstruktionen sind keine beliebigen Illusionen: Zwar entfällt der Wahrheitsanspruch, nicht aber der Unwahrheitsanspruch (Anknüpfung an Poppers Falsifikation). Im Wechselspiel mit der Umwelt reagieren kognitive Systeme nach Piaget durch Assimilation (Einordnung in bestehende Schemata) oder Akkommodation (Anpassung interner Schemata nach Irritation). Für von Foerster bleibt Konstruktivismus eine skeptische Haltung gegen die Selbstverständlichkeit des Realismus.",
+      depth: "kern",
+      keywords: ["viabilität", "passung", "von glasersfeld", "assimilation", "akkommodation"],
+      synonyms: ["radikaler konstruktivismus", "viabilität", "konstruktivismus"],
+      reversePrompt: "«Erkenntnistheoretische Position nach Ernst von Glasersfeld, die das Ideal einer objektiven Abbildung der Aussenwelt durch das Kriterium der Gangbarkeit ersetzt: Wie ein blinder Wanderer im Wald behält man jene Wege und Vorstellungen bei, die nicht an Hindernissen scheitern.»",
+      reverseAliases: ["radikaler konstruktivismus", "viabilität", "radikaler konstruktivismus & viabilität", "konstruktivismus", "viabilitaet"],
+      hint: "Zentrales Schlüsselwort für «Gangbarkeit/Brauchbarkeit» statt «Wahrheit»; knüpft an Piaget und Popper an.",
+      example: "Ein blinder Wanderer kennt kein Abbild des Waldes, aber ein Netz gangbarer Wege zum Fluss, weil sie die Bäume vermeiden.",
+      source: "Rey Teil 2, Folie 33; Teil 3, Folien 2, 5; Simon Kap. 4.5"
+    },
+    {
+      id: "c11",
+      blockId: "b2",
+      code: "",
+      name: "Undifferenzierte Kodierung & Er-Rechnen von Realität",
+      shortDef: "Nervenzellen kodieren nur die Quantität («so viel»), nicht die Qualität («was») eines Reizes; Kognition ist ein rekursives Er-Rechnen von Beschreibungen.",
+      details: "Nach Heinz von Foersters Prinzip der undifferenzierten Kodierung enkodiert eine Nervenzelle lediglich «so-und-soviel an dieser Stelle meines Körpers», nicht aber die physikalische Natur der Reizursache. Kognition wird als unendliche Rekursion gefasst: Er-Rechnen (Ordnen) einer Realität -> Er-Rechnen von Beschreibungen -> Er-Rechnen von Er-Rechnungen. Dabei vertritt von Foerster das «eine»-Denken (Korrelation von Sinneserfahrungen) statt des «die»-Denkens (Bestätigung einer objektiven Welt). Wahrnehmung ist aktive «Wahrgebung» (Schmidt; Rovelli: Das Gehirn sendet Erwartungen an die Augen und erhält vor allem Abweichungsmeldungen).",
+      depth: "kern",
+      keywords: ["undifferenzierte kodierung", "quantität", "rekursiv", "wahrgebung", "eine-denken"],
+      synonyms: ["prinzip der undifferenzierten kodierung", "errechnen von realität", "wahrnehmung = wahrgebung"],
+      reversePrompt: "«Neurobiologisches Prinzip nach Heinz von Foerster, wonach Nervenzellen lediglich die Intensität eines Reizes melden, nicht aber dessen Art, sodass das Gehirn durch endlose rekursive Ordnungsprozesse aktiv eine eigene Wirklichkeit erst erschafft.»",
+      reverseAliases: ["undifferenzierte kodierung", "prinzip der undifferenzierten kodierung", "errechnen von realität", "er-rechnen von realität", "wahrgebung", "wahrnehmung = wahrgebung"],
+      hint: "Unterscheidet Quantität vs. Qualität neuronaler Signale sowie «die»- vs. «eine»-Denken.",
+      example: "Visuelle Nervenbahnen sind stärker intern vernetzt als nach aussen gerichtet; das Gehirn prüft Erwartungen auf Abweichungen (Rovelli).",
+      source: "Rey Teil 2, Folien 7–8; Teil 3, Folien 3–4, 9; Simon Kap. 3.3"
+    },
+    {
+      id: "c12",
+      blockId: "b2",
+      code: "",
+      name: "Operationale Schliessung",
+      shortDef: "Autopoietische Systeme (z. B. Gehirn, Organismus, soziale Systeme) schliessen mit ihren Operationen ausschliesslich an eigene interne Operationen an.",
+      details: "Nach Maturana und Varela verfügt das Nervensystem über keine direkten Input- oder Outputoberflächen zur Aussenwelt: Neuronale Aktivitäten reagieren ausschliesslich auf neuronale Aktivitäten (operationale Schliessung, zu unterscheiden von energetischer Offenheit). Stabile, wiedererkennbare «Objekte» entstehen über den sensomotorischen Zirkel (Handeln/Begreifen -> sensorische Rückmeldung) als interne Korrelationen und stabile Eigenwerte bzw. Eigenverhalten. Für Maturana sind alle lebenden Systeme kognitive Systeme, deren Kognition der Aufrechterhaltung der Autopoiese dient.",
+      depth: "kern",
+      keywords: ["geschlossenes netzwerk", "sensomotorischer zirkel", "eigenverhalten", "kein direkter zugang", "operationen"],
+      synonyms: ["operational geschlossen", "operative schliessung"],
+      reversePrompt: "«Eigenschaft von Gehirn und lebenden Einheiten, dass ihre inneren Vorgänge ausschliesslich an eigene innere Vorgänge anschliessen und keinen direkten Zugang zur Aussenwelt haben; stabile Gegenstandsbilder entstehen erst über den sensomotorischen Zirkel als interne Korrelationen.»",
+      reverseAliases: ["operationale schliessung", "operative schliessung", "operational geschlossen"],
+      hint: "Nicht verwechseln mit energetischer Abgeschlossenheit; prägt Maturanas Sicht auf das Gehirn.",
+      example: "Beim Drehen und Anfassen eines Gegenstands entstehen interne Korrelationen im Nervennetz, die als «Tisch» wiedererkannt werden.",
+      source: "Rey Teil 3, Folie 6; Simon Kap. 2.4 & 3.4"
+    },
+    {
+      id: "c13",
+      blockId: "b2",
+      code: "",
+      name: "Strukturdeterminiertheit & Perturbation",
+      shortDef: "Autopoietische Systeme reagieren ausschliesslich gemäss ihrer internen Struktur; Umweltreize wirken als Perturbationen (Auslöser), nicht als steuernde Instruktionen.",
+      details: "Autopoietische, operational geschlossene Systeme sind autonom und innengesteuert (Maturana). Umweltgeschehnisse determinieren ihre Reaktion nicht, sondern wirken lediglich als Perturbationen, Verstörungen oder Irritationen. Daher gibt es keine «instruktive Interaktion» (zielgerichtete Steuerung von aussen). Paradoxerweise ist jedoch «destruktive Interaktion» (Zerstörung der Integrität von aussen) sehr wohl möglich — und die drohende Zerstörung bildet nach Simon die Grundlage von Machtbeziehungen. Ein System steuern heisst somit, verstörungsfähige Impulse zu geben, ohne das Endergebnis zu kennen.",
+      depth: "kern",
+      keywords: ["innengesteuert", "perturbation", "irritation", "keine instruktion", "destruktive interaktion"],
+      synonyms: ["strukturdeterminiertheit", "perturbation", "irritation", "instruktive interaktion"],
+      reversePrompt: "«Autonome Einheiten reagieren immer ausschliesslich nach ihrer eigenen inneren Verfassung; äussere Einwirkungen wie ein Fusstritt bei einem Hund sind daher keine direkt steuernden Befehle, sondern blosse Anstösse oder Verstörungen — von aussen möglich bleibt einzig die Zerstörung.»",
+      reverseAliases: ["strukturdeterminiertheit", "perturbation", "strukturdeterminiertheit & perturbation", "irritation", "strukturdetermination"],
+      hint: "Illustriert durch Batesons Vergleich zwischen dem Treten eines Steins und dem Treten eines Hundes.",
+      example: "Die Flugbahn eines getretenen Steins ist berechenbar; ob ein getretener Hund wegläuft, jault oder beisst, bestimmt allein seine innere Struktur.",
+      source: "Rey Teil 1, Folie 20; Teil 3, Folie 7; Simon Kap. 3.5"
+    },
+    {
+      id: "c14",
+      blockId: "b2",
+      code: "",
+      name: "«The map is not the territory»",
+      shortDef: "Leitsatz von Alfred Korzybski (1933): Das sprachliche oder mentale Zeichensystem (Landkarte) darf nicht mit dem bezeichneten Phänomen (Landschaft) verwechselt werden.",
+      details: "Korzybski warnt davor, Merkmale des Zeichensystems (Landkarte, Speisekarte, Diagnose, Begriff) mit den Merkmalen des Bezeichneten (Land, Speise, beobachtetes Phänomen) zu verwechseln. Geschieht diese Verwechslung, reagieren wir auf Eigenarten der beobachtenden Person oder der Beschreibung statt auf das Phänomen selbst. Zugleich verknüpft jedes operational geschlossene psychische System Zeichen und Bedeutung selbst; Verständigung gelingt über ähnlichen Sprachgebrauch (Wittgenstein).",
+      depth: "kern",
+      keywords: ["korzybski", "landkarte", "landschaft", "zeichensystem", "bezeichnetes"],
+      synonyms: ["landkarte ist nicht landschaft", "map is not territory", "korzybski"],
+      reversePrompt: "«Grundsatz von Alfred Korzybski, der davor warnt, Merkmale eines sprachlichen Zeichen- oder Darstellungssystems mit den Merkmalen des tatsächlich Bezeichneten zu verwechseln — bildlich gesprochen also die Speisekarte statt des Gerichts zu essen.»",
+      reverseAliases: ["the map is not the territory", "die landkarte ist nicht die landschaft", "landkarte ist nicht landschaft", "map is not territory", "korzybski"],
+      hint: "Englisches Zitat aus dem Jahr 1933, das die Trennung von Darstellung und Realität betont.",
+      example: "Ein diagnostisches Etikett ist eine nützliche Landkarte, aber nicht der Mensch selbst.",
+      source: "Rey Teil 3, Folien 12–13; Simon Kap. 4.3"
+    },
+    {
+      id: "c15",
+      blockId: "b2",
+      code: "",
+      name: "Strukturelle Kopplung & Embodiment",
+      shortDef: "Wechselseitige Entwicklungsbindung zwischen autopoietischen Systemen und ihren Umwelten in unterschiedlichen Festigkeitsgraden (z. B. feste Kopplung von Körper und Psyche).",
+      details: "Humberto Maturana prägte den Begriff der strukturellen Kopplung für gekoppelte Anpassungsprozesse zwischen System und relevanter Umwelt: Veränderungen innen werden von Veränderungen aussen begleitet (Zirkularität), wobei beide Seiten strukturdeterminiert bleiben. Es bestehen verschiedene Festigkeitsgrade: Organismus und Psyche sind fest gekoppelt und bilden eine koevolutive Einheit (Embodiment: Körperhaltung und Gefühle/Gedanken beeinflussen sich wechselseitig). Die Psyche ist meist fester mit der Herkunftsfamilie gekoppelt als mit einer Organisation (beidseitiges Kündigungsrecht).",
+      depth: "kern",
+      keywords: ["maturana", "festigkeitsgrade", "koevolutive einheit", "embodiment", "wechselwirkung"],
+      synonyms: ["strukturelle kopplung", "embodiment", "kopplung"],
+      reversePrompt: "«Von Maturana geprägtes Konzept wechselseitiger Anpassung zwischen autonomen Einheiten mit unterschiedlicher Festigkeit — besonders eng und untrennbar zwischen Körper und Psyche, etwa wenn eine gedrückte Körperhaltung unmittelbar die niedergeschlagene Stimmung mitträgt.»",
+      reverseAliases: ["strukturelle kopplung", "embodiment", "strukturelle kopplung & embodiment", "strukturelle koppelung"],
+      hint: "Auf den Folien illustriert mit einem Peanuts-Comic (Charlie Brown über die Körperhaltung beim Deprimiertsein).",
+      example: "In einer Organisation kann man kündigen, um Irritationen zu entgehen; von der eigenen Herkunftsfamilie oder dem eigenen Körper löst man sich deutlich schwerer.",
+      source: "Rey Teil 2, Folien 28–29; Simon Kap. 5.1"
+    },
+    {
+      id: "c16",
+      blockId: "b2",
+      code: "",
+      name: "Koevolution & Variation-Selektion-Retention",
+      shortDef: "Nicht zielgerichtete gemeinsame Entwicklung von System und Umwelt über Variation, Selektion und Retention; Fitness lässt sich immer nur retrospektiv zuschreiben.",
+      details: "Koevolution bezeichnet aneinander gekoppelte, nicht zielgerichtete Strukturveränderungen von System-Umwelt-Einheiten (Überlebenseinheit ist nach Bateson nie der isolierte Organismus, sondern System plus Umwelt). Überleben ist Wirkung, nicht Absicht; Fitness kann stets nur retrospektiv zugeschrieben werden. Nach Monod wirken Zufall (Umweltwandel) und Notwendigkeit (Anpassung). Evolutionäre Lernprozesse verlaufen nach Weick/Simon in drei Schritten: Variation (Bandbreite von Reaktionen auf Irritationen), Selektion (selbstorganisiertes Auswählen per Versuch-Irrtum) und Retention (Stabilisierung durch Wiederholung) — gesucht wird nicht die «beste», sondern eine anschlussfähige Lösung.",
+      depth: "kern",
+      keywords: ["koevolution", "retrospektiv", "variation", "selektion", "retention"],
+      synonyms: ["koevolution", "variation selektion retention", "evolutionärer wandel"],
+      reversePrompt: "«Nicht zielgerichteter, gemeinsamer Entwicklungsprozess von Einheit und Umgebung über drei Schritte — verschiedene Reaktionsversuche auf Irritationen, Aussortieren durch Versuch und Irrtum sowie Stabilisierung durch Wiederholung — bei dem Tauglichkeit stets nur rückblickend feststellbar ist.»",
+      reverseAliases: ["koevolution", "variation selektion retention", "variation, selektion, retention", "koevolution & variation-selektion-retention", "evolutionärer wandel"],
+      hint: "Drei Prozessschritte nach Carl Weick; widerlegt das Missverständnis von «survival of the fittest» als Qualitätsurteil.",
+      example: "Interventionen können am System selbst oder an seiner Umwelt ansetzen; ob sie wirken, hängt von der übergeordneten evolutionären Logik ab.",
+      source: "Rey Teil 2, Folien 30–33; Simon Kap. 5.2–5.3"
+    },
+    {
+      id: "c17",
+      blockId: "b3",
+      code: "",
+      name: "Modifiziertes Sender-Empfänger-Modell & Information",
+      shortDef: "Statt linearer Informationsübertragung (Shannon & Weaver) schreiben beide Seiten Signalen aktiv Sinn zu; Information ist nach Bateson ein «Unterschied, der einen Unterschied macht».",
+      details: "Das technische Modell von Shannon und Weaver (1949) beschreibt Signalübertragung, verfehlt aber die Kommunikation nicht-trivialer Systeme. Im modifizierten Modell senden Menschen lediglich Signale/Codes; sowohl Sender als auch Empfänger schreiben diesen autonom Sinn und Bedeutung zu. Heinz von Foerster pointiert: «Der Hörer, nicht der Sprecher, bestimmt die Bedeutung einer Aussage.» Nach Gregory Bateson bestehen Informationen aus «Unterschieden, die einen Unterschied machen» — sie sind Beziehungen (keine Dinge im Raum) und entstehen erst durch Selektion vor dem Hintergrund dessen, was zugleich abgegrenzt/negiert wird.",
+      depth: "kern",
+      keywords: ["shannon", "signal", "bedeutungszuschreibung", "bateson", "unterschied"],
+      synonyms: ["sender-empfänger-modell", "information", "unterschied der einen unterschied macht"],
+      reversePrompt: "«Abkehr von der technischen Signalübertragung nach Shannon und Weaver: Nicht wer spricht legt den Sinn fest, sondern die zuhörende Person erzeugt Bedeutung erst aktiv anhand jener wahrgenommenen Unterschiede, die für sie selbst eine Wirkung entfalten.»",
+      reverseAliases: ["modifiziertes sender-empfänger-modell", "sender-empfänger-modell", "information", "bateson information", "modifiziertes sender-empfänger-modell & information", "unterschied der einen unterschied macht"],
+      hint: "Auf den Folien illustriert mit dem Ferien-Comic («Ich war in den Ferien» — Berglandschaft vs. Frage «Wie warm war das Meer?»).",
+      example: "Die Zahl 37 ist ein Datum; 37 °C als gesunde menschliche Körpertemperatur wird im Kontext zu Information und Wissen.",
+      source: "Rey Teil 1, Folie 34; Teil 2, Folien 5–6, 11–13; Simon Kap. 4.1–4.2"
+    },
+    {
+      id: "c18",
+      blockId: "b3",
+      code: "",
+      name: "Kalkül der Form (Spencer-Brown)",
+      shortDef: "Beobachten ist die Einheit von Unterscheiden (1. Unterscheidung: markiert vs. unmarkiert) und Bezeichnen (2. Unterscheidung: Sprache/Name); die «Form» umfasst Innen und Aussen.",
+      details: "George Spencer-Brown zeigt in «Laws of Form» (1969), dass alle Erkenntnisstrukturen auf der Handlungsanweisung (Injunktion) «Triff eine Unterscheidung» beruhen. Eine Unterscheidung spaltet einen Raum in einen markierten Zustand (Innenseite, erkannt) und einen unmarkierten Zustand (Aussenseite, Kontext). Die «Form» bezeichnet stets die Gesamtheit von Innen, Grenze und Aussen. Beobachten koppelt zwei Operationen: die 1. Unterscheidung im Bereich der Phänomene und die 2. Unterscheidung im Bereich der Zeichen/Sprache (Benennung). Wird nur die Innenseite benannt, gerät der Kontext leicht in den blinden Fleck.",
+      depth: "kern",
+      keywords: ["unterscheiden", "bezeichnen", "markierter zustand", "unmarkiert", "laws of form"],
+      synonyms: ["spencer-brown", "laws of form", "beobachten", "erste und zweite unterscheidung"],
+      reversePrompt: "«Operative Erkenntnislogik nach der Grundanweisung, zunächst eine Grenze zwischen einer markierten Innenseite und einer unmarkierten Aussenseite zu ziehen und diese Trennung in einem zweiten Schritt durch ein sprachliches Zeichen zu benennen.»",
+      reverseAliases: ["kalkül der form", "laws of form", "spencer-brown", "beobachten", "unterscheiden und bezeichnen", "kalkül der form (spencer-brown)"],
+      hint: "Britischer Mathematiker (1969); vergleicht mathematische Injunktionen mit einem Backrezept.",
+      example: "Man zieht eine Grenze zwischen der Katze Schmiesel (markiert) und dem Rest der Welt (unmarkiert) und gibt beiden die Namen «System» und «Umwelt».",
+      source: "Rey Teil 2, Folien 14–16; Simon Kap. 4.3"
+    },
+    {
+      id: "c19",
+      blockId: "b3",
+      code: "",
+      name: "Re-Entry",
+      shortDef: "Wiedereinführung einer System-Umwelt-Unterscheidung auf der Innenseite des Systems (Ebene der Zeichen), wodurch Selbstreflexion und Paradoxien entstehen.",
+      details: "Der von Spencer-Brown geprägte Begriff Re-Entry bezeichnet die Wiedereinführung einer Unterscheidung (z. B. Ich/Umwelt oder Katze/Hund) in das Unterschiedene selbst. Auf materieller Ebene (1. Unterscheidung) ist dies kaum möglich, ohne die Einheit zu zerstören; auf der Ebene der 2. Unterscheidung (Zeichen, Sprache, Symbole in psychischen und sozialen Systemen) lässt sich die Aussenseite jedoch problemlos intern repräsentieren. Re-Entry ist damit die Bedingung für Probehandeln, Modelle, Selbstbeobachtung sowie für logische Paradoxien (Re-Entry von wahr/falsch).",
+      depth: "kern",
+      keywords: ["wiedereinführung", "system-umwelt", "innenseite", "selbstbeobachtung", "zeichenebene"],
+      synonyms: ["reentry", "wiedereintritt"],
+      reversePrompt: "«Vorgang auf der Ebene von Zeichen und Symbolen, bei dem die Grenze zwischen dem eigenen Selbst und seiner Umgebung nochmals innerhalb der eigenen Innenseite abgebildet wird — Voraussetzung für Selbstreflexion ebenso wie für selbstbezügliche logische Widersprüche.»",
+      reverseAliases: ["re-entry", "reentry", "wiedereinführung", "wiedereintritt"],
+      hint: "Englischer Fachbegriff aus Spencer-Browns Kalkül; im Buch illustriert mit Katze und Hund bzw. Ich und Umwelt.",
+      example: "Ein Individuum bildet die Unterscheidung «Ich vs. Umwelt» mental in sich selbst ab und kann so seine Beziehung zur Umwelt reflektieren.",
+      source: "Rey Teil 2, Folie 17; Simon Kap. 4.4"
+    },
+    {
+      id: "c20",
+      blockId: "b3",
+      code: "",
+      name: "Inferenzleiter (Ladder of Inference)",
+      shortDef: "7-stufiges Modell nach Chris Argyris von der sichtbaren Wahrnehmung bis zur sichtbaren Handlung; Überzeugungen wirken als Feedback-Filter auf die Auswahl zurück.",
+      details: "Die Inferenzleiter (Leiter der Folgerung/Ableitung/Deduktion) nach Chris Argyris zeigt, wie wir in Interaktionen schrittweise sieben Stufen von unten nach oben durchlaufen: 1. Wahrnehmung (sichtbar), 2. Auswahl, 3. Interpretation, 4. Beurteilung, 5. Schlussfolgerung, 6. Überzeugung, 7. Handlung (sichtbar). Entscheidend ist die zirkuläre Feedback-Schleife: Einmal entstandene Überzeugungen (Stufe 6) steuern künftig den Filter der Auswahl (Stufe 2) und verfestigen so bestehende Weltbilder und Konflikte.",
+      depth: "kern",
+      keywords: ["argyris", "7 stufen", "auswahl", "überzeugung", "feedback"],
+      synonyms: ["ladder of inference", "leiter der folgerung", "inferenzleiter"],
+      reversePrompt: "«Siebenstufiges Modell von Chris Argyris, das den Weg von der sichtbaren Wahrnehmung über Auswahl, Interpretation, Beurteilung, Schlussfolgerung und Überzeugung bis zur sichtbaren Handlung nachzeichnet — inklusive Rückkopplung der Überzeugungen auf den Auswahlfilter.»",
+      reverseAliases: ["inferenzleiter", "ladder of inference", "inferenzleiter (ladder of inference)", "leiter der folgerung"],
+      hint: "Beginnt unten mit der sichtbaren Wahrnehmung und endet oben mit der sichtbaren Handlung.",
+      example: "Aus der Überzeugung «Der Nachbar mag mich nicht» wählt man künftig nur noch Belege aus, die diese Annahme bestätigen.",
+      source: "Rey Teil 2, Handout Ladder of Inference"
+    },
+    {
+      id: "c21",
+      blockId: "b3",
+      code: "",
+      name: "Beschreiben, Erklären, Bewerten",
+      shortDef: "Alltagsbeschreibungen sind «dichte Beschreibungen», die alle drei Ebenen verschmelzen; zur Konfliktklärung müssen Daten, Ursachenhypothesen und Bewertungen getrennt werden.",
+      details: "In der Alltagssprache liefern Menschen meist «dichte Beschreibungen» (Geertz/Ryle): Sie beschreiben, erklären und bewerten in einem einzigen Vorgang. Da Handlungen sich fast immer an Erklärungen und Bewertungen orientieren (nicht an nackten Daten), empfiehlt Simon das «Verdünnen» in drei getrennte, aber wechselwirkende Ebenen: 1. Beschreibung (welche Phänomene werden markiert?), 2. Erklärung (welche generierenden Mechanismen/Ursachen werden konstruiert? Nach von Foerster verbinden Erklärungen Beschreibungen semantisch), 3. Bewertung (positiv/negativ, bewahren vs. beseitigen). Konsens gelingt am ehesten auf der Beschreibungsebene.",
+      depth: "kern",
+      keywords: ["dichte beschreibung", "daten", "hypothesen", "handlungskonsequenz", "verdünnen"],
+      synonyms: ["dichte beschreibung", "drei ebenen", "beschreiben erklären bewerten"],
+      reversePrompt: "«Analytische Trennung alltäglich verschmolzener, dichter Aussagen in drei Ebenen — beobachtbare Daten, konstruierte Ursachenhypothesen und positive oder negative Einschätzung —, illustriert an Vater, Mutter und Grossmutter, die den Tassenwurf des Sohnes als Bosheit, Krankheit oder Besessenheit deuten.»",
+      reverseAliases: ["beschreiben, erklären, bewerten", "beschreiben erklären bewerten", "dichte beschreibung", "drei ebenen der wirklichkeitskonstruktion"],
+      hint: "Drei Verben, die auf den Folien erst als überlappende Kreise (1 Vorgang) und dann mit Doppelpfeilen getrennt (3 Vorgänge) gezeigt werden.",
+      example: "Dass der Sohn eine Kaffeetasse an die Wand warf, ist Beschreibung; ob er bösartig, krank oder besessen ist, sind Erklärungen mit völlig verschiedenen Handlungsfolgen.",
+      source: "Rey Teil 2, Folien 21–25; Simon Kap. 4.6"
+    },
+    {
+      id: "c22",
+      blockId: "b3",
+      code: "",
+      name: "5 Axiome der Kommunikation (Watzlawick)",
+      shortDef: "Fünf Grundregeln menschlicher Kommunikation: Nicht-nicht-Kommunizieren, Inhalts-/Beziehungsaspekt, Interpunktion/Zirkularität, digital/analog und symmetrisch/komplementär.",
+      details: "Die 5 metakommunikativen Axiome nach Paul Watzlawick et al. (MRI Palo Alto) lauten: (1) Man kann nicht nicht kommunizieren (jedes Verhalten, auch Schweigen, hat Mitteilungscharakter). (2) Jede Kommunikation hat einen Inhalts- und einen Beziehungsaspekt, wobei letzterer ersteren bestimmt. (3) Kommunikation ist immer Ursache und Wirkung (Zirkularität/Interpunktion von Ereignisfolgen). (4) Menschliche Kommunikation bedient sich digitaler (Worte, eher Inhalt) und analoger (Mimik, Gestik, Tonfall, eher Beziehung) Modalitäten. (5) Kommunikation ist symmetrisch (Gleichrangigkeit auf Augenhöhe) oder komplementär (unterschiedliche Rollen, z. B. Eltern–Kind).",
+      depth: "kern",
+      keywords: ["inhaltsaspekt", "beziehungsaspekt", "digital", "analog", "symmetrisch", "komplementär"],
+      synonyms: ["axiome der kommunikation", "watzlawick axiome", "kommunikationsaxiome"],
+      reversePrompt: "«Fünf metakommunikative Grundregeln nach Paul Watzlawick: Unmöglichkeit des Nicht-Mitteilens, Vorrang der Beziehungs- vor der Sachebene, zirkuläre Interpunktion, Unterscheidung von verbalen Worten und nonverbalen Signalen sowie Gleichrangigkeit versus Rollenungleichheit.»",
+      reverseAliases: ["5 axiome der kommunikation", "axiome der kommunikation", "watzlawick axiome", "kommunikationsaxiome", "5 axiome", "fünf axiome der kommunikation"],
+      hint: "Stammen vom Mental Research Institute (Palo Alto); im Unterricht auch mit der «Geschichte vom Hammer» verknüpft.",
+      example: "In Watzlawicks «Geschichte vom Hammer» schaukelt sich der Mann allein durch seine inneren Unterstellungen so hoch, dass er den Nachbarn anschreit, bevor dieser ein Wort sagen kann.",
+      source: "Rey Teil 2, Folien 19, 26; Hartmann-Riemer Teil 2, Folien 8–9"
+    },
+    {
+      id: "c23",
+      blockId: "b3",
+      code: "",
+      name: "Soziale Systeme & doppelte Kontingenz (Luhmann)",
+      shortDef: "Soziale Systeme bestehen aus Kommunikationen (Information, Mitteilung, Verstehen), nicht aus Menschen; sie operieren im Medium Sinn unter doppelter Kontingenz in drei System- und Sinndimensionen.",
+      details: "Niklas Luhmann ersetzt die Teil/Ganzes- durch die System/Umwelt-Unterscheidung: Biologische (biochemische Reaktionen), psychische (Gedanken/Gefühle) und soziale Systeme (Kommunikationen) sind operational geschlossen und stehen im Ausschlussverhältnis («Was nicht in die Kommunikation kommt, existiert sozial nicht»). Kommunikation ist ein Selbstorganisationsphänomen aus dreifacher Selektion: Information, Mitteilung und Verstehen (vs. blosse Wahrnehmung). Weil beide Seiten immer auch anders deuten und handeln können (Kontingenz), entsteht das Problem der doppelten Kontingenz. Kommunikation prozessiert Sinn in Sachdimension (dies/anderes), Sozialdimension (Konsens/Dissens) und Zeitdimension (vorher/nachher) und differenziert sich in Interaktion (Anwesende), Organisation (Entscheidungskommunikation, Mitgliedschaft, Zweck-Mittel-Verhältnis) und Gesellschaft (alle Kommunikationen).",
+      depth: "kern",
+      keywords: ["kommunikationen", "dreifache selektion", "doppelte kontingenz", "sinndimensionen", "interaktion organisation gesellschaft"],
+      synonyms: ["luhmann", "soziologische systemtheorie", "doppelte kontingenz", "sinndimensionen"],
+      reversePrompt: "«Soziologische Theorie, nach der nicht Menschen, sondern fortlaufende Synthesen aus Information, Mitteilung und Verstehen die Elemente bilden — strukturiert durch Sach-, Sozial- und Zeitdimension sowie gegenseitige Wahlfreiheit in den drei Erscheinungsformen Interaktion, Organisation und Weltgesellschaft.»",
+      reverseAliases: ["soziale systeme", "luhmann", "soziologische systemtheorie", "doppelte kontingenz", "soziale systeme & doppelte kontingenz", "kommunikationssysteme"],
+      hint: "Bricht radikal mit der Vorstellung, Familien oder Unternehmen bestünden aus «ganzen Menschen».",
+      example: "Organisationen sind autopoietische Systeme auf der Basis der Kommunikation von Entscheidungen; Mitarbeitende und Organisation nutzen einander als Zweck-Mittel-Umwelt.",
+      source: "Rey Teil 2, Folien 18, 20; Simon Kap. 6.1–6.5"
+    },
+    {
+      id: "c24",
+      blockId: "b3",
+      code: "",
+      name: "Paradoxieentfaltung & Tetralemma",
+      shortDef: "Pragmatische Paradoxien sprengen die zweiwertige Logik und werden über vier Tetralemma-Positionen zeitförmig (Oszillation) oder raumförmig (Ausdifferenzierung von Subsystemen) entfaltet.",
+      details: "Paradoxien (griech. pará = entgegen, dóxa = Erwartung) führen die zweiwertige Logik in Unentscheidbarkeit; bei sich ausschliessenden Handlungsaufforderungen spricht man von pragmatischen Paradoxien (Beispiel: Dorfbarbier, der alle rasiert, die sich nicht selbst rasieren). Die vier Umgangsformen zeigt das Tetralemma: Entweder A, Oder B, Weder-noch (oft Lähmung) sowie die paradoxe Position Sowohl-als-auch. Letztere lässt sich entfalten durch Einführung von Zeit (Oszillation nacheinander) oder Raum (Binnendifferenzierung bzw. Ausdifferenzierung spezialisierter Subsysteme wie Wirtschaft mit dem Medium Geld vs. Recht, die gleichzeitig widerspruchsfrei operieren). Ergänzend betont Hannah Arendt, dass Macht kein fester Besitz ist, sondern erst zwischen zusammenhandelnden Menschen entsteht.",
+      depth: "kern",
+      keywords: ["pragmatische paradoxie", "tetralemma", "oszillation", "ausdifferenzierung", "dorfbarbier"],
+      synonyms: ["tetralemma", "paradoxieentfaltung", "pragmatische paradoxie"],
+      reversePrompt: "«Umgang mit logisch unentscheidbaren Zwickmühlen wie dem Dorfbarbier anhand von vier Positionen (Entweder, Oder, Sowohl-als-auch, Weder-noch), die entweder zeitlich durch Oszillation oder räumlich durch Ausdifferenzierung spezialisierter Teilbereiche bearbeitet werden.»",
+      reverseAliases: ["paradoxieentfaltung", "tetralemma", "paradoxieentfaltung & tetralemma", "pragmatische paradoxie"],
+      hint: "Griechisch für «vier Positionen»; erklärt bei Luhmann und Simon die Entstehung gesellschaftlicher Funktionssysteme.",
+      example: "Ein Unternehmen löst widersprüchliche Ziele räumlich durch getrennte Abteilungen (Forschung, Produktion, Vertrieb), statt eine Person zu überfordern.",
+      source: "Rey Teil 2, Folie 4; Simon Kap. 6.6"
+    },
+    {
+      id: "c25",
+      blockId: "b4",
+      code: "",
+      name: "Wirkfaktoren, Passung & Jingle-Jangle-Fallacy",
+      shortDef: "Äquivalenzhypothese (Dodo-Vogel-Urteil), 5 allgemeine Wirkfaktoren (Grawe), Lamberts Varianzanteile, Passung (Orlinsky & Howard) sowie begriffliche Unschärfe (Jingle-/Jangle-Fallacy).",
+      details: "Die Äquivalenzhypothese («Dodo-Vogel-Urteil»: Everybody has won and all must have prizes) besagt, dass sich Psychotherapieverfahren kaum in ihrer Gesamtwirksamkeit unterscheiden. Allgemeine Wirkfaktoren nach Grawe sind: therapeutische Beziehung, Ressourcenaktivierung, Problemaktualisierung, Klärung und Problembewältigung; sie wirken synergetisch mit spezifischen Techniken. Nach Lambert (1992) erklären Klienten-/extratherapeutische Faktoren 40 %, die therapeutische Beziehung 30 %, Erwartungs-/Placeboeffekte 15 % und Technik/Modell 15 %. Zentral ist die Passung zwischen Patient:in, Therapeut:in und Methode (Orlinsky & Howard). Fehlende gemeinsame Fachsprache (lingua franca) begünstigt Jingle-Fallacy (gleicher Begriff für unterschiedliche Konstrukte) und Jangle-Fallacy (unterschiedliche Begriffe für dasselbe Konstrukt).",
+      depth: "ueberblick",
+      keywords: ["dodo-vogel", "grawe", "lambert", "passung", "jingle-jangle"],
+      synonyms: ["allgemeine wirkfaktoren", "äquivalenzhypothese", "jingle fallacy", "jangle fallacy"],
+      reversePrompt: "«Forschungsbefunde zur Wirksamkeit psychotherapeutischer Verfahren: das Dodo-Vogel-Urteil, die fünf schulenübergreifenden Mechanismen nach Grawe, Lamberts prozentuale Aufteilung (40/30/15/15 %), das Zusammenspiel von Person, Fachperson und Methode sowie die begrifflichen Fehlschlüsse bei identischen oder verschiedenen Namen für Konstrukte.»",
+      reverseAliases: ["wirkfaktoren", "allgemeine wirkfaktoren", "wirkfaktoren, passung & jingle-jangle-fallacy", "äquivalenzhypothese", "passung", "jingle-jangle-fallacy"],
+      hint: "Verbindet Grawe, Lambert (30 % Beziehung), Orlinsky & Howard sowie Thorndike/Kelley.",
+      example: "Werden zwei verschiedene Phänomene gleich benannt, liegt eine Jingle-Fallacy vor; erhält dasselbe Konstrukt zwei verschiedene Namen, ist es eine Jangle-Fallacy.",
+      source: "Hartmann-Riemer Teil 1, Folien 5–8, 11"
+    },
+    {
+      id: "c26",
+      blockId: "b4",
+      code: "",
+      name: "Definition & Ziele der Systemischen Therapie",
+      shortDef: "Psychotherapeutisches Verfahren mit Fokus auf den sozialen Kontext, Interaktionen und Bedingungen für Selbstorganisation; nicht gleichzusetzen mit Familientherapie.",
+      details: "Psychotherapie ist nach Strotzka ein bewusster, geplanter interaktioneller Prozess mit psychologischen Mitteln auf ein gemeinsam erarbeitetes Ziel hin. Systemische Therapie fokussiert auf den sozialen Kontext psychischer Störungen und Interaktionen im bedeutsamen System (Pinsof & Wynne) bzw. schafft Bedingungen für Selbstorganisationsprozesse (Schiepek et al.). Sie ist eine theoretische Orientierung und nicht gleichzusetzen mit Paar- oder Familientherapie (von Sydow & Borst). Ihr Ziel ist es, symptomfördernde inter- und intrapersonelle Interaktionen und Strukturen, dysfunktionale Lösungsversuche und starre Erzählungen infrage zu stellen und neue, gesundheitsfördernde anzuregen.",
+      depth: "kern",
+      keywords: ["sozialer kontext", "interaktionen", "selbstorganisation", "lösungsversuche", "erzählungen"],
+      synonyms: ["systemische therapie", "systemische psychotherapie", "ziele systemischer therapie"],
+      reversePrompt: "«Psychotherapeutische Orientierung, die sich nicht auf das Familiensetting beschränkt, sondern Bedingungen für Selbstorganisationsprozesse schafft und symptomfördernde inter- sowie intrapersonelle Interaktionen, dysfunktionale Lösungsversuche und starre Erzählungen zugunsten gesundheitsfördernder Alternativen infrage stellt.»",
+      reverseAliases: ["systemische therapie", "systemische psychotherapie", "definition & ziele der systemischen therapie", "definition systemische therapie"],
+      hint: "Definiert u. a. über Pinsof & Wynne, Schiepek sowie von Sydow & Borst (2018).",
+      example: "Auch in der Einzeltherapie arbeitet man systemisch, wenn man symptomfördernde inter- und intrapersonelle Muster sowie starre Erzählungen hinterfragt.",
+      source: "Hartmann-Riemer Teil 1, Folien 13–14, 19–20"
+    },
+    {
+      id: "c27",
+      blockId: "b4",
+      code: "",
+      name: "Merkmale systemischer Praxis & RLI (Schiepek)",
+      shortDef: "Hypothesen statt Diagnosen, Symptome als Lösungsversuche würdigen, Kontextsensitivität, Zirkularität, Allparteilichkeit und die 7 Kriterien des RLI nach Schiepek.",
+      details: "Eine systemische Therapeutin arbeitet sicher in verschiedenen Settings, formuliert bevorzugt Hypothesen statt Diagnosen, würdigt Symptome als Lösungsversuche, denkt kontextsensitiv (Wann? Wo? Mit wem? Wann nicht?), arbeitet ressourcen-, lösungs- und kundenorientiert, interveniert zirkulär, begegnet allparteilich, neutral und neugierig, wahrt die Autonomie («Recht auf Widerstand») und handelt kooperativ-transparent. Das Ratinginventar Lösungsorientierter Interventionen (RLI, Schiepek, 1997) misst systemisches Arbeiten anhand von 7 Kriterien: Zielorientierung, Lösungsorientierung, Ressourcenstärkung, alternative Bedeutungszuweisungen, Erzeugung neuer Information, konstruktive Kooperation und Neutralität.",
+      depth: "kern",
+      keywords: ["hypothesen", "symptome als lösungsversuche", "allparteilich", "recht auf widerstand", "rli"],
+      synonyms: ["rli", "ratinginventar lösungsorientierter interventionen", "systemische therapeutin"],
+      reversePrompt: "«Praxisprofil und siebenstufiges Bewertungsinstrument nach Schiepek: Bevorzugung von Hypothesen statt Diagnosen, Würdigung von Symptomen als Lösungsversuche, Wahrung des Rechts auf Widerstand sowie Erfassung von Ziel-, Lösungs- und Ressourcenorientierung, neuer Information, Kooperation und Neutralität.»",
+      reverseAliases: ["rli", "ratinginventar lösungsorientierter interventionen", "merkmale systemischer praxis", "merkmale systemischer praxis & rli", "merkmale systemischer praxis & rli (schiepek)"],
+      hint: "Dreibuchstabige Abkürzung von Schiepek (1997) plus Kennzeichen, woran man eine systemische Therapeutin erkennt.",
+      example: "Statt Widerstand zu brechen, wahrt die Therapeutin die Autonomie der hilfesuchenden Person und fragt neugierig nach dem Kontext des Symptoms.",
+      source: "Hartmann-Riemer Teil 1, Folien 17–18"
+    },
+    {
+      id: "c28",
+      blockId: "b4",
+      code: "",
+      name: "7 Theoretische Zuflüsse der Systemischen Therapie",
+      shortDef: "Die Systemische Therapie speist sich aus Kybernetik, Allgemeiner Systemtheorie, Kommunikationstheorien, Radikalem Konstruktivismus, Autopoiese, Soziologischer Systemtheorie und Synergetik.",
+      details: "Sieben interdisziplinäre Strömungen bilden das metatheoretische Fundament der Systemischen Therapie: (1) Kybernetik (Norbert Wiener, Macy-Konferenzen 1946–1953), (2) Allgemeine Systemtheorie (Ludwig von Bertalanffy), (3) Kommunikationstheorien (Gregory Bateson, Paul Watzlawick), (4) Radikaler Konstruktivismus (Ernst von Glasersfeld, Heinz von Foerster), (5) Autopoiese (Humberto Maturana & Francisco Varela), (6) Soziologische Systemtheorie (Niklas Luhmann) und (7) Synergetik (Hermann Haken & Günter Schiepek).",
+      depth: "kern",
+      keywords: ["kybernetik", "bertalanffy", "kommunikationstheorien", "konstruktivismus", "autopoiese", "luhmann", "synergetik"],
+      synonyms: ["theoretische zuflüsse", "theoretische grundlagen", "zuflüsse"],
+      reversePrompt: "«Sieben interdisziplinäre Theoriequellen, die gemeinsam die Systemische Therapie prägen: von Wiener und von Bertalanffy über Bateson, Watzlawick, von Glasersfeld, von Foerster, Maturana und Varela bis hin zu Luhmann, Haken und Schiepek.»",
+      reverseAliases: ["7 theoretische zuflüsse", "theoretische zuflüsse", "theoretische zuflüsse der systemischen therapie", "7 theoretische zuflüsse der systemischen therapie"],
+      hint: "In den Folien als Flussgrafik dargestellt, bei der mehrere Arme in einen Hauptstrom münden.",
+      example: "Von Bertalanffy steuerte die Allgemeine Systemtheorie bei, Haken und Schiepek die Synergetik.",
+      source: "Hartmann-Riemer Teil 1, Folien 22–23"
+    },
+    {
+      id: "c29",
+      blockId: "b4",
+      code: "",
+      name: "Kybernetik 1 vs. Kybernetik 2 im Therapiekontext",
+      shortDef: "Klinischer Wandel von «Behandlung des Systems» (objektiv, planbar, Reparatur, Defizitorientierung) hin zu «Handeln im System» (intersubjektiv, Hypothesen, Verstörung, Ressourcen, Autonomie).",
+      details: "In der Ersten Kybernetik («Behandlung des Systems»: Reparatur, Korrektur, Heteronomie) gelten Störungen als objektiv wahrnehmbar, Prozesse als planbar («Behandlungsplan verordnen»), Intervention als einseitige Steuerung, Therapie als defizitorientiert und Patient:innen als einseitig abhängig. In der Zweiten Kybernetik («Handeln im System»: Autonomie, Kooperation) ist der Konstruktivismus die zugehörige Erkenntnistheorie: Es gilt intersubjektive Realität, strukturelle Kopplung/Strukturdeterminiertheit autopoietischer Einheiten, Prozesse sind höchstens probabel, anstelle von Diagnosen stehen Hypothesen, anstelle von Instruktionen Verstörungen, Therapie ist ressourcenorientiert und Gesprächspartner:innen sind autonom.",
+      depth: "kern",
+      keywords: ["behandlung des systems", "handeln im system", "heteronomie", "autonomie", "verstörungen", "probabel"],
+      synonyms: ["erste und zweite kybernetik therapie", "kybernetik 1 vs 2 therapie", "handeln im system"],
+      reversePrompt: "«Klinische Gegenüberstellung zweier Therapiesichtweisen: Einerseits objektive Störungsdiagnose, planbare Reparatur, Defizitorientierung und einseitige Abhängigkeit; andererseits intersubjektive Realität, Hypothesen, Verstörungen, Ressourcenorientierung und autonome Kooperation.»",
+      reverseAliases: ["kybernetik 1 vs. kybernetik 2", "kybernetik 1 vs 2", "kybernetik 1 vs. kybernetik 2 im therapiekontext", "erste und zweite kybernetik", "behandlung des systems vs handeln im system"],
+      hint: "Kontrastiert «Reparatur/Korrektur/Heteronomie» mit «Autonomie/Kooperation».",
+      example: "Statt einen Behandlungsplan einseitig zu verordnen, regt die Therapeutin im Handeln im System an und formuliert überprüfbare Hypothesen.",
+      source: "Hartmann-Riemer Teil 1, Folien 24–25"
+    },
+    {
+      id: "c30",
+      blockId: "b4",
+      code: "",
+      name: "Synergetik (Hermann Haken)",
+      shortDef: "Lehre vom Zusammenwirken von Teilen in komplexen dynamischen Systemen über Ordnungsparameter, Emergenz (bottom-up), Versklavungsprinzip (top-down), Kontrollparameter und Phasenübergänge.",
+      details: "Die Synergetik (griech. syn = zusammen, ergon = Werk; Hermann Haken) beschreibt Übergänge von mikroskopischem Chaos zu makroskopischer Ordnung in offenen Systemen. Zentrale Konzepte sind: Selbstorganisation, Ordnungsparameter (Muster/Attraktor, die als langsam veränderliche Grössen das Verhalten bündeln), Emergenz (neue Muster entstehen bottom-up aus dem Zusammenspiel der Elemente), Versklavungsprinzip (Ordnungsparameter steuern die schnell veränderlichen Elemente top-down -> zirkuläre Kausalität), Kontrollparameter (Veränderungsimpulse/Antrieb von aussen) sowie Phasenübergänge (Wechsel von einem stabilen Attraktor über eine Phase der Instabilität zu einem neuen Attraktor, vgl. Kippbild Ente/Kaninchen).",
+      depth: "kern",
+      keywords: ["ordnungsparameter", "versklavungsprinzip", "emergenz", "phasenübergänge", "kontrollparameter"],
+      synonyms: ["synergetik", "haken", "versklavungsprinzip"],
+      reversePrompt: "«Interdisziplinäre Theorie komplexer dynamischer Systeme, die den Wechsel zwischen stabilen Attraktoren über instabile Übergänge erklärt: Elemente bilden bottom-up wenige übergeordnete Muster, welche ihrerseits die einzelnen Teile top-down in ihren Bann zwingen, angestossen durch äussere Kontrollparameter.»",
+      reverseAliases: ["synergetik", "synergetik (hermann haken)", "hermann haken", "versklavungsprinzip"],
+      hint: "Basiert auf dem Zusammenspiel von bottom-up-Emergenz und top-down-Versklavung; Beispiel Laserlicht und Kippbild.",
+      example: "Beim Kippbild (Kaninchen/Ente) springt die Wahrnehmung über einen instabilen Übergangspunkt von einem stabilen Attraktor zum anderen.",
+      source: "Hartmann-Riemer Teil 1, Folien 27–28; Simon Kap. 2.3"
+    },
+    {
+      id: "c31",
+      blockId: "b4",
+      code: "",
+      name: "8 Generische Prinzipien (Haken & Schiepek)",
+      shortDef: "Synergetische Roadmap für therapeutische Veränderungsprozesse: Stabilität, System-Muster, Sinnbezug, Kontrollparameter, De-Stabilisierung, Kairos, Symmetriebrechung und Re-Stabilisierung.",
+      details: "Nach Haken und Schiepek (2006) organisiert, vereinfacht und begründet das Wissen um die 8 generischen Prinzipien selbstorganisierender Prozesse das therapeutische Handeln: (1) Stabilität (Sicherheit, Ressourcen, Rahmen vor Veränderung), (2) System-Muster (Erkennen gewohnter Denk-, Verhaltens- und Beziehungsmuster), (3) Sinnbezug (Bedeutung, Kohärenz, emotionaler Sinn), (4) Kontrollparameter/Energetisierung (Motivation, Ressourcenaktivierung, Emotionsintensivierung), (5) De-Stabilisierung/Fluktuationsverstärkung (Unsicherheit erhöhen, alte Muster aufbrechen), (6) Kairos (günstiger Zeitpunkt, zeitliche Passung), (7) Symmetriebrechung (Resonanz, neue funktionale Tendenzen verstärken) und (8) Re-Stabilisierung (neue Muster im Alltag sichern und generalisieren).",
+      depth: "kern",
+      keywords: ["stabilität", "sinnbezug", "destabilisierung", "kairos", "symmetriebrechung", "restabilisierung"],
+      synonyms: ["generische prinzipien", "acht generische prinzipien", "roadmap für veränderungsprozesse"],
+      reversePrompt: "«Achtstufige synergetische Prozess-Roadmap für Selbstorganisation in der Therapie: Beginnend bei sicherem Rahmen, Mustererkennung, Sinnbezug und Energetisierung über Fluktuationsverstärkung, den günstigen Zeitpunkt Kairos und Symmetriebrechung bis zur Verankerung neuer Zustände im Alltag.»",
+      reverseAliases: ["8 generische prinzipien", "generische prinzipien", "acht generische prinzipien", "generische prinzipien (haken & schiepek)", "8 generische prinzipien (haken & schiepek)"],
+      hint: "Von Haken & Schiepek (2006); enthält den griechischen Begriff «Kairos» an Position 6.",
+      example: "Bevor alte Muster durch Konfrontation destabilisiert werden (Prinzip 5), müssen Stabilität und Ressourcen aufgebaut sein (Prinzip 1).",
+      source: "Hartmann-Riemer Teil 1, Folien 29–30"
+    },
+    {
+      id: "c32",
+      blockId: "b4",
+      code: "",
+      name: "Metatheorie & 2 Spannungsfelder der Systemischen Therapie",
+      shortDef: "Verbindung von Positivismus (top-down) und Interpretativismus (bottom-up) sowie die zwei Praxis-Spannungsfelder: Konstruktivismus vs. Positivismus und Konstruktivismus vs. Gesundheitssystem/Diagnosen.",
+      details: "Der metatheoretische Rahmen umfasst das biopsychosoziale Modell, Grawes Wirkfaktoren, Konstruktivismus, generische Prinzipien sowie die beiden Wissenschaftstheorien Positivismus (annähernd objektive Muster, deduktiv top-down) und Interpretativismus (subjektive Wahrheit, induktiv bottom-up, Verstehen des Einzelfalls). Daraus entstehen zwei Spannungsfelder: (1) Konstruktivismus vs. Positivismus in der Praxis -> Pendeln zwischen Kybernetik 1 und 2, Nicht-Wissen vs. Wissen, Begleiten vs. Behandeln sowie In-Position (Joining/Akkommodation) und Up-Position (intervenierender Experte nach Minuchin). (2) Konstruktivismus vs. Gesundheitssystem/Diagnosen -> Frage nach Viabilität von Diagnosen sowie Autonomiewahrung durch Transparenz über verschiedene Erklärungsmodelle (informed consent, shared decision-making).",
+      depth: "kern",
+      keywords: ["positivismus", "interpretativismus", "in- und up-position", "diagnosen", "informed consent"],
+      synonyms: ["spannungsfelder", "metatheoretischer rahmen", "in-position up-position"],
+      reversePrompt: "«Zwei grundlegende Dilemmata klinischer Praxis: Erstens das Pendeln zwischen Nicht-Wissen und Expertenrolle (In- versus Up-Position, deduktivem Positivismus versus induktivem Interpretativismus); zweitens der Umgang mit medizinischen Diagnosen über deren Viabilität, Transparenz und partizipative Entscheidungsfindung.»",
+      reverseAliases: ["spannungsfelder", "2 spannungsfelder", "metatheorie & 2 spannungsfelder", "metatheoretischer rahmen", "spannungsfelder der systemischen therapie"],
+      hint: "Beantwortet das Lernziel, warum Konstruktivismus mit der Expertenposition und dem Gesundheitssystem in Spannung stehen kann.",
+      example: "Eine Therapeutin legt das medizinische und das systemische Erklärungsmodell offen, damit die Patientin im Sinne des shared decision-making autonom entscheiden kann.",
+      source: "Hartmann-Riemer Teil 1, Folien 31–32; Teil 2, Folie 49"
+    },
+    {
+      id: "c33",
+      blockId: "b5",
+      code: "",
+      name: "Entstehungsgeschichte, Konstruktivistische & Emotionale Wende",
+      shortDef: "Systemische Therapie entstand über Generationen ohne einzelne Gründerfigur; prägend waren die Entdeckung der Familie (1940er), die konstruktivistische Wende (~1980) und die emotionale Wende (~1995).",
+      details: "Die Systemische Therapie hat keine einzelne Gründerpersönlichkeit, sondern entstand aus vielen Impulsen (Familientherapie, System-, Kommunikationstheorie, Konstruktivismus). Ab den 1940er-Jahren wurden Familien systematisch einbezogen (1945: Henry Richardson «Patients Have Families»); frühe schuldzuweisende Konzepte wie Frieda Fromm-Reichmanns «schizophrenogene Mutter» sind wissenschaftlich nicht belegt. Nach einer von Kybernetik 1 geprägten Phase (~1950–1980) folgte um 1980 die konstruktivistische Wende (Übergang zu Kybernetik 2: Mitverantwortung der Beobachterin, Fokus auf Sprache, bescheidener, reflexiver, weniger autoritär-interventionistisch) und um 1995 die emotionale Wende (stärkere Berücksichtigung von Emotionen und Bindung).",
+      depth: "kern",
+      keywords: ["richardson", "schizophrenogene mutter", "konstruktivistische wende", "emotionale wende", "kybernetik 2"],
+      synonyms: ["entstehungsgeschichte", "konstruktivistische wende", "emotionale wende", "timeline"],
+      reversePrompt: "«Historische Entwicklung ohne einzelne Gründerfigur: Beginnend mit Henry Richardsons Werk von 1945 und der später widerlegten Hypothese von Frieda Fromm-Reichmann über den Paradigmenwechsel um 1980 hin zu reflexiverer, weniger autoritärer Arbeit bis zur stärkeren Einbindung von Gefühlen um 1995.»",
+      reverseAliases: ["entstehungsgeschichte", "konstruktivistische wende", "emotionale wende", "entstehungsgeschichte, konstruktivistische & emotionale wende", "entstehungsgeschichte der systemischen therapie"],
+      hint: "Zwei wichtige historische Zäsuren liegen bei ca. 1980 und ca. 1995.",
+      example: "Unzufriedenheit mit dem als autoritär erlebten Stil der strukturellen und Mailänder Schule trug wesentlich zur konstruktivistischen Wende um 1980 bei.",
+      source: "Hartmann-Riemer Teil 1, Folien 37–40; Teil 2, Folien 5, 34"
+    },
+    {
+      id: "c34",
+      blockId: "b5",
+      code: "",
+      name: "Wachstumsorientierte Familientherapie & 4 Stressmuster (Satir)",
+      shortDef: "Erlebnisorientierter Ansatz von Virginia Satir (Nähe zur humanistischen Psychologie) mit Fokus auf Selbstwert, Kongruenz und den 4 Stressmustern: Beschwichtigen, Beschuldigen, Rationalisieren, Ablenken.",
+      details: "Virginia Satir (1916–1988) vertrat eine wachstums- und erlebnisorientierte («experiential») Familientherapie in Nähe zur humanistischen Psychologie, die unmittelbares Erleben im Therapieraum fördert («Sagen Sie es ihm direkt!»). Zentral ist die Stärkung des Selbstwerts jedes Familienmitglieds, die Lockerung starrer Familienregeln und erweiterte Wahlmöglichkeiten. Unter Stress zeigen Menschen nach Satir vier inkongruente Kommunikations- und Bewältigungsmuster (survival stances): (1) Beschwichtigen (placate), (2) Beschuldigen (blame), (3) Rationalisieren (compute/over-rationalize) und (4) Ablenken (distract). Therapeutisches Ziel ist Kongruenz: Worte stimmen mit echten Gefühlen und Gedanken überein.",
+      depth: "kern",
+      keywords: ["satir", "selbstwert", "kongruenz", "beschwichtigen", "beschuldigen", "rationalisieren", "ablenken"],
+      synonyms: ["virginia satir", "wachstumsorientierte familientherapie", "vier kommunikationsmuster", "stressmuster"],
+      reversePrompt: "«Erlebnisorientierter familientherapeutischer Ansatz in Nähe zur humanistischen Psychologie: Ziel sind Selbstwertstärkung und kongruente Kommunikation statt der vier typischen Stresshaltungen Beschwichtigen, Beschuldigen, Rationalisieren und Ablenken.»",
+      reverseAliases: ["wachstumsorientierte familientherapie", "virginia satir", "satir", "wachstumsorientierte familientherapie & 4 stressmuster", "4 kommunikationsmuster"],
+      hint: "Pionierin (1916–1988) mit den vier körperlich darstellbaren Survival Stances.",
+      example: "Ein Partner weicht jedem Streit mit Witzen aus (Ablenken), während die andere Person kühl Fakten aufzählt (Rationalisieren) — Ziel ist offene Kongruenz.",
+      source: "Hartmann-Riemer Teil 1, Folien 41–42, 44; Teil 4, Folie 8"
+    },
+    {
+      id: "c35",
+      blockId: "b5",
+      code: "",
+      name: "Familienskulptur & Familienrekonstruktion (Satir)",
+      shortDef: "Zwei zentrale erlebnisorientierte Methoden nach Satir: räumliches «lebendes Bild» (IST- -> WUNSCH-Skulptur) sowie 3-Generationen-Aufarbeitung mit Stellvertreter:innen in der Gruppe.",
+      details: "In Virginia Satirs Familienskulptur stellt ein Familienmitglied andere Personen räumlich so auf, dass Beziehungen, emotionale Distanzen und Machtstrukturen als «lebendes Bild» unmittelbar erlebbar werden. Typischer Ablauf: IST-Skulptur (oft unter Einbezug der 4 Kommunikationsmuster) -> Erleben der Beteiligten abfragen -> WUNSCH-Skulptur. Die Familienrekonstruktion ist ein Gruppenverfahren, bei dem eine Person die eigene Familiengeschichte über drei Generationen biografisch und szenisch anhand stellvertretender Personen aufarbeitet.",
+      depth: "kern",
+      keywords: ["lebendes bild", "ist-skulptur", "wunsch-skulptur", "drei generationen", "stellvertreter"],
+      synonyms: ["familienskulptur", "familienrekonstruktion"],
+      reversePrompt: "«Zwei szenische Methoden der erlebnisorientierten Pionierin: Einmal werden familiäre Nähe, Distanz und Macht als lebendes Bild vom aktuellen Zustand zum Wunschbild gestellt; im anderen Gruppenverfahren wird die eigene Biografie über drei Generationen mit Stellvertreter:innen aufbereitet.»",
+      reverseAliases: ["familienskulptur & familienrekonstruktion", "familienskulptur", "familienrekonstruktion"],
+      hint: "Beide Methoden stammen von Virginia Satir und arbeiten mit räumlicher Darstellung im Raum.",
+      example: "Eine Tochter stellt in der IST-Skulptur den Vater erhöht in beschuldigender Pose und die Mutter kniend in beschwichtigender Haltung auf.",
+      source: "Hartmann-Riemer Teil 1, Folien 43–44"
+    },
+    {
+      id: "c36",
+      blockId: "b5",
+      code: "",
+      name: "Bowen'sche Theorie & Differenzierung des Selbst",
+      shortDef: "Analytische Mehrgenerationentheorie von Murray Bowen (Familie als emotionales System, Erfinder des Genogramms): Kern ist die Differenzierung des Selbst auf der Skala 0–100 und die Haltung als «distanzierter Coach».",
+      details: "Murray Bowen (1913–1990) begründete eine hochgradig analytische, generationenübergreifende Familiensystemtheorie und setzte erstmals gezielt Genogramme in der Therapie ein. Die Familie gilt als emotionales System, in dem das Verhalten jedes Einzelnen mit dem Beziehungsgeflecht verknüpft ist. Kernkonzept ist die Differenzierung des Selbst (Skala 0–100: 0–25 Fusion/emotional verschmolzen/reaktiv; ~50 Mittelbereich; 75–100 differenziert/eigene Position halten und Beziehung bewahren): die Fähigkeit, eigene Gefühle und Vernunft zu unterscheiden und auch bei Stress selbständig und beziehungsfähig zu bleiben. Therapeutische Haltung: «distanzierter Coach».",
+      depth: "kern",
+      keywords: ["emotionales system", "genogramm", "differenzierungsgrad", "gefühle und vernunft", "distanzierter coach"],
+      synonyms: ["bowen", "murray bowen", "differenzierung des selbst", "bowen-skala"],
+      reversePrompt: "«Hochgradig analytische Mehrgenerationentheorie, die erstmals gezielt Genogramme einsetzte, die Familie als emotionales Geflecht begreift und eine Skala von 0 bis 100 für die Fähigkeit beschreibt, eigene Gefühle von der Vernunft zu trennen und als distanzierter Coach die eigene Position im System zu stärken.»",
+      reverseAliases: ["bowen'sche familiensystemtheorie", "bowen", "murray bowen", "differenzierung des selbst", "bowen'sche theorie & differenzierung des selbst"],
+      hint: "Skala von 0 (Fusion) bis 100 (eigene Position halten, Beziehung bewahren).",
+      example: "Eine hoch differenzierte Person bleibt bei einem Familientreffen trotz Konflikts ruhig bei ihrer Meinung, ohne den Kontakt abzubrechen.",
+      source: "Hartmann-Riemer Teil 1, Folien 46–48"
+    },
+    {
+      id: "c37",
+      blockId: "b5",
+      code: "",
+      name: "3 Reaktionsmuster auf Stress nach Bowen",
+      shortDef: "Bei niedrigem Differenzierungsgrad reagiert das Familiensystem unter Stress mit emotionaler Fusion, emotionalem Cut-off oder Triangulation.",
+      details: "Laut Murray Bowen treten bei geringem Differenzierungsgrad unter emotionaler Anspannung drei charakteristische Reaktionsmuster auf: (1) Emotionale Fusion (Verschmelzung, reaktives und fremdbestimmtes Aufgehen im Wir ohne eigene Position), (2) Emotionaler Cut-off (radikaler emotionaler oder räumlicher Kontaktabbruch zur Herkunftsfamilie, der die ungelöste Bindung jedoch nicht auflöst) und (3) Triangulation (Einbezug einer dritten Person in einen Zweierkonflikt zur Spannungsabfuhr). Therapeutisches Ziel ist die Erhöhung des Differenzierungsgrads und die Auflösung pathologischer Triangulation.",
+      depth: "kern",
+      keywords: ["emotionale fusion", "emotionaler cut-off", "triangulation", "niedriger differenzierungsgrad", "stress"],
+      synonyms: ["reaktionsmuster auf stress", "triangulation", "cut-off", "emotionale fusion"],
+      reversePrompt: "«Drei charakteristische Bewältigungsformen bei geringem Differenzierungsgrad unter familiärer Anspannung: völlige emotionale Verschmelzung, abrupter Kontaktabbruch oder das Hineinziehen einer dritten Person in einen Zweierkonflikt.»",
+      reverseAliases: ["3 reaktionsmuster auf stress", "3 reaktionsmuster auf stress nach bowen", "reaktionsmuster auf stress", "fusion cut-off triangulation"],
+      hint: "Treten laut dem Erfinder des Genogramms bei geringer Selbstabgrenzung auf.",
+      example: "Wenn Eltern ihren Konflikt nicht direkt austragen, sondern ihre Tochter als Vermittlerin einbeziehen, liegt eine Triangulation vor.",
+      source: "Hartmann-Riemer Teil 1, Folien 47–48"
+    },
+    {
+      id: "c38",
+      blockId: "b5",
+      code: "",
+      name: "Kontextuelle Familientherapie & Beziehungskonten (Boszormenyi-Nagy)",
+      shortDef: "Mehrgenerationenansatz auf Basis von Gerechtigkeit und Beziehungsethik (Geben und Nehmen): Unausgeglichene Konten (Verdienst vs. Schuld) erzeugen Symptome; Haltung der Mehrparteilichkeit.",
+      details: "Ivan Boszormenyi-Nagy (1920–2007) sieht Gerechtigkeit (in Anlehnung an Martin Buber) als zentrales Ordnungsprinzip menschlicher Beziehungen. Übergreifendes Konzept ist die Beziehungsethik (Vertrauen, Loyalität, Verantwortung, Fairness, gegenseitiges Geben und Nehmen). Längerfristig unausgeglichene Beziehungskonten (Verdienst vs. Schuld) erzeugen Spannungen und psychische Störungen. Therapeutische Ziele sind das Offenlegen unsichtbarer Kontoführung (z. B. mit Genogramm), gegenseitige Anerkennung von Verdiensten, ausstehender Ausgleich, Entlastung der nächsten Generation und transgenerationale Versöhnung. Zentrale Haltung: Mehrparteilichkeit (nacheinander die Perspektive jedes Beteiligten einnehmen).",
+      depth: "kern",
+      keywords: ["beziehungsethik", "gerechtigkeit", "beziehungskonten", "geben und nehmen", "mehrparteilichkeit"],
+      synonyms: ["boszormenyi-nagy", "kontextuelle familientherapie", "beziehungsethik", "mehrparteilichkeit"],
+      reversePrompt: "«Mehrgenerationenansatz auf Grundlage von Gerechtigkeit nach Martin Buber sowie Vertrauen, Verantwortung und gegenseitigem Geben und Nehmen: Langfristig unausgeglichene Bilanzen von Verdienst und Schuld erzeugen Leid und werden in einer Haltung der Mehrparteilichkeit offengelegt und versöhnt.»",
+      reverseAliases: ["kontextuelle familientherapie", "boszormenyi-nagy", "beziehungskonten", "kontextuelle familientherapie & beziehungskonten", "beziehungsethik"],
+      hint: "Hauptwerke: «Invisible Loyalties» und «Between Give and Take».",
+      example: "Durch Mehrparteilichkeit würdigt die Therapeutin sowohl die Belastung der Eltern als auch das Opfer des Kindes, um Ausgleich zu ermöglichen.",
+      source: "Hartmann-Riemer Teil 1, Folien 50, 52"
+    },
+    {
+      id: "c39",
+      blockId: "b5",
+      code: "",
+      name: "5 Dysfunktionale Kontodynamiken (Boszormenyi-Nagy)",
+      shortDef: "Loyalitätskonflikte, unsichtbare Loyalitäten, Sündenbock (Scapegoating), Parentifizierung und destruktive Legitimität.",
+      details: "Im Kontosystem können fünf dysfunktionale Dynamiken entstehen: (1) Loyalitätskonflikte (z. B. ein Kind steht zwischen gegensätzlichen Forderungen beider Eltern), (2) Unsichtbare Loyalitäten (unbewusste, unausgesprochene familiäre Verpflichtungen wie Schicksale wiederholen oder Blockaden aus Angst vor «Verrat»), (3) Sündenbock/Scapegoating (ein Mitglied, oft das Kind, wird unbewusst für familiäre Spannungen verantwortlich gemacht), (4) Parentifizierung (Kind wird in die Rolle des Gebenden gedrängt, sorgt für die Eltern und baut ein nicht anerkanntes Guthaben auf) und (5) Destruktive Legitimität (wer in der Kindheit massives Unrecht erlitt, fühlt sich unbewusst berechtigt, dies später destruktiv an Partner:innen oder eigenen Kindern «einzufordern»).",
+      depth: "kern",
+      keywords: ["loyalitätskonflikt", "unsichtbare loyalitäten", "sündenbock", "parentifizierung", "destruktive legitimität"],
+      synonyms: ["parentifizierung", "destruktive legitimität", "unsichtbare loyalitäten", "scapegoating"],
+      reversePrompt: "«Fünf gestörte Muster im familiären Geben-und-Nehmen-Gefüge: Zerrissenheit zwischen zwei Bezugspersonen, unbewusste Verpflichtungen, Abstempelung eines einzelnen Mitglieds, Rollentausch des sorgenden Kindes sowie unbewusstes Einfordern früher erlittenen Unrechts an unbeteiligten Partnern oder Kindern.»",
+      reverseAliases: ["5 dysfunktionale kontodynamiken", "dysfunktionale dynamiken im kontosystem", "parentifizierung", "destruktive legitimität", "unsichtbare loyalitäten"],
+      hint: "Stammen aus der kontextuellen Familientherapie; besonders prüfungsrelevant sind die letzten beiden Begriffe.",
+      example: "Eine Frau, die als Kind vernachlässigt wurde, behandelt ihren Partner rücksichtslos, weil sie unbewusst Ausgleich «an der falschen Stelle» einfordert (destruktive Legitimität).",
+      source: "Hartmann-Riemer Teil 1, Folien 51–52"
+    },
+    {
+      id: "c40",
+      blockId: "b5",
+      code: "",
+      name: "Heidelberger Schule: Delegation & Bezogene Individuation (Stierlin)",
+      shortDef: "Helm Stierlin etablierte die Systemische Therapie im deutschsprachigen Raum (Psychoanalyse + Kybernetik 2) mit den Kernkonzepten Delegation und bezogene Individuation.",
+      details: "Helm Stierlin (1926–2016) gilt als zentrale Pionierfigur der Systemischen Therapie im deutschsprachigen Raum; aus der Heidelberger Schule gingen u. a. Fritz Simon und Gunther Schmidt hervor. Er integrierte psychoanalytische und systemische Konzepte (Kybernetik 2) sowie Mehrgenerationenthemen (Vermächtnisse, Verdienste, Loyalitäten). Zwei Kernkonzepte sind: (1) Delegation — die unbewusste Übertragung von Aufträgen der Eltern auf ihre Kinder (pathologisch, wenn sie kindlichen Bedürfnissen widerspricht oder einen Loyalitätskonflikt auslöst) und (2) Bezogene Individuation — der gesunde Balanceweg zwischen Bezogenheit (Bindung) und Individuation (Abgrenzung/Autonomie).",
+      depth: "kern",
+      keywords: ["stierlin", "delegation", "bezogene individuation", "psychoanalyse", "deutschsprachiger raum"],
+      synonyms: ["heidelberger schule", "helm stierlin", "delegation", "bezogene individuation"],
+      reversePrompt: "«Deutschsprachige Pionierströmung mit Integration von Psychoanalyse und Kybernetik 2 (aus der auch Fritz Simon und Gunther Schmidt hervorgingen), geprägt durch die Konzepte unbewusst übertragener elterlicher Aufträge an Kinder sowie der gesunden Balance zwischen Bindung und Autonomie.»",
+      reverseAliases: ["heidelberger schule", "helm stierlin", "stierlin", "delegation", "bezogene individuation", "heidelberger schule: delegation & bezogene individuation"],
+      hint: "Benannt nach einer deutschen Universitätsstadt (HSI); verknüpft Auftragsübertragung mit Bindung vs. Abgrenzung.",
+      example: "Ein Sohn übernimmt unbewusst den Auftrag der Eltern, deren verpasste akademische Karriere nachzuholen, obwohl seine eigenen Interessen ganz woanders liegen (pathologische Delegation).",
+      source: "Hartmann-Riemer Teil 1, Folien 53–54"
+    },
+    {
+      id: "c41",
+      blockId: "b6",
+      code: "",
+      name: "Double-Bind (Gregory Bateson)",
+      shortDef: "Kommunikative Zwickmühle mit zwei widersprüchlichen Botschaften; problematisch bei 6 Bedingungen (u. a. Metakommunikations- und Fluchtverbot); Schizophrenie-Hypothese empirisch widerlegt.",
+      details: "Ein Double-Bind (Doppelbindung/Doppelbotschaft) bezeichnet eine kommunikative Zwickmühle mit gleichzeitig widersprüchlichen Botschaften (z. B. «Sei doch endlich mal spontan!»). Da Menschen widersprüchlich sind, sind Double-Binds im Alltag normal. Problematisch werden sie erst bei 6 Bedingungen: (1) vitale Bedeutung der Beziehung (z. B. Eltern–Kind), (2) primäres Gebot («Komm kuscheln»), (3) widersprüchliches sekundäres Gebot («Du klammerst, lass mich in Ruhe»), (4) tertiäres Gebot = Metakommunikationsverbot (Widerspruch darf nicht angesprochen werden), (5) Verbot, die Situation zu verlassen, und (6) chronische Wiederholung. Batesons Double-Bind-Theorie als Auslöser von Schizophrenie wurde empirisch nicht bestätigt.",
+      depth: "kern",
+      keywords: ["zwickmühle", "widersprüchliche botschaften", "metakommunikationsverbot", "6 bedingungen", "empirisch nicht bestätigt"],
+      synonyms: ["doppelbindung", "doppelbotschaft", "double-bind-theorie"],
+      reversePrompt: "«Kommunikative Zwickmühle aus zwei sich widersprechenden Botschaften, die erst unter sechs Bedingungen problematisch wird — darunter eine lebenswichtige Beziehung, das Verbot den Widerspruch anzusprechen, das Verbot wegzugehen sowie chronische Wiederholung; ihre frühere Schizophrenie-Hypothese gilt als empirisch widerlegt.»",
+      reverseAliases: ["double-bind", "double bind", "doppelbindung", "doppelbotschaft", "double-bind (gregory bateson)"],
+      hint: "Klassisches Alltagsbeispiel auf der Folie: «Sei doch endlich mal spontan, ohne dass ich dich dazu antreiben muss!»",
+      example: "Ein Kind wird aufgefordert Nähe zu suchen, zugleich aber abgewiesen, darf diesen Widerspruch nicht ansprechen und kann die Familie nicht verlassen.",
+      source: "Hartmann-Riemer Teil 2, Folien 11–13"
+    },
+    {
+      id: "c42",
+      blockId: "b6",
+      code: "",
+      name: "MRI-Ansatz, Lösung 1./2. Ordnung, Paradoxe Intervention & Reframing",
+      shortDef: "Kurzzeittherapie am Brief Therapy Center (Watzlawick u. a.): Probleme bestehen durch erfolglose Lösungen 1. Ordnung; Unterbrechung durch Lösungen 2. Ordnung, paradoxe Intervention und Reframing.",
+      details: "Das Mental Research Institute (MRI, 1959 in Palo Alto gegründet; Bateson, Watzlawick u. a.) geht im Brief Therapy Center davon aus, dass Probleme durch wiederholte, erfolglose Lösungsversuche («Mehr desselben» = Lösungen 1. Ordnung / Beharren) aufrechterhalten oder verstärkt werden. Ziel ist es, diese Muster zu unterbrechen und Lösungen 2. Ordnung (Perspektivenwechsel, neue Regeln) zu ermöglichen. Zentrale Interventionen sind: (1) Paradoxe Intervention (das problematische Muster wird bewusst inszeniert oder verordnet, z. B. bei Einschlafstörung die Anweisung, die ganze Nacht wach zu bleiben) und (2) Reframing/Umdeutung (ein negatives Verhalten erhält eine neue, schützende Bedeutung / «gute Absicht», z. B. Trotzphase -> Autonomiephase).",
+      depth: "kern",
+      keywords: ["brief therapy center", "lösung 1. ordnung", "lösung 2. ordnung", "paradoxe intervention", "reframing"],
+      synonyms: ["mri-ansatz", "paradoxe intervention", "reframing", "lösung 2. ordnung"],
+      reversePrompt: "«Kurzzeittherapeutischer Ansatz aus Palo Alto, der Probleme als Folge hartnäckig wiederholter, erfolgloser Bewältigungsversuche begreift und über einen grundlegenden Perspektivenwechsel, die bewusste Verordnung des Symptoms sowie die positive Umdeutung vermeintlich negativen Verhaltens arbeitet.»",
+      reverseAliases: ["mri-ansatz", "mri", "brief therapy center", "paradoxe intervention", "reframing", "lösung 1. und 2. ordnung"],
+      hint: "Spruch dazu: «Wer als Werkzeug nur einen Hammer hat, sieht in jedem Problem einen Nagel.»",
+      example: "Einem Patienten mit Einschlafstörungen wird verordnet, sich wie gewohnt hinzulegen und die ganze Nacht bewusst nicht zu schlafen.",
+      source: "Hartmann-Riemer Teil 2, Folien 8, 14–15"
+    },
+    {
+      id: "c43",
+      blockId: "b6",
+      code: "",
+      name: "Expressed-Emotion-Konzept",
+      shortDef: "Empirisches Konzept der Sozialpsychiatrie zum Zusammenhang zwischen emotionalem Familienklima und Krankheitsverlauf: High-EE (Kritik, Feindseligkeit, Überengagement) erhöht das Rückfallrisiko.",
+      details: "Das Expressed-Emotion-Konzept erfasst empirisch den Zusammenhang zwischen dem emotionalen Klima in Familie oder Betreuungssystem und dem Verlauf psychiatrischer Erkrankungen. Ein «High-Expressed-Emotion»-Status (High-EE) ist gekennzeichnet durch drei zentrale Merkmale: häufige kritische Äusserungen, Feindseligkeit und/oder emotionales Überengagement der Angehörigen. High-EE korreliert nachweislich mit erhöhtem Rückfallrisiko und ungünstigeren Krankheitsverläufen bei Schizophrenie und anderen psychiatrischen Störungsbildern. Es ist ein Basiskonzept der Sozialpsychiatrie und Familienpsychologie.",
+      depth: "kern",
+      keywords: ["high-ee", "kritik", "feindseligkeit", "überengagement", "rückfallrisiko"],
+      synonyms: ["high-ee", "expressed emotion", "ee-konzept"],
+      reversePrompt: "«Empirisches Basiskonzept der Sozialpsychiatrie, das den Zusammenhang zwischen familiärem Klima und Rückfallrisiko bei Schizophrenie sowie anderen psychischen Erkrankungen untersucht — ein ungünstiger Hoch-Status zeigt sich durch häufige Kritik, Feindseligkeit oder emotionales Überengagement.»",
+      reverseAliases: ["expressed-emotion-konzept", "expressed emotion", "high-ee", "high expressed emotion"],
+      hint: "Englischer Zweibegriff, der das familiäre Klima empirisch messbar macht (im Gegensatz zur widerlegten Double-Bind-Hypothese gut belegt).",
+      example: "In der Angehörigenarbeit wird daran gearbeitet, überkritische Kommentare und überfürsorgliche Kontrolle zu reduzieren, um Rückfälle nach einem Klinikaufenthalt zu senken.",
+      source: "Hartmann-Riemer Teil 2, Folien 16–17"
+    },
+    {
+      id: "c44",
+      blockId: "b6",
+      code: "",
+      name: "Strukturelle Familientherapie: Strukturmerkmale (Minuchin)",
+      shortDef: "Salvador Minuchin versteht Symptome als Folge familiärer Strukturprobleme in Hierarchien, Grenzen (klar/diffus/rigide), Subsystemen, Allianzen vs. Koalitionen und Homöostase.",
+      details: "Nach Salvador Minuchin (1923–2017) entstehen Symptome als Nebenprodukte dysfunktionaler Familienstrukturen: zu starke oder zu schwache Hierarchien und Grenzen (klar vs. diffus/verstrickt vs. rigide/starr), unterentwickelte Subsysteme (Eltern-, Paar-, Geschwister-, Elternteil-Kind-Subsystem) sowie ungünstige Allianzen (Bindung zwischen Personen) und Koalitionen (Bindung zwischen Personen gegen eine dritte Person). Über Homöostase versucht die Familie, bestehende Strukturen auch dann aufrechtzuerhalten, wenn sie problematisch sind; häufig wird ein Mitglied als Symptomträger definiert (z. B. «das aggressive Kind»).",
+      depth: "kern",
+      keywords: ["hierarchien", "grenzen", "subsysteme", "allianzen", "koalitionen", "homöostase"],
+      synonyms: ["strukturelle familientherapie", "minuchin", "allianzen und koalitionen", "symptomträger"],
+      reversePrompt: "«Therapiemodell, das individuelle Symptome als Nebenprodukte familiärer Ordnungsprobleme deutet — geprägt durch zu starke oder zu schwache Hierarchien, diffuse oder rigide Grenzen, unterentwickelte Subsysteme, Bündnisse gegen Dritte sowie das Festhalten an gewohnter Homöostase.»",
+      reverseAliases: ["strukturelle familientherapie", "minuchin", "salvador minuchin", "strukturelle familientherapie: strukturmerkmale"],
+      hint: "Unterscheidet präzise zwischen einer Bindung zweier Personen (Allianz) und einem Bündnis gegen eine dritte Person (Koalition).",
+      example: "Wenn Mutter und Sohn sich heimlich gegen den Vater verbünden, liegt eine generationsübergreifende Koalition bei diffuser Grenze vor.",
+      source: "Hartmann-Riemer Teil 2, Folien 21–22"
+    },
+    {
+      id: "c45",
+      blockId: "b6",
+      code: "",
+      name: "5 Techniken der Strukturellen Familientherapie (Minuchin)",
+      shortDef: "Umstrukturierung mittels Joining, Family Mapping (Strukturdiagnostik), Enactment (Inszenierung), Boundary Making (Grenzsetzung) und Unbalancing (Gleichgewicht verstören).",
+      details: "Zur Erarbeitung adäquater Hierarchien und Grenzen, Stärkung von Subsystemen und Auflösung ungünstiger Koalitionen nutzt Salvador Minuchin fünf zentrale Interventionen: (1) Joining (Anschluss und Beziehungsaufbau), (2) Strukturdiagnostik / Family Mapping (Erfassen von Hierarchien, Grenzen, Allianzen, Koalitionen), (3) Inszenierung / Enactment (Familie zeigt das Problemverhalten direkt in der Sitzung), (4) Grenzsetzung / Boundary Making (z. B. Sitzordnung umstellen oder vereinbaren, bestimmte Paarthemen nicht mit dem Kind zu besprechen) und (5) Veränderung des Gleichgewichts / Unbalancing (Therapeut:in ergreift vorübergehend sehr deutlich Partei für eine Person oder ein Subsystem).",
+      depth: "kern",
+      keywords: ["joining", "family mapping", "enactment", "boundary making", "unbalancing"],
+      synonyms: ["minuchin techniken", "enactment", "boundary making", "unbalancing"],
+      reversePrompt: "«Fünf aktive Umstrukturierungsmethoden in der Familientherapie: Beziehungsanschluss, Kartierung von Hierarchien und Grenzen, direktes Vorführen des Problems in der Sitzung, räumliche oder thematische Grenzziehung sowie vorübergehend deutliche Parteinahme zur Verstörung des Gleichgewichts.»",
+      reverseAliases: ["5 techniken der strukturellen familientherapie", "strukturelle techniken", "techniken nach minuchin", "joining enactment boundary making unbalancing"],
+      hint: "Vier der fünf Fachbegriffe tragen bekannte englische Bezeichnungen (u. a. Enactment und Unbalancing).",
+      example: "Die Therapeutin bittet den Sohn, sich neben seine Schwester statt zwischen die Eltern zu setzen (Boundary Making), um das Eltern-Subsystem zu stärken.",
+      source: "Hartmann-Riemer Teil 2, Folie 22"
+    },
+    {
+      id: "c46",
+      blockId: "b6",
+      code: "",
+      name: "Das Mailänder Modell (Selvini Palazzoli)",
+      shortDef: "«Lange Kurzzeittherapie» (max. 10 Sitzungen) mit Einwegspiegel, den 3 Prinzipien Hypothetisieren, Zirkularität und Neutralität, zirkulärem Fragen, Gegenparadoxon/Ritualen und 5 Sitzungsphasen.",
+      details: "Mara Selvini Palazzoli u. a. prägten mit «Paradoxon und Gegenparadoxon» (1975) die Behandlung von Familien mit schizophrenen und anorektischen Mitgliedern (Paradoxon = Familie leidet, hält aber das pathologische Spiel aufrecht; Gegenparadoxon = Verstörung dieses Spiels). Leitprinzipien sind Hypothetisieren, Zirkularität und Neutralität; zentrale Techniken sind zirkuläres Fragen und Schlussinterventionen (z. B. Familienrituale). Als «lange Kurzzeittherapie» umfasst es max. 10 Sitzungen mit grossen Abständen (1–2 Therapeut:innen im Raum, 2 hinter dem Einwegspiegel) in 5 Phasen: (1) Vorsitzung (5–20 Min., erste Hypothesen), (2) Interview (50–90 Min.), (3) Zwischensitzung (15–40 Min., Teamberatung), (4) Schlussintervention (5–15 Min.), (5) Nachsitzung (10–20 Min.).",
+      depth: "kern",
+      keywords: ["gegenparadoxon", "hypothetisieren", "zirkularität", "neutralität", "einwegspiegel", "5 phasen"],
+      synonyms: ["mailänder modell", "mailänder schule", "selvini palazzoli", "paradoxon und gegenparadoxon"],
+      reversePrompt: "«Als lange Kurzzeittherapie mit maximal zehn Sitzungen, grossen Abständen, Einwegspiegel und fünfstufigem Sitzungsablauf konzipiertes Modell, das auf den drei Leitprinzipien Hypothetisieren, Zirkularität und Neutralität sowie zirkulärem Fragen und paradoxen Schlussinterventionen beruht.»",
+      reverseAliases: ["mailänder modell", "das mailänder modell", "mailänder schule", "selvini palazzoli"],
+      hint: "Italienische Schule um 1975; bekannt für die 5 Phasen von der Vorsitzung bis zur Nachsitzung.",
+      example: "Nach dem 60-minütigen Interview zieht sich die Therapeutin 25 Minuten mit den Kolleg:innen hinter dem Einwegspiegel zur Zwischensitzung zurück und kehrt mit einer Ritual-Verschreibung zurück.",
+      source: "Hartmann-Riemer Teil 2, Folien 26–28"
+    },
+    {
+      id: "c47",
+      blockId: "b6",
+      code: "",
+      name: "Lösungsorientierte Kurzzeit- & Hypnosystemische Therapie",
+      shortDef: "De Shazer & Kim Berg setzen auf «solution talk» (Wunderfrage, Ausnahmen, Skalierung, Ressourcen); Gunther Schmidt verbindet Hypnotherapie (Erickson) mit Systemik und würdigt auch «problem talk».",
+      details: "In der «Sprache der Veränderung» nach der konstruktivistischen Wende entwickelten Steve de Shazer und Insoo Kim Berg die Lösungsorientierte Kurzzeittherapie («Solution talk, not problem talk»): Statt ausführlicher Problemanalyse stehen Ressourcen, Stärken und Lösungen im Zentrum — mittels Wunderfrage, Suche nach Ausnahmen, Skalierungsfragen (1–10) und Ressourcenorientierung. Gunther Schmidt entwickelte daraus in Verbindung mit Milton Ericksons Hypnotherapie die Hypnosystemische Therapie; er kritisiert die negative Konnotation von «problem talk» im rein lösungsorientierten Ansatz und nutzt sowohl Problem- als auch Lösungserleben konstruktiv (vgl. 15 Schritte hypnosystemischer Beratung).",
+      depth: "kern",
+      keywords: ["solution talk", "wunderfrage", "ausnahmen", "skalierungsfragen", "hypnosystemisch", "erickson"],
+      synonyms: ["lösungsorientierte kurzzeittherapie", "hypnosystemische therapie", "de shazer", "kim berg", "gunther schmidt"],
+      reversePrompt: "«Zwei post-konstruktivistische Ansätze der Sprache der Veränderung: Der eine setzt konsequent auf Wunderfrage, Ausnahmen, Skalierungen und Ressourcensprache statt Problemanalyse; der andere kombiniert Milton Ericksons Trancearbeit mit Systemik und widerspricht der Abwertung von Problembeschreibungen.»",
+      reverseAliases: ["lösungsorientierte kurzzeittherapie", "hypnosystemische therapie", "lösungsorientierte kurzzeit- & hypnosystemische therapie", "de shazer und schmidt"],
+      hint: "Leitsatz des ersten Ansatzes: «Solution talk, not problem talk»; Buch des zweiten: «Liebesaffären zwischen Problem und Lösung».",
+      example: "«Angenommen, über Nacht geschähe ein Wunder und Ihr Problem wäre verschwunden — woran würden Sie es morgen früh zuerst bemerken?»",
+      source: "Hartmann-Riemer Teil 2, Folien 35, 37; Rey Teil 2, Folien 34–35"
+    },
+    {
+      id: "c48",
+      blockId: "b6",
+      code: "",
+      name: "Narrative Therapie & Reflecting Team",
+      shortDef: "White & Epston dekonstruieren und externalisieren problemgesättigte Lebensgeschichten; Tom Andersen macht den Mailänder Einwegspiegel transparent, indem das Team vor der Familie reflektiert.",
+      details: "In der Narrativen Therapie (Michael White & David Epston) geben Menschen ihrem Leben durch Geschichten (Narrative) Bedeutung. Probleme entstehen durch problemgesättigte Erzählungen. Therapeutisch werden diese Narrative hinterfragt (Dekonstruktion), das Problem wird von der Person getrennt (Externalisierung: «Die Person ist nicht das Problem, das Problem ist das Problem») und neue ressourcenorientierte Geschichten werden entwickelt. Das Reflektierende Team (Reflecting Team, Tom Andersen) ist die konstruktivistische Weiterentwicklung des Mailänder Einwegspiegels: (1) Therapeutisches Gespräch, (2) Team hört zu, (3) Team tauscht Beobachtungen und Gedanken transparent vor der Familie aus, (4) Familie reflektiert die neuen Perspektiven.",
+      depth: "kern",
+      keywords: ["dekonstruktion", "externalisierung", "problemgesättigte erzählungen", "einwegspiegel", "transparenz"],
+      synonyms: ["narrative therapie", "reflecting team", "reflektierendes team", "externalisierung"],
+      reversePrompt: "«Zwei konstruktivistische Weiterentwicklungen: Einerseits das Dekonstruieren problemgesättigter Lebensgeschichten samt Trennung von Person und Problem, andererseits die offene Weiterentwicklung des Einwegspiegels, bei der Beobachtende ihre Gedanken transparent vor der zuhörenden Familie austauschen.»",
+      reverseAliases: ["narrative therapie & reflecting team", "narrative therapie", "reflecting team", "reflektierendes team"],
+      hint: "Merksatz des ersten Ansatzes: «Die Person ist nicht das Problem, das Problem ist das Problem.»",
+      example: "Statt «Du bist depressiv» fragt die Therapeutin externalisierend: «Wann gelingt es der Schwere, Macht über dich zu gewinnen — und wann hältst du sie auf Abstand?»",
+      source: "Hartmann-Riemer Teil 2, Folien 38–39"
+    },
+    {
+      id: "c49",
+      blockId: "b6",
+      code: "",
+      name: "Systemische Psychiatrie & SYMPA",
+      shortDef: "Selbstbestimmung, Augenhöhe und Umfeld-Einbezug in psychiatrischen Institutionen durch Trialog, Open Dialogue, Recovery-Modell und SYMPA (Schweitzer et al., 2005).",
+      details: "Ab den 1980er-Jahren entstanden systemisch geprägte Konzepte für psychiatrische Institutionen, die Autonomie, Begegnung auf Augenhöhe und das soziale Umfeld stärken: (1) Trialog (Austausch zwischen Betroffenen, Angehörigen und Fachpersonen), (2) Bedürfnisangepasste Behandlung und Open Dialogue (flexible, längerfristige Begleitung schwerer Erkrankungen im sozialen Netzwerk, zurückhaltende Medikation, Therapieversammlungen), (3) Recovery-Modell (Selbstbestimmung, Hoffnung, Ressourcen, Lebensqualität, Peers) sowie (4) SYMPA (Systemtherapeutische Methoden psychiatrischer Akutversorgung, Schweitzer et al., 2005): systemische Gespräche in Einzel-/Familien-/Gruppensettings, partizipative Therapiezielplanung, Verhandeln über Medikation und Diagnose, Team-Intervision, Patient:in als «Teamsupervisor» (inkl. Reflecting Team) und gemeinsamer Austrittsbericht.",
+      depth: "kern",
+      keywords: ["trialog", "open dialogue", "recovery", "sympa", "teamsupervisor", "augenhöhe"],
+      synonyms: ["systemische psychiatrie", "sympa", "open dialogue", "trialog", "recovery-modell"],
+      reversePrompt: "«Seit den 1980er-Jahren entwickelte, ressourcen- und autonomieorientierte Akut- und Langzeitkonzepte auf Augenhöhe mit dem sozialen Umfeld — darunter der Austausch zwischen Betroffenen, Angehörigen und Fachpersonen, Open Dialogue, Recovery sowie ein Akutprogramm nach Schweitzer mit Patient:innen als Teamsupervisoren und gemeinsam verfasstem Austrittsbericht.»",
+      reverseAliases: ["systemische psychiatrie", "sympa", "systemische psychiatrie & sympa", "sympathische psychiatrie", "open dialogue"],
+      hint: "Das Akronym steht für «Systemtherapeutische Methoden psychiatrischer Akutversorgung» (Schweitzer et al., 2005).",
+      example: "In einer SYMPA-Station sitzt der Patient als «Teamsupervisor» bei der Behandlungskonferenz dabei, hört dem Reflecting Team zu und verhandelt aktiv über seine Medikation.",
+      source: "Hartmann-Riemer Teil 2, Folien 40–41; Teil 4, Folie 34"
+    },
+    {
+      id: "c50",
+      blockId: "b7",
+      code: "",
+      name: "Systemische Grundhaltung (Ochs, 2013)",
+      shortDef: "Vier leitende Orientierungen nach Ochs: Lösungs- und Ressourcen-, Muster- und Kontext-, Auftrags- und Kunden- sowie Kooperations- und Beziehungsorientierung.",
+      details: "Die therapeutische Beziehungsgestaltung und Methodik leiten sich unmittelbar aus der systemischen Grundhaltung ab. Nach Matthias Ochs (2013) umfasst sie vier Kernorientierungen: (1) Lösungs- und Ressourcenorientierung, (2) Muster- und Kontextorientierung, (3) Auftrags- und Kundenorientierung sowie (4) Kooperations- und Beziehungsorientierung. Ergänzend beschreibt Andrea Rey die systemische Beratungshaltung als nicht-wertend, einschliessend und aufrichtig-mutig, indem sie Neuem und unterschiedlichen Positionen mit offenem Interesse und Mitgefühl begegnet.",
+      depth: "kern",
+      keywords: ["lösungs- und ressourcenorientierung", "muster- und kontextorientierung", "auftrags- und kundenorientierung", "kooperations- und beziehungsorientierung", "nicht-wertend"],
+      synonyms: ["systemische haltung", "ochs", "vier orientierungen"],
+      reversePrompt: "«Vier zentrale Orientierungen nach einem Modell von 2013: Ausrichtung auf Lösungen und Ressourcen, auf Muster und Kontext, auf Auftrag und Kundschaft sowie auf Kooperation und Beziehung — ergänzt durch eine nicht-wertende, einschliessende und aufrichtig-mutige Begegnung.»",
+      reverseAliases: ["systemische grundhaltung", "systemische haltung", "systemische grundhaltung (ochs, 2013)", "ochs", "grundhaltung"],
+      hint: "Auf den Folien in einer Gedankenwolke dargestellt und schrittweise bei Beziehung, Auftrag und Ressourcen hervorgehoben.",
+      example: "Indem die Therapeutin zuerst nach dem konkreten Anliegen fragt, setzt sie die Auftrags- und Kundenorientierung praktisch um.",
+      source: "Hartmann-Riemer Teil 2, Folie 44; Teil 3, Folien 6, 12, 28; Rey Teil 1, Folie 39"
+    },
+    {
+      id: "c51",
+      blockId: "b7",
+      code: "",
+      name: "Therapeutische Beziehung: Metastabilität & Instabilität",
+      shortDef: "Kooperationsmodell nach Loth & von Schlippe (2004): Sicherheit (Metastabilität) schafft die Basis, innerhalb derer Veränderungsimpulse (Instabilität) erst ethisch vertretbar wirken.",
+      details: "Die therapeutische Beziehung entwickelte sich in der Systemischen Therapie von einem Systemveränderungsmodell (Kybernetik 1) zu einem Kooperationsmodell (Kybernetik 2) mit den Schlüsselwörtern Autonomie, Kooperation und Neutralität. Nach Loth und von Schlippe (2004) erfordert eine konstruktive Hilfebeziehung die Balance zweier Pole: (1) Erzeugung von Metastabilität («sichere Basis» durch Joining, Small-Talk, Wertschätzung, Ressourcenorientierung, Affektabstimmung, klaren Rahmen/Kontrakt und Empathie) und (2) Erzeugung von Instabilität (Spannungsbogen aus Interesse, Neugier und Aufregung durch zirkuläres/hypothetisches Fragen, Skulptur, Reframing, Musterunterbrechung, Fokussierung auf «hidden agenda», Konfrontation, Tabus ansprechen und Reflecting Team). Instabilität ohne sicheren Rahmen ist ethisch nicht vertretbar; «nur» Sicherheit lähmt den Prozess.",
+      depth: "kern",
+      keywords: ["kooperationsmodell", "metastabilität", "instabilität", "sichere basis", "loth und von schlippe"],
+      synonyms: ["metastabilität und instabilität", "therapeutische beziehung", "loth von schlippe"],
+      reversePrompt: "«Zweipoliges Spannungsfeld im Kooperationsmodell nach Loth und von Schlippe: Ein sicherer Rahmen aus Joining, Wertschätzung, Affektabstimmung, klarem Kontrakt und Empathie bildet die Basis, innerhalb derer erst ein anregender Spannungsbogen aus Neugier, Konfrontation, Reframing oder Skulpturarbeit ethisch vertretbar wird.»",
+      reverseAliases: ["metastabilität und instabilität", "metastabilität & instabilität", "therapeutische beziehung", "therapeutische beziehung: metastabilität & instabilität", "loth und von schlippe"],
+      hint: "Ohne den ersten Pol ist Veränderung ethisch unvertretbar; ohne den zweiten Pol droht Lähmung.",
+      example: "Erst nachdem eine vertrauensvolle Arbeitsbasis etabliert ist, spricht der Therapeut ein familiäres Tabu offen an, um Bewegung ins Muster zu bringen.",
+      source: "Hartmann-Riemer Teil 2, Folien 46–47"
+    },
+    {
+      id: "c52",
+      blockId: "b7",
+      code: "",
+      name: "Klient:in vs. Patient:in & 4 Ethikprinzipien",
+      shortDef: "Systemiker:innen bevorzugen «Klient:in» (Kunde), nutzen im Gesundheitssystem aber oft «Patient:in»; ethisch gelten Autonomie, Fürsorge, Nichtschaden und Gerechtigkeit (Beauchamp & Childress).",
+      details: "Systemische Fachpersonen sprechen bevorzugt von Klient:innen (lat. cliens = Kunde), um Autonomie und Auftragsorientierung zu betonen. Im Rahmen des Gesundheitssystems erscheint jedoch Patient:in (lat. patiens = leiden, erdulden) oft anschlussfähiger. Als Teil des Gesundheitssystems orientiert sich Psychotherapie an den vier medizinethischen Prinzipien nach Beauchamp und Childress (2013): (1) Respekt vor Autonomie (Selbstbestimmung, Aufklärung, Informed Consent ohne Zwang/Manipulation), (2) Fürsorge (beneficence: wirksames Handeln zum Wohl und zur Linderung), (3) Nichtschaden (non-maleficence: Schutz vor Gefahren, Vermeiden von Missbrauch/unfreiwilligen Eingriffen) und (4) Gerechtigkeit (justice: faire Verteilung und respektvolle Behandlung aller). Bei Selbst- oder Fremdgefährdung können Autonomie und Fürsorgepflicht in Konflikt geraten.",
+      depth: "ueberblick",
+      keywords: ["cliens", "patiens", "autonomie", "fürsorge", "nichtschaden", "gerechtigkeit"],
+      synonyms: ["klient vs patient", "medizinethische prinzipien", "beauchamp und childress", "vier prinzipien"],
+      reversePrompt: "«Gegenüberstellung der kundenorientierten und der vom lateinischen Erdulden abgeleiteten Rollenbezeichnung im Gesundheitswesen, verbunden mit den vier medizinischen Leitnormen nach Beauchamp und Childress (Selbstbestimmung, Fürsorge, Nichtschaden, Gerechtigkeit) und ihrem möglichen Konflikt bei Selbst- oder Fremdgefährdung.»",
+      reverseAliases: ["klient vs patient", "klient:in vs. patient:in", "4 ethikprinzipien", "vier prinzipien einer ethischen psychotherapie", "beauchamp & childress", "klient:in vs. patient:in & 4 ethikprinzipien"],
+      hint: "Verbindet zwei lateinische Begriffe mit den vier Prinzipien aus der Medizinethik (2013).",
+      example: "Bei akuter Suizidalität muss die Therapeutin den Konflikt zwischen Respekt vor der Autonomie und der Fürsorge- bzw. Schutzpflicht sorgfältig abwägen.",
+      source: "Hartmann-Riemer Teil 2, Folien 48, 50"
+    },
+    {
+      id: "c53",
+      blockId: "b7",
+      code: "",
+      name: "Erstgespräch: Joining, Allparteilichkeit, Phasen & Sitzordnung",
+      shortDef: "Beziehungsaufbau durch Joining, Pacing, Allparteilichkeit und Pendeln zwischen In- und Up-Position in 4 Phasen (Einleitung, Exploration, Konklusion, Abschluss); Sitzordnung als Info und Intervention.",
+      details: "Das Erstgespräch im Einzel- und Mehrpersonensetting dient dem Aufbau einer tragfähigen Beziehung sowie der Erfassung von Problematik, bisherigen Lösungsversuchen, Ressourcen und Anliegen aller Beteiligten. Zentral ist Joining (Minuchin): authentischer, wertschätzender Anschluss über Einstiegsfragen, Pacing (Anpassung von Körperhaltung und Sprache), Anschluss an Werte und anfängliches Respektieren bestehender Hierarchien (z. B. «Familienoberhaupt» zuerst sprechen lassen) bei gleichzeitiger Allparteilichkeit. Im Verlauf pendelt die Therapeutin flexibel zwischen In-Position (Kybernetik 2: validierend, fragend) und Up-Position (Kybernetik 1: strukturierend, Expertenstatus). Idealtypisch folgen 4 Phasen (nach Bruchhaus Steinert): Einleitungsphase (Joining, Rahmen, Transparenz), Explorationsphase (Anlass, Auftrag, Problemkontext, Lösungsversuche, Ressourcen, Ziele), Konklusionsphase (wertschätzende Zusammenfassung, positive Konnotation, «Pitching») und Abschlussphase (Feedback, Vorgehen, Verabschiedung). Die selbst gewählte Sitzordnung liefert diagnostische Informationen und kann aktiv umgestellt werden.",
+      depth: "kern",
+      keywords: ["joining", "pacing", "allparteilichkeit", "in- und up-position", "4 phasen", "sitzordnung"],
+      synonyms: ["erstgespräch", "joining", "allparteilichkeit", "bruchhaus steinert"],
+      reversePrompt: "«Auftaktbegegnung in vier Schritten nach Bruchhaus Steinert (Einleitung, Exploration, Konklusion mit Pitching, Abschluss): Über Pacing, Wertschätzung aller Beteiligten, anfängliches Respektieren bestehender Hierarchien, flexibles Pendeln zwischen In- und Up-Position sowie die räumliche Platzierung im Raum wird eine tragfähige Arbeitsgrundlage geschaffen.»",
+      reverseAliases: ["erstgespräch", "joining", "erstgespräch: joining, allparteilichkeit, phasen & sitzordnung", "joining und allparteilichkeit"],
+      hint: "Beginnt mit dem Beziehungsanschluss nach Minuchin und endet mit einer verbindlichen Abschlussphase.",
+      example: "Ein Jugendlicher kommt mit Skateboard ins Gespräch; die Therapeutin greift dies wertschätzend auf (Joining) und fragt sowohl Eltern als auch Sohn nach ihrer Sicht (Allparteilichkeit).",
+      source: "Hartmann-Riemer Teil 3, Folien 6–10"
+    },
+    {
+      id: "c54",
+      blockId: "b7",
+      code: "",
+      name: "4 A's der Auftragsklärung (von Schlippe & Schweitzer)",
+      shortDef: "Strukturierte Klärung der Zusammenarbeit anhand von Anlass, Anliegen, Auftrag und Abmachung (Kontrakt) zur Sicherung der Zielübereinstimmung.",
+      details: "Weil die Zielübereinstimmung zwischen Therapeut:in und Patient:in ein bedeutender allgemeiner Wirkfaktor ist, bildet die Auftragsklärung ein Kernstück systemischer Praxis. Nach von Schlippe und Schweitzer werden vier «A's» unterschieden und laufend überprüft: (1) Anlass (aktueller Auslöser oder Grund, warum die Therapie gerade jetzt stattfindet, z. B. Krise oder Zuweisung), (2) Anliegen (eigentliches Ziel bzw. gewünschte Veränderung auf Seite der Patient:innen jenseits des Problems), (3) Auftrag (konkrete Erwartung und Rolle an die beratende Person und gewünschte Arbeitsweise) und (4) Abmachung/Kontrakt (verbindliche Vereinbarung über Rahmenbedingungen wie Dauer, Häufigkeit, Setting und Beteiligte).",
+      depth: "kern",
+      keywords: ["anlass", "anliegen", "auftrag", "abmachung", "kontrakt"],
+      synonyms: ["4 a's", "vier a's", "auftragsklärung"],
+      reversePrompt: "«Vierstufiges Schema nach von Schlippe und Schweitzer zur Herstellung gemeinsamer Zielübereinstimmung: Unterscheidung zwischen aktuellem Auslöser, gewünschter Veränderung der hilfesuchenden Person, konkreter Rollenerwartung an die Fachperson und verbindlichem Rahmenkontrakt.»",
+      reverseAliases: ["4 a's", "4 a's der auftragsklärung", "vier a's", "auftragsklärung", "anlass anliegen auftrag abmachung"],
+      hint: "Vier Substantive mit demselben Anfangsbuchstaben (das vierte wird auch als «Kontrakt» bezeichnet).",
+      example: "Anlass: Schulverweigerung seit 3 Monaten; Anliegen: entspanntere Abende zu Hause; Auftrag: gemeinsame Familiengespräche moderieren; Abmachung: 5 Sitzungen im 2-Wochen-Rhythmus.",
+      source: "Hartmann-Riemer Teil 3, Folien 12–13"
+    },
+    {
+      id: "c55",
+      blockId: "b7",
+      code: "",
+      name: "Systemische Problem- vs. Zielbeschreibung",
+      shortDef: "Probleme werden als kontextabhängige, zirkuläre Muster verflüssigt (inkl. Funktion und Problembesitzer); Ziele werden als konkrete, wertepassende Annäherungsziele (SMART) formuliert.",
+      details: "Eine systemische Problembeschreibung übersetzt starre Eigenschaftszuschreibungen in beobachtbare Muster («Er ist aggressiv» -> «Er zeigt aggressives Verhalten, wenn...» = Verflüssigung von Zuschreibungen), erfasst Kontext und Ausnahmen (wann tritt es auf, wann nicht?), fragt nach der Schutzfunktion (Reframing), rekonstruiert Zirkularität (wie gut gemeinte Lösungsversuche das Problem stabilisieren) und klärt den Problembesitzer (wer leidet und wer will verändern?). Systemische Ziele sollen zu den persönlichen Werten passen, als Annäherungsziele statt Vermeidungsziele formuliert sein («häufiger Freude haben» statt «weniger traurig sein»), konkret, beobachtbar und in nützlicher Frist erreichbar sein (SMART Goals) und im Verlauf regelmässig evaluiert werden.",
+      depth: "kern",
+      keywords: ["verflüssigung", "problembesitzer", "annäherungsziele", "vermeidungsziele", "smart"],
+      synonyms: ["verflüssigung von zuschreibungen", "problembeschreibung und zielbeschreibung", "annäherungsziele"],
+      reversePrompt: "«Sprachliche Übersetzung fester Eigenschaftsetiketten in verflüssigte Verhaltensmuster samt Kontext, Ausnahmen, Schutzfunktion und Zirkularität einerseits sowie das Formulieren wertepassender, konkreter, beobachtbarer und auf Annäherung statt Vermeidung ausgerichteter Veränderungswünsche andererseits.»",
+      reverseAliases: ["systemische problem- vs. zielbeschreibung", "problem- und zielbeschreibung", "verflüssigung von zuschreibungen", "vom problem zum ziel"],
+      hint: "Enthält das Prinzip «häufiger Freude haben» statt «weniger traurig sein» sowie die Frage nach dem Problembesitzer.",
+      example: "Statt «Er ist stur» wird erfragt, in welchen Situationen er hartnäckig bleibt, wer darauf wie reagiert und was konkret stattdessen passieren soll.",
+      source: "Hartmann-Riemer Teil 3, Folien 14–15"
+    },
+    {
+      id: "c56",
+      blockId: "b7",
+      code: "",
+      name: "Systemische Diagnostik & 4 Dimensionen (Davidson et al.)",
+      shortDef: "Dialogisch-zirkulärer Hypothesenprozess ab dem Erstkontakt (ohne Problemtrance) entlang von 4 Dimensionen: historisch, strukturell, prozessbezogen und entwicklungspsychologisch.",
+      details: "In der Systemischen Therapie sind klassische Diagnosen umstritten, weil man sich am beklagten Problem orientiert und rein problemzentrierte Diagnostik eine kontraproduktive «Problemtrance» erzeugen kann. Während das traditionelle Verständnis linear verläuft (umfangreiche Erhebung -> Diagnose -> Intervention -> bei Misserfolg «Widerstand» oder «Therapieresistenz»), ist systemische Diagnostik ein zirkulärer, dialogischer Prozess ab dem ersten Kontakt, in dem Hypothesen fortlaufend überprüft und angepasst werden. Nach Davidson, Quinn und Josephson (2003) umfasst die Systemdiagnostik 4 Dimensionen: (1) Historische Dimension (Mehrgenerationenperspektive: Werte, Muster, Krisen), (2) Strukturelle Dimension (Minuchin: Hierarchien, Grenzen, Allianzen, Koalitionen), (3) Prozessbezogene Dimension (Kommunikation/Watzlawick: zirkuläre Aufrechterhaltung) und (4) Entwicklungspsychologische Dimension (Übergänge im Familienlebenszyklus, z. B. Combrinck-Graham).",
+      depth: "kern",
+      keywords: ["problemtrance", "hypothesen", "historisch", "strukturell", "prozessbezogen", "entwicklungspsychologisch"],
+      synonyms: ["systemdiagnostik", "4 dimensionen der systemdiagnostik", "davidson"],
+      reversePrompt: "«Abgrenzung vom linearen medizinischen Modell zugunsten eines ab dem Erstkontakt dialogisch-zirkulären Hypothesenprozesses ohne Problemtrance — strukturiert nach Davidson, Quinn und Josephson anhand von Mehrgenerationengeschichte, familiärer Struktur, aktuellen Kommunikationsmustern und Lebenszyklus-Übergängen.»",
+      reverseAliases: ["systemische diagnostik", "4 dimensionen der systemdiagnostik", "systemdiagnostik", "systemische diagnostik & 4 dimensionen", "davidson quinn josephson"],
+      hint: "Verbindet das Kontrastschema Traditionell vs. Systemisch mit vier Analyseebenen (inkl. Lebenszyklus).",
+      example: "Bei der Trennungskrise eines Paares prüft die Therapeutin Herkunftsmuster (historisch), Eltern-Kind-Grenzen (strukturell), Streitkreisläufe (prozessbezogen) und den Übergang zur Adoleszenz des Kindes (entwicklungspsychologisch).",
+      source: "Hartmann-Riemer Teil 3, Folien 18–20"
+    },
+    {
+      id: "c57",
+      blockId: "b8",
+      code: "",
+      name: "Genogrammarbeit (McGoldrick vs. Hildenbrand)",
+      shortDef: "Grafische Darstellung von 3–4 Generationen mit harten und weichen Informationen über standardisierte Symbole; nutzbar als rascher Überblick (McGoldrick) oder Sequenzanalyse (Hildenbrand).",
+      details: "Ein Genogramm stellt biologische und rechtliche Beziehungen einer Familie grafisch über meist 3–4 Generationen dar (Patient:in, Eltern, Grosseltern, ggf. Kinder) und eignet sich besonders auch für die systemische Einzeltherapie — zur Dokumentation, Hypothesenbildung und systemischen Analyse. Es vereint «harte» Informationen (Geschlecht, Alter, Beruf, Herkunft, Krankheiten, Daten) und «weiche» Informationen (Beziehungsqualitäten, Atmosphäre, Eigenschaften). Zwei Ansätze werden unterschieden: (1) rascher Überblick und Quelle zur Hypothesenbildung nach Monica McGoldrick sowie (2) qualitative Sequenzanalyse nach Bruno Hildenbrand. Zentrale Symbole (McGoldrick & Gerson; von Schlippe & Schweitzer): Quadrat = männlich, Kreis = weiblich, Doppelrahmen = Indexperson, X = Tod, links ältestes Kind, gestrichelte Umrandung = gemeinsamer Haushalt; Interaktionslinien: einfach = verbunden, doppelt = eng, dreifach = verschmolzen, gestrichelt = distanziert, Zickzack = feindlich, unterbrochen = Bruch, mit Kreis überbrückt = behobener Bruch.",
+      depth: "kern",
+      keywords: ["3-4 generationen", "harte und weiche informationen", "mcgoldrick", "hildenbrand", "symbole"],
+      synonyms: ["genogramm", "genogrammarbeit", "mcgoldrick", "hildenbrand"],
+      reversePrompt: "«Grafische Darstellung biologischer, rechtlicher und emotionaler Beziehungen über drei bis vier Generationen mit standardisierten Symbolen (Quadrat, Kreis, Linien für Nähe, Konflikt oder Bruch), einsetzbar für raschen Überblick nach McGoldrick oder als qualitative Sequenzanalyse nach Hildenbrand.»",
+      reverseAliases: ["genogramm", "genogrammarbeit", "genogrammarbeit (mcgoldrick vs. hildenbrand)", "genogramm symbole"],
+      hint: "Ursprünglich von Murray Bowen therapeutisch eingeführt; kombiniert «harte» Daten und «weiche» Beziehungslinien.",
+      example: "Im Genogramm wird eine enge und zugleich konflikthafte Beziehung zwischen Mutter und Tochter durch zwei parallele Linien mit einer Zickzacklinie dazwischen (eng-feindlich) dargestellt.",
+      source: "Hartmann-Riemer Teil 3, Folien 22–26"
+    },
+    {
+      id: "c58",
+      blockId: "b8",
+      code: "",
+      name: "Ressourcenaktivierung, Ressourceninterview & Reframing",
+      shortDef: "Drei Stränge der Ressourcenorientierung: Würdigung bisheriger Lösungsversuche, Erschliessung ungenutzter Potenziale (Ressourceninterview nach Schiepek) und positives Umdeuten (Reframing).",
+      details: "Ressourcenorientierung ist eine zentrale Grundlage der Systemischen Therapie, weil Klient:innen als Expert:innen für sich selbst gelten und ihre Veränderung autonom steuern (Kybernetik 2, Selbstorganisation). Drei Themenstränge stehen im Fokus: (1) Würdigung bisheriger Problemlösungsversuche, (2) Entdecken und Nutzen vorhandener Fähigkeiten und Potenziale — etwa mit dem Ressourceninterview nach Günter Schiepek (Einstufung persönlicher Ressourcen auf einer Skala von 1–10 nach Ausprägung A, Potenzial P, Ziel Z und Relevanz R) — sowie (3) die Ressourcenseite des Problemverhaltens selbst durch positives Umdeuten bzw. Reframing (Watzlawick).",
+      depth: "kern",
+      keywords: ["würdigung", "potenziale", "ressourceninterview", "schiepek", "positives umdeuten"],
+      synonyms: ["ressourcenaktivierung", "ressourceninterview", "positives umdeuten", "reframing"],
+      reversePrompt: "«Drei therapeutische Stränge auf Basis von Autonomie und Selbstorganisation: Würdigung bisheriger Lösungsversuche, Erkundung ungenutzter Stärken und Potenziale mittels einer 1-bis-10-Skala nach Schiepek (Ausprägung, Potenzial, Ziel, Relevanz) sowie das Aufdecken einer guten Absicht hinter störendem Verhalten.»",
+      reverseAliases: ["ressourcenaktivierung", "ressourceninterview", "reframing", "ressourcenaktivierung, ressourceninterview & reframing", "ressourcenorientierung"],
+      hint: "Verknüpft die drei Themenstränge mit Schiepeks Tabelle (A, P, Z, R) und Watzlawicks Umdeutung.",
+      example: "Eine als «stur» beschriebene Tochter wird umgedeutet als jemand mit starkem eigenem Willen und Ausdauer, die für ihre Grenzen einsteht.",
+      source: "Hartmann-Riemer Teil 3, Folien 28–30"
+    },
+    {
+      id: "c59",
+      blockId: "b8",
+      code: "",
+      name: "Systemisches Fragen (4 Arten)",
+      shortDef: "Perspektivwechsel und Mitverantwortung durch vier Fragegruppen: zirkuläres Fragen, Unterschiede verdeutlichen, Wirklichkeitskonstruktionen und Möglichkeitskonstruktionen.",
+      details: "Systemisches Fragen wurzelt im lösungsorientierten Ansatz (de Shazer & Kim Berg) und der Mehrpersonentherapie; es fördert Allparteilichkeit, Perspektivwechsel («die Welt mit den Augen der anderen sehen») und wechselseitige Mitverantwortung. Vier Arten werden unterschieden: (1) Zirkuläres Fragen («Was denkst du, Stefan, was es bei deiner Mutter auslöst, deinen Vater weinen zu sehen?»), (2) Unterschiede verdeutlichen (Skalierungen 1–10, Rangreihen, Prozentfragen zu ambivalenten Seiten, Übereinstimmungsfragen), (3) Wirklichkeitskonstruktionen (Auftragskontext: «Wer hatte die Idee? Warum gerade jetzt?»; Problemkontext: «Wann/wo/wem wird es gezeigt und wem nicht?») und (4) Möglichkeitskonstruktionen / hypothetisches Fragen (Verbesserungsfragen: Ausnahmen, Ressourcen «Was soll sich auf keinen Fall verändern?», Wunderfrage; sowie Verschlimmerungsfragen: «Was müssten Sie tun, um das Problem zu verewigen?»).",
+      depth: "kern",
+      keywords: ["zirkuläres fragen", "unterschiede verdeutlichen", "wirklichkeitskonstruktionen", "möglichkeitskonstruktionen", "verschlimmerungsfragen"],
+      synonyms: ["systemisches fragen", "systemische fragetechniken", "fragetechniken"],
+      reversePrompt: "«Vier Gesprächsgruppen zur Anregung von Perspektivwechsel und Mitverantwortung im Beziehungsgefüge: indirektes Erkunden über Dritte, Sichtbarmachen von Unterschieden über Skalen oder Prozente, Erfassen des Auftrags- und Problemkontexts sowie hypothetisches Ausloten von Ausnahmen, Wundern oder Verschlimmerungen.»",
+      reverseAliases: ["systemisches fragen", "systemische fragetechniken", "4 arten systemischen fragens", "systemisches fragen (4 arten)"],
+      hint: "Umfasst u. a. Prozentfragen, Rangreihen, Wunderfrage und Verschlimmerungsfragen.",
+      example: "«Angenommen, man könnte der Familie kündigen — wer würde zuerst kündigen?» (Unterschiede verdeutlichen / Rangreihe).",
+      source: "Hartmann-Riemer Teil 3, Folien 32–37"
+    },
+    {
+      id: "c60",
+      blockId: "b8",
+      code: "",
+      name: "Skulpturverfahren: Lebende Skulptur & Hellinger-Abgrenzung",
+      shortDef: "Räumliche Darstellung von Nähe, Macht (oben/unten) und Mimik durch eine Bildhauer:in (IST -> SOLL, in persona/Stellvertreter); klare fachverbandliche Distanzierung von Bert Hellinger.",
+      details: "Aufbauend auf der menschlichen Fähigkeit, aus nonverbalen räumlichen Signalen Beziehungen zu lesen (Heider-Simmel-Experiment, 1944) und Virginia Satirs Pionierarbeit, unterscheidet man lebende Skulpturen (mit anwesender Familie in persona oder Stellvertreter:innen) von Figuren-Skulpturen. In der lebenden Familienskulptur stellt eine «Bildhauer:in» die anderen über räumlichen Abstand (emotionale Nähe), Oben/Unten (Macht/Hierarchie) sowie Mimik, Blickrichtung und Gestik auf und stellt sich zuletzt selbst dazu (IST-Zustand -> Empfindungen abfragen -> SOLL-Zustand). Erweiterungen sind Outside-In-Perspektive (durch Therapeut:in), Simultan-Skulptur und das Einbeziehen Abwesender oder Symptome (z. B. Möbelstücke). Wichtig: Skulpturen zeigen subjektives Erleben, keine objektive Wahrheit; da sie Widerstände unterlaufen können, muss die Integrität der Familie gewahrt bleiben. Von Bert Hellingers Familienstellen (1990er) haben sich systemische Fachverbände klar distanziert (wissenschaftlich fragwürdig, empirisch unbelegt, dogmatisch/destruktiv).",
+      depth: "kern",
+      keywords: ["bildhauer", "abstand", "oben und unten", "simultan-skulptur", "hellinger distanzierung"],
+      synonyms: ["lebende skulptur", "skulpturverfahren", "hellinger abgrenzung"],
+      reversePrompt: "«Räumliche Darstellung familiärer Nähe, Hierarchie (oben/unten) und Mimik durch eine Person als Bildhauer:in vom IST- zum SOLL-Zustand — mit klarer fachverbandlicher Distanzierung von einer populären, aber wissenschaftlich unbelegten und dogmatischen Aufstellungsbewegung der 1990er-Jahre.»",
+      reverseAliases: ["lebende skulptur", "skulpturverfahren", "familienskulptur", "skulpturverfahren: lebende skulptur & hellinger-abgrenzung"],
+      hint: "Verschränkt Diagnostik und Intervention eng; theoretischer Einstieg über das Heider-Simmel-Experiment (1944).",
+      example: "In einer Simultan-Skulptur platzieren sich alle Familienmitglieder gleichzeitig dort im Raum, wo sie ihre aktuelle Beziehung zu den anderen erleben.",
+      source: "Hartmann-Riemer Teil 4, Folien 5–12"
+    },
+    {
+      id: "c61",
+      blockId: "b8",
+      code: "",
+      name: "Skulptur mit Figuren/Objekten (FAST & FSPlay)",
+      shortDef: "Symbolische Darstellung innerer Repräsentationen sozialer Systeme im Einzel- und Mehrpersonensetting (Abstand, Blickrichtung, Höhe, Figurart); evaluierte Verfahren sind FAST und FSPlay.",
+      details: "Skulpturen mit Figuren oder Objekten (z. B. Holzfiguren, Tiere, Playmobil, LEGO) ermöglichen es, innere Repräsentationen eines sozialen Kontexts (Familie, Paar, Arbeitsteam) im Einzel- wie auch im Mehrpersonensetting symbolisch darzustellen. Sie werden aus vier Blickwinkeln gelesen: (1) Nähe und Distanz (Beziehungsnähe/-intensität), (2) Blickrichtung (emotionale Qualität), (3) Grössenunterschiede oder Erhöhungen (Macht und Einfluss) und (4) Art der Figur (z. B. Tiere für Eigenschaften/Beziehungsqualitäten wie dominant oder vermeidend). Typischer Ablauf: Auswahl der Figuren -> IST-Zustand (typische oder Konfliktkonstellation) -> SOLL-Zustand (Wunschbild). Evaluierte, auch quantitativ auswertbare Verfahren sind der Familiensystem-Test (FAST) und die Familienskulptur mit Playmobilfiguren (FSPlay).",
+      depth: "kern",
+      keywords: ["figuren", "blickrichtung", "grössenunterschiede", "fast", "fsplay"],
+      synonyms: ["figurenskulptur", "fast", "fsplay", "skulptur mit objekten"],
+      reversePrompt: "«Symbolische Aufstellung innerer Beziehungsrepräsentationen auf einer Fläche im Einzel- oder Mehrpersonensetting anhand von Abstand, Blickrichtung, Höhe und Symbolwahl (etwa Tieren), einschliesslich zweier evaluierter, quantitativ auswertbarer Testverfahren mit Holz- oder Playmobil-Elementen.»",
+      reverseAliases: ["skulptur mit figuren", "skulptur mit objekten", "skulptur mit figuren/objekten", "fast und fsplay", "skulptur mit figuren/objekten (fast & fsplay)"],
+      hint: "Zwei standardisierte Verfahren tragen die Kürzel FAST und FSPlay.",
+      example: "Im Einzelsetting stellt ein Klient seinen Vorgesetzten als grossen Bären erhöht auf ein Podest und sich selbst als kleinen Igel abgewandt an den Rand des Bretts.",
+      source: "Hartmann-Riemer Teil 4, Folien 7, 15–17"
+    },
+    {
+      id: "c62",
+      blockId: "b8",
+      code: "",
+      name: "Arbeit mit inneren Anteilen",
+      shortDef: "Integrative Arbeit mit Teilpersönlichkeiten in konstruktivistischer und ressourcenorientierter Haltung («no bad parts»); Kontraindikation akute Psychose; 4 Schritte mit Imagination und Externalisierung.",
+      details: "Das Modell begreift die Persönlichkeit als Gefüge verschiedener innerer Stimmen und Teilpersönlichkeiten (z. B. innerer Kritiker, Ängstlicher, Perfektionist) mit dem Ziel der Integration statt Bekämpfung. Bekannte Strömungen sind Inneres Team (Schulz von Thun), Inneres Parlament (hypnosystemisch, Schmidt), Innere Familie / IFS (Richard Schwartz, «No Bad Parts»), Inneres Kind (Transaktionsanalyse) und Ego-States (Watkins & Watkins). Das «Systemische» liegt in (1) der konstruktivistischen Haltung (kein objektives Suchen «wirklich-wirklicher» Anteile, sondern Orientierung am Erleben) und (2) Ressourcenorientierung (Würdigung der guten Absicht selbst destruktiv wirkender Anteile). Besonders geeignet bei Trauma; einzige genannte Kontraindikation: akute Psychose. Ablauf in 4 Schritten: (1) Konzept des multiplen Selbst einführen, (2) Kontaktaufnahme besonders mit abgelehnten Anteilen, (3) Konstruktion einer «Vorsitzenden»/Teamleitung (Self-Leadership), (4) Anteile kooperativ in Beziehung bringen («Familientherapie nach innen»). Methoden: Imagination (z. B. Konferenztisch) und Externalisierung (Figuren, Stühlearbeit).",
+      depth: "kern",
+      keywords: ["no bad parts", "self-leadership", "akute psychose", "imagination", "stühlearbeit"],
+      synonyms: ["innere anteile", "inneres team", "ifs", "internal family systems", "ego-states"],
+      reversePrompt: "«Integrativer Umgang mit verschiedenen Stimmen im eigenen Erleben (wie innerer Kritiker oder Perfektionist) unter dem Leitsatz «no bad parts» und dem Aufbau einer inneren Teamleitung — besonders geeignet bei Trauma, jedoch kontraindiziert bei akuter Psychose, umgesetzt über Imagination oder Stühlearbeit.»",
+      reverseAliases: ["arbeit mit inneren anteilen", "innere anteile", "inneres team", "ifs", "internal family systems"],
+      hint: "Überträgt Prinzipien der Familientherapie nach innen; vereint Ansätze von Schulz von Thun, Schmidt und Schwartz.",
+      example: "Der Klient setzt seinen strengen Perfektionisten auf einen leeren Stuhl, würdigt dessen Schutzabsicht vor Versagen und moderiert ein Gespräch mit dem erschöpften Anteil.",
+      source: "Hartmann-Riemer Teil 4, Folien 20–24"
+    },
+    {
+      id: "c63",
+      blockId: "b8",
+      code: "",
+      name: "Fraktalität, Systemische Einzel- & Paartherapie (Jelloushek)",
+      shortDef: "Systemdynamiken wirken fraktal auf allen Ebenen; Einzeltherapie nutzt 5 bewährte Methoden, Paartherapie folgt 3 Prinzipien und Jellousheks 4 Ebenen (Vordergrund vs. Hintergrund).",
+      details: "Weil Systeme fraktal aufgebaut sind, wirken Synergetik und generische Prinzipien auf allen Ebenen (intrapsychisch, Dyade, Familie, Gruppe). Die Systemische Einzeltherapie löste sich durch 4 Treiber vom reinen Familiensetting: konstruktivistische Wende, allgemeine Wirkfaktoren, Synergetik und Bindungstheorie; 5 bewährte Methoden sind Genogramm, Ressourcenaktivierung/Reframing, systemisches Fragen, Figuren-Skulptur und Arbeit mit inneren Anteilen. Die Systemische Paartherapie beruht auf 3 Prinzipien: Allparteilichkeit, Neutralität (v. a. bzgl. Beziehungsformen und Therapiezielen) und Fokus auf zirkuläre Problembeschreibungen. In der systemisch-integrativen Paartherapie nach Jelloushek werden 4 Ebenen unterschieden: Vordergrundebene = (1) Interaktionsebene (dysfunktionale Interaktion); Hintergrundebene = (2) Paardynamik (dysfunktionale Polarisierung), (3) Paargeschichte (Unerledigtes aus der Paargeschichte) und (4) Herkunftsthemen (Lebensthemen der Herkunftsfamilie).",
+      depth: "kern",
+      keywords: ["fraktal", "einzeltherapie", "paartherapie", "allparteilichkeit", "jelloushek", "hintergrundebene"],
+      synonyms: ["fraktaler aufbau", "systemische einzeltherapie", "systemische paartherapie", "jelloushek"],
+      reversePrompt: "«Übertragbarkeit von Systemdynamiken auf alle Ebenen vom Individuum bis zur Gruppe: Einsatz fünf bewährter Methoden im Eins-zu-eins-Setting sowie Arbeit mit Dyaden anhand von Allparteilichkeit, Neutralität und einem vierstufigen Modell aus Vordergrund-Interaktion sowie Polarisierung, Beziehungsgeschichte und Herkunftsthemen im Hintergrund.»",
+      reverseAliases: ["fraktalität", "systemische einzeltherapie", "systemische paartherapie", "jelloushek", "fraktalität, systemische einzel- & paartherapie", "einzel- und paartherapie"],
+      hint: "Auf den Folien eingeleitet durch selbstähnliche Muster (Romanesco, Schneeflocke) und vertieft durch Jellousheks 4-Ebenen-Modell.",
+      example: "Hinter wiederkehrenden Alltagsstreits (Interaktionsebene) zeigt sich bei einem Paar eine Polarisierung von Nähe vs. Distanz, die auf alte Verletzungen und Herkunftsthemen verweist.",
+      source: "Hartmann-Riemer Teil 4, Folien 27–31"
+    },
+    {
+      id: "c64",
+      blockId: "b8",
+      code: "",
+      name: "Familientherapie, Multifamilientherapie (Asen) & Helfersysteme",
+      shortDef: "Familientherapie integriert Subsysteme in Kybernetik-2-Haltung; Multifamilientherapie (Asen) behandelt 6–8 (max. 10) Familien halb-offen bei ähnlichen Problemen; komplexe Helfersysteme arbeiten trialogisch.",
+      details: "Die Systemische Familientherapie ist die historische Wurzel und nutzt das gesamte Repertoire (inkl. klassischer Kybernetik-1-Methoden, angepasst an moderne Kybernetik-2-Haltung) in flexiblen Subsystem-Konstellationen (Verlauf: Anmeldung -> Joining -> Ziel-/Auftragsklärung -> Veränderungsarbeit -> Abschluss). Die Multifamilien- und Paargruppentherapie (Eia Asen u. a.) behandelt 6–8 (max. 10) Familien oder Paare gleichzeitig mit 2 Therapeut:innen (aktive und beobachtende Rolle), ambulant bis stationär, ergänzt durch ad-hoc Intra-Familienarbeit. Sie ist am wirksamsten bei ähnlichen Schwierigkeiten/Störungsbildern, meist im halb-offenen Format (Kompetenztransfer von Erfahrenen zu Neuen) und nutzt gruppentherapeutische Wirkfaktoren (gegenseitige Unterstützung, Modelllernen, nicht allein sein). Die Arbeit mit komplexen Helfersystemen (Trialog, Open Dialogue, Recovery) setzt auf Gleichwertigkeit, Transparenz, Kontinuität, Therapieversammlungen, Autonomie und zurückhaltende Medikation.",
+      depth: "kern",
+      keywords: ["subsysteme", "eia asen", "6-8 familien", "halb-offen", "modelllernen", "therapieversammlungen"],
+      synonyms: ["familientherapie", "multifamilientherapie", "eia asen", "komplexe helfersysteme"],
+      reversePrompt: "«Mehrpersonensettings vom flexiblen Einbezug familiärer Subsysteme über die halb-offene Gruppenbehandlung von sechs bis acht Familien mit ähnlichen Störungsbildern durch zwei Fachpersonen nach Eia Asen bis hin zur gleichwertigen, transparenten Zusammenarbeit in komplexen psychiatrischen Netzwerken.»",
+      reverseAliases: ["familientherapie", "multifamilientherapie", "eia asen", "komplexe helfersysteme", "familientherapie, multifamilientherapie & helfersysteme"],
+      hint: "Vereint das klassische Mehrpersonensetting, das Gruppenformat mit max. 10 Familien und psychiatrische Netzwerkarbeit.",
+      example: "In einer halb-offenen Multifamiliengruppe für Essstörungen geben erfahrene Eltern einer neu eintretenden Familie konkretes Feedback aus eigener Erfahrung weiter.",
+      source: "Hartmann-Riemer Teil 4, Folien 32–34"
+    }
+  ],
+
+  // Paket 3: Verbinden, Sortieren, Matrix, Duelle & Freitext
+  connectDecks: [
+    {
+      id: "con1",
+      title: "Theoretiker:innen & Schlüsselkonzepte",
+      pairs: [
+        {
+          left: "Gregory Bateson",
+          right: "Information als «Unterschied, der einen Unterschied macht» & Double-Bind",
+          itemId: "c17"
+        },
+        {
+          left: "Humberto Maturana & Francisco Varela",
+          right: "Autopoiese, operationale Schliessung & strukturelle Kopplung",
+          itemId: "c07"
+        },
+        {
+          left: "George Spencer-Brown",
+          right: "Laws of Form: Unterscheiden, Bezeichnen & Re-Entry",
+          itemId: "c18"
+        },
+        {
+          left: "Ernst von Glasersfeld",
+          right: "Radikaler Konstruktivismus & Viabilität statt Wahrheit",
+          itemId: "c10"
+        },
+        {
+          left: "Heinz von Foerster",
+          right: "Triviale vs. nicht-triviale Maschinen & Kybernetik 2. Ordnung",
+          itemId: "c09"
+        },
+        {
+          left: "Niklas Luhmann",
+          right: "Soziale Systeme als Kommunikationen & doppelte Kontingenz",
+          itemId: "c23"
+        },
+        {
+          left: "Hermann Haken",
+          right: "Synergetik: Ordnungsparameter, Emergenz & Versklavungsprinzip",
+          itemId: "c30"
+        },
+        {
+          left: "Ivan Boszormenyi-Nagy",
+          right: "Kontextuelle Familientherapie: Beziehungsethik, Konten & Mehrparteilichkeit",
+          itemId: "c38"
+        }
+      ]
+    },
+    {
+      id: "con2",
+      title: "Systemische Schulen & Leitmethoden",
+      pairs: [
+        {
+          left: "Wachstumsorientierte Familientherapie (Satir)",
+          right: "4 Stressmuster, Kongruenz, Familienskulptur & Familienrekonstruktion",
+          itemId: "c34"
+        },
+        {
+          left: "Bowen'sche Familiensystemtheorie",
+          right: "Differenzierungsgrad (0–100), Genogramm & «distanzierter Coach»",
+          itemId: "c36"
+        },
+        {
+          left: "Heidelberger Schule (Helm Stierlin)",
+          right: "Delegation & bezogene Individuation (Psychoanalyse + Kybernetik 2)",
+          itemId: "c40"
+        },
+        {
+          left: "MRI Palo Alto / Brief Therapy Center",
+          right: "Lösung 1. vs. 2. Ordnung, Paradoxe Intervention & Reframing",
+          itemId: "c42"
+        },
+        {
+          left: "Strukturelle Familientherapie (Minuchin)",
+          right: "Joining, Family Mapping, Enactment, Boundary Making & Unbalancing",
+          itemId: "c45"
+        },
+        {
+          left: "Mailänder Modell (Selvini Palazzoli)",
+          right: "5 Sitzungsphasen, Einwegspiegel, Gegenparadoxon & Schlussrituale",
+          itemId: "c46"
+        },
+        {
+          left: "Lösungsorientierte Kurzzeittherapie (de Shazer & Kim Berg)",
+          right: "«Solution talk», Wunderfrage, Ausnahmen & Skalierungsfragen",
+          itemId: "c47"
+        },
+        {
+          left: "Narrative Therapie (White & Epston)",
+          right: "Dekonstruktion & Externalisierung problemgesättigter Geschichten",
+          itemId: "c48"
+        }
+      ]
+    },
+    {
+      id: "con3",
+      title: "Diagnostik, Genogramm & Praxiskonzepte",
+      pairs: [
+        {
+          left: "4 A's der Auftragsklärung (von Schlippe & Schweitzer)",
+          right: "Anlass, Anliegen, Auftrag & Abmachung (Kontrakt)",
+          itemId: "c54"
+        },
+        {
+          left: "4 Dimensionen der Systemdiagnostik (Davidson et al.)",
+          right: "Historisch, strukturell, prozessbezogen & entwicklungspsychologisch",
+          itemId: "c56"
+        },
+        {
+          left: "Genogramm: McGoldrick vs. Hildenbrand",
+          right: "Rascher Überblick & Hypothesen vs. qualitative Sequenzanalyse",
+          itemId: "c57"
+        },
+        {
+          left: "Genogramm-Interaktionslinien",
+          right: "Doppellinie = eng, Zickzack = feindlich, unterbrochen = Bruch",
+          itemId: "c57"
+        },
+        {
+          left: "Ressourceninterview (Günter Schiepek)",
+          right: "Skala 1–10 nach Ausprägung, Potenzial, Ziel & Relevanz",
+          itemId: "c58"
+        },
+        {
+          left: "Evaluierte Figuren-Skulpturverfahren",
+          right: "Familiensystem-Test (FAST) & Familienskulptur mit Playmobil (FSPlay)",
+          itemId: "c61"
+        },
+        {
+          left: "Arbeit mit inneren Anteilen",
+          right: "«No bad parts» (IFS), Self-Leadership; Kontraindikation akute Psychose",
+          itemId: "c62"
+        },
+        {
+          left: "Multifamilientherapie (Eia Asen)",
+          right: "6–8 (max. 10) Familien, halb-offen, 2 Therapeut:innen, ähnliche Probleme",
+          itemId: "c64"
+        }
+      ]
+    }
+  ],
+  sortDecks: [
+    {
+      id: "sort1",
+      title: "Kybernetik 1. Ordnung vs. Kybernetik 2. Ordnung",
+      categories: [
+        { id: "cat1", label: "Kybernetik 1. Ordnung" },
+        { id: "cat2", label: "Kybernetik 2. Ordnung" }
+      ],
+      cards: [
+        {
+          id: "sc01",
+          text: "Beobachter:in steht ausserhalb und betrachtet das System als Objekt",
+          categoryId: "cat1",
+          hint: "Untersuchung isolierter Systeme ohne Einbezug der beobachtenden Person"
+        },
+        {
+          id: "sc02",
+          text: "Muster, Störung und Typologie gelten als «objektiv» wahrnehmbar",
+          categoryId: "cat1",
+          hint: "Sichtweise «Behandlung des Systems»"
+        },
+        {
+          id: "sc03",
+          text: "Prozessmuster gelten als voraussehbar und über einen Behandlungsplan verordnungsfähig",
+          categoryId: "cat1",
+          hint: "Annahme linearer Planbarkeit von aussen"
+        },
+        {
+          id: "sc04",
+          text: "Intervention als einseitige Kontrolle, Reparatur und Korrektur (Heteronomie)",
+          categoryId: "cat1",
+          hint: "Fremdsteuerung durch die Fachperson"
+        },
+        {
+          id: "sc05",
+          text: "Defizitorientierte Therapie mit einseitig abhängigen Patient:innen",
+          categoryId: "cat1",
+          hint: "Gegenpol zu Ressourcenorientierung und Autonomie"
+        },
+        {
+          id: "sc06",
+          text: "Klassisches Beispiel: Thermostat-Regelkreis zur Aufrechterhaltung von Homöostase",
+          categoryId: "cat1",
+          hint: "Technisches Rückkopplungssystem ohne Selbstreflexion des Beobachters"
+        },
+        {
+          id: "sc07",
+          text: "Beobachtung des Beobachtens: Beobachter:in ist selbst Teil des Systems",
+          categoryId: "cat2",
+          hint: "«Kybernetik der Kybernetik» nach Heinz von Foerster"
+        },
+        {
+          id: "sc08",
+          text: "Intersubjektive (konsensuelle) Realität statt objektiver Wahrheit",
+          categoryId: "cat2",
+          hint: "Konstruktivistische Erkenntnistheorie im Handeln im System"
+        },
+        {
+          id: "sc09",
+          text: "Prozesse sind nicht prognostizierbar, sondern höchstens «probabel»",
+          categoryId: "cat2",
+          hint: "Berücksichtigt die Unvoraussagbarkeit nicht-trivialer Systeme"
+        },
+        {
+          id: "sc10",
+          text: "Anstelle von Diagnosen stehen Hypothesen; anstelle von Instruktionen «Verstörungen»",
+          categoryId: "cat2",
+          hint: "Anregende Impulse statt direkter Steuerung"
+        },
+        {
+          id: "sc11",
+          text: "Ressourcenorientierung, Autonomie und Kooperation auf Augenhöhe",
+          categoryId: "cat2",
+          hint: "Gesprächspartner:innen bleiben selbstbestimmt"
+        },
+        {
+          id: "sc12",
+          text: "Strukturelle Kopplung und Strukturdeterminiertheit autopoietischer Einheiten",
+          categoryId: "cat2",
+          hint: "Alle Beteiligten operieren autonom und innengesteuert"
+        }
+      ]
+    },
+    {
+      id: "sort2",
+      title: "Mechanistisches vs. Systemisches Weltbild (Königswieser & Hillebrand)",
+      categories: [
+        { id: "cat1", label: "Mechanistisches Weltbild" },
+        { id: "cat2", label: "Systemisches Weltbild" }
+      ],
+      cards: [
+        {
+          id: "sc13",
+          text: "Objektivität, eine Wahrheit und unveränderliche Gesetze",
+          categoryId: "cat1",
+          hint: "Traditionelles naturwissenschaftliches Ideal seit Descartes"
+        },
+        {
+          id: "sc14",
+          text: "Denken in richtig–falsch sowie schuldig–unschuldig",
+          categoryId: "cat1",
+          hint: "Zweiwertige Logik und Schuldzuweisung"
+        },
+        {
+          id: "sc15",
+          text: "Fremdsteuerung über lineare Kausalketten",
+          categoryId: "cat1",
+          hint: "Geradlinige Ursache-Wirkungs-Annahme"
+        },
+        {
+          id: "sc16",
+          text: "Formale Logik, Widerspruchsfreiheit und Ausschluss",
+          categoryId: "cat1",
+          hint: "Paradoxien gelten als Fehler statt als normal"
+        },
+        {
+          id: "sc17",
+          text: "Rollen: Macher:in, Führende und Geführte, Manipulation",
+          categoryId: "cat1",
+          hint: "Hierarchisch-steuerndes Rollenverständnis"
+        },
+        {
+          id: "sc18",
+          text: "Methoden: Instruktion, Anordnung, Befehl und Lernen durch Versuch und Irrtum",
+          categoryId: "cat1",
+          hint: "Direktive Vorgehensweisen von aussen"
+        },
+        {
+          id: "sc19",
+          text: "Wirklichkeitskonstruktion, viele «Wahrheiten» und Thesen",
+          categoryId: "cat2",
+          hint: "Perspektivenvielfalt statt absoluter Objektivität"
+        },
+        {
+          id: "sc20",
+          text: "Kontextabhängigkeit, Nützlichkeit und Anschlussfähigkeit",
+          categoryId: "cat2",
+          hint: "Fokus auf Viabilität im jeweiligen Zusammenhang"
+        },
+        {
+          id: "sc21",
+          text: "Selbststeuerung, Selbstorganisation und vielfältige Feedbackschleifen",
+          categoryId: "cat2",
+          hint: "Zirkuläre Wechselwirkungen statt Fremdsteuerung"
+        },
+        {
+          id: "sc22",
+          text: "Integration von Widersprüchen sowie von harten und weichen Faktoren",
+          categoryId: "cat2",
+          hint: "Einbeziehung statt Entweder-oder-Ausschluss"
+        },
+        {
+          id: "sc23",
+          text: "Rollen: Impulsgeber:in, Gärtner:in, Befähiger:in, Entwicklungshelfer:in, Coach:in",
+          categoryId: "cat2",
+          hint: "Rahmen schaffen für Eigenentwicklung"
+        },
+        {
+          id: "sc24",
+          text: "Methoden: Zuhören, Fragen, Dialog, Reflexion und Lernen des Lernens",
+          categoryId: "cat2",
+          hint: "Kooperative, reflexive Kommunikationsformen"
+        }
+      ]
+    },
+    {
+      id: "sort3",
+      title: "Die 4 Arten Systemischen Fragens",
+      categories: [
+        { id: "cat1", label: "Zirkuläres Fragen" },
+        { id: "cat2", label: "Unterschiede verdeutlichen" },
+        { id: "cat3", label: "Wirklichkeitskonstruktionen" },
+        { id: "cat4", label: "Möglichkeitskonstruktionen" }
+      ],
+      cards: [
+        {
+          id: "sc25",
+          text: "«Was denkst du, Stefan, was es bei deiner Mutter auslöst, deinen Vater weinen zu sehen?»",
+          categoryId: "cat1",
+          hint: "Eine dritte Person wird zur Perspektive zwischen zwei anderen befragt"
+        },
+        {
+          id: "sc26",
+          text: "«Was denkst du, Helmut, was dein Weinen für Hannelore bedeutet?»",
+          categoryId: "cat1",
+          hint: "Perspektivwechsel auf die Wirkung eigenen Verhaltens beim Gegenüber"
+        },
+        {
+          id: "sc27",
+          text: "«Woran würde deine Mutter am ehesten merken, dass es dir besser geht?»",
+          categoryId: "cat1",
+          hint: "Indirekte Frage über die Wahrnehmung einer Bezugsperson"
+        },
+        {
+          id: "sc28",
+          text: "«Auf einer Skala von 1–10: Wie belastet ist Ihr Mann durch den aktuellen Konflikt?»",
+          categoryId: "cat2",
+          hint: "Skalierungsfrage zur Abstufung von Ausprägungen"
+        },
+        {
+          id: "sc29",
+          text: "«Angenommen, man könnte der Familie kündigen — wer würde zuerst kündigen?»",
+          categoryId: "cat2",
+          hint: "Rangreihenfrage macht Positionen im System vergleichbar"
+        },
+        {
+          id: "sc30",
+          text: "«Wie viel Prozent des Herzens Ihrer Frau möchten sich trennen, wie viel Prozent bleiben?»",
+          categoryId: "cat2",
+          hint: "Prozentfrage zur Differenzierung innerer Ambivalenzen"
+        },
+        {
+          id: "sc31",
+          text: "«Wer hatte die Idee zu diesem Kontakt, und warum gerade jetzt?»",
+          categoryId: "cat3",
+          hint: "Erkundet den Überweisungs- und Auftragskontext"
+        },
+        {
+          id: "sc32",
+          text: "«Wem, wo und wann wird das Problem gezeigt — und wem, wo und wann nicht?»",
+          categoryId: "cat3",
+          hint: "Erfasst den Problemkontext und konkrete Bedingungen"
+        },
+        {
+          id: "sc33",
+          text: "«Was hat sich in den Beziehungen verändert, als das Problem begann?»",
+          categoryId: "cat3",
+          hint: "Rekonstruiert bestehende Sichtweisen rund um den Problembeginn"
+        },
+        {
+          id: "sc34",
+          text: "«Wenn das Problem über Nacht durch ein Wunder weg wäre: Was würden Sie am Morgen als Erstes tun?»",
+          categoryId: "cat4",
+          hint: "Wunderfrage als hypothetische Verbesserungsfrage"
+        },
+        {
+          id: "sc35",
+          text: "«Was soll sich im Rahmen dieser Therapie auf keinen Fall verändern?»",
+          categoryId: "cat4",
+          hint: "Lösungsorientierte Ressourcenfrage im Möglichkeitsraum"
+        },
+        {
+          id: "sc36",
+          text: "«Was müssten Sie tun, um Ihr Problem zuverlässig zu verewigen oder zu verschlimmern?»",
+          categoryId: "cat4",
+          hint: "Hypothetische Verschlimmerungsfrage"
+        }
+      ]
+    }
+  ],
+  matrixItems: [],
+  duels: [
+    {
+      id: "d01",
+      blockId: "b1",
+      prompt: "In einer lebenden Zelle produziert das biochemische Stoffwechselnetzwerk laufend die eigenen molekularen Bausteine sowie die begrenzende Zellmembran immer wieder neu, statt bloss bereits vorgegebene Teile intern zu ordnen.",
+      options: [
+        "Autopoiese",
+        "Selbstorganisation",
+        "Homöostase"
+      ],
+      correctIndex: 0,
+      hint: "Achte darauf, ob die Elemente bereits gegeben sind oder vom System selbst hervorgebracht werden.",
+      comparison: {
+        leftTitle: "Autopoiese",
+        leftPoints: [
+          "Erschafft und erhält die eigenen Elemente und Grenzen selbst",
+          "Kennzeichnet biologische, psychische und soziale Systeme (Maturana & Varela)"
+        ],
+        rightTitle: "Selbstorganisation",
+        rightPoints: [
+          "Ordnet bereits vorgegebene Elemente zu internen Strukturen",
+          "Tritt auch bei unbelebten dissipativen Strukturen oder Simulationen auf"
+        ]
+      },
+      explanation: "Während Selbstorganisation die Fähigkeit beschreibt, vorhandene Elemente intern zu ordnen, geht Autopoiese einen qualitativen Schritt weiter: Das System erzeugt und erhält seine eigenen Bestandteile und Grenzen selbst."
+    },
+    {
+      id: "d02",
+      blockId: "b1",
+      prompt: "Durch kontinuierliche Energiezufuhr aus der Umwelt baut ein energetisch offenes System Unordnung ab, bildet neue Unterschiede statt eines zufälligen Ausgleichs und erzeugt dadurch Information («formation within»).",
+      options: [
+        "Entropie",
+        "Negentropie",
+        "Emergenz"
+      ],
+      correctIndex: 1,
+      hint: "Prüfe, ob die Struktur zerfällt oder aufgebaut und gestärkt wird.",
+      comparison: {
+        leftTitle: "Negentropie",
+        leftPoints: [
+          "Aufbau, Erhalt und Stärkung von Strukturen (Ordnung)",
+          "Unterschiedsbildung; Abnahme von Unordnung entspricht Information"
+        ],
+        rightTitle: "Entropie",
+        rightPoints: [
+          "Grad der Unordnung, Abbau oder Zerfall von Strukturen",
+          "Streben isolierter Systeme nach Ausgleich von Unterschieden (Zufallsverteilung)"
+        ]
+      },
+      explanation: "Entropie bezeichnet die Zunahme von Unordnung und den Abbau von Unterschieden in isolierten Systemen; Negentropie (negative Entropie nach Schrödinger) steht für den Aufbau von Ordnung und Information."
+    },
+    {
+      id: "d03",
+      blockId: "b2",
+      prompt: "Nach einer starken Irritation in der Umwelt reichen die bisherigen kognitiven Schemata eines Kindes nicht mehr aus, sodass es seine internen Strukturen umbaut und neu an die veränderten Bedingungen anpasst.",
+      options: [
+        "Assimilation",
+        "Akkommodation",
+        "Viabilität"
+      ],
+      correctIndex: 1,
+      hint: "Wird die Umwelt in ein bestehendes Schema eingeordnet, oder muss das interne Schema verändert werden?",
+      comparison: {
+        leftTitle: "Akkommodation",
+        leftPoints: [
+          "Interne kognitive Schemata werden umstrukturiert und angepasst",
+          "Erfolgt, wenn alte Schemata an der Umwelt scheitern (Irritation)"
+        ],
+        rightTitle: "Assimilation",
+        rightPoints: [
+          "Neue Erfahrungen werden als «bekannt» in bestehende Schemata eingeordnet",
+          "Äussere Unterschiede werden intern als Nichtunterschiede behandelt"
+        ]
+      },
+      explanation: "Nach Piaget reagiert ein kognitives System auf Perturbationen entweder durch Assimilation (Einpassen in alte Schemata) oder durch Akkommodation (Veränderung der eigenen internen Schemata)."
+    },
+    {
+      id: "d04",
+      blockId: "b2",
+      prompt: "Eine Beraterin setzt im Team bewusst einen unerwarteten Impuls, der die bisherigen Routinen ins Wanken bringt; wie das Team darauf reagiert, bleibt jedoch vollständig von dessen eigenen internen Strukturen abhängig.",
+      options: [
+        "Instruktive Interaktion",
+        "Perturbation",
+        "Destruktive Interaktion"
+      ],
+      correctIndex: 1,
+      hint: "Überlege, was bei autonomen, strukturdeterminierten Systemen von aussen möglich ist — und was nicht.",
+      comparison: {
+        leftTitle: "Perturbation / Irritation",
+        leftPoints: [
+          "Äusserer Auslöser für eine innengesteuerte Reaktion",
+          "Ausgang bleibt wegen Strukturdeterminiertheit offen"
+        ],
+        rightTitle: "Instruktive Interaktion",
+        rightPoints: [
+          "Zielgerichtete, eindeutige Steuerung von aussen",
+          "Bei autopoietischen Systemen prinzipiell unmöglich (nur bei trivialen Maschinen)"
+        ]
+      },
+      explanation: "Da autopoietische Systeme operational geschlossen und strukturdeterminiert sind, gibt es keine instruktive Interaktion. Umweltgeschehnisse wirken nur als Perturbationen (Irritationen); direkt von aussen möglich ist einzig destruktive Interaktion."
+    },
+    {
+      id: "d05",
+      blockId: "b3",
+      prompt: "Um die überfordernde Komplexität sozialer Vorgänge zu reduzieren, wirft Niklas Luhmann den «ganzen Menschen» als Baustein aus der Theorie sozialer Gefüge heraus und betrachtet Organismus sowie Psyche als relevante äussere Bedingungen im Ausschlussverhältnis.",
+      options: [
+        "Teil/Ganzes-Unterscheidung",
+        "System/Umwelt-Unterscheidung",
+        "Inhalts-/Beziehungsunterscheidung"
+      ],
+      correctIndex: 1,
+      hint: "Erinnere dich an die beiden Leitunterscheidungen aus Kapitel 6 von Fritz B. Simon.",
+      comparison: {
+        leftTitle: "System/Umwelt-Unterscheidung",
+        leftPoints: [
+          "Ausschlussverhältnis: Organismus, Psyche und soziales System sind Umwelten füreinander",
+          "Elemente sozialer Systeme sind Kommunikationen, nicht Menschen"
+        ],
+        rightTitle: "Teil/Ganzes-Unterscheidung",
+        rightPoints: [
+          "Hierarchisches Einschlussverhältnis (kleinere Teile bilden grössere Ganzheiten)",
+          "Führt bei «ganzen Menschen» als Elementen zu unbeherrschbarer Komplexität"
+        ]
+      },
+      explanation: "Luhmann ersetzt die traditionelle Teil/Ganzes-Hierarchie durch die System/Umwelt-Unterscheidung: Biologische, psychische und soziale Systeme umfassen einander nicht, sondern grenzen sich operational voneinander ab."
+    },
+    {
+      id: "d06",
+      blockId: "b3",
+      prompt: "Während einer Teamsitzung bemerkt ein Mitarbeiter die angespannte Miene seiner Chefin und denkt sich still seinen Teil, äussert diesen Eindruck jedoch nicht — laut Luhmann bleibt dieser Vorgang im Bewusstsein verschlossen und ist sozial nicht anschlussfähig.",
+      options: [
+        "Wahrnehmung",
+        "Kommunikation",
+        "Doppelte Kontingenz"
+      ],
+      correctIndex: 0,
+      hint: "Was nicht mitgeteilt und verstanden wird, existiert im sozialen System nicht.",
+      comparison: {
+        leftTitle: "Wahrnehmung",
+        leftPoints: [
+          "Psychisches Ereignis im geschlossenen Bewusstsein",
+          "Kann kommunikativ nicht direkt bestätigt, widerlegt oder beantwortet werden"
+        ],
+        rightTitle: "Kommunikation",
+        rightPoints: [
+          "Synthese dreier Selektionen: Information, Mitteilung und Verstehen",
+          "Einzige genuin soziale Operation; stiftet Anschlussfähigkeit im sozialen System"
+        ]
+      },
+      explanation: "Luhmann trennt streng zwischen Wahrnehmung (psychisches Ereignis) und Kommunikation (Synthese aus Information, Mitteilung und Verstehen). Unausgesprochene Gedanken sind keine Elemente sozialer Systeme."
+    },
+    {
+      id: "d07",
+      blockId: "b4",
+      prompt: "In der Synergetik nach Hermann Haken bündeln wenige, langsam veränderliche übergeordnete Muster das Verhalten der zahlreichen einzelnen Systemelemente von oben nach unten und reduzieren deren Freiheitsgrade drastisch.",
+      options: [
+        "Emergenz",
+        "Versklavungsprinzip",
+        "Kontrollparameter"
+      ],
+      correctIndex: 1,
+      hint: "Achte auf die Wirkrichtung: bottom-up (Teile -> Muster) oder top-down (Muster -> Teile)?",
+      comparison: {
+        leftTitle: "Versklavungsprinzip",
+        leftPoints: [
+          "Top-down-Wirkung: Ordnungsparameter steuern einzelne Systemelemente",
+          "Reduziert die Freiheitsgrade der schnell veränderlichen Teile"
+        ],
+        rightTitle: "Emergenz",
+        rightPoints: [
+          "Bottom-up-Wirkung: Neue Strukturen entstehen aus dem Zusammenspiel der Teile",
+          "Bildet zusammen mit der Versklavung eine zirkuläre Kausalität"
+        ]
+      },
+      explanation: "In der Synergetik entstehen Ordnungsparameter bottom-up durch Emergenz und steuern umgekehrt die Einzelelemente top-down gemäss dem Versklavungsprinzip; Kontrollparameter sind äussere Veränderungsimpulse."
+    },
+    {
+      id: "d08",
+      blockId: "b5",
+      prompt: "Bei geringem Differenzierungsgrad bricht ein erwachsener Sohn nach anhaltenden Spannungen den Kontakt zu seinen Eltern abrupt vollständig ab, statt eine eigene Position in Beziehung zu halten.",
+      options: [
+        "Emotionale Fusion",
+        "Emotionaler Cut-off",
+        "Triangulation"
+      ],
+      correctIndex: 1,
+      hint: "Welches der drei Stressmuster nach Murray Bowen beruht auf radikalem Abbruch statt Verschmelzung oder Einbezug Dritter?",
+      comparison: {
+        leftTitle: "Emotionaler Cut-off",
+        leftPoints: [
+          "Abrupter emotionaler oder räumlicher Kontaktabbruch unter Stress",
+          "Reaktionsmuster bei niedrigem Differenzierungsgrad (Bowen)"
+        ],
+        rightTitle: "Emotionale Fusion",
+        rightPoints: [
+          "Verschmelzung im Wir ohne eigene Abgrenzung",
+          "Stark reaktives, fremdbestimmtes Verhalten (0–25 auf der Bowen-Skala)"
+        ]
+      },
+      explanation: "Murray Bowen beschreibt bei niedrigem Differenzierungsgrad drei Stressmuster: emotionale Fusion (Verschmelzung), emotionaler Cut-off (Kontaktabbruch) und Triangulation (Einbezug einer dritten Person)."
+    },
+    {
+      id: "d09",
+      blockId: "b5",
+      prompt: "Ein Jugendlicher übernimmt unbewusst den unausgesprochenen elterlichen Auftrag, die abgebrochene Musikerlaufbahn seines Vaters zu vollenden, obwohl dies seinen eigenen Bedürfnissen widerspricht.",
+      options: [
+        "Delegation",
+        "Parentifizierung",
+        "Destruktive Legitimität"
+      ],
+      correctIndex: 0,
+      hint: "Ordne das Konzept zwischen Helm Stierlin (Heidelberger Schule) und Ivan Boszormenyi-Nagy (Kontextuelle Familientherapie) ein.",
+      comparison: {
+        leftTitle: "Delegation (Stierlin)",
+        leftPoints: [
+          "Unbewusste Übertragung von Aufträgen der Eltern auf ihre Kinder",
+          "Pathologisch bei Widerspruch zu kindlichen Bedürfnissen oder Loyalitätskonflikt"
+        ],
+        rightTitle: "Parentifizierung (Boszormenyi-Nagy)",
+        rightPoints: [
+          "Kind wird in die Rolle des Gebenden gedrängt und sorgt für die Eltern",
+          "Baut ein massives, oft nicht anerkanntes Guthaben im Beziehungskonto auf"
+        ]
+      },
+      explanation: "Helm Stierlins Begriff der Delegation meint die unbewusste Auftragsübertragung von Eltern auf Kinder, während Parentifizierung (Boszormenyi-Nagy) die Rollenumkehr beschreibt, in der das Kind für die Eltern sorgt."
+    },
+    {
+      id: "d10",
+      blockId: "b6",
+      prompt: "Je schlafloser eine Person im Bett liegt, desto verbissener versucht sie mit noch mehr Disziplin und Willenskraft endlich einzuschlafen — und verstärkt genau durch dieses «Mehr desselben» das Problem.",
+      options: [
+        "Lösung 1. Ordnung",
+        "Lösung 2. Ordnung",
+        "Paradoxe Intervention"
+      ],
+      correctIndex: 0,
+      hint: "Unterscheide im MRI-Ansatz zwischen Beharren auf demselben Muster und einem echten Perspektivenwechsel.",
+      comparison: {
+        leftTitle: "Lösung 1. Ordnung",
+        leftPoints: [
+          "Beharren auf derselben Lösungsstrategie («Mehr desselben»)",
+          "Hält das Problem aufrecht oder verstärkt es sogar"
+        ],
+        rightTitle: "Lösung 2. Ordnung",
+        rightPoints: [
+          "Grundlegender Perspektivenwechsel und neue Verhaltensweisen",
+          "Unterbricht den problemaufrechterhaltenden Kreislauf (MRI-Ziel)"
+        ]
+      },
+      explanation: "Im Brief Therapy Center (MRI, Watzlawick u. a.) gelten erfolglose, wiederholte Bewältigungsversuche als Lösungen 1. Ordnung; therapeutisch werden sie zugunsten von Lösungen 2. Ordnung unterbrochen."
+    },
+    {
+      id: "d11",
+      blockId: "b6",
+      prompt: "In einer Familie schmieden Mutter und sechzehnjährige Tochter hinter dem Rücken des Vaters ein verdecktes Bündnis, um gemeinsam dessen Regeln auszuhebeln.",
+      options: [
+        "Allianz",
+        "Koalition",
+        "Homöostase"
+      ],
+      correctIndex: 1,
+      hint: "Achte in Minuchins struktureller Familientherapie darauf, ob sich die Bindung gegen eine dritte Person richtet.",
+      comparison: {
+        leftTitle: "Koalition",
+        leftPoints: [
+          "Bindung zwischen Personen gegen eine dritte Person",
+          "Häufiges Kennzeichen dysfunktionaler Familienstrukturen"
+        ],
+        rightTitle: "Allianz",
+        rightPoints: [
+          "Bindung bzw. Zusammenschluss zwischen Personen",
+          "Richtet sich nicht per Definition gegen eine dritte Person"
+        ]
+      },
+      explanation: "Salvador Minuchin unterscheidet präzise zwischen Allianzen (Bindung zwischen Personen) und Koalitionen (Bindung zwischen Personen gegen eine dritte Person)."
+    },
+    {
+      id: "d12",
+      blockId: "b6",
+      prompt: "Ein empirisch gut belegtes Basiskonzept der Sozialpsychiatrie zeigt, dass häufige kritische Äusserungen, Feindseligkeit oder emotionales Überengagement im familiären Umfeld das Rückfallrisiko bei Schizophrenie und anderen psychischen Störungen deutlich erhöhen.",
+      options: [
+        "Double-Bind-Theorie",
+        "Expressed-Emotion-Konzept",
+        "Gegenparadoxon"
+      ],
+      correctIndex: 1,
+      hint: "Achte auf den Hinweis «empirisch gut belegt» sowie die drei konkreten Klimamerkmale.",
+      comparison: {
+        leftTitle: "Expressed-Emotion-Konzept",
+        leftPoints: [
+          "High-EE: häufige Kritik, Feindseligkeit, emotionales Überengagement",
+          "Empirisch belegter Zusammenhang mit erhöhtem Rückfallrisiko"
+        ],
+        rightTitle: "Double-Bind-Theorie",
+        rightPoints: [
+          "Widersprüchliche Gebote mit Metakommunikations- und Fluchtverbot",
+          "Als Ursache von Schizophrenie empirisch nicht bestätigt"
+        ]
+      },
+      explanation: "Während Batesons Double-Bind-Theorie der Schizophrenie empirisch nicht bestätigt wurde, ist der High-Expressed-Emotion-Status ein empirisch fundiertes Basiskonzept für Krankheitsverläufe und Rückfallrisiken."
+    },
+    {
+      id: "d13",
+      blockId: "b7",
+      prompt: "Durch Joining, einfühlendes Verstehen, Wertschätzung, Affektabstimmung und einen klaren zeitlichen Rahmen schafft die Therapeutin zunächst eine sichere Basis, ohne die veränderungsorientierte Konfrontationen ethisch nicht vertretbar wären.",
+      options: [
+        "Metastabilität",
+        "Instabilität",
+        "Up-Position"
+      ],
+      correctIndex: 0,
+      hint: "Welcher der beiden Pole nach Loth & von Schlippe (2004) bildet den sicheren Rahmen der Hilfebeziehung?",
+      comparison: {
+        leftTitle: "Metastabilität",
+        leftPoints: [
+          "Rahmen von Sicherheit und «sichere Basis»",
+          "Erzeugt durch Joining, Wertschätzung, Affektabstimmung, Kontrakt und Empathie"
+        ],
+        rightTitle: "Instabilität",
+        rightPoints: [
+          "Spannungsbogen aus Interesse, Neugier und Aufregung",
+          "Erzeugt durch zirkuläres Fragen, Reframing, Skulptur, Konfrontation oder Reflecting Team"
+        ]
+      },
+      explanation: "Nach Loth und von Schlippe (2004) braucht eine konstruktive Hilfebeziehung beides: Metastabilität als sichere Basis (sonst ethisch nicht vertretbar) und Instabilität für Veränderungsimpulse (sonst Lähmung des Prozesses)."
+    },
+    {
+      id: "d14",
+      blockId: "b7",
+      prompt: "Ein Paar beschreibt im Erstgespräch konkret, welche Rolle und Arbeitsweise es sich von der Therapeutin erwartet («Wir möchten, dass Sie unsere Streitgespräche aktiv unterbrechen und moderieren»).",
+      options: [
+        "Anlass",
+        "Anliegen",
+        "Auftrag"
+      ],
+      correctIndex: 2,
+      hint: "Trenne bei den 4 A's nach von Schlippe & Schweitzer das Ziel des Paares von der konkreten Erwartung an die Fachperson.",
+      comparison: {
+        leftTitle: "Auftrag",
+        leftPoints: [
+          "Konkrete Erwartung und Rolle an die beratende Person",
+          "Was soll die Therapie leisten, welche Arbeitsweise wird gewünscht?"
+        ],
+        rightTitle: "Anliegen",
+        rightPoints: [
+          "Eigentliches Ziel bzw. gewünschte Veränderung auf Seite der Klient:innen",
+          "Worum geht es jenseits des reinen Problems?"
+        ]
+      },
+      explanation: "In den 4 A's der Auftragsklärung bezeichnet der Anlass den Auslöser, das Anliegen das eigene Veränderungsziel, der Auftrag die konkrete Erwartung an die Fachperson und die Abmachung den verbindlichen Rahmenkontrakt."
+    },
+    {
+      id: "d15",
+      blockId: "b8",
+      prompt: "Statt das Drei-Generationen-Schaubild bloss als raschen Überblick zur ersten Hypothesenbildung zu nutzen, wertet eine Fachperson die biografischen und familiären Daten systematisch als qualitative Sequenzanalyse aus.",
+      options: [
+        "Genogrammarbeit nach Monica McGoldrick",
+        "Genogrammarbeit nach Bruno Hildenbrand",
+        "Familiensystem-Test (FAST)"
+      ],
+      correctIndex: 1,
+      hint: "In den Folien werden zwei zentrale Ansätze der Genogrammarbeit einander gegenübergestellt.",
+      comparison: {
+        leftTitle: "Bruno Hildenbrand",
+        leftPoints: [
+          "Genogrammarbeit als qualitative Sequenzanalyse",
+          "Tiefgehende rekonstruktive Auswertung familiärer Verläufe"
+        ],
+        rightTitle: "Monica McGoldrick",
+        rightPoints: [
+          "Rascher Überblick über komplexe Familienstrukturen",
+          "Pragmatische Quelle zur Hypothesenbildung und Dokumentation"
+        ]
+      },
+      explanation: "In der Systemischen Therapie werden die pragmatische Überblicks- und Hypothesenarbeit nach Monica McGoldrick und die qualitative Sequenzanalyse nach Bruno Hildenbrand unterschieden."
+    },
+    {
+      id: "d16",
+      blockId: "b8",
+      prompt: "Eine in den 1990er-Jahren populär gewordene Variante der Gruppenaufstellung mit Stellvertreter:innen, deren theoretische Annahmen empirisch unbelegt sind, die dogmatische Geschlechterrollen vertrat und von der sich systemische Fachverbände ausdrücklich distanziert haben.",
+      options: [
+        "Familienskulptur (Virginia Satir)",
+        "Familienstellen (Bert Hellinger)",
+        "Familienrekonstruktion (Virginia Satir)"
+      ],
+      correctIndex: 1,
+      hint: "Achte auf die klare wissenschaftliche und ethische Abgrenzung in den Folien zu Skulpturverfahren.",
+      comparison: {
+        leftTitle: "Familienstellen (Hellinger)",
+        leftPoints: [
+          "Wissenschaftlich fragwürdig und empirisch nicht ausreichend belegt",
+          "Dogmatische, teils destruktive Äusserungen; Fachverbände haben sich distanziert"
+        ],
+        rightTitle: "Familienskulptur (Satir / Systemisch)",
+        rightPoints: [
+          "Bescheiden, hypothetisierend und subjektives Erleben abbildend",
+          "Wahrt die Integrität der Familie ohne Schuldgefühle zu induzieren"
+        ]
+      },
+      explanation: "Während die systemische Skulpturarbeit nach Satir subjektive Beziehungswahrnehmungen hypothetisierend erfahrbar macht, haben sich systemische Fachverbände klar von Bert Hellingers dogmatischem Familienstellen distanziert."
+    }
+  ],
+  freetextItems: [
+    {
+      id: "ft01",
+      blockId: "b1",
+      itemId: "c02",
+      prompt: "Wenn zwei Personen in einer Endlosschleife aus Rückzug und Vorwürfen stecken, legt erst eine willkürliche Grenzziehung von Anfang und Ende fest, was als Ursache und was als Wirkung gilt. Wie nannte Gregory Bateson diese Setzung?",
+      answer: "Interpunktion",
+      accepted: [
+        "interpunktion",
+        "interpunktieren"
+      ],
+      hint: "Erinnert an die Zeichensetzung in einem Satz und strukturiert beobachtete Sequenzen willkürlich."
+    },
+    {
+      id: "ft02",
+      blockId: "b1",
+      itemId: "c07",
+      prompt: "Wie bezeichneten Humberto Maturana und Francisco Varela die Eigenschaft lebender Einheiten, ihre eigenen Bestandteile und Grenzen — wie eine Zelle samt ihrer Membran — fortlaufend aus sich selbst heraus neu zu erschaffen?",
+      answer: "Autopoiese",
+      accepted: [
+        "autopoiese",
+        "autopoiesis"
+      ],
+      hint: "Zusammengesetzt aus den griechischen Wörtern für «selbst» und «hervorbringen»."
+    },
+    {
+      id: "ft03",
+      blockId: "b2",
+      itemId: "c10",
+      prompt: "Welches Kriterium setzt Ernst von Glasersfeld im Radikalen Konstruktivismus an die Stelle objektiver Wahrheit, um auszudrücken, dass eine Erkenntnis gangbar ist und nicht an Hindernissen scheitert?",
+      answer: "Viabilität",
+      accepted: [
+        "viabilität",
+        "viabilitaet",
+        "viabel"
+      ],
+      hint: "Abgeleitet vom englischen Ausdruck für «gangbar / tauglich» (beginnt mit V...)."
+    },
+    {
+      id: "ft04",
+      blockId: "b2",
+      itemId: "c13",
+      prompt: "Da operational geschlossene Systeme nicht von aussen instruktiv gesteuert werden können, wirken äussere Ereignisse lediglich als Auslöser interner Umstrukturierungen. Welchen Fachbegriff prägte Maturana für solche äusseren Anstösse?",
+      answer: "Perturbation",
+      accepted: [
+        "perturbation",
+        "perturbationen",
+        "irritation",
+        "irritationen",
+        "verstörung",
+        "verstörungen"
+      ],
+      hint: "Lateinisch geprägter Fachbegriff nach Maturana (beginnt mit P...)."
+    },
+    {
+      id: "ft05",
+      blockId: "b3",
+      itemId: "c19",
+      prompt: "Wie nennt George Spencer-Brown im Kalkül der Form den Vorgang auf der Zeichenebene, bei dem die Grenze zwischen dem eigenen Selbst und seiner Umgebung nochmals auf der Innenseite abgebildet wird — als Voraussetzung für Selbstreflexion und Paradoxien?",
+      answer: "Re-Entry",
+      accepted: [
+        "re-entry",
+        "reentry",
+        "re entry",
+        "wiedereinführung",
+        "wiedereintritt"
+      ],
+      hint: "Englischer Zweiteiler mit Bindestrich (beginnt mit R...)."
+    },
+    {
+      id: "ft06",
+      blockId: "b3",
+      itemId: "c23",
+      prompt: "In jeder Begegnung wissen beide Seiten, dass ihr Gegenüber das gezeigte Verhalten auch anders deuten oder sich völlig frei anders verhalten könnte. Wie nennt Niklas Luhmann dieses wechselseitige Problem der Verhaltensabstimmung?",
+      answer: "Doppelte Kontingenz",
+      accepted: [
+        "doppelte kontingenz",
+        "kontingenz"
+      ],
+      hint: "Zweiteiliger soziologischer Begriff: Weder notwendig noch unmöglich, und zwar auf beiden Seiten."
+    },
+    {
+      id: "ft07",
+      blockId: "b4",
+      itemId: "c31",
+      prompt: "Das sechste der acht generischen Prinzipien nach Haken und Schiepek bezeichnet den genau richtigen, günstigen Zeitpunkt für einen Veränderungsimpuls in zeitlicher Passung mit psychischen und sozialen Prozessen. Wie lautet dieser griechische Fachbegriff?",
+      answer: "Kairos",
+      accepted: [
+        "kairos"
+      ],
+      hint: "Griechischer Begriff (beginnt mit K...) für den günstigen Augenblick."
+    },
+    {
+      id: "ft08",
+      blockId: "b4",
+      itemId: "c25",
+      prompt: "In der Psychotherapieforschung fehlt häufig eine gemeinsame Fachsprache (lingua franca). Wie heisst der begriffliche Fehlschluss nach Kelley (1927), bei dem exakt dasselbe psychologische Konstrukt mit zwei verschiedenen Namen bezeichnet wird?",
+      answer: "Jangle-Fallacy",
+      accepted: [
+        "jangle-fallacy",
+        "jangle fallacy",
+        "jangle"
+      ],
+      hint: "Englischer Zweibegriff mit Bindestrich; Gegenstück zur Verwechslung bei gleichem Namen für verschiedene Konstrukte."
+    },
+    {
+      id: "ft09",
+      blockId: "b5",
+      itemId: "c34",
+      prompt: "Virginia Satir beschreibt vier typische Stresshaltungen (Beschwichtigen, Beschuldigen, Rationalisieren, Ablenken). Wie heisst im Gegensatz dazu der gesunde Zielzustand, in dem gesprochene Worte mit echten Gefühlen und Gedanken übereinstimmen?",
+      answer: "Kongruenz",
+      accepted: [
+        "kongruenz",
+        "kongruent",
+        "kongruente kommunikation"
+      ],
+      hint: "Stammt aus dem Lateinischen für «Übereinstimmung» (beginnt mit K...)."
+    },
+    {
+      id: "ft10",
+      blockId: "b5",
+      itemId: "c39",
+      prompt: "Wer in der Kindheit massives Unrecht erlitten hat, fühlt sich laut Boszormenyi-Nagy im Erwachsenenalter oft unbewusst berechtigt, den ausstehenden Ausgleich auf schädigende Weise an Partner:innen oder den eigenen Kindern einzufordern. Wie heisst diese Dynamik im Kontosystem?",
+      answer: "Destruktive Legitimität",
+      accepted: [
+        "destruktive legitimität",
+        "destruktive legitimitaet"
+      ],
+      hint: "Zweiteiliger Begriff aus der kontextuellen Familientherapie: unbewusste Ermächtigung zum Schaden an der falschen Stelle."
+    },
+    {
+      id: "ft11",
+      blockId: "b5",
+      itemId: "c40",
+      prompt: "Helm Stierlin beschrieb in der Heidelberger Schule den gesunden Entwicklungsweg zwischen emotionaler Verbundenheit in der Familie einerseits und persönlicher Abgrenzung sowie Autonomie andererseits. Wie lautet sein Fachbegriff dafür?",
+      answer: "Bezogene Individuation",
+      accepted: [
+        "bezogene individuation"
+      ],
+      hint: "Zweiteiliger Begriff aus zwei Wörtern: verbindet Bindung und Selbstwerdung."
+    },
+    {
+      id: "ft12",
+      blockId: "b6",
+      itemId: "c45",
+      prompt: "In der strukturellen Familientherapie nach Salvador Minuchin ergreift die Therapeutin vorübergehend sehr deutlich Partei für eine einzelne Person oder ein Subsystem, um festgefahrene Machtverhältnisse in Bewegung zu bringen. Wie lautet der englische Fachbegriff für diese Technik?",
+      answer: "Unbalancing",
+      accepted: [
+        "unbalancing",
+        "veränderung des gleichgewichts"
+      ],
+      hint: "Englischer Begriff mit Vorsilbe «Un-», der das bewusste Kippen der familiären Balance bezeichnet."
+    },
+    {
+      id: "ft13",
+      blockId: "b6",
+      itemId: "c48",
+      prompt: "«Die Person ist nicht das Problem, das Problem ist das Problem.» Wie heisst diese zentrale Technik der Narrativen Therapie nach White und Epston, bei der eine Belastung sprachlich von der Identität der Klientin getrennt wird?",
+      answer: "Externalisierung",
+      accepted: [
+        "externalisierung",
+        "externalisieren"
+      ],
+      hint: "Fachbegriff (beginnt mit E...), wörtlich das «Nach-aussen-Verlagern» des Problems."
+    },
+    {
+      id: "ft14",
+      blockId: "b7",
+      itemId: "c53",
+      prompt: "Wie nennt man nach Salvador Minuchin den authentischen, wertschätzenden und neugierigen Beziehungsaufbau zu Beginn des Erstgesprächs, bei dem die Fachperson etwa über Pacing und Einstiegsfragen Anschluss an das Familiensystem findet?",
+      answer: "Joining",
+      accepted: [
+        "joining"
+      ],
+      hint: "Englisches Wort (beginnt mit J...) für «Anschluss finden / beitreten»."
+    },
+    {
+      id: "ft15",
+      blockId: "b8",
+      itemId: "c58",
+      prompt: "Ein Vater klagt über die «Sturheit» seiner Tochter; die Therapeutin würdigt dieses Verhalten als starken eigenen Willen und Beharrlichkeit beim Vertreten persönlicher Grenzen. Wie lautet der englische Fachbegriff (u. a. aus dem MRI-Ansatz) für dieses positive Umdeuten?",
+      answer: "Reframing",
+      accepted: [
+        "reframing",
+        "umdeutung",
+        "positive umdeutung",
+        "positives umdeuten"
+      ],
+      hint: "Englischer Begriff (beginnt mit R...), wörtlich «einen neuen Rahmen geben»."
+    },
+    {
+      id: "ft16",
+      blockId: "b8",
+      itemId: "c62",
+      prompt: "Die Arbeit mit inneren Anteilen eignet sich laut Vorlesung bei fast allen Fragestellungen und besonders nach traumatischen Erfahrungen. Welche einzige klinische Kontraindikation wird in den Folien ausdrücklich genannt?",
+      answer: "Akute Psychose",
+      accepted: [
+        "akute psychose",
+        "psychose",
+        "bei akuter psychose"
+      ],
+      hint: "Schweres psychiatrisches Zustandsbild mit Realitätsverlust (beginnt mit «Akute P...»)."
+    }
+  ],
+
+  // Paket 5: 8 Praxisfälle (2-Stufen-Falllabor)
+  cases: [
+    {
+      id: "case01",
+      title: "Fall 1: Die neue Software-Richtlinie im Vertrieb",
+      vignette: "Die Geschäftsleitung eines Industrieunternehmens führt ein neues Kundenverwaltungssystem ein und geht davon aus, dass die klare Anweisung das Teamverhalten unmittelbar und berechenbar festlegen werde; doch die Mitarbeitenden reagieren eigensinnig gemäss ihren gewachsenen Abläufen. In der Geschäftsleitung heisst es rasch, der Vertrieb sei «bequem und veränderungsunwillig», während der Vertrieb der IT Realitätsferne vorwirft. Im Klärungsworkshop trennt die externe Organisationsberaterin zunächst die direkt beobachtbaren Vorfälle konsequent von den jeweiligen Ursachenannahmen und Werturteilen der Beteiligten. Sie macht deutlich, dass Mitarbeitende die Firma zur Sicherung eigener Ziele nutzen, während das Unternehmen über formale Entscheidungen lediglich spezifische Rollenleistungen koordiniert. Zugleich zeigt sie, dass der Betrieb den unauflösbaren Zielkonflikt zwischen raschem Kundenservice und strenger Datenkontrolle bewusst über getrennte Abteilungen mit jeweils eigener Logik bearbeitet. Statt neue Vorschriften zu erlassen, setzt sie gezielt verstörende Fragen als Anstösse, ohne vorhersagen zu können, welche neue Routine daraus entsteht.",
+      hint: "Achte auf die Grenzen direkter Steuerung von aussen, die Trennung dichter Aussagen in drei Ebenen, Luhmanns Organisationsverständnis und die räumliche Bearbeitung von Zielkonflikten.",
+      targetIds: [
+        "c13",
+        "c21",
+        "c23",
+        "c24"
+      ],
+      evidenceQuotes: [
+        {
+          itemId: "c13",
+          quote: "die klare Anweisung das Teamverhalten unmittelbar und berechenbar festlegen werde; doch die Mitarbeitenden reagieren eigensinnig gemäss ihren gewachsenen Abläufen",
+          reason: "Belegt die Strukturdeterminiertheit autopoietischer Systeme und die Unmöglichkeit instruktiver Interaktion: Anweisungen wirken nur als Perturbationen, nicht als deterministische Steuerung."
+        },
+        {
+          itemId: "c21",
+          quote: "trennt die externe Organisationsberaterin zunächst die direkt beobachtbaren Vorfälle konsequent von den jeweiligen Ursachenannahmen und Werturteilen der Beteiligten",
+          reason: "Zeigt das analytische «Verdünnen» dichter Beschreibungen in die drei Ebenen Beschreiben, Erklären und Bewerten nach Fritz B. Simon."
+        },
+        {
+          itemId: "c23",
+          quote: "Mitarbeitende die Firma zur Sicherung eigener Ziele nutzen, während das Unternehmen über formale Entscheidungen lediglich spezifische Rollenleistungen koordiniert",
+          reason: "Spiegelt Luhmanns Organisationsbegriff wider: Organisationen operieren über Entscheidungskommunikation und stehen mit ihren Mitgliedern in einem wechselseitigen Zweck-Mittel-Verhältnis."
+        },
+        {
+          itemId: "c24",
+          quote: "den unauflösbaren Zielkonflikt zwischen raschem Kundenservice und strenger Datenkontrolle bewusst über getrennte Abteilungen mit jeweils eigener Logik bearbeitet",
+          reason: "Illustriert die raumförmige Paradoxieentfaltung durch Ausdifferenzierung spezialisierter Subsysteme, sodass gegensätzliche Ziele gleichzeitig widerspruchsfrei verfolgt werden können."
+        }
+      ],
+      deepening: [
+        {
+          question: "Welche einzige Form direkter, linear-kausaler Einwirkung von aussen auf ein autopoietisches System (z. B. ein Unternehmen) ist laut Maturana und Simon im Gegensatz zur instruktiven Steuerung prinzipiell möglich?",
+          options: [
+            "Instruktive Interaktion durch präzise Arbeitsanweisungen",
+            "Destruktive Interaktion, die die Integrität und Identität des Systems auflöst (z. B. Insolvenz)",
+            "Vollständige Programmierung der psychischen Systeme über Kommunikationsmedien",
+            "Beseitigung der doppelten Kontingenz durch mehr Hierarchieebenen"
+          ],
+          correctIndex: 1,
+          explanation: "Autopoietische Systeme können von aussen nicht gezielt gesteuert (keine instruktive Interaktion), aber sehr wohl zerstört werden (destruktive Interaktion, z. B. Insolvenz oder Auflösung) — dieses Paradox bildet nach Simon auch die Grundlage von Machtbeziehungen."
+        },
+        {
+          question: "Auf welcher der drei Ebenen (Beschreiben, Erklären, Bewerten) besteht laut Fritz B. Simon in einem eskalierten Konflikt die grösste Chance, zunächst einen gemeinsamen Konsens herzustellen?",
+          options: [
+            "Auf der Ebene der Bewertungen, weil moralische Werte universell geteilt werden",
+            "Auf der Ebene der Erklärungen, weil Ursachenhypothesen objektiv messbar sind",
+            "Auf der Ebene der Beschreibungen direkt wahrnehmbarer Phänomene",
+            "Auf keiner Ebene, da Konsens in sozialen Systemen ausgeschlossen ist"
+          ],
+          correctIndex: 2,
+          explanation: "Laut Simon besteht im Konfliktfall auf der Ebene der direkt wahrnehmbaren Phänomene (Beschreibung) die grösste Chance auf eine gemeinsame Sicht; der eigentliche Streit entzündet sich meist an konkurrierenden Erklärungen und Bewertungen."
+        }
+      ]
+    },
+    {
+      id: "case02",
+      title: "Fall 2: Der schweigende Projektleiter im Coaching",
+      vignette: "Projektleiter Reto sucht ein Coaching auf, weil die Zusammenarbeit mit seiner Kollegin Nina immer wieder eskaliert. In einem Meeting blickte Nina kurz auf ihr Smartphone, woraus er sofort mangelnden Respekt ableitete und fortan gezielt nur noch Signale auswählte, die seine feste Annahme bestätigten. Im Gespräch schildert sich ein verfestigter Kreislauf: Reto erklärt seinen Rückzug mit Ninas ständiger Kritik, während Nina ihr kritisches Nachhaken als Reaktion auf seinen Rückzug begreift. Zudem bezeichnet sich Reto resigniert als «von Natur aus verschlossenen Typ». Der Coach lädt ihn dazu ein, den Blick weg von festen Merkmalen einer Person hin zur Frage zu richten, wie beide in der Beziehung miteinander aufeinander reagieren. Ausserdem macht er ihm bewusst, dass er im Konflikt häufig sein eigenes inneres Deutungsbild mit dem tatsächlich beobachtbaren Geschehen selbst verwechselt.",
+      hint: "Prüfe, wie Retos Überzeugungen seine Wahrnehmung filtern, wie beide denselben Kreislauf unterschiedlich beginnen lassen und wie feste Zuschreibungen aufgelöst werden.",
+      targetIds: [
+        "c20",
+        "c02",
+        "c03",
+        "c14"
+      ],
+      evidenceQuotes: [
+        {
+          itemId: "c20",
+          quote: "blickte Nina kurz auf ihr Smartphone, woraus er sofort mangelnden Respekt ableitete und fortan gezielt nur noch Signale auswählte, die seine feste Annahme bestätigten",
+          reason: "Zeigt exakt die Stufen und die Feedback-Schleife der Inferenzleiter nach Chris Argyris: Einmal gebildete Überzeugungen steuern künftig den Filter der Auswahl."
+        },
+        {
+          itemId: "c02",
+          quote: "Reto erklärt seinen Rückzug mit Ninas ständiger Kritik, während Nina ihr kritisches Nachhaken als Reaktion auf seinen Rückzug begreift",
+          reason: "Klassisches Beispiel für zirkuläre Kausalität und unterschiedliche Interpunktion (Bateson): Beide setzen Anfang und Ende derselben Rückkopplungsschleife verschieden."
+        },
+        {
+          itemId: "c03",
+          quote: "weg von festen Merkmalen einer Person hin zur Frage zu richten, wie beide in der Beziehung miteinander aufeinander reagieren",
+          reason: "Entspricht Matthias Varga von Kibéds «systemischERem» Denken: Absehen von Eigenschaftszuschreibungen zugunsten von Relationen, Kontexten und Choreografien."
+        },
+        {
+          itemId: "c14",
+          quote: "sein eigenes inneres Deutungsbild mit dem tatsächlich beobachtbaren Geschehen selbst verwechselt",
+          reason: "Verweist direkt auf Alfred Korzybskis Leitsatz «The map is not the territory» — die Verwechslung des Zeichen-/Deutungssystems mit dem bezeichneten Phänomen."
+        }
+      ],
+      deepening: [
+        {
+          question: "Welcher Grundsatz von Heinz von Foerster erklärt im modifizierten Sender-Empfänger-Modell, weshalb Ninas Blick aufs Smartphone für Reto zur klaren Botschaft von Respektlosigkeit wird?",
+          options: [
+            "Der Sender determiniert den objektiven Informationsgehalt über den digitalen Kanal.",
+            "Der Hörer (bzw. Empfänger), nicht der Sprecher, bestimmt die Bedeutung einer Aussage bzw. eines Signals.",
+            "Nonverbale Signale sind im Gegensatz zu Worten stets eindeutig und kontextunabhängig.",
+            "Information wird im technischen Kanal nach Shannon und Weaver verlustfrei übertragen."
+          ],
+          correctIndex: 1,
+          explanation: "Im modifizierten Kommunikationsmodell für nicht-triviale Systeme sendet man nur Signale; erst die empfangende Person schreibt ihnen gemäss ihrer internen Struktur Sinn zu («Der Hörer, nicht der Sprecher, bestimmt die Bedeutung einer Aussage»)."
+        },
+        {
+          question: "Wie beschreibt Günter G. Bamberger im Transfer auf das Coaching das Verhältnis zwischen Coachingraum und Alltagsraum?",
+          options: [
+            "Veränderungsprozesse müssen vollständig innerhalb des Coachingraums abgeschlossen werden.",
+            "Im Coachingraum (Beratungssystem) werden Anregungen und Anstösse gegeben; die eigentlichen Entwicklungs- und Veränderungsprozesse vollziehen sich im Alltagsraum des Coachee.",
+            "Der Coachingraum ersetzt das soziale Umfeld, um schädliche Rückkopplungen auszuschalten.",
+            "Im Coaching wird das Problem isoliert von der sozialen Umwelt des Coachee gelöst."
+          ],
+          correctIndex: 1,
+          explanation: "Nach Bamberger (2015) entstehen im gemeinsam geschaffenen Beratungssystem (Coachingraum) lediglich Anregungen und Anstösse; die nachhaltige Veränderung vollzieht sich im Alltagsraum der gecoachten Person."
+        }
+      ]
+    },
+    {
+      id: "case03",
+      title: "Fall 3: Erstgespräch mit Familie Keller",
+      vignette: "Die Eltern des 15-jährigen Lukas vereinbaren einen Termin in einer systemischen Praxis, weil ihr Sohn seit drei Monaten regelmässig die Schule schwänzt und nachts online spielt. Im Raum sitzen die Eltern eng beieinander, während Lukas mit tief ins Gesicht gezogener Kapuze ganz am Rand Platz nimmt. Der Vater eröffnet sofort: «Lukas ist einfach faul und verbaut sich seine Zukunft.» Lukas murmelt: «Die beiden übertreiben komplett.» Die Therapeutin knüpft zunächst wertschätzend an den Weg zur Praxis und an seinen mitgebrachten Rucksack an, passt ihre Sprache fein an und würdigt die Sicht der Eltern ebenso wie jene des Sohnes. Anschliessend klärt sie nacheinander, warum der Termin gerade jetzt stattfindet, welche Veränderung sich die Beteiligten wünschen, welche konkrete Rolle sie von ihr erwarten und welche verbindliche Vereinbarung zu Dauer und Rhythmus gilt. Danach übersetzt sie das pauschale Etikett «faul» in konkrete Verhaltensmuster samt Kontext und Ausnahmen und fragt, wer eigentlich leidet. Überdies erkundet sie ab dem Erstkontakt im Dialog sowohl aktuelle Kommunikationskreisläufe und Grenzen als auch den Übergang der Familie in die Adoleszenz.",
+      hint: "Achte auf den Beziehungsaufbau zu allen Beteiligten, die vier Schritte der Auftragsklärung, den Umgang mit Zuschreibungen und die Dimensionen systemischer Diagnostik.",
+      targetIds: [
+        "c53",
+        "c54",
+        "c55",
+        "c56"
+      ],
+      evidenceQuotes: [
+        {
+          itemId: "c53",
+          quote: "knüpft zunächst wertschätzend an den Weg zur Praxis und an seinen mitgebrachten Rucksack an, passt ihre Sprache fein an und würdigt die Sicht der Eltern ebenso wie jene des Sohnes",
+          reason: "Belegt Joining (Einstiegsfragen, Bezugnahme auf Mitgebrachtes, Pacing) sowie Allparteilichkeit in der Einleitungsphase des Erstgesprächs."
+        },
+        {
+          itemId: "c54",
+          quote: "klärt sie nacheinander, warum der Termin gerade jetzt stattfindet, welche Veränderung sich die Beteiligten wünschen, welche konkrete Rolle sie von ihr erwarten und welche verbindliche Vereinbarung zu Dauer und Rhythmus gilt",
+          reason: "Bildet alle 4 A's der Auftragsklärung nach von Schlippe und Schweitzer ab: Anlass, Anliegen, Auftrag und Abmachung (Kontrakt)."
+        },
+        {
+          itemId: "c55",
+          quote: "übersetzt sie das pauschale Etikett «faul» in konkrete Verhaltensmuster samt Kontext und Ausnahmen und fragt, wer eigentlich leidet",
+          reason: "Zeigt die systemische Problembeschreibung mit Verflüssigung von Eigenschaftszuschreibungen, Kontext-/Ausnahmen-Fokus und Klärung des Problembesitzers."
+        },
+        {
+          itemId: "c56",
+          quote: "erkundet sie ab dem Erstkontakt im Dialog sowohl aktuelle Kommunikationskreisläufe und Grenzen als auch den Übergang der Familie in die Adoleszenz",
+          reason: "Entspricht der dialogisch-zirkulären Systemdiagnostik und den Dimensionen nach Davidson et al. (prozessbezogen, strukturell und entwicklungspsychologisch)."
+        }
+      ],
+      deepening: [
+        {
+          question: "Welche Bedeutung hat es in der Systemischen Therapie, dass die Eltern eng nebeneinander sitzen und Lukas ganz am Rand Platz genommen hat?",
+          options: [
+            "Es ist eine zufällige Äusserlichkeit ohne klinische Relevanz.",
+            "Die selbständig gewählte Sitzordnung dient als diagnostische Information über Beziehungsdynamiken und kann von der Therapeutin bei Bedarf auch aktiv als Intervention verändert werden.",
+            "Die Therapeutin darf die Sitzordnung aus Respekt vor Autonomie niemals verändern.",
+            "Es beweist objektiv eine psychiatrische Diagnose bei Lukas."
+          ],
+          correctIndex: 1,
+          explanation: "Im systemischen Erstgespräch liefert die selbst gewählte Sitzordnung wichtige Hypothesen über Nähe, Distanz und Bündnisse; zudem kann die Therapeutin aktiv eingreifen, um eine sinnvolle Arbeitsgrundlage zu schaffen."
+        },
+        {
+          question: "Welche Formulierung entspricht den Kriterien einer systemischen Zielbeschreibung für Familie Keller am besten?",
+          options: [
+            "«Lukas darf ab sofort nicht mehr faul sein und weniger streiten.»",
+            "«Die Eltern sollen endlich aufhören, Druck auszuüben.»",
+            "«In den nächsten vier Wochen startet Lukas an mindestens vier Tagen pünktlich in die Schule, und die Familie verbringt sonntags eine gemeinsame Stunde ohne Schulthema.»",
+            "«Zuerst wird durch umfassende Tests die wahre Ursache der Schulverweigerung geklärt.»"
+          ],
+          correctIndex: 2,
+          explanation: "Systemische Ziele werden als konkrete, beobachtbare, in nützlicher Frist erreichbare Annäherungsziele (SMART) statt als vage Vermeidungsziele («weniger streiten», «nicht mehr faul») formuliert."
+        }
+      ]
+    },
+    {
+      id: "case04",
+      title: "Fall 4: Drei Generationen am Familientisch",
+      vignette: "Die 28-jährige Lea kommt wegen anhaltender Erschöpfung und starker Schuldgefühle gegenüber ihrer Herkunftsfamilie in die systemische Therapie. Nach der frühen Trennung der Eltern musste sie bereits als zehnjähriges Mädchen ihre Mutter trösten, den Haushalt organisieren und dauerhaft in die Rolle der Gebenden schlüpfen, ohne dass ihr Einsatz je gewürdigt wurde. Zugleich spürt sie den unbewussten Auftrag der Eltern, die abgebrochene juristische Karriere des Vaters zu vollenden, und sucht nach einer gesunden Balance zwischen Verbundenheit und Abgrenzung. Bei familiären Konflikten kippt sie unter Stress entweder in völlige emotionale Verschmelzung oder bricht den Kontakt monatelang abrupt ab, statt ihre eigene Position ruhig zu halten. Ihr Therapeut arbeitet mit einem Genogramm, legt die unausgeglichenen Bilanzen von Geben und Nehmen offen und nimmt nacheinander würdigend die Perspektive jedes Familienmitglieds ein.",
+      hint: "Ordne die beschriebenen Dynamiken den drei zentralen Mehrgenerationen-Ansätzen nach Bowen, Boszormenyi-Nagy und Stierlin zu.",
+      targetIds: [
+        "c39",
+        "c40",
+        "c37",
+        "c38"
+      ],
+      evidenceQuotes: [
+        {
+          itemId: "c39",
+          quote: "musste sie bereits als zehnjähriges Mädchen ihre Mutter trösten, den Haushalt organisieren und dauerhaft in die Rolle der Gebenden schlüpfen",
+          reason: "Klassische Parentifizierung nach Boszormenyi-Nagy: Das Kind sorgt für die Eltern und baut ein massives, nicht anerkanntes Guthaben im Beziehungskonto auf."
+        },
+        {
+          itemId: "c40",
+          quote: "spürt sie den unbewussten Auftrag der Eltern, die abgebrochene juristische Karriere des Vaters zu vollenden, und sucht nach einer gesunden Balance zwischen Verbundenheit und Abgrenzung",
+          reason: "Vereint die beiden Kernkonzepte der Heidelberger Schule nach Helm Stierlin: pathologische Delegation und das Ziel der bezogenen Individuation."
+        },
+        {
+          itemId: "c37",
+          quote: "kippt sie unter Stress entweder in völlige emotionale Verschmelzung oder bricht den Kontakt monatelang abrupt ab",
+          reason: "Zeigt zwei der drei Stress-Reaktionsmuster bei niedrigem Differenzierungsgrad nach Murray Bowen: emotionale Fusion und emotionaler Cut-off."
+        },
+        {
+          itemId: "c38",
+          quote: "legt die unausgeglichenen Bilanzen von Geben und Nehmen offen und nimmt nacheinander würdigend die Perspektive jedes Familienmitglieds ein",
+          reason: "Kernmethodik der kontextuellen Familientherapie nach Boszormenyi-Nagy: Offenlegung unsichtbarer Beziehungskonten in der therapeutischen Haltung der Mehrparteilichkeit."
+        }
+      ],
+      deepening: [
+        {
+          question: "Welche therapeutische Haltung und welches Ziel verfolgt die Bowen'sche Familiensystemtheorie bei Lea?",
+          options: [
+            "Als autoritärer Experte einseitig Partei für Lea gegen die Eltern ergreifen",
+            "Als «distanzierter Coach» den Differenzierungsgrad erhöhen, sodass Lea ihre eigene Position einnehmen und zugleich in Beziehung bleiben kann",
+            "Einen dauerhaften emotionalen Cut-off zur Mutter verordnen, um Ruhe zu schaffen",
+            "Das Genogramm vermeiden, da es nur im Mehrpersonensetting anwendbar ist"
+          ],
+          correctIndex: 1,
+          explanation: "Murray Bowen definiert die therapeutische Haltung als «distanzierter Coach», der mithilfe des Genogramms familiäre Muster klärt und den Differenzierungsgrad (75–100: eigene Position halten und Beziehung bewahren) stärkt."
+        },
+        {
+          question: "Wie nennt Boszormenyi-Nagy die dysfunktionale Kontodynamik, wenn eine Person wegen erlittenen Unrechts in der Kindheit später unbewusst glaubt, Ausgleich auf schädigende Weise an ihrem Partner oder eigenen Kindern einfordern zu dürfen?",
+          options: [
+            "Scapegoating (Sündenbock)",
+            "Destruktive Legitimität",
+            "Triangulation",
+            "Symmetrische Eskalation"
+          ],
+          correctIndex: 1,
+          explanation: "Destruktive Legitimität entsteht nach Boszormenyi-Nagy, wenn das eigene Beziehungskonto in der Kindheit massiv im Minus war und die Person sich später unbewusst berechtigt fühlt, destruktiv «an der falschen Stelle» einzufordern."
+        }
+      ]
+    },
+    {
+      id: "case05",
+      title: "Fall 5: Verhärtete Fronten im Wohnzimmer",
+      vignette: "Die Eltern der zwölfjährigen Mia suchen Hilfe wegen heftiger abendlicher Eskalationen. Im Erstkontakt zeigt sich eine unklare Grenze zwischen den Generationen: Mutter und Tochter bilden ein verdecktes Bündnis gegen den Vater, während Mia als alleinige Problemträgerin gilt. Bisher reagieren die Eltern mit immer strengeren Kontrollen und Verboten, die den Konflikt jedoch Abend für Abend weiter anheizen. Die Therapeutin bittet die Familie, eine typische Streitsituation direkt in der Sitzung vorzuführen, verändert die Sitzordnung und vereinbart, dass Paarkonflikte nicht mehr mit Mia besprochen werden. In einer späteren Sequenz arbeitet die Praxis mit zwei Kolleginnen hinter dem Einwegspiegel: Nach dem Gespräch zieht sich das Team zur Beratung zurück und verordnet der Familie als Schlussintervention ein klares Wochenritual.",
+      hint: "Achte auf familiäre Strukturmerkmale, wiederholte erfolglose Bewältigungsversuche, aktive Umstrukturierungstechniken und das klassische Einwegspiegel-Setting.",
+      targetIds: [
+        "c44",
+        "c42",
+        "c45",
+        "c46"
+      ],
+      evidenceQuotes: [
+        {
+          itemId: "c44",
+          quote: "unklare Grenze zwischen den Generationen: Mutter und Tochter bilden ein verdecktes Bündnis gegen den Vater, während Mia als alleinige Problemträgerin gilt",
+          reason: "Belegt zentrale Strukturmerkmale nach Salvador Minuchin: diffuse Grenzen, eine generationsübergreifende Koalition gegen eine dritte Person und die Zuschreibung als Symptomträgerin."
+        },
+        {
+          itemId: "c42",
+          quote: "reagieren die Eltern mit immer strengeren Kontrollen und Verboten, die den Konflikt jedoch Abend für Abend weiter anheizen",
+          reason: "Zeigt eine erfolglose Lösung 1. Ordnung («Mehr desselben» / Beharren) im Sinne des MRI-Ansatzes (Watzlawick u. a.), die das Problem aufrechterhält und verstärkt."
+        },
+        {
+          itemId: "c45",
+          quote: "bittet die Familie, eine typische Streitsituation direkt in der Sitzung vorzuführen, verändert die Sitzordnung und vereinbart, dass Paarkonflikte nicht mehr mit Mia besprochen werden",
+          reason: "Illustriert zwei zentrale Umstrukturierungstechniken nach Minuchin: Inszenierung (Enactment) und Grenzsetzung (Boundary Making)."
+        },
+        {
+          itemId: "c46",
+          quote: "arbeitet die Praxis mit zwei Kolleginnen hinter dem Einwegspiegel: Nach dem Gespräch zieht sich das Team zur Beratung zurück und verordnet der Familie als Schlussintervention ein klares Wochenritual",
+          reason: "Entspricht dem Setting und Ablauf des Mailänder Modells (Selvini Palazzoli u. a.) mit Einwegspiegel, Zwischensitzung und Ritual-Verschreibung als Schlussintervention."
+        }
+      ],
+      deepening: [
+        {
+          question: "Wie lautet die korrekte Reihenfolge der fünf Sitzungsphasen im klassischen Mailänder Modell nach Mara Selvini Palazzoli?",
+          options: [
+            "Joining -> Family Mapping -> Enactment -> Boundary Making -> Abschluss",
+            "Vorsitzung -> Interview -> Zwischensitzung -> Schlussintervention -> Nachsitzung",
+            "Anlass -> Anliegen -> Auftrag -> Abmachung -> Evaluation",
+            "IST-Skulptur -> Erleben abfragen -> Reflecting Team -> SOLL-Skulptur -> Nachbesprechung"
+          ],
+          correctIndex: 1,
+          explanation: "Das Mailänder Modell gliedert jede der maximal 10 Sitzungen in 5 Phasen: Vorsitzung (5–20 Min.), Interview (50–90 Min.), Zwischensitzung (15–40 Min.), Schlussintervention (5–15 Min.) und Nachsitzung (10–20 Min.)."
+        },
+        {
+          question: "Welcher wesentliche historische Entwicklungsschritt führte ab ca. 1980 von den eher direktiven Stilen (strukturelle Familientherapie, Mailänder Modell) zur modernen Systemischen Therapie?",
+          options: [
+            "Die Rückkehr zur Kybernetik 1. Ordnung und linearen Kausalität",
+            "Die konstruktivistische Wende hin zu Kybernetik 2, höherer Reflexivität, Sprachsensibilität und weniger autoritärer Intervention",
+            "Die Übernahme der Double-Bind-Theorie als alleinige Schizophrenie-Erklärung",
+            "Der vollständige Ausschluss von Einzeltherapie aus dem systemischen Repertoire"
+          ],
+          correctIndex: 1,
+          explanation: "Unzufriedenheit mit dem als autoritär erlebten Stil (Kybernetik 1) und die Auseinandersetzung mit dem Konstruktivismus führten um 1980 zur konstruktivistischen Wende (Kybernetik 2: bescheidener, reflexiver, weniger interventionistisch)."
+        }
+      ]
+    },
+    {
+      id: "case06",
+      title: "Fall 6: Vom Problemgespräch zur neuen Perspektive",
+      vignette: "Ursula und Heinz melden sich zur Paartherapie an, weil es an emotionaler Nähe fehle und Heinz sich abends stundenlang in seinen Hobbyraum zurückziehe. Im Gespräch wird rasch sichtbar, dass hinter den wiederkehrenden Alltagsstreits eine verfestigte Polarisierung sowie ungelöste Verletzungen aus früheren Beziehungsjahren und den Herkunftsfamilien wirken. Um Perspektivwechsel anzustossen, fragt die Therapeutin Heinz, wie viel Prozent von Ursulas Herzen wohl bleiben und wie viel gehen möchten, und was ihr Rückzug seiner Meinung nach bei den gemeinsamen Kindern auslöst. Statt das Problem endlos zu zerlegen, erkundet sie gezielt Ausnahmen, in denen Nähe gelungen ist, und fragt, woran beide nach einem plötzlichen Wunder über Nacht am nächsten Morgen die Veränderung zuerst bemerken würden. Schliesslich spricht sie nicht mehr von einem «kalten Partner», sondern davon, wann es «der Eiswand» gelingt, sich zwischen beide zu schieben; im Anschluss tauschen zwei zuhörende Fachpersonen ihre Eindrücke offen vor dem Paar aus.",
+      hint: "Achte auf Jellousheks Paartherapie-Ebenen, verschiedene Fragetypen, lösungsorientierte Techniken sowie konstruktivistische Sprach- und Teammethoden.",
+      targetIds: [
+        "c63",
+        "c59",
+        "c47",
+        "c48"
+      ],
+      evidenceQuotes: [
+        {
+          itemId: "c63",
+          quote: "hinter den wiederkehrenden Alltagsstreits eine verfestigte Polarisierung sowie ungelöste Verletzungen aus früheren Beziehungsjahren und den Herkunftsfamilien wirken",
+          reason: "Bildet die 4 Ebenen der systemisch-integrativen Paartherapie nach Jelloushek ab: Interaktionsebene im Vordergrund sowie Paardynamik (Polarisierung), Paargeschichte und Herkunftsthemen im Hintergrund."
+        },
+        {
+          itemId: "c59",
+          quote: "fragt die Therapeutin Heinz, wie viel Prozent von Ursulas Herzen wohl bleiben und wie viel gehen möchten, und was ihr Rückzug seiner Meinung nach bei den gemeinsamen Kindern auslöst",
+          reason: "Verbindet zwei Kategorien des Systemischen Fragens: Unterschiede verdeutlichen (Prozentfrage) und zirkuläres Fragen (Perspektive Dritter)."
+        },
+        {
+          itemId: "c47",
+          quote: "erkundet sie gezielt Ausnahmen, in denen Nähe gelungen ist, und fragt, woran beide nach einem plötzlichen Wunder über Nacht am nächsten Morgen die Veränderung zuerst bemerken würden",
+          reason: "Zentrale Techniken der Lösungsorientierten Kurzzeittherapie nach de Shazer und Insoo Kim Berg («solution talk»: Suche nach Ausnahmen und Wunderfrage)."
+        },
+        {
+          itemId: "c48",
+          quote: "spricht sie nicht mehr von einem «kalten Partner», sondern davon, wann es «der Eiswand» gelingt, sich zwischen beide zu schieben; im Anschluss tauschen zwei zuhörende Fachpersonen ihre Eindrücke offen vor dem Paar aus",
+          reason: "Zeigt Externalisierung aus der Narrativen Therapie (White & Epston) sowie das Reflecting Team nach Tom Andersen."
+        }
+      ],
+      deepening: [
+        {
+          question: "Welche drei leitenden Prinzipien gelten laut Vorlesung besonders in der Systemischen Paartherapie?",
+          options: [
+            "Parteilichkeit für die anmeldende Person, Diagnosestellung und Einzelarbeit",
+            "Allparteilichkeit, Neutralität (v. a. bezüglich Beziehungsformen und Therapiezielen) und Fokus auf zirkuläre Problembeschreibungen",
+            "Konfrontation, Verordnen von Trennung und lineare Ursachensuche",
+            "Abstinenz, Übertragungsdeutung und freie Assoziation"
+          ],
+          correctIndex: 1,
+          explanation: "Die drei zentralen Prinzipien der Systemischen Paartherapie sind Allparteilichkeit, Neutralität (besonders gegenüber Beziehungsformen und Zielen) sowie der Fokus auf zirkuläre Problembeschreibungen."
+        },
+        {
+          question: "Worin unterscheidet sich das Reflecting Team nach Tom Andersen grundlegend von der Zwischensitzung im klassischen Mailänder Modell?",
+          options: [
+            "Es verzichtet vollständig auf Beobachtende im Therapieprozess.",
+            "Das Team tauscht seine Beobachtungen und Hypothesen transparent vor der zuhörenden Familie aus, statt hinter verschlossenen Türen eine Direktive auszuarbeiten.",
+            "Das Team schreibt verbindliche Verhaltensregeln vor, denen die Familie nicht widersprechen darf.",
+            "Es darf ausschliesslich in stationären Psychiatrien eingesetzt werden."
+          ],
+          correctIndex: 1,
+          explanation: "Das Reflecting Team (Tom Andersen) ist die konstruktivistische Weiterentwicklung des Mailänder Einwegspiegels: Das Team reflektiert transparent vor der Familie, die anschliessend selbst frei wählt, welche Perspektiven für sie passen."
+        }
+      ]
+    },
+    {
+      id: "case07",
+      title: "Fall 7: Der strenge Antreiber im Einzelsetting",
+      vignette: "Die 34-jährige Architektin Nora leidet in der Einzeltherapie unter massivem Leistungsdruck und chronischer Erschöpfung. Zu Beginn schafft der Therapeut einen verlässlichen Rahmen, erarbeitet mit ihr die gewohnten Belastungsmuster sowie deren persönlichen Sinn und wartet den passenden Augenblick ab, bevor er alte Routinen gezielt ins Wanken bringt und neue Schritte im Alltag verankert. Im Gespräch würdigt er ihre bisherigen Bewältigungsversuche und schätzt gemeinsam mit ihr persönliche Stärken auf einer Skala von 1 bis 10 nach aktueller Ausprägung, Potenzial, Ziel und Relevanz ein. Anschliessend stellt Nora ihr Arbeitsteam mit Holz- und Tierfiguren auf dem Tisch auf, wobei Abstände, Blickrichtungen und erhöhte Positionen die erlebte Konfliktlage vom aktuellen Zustand bis zum Wunschbild sichtbar machen. Zuletzt lädt der Therapeut ihren strengen inneren Antreiber und ihre erschöpfte Seite per Stühlearbeit zum Dialog ein, würdigt die schützende Absicht beider Stimmen und stärkt eine wohlwollende innere Teamleitung.",
+      hint: "Prüfe die synergetische Prozess-Roadmap, die Stränge der Ressourcenaktivierung, die Arbeit mit Figuren und das systemische Vorgehen bei Teilpersönlichkeiten.",
+      targetIds: [
+        "c31",
+        "c58",
+        "c61",
+        "c62"
+      ],
+      evidenceQuotes: [
+        {
+          itemId: "c31",
+          quote: "schafft der Therapeut einen verlässlichen Rahmen, erarbeitet mit ihr die gewohnten Belastungsmuster sowie deren persönlichen Sinn und wartet den passenden Augenblick ab, bevor er alte Routinen gezielt ins Wanken bringt und neue Schritte im Alltag verankert",
+          reason: "Bildet zentrale Stufen der 8 generischen Prinzipien nach Haken und Schiepek ab: Stabilität (1), System-Muster (2), Sinnbezug (3), De-Stabilisierung (5), Kairos (6) und Re-Stabilisierung (8)."
+        },
+        {
+          itemId: "c58",
+          quote: "würdigt er ihre bisherigen Bewältigungsversuche und schätzt gemeinsam mit ihr persönliche Stärken auf einer Skala von 1 bis 10 nach aktueller Ausprägung, Potenzial, Ziel und Relevanz ein",
+          reason: "Zeigt die Ressourcenaktivierung samt Würdigung bisheriger Lösungsversuche und dem Ressourceninterview nach Günter Schiepek (A, P, Z, R)."
+        },
+        {
+          itemId: "c61",
+          quote: "stellt Nora ihr Arbeitsteam mit Holz- und Tierfiguren auf dem Tisch auf, wobei Abstände, Blickrichtungen und erhöhte Positionen die erlebte Konfliktlage vom aktuellen Zustand bis zum Wunschbild sichtbar machen",
+          reason: "Belegt die Skulpturarbeit mit Figuren/Objekten (Nähe/Distanz, Blickrichtung, Grössenunterschied/Erhöhung, Art der Figur; Ablauf von IST- zu SOLL-Zustand)."
+        },
+        {
+          itemId: "c62",
+          quote: "lädt der Therapeut ihren strengen inneren Antreiber und ihre erschöpfte Seite per Stühlearbeit zum Dialog ein, würdigt die schützende Absicht beider Stimmen und stärkt eine wohlwollende innere Teamleitung",
+          reason: "Entspricht der systemischen Arbeit mit inneren Anteilen: Externalisierung per Stühlearbeit, Ressourcenorientierung («no bad parts» / gute Absicht) und Aufbau von Self-Leadership."
+        }
+      ],
+      deepening: [
+        {
+          question: "Was macht laut Vorlesung das spezifisch «Systemische» an der Arbeit mit inneren Anteilen aus?",
+          options: [
+            "Die objektive Entdeckung biologisch realer Teilpersönlichkeiten im Gehirn",
+            "Das konsequente Bekämpfen und Abschalten destruktiver innerer Stimmen",
+            "Die konstruktivistische Orientierung am Erleben der Klient:in und die ressourcenorientierte Würdigung der guten Absicht selbst unangenehmer Anteile («no bad parts»)",
+            "Die ausschliessliche Anwendung bei akuter Psychose"
+          ],
+          correctIndex: 2,
+          explanation: "Das Systemische an der Anteilearbeit liegt in der konstruktivistischen Haltung (kein Suchen «wirklich-wirklicher» Anteile, sondern Orientierung am Erleben) und in der Ressourcenorientierung («no bad parts»); bei akuter Psychose ist sie kontraindiziert."
+        },
+        {
+          question: "Welche beiden evaluierten Figuren-Skulpturverfahren aus der Vorlesung lassen sich auch quantitativ auswerten?",
+          options: [
+            "RLI und SYMPA",
+            "Familiensystem-Test (FAST) und Familienskulptur mit Playmobilfiguren (FSPlay)",
+            "Genogramm nach Hildenbrand und Familienstellen nach Hellinger",
+            "Heider-Simmel-Test und Bowen-Skala"
+          ],
+          correctIndex: 1,
+          explanation: "Zu den evaluierten, auch quantitativ auswertbaren Verfahren der Skulpturarbeit mit Figuren/Objekten zählen der Familiensystem-Test (FAST) und die Familienskulptur mit Playmobilfiguren (FSPlay)."
+        }
+      ]
+    },
+    {
+      id: "case08",
+      title: "Fall 8: Rückkehr nach der Akutstation",
+      vignette: "Nach einer schweren psychischen Krise wird der 24-jährige Jonas auf einer systemisch arbeitenden psychiatrischen Akutstation begleitet. Dort formuliert das Behandlungsteam gemeinsam mit ihm und seinen Angehörigen die Therapieziele, verhandelt offen über Medikation und Diagnose, lässt ihn in der wöchentlichen Konferenz als «Teamsupervisor» teilnehmen und verfasst den Austrittsbericht zusammen mit ihm. In der Übergangsphase legt die behandelnde Psychologin transparent sowohl das medizinische als auch das systemische Erklärungsmodell dar, prüft deren praktische Brauchbarkeit für Jonas und stärkt seine selbstbestimmte Entscheidung. Gleichzeitig fällt im Familiengespräch auf, dass zu Hause häufige kritische Kommentare, spürbare Feindseligkeit und starkes emotionales Überengagement das Klima belasten und das Rückfallrisiko erhöhen. Nach dem Austritt nimmt Jonas mit seiner Familie daher an einer halb-offenen Gruppe mit sieben Familien mit ähnlichen Belastungen teil, die von zwei Therapeutinnen begleitet wird und in der erfahrene Familien ihr Wissen an neu dazukommende weitergeben.",
+      hint: "Achte auf das Akutpsychiatrie-Konzept nach Schweitzer, das Spannungsfeld im Gesundheitssystem, das empirische Familienklima-Konzept und das Mehr-Familien-Gruppenformat.",
+      targetIds: [
+        "c49",
+        "c32",
+        "c43",
+        "c64"
+      ],
+      evidenceQuotes: [
+        {
+          itemId: "c49",
+          quote: "formuliert das Behandlungsteam gemeinsam mit ihm und seinen Angehörigen die Therapieziele, verhandelt offen über Medikation und Diagnose, lässt ihn in der wöchentlichen Konferenz als «Teamsupervisor» teilnehmen und verfasst den Austrittsbericht zusammen mit ihm",
+          reason: "Entspricht den Kernbausteinen von SYMPA (Systemtherapeutische Methoden psychiatrischer Akutversorgung nach Schweitzer et al., 2005)."
+        },
+        {
+          itemId: "c32",
+          quote: "legt die behandelnde Psychologin transparent sowohl das medizinische als auch das systemische Erklärungsmodell dar, prüft deren praktische Brauchbarkeit für Jonas und stärkt seine selbstbestimmte Entscheidung",
+          reason: "Zeigt den konstruktiven Umgang mit Spannungsfeld 2 (Konstruktivismus vs. Gesundheitssystem/Diagnosen): Prüfung von Viabilität sowie Autonomiewahrung durch Transparenz und shared decision-making."
+        },
+        {
+          itemId: "c43",
+          quote: "häufige kritische Kommentare, spürbare Feindseligkeit und starkes emotionales Überengagement das Klima belasten und das Rückfallrisiko erhöhen",
+          reason: "Beschreibt exakt die drei Merkmale eines High-Expressed-Emotion-Status und dessen empirisch belegten Zusammenhang mit erhöhtem Rückfallrisiko."
+        },
+        {
+          itemId: "c64",
+          quote: "nimmt Jonas mit seiner Familie daher an einer halb-offenen Gruppe mit sieben Familien mit ähnlichen Belastungen teil, die von zwei Therapeutinnen begleitet wird und in der erfahrene Familien ihr Wissen an neu dazukommende weitergeben",
+          reason: "Typisches Setting und Wirkprinzip der Multifamilientherapie nach Eia Asen (6–8 max. 10 Familien, 2 Therapeut:innen, ähnliche Störungsbilder, halb-offenes Format mit Kompetenztransfer)."
+        }
+      ],
+      deepening: [
+        {
+          question: "Welche beiden medizinethischen Prinzipien nach Beauchamp und Childress (2013) können in der psychiatrischen Akutversorgung — insbesondere bei Selbst- oder Fremdgefährdung — am ehesten miteinander in Konflikt geraten?",
+          options: [
+            "Zirkularität und Neutralität",
+            "Respekt vor Autonomie und Fürsorgepflicht (Beneficence)",
+            "Viabilität und Entropie",
+            "Allparteilichkeit und Symmetriebrechung"
+          ],
+          correctIndex: 1,
+          explanation: "Laut Vorlesung orientiert sich Psychotherapie im Gesundheitssystem an den 4 Prinzipien von Beauchamp und Childress (Autonomie, Fürsorge, Nichtschaden, Gerechtigkeit); bei Selbst- oder Fremdgefährdung können Autonomie und Fürsorgepflicht in Konflikt geraten."
+        },
+        {
+          question: "Unter welcher Bedingung gilt die Multifamilientherapie nach Eia Asen laut Vorlesung als besonders wirksam?",
+          options: [
+            "Wenn ausschliesslich geschlossene Gruppen mit mehr als 20 Familien gebildet werden",
+            "Wenn die teilnehmenden Familien möglichst völlig unterschiedliche Diagnosen aufweisen",
+            "Wenn Familien zusammengebracht werden, die ähnliche Schwierigkeiten und/oder Störungsbilder haben",
+            "Wenn auf ergänzende Einzel- oder Familiengespräche vollständig verzichtet wird"
+          ],
+          correctIndex: 2,
+          explanation: "Die Multifamilientherapie (6–8, max. 10 Familien; meist halb-offen mit ad-hoc Intra-Familienarbeit) ist am wirksamsten, wenn Familien mit ähnlichen Schwierigkeiten bzw. Störungsbildern zusammenkommen."
+        }
+      ]
+    }
+  ],
+
+  // Paket 6A: Sprint & Modellvergleiche
+  sprintMeta: {
+    title: "Systemische Ebene & Perspektive",
+    choices: [
+      "Systemtheorie & Konstruktivismus",
+      "Kommunikation & Soziales System",
+      "Systemische Schulen & Modelle",
+      "Praxis, Haltung & Intervention"
+    ]
+  },
+  sprintItems: [
+    {
+      id: "sp01",
+      itemId: "c07",
+      prompt: "Selbsterzeugung der eigenen Elemente und Grenzen (z. B. Zelle und Zellmembran nach Maturana & Varela)",
+      correctIndex: 0,
+      hint: "Grundkonzept aus der biologischen Systemtheorie.",
+      explanation: "Autopoiese gehört zu den zentralen systemtheoretischen Grundkonzepten."
+    },
+    {
+      id: "sp02",
+      itemId: "c09",
+      prompt: "Veränderlicher innerer Zustand z macht Systeme vergangenheitsabhängig und unvoraussagbar",
+      correctIndex: 0,
+      hint: "Konzept von Heinz von Foerster zur Erkenntnistheorie.",
+      explanation: "Triviale vs. nicht-triviale Maschinen sind ein Kernbaustein von Systemtheorie und Konstruktivismus."
+    },
+    {
+      id: "sp03",
+      itemId: "c10",
+      prompt: "Passung und Gangbarkeit statt objektiver Abbildung der Aussenwelt (blinder Wanderer im Wald)",
+      correctIndex: 0,
+      hint: "Leitkriterium von Ernst von Glasersfeld.",
+      explanation: "Viabilität ist das zentrale Kriterium des Radikalen Konstruktivismus."
+    },
+    {
+      id: "sp04",
+      itemId: "c13",
+      prompt: "Äussere Ereignisse wirken als Perturbationen; instruktive Steuerung von aussen ist unmöglich",
+      correctIndex: 0,
+      hint: "Folgt aus operationaler Schliessung und Autonomie.",
+      explanation: "Strukturdeterminiertheit und Perturbation sind Kernkonzepte der Systemtheorie und des Konstruktivismus."
+    },
+    {
+      id: "sp05",
+      itemId: "c30",
+      prompt: "Ordnungsparameter entstehen bottom-up (Emergenz) und steuern Elemente top-down (Versklavungsprinzip)",
+      correctIndex: 0,
+      hint: "Theorie komplexer dynamischer Systeme nach Hermann Haken.",
+      explanation: "Die Synergetik zählt zu den metatheoretischen Grundlagen der Systemtheorie."
+    },
+    {
+      id: "sp06",
+      itemId: "c17",
+      prompt: "Information als «Unterschied, der einen Unterschied macht» und Bedeutungszuschreibung durch den Empfänger",
+      correctIndex: 1,
+      hint: "Bateson und modifiziertes Sender-Empfänger-Modell.",
+      explanation: "Diese Konzepte bilden die Basis des systemischen Kommunikationsverständnisses."
+    },
+    {
+      id: "sp07",
+      itemId: "c18",
+      prompt: "Beobachten als Einheit von Unterscheiden (markiert/unmarkiert) und Bezeichnen sowie Re-Entry",
+      correctIndex: 1,
+      hint: "Kalkül der Form nach George Spencer-Brown.",
+      explanation: "Unterscheiden, Bezeichnen und Re-Entry erklären Sinn- und Kommunikationsbildung."
+    },
+    {
+      id: "sp08",
+      itemId: "c20",
+      prompt: "7 Stufen von der Wahrnehmung bis zur Handlung mit Feedback-Schleife der Überzeugungen auf die Auswahl",
+      correctIndex: 1,
+      hint: "Inferenzleiter nach Chris Argyris.",
+      explanation: "Die Ladder of Inference analysiert interpersonelle Wahrnehmung und Kommunikation."
+    },
+    {
+      id: "sp09",
+      itemId: "c23",
+      prompt: "Synthese aus Information, Mitteilung und Verstehen unter doppelter Kontingenz in Interaktion, Organisation und Gesellschaft",
+      correctIndex: 1,
+      hint: "Soziologische Systemtheorie nach Niklas Luhmann.",
+      explanation: "Luhmann definiert soziale Systeme vollständig als Kommunikationssysteme."
+    },
+    {
+      id: "sp10",
+      itemId: "c24",
+      prompt: "Pragmatische Paradoxien über Tetralemma-Positionen zeitförmig (Oszillation) oder raumförmig (Ausdifferenzierung) entfalten",
+      correctIndex: 1,
+      hint: "Dorfbarbier-Beispiel und gesellschaftliche Funktionssysteme.",
+      explanation: "Paradoxieentfaltung erklärt die Ausdifferenzierung sozialer Systeme."
+    },
+    {
+      id: "sp11",
+      itemId: "c34",
+      prompt: "Selbstwert, Kongruenz, 4 Stressmuster (Beschwichtigen, Beschuldigen, Rationalisieren, Ablenken) und Familienrekonstruktion",
+      correctIndex: 2,
+      hint: "Wachstumsorientierte Familientherapie nach Virginia Satir.",
+      explanation: "Satirs Ansatz gehört zu den prägenden Pionierschulen der Familientherapie."
+    },
+    {
+      id: "sp12",
+      itemId: "c36",
+      prompt: "Differenzierung des Selbst (Skala 0–100), emotionale Fusion, Cut-off, Triangulation und Haltung als «distanzierter Coach»",
+      correctIndex: 2,
+      hint: "Mehrgenerationenperspektive nach Murray Bowen.",
+      explanation: "Die Bowen'sche Familiensystemtheorie ist eine zentrale systemische Denkrichtung."
+    },
+    {
+      id: "sp13",
+      itemId: "c38",
+      prompt: "Beziehungsethik, unausgeglichene Konten, Parentifizierung, destruktive Legitimität und Mehrparteilichkeit",
+      correctIndex: 2,
+      hint: "Kontextuelle Familientherapie nach Ivan Boszormenyi-Nagy.",
+      explanation: "Boszormenyi-Nagys Modell ist ein Kernpfeiler der Mehrgenerationenperspektive."
+    },
+    {
+      id: "sp14",
+      itemId: "c45",
+      prompt: "Umstrukturierung von Hierarchien, Grenzen und Koalitionen durch Family Mapping, Enactment, Boundary Making und Unbalancing",
+      correctIndex: 2,
+      hint: "Strukturelle Familientherapie nach Salvador Minuchin.",
+      explanation: "Minuchins Ansatz bildet die strukturelle Schule der Familientherapie."
+    },
+    {
+      id: "sp15",
+      itemId: "c46",
+      prompt: "«Lange Kurzzeittherapie» (max. 10 Sitzungen), Einwegspiegel, 5 Sitzungsphasen und Gegenparadoxon",
+      correctIndex: 2,
+      hint: "Mailänder Modell nach Mara Selvini Palazzoli.",
+      explanation: "Das Mailänder Modell zählt zu den klassischen Schulen der Systemischen Therapie."
+    },
+    {
+      id: "sp16",
+      itemId: "c50",
+      prompt: "Vier Orientierungen nach Ochs (Lösung/Ressourcen, Muster/Kontext, Auftrag/Kunden, Kooperation/Beziehung)",
+      correctIndex: 3,
+      hint: "Grundlage der therapeutischen Beziehungsgestaltung.",
+      explanation: "Die vier Orientierungen nach Ochs definieren die systemische Grundhaltung in der Praxis."
+    },
+    {
+      id: "sp17",
+      itemId: "c54",
+      prompt: "Strukturierte Klärung von Anlass, Anliegen, Auftrag und Abmachung (Kontrakt) im Erstgespräch",
+      correctIndex: 3,
+      hint: "4 A's nach von Schlippe und Schweitzer.",
+      explanation: "Die 4 A's sind ein zentrales Praxiswerkzeug zur Auftrags- und Zielklärung."
+    },
+    {
+      id: "sp18",
+      itemId: "c57",
+      prompt: "Grafische 3–4-Generationen-Darstellung mit harten/weichen Infos und standardisierten Beziehungslinien (McGoldrick vs. Hildenbrand)",
+      correctIndex: 3,
+      hint: "Basisintervention auch für das Einzelsetting.",
+      explanation: "Die Genogrammarbeit ist eine zentrale systemische Basisintervention."
+    },
+    {
+      id: "sp19",
+      itemId: "c59",
+      prompt: "Zirkuläres Fragen, Unterschiede verdeutlichen (Skalen/Prozente), Wirklichkeits- und Möglichkeitskonstruktionen",
+      correctIndex: 3,
+      hint: "Vier Hauptgruppen systemischer Gesprächsführung.",
+      explanation: "Systemisches Fragen zählt zu den wichtigsten Basisinterventionen."
+    },
+    {
+      id: "sp20",
+      itemId: "c62",
+      prompt: "Integration innerer Stimmen («no bad parts», Self-Leadership) per Imagination oder Stühlearbeit; Kontraindikation akute Psychose",
+      correctIndex: 3,
+      hint: "Übertragung der Familientherapie nach innen.",
+      explanation: "Die Arbeit mit inneren Anteilen ist eine zentrale Praxisintervention."
+    }
+  ],
+  compareCards: [
+    {
+      id: "cmp01",
+      topic: "Mechanistisches vs. Systemisches Weltbild (Königswieser & Hillebrand)",
+      question: "Welches Rollen- und Methodenverständnis kennzeichnet laut Königswieser und Hillebrand das systemische Weltbild?",
+      options: [
+        "Rolle als Macher:in und Führende mit Instruktion, Anordnung und Befehl",
+        "Rolle als Impulsgeber:in, Gärtner:in oder Coach:in mit Zuhören, Fragen, Dialog und Reflexion",
+        "Rolle als objektive Instanz zur Durchsetzung einer einzigen Wahrheit ohne Widersprüche"
+      ],
+      correctIndex: 1,
+      leftLabel: "Mechanistisches Weltbild",
+      leftText: "Objektivität, eine Wahrheit, richtig/falsch, Fremdsteuerung, lineare Kausalketten, Widerspruchsfreiheit, Macher:in, Befehl & Instruktion.",
+      rightLabel: "Systemisches Weltbild",
+      rightText: "Wirklichkeitskonstruktion, viele «Wahrheiten», Nützlichkeit, Selbstorganisation, Feedbackschleifen, Integration von Widersprüchen, Impulsgeber:in/Coach:in, Dialog & Reflexion.",
+      takeaway: "Systemisches Denken ersetzt Fremdsteuerung und zweiwertige Logik durch Selbstorganisation, Kontextabhängigkeit und Reflexion."
+    },
+    {
+      id: "cmp02",
+      topic: "Triviale vs. Nicht-triviale Maschinen (Heinz von Foerster)",
+      question: "Welche einzige Eigenschaft teilen triviale und nicht-triviale Maschinen laut Heinz von Foerster miteinander?",
+      options: [
+        "Beide sind analytisch bestimmbar.",
+        "Beide sind vergangenheitsunabhängig.",
+        "Beide sind synthetisch determiniert."
+      ],
+      correctIndex: 2,
+      leftLabel: "Triviale Maschine",
+      leftText: "1. Synthetisch determiniert, 2. analytisch bestimmbar, 3. vergangenheitsunabhängig, 4. voraussagbar (y = f(x)).",
+      rightLabel: "Nicht-triviale Maschine",
+      rightText: "1. Synthetisch determiniert, 2. analytisch unbestimmbar (transcomputational), 3. vergangenheitsabhängig (innerer Zustand z), 4. unvoraussagbar.",
+      takeaway: "Menschen, Familien und Organisationen sind nicht-triviale Systeme: Sie verändern ihren inneren Zustand und sind daher unvoraussagbar."
+    },
+    {
+      id: "cmp03",
+      topic: "Wahrheit (Abbild) vs. Viabilität (Radikaler Konstruktivismus)",
+      question: "Bedeutet der Verzicht auf objektive Wahrheit im Radikalen Konstruktivismus, dass jedes Weltbild beliebig ist?",
+      options: [
+        "Ja, jede Konstruktion funktioniert gleich gut, weil es keine Hindernisse gibt.",
+        "Nein, der Wahrheitsanspruch wird zwar aufgegeben, nicht aber der Unwahrheitsanspruch (Falsifikation / Scheitern an Hindernissen).",
+        "Ja, Wahrnehmung ist eine reine Illusion ohne Bezug zu Erfahrungen."
+      ],
+      correctIndex: 1,
+      leftLabel: "Traditionelles Wahrheitsideal",
+      leftText: "Fordert Gleichförmigkeit, Übereinstimmung bzw. objektive Abbildung zwischen Erkenntnis und äusserer Wirklichkeit.",
+      rightLabel: "Viabilität (von Glasersfeld)",
+      rightText: "Basiert auf Passung und Funktionieren: Ein Modell ist viabel, solange es nicht an Hindernissen scheitert (blinder Wanderer im Wald; Falsifikation nach Popper).",
+      takeaway: "Viabilität ersetzt Wahrheit durch Gangbarkeit, lässt aber falsche (nicht-viable) Modelle an der Umwelt scheitern."
+    },
+    {
+      id: "cmp04",
+      topic: "Teil/Ganzes- vs. System/Umwelt-Unterscheidung (Luhmann)",
+      question: "In welchem Verhältnis stehen Organismus, Psyche und soziales System laut Niklas Luhmann zueinander?",
+      options: [
+        "In einem hierarchischen Einschlussverhältnis: Soziale Systeme bestehen aus ganzen Menschen.",
+        "In einem Ausschlussverhältnis: Alle drei sind operational geschlossene Systeme und relevante Umwelten füreinander.",
+        "Organismus und Psyche sind direkt Bestandteile der Kommunikation."
+      ],
+      correctIndex: 1,
+      leftLabel: "Teil/Ganzes-Unterscheidung",
+      leftText: "Hierarchisches Einschlussmodell («ganze Menschen» als Elemente sozialer Systeme); führt zu unbeherrschbarer Komplexität.",
+      rightLabel: "System/Umwelt-Unterscheidung",
+      rightText: "Ausschlussverhältnis dreier autopoietischer Systeme (biologisch, psychisch, sozial); Elemente sozialer Systeme sind ausschliesslich Kommunikationen.",
+      takeaway: "Was nicht in die Kommunikation kommt, existiert sozial nicht — Gedanken bleiben im psychischen System verschlossen."
+    },
+    {
+      id: "cmp05",
+      topic: "Kybernetik 1. Ordnung vs. Kybernetik 2. Ordnung in der Therapie",
+      question: "Was tritt im klinischen Verständnis der Zweiten Kybernetik an die Stelle von Diagnosen und einseitigen Interventionen?",
+      options: [
+        "Verbindliche Behandlungspläne und Defizitorientierung",
+        "Hypothesen und «Verstörungen» in kooperativer Autonomie",
+        "Objektive Typologien und einseitige Abhängigkeit der Patient:innen"
+      ],
+      correctIndex: 1,
+      leftLabel: "Kybernetik 1 («Behandlung des Systems»)",
+      leftText: "Objektive Störungen, planbare Prozesse, Reparatur/Korrektur, Defizitorientierung, Heteronomie und einseitige Abhängigkeit.",
+      rightLabel: "Kybernetik 2 («Handeln im System»)",
+      rightText: "Intersubjektive Realität, Prozesse höchstens probabel, Hypothesen statt Diagnosen, Verstörungen, Ressourcenorientierung, Autonomie & Kooperation.",
+      takeaway: "Der Konstruktivismus ist die erkenntnistheoretische Grundlage der Kybernetik 2. Ordnung."
+    },
+    {
+      id: "cmp06",
+      topic: "Traditionelle vs. Systemische Diagnostik",
+      question: "Wodurch unterscheidet sich die systemische Diagnostik grundlegend vom traditionell-medizinischen Vorgehen?",
+      options: [
+        "Sie erhebt zuerst umfassende Tests, stellt eine feste Diagnose und bearbeitet bei Misserfolg «Widerstand».",
+        "Sie ist ab dem Erstkontakt ein dialogischer, zirkulärer Prozess, in dem Hypothesen fortlaufend überprüft und angepasst werden.",
+        "Sie verzichtet vollständig auf jegliche Hypothesen oder diagnostische Dimensionen."
+      ],
+      correctIndex: 1,
+      leftLabel: "Traditionelles Verständnis",
+      leftText: "Linear: umfangreiche Erhebung -> Diagnose -> Intervention -> bei Misserfolg «Widerstand» oder «Therapieresistenz»; Risiko einer Problemtrance.",
+      rightLabel: "Systemische Perspektive",
+      rightText: "Dialogisch-zirkulär ab dem Erstkontakt: Intervention beginnt sofort; Hypothesen werden laufend im Austausch überprüft (4 Dimensionen nach Davidson et al.).",
+      takeaway: "In der Systemischen Therapie sind Diagnostik und Intervention untrennbar im dialogischen Prozess verschränkt."
+    },
+    {
+      id: "cmp07",
+      topic: "Systemische Problembeschreibung vs. Zielbeschreibung",
+      question: "Welches Prinzip gilt für die Formulierung systemischer Therapieziele?",
+      options: [
+        "Vermeidungsziele («weniger traurig sein») sind konkreten Annäherungszielen vorzuziehen.",
+        "Ziele sollten wertepassende, konkrete und beobachtbare Annäherungsziele (SMART) sein.",
+        "Eigenschaftszuschreibungen («Er ist aggressiv») werden unverändert als Zielgrundlage übernommen."
+      ],
+      correctIndex: 1,
+      leftLabel: "Systemische Problembeschreibung",
+      leftText: "Verflüssigung von Zuschreibungen in Muster, Erfassen von Kontext/Ausnahmen, Schutzfunktion, Zirkularität und Klärung des Problembesitzers.",
+      rightLabel: "Systemische Zielbeschreibung",
+      rightText: "Passung zu persönlichen Werten, Annäherungsziele statt Vermeidungsziele, konkret, beobachtbar und in nützlicher Frist erreichbar (SMART).",
+      takeaway: "Erst verflüssigte Problembeschreibungen öffnen den Weg zu konkreten, motivierenden Annäherungszielen."
+    },
+    {
+      id: "cmp08",
+      topic: "Klient:in vs. Patient:in im Gesundheitssystem",
+      question: "Weshalb verwenden systemische Fachpersonen im Rahmen des Gesundheitssystems häufig dennoch den Begriff «Patient:in»?",
+      options: [
+        "Weil er das systemische Kundenmodell (cliens) am besten abbildet.",
+        "Weil er anschlussfähiger an die Sprache des Gesundheitssystems ist, obwohl «Klient:in» bevorzugt wird.",
+        "Weil systemische Therapie im Gesundheitssystem nur stationär stattfindet."
+      ],
+      correctIndex: 1,
+      leftLabel: "Klient:in (lat. cliens = Kunde)",
+      leftText: "Bevorzugter Begriff systemischer Fachpersonen; betont Autonomie, Freiwilligkeit und Auftragsorientierung.",
+      rightLabel: "Patient:in (lat. patiens = leiden, erdulden)",
+      rightText: "Im Rahmen des Gesundheitssystems anschlussfähiger an medizinische und kassenrechtliche Kontexte.",
+      takeaway: "Die Begriffswahl spiegelt das Spannungsfeld zwischen systemischer Autonomieorientierung und Anschlussfähigkeit im Gesundheitssystem."
+    },
+    {
+      id: "cmp09",
+      topic: "Systemische Familienskulptur (Satir) vs. Familienstellen (Hellinger)",
+      question: "Wie positionieren sich systemische Fachverbände gegenüber dem Familienstellen nach Bert Hellinger?",
+      options: [
+        "Sie erkennen es als empirisch am besten belegte Weiterentwicklung von Virginia Satir an.",
+        "Sie haben sich aufgrund fragwürdiger, unbelegter Annahmen und dogmatisch-destruktiver Äusserungen klar davon distanziert.",
+        "Sie nutzen es ausschliesslich als standardisiertes Testverfahren analog zu FAST."
+      ],
+      correctIndex: 1,
+      leftLabel: "Familienskulptur (Satir / Systemisch)",
+      leftText: "Bescheiden, hypothetisierend, zeigt subjektives Erleben (IST -> SOLL), wahrt die Integrität der Familie und induziert keine Schuldgefühle.",
+      rightLabel: "Familienstellen (Bert Hellinger)",
+      rightText: "1990er-Variante mit Stellvertreter:innen; wissenschaftlich fragwürdig, empirisch unbelegt, dogmatisch/destruktiv — Fachverbände haben sich distanziert.",
+      takeaway: "Skulpturarbeit ist ein potentes systemisches Verfahren, muss aber strikt von Hellingers Familienstellen abgegrenzt werden."
+    },
+    {
+      id: "cmp10",
+      topic: "Mailänder Modell (Einwegspiegel) vs. Reflecting Team (Tom Andersen)",
+      question: "Wie entwickelte Tom Andersen die Arbeit hinter dem Einwegspiegel im Sinne der konstruktivistischen Wende weiter?",
+      options: [
+        "Das Team tauscht seine Beobachtungen und Gedanken transparent vor der zuhörenden Familie aus, die anschliessend selbst reflektiert.",
+        "Das Team beobachtet völlig verdeckt und verordnet der Familie am Ende ein verbindliches Ritual.",
+        "Auf Teambeobachtung wird ganz verzichtet, da nur eine Einzeltherapeutin arbeitet."
+      ],
+      correctIndex: 0,
+      leftLabel: "Mailänder Modell (Selvini Palazzoli)",
+      leftText: "Kybernetik-1-geprägt: Team hinter Einwegspiegel berät getrennt in der Zwischensitzung und liefert eine paradoxe Schlussintervention bzw. ein Ritual.",
+      rightLabel: "Reflecting Team (Tom Andersen)",
+      rightText: "Konstruktivistische Weiterentwicklung (Kybernetik 2): Team hört zu, reflektiert transparent vor der Familie, und die Familie bewertet die neuen Perspektiven frei.",
+      takeaway: "Das Reflecting Team macht Beobachtung 2. Ordnung für die Familie transparent und stärkt ihre Autonomie."
+    }
+  ],
+
+  // Paket 6B/6C: Prüfungsfragen (A-Typ & Kprim im 2:1-Mix)
+  examQuestions: [
+    {
+      id: "q01",
+      blockId: "b1",
+      type: "atyp",
+      question: "Was unterscheidet nach Fritz B. Simon und Humberto Maturana ein autopoietisches System grundlegend von einem bloss selbstorganisierenden System?",
+      options: [
+        "Ein autopoietisches System ist energetisch vollständig von seiner Umwelt abgeschlossen.",
+        "Ein autopoietisches System ordnet nicht nur vorgegebene Elemente, sondern erzeugt und erhält seine eigenen Bestandteile und Grenzen selbst.",
+        "Ein autopoietisches System lässt sich durch lineare Instruktionen von aussen gezielt steuern.",
+        "Ein autopoietisches System existiert ausschliesslich in unbelebten physikalischen Prozessen."
+      ],
+      correctIndex: 1,
+      hint: "Vergleiche Selbstorganisation (Ordnen vorgegebener Teile) mit dem griechischen «auto-poiein».",
+      explanation: "Autopoietische Systeme (3. Entwicklungsstufe der Systemtheorie) erschaffen und erhalten ihre eigenen Elemente und Grenzen (z. B. Zelle und Zellmembran) selbst; sie sind energetisch offen, aber operational geschlossen und nicht instruktiv steuerbar."
+    },
+    {
+      id: "q02",
+      blockId: "b1",
+      type: "atyp",
+      question: "Wie definiert Matthias Varga von Kibéd «systemischERes» Denken und Arbeiten?",
+      options: [
+        "Als Fähigkeit, möglichst präzise und stabile Charaktereigenschaften an Einzelpersonen zuzuschreiben.",
+        "Als konsequente Anwendung der zweiwertigen Logik (wahr/falsch) auf soziale Konflikte.",
+        "Als höhere Fähigkeit, von Eigenschaftszuschreibungen abzusehen zugunsten von Relationen, Kontexten, Veränderungstendenzen und Choreografien.",
+        "Als strikte Trennung von beobachtender Person und beobachtetem System im Sinne von Descartes."
+      ],
+      correctIndex: 2,
+      hint: "Denke an die «nichtkapitalistische Sicht» menschlicher Eigenschaften: Menschen sind Ort der Manifestation, nicht Besitzer.",
+      explanation: "Nach Varga von Kibéd ist A systemischer als B, wenn A in höherem Masse befähigt, von Eigenschaftszuschreibungen abzusehen und stattdessen Relationen, Strukturen, Kontexte und Choreografien zu betrachten."
+    },
+    {
+      id: "q03",
+      blockId: "b2",
+      type: "atyp",
+      question: "Welche Aussage trifft auf nicht-triviale Maschinen (Systeme) nach Heinz von Foerster zu?",
+      options: [
+        "Sie sind synthetisch determiniert, analytisch unbestimmbar (transcomputational), vergangenheitsabhängig und unvoraussagbar.",
+        "Sie sind synthetisch undeterminiert, analytisch bestimmbar, vergangenheitsunabhängig und voraussagbar.",
+        "Ihr Output hängt ausschliesslich vom aktuellen Input x ab und nicht von einem inneren Zustand z.",
+        "Sie kommen im Bereich von Familien und Organisationen nicht vor, sondern nur bei technischen Geräten."
+      ],
+      correctIndex: 0,
+      hint: "Prüfe alle vier Merkmale der Gegenüberstellung von trivialen und nicht-trivialen Maschinen.",
+      explanation: "Nicht-triviale Systeme verändern bei jeder Operation ihren inneren Zustand z; sie sind zwar synthetisch determiniert, aber analytisch unbestimmbar, vergangenheitsabhängig und unvoraussagbar — dies gilt für Menschen, Familien und Organisationen."
+    },
+    {
+      id: "q04",
+      blockId: "b2",
+      type: "a-",
+      question: "Typ A- (Negativ-Auswahl): Welche der folgenden Aussagen zur Strukturdeterminiertheit autopoietischer Systeme trifft NICHT zu?",
+      options: [
+        "Autopoietische Systeme verhalten sich ausschliesslich gemäss ihrer aktuellen internen Strukturen und Prozesse.",
+        "Umweltgeschehnisse wirken auf sie als Perturbationen bzw. Irritationen (Auslöser), nicht als geradlinige Ursachen.",
+        "Durch geeignete instruktive Interaktion kann das Verhalten eines autopoietischen Systems von aussen ein-eindeutig gesteuert werden.",
+        "Während direkte Steuerung von aussen unmöglich ist, bleibt destruktive Interaktion (Zerstörung der Integrität) prinzipiell möglich."
+      ],
+      correctIndex: 2,
+      hint: "Achte auf die Unterscheidung zwischen instruktiver und destruktiver Interaktion nach Maturana.",
+      explanation: "Option C ist falsch: Gerade weil autopoietische Systeme operational geschlossen und strukturdeterminiert sind, gibt es keine instruktive Interaktion (eindeutige Steuerung von aussen). Alle anderen Aussagen treffen exakt zu."
+    },
+    {
+      id: "q05",
+      blockId: "b3",
+      type: "atyp",
+      question: "Was versteht George Spencer-Brown in «Laws of Form» unter dem Begriff «Re-Entry»?",
+      options: [
+        "Die vollständige Aufhebung aller Grenzen zwischen System und Umwelt auf materieller Ebene.",
+        "Die Wiedereinführung einer System-Umwelt-Unterscheidung auf der Innenseite des Systems (Ebene der Zeichen), wodurch Selbstreflexion und Paradoxien entstehen.",
+        "Die technische Rückkopplung eines Thermostats zur Konstanthaltung der Raumtemperatur.",
+        "Das Verbot, in einer Double-Bind-Situation den Widerspruch anzusprechen."
+      ],
+      correctIndex: 1,
+      hint: "Denke an die Grafik «Ich / Umwelt» innerhalb von «Ich» (bzw. «Katze / Hund» innerhalb von «Katze»).",
+      explanation: "Re-Entry bezeichnet die Wiedereinführung einer Unterscheidung in das Unterschiedene auf der Ebene der 2. Unterscheidung (Zeichen/Sprache). Es ermöglicht Selbstbeobachtung und Probehandeln, aber auch logische Paradoxien."
+    },
+    {
+      id: "q06",
+      blockId: "b1",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Selbstorganisation, Entropie und Chaostheorie als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Entropie bezeichnet den Grad der Unordnung in einem komplexen System und nimmt in isolierten Systemen zu.",
+          isTrue: true
+        },
+        {
+          text: "Negentropie steht für den Aufbau von Ordnung und Unterschieden; ihre Bildung gilt bei Shannon und Weaver als Mass für Information.",
+          isTrue: true
+        },
+        {
+          text: "Das starke Kausalitätsprinzip (kleine Abweichungen haben immer kleine Wirkungen) wird durch die Chaostheorie bestätigt.",
+          isTrue: false
+        },
+        {
+          text: "Dissipative Strukturen nach Ilya Prigogine entstehen fern vom thermodynamischen Gleichgewicht durch Aufnahme von Energie aus der Umwelt.",
+          isTrue: true
+        }
+      ],
+      hint: "Prüfe besonders, was die Chaostheorie über kleine Änderungen in Ausgangsbedingungen (Sandhaufen-Analogie) aussagt.",
+      explanation: "Aussagen 1, 2 und 4 sind richtig. Aussage 3 ist falsch: Die Chaostheorie widerlegt das starke Kausalitätsprinzip, da in nichtlinearen Systemen kleinste Änderungen maximale Wirkungen entfalten können."
+    },
+    {
+      id: "q07",
+      blockId: "b2",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Radikalem Konstruktivismus, Viabilität und Koevolution als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Nach Ernst von Glasersfeld bedeutet Viabilität, dass eine Erkenntnis die äussere Realität objektiv und isomorph abbildet.",
+          isTrue: false
+        },
+        {
+          text: "Nach dem Prinzip der undifferenzierten Kodierung (von Foerster) enkodieren Nervenzellen nur die Quantität eines Reizes, nicht dessen Qualität.",
+          isTrue: true
+        },
+        {
+          text: "In der Koevolution lässt sich Fitness stets nur retrospektiv zuschreiben, weil Überleben Wirkung und nicht Absicht ist.",
+          isTrue: true
+        },
+        {
+          text: "Die drei Prozessschritte evolutionären Wandels nach Weick und Simon lauten Variation, Selektion und Retention.",
+          isTrue: true
+        }
+      ],
+      hint: "Achte in Aussage 1 genau auf den Unterschied zwischen «Abbild/Isomorphie» und «Passung/Gangbarkeit».",
+      explanation: "Aussage 1 ist falsch: Viabilität ersetzt gerade die ikonische Abbildung/Isomorphie durch Passung im Sinne des Funktionierens (blinder Wanderer im Wald). Aussagen 2, 3 und 4 sind richtig."
+    },
+    {
+      id: "q08",
+      blockId: "b3",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Niklas Luhmanns soziologischer Systemtheorie als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "In Luhmanns Theorie bestehen soziale Systeme nicht aus ganzen Menschen, sondern aus Kommunikationen als ihren Elementen.",
+          isTrue: true
+        },
+        {
+          text: "Kommunikation kommt durch die Synthese dreier Selektionen zustande: Information, Mitteilung und Verstehen.",
+          isTrue: true
+        },
+        {
+          text: "Biologische, psychische und soziale Systeme stehen in einem hierarchischen Einschlussverhältnis, bei dem das soziale System die Psyche umfasst.",
+          isTrue: false
+        },
+        {
+          text: "Luhmann unterscheidet die drei Typen sozialer Systeme Interaktion, Organisation und Gesellschaft.",
+          isTrue: true
+        }
+      ],
+      hint: "Erinnere dich an die Abgrenzung zwischen Teil/Ganzes- und System/Umwelt-Unterscheidung.",
+      explanation: "Aussagen 1, 2 und 4 sind richtig. Aussage 3 ist falsch: Biologische, psychische und soziale Systeme sind jeweils operational geschlossen und stehen in einem Ausschlussverhältnis (sie sind relevante Umwelten füreinander)."
+    },
+    {
+      id: "q09",
+      blockId: "b4",
+      type: "atyp",
+      question: "Welche Aussage beschreibt die Systemische Therapie gemäss von Sydow & Borst (2018) sowie Schiepek et al. (2013) zutreffend?",
+      options: [
+        "Sie ist per Definition gleichzusetzen mit Paar- oder Familientherapie und schliesst Einzeltherapie aus.",
+        "Sie ist eine theoretische Orientierung, die Bedingungen für Selbstorganisationsprozesse schafft und inter- sowie intrapersonelle Muster hinterfragt.",
+        "Sie verzichtet vollständig auf allgemeine Wirkfaktoren nach Grawe und setzt ausschliesslich auf spezifische Standardtechniken.",
+        "Sie verfolgt das Ziel, das Familiensystem von aussen nach einem starren Behandlungsplan zu reparieren."
+      ],
+      correctIndex: 1,
+      hint: "Prüfe die drei zentralen Definitionsbausteine aus Teil 1 (Hartmann-Riemer).",
+      explanation: "Systemische Therapie ist eine theoretische Orientierung (nicht gleichzusetzen mit Familientherapie), die Bedingungen für Selbstorganisation schafft und symptomfördernde inter- und intrapersonelle Muster sowie starre Erzählungen hinterfragt."
+    },
+    {
+      id: "q10",
+      blockId: "b4",
+      type: "atyp",
+      question: "Wie wirken Ordnungsparameter und Systemelemente in der Synergetik nach Hermann Haken zusammen?",
+      options: [
+        "Ordnungsparameter entstehen bottom-up durch Emergenz und steuern ihrerseits die einzelnen Systemelemente top-down (Versklavungsprinzip).",
+        "Kontrollparameter entstehen ausschliesslich im Inneren und verhindern jeden Phasenübergang.",
+        "Das Versklavungsprinzip wirkt bottom-up, während Emergenz die top-down-Steuerung beschreibt.",
+        "Synergetik geht von linearer Kausalität ohne Rückkopplung zwischen Muster und Teilen aus."
+      ],
+      correctIndex: 0,
+      hint: "Achte exakt auf die beiden Richtungen: bottom-up vs. top-down.",
+      explanation: "In der Synergetik bilden die Elemente bottom-up emergente Ordnungsparameter (Attraktoren), welche die Elemente top-down «versklaven» — es entsteht zirkuläre Kausalität."
+    },
+    {
+      id: "q11",
+      blockId: "b4",
+      type: "atyp",
+      question: "Welches der 8 generischen Prinzipien nach Haken und Schiepek steht für die zeitliche Passung eines Veränderungsimpulses mit psychischen und sozialen Prozessen?",
+      options: [
+        "Symmetriebrechung",
+        "Kairos",
+        "De-Stabilisierung / Fluktuationsverstärkung",
+        "Re-Stabilisierung"
+      ],
+      correctIndex: 1,
+      hint: "Es handelt sich um Prinzip Nummer 6 mit einem griechischen Begriff für den «günstigen Zeitpunkt».",
+      explanation: "Prinzip 6 der 8 generischen Prinzipien heisst Kairos (der günstige Zeitpunkt) und beschreibt die zeitliche Passung von Interventionen mit psychischen und sozialen Prozessen."
+    },
+    {
+      id: "q12",
+      blockId: "b5",
+      type: "atyp",
+      question: "Welche vier inkongruenten Kommunikations- und Bewältigungsmuster unter Stress (survival stances) beschreibt Virginia Satir in der Wachstumsorientierten Familientherapie?",
+      options: [
+        "Emotionale Fusion, Cut-off, Triangulation und Delegation",
+        "Beschwichtigen, Beschuldigen, Rationalisieren und Ablenken",
+        "Joining, Enactment, Boundary Making und Unbalancing",
+        "Anlass, Anliegen, Auftrag und Abmachung"
+      ],
+      correctIndex: 1,
+      hint: "Der gesunde Gegenpol zu diesen vier Mustern ist bei Satir die Kongruenz.",
+      explanation: "Virginia Satir benennt als vier Stressmuster Beschwichtigen (placate), Beschuldigen (blame), Rationalisieren (compute) und Ablenken (distract); therapeutisches Ziel ist Kongruenz."
+    },
+    {
+      id: "q13",
+      blockId: "b5",
+      type: "atyp",
+      question: "Welches Konzept gehört zentral zur Heidelberger Schule um Helm Stierlin?",
+      options: [
+        "Bezogene Individuation und Delegation",
+        "Expressed-Emotion-Konzept und Paradoxe Intervention",
+        "Wunderfrage und Skalierungsfragen",
+        "Familiensystem-Test (FAST) und FSPlay"
+      ],
+      correctIndex: 0,
+      hint: "Denke an unbewusste elterliche Aufträge und die Balance zwischen Bindung und Autonomie.",
+      explanation: "Helm Stierlin (Heidelberger Schule) integrierte Psychoanalyse und Kybernetik 2 und prägte insbesondere die Konzepte Delegation und bezogene Individuation."
+    },
+    {
+      id: "q14",
+      blockId: "b6",
+      type: "a-",
+      question: "Typ A- (Negativ-Auswahl): Welche der folgenden Bedingungen gehört NICHT zu den 6 Bedingungen problematischer Double-Binds nach Gregory Bateson?",
+      options: [
+        "Die Beziehung hat für die betroffene Person eine vitale Bedeutung (z. B. Kind–Eltern).",
+        "Ein primäres Gebot und ein dazu widersprüchliches sekundäres Gebot.",
+        "Ein tertiäres Gebot, das verbietet, den Widerspruch anzusprechen (Metakommunikationsverbot).",
+        "Ein einmaliges, isoliertes Auftreten der widersprüchlichen Botschaft unter Fremden."
+      ],
+      correctIndex: 3,
+      hint: "Prüfe, ob ein einmaliges Ereignis unter Fremden oder chronische Wiederholung in einer vitalen Beziehung erforderlich ist.",
+      explanation: "Option D trifft nicht zu: Problematische Double-Binds erfordern gerade eine vitale Beziehung, ein Fluchtverbot sowie chronische Wiederholung (nicht ein einmaliges Auftreten unter Fremden)."
+    },
+    {
+      id: "q15",
+      blockId: "b6",
+      type: "atyp",
+      question: "Welcher Ansatz nutzt die drei Leitprinzipien Hypothetisieren, Zirkularität und Neutralität sowie ein klassisches 5-Phasen-Setting (Vorsitzung bis Nachsitzung) mit Einwegspiegel?",
+      options: [
+        "Lösungsorientierte Kurzzeittherapie (de Shazer & Kim Berg)",
+        "Das Mailänder Modell (Mara Selvini Palazzoli u. a.)",
+        "Kontextuelle Familientherapie (Boszormenyi-Nagy)",
+        "Narrative Therapie (White & Epston)"
+      ],
+      correctIndex: 1,
+      hint: "Bekannt als «lange Kurzzeittherapie» (max. 10 Sitzungen) und durch das Buch «Paradoxon und Gegenparadoxon».",
+      explanation: "Das Mailänder Modell nach Mara Selvini Palazzoli u. a. arbeitet mit Hypothetisieren, Zirkularität und Neutralität, Einwegspiegel, Schlussinterventionen/Ritualen und den 5 Sitzungsphasen."
+    },
+    {
+      id: "q16",
+      blockId: "b7",
+      type: "atyp",
+      question: "Welche vier Orientierungen bilden nach Matthias Ochs (2013) die systemische Grundhaltung?",
+      options: [
+        "Lösungs-/Ressourcen-, Muster-/Kontext-, Auftrags-/Kunden- sowie Kooperations-/Beziehungsorientierung",
+        "Autonomie, Fürsorge, Nichtschaden und Gerechtigkeit",
+        "Historische, strukturelle, prozessbezogene und entwicklungspsychologische Orientierung",
+        "Variation, Selektion, Retention und Viabilität"
+      ],
+      correctIndex: 0,
+      hint: "Unterscheide Ochs (Grundhaltung) von Beauchamp & Childress (Ethik) und Davidson et al. (Diagnostik).",
+      explanation: "Nach Ochs (2013) besteht die systemische Haltung aus Lösungs- und Ressourcenorientierung, Muster- und Kontextorientierung, Auftrags- und Kundenorientierung sowie Kooperations- und Beziehungsorientierung."
+    },
+    {
+      id: "q17",
+      blockId: "b8",
+      type: "atyp",
+      question: "Welche der folgenden Fragen ist ein typisches Beispiel für eine zirkuläre Frage im Systemischen Fragen?",
+      options: [
+        "«Warum weinen Sie gerade, Herr Müller?»",
+        "«Was denkst du, Stefan, was es bei deiner Mutter auslöst, deinen Vater weinen zu sehen?»",
+        "«Auf einer Skala von 1 bis 10: Wie stark ist Ihre Traurigkeit heute?»",
+        "«Was müssten Sie tun, um Ihr Problem zuverlässig zu verschlimmern?»"
+      ],
+      correctIndex: 1,
+      hint: "Bei einer zirkulären Frage wird eine Person nach der vermuteten Sicht oder Reaktion einer anderen Person auf eine Beziehung gefragt.",
+      explanation: "Option B ist das klassische Lehrbuchbeispiel (von Schlippe & Schweitzer) für zirkuläres Fragen. A ist linear-direkt, C eine Skalierungsfrage (Unterschiede) und D eine Verschlimmerungsfrage (Möglichkeitskonstruktion)."
+    },
+    {
+      id: "q18",
+      blockId: "b8",
+      type: "a-",
+      question: "Typ A- (Negativ-Auswahl): Welche der folgenden Aussagen zur Arbeit mit inneren Anteilen trifft NICHT zu?",
+      options: [
+        "Das «Systemische» daran liegt in einer konstruktivistischen Haltung und der ressourcenorientierten Würdigung der guten Absicht aller Anteile («no bad parts»).",
+        "Typische Methoden sind Imaginationstechniken (z. B. Konferenztisch) und Externalisierungstechniken (Figuren, Stühlearbeit).",
+        "Sie ist bei fast allen Fragestellungen und besonders nach traumatischen Erfahrungen geeignet.",
+        "Sie ist insbesondere bei akuter Psychose die Methode der ersten Wahl."
+      ],
+      correctIndex: 3,
+      hint: "Prüfe die einzige klinische Kontraindikation aus Teil 4 (Hartmann-Riemer).",
+      explanation: "Option D ist falsch: Bei akuter Psychose ist die Arbeit mit inneren Anteilen ausdrücklich NICHT indiziert (Kontraindikation). Alle anderen Aussagen treffen zu."
+    },
+    {
+      id: "q19",
+      blockId: "b4",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Spannungsfeldern und Metatheorie der Systemischen Therapie als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Spannungsfeld 1 beschreibt das Pendeln zwischen Konstruktivismus und Positivismus bzw. zwischen In-Position und Up-Position (Minuchin).",
+          isTrue: true
+        },
+        {
+          text: "Im Umgang mit Diagnosen (Spannungsfeld 2) fragt die Systemische Therapie nach deren Viabilität und wahrt Autonomie durch Transparenz und shared decision-making.",
+          isTrue: true
+        },
+        {
+          text: "Positivismus verfolgt eine induktive Bottom-up-Sichtweise zum Verstehen des Einzelfalls, Interpretativismus eine deduktive Top-down-Sichtweise.",
+          isTrue: false
+        },
+        {
+          text: "Zu den 7 theoretischen Zuflüssen zählen u. a. Allgemeine Systemtheorie (von Bertalanffy), Autopoiese (Maturana & Varela) und Synergetik (Haken & Schiepek).",
+          isTrue: true
+        }
+      ],
+      hint: "Prüfe in Aussage 3, ob Positivismus und Interpretativismus vertauscht wurden.",
+      explanation: "Aussagen 1, 2 und 4 sind richtig. Aussage 3 ist falsch: Positivismus ist deduktiv/top-down (wiederkehrende Muster), während Interpretativismus induktiv/bottom-up (subjektive Wahrheit, Verstehen des Einzelfalls) arbeitet."
+    },
+    {
+      id: "q20",
+      blockId: "b5",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Entstehungsgeschichte, Bowen und Boszormenyi-Nagy als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Das Konzept der «schizophrenogenen Mutter» (Fromm-Reichmann) gilt heute als empirisch gut belegt.",
+          isTrue: false
+        },
+        {
+          text: "Murray Bowen setzte erstmals gezielt Genogramme in der Therapie ein und beschrieb die Differenzierung des Selbst auf einer Skala von 0 bis 100.",
+          isTrue: true
+        },
+        {
+          text: "In der kontextuellen Familientherapie (Boszormenyi-Nagy) bedeutet Parentifizierung, dass ein Kind in die Rolle des Gebenden gedrängt wird und für die Eltern sorgt.",
+          isTrue: true
+        },
+        {
+          text: "Die therapeutische Haltung bei Boszormenyi-Nagy heisst Mehrparteilichkeit (nacheinander die Perspektive jedes Beteiligten einnehmen).",
+          isTrue: true
+        }
+      ],
+      hint: "Achte in Aussage 1 auf die historische Einordnung von Fromm-Reichmann.",
+      explanation: "Aussage 1 ist falsch: Die Hypothese der «schizophrenogenen Mutter» ist wissenschaftlich nicht belegt. Aussagen 2, 3 und 4 sind richtig."
+    },
+    {
+      id: "q21",
+      blockId: "b6",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu modernen systemischen Ansätzen und Systemischer Psychiatrie als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Die konstruktivistische Wende (~1980) machte die Systemische Therapie sprachsensibler, bescheidener, reflexiver und weniger interventionistisch.",
+          isTrue: true
+        },
+        {
+          text: "Gunther Schmidt übernimmt in der Hypnosystemischen Therapie unkritisch die negative Konnotation von «problem talk» aus dem rein lösungsorientierten Ansatz.",
+          isTrue: false
+        },
+        {
+          text: "In der Narrativen Therapie (White & Epston) lautet ein Leitgedanke der Externalisierung: «Die Person ist nicht das Problem, das Problem ist das Problem.»",
+          isTrue: true
+        },
+        {
+          text: "Im SYMPA-Konzept (Schweitzer et al.) kann die Patientin als «Teamsupervisor» an wöchentlichen Behandlungskonferenzen teilnehmen und den Austrittsbericht mitgestalten.",
+          isTrue: true
+        }
+      ],
+      hint: "Prüfe genau, wie Gunther Schmidt den Umgang mit «problem talk» bewertet.",
+      explanation: "Aussagen 1, 3 und 4 sind richtig. Aussage 2 ist falsch: Gunther Schmidt kritisiert gerade die negative Konnotation von «problem talk» im rein lösungsorientierten Ansatz."
+    },
+    {
+      id: "q22",
+      blockId: "b7",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu therapeutischer Beziehung, Erstgespräch und Diagnostik als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Nach Loth und von Schlippe (2004) ist Instabilität ohne sicheren Rahmen (Metastabilität) ethisch nicht vertretbar, während «nur» Sicherheit den Prozess lähmt.",
+          isTrue: true
+        },
+        {
+          text: "Die 4 A's der Auftragsklärung nach von Schlippe und Schweitzer lauten Anlass, Anliegen, Auftrag und Abmachung (Kontrakt).",
+          isTrue: true
+        },
+        {
+          text: "In der systemischen Zielbeschreibung werden Vermeidungsziele grundsätzlich konkreten Annäherungszielen vorgezogen.",
+          isTrue: false
+        },
+        {
+          text: "Die 4 Dimensionen der Systemdiagnostik nach Davidson et al. sind die historische, strukturelle, prozessbezogene und entwicklungspsychologische Dimension.",
+          isTrue: true
+        }
+      ],
+      hint: "Achte in Aussage 3 auf den Unterschied zwischen Annäherungs- und Vermeidungszielen.",
+      explanation: "Aussagen 1, 2 und 4 sind richtig. Aussage 3 ist falsch: Annäherungsziele («häufiger Freude haben») sind Vermeidungszielen («weniger traurig sein») vorzuziehen."
+    },
+    {
+      id: "q23",
+      blockId: "b8",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Genogrammarbeit und Skulpturverfahren als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Ein Genogramm umfasst in der Regel 3–4 Generationen, enthält «harte» und «weiche» Informationen und eignet sich besonders auch für die Einzeltherapie.",
+          isTrue: true
+        },
+        {
+          text: "In einer lebenden Familienskulptur symbolisiert der räumliche Abstand emotionale Nähe und Oben/Unten hierarchische Machtstrukturen.",
+          isTrue: true
+        },
+        {
+          text: "Eine Familienskulptur bildet objektiv ab, wie eine Familie wirklich ist, unabhängig von der Wahrnehmung der Bildhauer:in.",
+          isTrue: false
+        },
+        {
+          text: "Systemische Fachverbände haben sich vom Familienstellen nach Bert Hellinger ausdrücklich distanziert.",
+          isTrue: true
+        }
+      ],
+      hint: "Prüfe in Aussage 3 die konstruktivistische Grundannahme der Skulpturarbeit.",
+      explanation: "Aussagen 1, 2 und 4 sind richtig. Aussage 3 ist falsch: Eine Familienskulptur zeigt nicht, wie eine Familie objektiv ist, sondern wie Beziehungen von einer bestimmten Person subjektiv wahrgenommen und erlebt werden."
+    },
+    {
+      id: "q24",
+      blockId: "b8",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Settings der Systemischen Therapie als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Aufgrund des fraktalen Aufbaus menschlicher Systeme wirken Systemdynamiken (Synergetik, generische Prinzipien) auf allen Ebenen vom Individuum bis zur Gruppe.",
+          isTrue: true
+        },
+        {
+          text: "In Jellousheks systemisch-integrativer Paartherapie bildet die Interaktionsebene die Vordergrundebene, während Paardynamik, Paargeschichte und Herkunftsthemen im Hintergrund liegen.",
+          isTrue: true
+        },
+        {
+          text: "Multifamilientherapie nach Eia Asen behandelt typischerweise 6–8 (max. 10) Familien gleichzeitig mit zwei Therapeut:innen meist im halb-offenen Format.",
+          isTrue: true
+        },
+        {
+          text: "Multifamilientherapie ist am wirksamsten, wenn Familien mit möglichst völlig unterschiedlichen Störungsbildern gemischt werden.",
+          isTrue: false
+        }
+      ],
+      hint: "Prüfe in Aussage 4, welche Gruppenzusammensetzung Eia Asen als am wirksamsten beschreibt.",
+      explanation: "Aussagen 1, 2 und 3 sind richtig. Aussage 4 ist falsch: Multifamilientherapie ist am wirksamsten, wenn Familien zusammengebracht werden, die ähnliche Schwierigkeiten und/oder Störungsbilder haben."
+    },
+    {
+      id: "q25",
+      blockId: "b1",
+      type: "atyp",
+      question: "Was kennzeichnet im Vergleich zum mechanistischen Weltbild nach Königswieser und Hillebrand das systemische Weltbild?",
+      options: [
+        "Eine einzige objektive Wahrheit, unveränderliche Gesetze und Fremdsteuerung über lineare Kausalketten",
+        "Wirklichkeitskonstruktion, viele «Wahrheiten», Kontextabhängigkeit, Selbstorganisation und Integration von Widersprüchen",
+        "Die strenge Beschränkung auf Instruktion, Befehl und einseitige Kontrolle durch Führende",
+        "Die Ablehnung jeglicher Rückkopplungsschleifen zugunsten einer zweiwertigen Richtig-falsch-Logik"
+      ],
+      correctIndex: 1,
+      hint: "Vergleiche die rechte Spalte («Systemisches Weltbild») der Gegenüberstellung nach Königswieser & Hillebrand.",
+      explanation: "Das systemische Weltbild betont Wirklichkeitskonstruktion, Kontextabhängigkeit, Nützlichkeit, Selbstorganisation, Feedbackschleifen, Integration von Widersprüchen sowie Rollen wie Impulsgeber:in oder Coach:in."
+    },
+    {
+      id: "q26",
+      blockId: "b1",
+      type: "a-",
+      question: "Typ A- (Negativ-Auswahl): Welche der folgenden Aussagen zur Kybernetik 1. und 2. Ordnung trifft NICHT zu?",
+      options: [
+        "Kybernetik 1. Ordnung untersucht isolierte Systeme ohne Einbeziehung der beobachtenden Person (z. B. Regelkreis mit Thermostat).",
+        "Kybernetik 2. Ordnung («Kybernetik der Kybernetik») untersucht das aus beobachtetem System und Beobachter:in bestehende System.",
+        "In der Beobachtung 2. Ordnung reflektiert sich die beobachtende Person in ihrer Beschreibung und ihrem Erkennen.",
+        "Kybernetik 2. Ordnung geht davon aus, dass die beobachtende Person das System durch ihre Beobachtung niemals beeinflusst."
+      ],
+      correctIndex: 3,
+      hint: "Prüfe, ob die Nicht-Beeinflussung durch die beobachtende Person zur 1. oder zur 2. Ordnung gehört.",
+      explanation: "Option D ist falsch: Dass die beobachtende Person das System nicht beeinflusst und aussenstehend bleibt, kennzeichnet die Kybernetik 1. Ordnung — in der Kybernetik 2. Ordnung ist der Beobachter Teil des Systems und beeinflusst es."
+    },
+    {
+      id: "q27",
+      blockId: "b2",
+      type: "atyp",
+      question: "Was beschreibt im Rahmen von Piagets Anpassungsmechanismen und struktureller Kopplung den Vorgang der «Assimilation»?",
+      options: [
+        "Den vollständigen Umbau der internen kognitiven Schemata nach einer starken Verstörung durch die Umwelt.",
+        "Die Einordnung aktueller Erfahrungen als «bekannt» in bereits verfügbare kognitive Schemata, wobei äussere Unterschiede intern als Nichtunterschiede behandelt werden.",
+        "Das Beenden der Autopoiese eines Systems durch eine destruktive Interaktion von aussen.",
+        "Die retrospektive Zuschreibung von Fitness an ein überlebendes System."
+      ],
+      correctIndex: 1,
+      hint: "Unterscheide Assimilation (bestehende Schemata nutzen) von Akkommodation (interne Schemata umbauen).",
+      explanation: "Bei der Assimilation werden neue Erfahrungen mit bereits bekannten Schemata verknüpft und als «bekannt» kategorisiert; müssen interne Schemata umgebaut werden, spricht man von Akkommodation."
+    },
+    {
+      id: "q28",
+      blockId: "b2",
+      type: "atyp",
+      question: "Welcher Unterschied besteht in der strukturellen Kopplung zwischen dem Verhältnis Organismus–Psyche und dem Verhältnis Psyche–Organisation?",
+      options: [
+        "Organismus und Psyche sind locker gekoppelt, während Psyche und Organisation eine untrennbare biologische Einheit bilden.",
+        "Organismus und Psyche sind fest gekoppelt und bilden eine koevolutive Einheit; die Kopplung zu einer Organisation ist meist lockerer (u. a. durch beidseitiges Kündigungsrecht).",
+        "Zwischen Organismus und Psyche besteht keinerlei Kopplung, da nur soziale Systeme koevolutiv sind.",
+        "In Organisationen ist die Psyche vollständig in ihrer Ganzheit und mit allen Gefühlen gekoppelt."
+      ],
+      correctIndex: 1,
+      hint: "Vergleiche die Festigkeitsgrade struktureller Kopplung nach Maturana und Simon.",
+      explanation: "Organismus und Psyche sind fest gekoppelt und bilden eine koevolutive Einheit (z. B. Embodiment); gegenüber Organisationen besteht meist eine lockerere Kopplung, u. a. weil ein beidseitiges Kündigungsrecht besteht."
+    },
+    {
+      id: "q29",
+      blockId: "b3",
+      type: "atyp",
+      question: "Was besagt Gregory Batesons berühmte Definition von Information?",
+      options: [
+        "Information ist ein physisches Objekt, das im Raum lokalisiert ist und unverändert von einem Sender zum Empfänger transportiert wird.",
+        "Information besteht aus «Unterschieden, die einen Unterschied machen» — sie ist beziehungsgebunden und entsteht über Selektion vor dem Hintergrund des Abgegrenzten.",
+        "Information entsteht ausschliesslich durch die Aussprechhandlung des Senders unabhängig vom Verstehen des Empfängers.",
+        "Information ist identisch mit der blossen Anhäufung unstrukturierter Daten ohne Kontext."
+      ],
+      correctIndex: 1,
+      hint: "Denke an Batesons Kreide-und-Tafel-Beispiel sowie an das modifizierte Sender-Empfänger-Modell.",
+      explanation: "Nach Bateson sind Informationen «Unterschiede, die einen Unterschied machen» — sie hängen sowohl von den Bedeutungsgebungen des Senders als auch von den Interpretationsschemata des Empfängers ab."
+    },
+    {
+      id: "q30",
+      blockId: "b1",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Systembegriff, zirkulärer Kausalität und Interpunktion als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "In einem vernetzten System mit zirkulärer Kausalität ist jedes Verhalten zugleich Ursache und Wirkung des Verhaltens der anderen Beteiligten.",
+          isTrue: true
+        },
+        {
+          text: "Interpunktion (Bateson) bezeichnet die willkürliche Setzung von Anfang und Ende einer beobachteten Ereignissequenz.",
+          isTrue: true
+        },
+        {
+          text: "Im Eisberg-Modell (Rey) sind rund 90 % bewusst und sichtbar, während nur rund 10 % unbewusst wirken.",
+          isTrue: false
+        },
+        {
+          text: "Das 10. Gebot des systemischen Denkens nach Fritz B. Simon fordert, Paradoxien und Ambivalenzen als normal und erwartbar zu betrachten.",
+          isTrue: true
+        }
+      ],
+      hint: "Prüfe in Aussage 3 die Prozentanteile des Eisberg-Modells.",
+      explanation: "Aussagen 1, 2 und 4 sind richtig. Aussage 3 ist falsch: Im Eisberg-Modell sind ca. 10 % bewusst/sichtbar und ca. 90 % unbewusst/unsichtbar."
+    },
+    {
+      id: "q31",
+      blockId: "b2",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Konstruktivismus, Wahrnehmung und «The map is not the territory» als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Alfred Korzybskis Leitsatz «The map is not the territory» warnt davor, Merkmale des Zeichensystems mit Merkmalen des Bezeichneten zu verwechseln.",
+          isTrue: true
+        },
+        {
+          text: "Nach Heinz von Foerster legt allein der Sprecher fest, was ein Satz bedeutet, während der Hörer passiv übernimmt.",
+          isTrue: false
+        },
+        {
+          text: "Nach dem Prinzip der operationalen Schliessung reagiert das Gehirn in seinen internen Aktivitäten primär auf eigene neuronale Aktivitäten und nicht direkt auf die Aussenwelt.",
+          isTrue: true
+        },
+        {
+          text: "In der 7-stufigen Inferenzleiter (Ladder of Inference) nach Argyris wirken Überzeugungen als Feedback-Filter auf die künftige Auswahl zurück.",
+          isTrue: true
+        }
+      ],
+      hint: "Achte in Aussage 2 auf von Foersters Satz über Sprecher und Hörer.",
+      explanation: "Aussagen 1, 3 und 4 sind richtig. Aussage 2 ist falsch: Laut von Foerster bestimmt der Hörer — nicht der Sprecher — die Bedeutung einer Aussage, indem er ihr Sinn zuschreibt."
+    },
+    {
+      id: "q32",
+      blockId: "b3",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Kommunikationsaxiomen, Sinndimensionen und Paradoxieentfaltung als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Im 2. Axiom nach Watzlawick bestimmt der Beziehungsaspekt den Inhaltsaspekt einer Kommunikation.",
+          isTrue: true
+        },
+        {
+          text: "Luhmann unterscheidet die drei Sinndimensionen Sachdimension («dies/anderes»), Sozialdimension («Konsens/Dissens») und Zeitdimension («vorher/nachher»).",
+          isTrue: true
+        },
+        {
+          text: "In einer «dichten Beschreibung» (Geertz/Ryle) werden Beschreiben, Erklären und Bewerten in der Alltagssprache meist in einem Vorgang verdichtet.",
+          isTrue: true
+        },
+        {
+          text: "Im Tetralemma gibt es nur zwei mögliche Positionen («wahr» und «falsch»); eine dritte oder vierte Position ist ausgeschlossen.",
+          isTrue: false
+        }
+      ],
+      hint: "Prüfe in Aussage 4 die Bedeutung des Wortes «Tetra-lemma».",
+      explanation: "Aussagen 1, 2 und 3 sind richtig. Aussage 4 ist falsch: Das Tetralemma umfasst vier Positionen (Entweder, Oder, Sowohl-als-auch, Weder-noch) und sprengt gerade die zweiwertige Wahr/falsch-Logik."
+    },
+    {
+      id: "q33",
+      blockId: "b4",
+      type: "atyp",
+      question: "Welche prozentuale Gewichtung der Einflussfaktoren auf den Therapieerfolg gibt Lambert (1992) in der Vorlesung an?",
+      options: [
+        "Klientenvariablen/extratherapeutische Faktoren 40 %, therapeutische Beziehung 30 %, Erwartung/Placebo 15 %, Technik/Modell 15 %",
+        "Technik/Modell 50 %, therapeutische Beziehung 25 %, Klientenvariablen 15 %, Erwartung/Placebo 10 %",
+        "Erwartung/Placebo 40 %, Technik/Modell 30 %, therapeutische Beziehung 20 %, Klientenvariablen 10 %",
+        "Alle vier Bereiche machen jeweils exakt 25 % aus"
+      ],
+      correctIndex: 0,
+      hint: "Denke an das Kreisdiagramm nach Lambert (1992) auf den Folien zu den Wirkfaktoren.",
+      explanation: "Nach Lambert (1992) entfallen 40 % auf Klientenvariablen und extratherapeutische Ereignisse, 30 % auf die therapeutische Beziehung, 15 % auf Erwartungs-/Placeboeffekte und 15 % auf Technik- und Modellfaktoren."
+    },
+    {
+      id: "q34",
+      blockId: "b4",
+      type: "atyp",
+      question: "Wofür steht die Abkürzung RLI (Schiepek, 1997) im Kontext systemischer Interventionen?",
+      options: [
+        "Relationale Leistungs-Inventar für Paarbeziehungen",
+        "Ratinginventar Lösungsorientierter Interventionen",
+        "Reziprokes Lern-Index für Familiensysteme",
+        "Ressourcen-Leitlinie für Institutionen"
+      ],
+      correctIndex: 1,
+      hint: "Erfasst u. a. Ziel- und Lösungsorientierung, Ressourcenstärkung, neue Information, Kooperation und Neutralität.",
+      explanation: "RLI steht für Ratinginventar Lösungsorientierter Interventionen (Schiepek, 1997) und bewertet lösungsorientiertes Therapeut:innenverhalten anhand von sieben Kriterien."
+    },
+    {
+      id: "q35",
+      blockId: "b5",
+      type: "atyp",
+      question: "Welche drei Reaktionsmuster auf familiären Stress bei niedrigem Differenzierungsgrad beschreibt Murray Bowen?",
+      options: [
+        "Beschwichtigen, Beschuldigen und Ablenken",
+        "Emotionale Fusion, emotionaler Cut-off und Triangulation",
+        "Joining, Enactment und Unbalancing",
+        "Variation, Selektion und Retention"
+      ],
+      correctIndex: 1,
+      hint: "Gehören zur Bowen'schen Familiensystemtheorie (Skala der Differenzierung des Selbst von 0 bis 100).",
+      explanation: "Bei niedrigem Differenzierungsgrad treten unter Stress laut Bowen emotionale Fusion, emotionaler Cut-off und Triangulation auf."
+    },
+    {
+      id: "q36",
+      blockId: "b5",
+      type: "atyp",
+      question: "Welches Konzept von Ivan Boszormenyi-Nagy beschreibt das Phänomen, dass eine Person in der Kindheit erlittenes Unrecht später unbewusst zum Anlass nimmt, auf schädigende Weise Ausgleich an Partner:innen oder eigenen Kindern einzufordern?",
+      options: [
+        "Bezogene Individuation",
+        "Destruktive Legitimität",
+        "Kongruenz",
+        "Gegenparadoxon"
+      ],
+      correctIndex: 1,
+      hint: "Gehört zu den fünf dysfunktionalen Dynamiken im Beziehungskonto der kontextuellen Familientherapie.",
+      explanation: "Destruktive Legitimität entsteht nach Boszormenyi-Nagy, wenn das Beziehungskonto in der Kindheit stark im Minus war und die Person sich später unbewusst berechtigt fühlt, destruktiv «an der falschen Stelle» einzufordern."
+    },
+    {
+      id: "q37",
+      blockId: "b6",
+      type: "atyp",
+      question: "Was charakterisiert das Expressed-Emotion-Konzept (High-EE) in der Sozialpsychiatrie und Familienpsychologie?",
+      options: [
+        "Es beschreibt eine unbewiesene Theorie, wonach Eltern über ein Einwegspiegel-Ritual Schizophrenie heilen.",
+        "Es erfasst empirisch das familiäre Klima (häufige Kritik, Feindseligkeit, emotionales Überengagement), wobei High-EE mit erhöhtem Rückfallrisiko verbunden ist.",
+        "Es bezeichnet ausschliesslich die positive Wunderfrage in der lösungsorientierten Kurzzeittherapie.",
+        "Es ist ein standardisiertes Verfahren zur Aufstellung von Playmobilfiguren."
+      ],
+      correctIndex: 1,
+      hint: "Achte auf Kritik, Feindseligkeit, emotionales Überengagement und Rückfallrisiko.",
+      explanation: "Ein High-Expressed-Emotion-Status (häufige Kritik, Feindseligkeit oder emotionales Überengagement der Familie/des Betreuungssystems) geht empirisch mit erhöhtem Rückfallrisiko und ungünstigeren Verläufen einher."
+    },
+    {
+      id: "q38",
+      blockId: "b6",
+      type: "a-",
+      question: "Typ A- (Negativ-Auswahl): Welche der folgenden Aussagen zur Strukturellen Familientherapie nach Salvador Minuchin trifft NICHT zu?",
+      options: [
+        "Symptome werden als Nebenprodukte struktureller Probleme in Hierarchien, Grenzen, Subsystemen sowie Allianzen und Koalitionen verstanden.",
+        "Eine Koalition bezeichnet eine Bindung zwischen Personen gegen eine dritte Person.",
+        "«Enactment» bedeutet, dass die Familie aufgefordert wird, das «Problemverhalten» direkt in der Sitzung zu zeigen.",
+        "Minuchin lehnt «Joining» und «Boundary Making» ab, weil in der strukturellen Therapie ausschliesslich mit dem Einwegspiegel gearbeitet wird."
+      ],
+      correctIndex: 3,
+      hint: "Prüfe, welche Interventionen tatsächlich von Minuchin stammen und welche eher zum Mailänder Modell gehören.",
+      explanation: "Option D ist falsch: Joining, Family Mapping, Enactment, Boundary Making und Unbalancing sind zentrale Interventionen der Strukturellen Familientherapie nach Minuchin."
+    },
+    {
+      id: "q39",
+      blockId: "b7",
+      type: "atyp",
+      question: "Welche vier «A's» umfasst die Auftragsklärung nach von Schlippe und Schweitzer?",
+      options: [
+        "Anlass, Anliegen, Auftrag und Abmachung (Kontrakt)",
+        "Analyse, Aktion, Anpassung und Abschluss",
+        "Allianz, Autonomie, Ambivalenz und Akzeptanz",
+        "Auswahl, Attribution, Bewertung und Handlung"
+      ],
+      correctIndex: 0,
+      hint: "Alle vier Begriffe beginnen im Deutschen mit dem Buchstaben «A» (der vierte wird auch Kontrakt genannt).",
+      explanation: "Nach von Schlippe und Schweitzer gliedert sich die Auftragsklärung in Anlass, Anliegen, Auftrag und Abmachung (Kontrakt)."
+    },
+    {
+      id: "q40",
+      blockId: "b7",
+      type: "atyp",
+      question: "Worin besteht ein zentrales Risiko einer rein problemzentrierten Diagnostik im traditionell-medizinischen Sinn aus systemischer Sicht?",
+      options: [
+        "Sie fördert automatisch die Ressourcenaktivierung aller Familienmitglieder.",
+        "Sie kann eine kontraproduktive «Problemtrance» erzeugen und verläuft oft linear statt dialogisch-zirkulär.",
+        "Sie macht die Klärung des Auftrags und der Ziele vollständig überflüssig.",
+        "Sie verhindert jede Auseinandersetzung mit Entwicklungsübergängen."
+      ],
+      correctIndex: 1,
+      hint: "Denke an die Folien zur systemischen Diagnostik («Systemiker:innen und Diagnostik – ein Spannungsfeld»).",
+      explanation: "In der Systemischen Therapie sind klassische Diagnosen umstritten, weil problemzentrierte Diagnostik eine «Problemtrance» fördern kann; systemische Diagnostik ist stattdessen ein dialogisch-zirkulärer Hypothesenprozess ab dem Erstkontakt."
+    },
+    {
+      id: "q41",
+      blockId: "b8",
+      type: "atyp",
+      question: "Welche vier Blickwinkel werden in der Vorlesung für das Lesen einer Skulptur mit Figuren oder Objekten genannt?",
+      options: [
+        "Nähe und Distanz, Blickrichtung, Grössenunterschiede/Erhöhungen sowie Art der Figur (z. B. Tiere)",
+        "Blutdruck, Herzfrequenz, Hautleitwert und Reaktionszeit",
+        "Vorsitzung, Zwischensitzung, Schlussintervention und Nachsitzung",
+        "Ausprägung, Potenzial, Ziel und Relevanz (A/P/Z/R)"
+      ],
+      correctIndex: 0,
+      hint: "Denke an Figuren oder Objekte wie Playmobil, LEGO oder Tiere auf einem Tisch/Brett.",
+      explanation: "Figuren-/Objektskulpturen werden insbesondere über Nähe und Distanz, Blickrichtung, Grössenunterschiede/Erhöhungen sowie die Art der Figur (z. B. Tiere für Eigenschaften/Qualitäten) gelesen."
+    },
+    {
+      id: "q42",
+      blockId: "b8",
+      type: "a-",
+      question: "Typ A- (Negativ-Auswahl): Welche der folgenden Aussagen zur Systemischen Paartherapie und zu Jellousheks Modell trifft NICHT zu?",
+      options: [
+        "Zentrale Prinzipien der Systemischen Paartherapie sind Allparteilichkeit, Neutralität (v. a. bzgl. Beziehungsformen und Therapiezielen) und Fokus auf zirkuläre Problembeschreibungen.",
+        "In Jellousheks Modell liegt die Interaktionsebene auf der Vordergrundebene, während Paardynamik (Polarisierung), Paargeschichte und Herkunftsthemen die Hintergrundebene bilden.",
+        "Paartherapie arbeitet ausschliesslich an der aktuellen Alltagsinteraktion und blendet Herkunftsthemen prinzipiell aus.",
+        "Neutralität in der Paartherapie bezieht sich unter anderem auf Beziehungsformen und Therapieziele."
+      ],
+      correctIndex: 2,
+      hint: "Prüfe die Hintergrundebenen in der Grafik zu Jellousheks systemisch-integrativer Paartherapie.",
+      explanation: "Option C ist falsch: Jellousheks Modell umfasst explizit sowohl die Vordergrundebene (Interaktion) als auch die Hintergrundebene mit Paardynamik, Paargeschichte und Herkunftsthemen."
+    },
+    {
+      id: "q43",
+      blockId: "b4",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Wirkfaktoren und allgemeinen Wirkfaktoren (Grawe) als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Die Äquivalenzhypothese («Dodo-Vogel-Urteil») besagt, dass sich verschiedene Psychotherapieverfahren in ihrer Wirksamkeit kaum unterscheiden.",
+          isTrue: true
+        },
+        {
+          text: "Zu den 5 allgemeinen Wirkfaktoren nach Grawe zählen u. a. therapeutische Beziehung, Ressourcenaktivierung, Problemaktualisierung, Klärung und Problembewältigung.",
+          isTrue: true
+        },
+        {
+          text: "Allgemeine und spezifische Wirkfaktoren wirken nach der Vorlesung in strikter Isolation voneinander ohne Zusammenspiel mit Patient:innenmerkmalen.",
+          isTrue: false
+        },
+        {
+          text: "Laut Orlinsky und Howard (1987) ist die Passung zwischen Patient:in, Therapeut:in und Methode ein zentrales Merkmal erfolgreicher Psychotherapie.",
+          isTrue: true
+        }
+      ],
+      hint: "Achte in Aussage 3 auf das synergetische Zusammenspiel der Wirkfaktoren.",
+      explanation: "Aussagen 1, 2 und 4 sind richtig. Aussage 3 ist falsch: Allgemeine und spezifische Wirkfaktoren wirken synergetisch im Zusammenspiel mit Störungs- und Patient:innenmerkmalen."
+    },
+    {
+      id: "q44",
+      blockId: "b5",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Virginia Satir und ihrer Familienskulptur als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Virginia Satirs wachstumsorientierte Familientherapie weist eine Nähe zur humanistischen Psychologie auf und betont unmittelbares Erleben.",
+          isTrue: true
+        },
+        {
+          text: "In einer lebenden Familienskulptur stellt eine ausgewählte Person («Bildhauer:in») die Familie räumlich auf — typischerweise erst als IST-Zustand und danach als WUNSCH-Zustand.",
+          isTrue: true
+        },
+        {
+          text: "Die Familienrekonstruktion nach Satir ist ein Gruppenverfahren, bei dem die eigene Familiengeschichte über drei Generationen biografisch und szenisch mit Stellvertreter:innen aufgearbeitet wird.",
+          isTrue: true
+        },
+        {
+          text: "«Beschwichtigen» und «Rationalisieren» sind nach Satir bereits Formen kongruenter Kommunikation.",
+          isTrue: false
+        }
+      ],
+      hint: "Prüfe in Aussage 4, ob Beschwichtigen und Rationalisieren als Stressmuster oder als Kongruenz gelten.",
+      explanation: "Aussagen 1, 2 und 3 sind richtig. Aussage 4 ist falsch: Beschwichtigen, Beschuldigen, Rationalisieren und Ablenken sind Stress-/Bewältigungsmuster — Ziel ist demgegenüber die Kongruenz."
+    },
+    {
+      id: "q45",
+      blockId: "b6",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zum MRI-Ansatz und zu Systemischer Psychiatrie als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Im MRI-Ansatz (Brief Therapy Center) werden Probleme häufig dadurch aufrechterhalten, dass erfolglose Lösungsversuche (Lösungen 1. Ordnung) wiederholt werden.",
+          isTrue: true
+        },
+        {
+          text: "Eine paradoxe Intervention verordnet oder inszeniert das problematische Muster bewusst, um es zu verändern.",
+          isTrue: true
+        },
+        {
+          text: "Das Reframing (Umdeutung) gibt einem Verhalten eine neue, oft positive oder schützende Bedeutung («gute Absicht»).",
+          isTrue: true
+        },
+        {
+          text: "Trialog, Open Dialogue und Recovery-Modell zielen darauf ab, Betroffene und Angehörige aus psychiatrischen Entscheidungsprozessen auszuschliessen.",
+          isTrue: false
+        }
+      ],
+      hint: "Prüfe in Aussage 4 die Haltung der systemischen Psychiatrie gegenüber Betroffenen und Angehörigen.",
+      explanation: "Aussagen 1, 2 und 3 sind richtig. Aussage 4 ist falsch: Trialog, Open Dialogue und Recovery stellen gerade Selbstbestimmung, Augenhöhe und den Einbezug von Betroffenen, Angehörigen und sozialem Umfeld ins Zentrum."
+    },
+    {
+      id: "q46",
+      blockId: "b7",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Joining, Systemischer Problem-/Zielbeschreibung und Ethik als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Beim Joining passt die Therapeutin unter anderem Körperhaltung und Sprache fein an (Pacing) und knüpft an Werte und mitgebrachte Themen an.",
+          isTrue: true
+        },
+        {
+          text: "Die Verflüssigung von Zuschreibungen übersetzt «Er ist aggressiv» in kontextbezogene Verhaltensmuster («Er zeigt aggressives Verhalten, wenn...»).",
+          isTrue: true
+        },
+        {
+          text: "Bei Selbst- oder Fremdgefährdung können die medizinethischen Prinzipien «Respekt vor Autonomie» und «Fürsorgepflicht» (Beauchamp & Childress) in Konflikt geraten.",
+          isTrue: true
+        },
+        {
+          text: "Im Erstgespräch darf die Therapeutin ausschliesslich in der Up-Position verharren und niemals in die In-Position wechseln.",
+          isTrue: false
+        }
+      ],
+      hint: "Achte in Aussage 4 auf das Pendeln zwischen In- und Up-Position.",
+      explanation: "Aussagen 1, 2 und 3 sind richtig. Aussage 4 ist falsch: Die Therapeutin pendelt bewusst und flexibel zwischen In-Position (Kybernetik 2: validierend, fragend) und Up-Position (Kybernetik 1: strukturierend, Expertenstatus)."
+    },
+    {
+      id: "q47",
+      blockId: "b8",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Ressourcenaktivierung und Systemischem Fragen als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "Ein Strang der Ressourcenaktivierung besteht darin, die Ressourcenseite des Problemverhaltens selbst durch positives Umdeuten (Reframing) sichtbar zu machen.",
+          isTrue: true
+        },
+        {
+          text: "Im Ressourceninterview nach Günter Schiepek werden Ressourcen auf einer Skala von 1–10 u. a. nach Ausprägung (A), Potenzial (P), Ziel (Z) und Relevanz (R) eingestuft.",
+          isTrue: true
+        },
+        {
+          text: "Prozentfragen und Rangreihenfragen gehören zur Kategorie «Unterschiede verdeutlichen» beim Systemischen Fragen.",
+          isTrue: true
+        },
+        {
+          text: "Die Wunderfrage gehört zu den problemorientierten Verschlimmerungsfragen («Wie verschlimmere ich das Problem?»).",
+          isTrue: false
+        }
+      ],
+      hint: "Prüfe in Aussage 4, ob die Wunderfrage eine Verbesserungs- oder eine Verschlimmerungsfrage ist.",
+      explanation: "Aussagen 1, 2 und 3 sind richtig. Aussage 4 ist falsch: Die Wunderfrage ist eine lösungsorientierte Verbesserungsfrage im Bereich der Möglichkeitskonstruktionen."
+    },
+    {
+      id: "q48",
+      blockId: "b8",
+      type: "kprim",
+      question: "Kprim: Beurteile jede der folgenden 4 Aussagen zu Skulpturverfahren, Genogramm und Settings als Richtig (true) oder Falsch (false).",
+      statements: [
+        {
+          text: "In der Genogrammarbeit nach McGoldrick & Gerson und von Schlippe & Schweitzer wird das jeweils älteste Kind links in der Geschwisterreihe platziert.",
+          isTrue: true
+        },
+        {
+          text: "Eine lebende Skulptur kann entweder mit der anwesenden Familie (in persona) oder mit stellvertretenden Personen aufgestellt werden.",
+          isTrue: true
+        },
+        {
+          text: "In der Arbeit mit inneren Anteilen hilft die Konstruktion einer «Vorsitzenden» bzw. Teamleitung dabei, verschiedene Stimmen zu hören und Entscheidungen zu treffen.",
+          isTrue: true
+        },
+        {
+          text: "Systemische Einzeltherapie ist erst nach der Wende ins 21. Jahrhundert entstanden und verzichtet vollständig auf Genogrammarbeit oder systemisches Fragen.",
+          isTrue: false
+        }
+      ],
+      hint: "Prüfe in Aussage 4 die Methoden der systemischen Einzeltherapie.",
+      explanation: "Aussagen 1, 2 und 3 sind richtig. Aussage 4 ist falsch: In der systemischen Einzeltherapie sind Genogrammarbeit, Ressourcenaktivierung/Reframing, systemisches Fragen, Figuren-Skulptur und Arbeit mit inneren Anteilen bewährte Methoden."
+    }
+  ]
+};

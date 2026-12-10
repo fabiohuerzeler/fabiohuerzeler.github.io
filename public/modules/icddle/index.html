@@ -1018,12 +1018,76 @@
     ["F00.1","0","0",".1","Demenz bei Alzheimer-Krankheit, später Beginn (> 65 J.)","demenz","kriterien","> 6 Monate, Beginn > 65 J.","Allgemeine Alzheimer-Kriterien; Beginn > 65 J. (meist späte 70er), langsamere Progression, Gedächtnisstörung im Vordergrund.",["über 65","später beginn","schleichend","langsam","gedächtnis"],["alzheimer spät","f00.1"],"6D80.1 (Kap. 06) + 8A20 (Kap. 08).","79-Jährige vergisst seit 2 Jahren schleichend zunehmend Ereignisse, findet von der Bushaltestelle nicht heim; klares Bewusstsein."]
   ];
 
+  const REV_PROMPTS = {
+    "F30.0": "«Erstmalige Phase über mindestens 4 Tage mit leicht gehobener oder gereizter Stimmung, gesteigertem Antrieb und mindestens drei weiteren Merkmalen (z. B. Gesprächigkeit, Ablenkbarkeit, vermindertes Schlafbedürfnis, gesteigerte Libido, Leichtsinn) – ohne Realitätsverlust und ohne schweren beruflichen oder sozialen Einbruch.»",
+    "F30.1": "«Einzelne, erstmalige Phase über mindestens 1 Woche mit stark gehobener, expansiver oder gereizter Stimmung, ich-syntoner Ideenflucht, Rededrang, kaum Schlafbedürfnis, Enthemmung und Grössenideen sowie schwerer Funktionsstörung – ohne Wahn oder Halluzinationen.»",
+    "F30.2": "«Einzelne, erstmalige Hochphase über mindestens 1 Woche mit stark gehobener Stimmung, Rededrang, Enthemmung und schwerer Funktionsstörung, zusätzlich begleitet von Wahn (z. B. Grössen- oder Verfolgungswahn), Halluzinationen, unverständlicher Ideenflucht oder regloser Erstarrung.»",
+    "F31.0": "«Mindestens zwei affektive Phasen in der Vorgeschichte (z. B. frühere tiefgedrückte Phase); aktuell seit mindestens 4 Tagen leicht gehobene oder gereizte Stimmung, mehr Energie und mindestens drei weitere Merkmale – ohne Realitätsverlust und ohne schweren Alltagseinbruch.»",
+    "F31.1": "«Mindestens eine frühere affektive Phase in der Vorgeschichte; aktuell seit mindestens 1 Woche stark gehobene, enthemmte Stimmung mit Ideenflucht, Rededrang und schwerer Funktionsstörung – ohne Wahn oder Halluzinationen.»",
+    "F31.2": "«Mindestens eine frühere affektive Phase in der Vorgeschichte; aktuell seit mindestens 1 Woche eine stark übersteigerte, enthemmte Hochphase mit schwerer Funktionsstörung sowie begleitendem Wahn oder Halluzinationen.»",
+    "F31.3": "«Frühere Hochphase oder gemischte affektive Phase in der Vorgeschichte; aktuell seit mindestens 2 Wochen gedrückte Stimmung, Interessenverlust und/oder Antriebsmangel mit insgesamt 4 bis 7 Symptomen ohne Realitätsverlust.»",
+    "F31.4": "«Frühere Hochphase oder gemischte affektive Phase in der Vorgeschichte; aktuell seit mindestens 2 Wochen alle 3 Hauptsymptome (tiefe Niedergeschlagenheit, völliger Freudverlust, Antriebslosigkeit) plus ≥ 4–5 Zusatzsymptome (≥ 8 Symptome) – ohne Wahn oder Halluzinationen.»",
+    "F31.5": "«Frühere Hochphase oder gemischte affektive Phase in der Vorgeschichte; aktuell seit mindestens 2 Wochen alle 3 Hauptsymptome der tiefen Niedergeschlagenheit plus ≥ 4–5 Zusatzsymptome, zusätzlich mit Wahn (z. B. Schuld- oder Verarmungswahn), Halluzinationen oder Erstarrung.»",
+    "F31.6": "«Mindestens eine frühere affektive Phase in der Vorgeschichte; aktuell über mindestens 2 Wochen gleichzeitiges Auftreten oder rascher Wechsel von stark übersteigerten Hoch- und tief niedergeschlagenen Symptomen.»",
+    "F32.0": "«Erstmalige Phase über mindestens 2 Wochen mit ≥ 2 von 3 Hauptsymptomen (gedrückte Stimmung, Interessen-/Freudverlust, Antriebsmangel) plus 1–2 Zusatzsymptomen (insgesamt 4–5 Symptome), ohne Realitätsverlust.»",
+    "F32.1": "«Erstmalige Phase über mindestens 2 Wochen mit ≥ 2 von 3 Hauptsymptomen (gedrückte Stimmung, Freudverlust, Antriebsmangel) plus ≥ 3 Zusatzsymptomen (insgesamt 6–7 Symptome) und deutlichen Alltagsproblemen, ohne Realitätsverlust.»",
+    "F32.2": "«Erstmalige Phase über mindestens 2 Wochen mit allen 3 Hauptsymptomen (tiefe Niedergeschlagenheit, Freudverlust, Antriebsmangel) plus ≥ 4–5 Zusatzsymptomen (≥ 8 Symptome insgesamt), ohne Wahn oder Halluzinationen.»",
+    "F32.3": "«Erstmalige Phase über mindestens 2 Wochen mit allen 3 Hauptsymptomen (tiefe Niedergeschlagenheit, Freudverlust, Antriebsmangel) plus ≥ 4–5 Zusatzsymptomen, zusätzlich begleitet von Schuld-, Verarmungs- oder Krankheitswahn, Halluzinationen oder Erstarrung.»",
+    "F33.0–F33.3": "«Mindestens zwei voneinander getrennte, je ≥ 2 Wochen dauernde Phasen tiefer Niedergeschlagenheit (dazwischen mehrere beschwerdefreie Monate), ohne dass jemals eine übersteigerte Hochphase aufgetreten ist.»",
+    "F34.0": "«Langdauernde, anhaltende Stimmungsinstabilität mit zahlreichen Phasen leicht bedrückter und leicht beschwingter Stimmung, die jedoch nie die Schwelle einer vollen affektiven Episode erreichen.»",
+    "F34.1": "«Über mindestens 2 Jahre anhaltende, chronisch leicht niedergeschlagene Verstimmung, die nie oder nur sehr selten so ausgeprägt ist wie eine volle affektive Episode.»",
+    "F40.00": "«Anhaltende primäre Furcht und Vermeidung in mindestens 2 typischen Situationen (Menschenmengen, öffentliche Plätze, weite Reisen, allein reisen), weil Flucht erschwert oder Hilfe nicht verfügbar scheint – ohne akute anfallsartige Todesangst-Attacken.»",
+    "F40.01": "«Anhaltende Furcht und Vermeidung in mindestens 2 Situationen mit erschwerter Flucht (Menschenmengen, öffentliche Plätze, weite oder einsame Reisen), kombiniert mit anfallsartigen vegetativen Angstattacken (Hierarchieregel: die Situationsfurcht hat Vorrang).»",
+    "F40.1": "«Anhaltende Furcht vor prüfender Beobachtung und negativer Bewertung in überschaubaren, kleineren Gruppen (nicht in anonymen Menschenmengen), begleitet von Erröten, Zittern oder Übelkeit sowie ausgeprägtem Vermeidungsverhalten.»",
+    "F40.2": "«Anhaltende, ausgeprägte Furcht und Vermeidung, die streng auf ein eng umschriebenes Objekt oder eine einzelne Situation begrenzt bleibt (z. B. Tiere, Höhe, Fliegen oder Blut/Spritzen mit möglicher Bradykardie und Ohnmacht).»",
+    "F41.0": "«Wiederholte spontane, unerwartete vegetative Angstanfälle (mehrere innerhalb von ~1 Monat) ohne objektive Gefahr und nicht an feste Orte gebunden, mit Todes- oder Kontrollverlustangst und angstfreien Intervallen – ohne ausgeprägte Furcht vor bestimmten Orten oder Situationen.»",
+    "F41.1": "«Über mehrere Wochen bis Monate anhaltende, frei flottierende Besorgnis ohne Bindung an bestimmte Situationen, gekennzeichnet durch ständige Befürchtungen, motorische Anspannung und vegetative Übererregbarkeit.»",
+    "F42.0": "«Über mindestens 2 Wochen an den meisten Tagen sich aufdrängende, als eigene und unsinnig (ich-dyston) erkannte Gedanken, Vorstellungen oder Impulse, gegen die erfolglos innerer Widerstand geleistet wird – ohne dominierende äussere Rituale.»",
+    "F42.1": "«Über mindestens 2 Wochen an den meisten Tagen stereotype, sich wiederholende Verhaltensweisen (z. B. Kontrollieren, Waschen, Zählen) gegen inneren Widerstand, deren Unterlassen starke innere Anspannung oder Angst auslöst.»",
+    "F42.2": "«Häufigste Erscheinungsform (~75 %) über mindestens 2 Wochen an den meisten Tagen: Kombination aus sich aufdrängenden, als unsinnig erkannten eigenen Gedanken und stereotypen Gegenritualen gegen erfolglosen Widerstand.»",
+    "F45.0": "«Typischerweise über mindestens 2 Jahre multiple, häufig wechselnde körperliche Beschwerden in verschiedenen Organsystemen ohne ausreichende organische Erklärung; psychologische Deutungen werden abgelehnt, es liegt kein Vortäuschen vor.»",
+    "F45.2": "«Typischerweise über mindestens 6 Monate bestehende, hartnäckige Überzeugung oder Furcht, an einer schweren körperlichen Krankheit zu leiden; negative medizinische Befunde beruhigen nicht (schliesst auch die Angst vor körperlicher Entstellung ein).»",
+    "F45.3": "«Häufigstes Störungsbild dieser Gruppe: anhaltende körperliche Beschwerden mit vegetativen Zeichen, streng auf ein einziges vegetativ gesteuertes Organsystem begrenzt (z. B. Herz-Kreislauf, Magen-Darm, Atmung oder Urogenitaltrakt) ohne organische Ursache.»",
+    "F45.4": "«Typischerweise über mindestens 6 Monate dominierendes, quälendes körperliches Missempfinden ohne ausreichende organische Erklärung, das in engem Zusammenhang mit emotionalen Konflikten oder psychosozialer Belastung steht.»",
+    "F43.0": "«Beginn innerhalb von Minuten bis Stunden nach aussergewöhnlicher Belastung, Dauer höchstens 3 Tage: initiale Betäubung, gefolgt von rasch wechselnder Angst, Niedergeschlagenheit, Ärger, Rückzug oder Überaktivität, evtl. mit Erinnerungslücken.»",
+    "F43.1": "«Mit Latenz von Wochen bis Monaten nach einem extremen, lebensbedrohlichen Ereignis und Dauer > 1 Monat: unwillkürliches Wiedererleben (Nachhallerinnerungen, Alpträume), Vermeidung und emotionale Taubheit sowie anhaltende Übererregbarkeit.»",
+    "F43.2": "«Beginn innerhalb von 1 Monat nach einer einschneidenden Lebensveränderung im sozialen Gefüge (kein Extremtrauma), Dauer meist ≤ 6 Monate: affektive Beschwerden und deutliche Beeinträchtigung der gewohnten Alltagsroutine.»",
+    "F10.0": "«Unmittelbarer, vorübergehender Rauschzustand nach Konsum berauschender Getränke mit Störungen von Bewusstsein, Kognition, Verhalten und Motorik (unsicherer Gang, verwaschene Sprache, entsprechender Atemgeruch).»",
+    "F10.1": "«Konsummuster mit berauschenden Getränken, das nachweislich zu einer körperlichen (z. B. Gastritis) oder psychischen Gesundheitsschädigung führt – jedoch ohne Suchtdruck, Toleranzentwicklung oder Kontrollverlust.»",
+    "F10.2": "«Über mindestens 1 Monat mindestens 3 von 6 Leitlinien beim Konsum berauschender Getränke: starkes Verlangen, Kontrollverlust, körperliche Absetzzeichen, Toleranzsteigerung, Vernachlässigung anderer Interessen und Weiterkonsum trotz nachweislicher Folgen.»",
+    "F10.3": "«Vegetative Beschwerden (Schwitzen, Zittern, Puls- und Blutdruckanstieg, Angst, Unruhe, Übelkeit) nach abruptem Absetzen oder deutlicher Reduktion längerfristigen Trinkens – rasche Besserung bei erneuter Zufuhr, ohne Bewusstseinstrübung.»",
+    "F10.4": "«Meist 2–3 Tage nach Absetzen längerfristigen Trinkens: ausgeprägte vegetative Absetzzeichen kombiniert mit Desorientiertheit, lebhaften Sinnestäuschungen, Wahn und gegebenenfalls epileptischen Krampfanfällen.»",
+    "F10.5": "«Während oder unmittelbar nach starkem Trinken auftretende lebhafte Sinnestäuschungen (typischerweise drohende Stimmen bei klarem Bewusstsein), Wahn oder Erregung, die nach Abstinenz meist innerhalb eines Monats abklingen.»",
+    "F50.00": "«Selbst herbeigeführtes deutliches Untergewicht (≥ 15 % unter Norm bzw. BMI ≤ 17,5), gestörte Körperwahrnehmung, Furcht vor Gewichtszunahme und endokrine Störung (z. B. Ausbleiben der Menstruation) – rein durch Nahrungsbegrenzung, ohne aktive Gegenmassnahmen.»",
+    "F50.01": "«Selbst herbeigeführtes deutliches Untergewicht (BMI ≤ 17,5), gestörte Körperwahrnehmung, Gewichtsfurcht und endokrine Störung (z. B. Amenorrhö), zusätzlich verbunden mit aktiven Gegenmassnahmen wie Erbrechen oder Abführmitteln (ggf. nach Essanfällen).»",
+    "F50.2": "«Wiederkehrende Essattacken (≥ 2× pro Woche über mindestens 3 Monate) mit starkem Essdrang und mindestens einer Gegenmassnahme (z. B. Erbrechen, Laxanzien, Fasten oder Diuretika) sowie Gewichtsfurcht – meist bei Normalgewicht.»",
+    "F60": "«Alle 6 Grundbedingungen erfüllt: deutliche Normabweichung in > 1 von 4 Funktionsbereichen (Kognition, Affektivität, Impulskontrolle, Beziehungen), situationsübergreifend unflexibel, mit Leidensdruck und/oder sozial nachteilig, stabil ab später Kindheit/Adoleszenz, keine andere psychische oder organische Hirnerkrankung.»",
+    "F60.0": "«Überdauerndes Muster aus Cluster A: durchgängiges Misstrauen, ausgeprägte Kränkbarkeit und Nachtragendsein, streitsüchtiges Beharren auf eigenen Rechten, unbegründete Eifersucht und Umdeutung neutraler Handlungen als böswillige Intrige.»",
+    "F60.1": "«Überdauerndes Muster aus Cluster A: ausgeprägte emotionale Kühle und Distanz, einzelgängerischer Lebensstil sowie deutliche Gleichgültigkeit gegenüber sozialen Kontakten, Lob, Kritik und Sexualität.»",
+    "F60.2": "«Überdauerndes Muster aus Cluster B: fehlendes Mitgefühl und mangelndes Schuldbewusstsein, wiederholte Regelverstösse und Manipulation ohne Reue sowie sehr niedrige Frustrations- und Aggressionsschwelle.»",
+    "F60.30": "«Überdauerndes Muster aus Cluster B: vorschnelles Handeln ohne Berücksichtigung der Folgen, stark wechselhafte, launische Stimmung, Streitlust sowie heftige Wut- oder Gewaltausbrüche vor allem bei Kritik – ohne dominierende Identitätsstörung oder Selbstverletzung.»",
+    "F60.31": "«Überdauerndes Muster aus Cluster B: vorschnelle Handlungsneigung verbunden mit unklarer Identität, chronischer innerer Leere, selbstverletzendem Verhalten oder Suizidalität zum Spannungsabbau, extrem wechselhaften Beziehungen und massiver Verlassensangst.»",
+    "F60.4": "«Überdauerndes Muster aus Cluster B: starke Dramatisierung und theatralische Selbstinszenierung, suchtartiges Bedürfnis nach Aufmerksamkeit, unangemessen verführerisches Auftreten, oberflächliche Affekte und leichte Beeinflussbarkeit.»",
+    "F60.5": "«Überdauerndes Muster aus Cluster C: extremer Perfektionismus, Detailversessenheit, starre Regeln und Zeitpläne, Unfähigkeit zu delegieren und quälende Entscheidungszweifel – ohne echte ich-dystone Aufdrängungsgedanken oder Waschrituale.»",
+    "F60.6": "«Überdauerndes Muster aus Cluster C: anhaltende innere Anspannung, starkes Minderwertigkeitsgefühl und extreme Furcht vor Kritik oder Ablehnung, was zu sozialem Rückzug führt – trotz starker Sehnsucht nach Nähe und Akzeptanz.»",
+    "F60.7": "«Überdauerndes Muster aus Cluster C: hilfloses Selbstbild, ausgeprägte Unterordnung, Delegieren wichtiger Alltagsentscheidungen an andere sowie massive Furcht vor dem Alleinsein und Verlassenwerden.»",
+    "F20": "«Über mindestens 1 Monat fast ständig: ≥ 1 eindeutiges Kernmerkmal aus Gruppe 1–4 (Gedankenlautwerden/-eingebung/-entzug/-ausbreitung; Kontrollwahn/Wahnwahrnehmung; kommentierende/dialogische Stimmen; bizarrer Wahn) ODER ≥ 2 aus Gruppe 5–8 (anhaltende Halluzinationen, formale Denkstörungen, psychomotorische Störungen, Negativsymptome); Ausschluss organischer/substanzbedingter Ursachen.»",
+    "F20.0": "«Häufigste Unterform über mindestens 1 Monat: im Vordergrund stehen dauerhafte, relativ stabile Verfolgungs- oder Beeinträchtigungswahnvorstellungen, meist begleitet von akustischen Halluzinationen (Stimmenhören).»",
+    "F20.1": "«Über mindestens 1 Monat stehen affektive Veränderungen im Vordergrund (verflachte oder unpassende Gefühle, albernes Kichern, Grimassieren, Manierismen) bei ziellosem Verhalten und nur flüchtigen, bruchstückhaften Wahngedanken oder Sinnestäuschungen.»",
+    "F20.2": "«Über mindestens 1 Monat dominieren ausgeprägte psychomotorische Störungen mit Wechsel zwischen Extremen: reglose Erstarrung und Verstummen im Wechsel mit plötzlicher Erregung, Haltungsstereotypien, Negativismus oder wächserner Biegsamkeit.»",
+    "F20.3": "«Über mindestens 1 Monat sind die allgemeinen diagnostischen Kriterien dieser psychotischen Störungsgruppe erfüllt, das klinische Bild entspricht jedoch keiner der spezifischen Unterformen eindeutig.»",
+    "F00–F03": "«Über mehr als 6 Monate anhaltende Abnahme von Gedächtnis UND höheren kortikalen Denkfunktionen mit deutlicher Beeinträchtigung persönlicher Alltagsaktivitäten bei ungetrübtem Bewusstsein, oft begleitet von emotionalen oder motivationalen Veränderungen.»",
+    "F00.0": "«Über mehr als 6 Monate schleichend beginnender, stetig und vergleichsweise rasch fortschreitender Abbau von Gedächtnis und Denken bei klarem Bewusstsein mit Beginn vor dem 65. Lebensjahr sowie rasch einsetzenden Werkzeugstörungen (Aphasie, Agraphie, Alexie, Apraxie).»",
+    "F00.1": "«Über mehr als 6 Monate schleichend beginnender, langsam fortschreitender Abbau von Gedächtnis und Denken bei ungetrübtem Bewusstsein mit Beginn nach dem 65. Lebensjahr (meist ab Ende der 70er-Jahre), wobei die Gedächtnisstörung im Vordergrund steht.»"
+  };
+
   const ITEMS = RAW.map((r, i) => {
     const g = GMAP[r[5]];
     return {
       id: i + 1, code: r[0], d2: r[1], d3: r[2], d4: r[3], name: r[4],
       groupId: r[5], groupName: g.name, groupCode: g.code, block: g.block,
-      level: r[6], time: r[7], summary: r[8], kw: r[9], aliases: r[10], icd11: r[11], quote: r[12]
+      level: r[6], time: r[7], summary: r[8], kw: r[9], aliases: r[10], icd11: r[11], quote: r[12],
+      revPrompt: REV_PROMPTS[r[0]] || r[12]
     };
   });
   const IMAP = Object.fromEntries(ITEMS.map(x => [x.id, x]));
@@ -1120,8 +1184,8 @@
   function defS() {
     return {
       tab:"mindmap", streak:0, st:{},
-      mmSub:"ov", mmLay:"list", mmGrp:"affektiv", mmSel:1, mmQ:"", mmB:"all", mmL:"all", mmS:"all",
-      ck:{ blk:"all", q:[], i:0, r:1, inp:"", done:false, auto:null, tip:false },
+      mmSub:"ov", mmLay:"rad", mmGrp:"affektiv", mmSel:1, mmQ:"", mmB:"all", mmL:"all", mmS:"all",
+      ck:{ blk:"all", dir:"fwd", q:[], i:0, r:1, inp:"", done:false, auto:null, tip:false },
       // TAB 2: MATRIX-TRAINER (4 Modi)
       mxSub:"easy",
       mxE:{ q:[], i:0, h:0, err:[], ans:false, ch:null },
@@ -1148,6 +1212,7 @@
       if (r) {
         const p = JSON.parse(r);
         S = { ...defS(), ...p };
+        if (!p.mmLayV2) { S.mmLay = "rad"; S.mmLayV2 = true; }
         ["ck","mxE","mxM","mxH","ft","ts","mc"].forEach(k => S[k] = { ...defS()[k], ...(p[k]||{}) });
       }
     } catch (e) {}
@@ -1202,7 +1267,7 @@
   function rT1() {
     const sec = document.getElementById("sec-mindmap");
     sec.innerHTML = `<div class="subtabs">
-      <button id="t1o" class="stab ${S.mmSub==="ov"?"act":""}">🗺️ Übersicht (10 Gruppen · 60 Einträge)</button>
+      <button id="t1o" class="stab ${S.mmSub==="ov"?"act":""}">🗺️ Übersicht</button>
       <button id="t1c" class="stab ${S.mmSub==="ck"?"act":""}">✍️ ICD-10 Kriterien-Check (1–60)</button>
     </div><div id="t1b"></div>`;
     document.getElementById("t1o").onclick = () => { S.mmSub="ov"; saveS(); rT1(); };
@@ -1224,99 +1289,311 @@
     const ad = list.find(d => d.id===S.mmSel) || list[0] || ITEMS[0];
     const ag = GMAP[ad.groupId], ast = S.st[ad.id]||"offen";
 
-    const cx=500, cy=230, rx=385, ry=180;
-    const nodes = GROUPS.map((g, i) => {
-      const a = (i/10)*Math.PI*2 - Math.PI/2, ls = ITEMS.filter(d => d.groupId===g.id);
-      return { ...g, x:cx+rx*Math.cos(a), y:cy+ry*Math.sin(a), tot:ls.length, si:ls.filter(d => S.st[d.id]==="sicher").length };
-    });
-    const paths = nodes.map(n => `<path d="M ${cx} ${cy} Q ${cx+(n.x-cx)*.45} ${cy+(n.y-cy)*.15} ${n.x} ${n.y}" fill="none" stroke="${n.color}" stroke-width="${n.id===S.mmGrp?4.5:2}" stroke-opacity="${n.id===S.mmGrp?.95:.35}" stroke-linecap="round"/>`).join("");
+    const ICD_MM = (window.__icdMm = window.__icdMm || { activeGrp: null, activeItem: null, tipMap: {} });
 
-    b.innerHTML = `
-      <div class="card">
-        <div class="bet">
-          <div style="flex:1;min-width:230px;"><input id="mq" type="search" value="${S.mmQ.replace(/"/g,"&quot;")}" placeholder="🔍 Alle 60 ICD-10-Einträge suchen (Code, Name, Kriterium)..." /></div>
-          <div class="row">
-            ${[["all","Alle Blöcke"],["2","Block 2"],["3","Block 3"],["4","Block 4"]].map(([k,l]) => `<button data-mb="${k}" class="btn btn-sm ${S.mmB===k?"btn-p":""}">${l}</button>`).join("")}
-            <select id="ml" style="width:auto;padding:5px 9px;font-size:0.76rem;"><option value="all" ${S.mmL==="all"?"selected":""}>Alle Stufen</option><option value="kriterien" ${S.mmL==="kriterien"?"selected":""}>Volle Kriterien</option><option value="erscheinungsbild" ${S.mmL==="erscheinungsbild"?"selected":""}>Nur Erscheinungsbild</option></select>
-            <select id="ms" style="width:auto;padding:5px 9px;font-size:0.76rem;"><option value="all" ${S.mmS==="all"?"selected":""}>Alle Status</option><option value="offen" ${S.mmS==="offen"?"selected":""}>Offen</option><option value="sicher" ${S.mmS==="sicher"?"selected":""}>Sicher ✅</option><option value="unsicher" ${S.mmS==="unsicher"?"selected":""}>Unsicher ⚠️</option><option value="wiederholen" ${S.mmS==="wiederholen"?"selected":""}>Wdh. 🔁</option></select>
-            <button id="mlay" class="btn btn-sm" style="background:#EEF2FF;border-color:#C7D2FE;color:#3730A3;">${S.mmLay==="rad"?"⊞ Gruppen-Reiter":"🕸️ Radial-Mindmap"}</button>
-          </div>
-        </div>
-      </div>
+    function icdEsc(s) {
+      return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+    function buildIcdTip(x, y, text, color) {
+      if (!text) return "";
+      const vw = 1220, vh = 800;
+      const label = text.length > 46 ? text.slice(0, 44) + "…" : text;
+      const w = Math.max(100, Math.round(label.length * 6.9 + 24));
+      const h = 28, pad = 10;
+      let tx = x - w / 2;
+      if (tx < pad) tx = pad;
+      if (tx + w > vw - pad) tx = vw - pad - w;
+      let ty = y - 22 - h;
+      if (ty < pad) ty = y + 20;
+      if (ty + h > vh - pad) ty = vh - pad - h;
+      return `<g style="pointer-events:none;">
+        <rect x="${tx + 1}" y="${ty + 2}" width="${w}" height="${h}" rx="9" fill="#0F172A" opacity="0.16"/>
+        <rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="9" fill="#0F172A" stroke="${icdEsc(color || "#FFFFFF")}" stroke-width="1.8"/>
+        <text x="${tx + w / 2}" y="${ty + 18}" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">${icdEsc(label)}</text>
+      </g>`;
+    }
 
-      ${S.mmLay==="rad" ? `
-        <div class="card mm-wrap"><div class="mm-cvs">
-          <svg viewBox="0 0 1000 460" style="width:100%;height:100%;pointer-events:none;">${paths}</svg>
-          <div class="mm-ctr"><span class="tx-xs bld" style="color:#A5B4FC;">ICD-10 KP1</span><span class="bld" style="font-size:.95rem;">10 Gruppen</span><span class="tx-xs" style="color:#CBD5E1;">60 Einträge</span></div>
-          ${nodes.map(n => `<button data-g="${n.id}" class="mm-nd ${n.id===S.mmGrp?"sel":""}" style="left:${n.x/10}%;top:${n.y/4.6}%;background:${n.id===S.mmGrp?n.color:n.bg};border-color:${n.color};color:${n.id===S.mmGrp?"#FFF":"#0F172A"};">
-            <div class="bet" style="font-size:.66rem;font-weight:800;opacity:.85;"><span>B${n.block} · ${n.code}</span><span>${n.si}/${n.tot} ✅</span></div>
-            <div style="font-size:.76rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${n.short}</div>
-          </button>`).join("")}
-        </div></div>
-      ` : `
-        <div class="row mb3">${visG.map(g => {
-          const cnt = ITEMS.filter(d => d.groupId===g.id).length, sel = g.id===S.mmGrp && !isF;
-          return `<button data-g="${g.id}" class="btn btn-sm" style="background:${sel?g.color:g.bg};border-color:${g.color};color:${sel?"#FFF":"#0F172A"};">B${g.block} · ${g.short} (${cnt})</button>`;
-        }).join("")}</div>
-      `}
-
-      <div class="g12">
-        <div class="card">
-          <div class="bet mb2"><strong class="tx-sm">${isF?`Ergebnisse (${list.length})`:`${GMAP[S.mmGrp].name} (${list.length})`}</strong><span class="tx-xs mut">Klick für Details</span></div>
-          <div style="display:flex;flex-direction:column;gap:7px;max-height:520px;overflow-y:auto;">
-            ${!list.length ? `<p class="tx-sm mut" style="text-align:center;padding:20px;">Keine Treffer.</p>` : list.map(d => {
-              const g=GMAP[d.groupId], st=S.st[d.id]||"offen", ic=st==="sicher"?"✅":st==="unsicher"?"⚠️":st==="wiederholen"?"🔁":"";
-              return `<button data-ds="${d.id}" class="opt" style="border-color:${d.id===ad.id?g.color:"#E2E8F0"};background:${d.id===ad.id?g.bg:"#F8FAFC"};">
-                <div class="bet"><span class="bld" style="font-size:.82rem;">${d.code} · ${d.name} ${ic}</span>${lbdg(d.level)}</div>
-                <div class="tx-xs mut mt2">⏱️ ${d.time}</div>
-              </button>`;
-            }).join("")}
+    function renderIcdCard(item) {
+      const g = GMAP[item.groupId], st = S.st[item.id] || "offen";
+      const isSel = ICD_MM.activeItem === item.id;
+      return `
+        <div style="background:${g.bg};border:1px solid ${isSel ? "#005A9C" : g.bd};border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;${isSel ? "box-shadow:0 0 0 2px rgba(0,90,156,0.22);" : ""}">
+          <div style="cursor:pointer;" onclick="icdMmSelectLeaf('${g.id}',${item.id})">
+            <div class="bet" style="gap:8px;align-items:flex-start;">
+              <span class="bld" style="font-size:0.86rem;color:#0F172A;">${item.code} · ${item.name}</span>
+              <div class="row" style="gap:4px;flex-shrink:0;">${lbdg(item.level)}<span class="bdg b-tm">⏱️ ${item.time}</span></div>
+            </div>
+            <p class="tx-xs mt2" style="color:#334155;line-height:1.5;">${item.summary}</p>
           </div>
-        </div>
-        <div class="card" style="border-top:4px solid ${ag.color};">
-          <div class="bet mb2">
-            <div class="row"><span class="bdg" style="background:#F1F5F9;color:#334155;">Block ${ad.block} · ${ag.name}</span>${lbdg(ad.level)}</div>
-            <span class="bdg b-tm">⏱️ ${ad.time}</span>
-          </div>
-          <h2 class="bld mb3" style="font-size:1.18rem;">${ad.code} – ${ad.name}</h2>
-          <div style="background:var(--alt);border:1px solid var(--bd);border-radius:11px;padding:12px;margin-bottom:10px;">
-            <div class="tx-xs bld mut" style="text-transform:uppercase;">ICD-10 Kriterien / Erscheinungsbild</div>
-            <p class="tx-sm mt2">${ad.summary}</p>
-          </div>
-          <div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:11px;padding:12px;margin-bottom:14px;">
-            <div class="tx-xs bld" style="color:#3730A3;text-transform:uppercase;">🔄 Änderungen in der ICD-11</div>
-            <p class="tx-sm mt2" style="color:#1E1B4B;">${ad.icd11}</p>
-          </div>
-          <div class="bet" style="padding-top:10px;border-top:1px solid var(--bd);">
-            <span class="tx-xs bld mut">Selbstcheck-Status:</span>
-            <div class="row">
-              ${[["sicher","Sicher ✅","#059669"],["unsicher","Unsicher ⚠️","#D97706"],["wiederholen","Wdh. 🔁","#DC2626"]].map(([v,l,c]) =>
-                `<button data-st="${v}" class="btn btn-sm" style="${ast===v?`background:${c};border-color:${c};color:#FFF;`:""}">${l}</button>`).join("")}
+          <div class="bet" style="padding-top:8px;border-top:1px solid rgba(15,23,42,0.07);gap:8px;">
+            <span style="font-size:0.72rem;font-weight:700;color:${g.color};">B${g.block} · ${g.short}</span>
+            <div class="row" style="gap:4px;">
+              ${[["sicher","Sicher ✅","#16A34A"],["unsicher","Unsicher ⚠️","#D97706"],["wiederholen","Wdh. 🔁","#DC2626"]].map(([v,l,c]) =>
+                `<button type="button" onclick="event.stopPropagation();icdMmSetSt(${item.id},'${v}')" style="padding:4px 8px;border-radius:8px;font-size:0.7rem;font-weight:700;border:1px solid ${st===v?c:"#CBD5E1"};background:${st===v?c:"rgba(255,255,255,0.85)"};color:${st===v?"#FFFFFF":"#475569"};cursor:pointer;">${l}</button>`).join("")}
             </div>
           </div>
         </div>
-      </div>`;
+      `;
+    }
+
+    function renderIcdSingleCard(item) {
+      const g = GMAP[item.groupId], st = S.st[item.id] || "offen";
+      return `
+        <div class="card" style="border:2px solid ${g.color};">
+          <div class="bet mb2">
+            <div class="row">
+              <span class="bdg" style="background:${g.bg};color:${g.color};">Block ${item.block} · ${g.name}</span>
+              ${lbdg(item.level)}
+              <button type="button" class="btn btn-sm" onclick="icdMmSelectGrp('${g.id}')">← Alle in ${g.short}</button>
+            </div>
+            <span class="bdg b-tm">⏱️ ${item.time}</span>
+          </div>
+          <h2 class="bld mb3" style="font-size:1.12rem;color:#0F172A;">${item.code} – ${item.name}</h2>
+          <div style="background:${g.bg};border:1px solid ${g.bd};border-radius:11px;padding:12px;margin-bottom:10px;">
+            <div class="tx-xs bld" style="color:${g.color};text-transform:uppercase;">ICD-10 Kriterien / Erscheinungsbild</div>
+            <p class="tx-sm mt2" style="color:#1E293B;">${item.summary}</p>
+          </div>
+          <div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:11px;padding:12px;margin-bottom:14px;">
+            <div class="tx-xs bld" style="color:#3730A3;text-transform:uppercase;">🔄 Änderungen in der ICD-11</div>
+            <p class="tx-sm mt2" style="color:#1E1B4B;">${item.icd11}</p>
+          </div>
+          <div class="bet" style="padding-top:10px;border-top:1px solid var(--bd);">
+            <span class="tx-xs bld mut">Selbstcheck-Status:</span>
+            <div class="row" style="gap:5px;">
+              ${[["sicher","Sicher ✅","#16A34A"],["unsicher","Unsicher ⚠️","#D97706"],["wiederholen","Wdh. 🔁","#DC2626"]].map(([v,l,c]) =>
+                `<button type="button" onclick="icdMmSetSt(${item.id},'${v}')" style="padding:5px 10px;border-radius:9px;font-size:0.74rem;font-weight:700;border:1px solid ${st===v?c:"#CBD5E1"};background:${st===v?c:"#FFFFFF"};color:${st===v?"#FFFFFF":"#475569"};cursor:pointer;">${l}</button>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIcdRadBelowHtml() {
+      if (!ICD_MM.activeGrp) return "";
+      if (ICD_MM.activeItem != null) {
+        const it = IMAP[ICD_MM.activeItem];
+        if (it) return renderIcdSingleCard(it);
+      }
+      const g = GMAP[ICD_MM.activeGrp];
+      const grpItems = ITEMS.filter(d => d.groupId === ICD_MM.activeGrp);
+      if (!g) return "";
+      return `
+        <div class="card" style="border-top:4px solid ${g.color};">
+          <div class="bet mb2">
+            <h3 class="bld" style="font-size:1rem;color:${g.color};">Block ${g.block} · ${g.name} (${g.code})</h3>
+            <span class="tx-xs mut">${grpItems.length} Einträge · Fahre über einen äusseren Knoten für die Einzelansicht</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:10px;">
+            ${grpItems.map(renderIcdCard).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function syncIcdMmDom() {
+      GROUPS.forEach(g => {
+        const vis = ICD_MM.activeGrp === g.id;
+        const gL = document.getElementById("icd-leaves-" + g.id);
+        if (gL) gL.style.display = vis ? "" : "none";
+        const bLn = document.getElementById("icd-base-" + g.id);
+        if (bLn) { bLn.setAttribute("stroke-width", vis ? "3.5" : "2"); bLn.setAttribute("stroke-opacity", vis ? "0.9" : "0.4"); }
+        const rH = document.getElementById("icd-hub-r-" + g.id);
+        const t1 = document.getElementById("icd-hub-t1-" + g.id);
+        const t2 = document.getElementById("icd-hub-t2-" + g.id);
+        if (rH) { rH.setAttribute("fill", vis ? g.color : g.bg); rH.setAttribute("stroke-width", vis ? "2.8" : "2"); }
+        if (t1) t1.setAttribute("fill", vis ? "#FFFFFF" : "#0F172A");
+        if (t2) t2.setAttribute("fill", vis ? "#E2E8F0" : "#475569");
+      });
+      ITEMS.forEach(d => {
+        const g = GMAP[d.groupId];
+        const isSel = ICD_MM.activeItem === d.id;
+        const dot = document.getElementById("icd-dot-" + d.id);
+        const ln = document.getElementById("icd-line-" + d.id);
+        if (dot) {
+          dot.setAttribute("r", isSel ? "10" : "7.4");
+          dot.setAttribute("stroke", isSel ? "#005A9C" : (g ? g.color : "#334155"));
+          dot.setAttribute("stroke-width", isSel ? "3.2" : "2.1");
+        }
+        if (ln) {
+          ln.setAttribute("stroke-width", isSel ? "2.8" : "1.5");
+          ln.setAttribute("stroke-opacity", isSel ? "0.95" : "0.55");
+        }
+      });
+      const tip = document.getElementById("icd-mm-tip");
+      if (tip) {
+        tip.innerHTML = (ICD_MM.activeItem != null && ICD_MM.tipMap[ICD_MM.activeItem]) ? ICD_MM.tipMap[ICD_MM.activeItem] : "";
+      }
+      const below = document.getElementById("icd-mm-below");
+      if (below) below.innerHTML = renderIcdRadBelowHtml();
+    }
+
+    window.icdMmSelectGrp = function(gid) {
+      if (ICD_MM.activeGrp === gid && ICD_MM.activeItem == null) return;
+      ICD_MM.activeGrp = gid;
+      ICD_MM.activeItem = null;
+      S.mmGrp = gid;
+      syncIcdMmDom();
+    };
+    window.icdMmSelectLeaf = function(gid, id) {
+      if (ICD_MM.activeGrp === gid && ICD_MM.activeItem === id) return;
+      ICD_MM.activeGrp = gid;
+      ICD_MM.activeItem = id;
+      S.mmGrp = gid;
+      S.mmSel = id;
+      syncIcdMmDom();
+    };
+    window.icdMmSetSt = function(id, v) {
+      setSt(id, S.st[id] === v ? "offen" : v);
+      rT1Ov();
+    };
+    window.icdMmReset = function() {
+      ICD_MM.activeGrp = null;
+      ICD_MM.activeItem = null;
+      syncIcdMmDom();
+    };
+
+    const vw = 1220, vh = 800, cx = 610, cy = 400, rxGrp = 306, ryGrp = 226, rxLeaf = 494, ryLeaf = 348;
+    let radBaseLines = "", radLeafGroups = "", radGroups = "";
+    ICD_MM.tipMap = {};
+
+    GROUPS.forEach((g, gi) => {
+      const ls = ITEMS.filter(d => d.groupId === g.id);
+      const tot = ls.length, si = ls.filter(d => S.st[d.id] === "sicher").length;
+      const midA = -Math.PI / 2 + (gi / GROUPS.length) * Math.PI * 2;
+      const gx = Math.round((cx + rxGrp * Math.cos(midA)) * 10) / 10;
+      const gy = Math.round((cy + ryGrp * Math.sin(midA)) * 10) / 10;
+      const isVis = ICD_MM.activeGrp === g.id;
+
+      radBaseLines += `<line id="icd-base-${g.id}" x1="${cx}" y1="${cy}" x2="${gx}" y2="${gy}" stroke="${g.color}" stroke-width="${isVis ? 3.5 : 2}" stroke-opacity="${isVis ? 0.9 : 0.4}"/>`;
+
+      const span = Math.min(1.05, Math.max(0.32, ls.length * 0.11));
+      let gLines = "", gDots = "";
+      ls.forEach((d, di) => {
+        const frac = ls.length === 1 ? 0 : (di / (ls.length - 1)) - 0.5;
+        const da = midA + frac * span;
+        const dx = Math.round((cx + rxLeaf * Math.cos(da)) * 10) / 10;
+        const dy = Math.round((cy + ryLeaf * Math.sin(da)) * 10) / 10;
+        const st = S.st[d.id];
+        const fill = st === "sicher" ? "#16A34A" : st === "unsicher" ? "#D97706" : st === "wiederholen" ? "#DC2626" : "#FFFFFF";
+        const isLeafSel = ICD_MM.activeItem === d.id;
+        const tipLabel = `${d.code} · ${d.name}`;
+        ICD_MM.tipMap[d.id] = buildIcdTip(dx, dy, tipLabel, g.color);
+
+        gLines += `<line id="icd-line-${d.id}" x1="${gx}" y1="${gy}" x2="${dx}" y2="${dy}" stroke="${g.color}" stroke-width="${isLeafSel ? 2.8 : 1.5}" stroke-opacity="${isLeafSel ? 0.95 : 0.55}"/>`;
+        gDots += `
+          <g style="cursor:pointer;"
+             onmouseenter="icdMmSelectLeaf('${g.id}',${d.id})"
+             onclick="icdMmSelectLeaf('${g.id}',${d.id})">
+            <circle cx="${dx}" cy="${dy}" r="14" fill="transparent"/>
+            <circle id="icd-dot-${d.id}" cx="${dx}" cy="${dy}" r="${isLeafSel ? 10 : 7.4}" fill="${fill}" stroke="${isLeafSel ? "#005A9C" : g.color}" stroke-width="${isLeafSel ? 3.2 : 2.1}"/>
+            <title>${icdEsc(tipLabel)}</title>
+          </g>
+        `;
+      });
+      radLeafGroups += `<g id="icd-leaves-${g.id}" style="${isVis ? "" : "display:none;"}">${gLines}${gDots}</g>`;
+
+      const fullLbl = g.short;
+      const pw = Math.max(118, Math.round(fullLbl.length * 7.6 + 30));
+      radGroups += `
+        <g style="cursor:pointer;"
+           onmouseenter="icdMmSelectGrp('${g.id}')"
+           onclick="icdMmSelectGrp('${g.id}')">
+          <rect id="icd-hub-r-${g.id}" x="${gx - pw / 2}" y="${gy - 20}" width="${pw}" height="40" rx="12" fill="${isVis ? g.color : g.bg}" stroke="${g.color}" stroke-width="${isVis ? 2.8 : 2}"/>
+          <text id="icd-hub-t1-${g.id}" x="${gx}" y="${gy - 3}" text-anchor="middle" fill="${isVis ? "#FFFFFF" : "#0F172A"}" font-size="10.4" font-weight="800">${icdEsc(fullLbl)}</text>
+          <text id="icd-hub-t2-${g.id}" x="${gx}" y="${gy + 12}" text-anchor="middle" fill="${isVis ? "#E2E8F0" : "#475569"}" font-size="9" font-weight="700">B${g.block} · ${si}/${tot}</text>
+          <title>${icdEsc(g.name)}</title>
+        </g>
+      `;
+    });
+
+    const filtered = ITEMS.filter(d => {
+      const st = S.st[d.id] || "offen";
+      const okF = S.mmS === "all" || st === S.mmS;
+      const okQ = !q || d.code.toLowerCase().includes(q) || d.name.toLowerCase().includes(q) || d.summary.toLowerCase().includes(q) || (d.icd11 && d.icd11.toLowerCase().includes(q));
+      return okF && okQ;
+    });
+    const showRadial = S.mmLay === "rad" && !q && S.mmS === "all";
+    const initTip = (ICD_MM.activeItem != null && ICD_MM.tipMap[ICD_MM.activeItem]) ? ICD_MM.tipMap[ICD_MM.activeItem] : "";
+
+    b.innerHTML = `
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <input id="mq" type="text" value="${S.mmQ.replace(/"/g,"&quot;")}" placeholder="🔍 Alle 60 ICD-10-Einträge durchsuchen (Code, Name, Kriterium)..." style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid #CBD5E1;font-size:0.88rem;" />
+        <div class="row" style="gap:7px;">
+          ${[["all","Alle"],["offen","Offen"],["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([k,l]) => `
+            <button data-msf="${k}" style="padding:7px 13px;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid ${S.mmS===k?"#005A9C":"#E2E8F0"};background:${S.mmS===k?"#005A9C":"#F8FAFC"};color:${S.mmS===k?"#FFFFFF":"#475569"};">${l}</button>
+          `).join("")}
+          <button id="mlay" style="padding:7px 13px;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid #99F6E4;background:#F0FDFA;color:#115E59;">
+            ${S.mmLay==="rad"?"⊞ Kachel-Ansicht":"🕸️ Radial-Mindmap"}
+          </button>
+        </div>
+      </div>
+
+      ${showRadial ? `
+        <div class="card">
+          <div class="bet mb2">
+            <span class="tx-xs mut">Fahre über einen Bereich oder einen äusseren Knoten zum Auswählen (bleibt aktiv bis zum nächsten Knoten · Klick ins Zentrum setzt zurück).</span>
+            <div class="row tx-xs bld">
+              <span style="padding:2px 9px;border-radius:999px;background:#DCFCE7;color:#166534;">● Sicher</span>
+              <span style="padding:2px 9px;border-radius:999px;background:#FEF3C7;color:#92400E;">● Unsicher</span>
+              <span style="padding:2px 9px;border-radius:999px;background:#FEE2E2;color:#991B1B;">● Wiederholen</span>
+            </div>
+          </div>
+          <svg viewBox="0 0 ${vw} ${vh}" style="width:100%;max-height:600px;display:block;margin:0 auto;">
+            <ellipse cx="${cx}" cy="${cy}" rx="${rxGrp}" ry="${ryGrp}" fill="none" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+            <ellipse cx="${cx}" cy="${cy}" rx="${rxLeaf}" ry="${ryLeaf}" fill="none" stroke="#E2E8F0" stroke-dasharray="3 5"/>
+            ${radBaseLines}
+            ${radLeafGroups}
+            ${radGroups}
+            <g style="cursor:pointer;" onclick="icdMmReset()">
+              <circle cx="${cx}" cy="${cy}" r="54" fill="#0F172A" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="${cx}" y="${cy - 10}" text-anchor="middle" fill="#5EEAD4" font-size="10" font-weight="800" letter-spacing="1">ICD-10 KP1</text>
+              <text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">10 Gruppen</text>
+              <text x="${cx}" y="${cy + 21}" text-anchor="middle" fill="#CBD5E1" font-size="10" font-weight="600">60 Einträge</text>
+              <title>Auswahl zurücksetzen</title>
+            </g>
+            <g id="icd-mm-tip">${initTip}</g>
+          </svg>
+        </div>
+        <div id="icd-mm-below">${renderIcdRadBelowHtml()}</div>
+      ` : `
+        <div class="card">
+          <div class="bet mb3">
+            <h3 class="bld" style="font-size:0.94rem;color:#0F172A;">ICD-10 Einträge (${filtered.length} von 60)</h3>
+            <span class="tx-xs mut">Status wird automatisch gespeichert</span>
+          </div>
+          ${!filtered.length ? `<p class="tx-sm mut" style="text-align:center;padding:24px;">Keine Treffer für diesen Filter.</p>` : `
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;">
+              ${filtered.map(renderIcdCard).join("")}
+            </div>
+          `}
+        </div>
+      `}`;
 
     const mq = document.getElementById("mq");
     mq.oninput = e => { S.mmQ=e.target.value; rT1Ov(); const x=document.getElementById("mq"); x.focus(); x.setSelectionRange(x.value.length,x.value.length); };
-    b.querySelectorAll("[data-mb]").forEach(x => x.onclick = () => { S.mmB=x.dataset.mb; rT1Ov(); });
-    document.getElementById("ml").onchange = e => { S.mmL=e.target.value; rT1Ov(); };
-    document.getElementById("ms").onchange = e => { S.mmS=e.target.value; rT1Ov(); };
+    b.querySelectorAll("[data-msf]").forEach(x => x.onclick = () => { S.mmS=x.dataset.msf; rT1Ov(); });
     document.getElementById("mlay").onclick = () => { S.mmLay=S.mmLay==="rad"?"list":"rad"; saveS(); rT1Ov(); };
-    b.querySelectorAll("[data-g]").forEach(x => x.onclick = () => { S.mmGrp=x.dataset.g; S.mmQ=""; S.mmL="all"; S.mmS="all"; const f=ITEMS.find(d=>d.groupId===S.mmGrp); if (f) S.mmSel=f.id; saveS(); rT1Ov(); });
-    b.querySelectorAll("[data-ds]").forEach(x => x.onclick = () => { S.mmSel=Number(x.dataset.ds); saveS(); rT1Ov(); });
-    b.querySelectorAll("[data-st]").forEach(x => x.onclick = () => { const v=x.dataset.st; setSt(ad.id, S.st[ad.id]===v?"offen":v); rT1Ov(); });
   }
 
   function mkCkQ(blk) { return shuf(ITEMS.filter(d => blk==="all"||String(d.block)===blk).map(d => d.id)); }
   function rT1Ck() {
+    if (!S.ck.dir) S.ck.dir = "fwd";
     if (!S.ck.q.length) { S.ck.q=mkCkQ(S.ck.blk); S.ck.i=0; S.ck.r=1; saveS(); }
-    const b=document.getElementById("t1b"), c=S.ck, tot=c.q.length;
+    const b=document.getElementById("t1b"), c=S.ck, tot=c.q.length, isRev=c.dir==="rev";
     const rev = ITEMS.filter(d => (c.blk==="all"||String(d.block)===c.blk) && S.st[d.id]!=="sicher").map(d => d.id);
-    const bar = `<div class="card" style="max-width:780px;margin:0 auto 14px;"><div class="bet">
-      <div class="row">${[["all","Alle 60"],["2","Block 2"],["3","Block 3"],["4","Block 4"]].map(([k,l])=>`<button data-cb="${k}" class="btn btn-sm ${c.blk===k?"btn-p":""}">${l}</button>`).join("")}</div>
-      <div class="row">${rev.length?`<button id="ck-rn" class="btn btn-sm">🔁 Unsichere &amp; Wdh. (${rev.length})</button>`:""}<button id="ck-rs" class="btn btn-sm btn-er">↺ Reset</button></div>
-    </div></div>`;
+    const bar = `<div class="card" style="max-width:780px;margin:0 auto 14px;display:flex;flex-direction:column;gap:10px;">
+      <div class="bet">
+        <div class="row">${[["all","Alle 60"],["2","Block 2"],["3","Block 3"],["4","Block 4"]].map(([k,l])=>`<button data-cb="${k}" class="btn btn-sm ${c.blk===k?"btn-p":""}">${l}</button>`).join("")}</div>
+        <div class="row">${rev.length?`<button id="ck-rn" class="btn btn-sm">🔁 Unsichere &amp; Wdh. (${rev.length})</button>`:""}<button id="ck-rs" class="btn btn-sm btn-er">↺ Reset</button></div>
+      </div>
+      <div class="bet" style="padding-top:9px;border-top:1px solid var(--bd);">
+        <span class="tx-xs bld mut">Abfragerichtung:</span>
+        <div class="row" style="gap:6px;">
+          <button type="button" data-ckdir="fwd" style="padding:6px 12px;border-radius:10px;font-size:0.76rem;font-weight:700;cursor:pointer;border:1px solid ${!isRev?"#005A9C":"#CBD5E1"};background:${!isRev?"#005A9C":"#F8FAFC"};color:${!isRev?"#FFFFFF":"#475569"};">📝 Diagnose → Kriterien</button>
+          <button type="button" data-ckdir="rev" style="padding:6px 12px;border-radius:10px;font-size:0.76rem;font-weight:700;cursor:pointer;border:1px solid ${isRev?"#005A9C":"#CBD5E1"};background:${isRev?"#005A9C":"#F8FAFC"};color:${isRev?"#FFFFFF":"#475569"};">🔄 Kriterien → Diagnose</button>
+        </div>
+      </div>
+    </div>`;
 
     if (c.i >= tot) {
       b.innerHTML = bar + `<div class="card" style="max-width:560px;margin:0 auto;text-align:center;padding:28px;">
@@ -1332,35 +1609,82 @@
     const d=IMAP[c.q[c.i]], g=GMAP[d.groupId];
     let res = "";
     if (c.done) {
-      const ni=norm(c.inp), mat=d.kw.filter(k=>ni.includes(norm(k))), mis=d.kw.filter(k=>!ni.includes(norm(k))), st=S.st[d.id]||c.auto;
+      const st=S.st[d.id]||c.auto;
       const bg=st==="sicher"?"var(--okb)":st==="unsicher"?"var(--wnb)":"var(--erb)", bd=st==="sicher"?"#A7F3D0":st==="unsicher"?"#FDE68A":"#FECACA";
-      res = `<div class="mt3" style="background:${bg};border:1.5px solid ${bd};border-radius:12px;padding:14px;">
-        <div class="bet mb2"><strong class="tx-sm">Einstufung: ${st==="sicher"?"Sicher ✅":st==="unsicher"?"Unsicher ⚠️":"Wiederholen 🔁"}</strong><span class="bdg b-tm">⏱️ ${d.time}</span></div>
-        <div style="background:#FFF;border:1px solid var(--bd);border-radius:9px;padding:10px;" class="tx-sm mb2">${d.summary}</div>
-        <div class="tx-xs mb2"><strong>Erkannt (${mat.length}/${d.kw.length}):</strong> ${mat.join(", ")||"keine"} · <strong>Fehlend:</strong> ${mis.join(", ")||"—"}</div>
-        <div class="bet"><div class="row"><span class="tx-xs bld mut">Anpassen:</span>${[["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([v,l])=>`<button data-ov="${v}" class="btn btn-sm ${st===v?"btn-p":""}">${l}</button>`).join("")}</div><button id="ck-nx" class="btn btn-p">Weiter →</button></div>
-      </div>`;
+      if (isRev) {
+        res = `<div class="mt3" style="background:${bg};border:1.5px solid ${bd};border-radius:12px;padding:14px;">
+          <div class="bet mb2">
+            <strong class="tx-sm">Einstufung: ${st==="sicher"?"Sicher ✅":st==="unsicher"?"Unsicher ⚠️":"Wiederholen 🔁"}${c.tip&&st==="unsicher"?" (mit Gruppen-Hinweis)":""}</strong>
+            <span class="tx-xs bld" style="color:${g.color};">Block ${d.block} · ${g.short}</span>
+          </div>
+          <div style="background:#FFF;border:1px solid var(--bd);border-radius:9px;padding:11px;" class="mb2">
+            <div class="bet" style="gap:8px;margin-bottom:4px;">
+              <strong style="font-size:0.96rem;color:#0F172A;">${d.code} · ${d.name}</strong>
+              <span class="bdg b-tm">⏱️ ${d.time}</span>
+            </div>
+            <p class="tx-xs" style="color:#334155;line-height:1.5;margin:4px 0 0;">${d.summary}</p>
+            <p class="tx-xs mt2" style="color:#3730A3;"><strong>ICD-11:</strong> ${d.icd11}</p>
+          </div>
+          <div class="bet"><div class="row"><span class="tx-xs bld mut">Anpassen:</span>${[["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([v,l])=>`<button data-ov="${v}" class="btn btn-sm ${st===v?"btn-p":""}">${l}</button>`).join("")}</div><button id="ck-nx" class="btn btn-p">Weiter →</button></div>
+        </div>`;
+      } else {
+        const ni=norm(c.inp), mat=d.kw.filter(k=>ni.includes(norm(k))), mis=d.kw.filter(k=>!ni.includes(norm(k)));
+        res = `<div class="mt3" style="background:${bg};border:1.5px solid ${bd};border-radius:12px;padding:14px;">
+          <div class="bet mb2"><strong class="tx-sm">Einstufung: ${st==="sicher"?"Sicher ✅":st==="unsicher"?"Unsicher ⚠️":"Wiederholen 🔁"}</strong><span class="bdg b-tm">⏱️ ${d.time}</span></div>
+          <div style="background:#FFF;border:1px solid var(--bd);border-radius:9px;padding:10px;" class="tx-sm mb2">${d.summary}</div>
+          <div class="tx-xs mb2"><strong>Erkannt (${mat.length}/${d.kw.length}):</strong> ${mat.join(", ")||"keine"} · <strong>Fehlend:</strong> ${mis.join(", ")||"—"}</div>
+          <div class="bet"><div class="row"><span class="tx-xs bld mut">Anpassen:</span>${[["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([v,l])=>`<button data-ov="${v}" class="btn btn-sm ${st===v?"btn-p":""}">${l}</button>`).join("")}</div><button id="ck-nx" class="btn btn-p">Weiter →</button></div>
+        </div>`;
+      }
     }
-    b.innerHTML = bar + `<div class="card" style="max-width:780px;margin:0 auto;">
-      ${window.zhawTaskNav({ prevId: "ck-prev", skipId: "ck-skip", canPrev: c.i > 0, canSkip: c.i < tot - 1, label: `${c.i+1} / ${tot}` })}
-      <div class="bet tx-xs bld mut mb2"><span>Durchgang ${c.r} · ${c.i+1} / ${tot}</span><span>Block ${d.block} · ${g.short}</span></div>
-      <div class="pbar mb3"><div class="pfill" style="width:${Math.round(c.i/tot*100)}%"></div></div>
+
+    const promptHtml = isRev ? `
+      <div class="mb2">${lbdg(d.level)} <span class="tx-xs mut" style="margin-left:6px;">Welche ICD-10 Diagnose entspricht diesen Kernkriterien / diesem Erscheinungsbild?</span></div>
+      <blockquote class="bq mb3" style="border-left-color:#005A9C;">${d.revPrompt}</blockquote>
+      <div class="mb3">${c.tip?`<span class="bdg" style="background:${g.bg};color:${g.color};border-color:${g.bd};">Tipp: Block ${d.block} · ${g.name} (${g.code})</span>`:`<button id="ck-tp" class="btn btn-sm">💡 Störungsgruppe anzeigen</button>`}</div>
+      <div class="row" style="flex-wrap:nowrap;">
+        <input id="ck-in" type="text" value="${c.inp.replace(/"/g,"&quot;")}" ${c.done?"disabled":""} placeholder="ICD-10 Code ODER Diagnosename eintippen (z. B. F32.1, Hypomanie, PTBS)..." />
+        ${!c.done?`<button id="ck-go" class="btn btn-p" style="white-space:nowrap;">✓ Prüfen</button>`:""}
+      </div>
+      ${c.done?res:""}
+    ` : `
       <div style="text-align:center;margin-bottom:14px;">${lbdg(d.level)}<h2 class="bld mt2" style="font-size:1.35rem;">${d.code} · ${d.name}</h2>
         <div class="mt2">${c.tip?`<span class="bdg b-tm">Tipp: ${d.time}</span>`:`<button id="ck-tp" class="btn btn-sm">💡 Zeitkriterium anzeigen</button>`}</div></div>
       <textarea id="ck-in" ${c.done?"disabled":""} placeholder="Kernkriterien / Erscheinungsbild stichwortartig eingeben... (Strg+Enter)">${c.inp}</textarea>
       ${!c.done?`<div class="bet mt3"><span class="tx-xs mut">Stichwörter genügen.</span><button id="ck-go" class="btn btn-p">✓ Prüfen</button></div>`:res}
+    `;
+
+    b.innerHTML = bar + `<div class="card" style="max-width:780px;margin:0 auto;">
+      ${window.zhawTaskNav({ prevId: "ck-prev", skipId: "ck-skip", shuffleId: "ck-shuf", canPrev: c.i > 0, canSkip: c.i < tot - 1, canShuffle: tot > 1, label: `${c.i+1} / ${tot}` })}
+      <div class="bet tx-xs bld mut mb2"><span>Durchgang ${c.r} · ${c.i+1} / ${tot}</span><span>${isRev ? `Block ${d.block} · Umgekehrt-Modus` : `Block ${d.block} · ${g.short}`}</span></div>
+      <div class="pbar mb3"><div class="pfill" style="width:${Math.round(c.i/tot*100)}%"></div></div>
+      ${promptHtml}
     </div>`;
     bindCkBar(b, rev);
     const ckPrev=document.getElementById("ck-prev"); if (ckPrev) ckPrev.onclick=()=>{ if (c.i>0) { c.i--; c.inp=""; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); } };
     const ckSkip=document.getElementById("ck-skip"); if (ckSkip) ckSkip.onclick=()=>{ if (c.i<tot-1) { c.i++; c.inp=""; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); } };
+    const ckShuf=document.getElementById("ck-shuf"); if (ckShuf) ckShuf.onclick=()=>{ const cur=c.q[c.i]; c.q=window.zhawShuffleInPlace?window.zhawShuffleInPlace(c.q.slice(),cur):shuf(c.q); c.i=0; c.inp=""; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); toast("Reihenfolge gemischt 🔀"); };
     const tp=document.getElementById("ck-tp"); if (tp) tp.onclick=()=>{ c.tip=true; saveS(); rT1Ck(); };
-    const ta=document.getElementById("ck-in"); if (ta&&!c.done) { ta.focus(); ta.oninput=e=>{ c.inp=e.target.value; }; ta.onkeydown=e=>{ if (e.key==="Enter"&&(e.ctrlKey||e.metaKey)) evalCk(d); }; }
-    const go=document.getElementById("ck-go"); if (go) go.onclick=()=>evalCk(d);
+    const ta=document.getElementById("ck-in");
+    if (ta&&!c.done) {
+      ta.focus();
+      ta.oninput=e=>{ c.inp=e.target.value; };
+      ta.onkeydown=e=>{
+        if (isRev && e.key==="Enter") { e.preventDefault(); evalCkRev(d); }
+        else if (!isRev && e.key==="Enter" && (e.ctrlKey||e.metaKey)) evalCk(d);
+      };
+    }
+    const go=document.getElementById("ck-go"); if (go) go.onclick=()=> isRev ? evalCkRev(d) : evalCk(d);
     b.querySelectorAll("[data-ov]").forEach(x=>x.onclick=()=>{ setSt(d.id,x.dataset.ov); rT1Ck(); });
     const nx=document.getElementById("ck-nx"); if (nx) nx.onclick=()=>{ c.i++; c.inp=""; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); };
   }
   function bindCkBar(b, rev) {
-    b.querySelectorAll("[data-cb]").forEach(x=>x.onclick=()=>{ S.ck={blk:x.dataset.cb,q:mkCkQ(x.dataset.cb),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); });
+    b.querySelectorAll("[data-cb]").forEach(x=>x.onclick=()=>{ S.ck={blk:x.dataset.cb,dir:S.ck.dir||"fwd",q:mkCkQ(x.dataset.cb),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); });
+    b.querySelectorAll("[data-ckdir]").forEach(x=>x.onclick=()=>{
+      if (S.ck.dir === x.dataset.ckdir) return;
+      S.ck={...S.ck,dir:x.dataset.ckdir,inp:"",done:false,auto:null,tip:false};
+      saveS(); rT1Ck();
+    });
     const rn=document.getElementById("ck-rn"); if (rn) rn.onclick=()=>{ S.ck={...S.ck,q:shuf(rev),i:0,r:S.ck.r+1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); };
     const rs=document.getElementById("ck-rs"); if (rs) rs.onclick=()=>ask("Kriterien-Check zurücksetzen?","Auswahl wird neu gemischt.",()=>{ S.ck={...S.ck,q:mkCkQ(S.ck.blk),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); });
   }
@@ -1371,6 +1695,62 @@
     if (window.psychdleAwardXp) {
       if (st==="sicher") window.psychdleAwardXp(20, "Kriterien-Check", { correctDelta: 1 });
       else if (st==="unsicher") window.psychdleAwardXp(8, "Kriterien-Check (teilweise)");
+    }
+    setSt(d.id,st); hit(st==="sicher"); saveS(); rT1Ck();
+  }
+  function evalCkRev(d) {
+    const c=S.ck, raw=norm(c.inp);
+    let st="wiederholen";
+    if (raw.length>=2) {
+      const cleanCode = s => norm((s||"").replace(/[–—]/g,"-")).replace(/[\s-]+/g,"-").replace(/\s+/g,"");
+      const codeTargets = [d.code, ...d.aliases.filter(a=>/^f\d/i.test(a.trim()))].map(cleanCode);
+      const nameNoParen = norm(d.name.replace(/\([^)]*\)/g, " "));
+      const nameTargets = [norm(d.name), nameNoParen, ...d.aliases.map(norm).filter(a=>!/^f\d/.test(a))]
+        .filter(Boolean);
+      const expandedNames = [...new Set(nameTargets.flatMap(t => {
+        const list = [
+          t,
+          t.replace(/\bps\b/g, "persoenlichkeitsstoerung"),
+          t.replace(/\bpersoenlichkeitsstoerung\b/g, "ps"),
+          t.replace(/\bggw\.?\b/g, "gegenwaertig")
+        ];
+        if (d.groupId === "persoenlichkeit" && !t.includes("ps") && !t.includes("persoenlichkeitsstoerung") && t.length >= 5) {
+          list.push(t + " ps", t + " persoenlichkeitsstoerung");
+        }
+        return list.map(s=>s.replace(/\s+/g," ").trim());
+      }))];
+
+      if (/^f\d/.test(raw)) {
+        // Strict code matching so F32.0 does not falsely pass for F32.1
+        const cleanRaw = cleanCode(c.inp);
+        if (codeTargets.includes(cleanRaw)) {
+          st = c.tip ? "unsicher" : "sicher";
+        } else {
+          const root = cleanRaw.slice(0, 3);
+          if (codeTargets.some(t => t.slice(0, 3) === root)) st = "unsicher";
+        }
+      } else {
+        const rawVars = [...new Set([
+          raw,
+          raw.replace(/\bps\b/g, "persoenlichkeitsstoerung"),
+          raw.replace(/\bpersoenlichkeitsstoerung\b/g, "ps"),
+          raw.replace(/\bggw\.?\b/g, "gegenwaertig")
+        ].map(s=>s.replace(/\s+/g," ").trim()))];
+        if (expandedNames.some(t => rawVars.some(r => t === r || (t.length >= 4 && lev(r, t) <= (t.length >= 8 ? 2 : 1))))) {
+          st = c.tip ? "unsicher" : "sicher";
+        } else {
+          const stop = new Set(["stoerung","stoerungen","episode","allgemeine","kriterien","ohne","psychotische","symptome","psychose","typ","typus","beginn","durch","nach","bei","mit"]);
+          const sigWords = expandedNames.flatMap(t => t.split(" ")).filter(w => w.length >= 5 && !stop.has(w));
+          if (sigWords.some(w => rawVars.some(r => r.includes(w.slice(0, 6)) || (r.length >= 5 && w.includes(r))))) {
+            st = "unsicher";
+          }
+        }
+      }
+    }
+    c.done=true; c.auto=st;
+    if (window.psychdleAwardXp) {
+      if (st==="sicher") window.psychdleAwardXp(20, "Kriterien-Check (Umgekehrt)", { correctDelta: 1 });
+      else if (st==="unsicher") window.psychdleAwardXp(8, "Kriterien-Check (Umgekehrt · teilweise)");
     }
     setSt(d.id,st); hit(st==="sicher"); saveS(); rT1Ck();
   }
@@ -1417,7 +1797,7 @@
 
     const d = IMAP[st.q[st.i]], g = GMAP[d.groupId];
     b.innerHTML = `<div class="card" style="max-width:860px;margin:0 auto;">
-      ${window.zhawTaskNav({ prevId: "mx-prev", skipId: "mx-skip", canPrev: st.i > 0, canSkip: st.i < tot - 1, label: `${st.i+1} / ${tot}` })}
+      ${window.zhawTaskNav({ prevId: "mx-prev", skipId: "mx-skip", shuffleId: "mx-shuf", canPrev: st.i > 0, canSkip: st.i < tot - 1, canShuffle: tot > 1, label: `${st.i+1} / ${tot}` })}
       <div class="bet mb2">
         <span class="tx-xs bld mut">${codeOnly?"🟡 Stufe Mittel (Gruppencode)":"🟢 Stufe Leicht (Gruppenname)"} · ${st.i+1} / ${tot} · Treffer: ${st.h} · Fehler: ${st.err.length}</span>
         <div class="row">${st.err.length?`<button id="mxrn" class="btn btn-sm">🔁 Fehler (${st.err.length})</button>`:""}<button id="mxrs" class="btn btn-sm btn-er">↺ Reset</button></div>
@@ -1452,6 +1832,7 @@
 
     const mxPrev=document.getElementById("mx-prev"); if (mxPrev) mxPrev.onclick=()=>{ if (st.i>0) { st.i--; st.ans=false; st.ch=null; saveS(); rMxGroup(key,codeOnly); } };
     const mxSkip=document.getElementById("mx-skip"); if (mxSkip) mxSkip.onclick=()=>{ if (st.i<tot-1) { st.i++; st.ans=false; st.ch=null; saveS(); rMxGroup(key,codeOnly); } };
+    const mxShuf=document.getElementById("mx-shuf"); if (mxShuf) mxShuf.onclick=()=>{ const cur=st.q[st.i]; st.q=window.zhawShuffleInPlace?window.zhawShuffleInPlace(st.q.slice(),cur):shuf(st.q); st.i=0; st.ans=false; st.ch=null; saveS(); rMxGroup(key,codeOnly); toast("Reihenfolge gemischt 🔀"); };
     const rn=document.getElementById("mxrn"); if (rn) rn.onclick=()=>{ S[key]={q:shuf([...new Set(st.err)]),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMxGroup(key,codeOnly); };
     document.getElementById("mxrs").onclick=()=>ask("Matrix-Trainer zurücksetzen?","Alle 60 Störungen werden neu gemischt.",()=>{ S[key]={q:shuf(ITEMS.map(x=>x.id)),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMxGroup(key,codeOnly); });
     b.querySelectorAll("[data-mg]").forEach(x=>x.onclick=()=>{
@@ -1493,7 +1874,7 @@
     const ok2 = s.d2===d.d2, ok3 = s.d3===d.d3, ok4 = s.d4===d.d4, allOk = ok2 && ok3 && ok4;
 
     b.innerHTML = `<div class="card" style="max-width:780px;margin:0 auto;">
-      ${window.zhawTaskNav({ prevId: "h-prev", skipId: "h-skip", canPrev: s.i > 0, canSkip: s.i < tot - 1, label: `${s.i+1} / ${tot}` })}
+      ${window.zhawTaskNav({ prevId: "h-prev", skipId: "h-skip", shuffleId: "h-shuf", canPrev: s.i > 0, canSkip: s.i < tot - 1, canShuffle: tot > 1, label: `${s.i+1} / ${tot}` })}
       <div class="bet mb2">
         <span class="tx-xs bld mut">🔴 Stufe Schwer · Code-Baukasten · ${s.i+1} / ${tot} · Treffer: ${s.h} · Fehler: ${s.err.length}</span>
         <div class="row">${s.err.length?`<button id="hrn" class="btn btn-sm">🔁 Fehler (${s.err.length})</button>`:""}<button id="hrs" class="btn btn-sm btn-er">↺ Reset</button></div>
@@ -1538,6 +1919,7 @@
 
     const hPrev=document.getElementById("h-prev"); if (hPrev) hPrev.onclick=()=>{ if (s.i>0) { s.i--; s.ans=false; saveS(); rMxHard(); } };
     const hSkip=document.getElementById("h-skip"); if (hSkip) hSkip.onclick=()=>{ if (s.i<tot-1) { s.i++; s.ans=false; saveS(); rMxHard(); } };
+    const hShuf=document.getElementById("h-shuf"); if (hShuf) hShuf.onclick=()=>{ const cur=s.q[s.i]; s.q=window.zhawShuffleInPlace?window.zhawShuffleInPlace(s.q.slice(),cur):shuf(s.q); s.i=0; s.ans=false; saveS(); rMxHard(); toast("Reihenfolge gemischt 🔀"); };
     const rn=document.getElementById("hrn"); if (rn) rn.onclick=()=>{ S.mxH={q:shuf([...new Set(s.err)]),i:0,h:0,err:[],ans:false,d2:"3",d3:"0",d4:".0"}; saveS(); rMxHard(); };
     document.getElementById("hrs").onclick=()=>ask("Code-Baukasten zurücksetzen?","Alle 60 Einträge werden neu gemischt.",()=>{ S.mxH={q:shuf(ITEMS.map(x=>x.id)),i:0,h:0,err:[],ans:false,d2:"3",d3:"0",d4:".0"}; saveS(); rMxHard(); });
     document.getElementById("hd2").onchange=e=>{ s.d2=e.target.value; rMxHard(); };
@@ -1559,20 +1941,21 @@
     const nx=document.getElementById("hnx"); if (nx) nx.onclick=()=>{ s.i++; s.ans=false; saveS(); rMxHard(); };
   }
 
-  let f1g = { i:0, s:"F10", c:".0", ck:false, h:0 };
+  let f1g = { i:0, ord:null, s:"F10", c:".0", ck:false, h:0 };
   function rF1Into(targetId) {
     const b = document.getElementById(targetId);
+    if (!Array.isArray(f1g.ord) || f1g.ord.length !== F1_SCEN.length) f1g.ord = F1_SCEN.map((_, i) => i);
     if (f1g.i >= F1_SCEN.length) {
       b.innerHTML = `<div class="card" style="max-width:540px;margin:0 auto;text-align:center;padding:28px;">
         <div style="font-size:2.3rem;">⚗️</div><h3 class="bld mt2">Alle 10 F1-Szenarien gelöst!</h3>
         <p class="tx-sm mut mt2 mb3">Treffer: <strong>${f1g.h} / ${F1_SCEN.length}</strong></p>
         <button id="f1r" class="btn btn-p">↻ Neu starten</button></div>`;
-      document.getElementById("f1r").onclick=()=>{ f1g={i:0,s:"F10",c:".0",ck:false,h:0}; rF1Into(targetId); };
+      document.getElementById("f1r").onclick=()=>{ f1g={i:0,ord:shuf(F1_SCEN.map((_,i)=>i)),s:"F10",c:".0",ck:false,h:0}; rF1Into(targetId); };
       return;
     }
-    const sc=F1_SCEN[f1g.i], built=f1g.s+f1g.c, tgt=sc.s+sc.c, ok=built===tgt;
+    const sc=F1_SCEN[f1g.ord[f1g.i]], built=f1g.s+f1g.c, tgt=sc.s+sc.c, ok=built===tgt;
     b.innerHTML = `<div class="card" style="max-width:780px;margin:0 auto;">
-      ${window.zhawTaskNav({ prevId: "f1-prev", skipId: "f1-skip", canPrev: f1g.i > 0, canSkip: f1g.i < F1_SCEN.length - 1, label: `${f1g.i+1} / ${F1_SCEN.length}` })}
+      ${window.zhawTaskNav({ prevId: "f1-prev", skipId: "f1-skip", shuffleId: "f1-shuf", canPrev: f1g.i > 0, canSkip: f1g.i < F1_SCEN.length - 1, canShuffle: F1_SCEN.length > 1, label: `${f1g.i+1} / ${F1_SCEN.length}` })}
       <div class="bet tx-xs bld mut mb2"><span>⚗️ F1-Matrix (Substanz × Erscheinungsbild) · ${f1g.i+1} / ${F1_SCEN.length}</span><span>Treffer: ${f1g.h}</span></div>
       <div class="pbar mb3"><div class="pfill" style="width:${Math.round(f1g.i/F1_SCEN.length*100)}%"></div></div>
       <blockquote class="bq mb3">${sc.t}</blockquote>
@@ -1589,6 +1972,7 @@
       </div></div>`;
     const f1Prev=document.getElementById("f1-prev"); if (f1Prev) f1Prev.onclick=()=>{ if (f1g.i>0) { f1g.i--; f1g.ck=false; rF1Into(targetId); } };
     const f1Skip=document.getElementById("f1-skip"); if (f1Skip) f1Skip.onclick=()=>{ if (f1g.i<F1_SCEN.length-1) { f1g.i++; f1g.ck=false; rF1Into(targetId); } };
+    const f1Shuf=document.getElementById("f1-shuf"); if (f1Shuf) f1Shuf.onclick=()=>{ const cur=f1g.ord[f1g.i]; f1g.ord=window.zhawShuffleInPlace?window.zhawShuffleInPlace(f1g.ord.slice(),cur):shuf(f1g.ord); f1g.i=0; f1g.ck=false; rF1Into(targetId); toast("Szenarien gemischt 🔀"); };
     document.getElementById("f1s").onchange=e=>{ f1g.s=e.target.value; rF1Into(targetId); };
     document.getElementById("f1c").onchange=e=>{ f1g.c=e.target.value; rF1Into(targetId); };
     const go=document.getElementById("f1go"); if (go) go.onclick=()=>{
@@ -1647,7 +2031,7 @@
   function rLines() {
     const b=document.getElementById("t3b"), cnt=Object.keys(lg.lnk).length, h=lg.ev?lg.l.filter(x=>lg.lnk[x.id]===x.id).length:0;
     b.innerHTML = `<div class="card">
-      ${window.zhawTaskNav({ prevId: "lg-prev", skipId: "lg-skip", canPrev: lgIdx > 0, canSkip: true, label: `Runde ${lgIdx + 1}` })}
+      ${window.zhawTaskNav({ prevId: "lg-prev", skipId: "lg-skip", shuffleId: "lg-shuf", canPrev: lgIdx > 0, canSkip: true, label: `Runde ${lgIdx + 1}` })}
       <div class="bet tx-xs mut mb3"><span>Klicke links einen <strong>ICD-10-Code</strong> und rechts die passende <strong>Kernsymptomatik</strong>.</span><strong>Verbunden: ${cnt}/6</strong></div>
       <div id="lboard" class="lboard">
         <svg id="lsvg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;"></svg>
@@ -1665,6 +2049,7 @@
     </div>`;
     const lgPrev=document.getElementById("lg-prev"); if (lgPrev) lgPrev.onclick=()=>{ if (lgIdx>0) { lgIdx--; lg=lgHist[lgIdx]; rLines(); } };
     const lgSkip=document.getElementById("lg-skip"); if (lgSkip) lgSkip.onclick=()=>{ if (lgIdx<lgHist.length-1) { lgIdx++; lg=lgHist[lgIdx]; } else { initLg(); } rLines(); };
+    const lgShuf=document.getElementById("lg-shuf"); if (lgShuf) lgShuf.onclick=()=>{ initLg(); rLines(); toast("Neue Paare gemischt 🔀"); };
     b.querySelectorAll("[data-ll]").forEach(x=>x.onclick=()=>{ lg.sel=Number(x.dataset.ll); rLines(); });
     b.querySelectorAll("[data-lr]").forEach(x=>x.onclick=()=>{
       if (lg.sel===null) { toast("Zuerst links wählen","wn"); return; }
@@ -1750,7 +2135,7 @@
     }
     const q=DUELS[S.dOrd[S.dIdx]];
     b.innerHTML=`<div class="card" style="max-width:780px;margin:0 auto;">
-      ${window.zhawTaskNav({ prevId: "d-prev", skipId: "d-skip", canPrev: S.dIdx > 0, canSkip: S.dIdx < DUELS.length - 1, label: `${S.dIdx+1} / ${DUELS.length}` })}
+      ${window.zhawTaskNav({ prevId: "d-prev", skipId: "d-skip", shuffleId: "d-shuf", canPrev: S.dIdx > 0, canSkip: S.dIdx < DUELS.length - 1, canShuffle: DUELS.length > 1, label: `${S.dIdx+1} / ${DUELS.length}` })}
       <div class="bet mb2"><span class="tx-xs bld mut">DD-Duell ${S.dIdx+1}/${DUELS.length} · Treffer: ${S.dSc}</span><button id="dsh" class="btn btn-sm">↻ Neu mischen</button></div>
       <div class="pbar mb3"><div class="pfill" style="width:${Math.round(S.dIdx/DUELS.length*100)}%"></div></div>
       <span class="bdg mb2" style="background:var(--erb);color:var(--er);border-color:#FECACA;">⚔️ ${q.p}</span>
@@ -1769,7 +2154,9 @@
     </div>`;
     const dPrev=document.getElementById("d-prev"); if (dPrev) dPrev.onclick=()=>{ if (S.dIdx>0) { S.dIdx--; S.dAns=null; saveS(); rDuel(); } };
     const dSkip=document.getElementById("d-skip"); if (dSkip) dSkip.onclick=()=>{ if (S.dIdx<DUELS.length-1) { S.dIdx++; S.dAns=null; saveS(); rDuel(); } };
-    document.getElementById("dsh").onclick=()=>{ S.dOrd=shuf(DUELS.map((_,i)=>i)); S.dIdx=0; S.dSc=0; S.dAns=null; saveS(); rDuel(); };
+    const doShufDuel=()=>{ const cur=S.dOrd[S.dIdx]; S.dOrd=window.zhawShuffleInPlace?window.zhawShuffleInPlace(S.dOrd.slice(),cur):shuf(DUELS.map((_,i)=>i)); S.dIdx=0; S.dSc=0; S.dAns=null; saveS(); rDuel(); toast("Duelle gemischt 🔀"); };
+    const dShuf=document.getElementById("d-shuf"); if (dShuf) dShuf.onclick=doShufDuel;
+    document.getElementById("dsh").onclick=doShufDuel;
     b.querySelectorAll("[data-do]").forEach(x=>x.onclick=()=>{
       S.dAns=x.dataset.do; const ok=S.dAns===q.a;
       if (ok) {
@@ -1803,7 +2190,7 @@
       </div>`;
     }
     b.innerHTML=`<div class="card" style="max-width:780px;margin:0 auto;">
-      ${window.zhawTaskNav({ prevId: "ft-prev", skipId: "ft-skip", canPrev: f.i > 0, canSkip: f.i < tot - 1, label: `${f.i+1} / ${tot}` })}
+      ${window.zhawTaskNav({ prevId: "ft-prev", skipId: "ft-skip", shuffleId: "ft-shuf", canPrev: f.i > 0, canSkip: f.i < tot - 1, canShuffle: tot > 1, label: `${f.i+1} / ${tot}` })}
       <div class="bet mb2"><span class="tx-xs bld mut">Durchgang ${f.r} · Zitat ${f.i+1}/${tot} · Sicher: ${ITEMS.length-rev.length}/${ITEMS.length}</span>
         <div class="row">${rev.length&&rev.length<ITEMS.length?`<button id="frn" class="btn btn-sm">🔁 Unsichere &amp; Wdh. (${rev.length})</button>`:""}<button id="frst" class="btn btn-sm btn-er">↺ Reset</button></div></div>
       <div class="pbar mb3"><div class="pfill" style="width:${Math.round(f.i/tot*100)}%"></div></div>
@@ -1817,6 +2204,7 @@
     </div>`;
     const ftPrev=document.getElementById("ft-prev"); if (ftPrev) ftPrev.onclick=()=>{ if (f.i>0) { f.i--; f.inp=""; f.done=false; f.auto=null; f.tip=false; saveS(); rFt(); } };
     const ftSkip=document.getElementById("ft-skip"); if (ftSkip) ftSkip.onclick=()=>{ if (f.i<tot-1) { f.i++; f.inp=""; f.done=false; f.auto=null; f.tip=false; saveS(); rFt(); } };
+    const ftShuf=document.getElementById("ft-shuf"); if (ftShuf) ftShuf.onclick=()=>{ const cur=f.q[f.i]; f.q=window.zhawShuffleInPlace?window.zhawShuffleInPlace(f.q.slice(),cur):shuf(f.q); f.i=0; f.inp=""; f.done=false; f.auto=null; f.tip=false; saveS(); rFt(); toast("Zitate gemischt 🔀"); };
     const rn=document.getElementById("frn"); if (rn) rn.onclick=()=>{ S.ft={q:shuf(rev),i:0,r:f.r+1,inp:"",done:false,auto:null,tip:false}; saveS(); rFt(); };
     document.getElementById("frst").onclick=()=>ask("Freitext zurücksetzen?","Alle 60 Zitate werden neu gemischt.",()=>{ S.ftSt={}; S.ft={q:shuf(ITEMS.map(x=>x.id)),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rFt(); });
     const tp=document.getElementById("ftip"); if (tp) tp.onclick=()=>{ f.tip=true; saveS(); rFt(); };
@@ -2207,7 +2595,7 @@
 
       <div class="lab-grid">
         <div class="lab-card">
-          ${window.zhawTaskNav({ prevId: "lab-prev", skipId: "lab-skip", canPrev: S.labI > 0, canSkip: S.labI < total - 1, label: `Fall ${S.labI + 1} / ${total}` })}
+          ${window.zhawTaskNav({ prevId: "lab-prev", skipId: "lab-skip", shuffleId: "lab-shuf", canPrev: S.labI > 0, canSkip: S.labI < total - 1, canShuffle: total > 1, label: `Fall ${S.labI + 1} / ${total}` })}
           <div class="lab-card-head">
             <div class="lab-badges">
               <span class="lab-badge">${labEsc(c.block)}</span>
@@ -2298,6 +2686,17 @@
         rT5Lab();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
+    };
+    const labShuf = document.getElementById("lab-shuf");
+    if (labShuf) labShuf.onclick = () => {
+      const cur = S.labOrd[S.labI];
+      S.labOrd = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(S.labOrd.slice(), cur) : shuf(S.labOrd);
+      S.labI = 0;
+      saveS();
+      labRun.caseIdx = -1;
+      rT5Lab();
+      toast("Fälle gemischt 🔀");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     document.getElementById("lrst").onclick = () =>
@@ -2449,7 +2848,7 @@
     }
     const currentOpts = t.shuffledOpts[t.i];
     b.innerHTML=`<div class="card" style="max-width:760px;margin:0 auto;">
-      ${window.zhawTaskNav({ prevId: "ts-prev", skipId: "ts-skip", canPrev: t.i > 0, canSkip: t.i < tot - 1, label: `${t.i+1} / ${tot}` })}
+      ${window.zhawTaskNav({ prevId: "ts-prev", skipId: "ts-skip", shuffleId: "ts-shuf", canPrev: t.i > 0, canSkip: t.i < tot - 1, canShuffle: tot > 1, label: `${t.i+1} / ${tot}` })}
       <div class="bet mb2"><span class="tx-xs bld mut">Frage ${t.i+1}/${tot} · Treffer: ${t.h} · Tasten 1–4</span><button id="trs" class="btn btn-sm btn-er">↺ Alle 18 neu</button></div>
       <div class="pbar mb3"><div class="pfill" style="width:${Math.round(t.i/tot*100)}%"></div></div>
       <h3 class="bld mb3" style="font-size:1.05rem;">${q.q}</h3>
@@ -2461,6 +2860,7 @@
     </div>`;
     const tsPrev=document.getElementById("ts-prev"); if (tsPrev) tsPrev.onclick=()=>{ if (t.i>0) { t.i--; t.ans=false; t.ch=null; saveS(); rTime(); } };
     const tsSkip=document.getElementById("ts-skip"); if (tsSkip) tsSkip.onclick=()=>{ if (t.i<tot-1) { t.i++; t.ans=false; t.ch=null; saveS(); rTime(); } };
+    const tsShuf=document.getElementById("ts-shuf"); if (tsShuf) tsShuf.onclick=()=>{ const cur=t.q[t.i]; t.q=window.zhawShuffleInPlace?window.zhawShuffleInPlace(t.q.slice(),cur):shuf(t.q); t.i=0; t.ans=false; t.ch=null; t.shuffledOpts={}; saveS(); rTime(); toast("Fragen gemischt 🔀"); };
     document.getElementById("trs").onclick=rstTime;
     b.querySelectorAll("[data-to]").forEach(x=>x.onclick=()=>pickTime(Number(x.dataset.to)));
     const nx=document.getElementById("tnx"); if (nx) nx.onclick=nextTime;
@@ -2482,10 +2882,11 @@
 
   /* WICHTIGER FIX: DIE BEIDEN VERGLEICHSKÄSTCHEN ERST NACH BEANTWORTUNG DES QUICK-CHECKS! */
   function rI11() {
-    const b=document.getElementById("eb"), c=ICD11_CARDS[S.i11Idx], ans=S.i11Ans[S.i11Idx];
+    if (!Array.isArray(S.i11Ord) || S.i11Ord.length !== ICD11_CARDS.length) S.i11Ord = ICD11_CARDS.map((_, i) => i);
+    const b=document.getElementById("eb"), cardIdx=S.i11Ord[S.i11Idx], c=ICD11_CARDS[cardIdx], ans=S.i11Ans[cardIdx];
     const doneCnt = Object.keys(S.i11Ans).length;
     b.innerHTML=`<div class="card" style="max-width:780px;margin:0 auto;">
-      ${window.zhawTaskNav({ prevId: "i11p", skipId: "i11n", canPrev: S.i11Idx > 0, canSkip: S.i11Idx < ICD11_CARDS.length - 1, label: `Gruppe ${S.i11Idx+1} / ${ICD11_CARDS.length}` })}
+      ${window.zhawTaskNav({ prevId: "i11p", skipId: "i11n", shuffleId: "i11sh", canPrev: S.i11Idx > 0, canSkip: S.i11Idx < ICD11_CARDS.length - 1, canShuffle: ICD11_CARDS.length > 1, label: `Gruppe ${S.i11Idx+1} / ${ICD11_CARDS.length}` })}
       <div class="bet mb3">
         <span class="bdg b-kr">${doneCnt} / ${ICD11_CARDS.length} beantwortet</span>
         <button id="i11r" class="btn btn-sm btn-er">↺ Reset</button>
@@ -2515,9 +2916,15 @@
     </div>`;
     document.getElementById("i11p").onclick=()=>{ S.i11Idx--; saveS(); rI11(); };
     document.getElementById("i11n").onclick=()=>{ S.i11Idx++; saveS(); rI11(); };
+    const i11sh=document.getElementById("i11sh"); if (i11sh) i11sh.onclick=()=>{
+      S.i11Ord = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(S.i11Ord.slice(), cardIdx) : shuf(S.i11Ord);
+      S.i11Idx = 0;
+      if (doneCnt >= ICD11_CARDS.length) S.i11Ans = {};
+      saveS(); rI11(); toast("Gruppen gemischt 🔀");
+    };
     document.getElementById("i11r").onclick=()=>ask("ICD-11 Wandel-Check zurücksetzen?","Alle 10 Quick-Checks werden wieder geschlossen.",()=>{ S.i11Ans={}; S.i11Idx=0; saveS(); rI11(); });
     b.querySelectorAll("[data-io]").forEach(x=>x.onclick=()=>{
-      const oi=Number(x.dataset.io); S.i11Ans[S.i11Idx]=oi;
+      const oi=Number(x.dataset.io); S.i11Ans[cardIdx]=oi;
       if (oi===c.a && window.psychdleAwardXp) window.psychdleAwardXp(15, "ICD-11 Wandel", { correctDelta: 1 });
       hit(oi===c.a); saveS(); rI11();
     });
@@ -2692,7 +3099,7 @@
     }
 
     b.innerHTML = bar + `<div class="card" style="max-width:820px;margin:0 auto;">
-      ${window.zhawTaskNav({ prevId: "mc-prev", skipId: "mc-skip", canPrev: m.i > 0, canSkip: m.i < tot - 1, label: `Frage ${m.i + 1} / ${tot}` })}
+      ${window.zhawTaskNav({ prevId: "mc-prev", skipId: "mc-skip", shuffleId: "mc-shuf", canPrev: m.i > 0, canSkip: m.i < tot - 1, canShuffle: tot > 1, label: `Frage ${m.i + 1} / ${tot}` })}
       <div class="bet mb2">
         <div class="row">
           <span class="tx-xs bld mut">Frage ${m.i + 1} / ${tot} · ${labEsc(q.b)}</span>
@@ -2721,6 +3128,13 @@
         m.i++; m.ans = false; m.ch = null; m.sel = []; m.matchSel = {}; m.lastOk = false;
         saveS(); rMc();
       }
+    };
+    const mcShuf = document.getElementById("mc-shuf");
+    if (mcShuf) mcShuf.onclick = () => {
+      const cur = m.q[m.i];
+      m.q = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(m.q.slice(), cur) : shuf(m.q);
+      m.i = 0; m.ans = false; m.ch = null; m.sel = []; m.matchSel = {}; m.lastOk = false; m.shuffledOpts = {};
+      saveS(); rMc(); toast("Fragen gemischt 🔀");
     };
 
     if (q.type === "single") {

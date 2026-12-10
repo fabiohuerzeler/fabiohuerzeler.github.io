@@ -65,6 +65,203 @@
       box-shadow: 0 0 0 3px #0D9488 inset !important;
       background-color: #F0FDFA !important;
     }
+
+    /* =====================================================================
+       TAB 5: ORIGINAL-QUIZ E-LERNEINHEIT 1 (ICDDLE-LAYOUT: SINGLE / MULTI / ZUORDNUNG / LÜCKENTEXT)
+       ===================================================================== */
+    #sec-basics .ex-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      max-width: 820px;
+      margin: 0 auto 14px;
+    }
+    #sec-basics .ex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    #sec-basics .ex-bet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    #sec-basics .ex-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 8px 14px; border-radius: 10px; border: 1.5px solid #CBD5E1;
+      background: #FFFFFF; color: #0F172A; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; transition: 0.14s;
+    }
+    #sec-basics .ex-btn:hover:not(:disabled) { background: #F1F5F9; border-color: #94A3B8; }
+    #sec-basics .ex-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    #sec-basics .ex-btn-p { background: #4F46E5; border-color: #4F46E5; color: #FFFFFF; }
+    #sec-basics .ex-btn-p:hover:not(:disabled) { background: #4338CA; border-color: #4338CA; }
+    #sec-basics .ex-btn-er { background: #FEF2F2; border-color: #FECACA; color: #DC2626; }
+    #sec-basics .ex-btn-er:hover:not(:disabled) { background: #FEE2E2; border-color: #FCA5A5; }
+    #sec-basics .ex-btn-hint { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+    #sec-basics .ex-btn-hint:hover:not(:disabled) { background: #FEF3C7; border-color: #FCD34D; }
+    #sec-basics .ex-btn-sm { padding: 5px 10px; font-size: 0.74rem; border-radius: 8px; }
+
+    #sec-basics .ex-bdg {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px;
+      font-size: 0.68rem; font-weight: 800; border: 1px solid transparent;
+    }
+    #sec-basics .ex-b-bi { background: #F0FDFA; color: #115E59; border-color: #99F6E4; }
+    #sec-basics .ex-b-kr { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; }
+    #sec-basics .ex-b-tm { background: #FFFBEB; color: #92400E; border-color: #FDE68A; }
+    #sec-basics .ex-b-cl { background: #F5F3FF; color: #5B21B6; border-color: #DDD6FE; }
+
+    #sec-basics .ex-pbar { width: 100%; height: 8px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    #sec-basics .ex-pfill { height: 100%; background: linear-gradient(90deg, #4F46E5, #14B8A6); transition: width 0.25s; }
+
+    #sec-basics .ex-ctx {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-left: 4px solid #4F46E5;
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: #1E293B;
+    }
+    #sec-basics .ex-ctx-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #3730A3;
+      margin-bottom: 5px;
+    }
+    #sec-basics .ex-opt {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    #sec-basics .ex-opt:hover:not(:disabled) { border-color: #818CF8; background: #FFFFFF; }
+    #sec-basics .ex-opt.sel { border-color: #4F46E5; background: #EEF2FF; }
+    #sec-basics .ex-opt.ok { border-color: #059669; background: #ECFDF5; color: #065F46; }
+    #sec-basics .ex-opt.er { border-color: #DC2626; background: #FEF2F2; color: #991B1B; }
+    #sec-basics .ex-opt.miss { border-color: #D97706; background: #FFFBEB; color: #92400E; }
+    #sec-basics .ex-opt.dim { opacity: 0.48; }
+    #sec-basics .ex-opt-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      line-height: 1.45;
+    }
+    #sec-basics .ex-chk {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      border: 2px solid #94A3B8;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: #FFFFFF;
+    }
+    #sec-basics .ex-opt.sel .ex-chk { background: #4F46E5; border-color: #4F46E5; }
+    #sec-basics .ex-opt.ok .ex-chk { background: #059669; border-color: #059669; }
+    #sec-basics .ex-opt.er .ex-chk { background: #DC2626; border-color: #DC2626; }
+    #sec-basics .ex-opt.miss .ex-chk { background: #D97706; border-color: #D97706; }
+    #sec-basics .ex-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    #sec-basics .ex-match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #sec-basics .ex-match-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid #E2E8F0;
+      background: #F8FAFC;
+    }
+    #sec-basics .ex-match-row.ok { background: #ECFDF5; border-color: #6EE7B7; }
+    #sec-basics .ex-match-row.er { background: #FEF2F2; border-color: #FCA5A5; }
+    #sec-basics .ex-match-left { font-size: 0.83rem; font-weight: 600; color: #0F172A; line-height: 1.45; }
+    #sec-basics .ex-match-row select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #0F172A;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+    #sec-basics .ex-match-row select:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+    #sec-basics .ex-match-row.ok select { border-color: #10B981; background: #FFFFFF; color: #065F46; }
+    #sec-basics .ex-match-row.er select { border-color: #EF4444; background: #FFFFFF; color: #991B1B; }
+    #sec-basics .ex-match-sol { font-size: 0.75rem; font-weight: 700; color: #065F46; margin-top: 5px; line-height: 1.4; }
+    @media (max-width: 720px) {
+      #sec-basics .ex-match-row { grid-template-columns: 1fr; }
+    }
+
+    #sec-basics .ex-cloze-box {
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.86rem;
+      line-height: 1.75;
+      color: #0F172A;
+    }
+    #sec-basics .ex-cloze-line {
+      font-weight: 500;
+    }
+    #sec-basics .ex-cloze-sel {
+      display: inline-block;
+      vertical-align: baseline;
+      padding: 4px 9px;
+      margin: 2px 3px;
+      border-radius: 8px;
+      border: 1.5px solid #A5B4FC;
+      background: #FFFFFF;
+      color: #1E1B4B;
+      font-size: 0.82rem;
+      font-weight: 700;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    #sec-basics .ex-cloze-sel:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+    #sec-basics .ex-cloze-sel.ok { border-color: #059669; background: #ECFDF5; color: #065F46; }
+    #sec-basics .ex-cloze-sel.er { border-color: #DC2626; background: #FEF2F2; color: #991B1B; }
+    #sec-basics .ex-cloze-sol {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 4px;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: #D1FAE5;
+      color: #065F46;
+      font-size: 0.74rem;
+      font-weight: 800;
+      vertical-align: baseline;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -280,9 +477,113 @@
     [100,12,"Pflegebedürftigkeit","SF","Bei basalen Aktivitäten des täglichen Lebens auf fremde Hilfe angewiesen.",["basale","alltag","hilfe","pflege","ankleiden","essen"],["pflegebedürftigkeit","pflegebedürftig"],"Der Patient kann sich morgens nicht mehr selbstständig waschen oder anziehen und benötigt Hilfe bei den Mahlzeiten."]
   ];
 
+  const REV_PROMPTS = {
+    1: "«Quantitative Herabsetzung von Wachheit und Vigilanz – reichend von leichter Benommenheit über ausgeprägte Schläfrigkeit bis hin zur vollständigen Reaktionslosigkeit.»",
+    2: "«Qualitative Beeinträchtigung der geistigen Klarheit: Die betroffene Person wirkt verworren, kann Eindrücke nicht mehr sinnvoll einordnen und erfasst Zusammenhänge der Umgebung nicht mehr.»",
+    3: "«Das gesamte Erleben und Verhalten ist tunnelartig auf wenige innere oder äussere Inhalte fokussiert, während die Ansprechbarkeit auf sonstige Aussenreize deutlich herabgesetzt ist.»",
+    4: "«Subjektives Erleben einer veränderten Wahrnehmungsqualität, bei dem Sinnesreize, Farben und die gesamte Umgebung ungewöhnlich hell, überklar oder deutlich intensiver als üblich erscheinen.»",
+    5: "«Kalendarische Angaben wie aktuelles Datum, Wochentag, Monat, Jahr oder Jahreszeit können im Gespräch nicht korrekt genannt werden.»",
+    6: "«Die betroffene Person weiss nicht, in welcher Stadt, in welchem Gebäude oder in welcher Klinik sie sich aktuell befindet – abzugrenzen vom Nicht-Zurechtfinden im Raum.»",
+    7: "«Der aktuelle Sinnzusammenhang des Geschehens – etwa Anlass des Gesprächs oder Rolle der anwesenden Fachpersonen – wird nicht richtig erfasst.»",
+    8: "«Zentrale autobiografische Grunddaten wie der eigene Name, das Alter, der Geburtstag oder grundlegende Lebensfakten werden nicht mehr gewusst.»",
+    9: "«Schwierigkeit, Äusserungen, Texte oder Fragen in ihrer eigentlichen Bedeutung zu erfassen – einschliesslich eines rein wörtlichen Verständnisses von Sprichwörtern.»",
+    10: "«Verminderte Fähigkeit, die Aufmerksamkeit ausdauernd auf eine Tätigkeit oder ein Thema gerichtet zu halten, ohne rasch abzuschweifen oder den Fokus zu verlieren.»",
+    11: "«Herabgesetzte Fähigkeit, neu aufgenommene Informationen über eine kurze Zeitspanne von rund 10 Minuten im Kopf zu behalten und wiederzugeben.»",
+    12: "«Herabgesetzte Fähigkeit, Inhalte über mehr als 10 Minuten hinweg zu speichern oder abzurufen – einschliesslich Erinnerungslücken, Störungen der zeitlichen Einordnung sowie des Zurechtfindens im Raum.»",
+    13: "«Bestehende Erinnerungslücken werden unbewusst mit wechselnden, frei erfundenen Einfällen ausgefüllt, die von der betroffenen Person selbst für real gehalten werden.»",
+    14: "«Qualitative Verfälschungen oder Täuschungen des Erinnerns, darunter Vertrautheits- oder Fremdheitsillusionen (Déjà-vu, Jamais-vu), plötzlich einschiessende Erinnerungsbilder oder falsche Erinnerungen.»",
+    15: "«Rein subjektives Erleben, der eigene Denkfluss sei gebremst, zäh oder müsse gegen einen spürbaren inneren Widerstand vorangetrieben werden – auch wenn das Sprechen von aussen flüssig wirkt.»",
+    16: "«Von aussen klar beobachtbares, auffällig schleppendes und verzögertes Denk- und Sprechtempo mit langen Pausen im Gesprächsverlauf.»",
+    17: "«Nebensächliche Details werden nicht vom Wesentlichen getrennt; die Schilderung verliert sich in Ausschweifungen, erreicht am Ende aber dennoch den inhaltlichen Zusammenhang.»",
+    18: "«Der inhaltliche Umfang des Denkens ist stark begrenzt; die Person bleibt thematisch an einem einzigen oder ganz wenigen Inhalten verhaftet und kehrt immer wieder dorthin zurück.»",
+    19: "«Sinnloses, starres Haftenbleiben an zuvor gebrauchten Wörtern, Formulierungen oder Angaben, die auch bei völlig neuen Fragen unpassend wiederholt werden.»",
+    20: "«Subjektiv erlebtes, anhaltendes und ergebnisloses Kreisen um meist belastende Probleme oder Sorgen, ohne zu einer Lösung zu gelangen.»",
+    21: "«Subjektiv erlebter starker Druck zahlloser, rasch einschiessender und unbeherrschbarer Einfälle, die sich gleichzeitig und unaufhaltsam im Kopf stauen.»",
+    22: "«Beobachtbare starke Vermehrung von Einfällen ohne straffe Zielvorstellung, wobei das Gespräch durch lockere Assoziationen sprunghaft «von Hölzchen auf Stöckchen» gleitet.»",
+    23: "«Eine gestellte Frage wird nachweislich korrekt verstanden, die gegebene Antwort steht jedoch in keinerlei inhaltlichem Zusammenhang zu ihr.»",
+    24: "«Plötzlicher, abrupter Abbruch eines zuvor flüssigen Gedankenganges mitten im Satz, ohne dass ein äusserer oder erkennbarer Grund vorliegt.»",
+    25: "«Das Denken und Sprechen verliert jeden nachvollziehbaren logischen oder grammatikalischen Zusammenhang und zerfällt im Extremfall in unverständliche Wort- und Satzbruchstücke.»",
+    26: "«Bildung völlig neuer, eigenwilliger Wörter oder semantisch unkonventionelle Verwendung bekannter Begriffe mit rein privater, für andere unverständlicher Bedeutung.»",
+    27: "«Das Verhalten anderer Menschen wird anhaltend ängstlich-unsicher oder feindselig auf die eigene Person bezogen, ohne dass bereits eine unkorrigierbare Realitätsverkennung vorliegt.»",
+    28: "«Ängstlich geprägte Beobachtung des eigenen Körpers mit übermässiger, unangemessener Befürchtung, an einer ernsthaften Erkrankung zu leiden oder zu erkranken – rational jedoch grundsätzlich noch erreichbar.»",
+    29: "«An bestimmte Objekte oder Situationen gebundene, von der Person selbst als übertrieben erkannte starke Furcht, die ausgeprägtes Vermeidungsverhalten nach sich zieht.»",
+    30: "«Wiederkehrend sich aufdrängende, als eigen erkannte und zugleich als unsinnig oder quälend empfundene Vorstellungen oder Denkinhalte, gegen die innerer Widerstand geleistet wird.»",
+    31: "«Wiederkehrend sich aufdrängende, als eigen erlebte Handlungstendenzen oder Dranggefühle (oft aggressiver oder beschämender Art), gegen deren Ausführung innerer Widerstand besteht.»",
+    32: "«Wiederkehrende, häufig streng ritualisierte Tätigkeiten (z. B. wiederholtes Kontrollieren oder Waschen), die trotz Einsicht in ihre Unsinnigkeit gegen inneren Widerstand ausgeführt werden.»",
+    33: "«Diffuse, ahnungsvolle und unheimliche Gespanntheit im Vorfeld einer Realitätsverkennung – das schwer greifbare Gefühl, «etwas Entscheidendes liege in der Luft».»",
+    34: "«Einer realen, sensorisch völlig korrekt erfassten Sinneswahrnehmung wird unvermittelt eine unkorrigierbare, meist auf sich selbst bezogene abnorme Sonderbedeutung zugeschrieben.»",
+    35: "«Spontan und ohne äusseren Wahrnehmungsanlass neu auftauchende, subjektiv völlig gewisse und durch Gegenargumente unkorrigierbare Fehlüberzeugung.»",
+    36: "«Über längere Zeit überdauernde, innerlich verfestigte und durch Realitätsprüfung nicht korrigierbare Fehlüberzeugungen.»",
+    37: "«Einzelne unkorrigierbare Fehlüberzeugungen werden logisch oder paralogisch detailreich miteinander verknüpft und zu einem in sich geschlossenen gedanklichen Gebäude ausgebaut.»",
+    38: "«Ausmass der emotionalen Beteiligung, affektiven Erregung und Handlungsantriebskraft, die mit einer unkorrigierbaren Fehlüberzeugung einhergehen.»",
+    39: "«Unkorrigierbare Fehlüberzeugung, alltägliche Ereignisse, zufällige Gesten oder Medieninhalte seien als persönliche Botschaften oder Signale direkt an das eigene Ich gerichtet.»",
+    40: "«Unkorrigierbare subjektive Gewissheit, Ziel gezielter Feindseligkeiten, Überwachung, Bespitzelung, Intrigen oder schädlicher Absichten anderer zu sein.»",
+    41: "«Unkorrigierbare, allen Gegenbeweisen trotzende Fehlüberzeugung, von der Partnerin oder dem Partner hintergangen und betrogen zu werden.»",
+    42: "«Unkorrigierbare, durch Realitätsprüfung nicht erschütterbare Gewissheit, unverzeihliche Verfehlungen oder schwere Sünden auf sich geladen zu haben und Unheil zu verursachen.»",
+    43: "«Unkorrigierbare, trotz objektiver Gegenbeweise bestehende Gewissheit, vor dem unmittelbaren finanziellen Ruin zu stehen und völlig mittellos zu sein.»",
+    44: "«Unkorrigierbare, auch durch unauffällige medizinische Befunde nicht zu erschütternde Gewissheit, an einer schweren oder tödlichen körperlichen Erkrankung zu leiden.»",
+    45: "«Unkorrigierbare, realitätsferne Selbstüberhöhung mit der festen Gewissheit überragender Macht, aussergewöhnlicher Fähigkeiten oder einer auserwählten Mission.»",
+    46: "«Unkorrigierbare Fehlüberzeugungen zu Themen ausserhalb der sieben klassischen Inhaltsbereiche – etwa die Gewissheit, heimlich von einer Prominenten geliebt zu werden, nicht mehr zu existieren oder bizarre Vorstellungen.»",
+    47: "«Verfälschte Wahrnehmung bzw. Verkennung eines tatsächlich real vorhandenen äusseren Reizes oder Gegenstandes (z. B. im Halbdunkel).»",
+    48: "«Wahrnehmung artikulierter menschlicher Sprache (Phoneme) ohne entsprechende externe Reizquelle – etwa kommentierend, dialogisierend oder imperativ.»",
+    49: "«Wahrnehmung unartikulierter Geräusche, Klänge oder Laute wie Klopfen, Zischen oder Klirren ohne jede reale äussere Quelle.»",
+    50: "«Seheindrücke von Gestalten, Objekten, Lichtblitzen oder dem eigenen Doppelgänger (Heautoskopie) ohne real vorhandene äussere Reizquelle.»",
+    51: "«Berührungs- oder Hautmissempfindungen sowie abnorme innere Leibsensationen (z. B. Kribbeln oder elektrische Ströme) ohne reale äussere oder organische Reizquelle.»",
+    52: "«Olfaktorische oder gustatorische Sinneseindrücke (z. B. Schwefel, Gift oder Metall), ohne dass eine entsprechende reale Substanz oder Quelle vorhanden ist.»",
+    53: "«Die äussere Umgebung, vertraute Räume oder das Zeiterleben erscheinen eigenartig unwirklich, fremdartig, entrückt oder «wie eine künstliche Kulisse bzw. ein Film».»",
+    54: "«Die eigene Person, das eigene Spiegelbild oder einzelne Gliedmassen werden als fremd, unwirklich, mechanisch oder nicht mehr recht zu sich selbst gehörig erlebt.»",
+    55: "«Subjektives Erleben, die Grenzen des eigenen Kopfes seien durchlässig, sodass andere Menschen die eigenen Denkinhalte unmittelbar mithören oder mitlesen können.»",
+    56: "«Subjektives Erleben, eine fremde äussere Macht nehme oder sauge einem die eigenen Denkinhalte aktiv aus dem Kopf weg.»",
+    57: "«Subjektives Erleben, bestimmte Denkinhalte im eigenen Kopf stammten nicht von einem selbst, sondern würden von aussen gemacht, gesteuert oder eingepflanzt.»",
+    58: "«Subjektives Erleben, dass eigene Gefühle, Absichten, Bewegungen oder Körperfunktionen nicht selbst bestimmt, sondern von aussen gemacht oder ferngesteuert werden.»",
+    59: "«Von aussen sichtbar staunend-hilfloser Gesichtsausdruck und Affekt einer Person, die das Geschehen um sich herum nicht mehr schlüssig einordnen kann.»",
+    60: "«Subjektiv quälend erlebte Abnahme bis zum vollständigen Verlust der eigenen emotionalen Resonanz – ein Zustand seelischer Versteinerung und völligen Ausbleibens jeglicher emotionaler Regung.»",
+    61: "«Von aussen beobachtbare Verringerung der Anzahl bzw. des Spektrums gezeigter emotionaler Regungen in Mimik, Gestik und Stimmführung.»",
+    62: "«Herabgesetztes körpernahes Empfinden von physischer und geistiger Spannkraft und Lebendigkeit – erlebt als tiefe Schlappheit, Bleischwere oder Ausgelaugtheit.»",
+    63: "«Anhaltend negativ getönte, traurige, gedrückte und niedergeschlagene Stimmungslage.»",
+    64: "«Ausgeprägt pessimistische Zukunftserwartung ohne jeden Glauben an eine positive Veränderung oder Perspektive.»",
+    65: "«Dauerhafte, nicht an ein einzelnes Objekt gebundene furchtsame Grundstimmung und diffuse Besorgnis.»",
+    66: "«Übersteigertes subjektives Wohlbefinden mit ungewohnter, überschwänglicher Heiterkeit und unrealistischer Zuversicht.»",
+    67: "«Anhaltend missmutige, übellaunige, mürrische und nörgelnd-unzufriedene Verstimmtheit.»",
+    68: "«Unangemessen rasch und heftig einschiessende Ärger- oder Aggressionsbereitschaft schon bei geringen Anlässen («Knistern» in der Atmosphäre).»",
+    69: "«Rein subjektiv erlebte starke Nervosität, Aufgedrehtheit, Gespanntheit oder Getriebenheit im seelischen Erleben – auch bei äusserlich ruhiger Haltung.»",
+    70: "«Von aussen beobachtbares, übermässig ausdrucksstark und pathetisch vorgetragenes Leiden mit anhaltendem Stöhnen, Seufzen und Wehklagen.»",
+    71: "«Subjektiv stark herabgesetztes Vertrauen in die eigene Leistungsfähigkeit, Kompetenz oder den eigenen persönlichen Wert.»",
+    72: "«Subjektiv positiv erlebte Überzeugung aussergewöhnlicher eigener Stärke, Klugheit, Leistungsfähigkeit und Überlegenheit – noch ohne realitätsfernen Realitätsverlust.»",
+    73: "«Quälendes subjektives Empfinden, Fehler begangen, versagt oder moralisch verwerflich gehandelt zu haben – begleitet von nagender Reue und Selbstanklage, aber grundsätzlich noch rational relativierbar.»",
+    74: "«Leidend erlebte subjektive Sorge, die eigenen finanziellen Mittel reichten bald nicht mehr für den Lebensunterhalt – rational jedoch noch zugänglich.»",
+    75: "«Gleichzeitiges Nebeneinander zweier gegensätzlicher, einander widersprechender Gefühlsregungen oder Handlungstendenzen gegenüber demselben Objekt oder derselben Person.»",
+    76: "«Sichtbarer Gefühlsausdruck und berichteter Erlebnisinhalt klaffen unpassend auseinander – etwa fröhliches Lachen beim Schildern eines schweren Verlustes.»",
+    77: "«Auffällig rascher, häufiger und abrupter Stimmungswechsel zwischen sehr unterschiedlichen Gefühlslagen innerhalb kurzer Zeit.»",
+    78: "«Schon auf minimalen emotionalen Anstoss hin brechen Gefühlsregungen überschiessend hervor und können willentlich nicht mehr zurückgehalten oder gesteuert werden.»",
+    79: "«Beobachtbar deutlich eingeschränkte emotionale Modulations- und Schwingungsfähigkeit: Der Gesichtsausdruck verharrt mit geringer Amplitude, unabhängig von wechselnden Gesprächsthemen.»",
+    80: "«Ausgeprägter Mangel an Energie, Eigeninitiative und Interesse bis hin zur vollständigen Bewegungslosigkeit (Stupor).»",
+    81: "«Subjektiv erlebte Blockierung oder Bremsung der eigenen Energie und Handlungsausführung bei grundsätzlich erhaltener Absicht («würde gerne, aber es kostet enorme Überwindung»).»",
+    82: "«Deutliche Zunahme an Energie, Tatendrang, Eigeninitiative und zielgerichteter Aktivität bis hin zur rastlosen Aktivitätsflut.»",
+    83: "«Von aussen klar sichtbare, gesteigerte und ungerichtete Bewegungsaktivität wie dauerndes Fusswippen, Händeringen oder zielloses Auf- und Abgehen.»",
+    84: "«Qualitativ abnorme komplexe Bewegungs- oder Sprachmuster – darunter Stereotypien, automatisches Nachsprechen (Echolalie), Nachahmen (Echopraxie), Tics oder wächsernes Verharren (Katalepsie).»",
+    85: "«Gekünstelt wirkende, verstiegene, verschrobene oder übertrieben verschnörkelte Bewegungen, Gestik, Mimik oder Ausdrucksweise.»",
+    86: "«Übertrieben darstellerisches, effektvoll-bühnenreifes Ausdrucksverhalten, das auf Wirkung beim Gegenüber zielt (einschliesslich bewusster Symptomverstärkung).»",
+    87: "«Ausgeprägte Wortkargheit bis hin zum völligen Verstummen und Nichtsprechen bei hellwachem Bewusstsein (einschliesslich Sprachverarmung).»",
+    88: "«Stark beschleunigter, unaufhörlicher Redefluss ohne Punkt und Komma, der sich im Gespräch kaum unterbrechen lässt.»",
+    89: "«Regelhafte tageszeitliche Zuspitzung der psychischen Beschwerden in den ersten Stunden nach dem Aufwachen.»",
+    90: "«Regelhafte tageszeitliche Verschärfung der Symptomatik und Belastung gegen Tagesende.»",
+    91: "«Regelhafte tageszeitliche Linderung und spürbare Aufhellung der Beschwerden gegen Tagesende.»",
+    92: "«Von der betroffenen Person selbst ausgehende Abwendung von zwischenmenschlichen Kontakten und zunehmende Selbstisolation.»",
+    93: "«Deutliche Zunahme meist oberflächlicher, rasch wechselnder und teils distanzlos-aufdringlicher Kontaktaufnahmen zu anderen Menschen.»",
+    94: "«Feindseliges, angriffslustiges oder drohendes Verhalten – verbal oder körperlich gegen andere Menschen oder gegen Gegenstände gerichtet.»",
+    95: "«Gedanken, konkrete Pläne oder Handlungen mit dem Inhalt, nicht mehr weiterleben zu wollen (einschliesslich des Wunsches, nicht mehr aufzuwachen).»",
+    96: "«Absichtlich herbeigeführte Verletzung des eigenen Körpers ohne Tötungsabsicht – häufig eingesetzt zur raschen Spannungsregulation.»",
+    97: "«Die betroffene Person empfindet subjektiv kein oder deutlich weniger Leiden bzw. Beeinträchtigung, als objektiv tatsächlich vorliegt.»",
+    98: "«Vorhandene Symptome werden zwar möglicherweise bemerkt, aber nicht als Ausdruck einer psychischen Erkrankung anerkannt.»",
+    99: "«Die betroffene Person verweigert medizinisch-therapeutische Massnahmen oder Medikamente und verweigert die Kooperation.»",
+    100: "«Bei grundlegenden Alltagsverrichtungen wie Körperhygiene, Ankleiden oder Nahrungsaufnahme besteht Angewiesenheit auf fremde Unterstützung.»"
+  };
+
   const SYMPTOMS = RAW_SYMPTOMS.map(r => ({
     id: r[0], domain: r[1], name: r[2], source: r[3], def: r[4],
-    keywords: r[5], aliases: r[6], statement: r[7]
+    keywords: r[5], aliases: r[6], statement: r[7],
+    revPrompt: REV_PROMPTS[r[0]] || r[4]
   }));
   const SYM_MAP = Object.fromEntries(SYMPTOMS.map(s => [s.id, s]));
   const DOM_MAP = Object.fromEntries(DOMAINS.map(d => [d.id, d]));
@@ -517,42 +818,364 @@
   ];
 
   /***************************************************************************
-   * 5. DATEN: 30 PRÜFUNGSFRAGEN ZU KAP. 1 & ALLEN 14 LERNZIELEN BLOCK 1B
+   * 5. DATEN: ORIGINAL-QUIZ E-LERNEINHEIT 1 (16 ORIGINALFRAGEN)
    ***************************************************************************/
+  function exEsc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
   const EXAM_QS = [
-    { cat:"Erstgespräch & Anamnese", q:"Welche drei übergeordneten Ziele verfolgt ein psychiatrisches Erstgespräch gemäss VL 2?", opts:["Aufbau einer tragfähigen Beziehung, Erhebung von Anamnese & psychopathologischem Befund, Entwicklung eines Verständnisses für die Situation.","Sofortige Medikamentenverordnung, Intelligenztestung, Entlassungsplanung.","Deutung unbewusster Konflikte, Konfrontation, Paartherapie.","Ausschliesslich das Ausfüllen von Fragebögen ohne Gespräch."], ans:0, fb:"VL 2 Folie 15: 1. Tragfähige Beziehung, 2. Anamnese & Befund, 3. Verständnis für die Situation." },
-    { cat:"Erstgespräch & Anamnese", q:"Welche drei Phasen bilden die Grundstruktur eines psychiatrischen Erstgesprächs?", opts:["Eröffnung – Exploration – Abschluss.","Anamnese – Befund – Diagnose.","Begrüssung – Testung – Therapieplan.","Screening – Intervention – Evaluation."], ans:0, fb:"VL 2 Folie 16 & VL 3 Warm-up: Eröffnung, Exploration, Abschluss." },
-    { cat:"Erstgespräch & Anamnese", q:"Was gehört gemäss VL 2 zwingend zur Eröffnungsphase des psychiatrischen Erstgesprächs?", opts:["Klärung des Settings (Ziel, Dauer, Schweigepflicht) und eine offene Einstiegsfrage.","Sofortige geschlossene Abfrage aller 100 AMDP-Symptome.","Mitteilung der definitiven ICD-10-Diagnose.","Abfrage der Familienanamnese vor der Begrüssung."], ans:0, fb:"VL 2 Folie 16: Setting klären (Ziel, Dauer, Schweigepflicht) + offene Frage." },
-    { cat:"Erstgespräch & Anamnese", q:"Welche vier inhaltlichen Bausteine folgen im diagnostischen Ablauf von VL 2 aufeinander?", opts:["Psychiatrisches Erstgespräch → Anamnese → Psychopathologischer Befund → Diagnose.","Diagnose → Erstgespräch → Medikation → Anamnese.","Somatischer Befund → Intelligenztest → AMDP → Prognose.","Fremdanamnese → Labor → ICD-11 → Entlassung."], ans:0, fb:"VL 2 Folie 12 & 40: Erstgespräch → Anamnese → Psychopathologischer Befund → Diagnose." },
-    { cat:"Erstgespräch & Anamnese", q:"Welches Prinzip gilt für die Gesprächsführung im psychiatrischen Erstgespräch (VL 2 Folie 17)?", opts:["Anpassen der Gesprächsform je nach aktuellen Möglichkeiten und Zustand des Gegenübers (Flexibilität).","Striktes, starres Ablesen des Leitfadens ohne Rücksicht auf den Zustand.","Möglichst viele Suggestivfragen stellen.","Keine Zusammenfassung am Ende geben."], ans:0, fb:"VL 2 Folie 17: Die Gesprächsform muss flexibel an die Möglichkeiten des Gegenübers angepasst werden." },
-    { cat:"Erstgespräch & Anamnese", q:"Welche der folgenden Fragen ist eine typische offene Eröffnungsfrage für das Erstgespräch (VL 2)?", opts:["«Können Sie mir berichten, wie es Ihnen aktuell geht / was Sie hierher führt?»","«Haben Sie seit mindestens 14 Tagen Schlafstörungen?»","«Hören Sie kommentierende Stimmen?»","«Nehmen Sie täglich Alkohol zu sich?»"], ans:0, fb:"VL 2 Folie 16 nennt offene Fragen wie «Was führt Sie hierher?» oder «Können Sie mir Ihre aktuelle Situation schildern?»." },
-    { cat:"Erstgespräch & Anamnese", q:"Welche fünf Bereiche umfasst die Anamneseerhebung gemäss VL 2?", opts:["Anlass & Hauptproblem, Substanzanamnese, Psychiatrische & somatische Vorgeschichte, Familienanamnese, Biographie & aktuelle soziale Situation.","Bewusstsein, Orientierung, Denken, Affekt, Antrieb.","Kindheit, Schule, Beruf, Hobbys, Urlaub.","Labor, MRT, EKG, EEG, Medikamente."], ans:0, fb:"VL 2 Folie 20–27: Genau diese 5 Anamnesebereiche sind prüfungsrelevant." },
-    { cat:"Erstgespräch & Anamnese", q:"Welche Punkte gehören gemäss VL 2 zum Anamnesebereich «Anlass & Hauptproblem»?", opts:["Anlass, Beschwerden/Symptome, Fremd-/Selbstgefährdung, Notfall/geplant, Freiwilligkeit, Auslöser/Verlauf/Auswirkungen, Behandlungsversuche, subjektives Krankheitskonzept.","Nur der Name des zuweisenden Hausarztes.","Ausschliesslich frühere Klinikaufenthalte der Eltern.","Nur aktueller Alkohol- und Drogenkonsum."], ans:0, fb:"VL 2 Folie 22 listet exakt diese Punkte inkl. Gefährdung, Freiwilligkeit und subjektivem Krankheitskonzept." },
-    { cat:"Erstgespräch & Anamnese", q:"Was gehört zum Abschluss eines psychiatrischen Erstgesprächs (VL 2 Folie 16)?", opts:["Inhalt zusammenfassen, Rückversicherung ob es dem Erleben entspricht, nach Ergänzungen/Befinden fragen, für Vertrauen danken, Procedere besprechen.","Das Gespräch abrupt beenden, sobald die 100 Merkmale ausgefüllt sind.","Dem Patienten das AMDP-Manual zum Selbstausfüllen mitgeben.","Nur das nächste Datum nennen ohne Rückfrage."], ans:0, fb:"VL 2 Folie 16: Zusammenfassen, Abgleich mit Erleben, offene Themen, Befinden nach Gespräch, Dank & Procedere." },
-
-    { cat:"Befund, Diagnose & S/F/SF", q:"Welche Aussage beschreibt den psychopathologischen Befund am treffendsten?", opts:["Deskriptive, aktuelle/querschnittliche Beschreibung psychopathologischer Auffälligkeiten mit fest definierten Begriffen.","Längsschnittliche Biografie seit der frühen Kindheit.","Interpretation unbewusster psychodynamischer Konflikte.","Direkte Vergabe eines ICD-10-Codes."], ans:0, fb:"VL 2 Folie 29 & VL 3 Folie 6: Deskriptiv, querschnittlich, fest definierte Begriffe, ohne Diagnosevorwegnahme." },
-    { cat:"Befund, Diagnose & S/F/SF", q:"Welche drei Personen-Informationsquellen können für den Befund herangezogen werden (VL 2 Folie 30)?", opts:["Betroffene Person (Befragung & Beobachtung), nahe Bezugspersonen (Fremdanamnese), andere Fachpersonen.","Nur die betroffene Person selbst.","Nur Laborwerte und Bildgebung.","Nur schriftliche Selbstbeurteilungsbögen."], ans:0, fb:"VL 2 Folie 30: Betroffene Person, Fremdanamnese (Bezugspersonen) und andere Fachpersonen." },
-    { cat:"Befund, Diagnose & S/F/SF", q:"Welche drei Erfassungsmethoden unterscheidet VL 2 Folie 30?", opts:["Freie Exploration im Gespräch, semistandardisierte Interviews, standardisierte Erfassung (Tests, Checklisten, Fragebögen).","MRT, EEG und Blutbild.","Nur freie Assoziation.","Nur telefonische Befragung."], ans:0, fb:"VL 2 Folie 30: Freie Exploration, semistandardisierte Interviews und standardisierte Verfahren." },
-    { cat:"Befund, Diagnose & S/F/SF", q:"Welche drei Ebenen bilden den diagnostischen Prozess (VL 2 Folie 34)?", opts:["Symptome → Syndrome → Diagnose.","Anamnese → Therapie → Prognose.","Somatik → Genetik → Umwelt.","Leicht → Mittel → Schwer."], ans:0, fb:"VL 2 Folie 34: 1. Symptome, 2. Syndrome, 3. Diagnose." },
-    { cat:"Befund, Diagnose & S/F/SF", q:"Was unterscheidet spezifische/obligate von unspezifischen/fakultativen Symptomen (VL 2 Folie 35)?", opts:["Spezifische (Kern-/Leitsymptome, z. B. kommentierende Stimmen, Intrusionen) weisen stark auf bestimmte Störungen hin; unspezifische (z. B. Grübeln, Schlafstörungen, Rückzug) treten bei vielen Störungen auf.","Unspezifische Symptome sind immer schwerer ausgeprägt.","Spezifische Symptome sind immer F, unspezifische immer S.","Es gibt keinen Unterschied."], ans:0, fb:"VL 2 Folie 35: Kern-/Leitsymptome vs. akzessorische/Nebensymptome." },
-    { cat:"Befund, Diagnose & S/F/SF", q:"Wie verhalten sich psychopathologischer Befund und psychiatrische Diagnose zueinander (VL 2 Folie 37)?", opts:["Der Befund beschreibt detailliert den aktuellen psychischen Zustand; die Diagnose ordnet die Befunde plus Verlauf/Kriterien in ein Klassifikationssystem (ICD/DSM) ein.","Befund und Diagnose sind identisch.","Die Diagnose wird immer vor dem Befund gestellt.","Der Befund ersetzt die Anamnese."], ans:0, fb:"VL 2 Folie 37: Querschnittliche Zustandsbeschreibung (Befund) vs. kategoriale Kriterienprüfung (Diagnose)." },
-    { cat:"Befund, Diagnose & S/F/SF", q:"Warum ist das AMDP-System auch bei «S»-Merkmalen stets ein Fremdbeurteilungsverfahren (AMDP Kap. 1)?", opts:["Weil immer der/die Untersucher:in nach Plausibilitätsprüfung anhand konkreter Beispiele entscheidet – ein blosses «Ja» des Patienten genügt nicht.","Weil der Patient gar nicht befragt wird.","Weil immer zwei Ärzte gleichzeitig untersuchen müssen.","Weil nur Angehörige befragt werden."], ans:0, fb:"AMDP Kap. 1.4.2: AMDP ist stets ein Fremdbeurteilungsverfahren; bei S-Merkmalen prüft der Rater die Plausibilität." },
-    { cat:"Befund, Diagnose & S/F/SF", q:"Was bedeutet die Datenquellen-Angabe «SF» im AMDP-System?", opts:["Selbstbericht und/oder Fremdbeobachtung können verwendet werden – bereits eine Datenquelle genügt für eine positive Beurteilung.","Beide Quellen müssen zwingend gleichzeitig positiv sein.","Soziale Funktionsfähigkeit.","Schwierig feststellbar."], ans:0, fb:"AMDP Kap. 1.4.2 & Quiz 1: Bei SF sind beide Datenquellen zulässig; eine Quelle reicht." },
-    { cat:"Befund, Diagnose & S/F/SF", q:"Warum eignet sich das AMDP-System laut VL 2 (Stieglitz et al., 2023) NICHT für Persönlichkeits- und Substanzgebrauchsstörungen?", opts:["Weil diese überdauernde lebensgeschichtliche Muster bzw. spezifische Konsum-/Toleranzkriterien erfordern, die ein rein querschnittlicher Befund nicht abbildet.","Weil Patienten mit diesen Störungen nie sprechen.","Weil sie nicht im ICD-10 stehen.","Weil sie nur somatische Symptome haben."], ans:0, fb:"VL 2 Folie 38: PS und Substanzstörungen sind ungeeignet für reine AMDP-Klassifikation." },
-
-    { cat:"AMDP-Aufbau & Entscheidungsbaum", q:"Was ist die primäre Funktion des AMDP-Systems?", opts:["Standardisierte Erfassung und Dokumentation psychopathologischer Symptome und Befunde.","Erstellung von Psychotherapie-Handbüchern.","Messung der Intelligenz.","Körperliche Labor-Diagnostik."], ans:0, fb:"Quiz 1 Frage 14 & AMDP Kap. 1: Standardisierte Dokumentation psychopathologischer Befunde." },
-    { cat:"AMDP-Aufbau & Entscheidungsbaum", q:"Wie ist der AMDP-Dokumentationsbogen (11. Aufl., ab S. 203) aufgebaut, und was ist in KP1 prüfungsrelevant?", opts:["12 Anamnese-Basismerkmale, 100 psychische Symptome (12 Bereiche) und 40 somatische Symptome – in KP1 sind NUR die 100 psychischen Symptome (ohne Graduierung) relevant.","Nur 40 somatische Symptome sind prüfungsrelevant.","Alle 140 Symptome inkl. 4-stufiger Schweregrad-Graduierung sind prüfungsrelevant.","Es gibt 6 Bereiche und 50 Symptome."], ans:0, fb:"Moodle-Übersicht & VL 2 Folie 32: 12 Bereiche, 100 psychische Kernsymptome; kein somatischer Befund, keine Graduierung." },
-    { cat:"AMDP-Aufbau & Entscheidungsbaum", q:"Was ist ein «AMDP-Syndrom» (z. B. PARHAL, DEPRES, MANI, PSYORG)?", opts:["Eine Kombination von AMDP-Symptomen, die überzufällig häufig zusammen auftreten (9 Primärskalen nach Gebhardt et al., 1983).","Eine Nebenwirkung von Medikamenten.","Ein einzelnes schweres Symptom.","Eine seltene genetische Erkrankung."], ans:0, fb:"Quiz 1 Frage 16 & AMDP Kap. 1: Häufig gemeinsam auftretende Symptomkombination." },
-    { cat:"AMDP-Aufbau & Entscheidungsbaum", q:"Welcher Beurteilungszeitraum gilt im AMDP-System als Standard (ohne spezifische Skalen- oder Diagnosefragestellung)?", opts:["Die letzten 3–4 Tage (bei Skalenvergleich 7 Tage; bei Diagnosehypothese gemäss ICD-Zeitkriterium, z. B. Depression 14 Tage).","Immer exakt 1 Jahr.","Immer nur die letzten 10 Minuten.","Immer das gesamte Leben."], ans:0, fb:"AMDP Kap. 1.4.3: Standard 3–4 Tage (Skalen 7 Tage; Diagnosehypothese gemäss ICD)." },
-    { cat:"AMDP-Aufbau & Entscheidungsbaum", q:"Welches sind die 4 Ebenen des AMDP-Entscheidungsbaums (Kap. 1.5)?", opts:["1. Beurteilbarkeit → 2. Entscheidungssicherheit → 3. Vorhandensein → 4. Quantifizierung (Graduierung – in KP1 nicht verwendet).","1. Diagnose → 2. Therapie → 3. Prognose → 4. Abrechnung.","1. Kindheit → 2. Jugend → 3. Erwachsenenalter → 4. Alter.","1. S → 2. F → 3. SF → 4. Somatik."], ans:0, fb:"AMDP Kap. 1.5: 4-stufige formale Entscheidungslogik (Stufe 4 Graduierung entfällt in KP1)." },
-    { cat:"AMDP-Aufbau & Entscheidungsbaum", q:"Wann darf im AMDP-System «nicht vorhanden» markiert werden – und wann muss «keine Aussage» gewählt werden?", opts:["«Nicht vorhanden» nur nach tatsächlicher Prüfung bei sicherer Beurteilung; «keine Aussage» bei Nicht-Untersuchbarkeit (z. B. Mutismus), Widerspruch oder wenn vergessen wurde zu explorieren.","«Nicht vorhanden» immer dann, wenn der Patient das Symptom nicht spontan erwähnt.","«Keine Aussage» nur bei leichten Symptomen.","Beide Kategorien sind frei austauschbar."], ans:0, fb:"AMDP Kap. 1.5: «Nicht vorhanden» setzt tatsächliche Prüfung und Entscheidungssicherheit voraus." },
-    { cat:"AMDP-Aufbau & Entscheidungsbaum", q:"Was beschreibt das «Schwellenproblem» bei der AMDP-Befunderhebung?", opts:["Der Übergang zwischen gesund/unauffällig und pathologisch ist fliessend, sodass im Zweifel eine sorgfältige klinische Abwägung nötig ist.","Patienten stolpern beim Betreten des Untersuchungszimmers.","Die Schwelle zwischen S und F ist nicht definiert.","Man darf erst ab 10 Symptomen codieren."], ans:0, fb:"AMDP Kap. 1: Fliessende Grenzen zwischen normalem Erleben und pathologischem Symptom." },
-
-    { cat:"Spezialregeln & Abgrenzungen", q:"Welche Codierungsregel gilt im AMDP-System für den Bereich «Wahn» (33–46)?", opts:["Jeder Wahn wird immer sowohl formal (34–38) als auch inhaltlich (39–46) markiert – einzige Ausnahme ist eine isolierte Wahnstimmung (33).","Entweder formal ODER inhaltlich markieren.","Wahn wird nur bei Schizophrenie codiert.","Wahnstimmung (33) verlangt immer Verfolgungswahn (40)."], ans:0, fb:"AMDP Kap. 2 (Wahn): Immer formal + inhaltlich, ausser bei isolierter Wahnstimmung (33)." },
-    { cat:"Spezialregeln & Abgrenzungen", q:"Welche Regel gilt im Bereich «Circadiane Besonderheiten» (89–91)?", opts:["Nur 90 (Abends schlechter) und 91 (Abends besser) schliessen sich gegenseitig aus; 89 (Morgens schlechter) bedingt nicht automatisch 91.","89 und 91 schliessen sich immer aus.","Alle drei schliessen sich gegenseitig aus.","Circadiane Besonderheiten sind immer rein F."], ans:0, fb:"AMDP Kap. 2 (89–91): Nur 90 und 91 schliessen sich logisch aus." },
-    { cat:"Spezialregeln & Abgrenzungen", q:"Wo werden im AMDP-System «Zeitgitterstörungen» und «Raumorientierungsstörungen» (Weg in der Wohnung nicht finden) codiert?", opts:["Beide unter 12 Gedächtnisstörungen (NICHT unter 5 zeitliche oder 6 örtliche Orientierungsstörung!).","Unter 5 zeitliche bzw. 6 örtliche Orientierungsstörung.","Unter 1 Bewusstseinsverminderung.","Unter 100 Pflegebedürftigkeit."], ans:0, fb:"Wichtige AMDP-Spezialregel aus Kap. 2: Zeitgitter- und Raumorientierungsstörungen gehören zu 12 Gedächtnisstörungen!" },
-    { cat:"Spezialregeln & Abgrenzungen", q:"Wie ist die «Abgrenzungsregel» im AMDP-Manual zu verstehen?", opts:["Sie gilt nur für EIN Phänomen im aktuellen Moment; über den Verlauf eines Gesprächs hinweg können abzugrenzende Merkmale durchaus nebeneinander vorkommen.","Abzugrenzende Merkmale dürfen beim selben Patienten niemals gemeinsam im Bogen stehen.","Sie verbietet Doppelcodierungen im gesamten Bereich Affektivität.","Sie gilt nur für F-Symptome."], ans:0, fb:"AMDP Kap. 1: Abgrenzungen gelten für dasselbe Einzelphänomen, nicht als generelles Ausschlussverbot über das gesamte Gespräch." },
-    { cat:"Spezialregeln & Abgrenzungen", q:"Welche Regel gilt im AMDP-System bei einer reinen Phobie (29)?", opts:["Wenn ausschliesslich eine objekt-/situationsgebundene Phobie (29) vorliegt, wird NICHT zusätzlich 65 (Ängstlich) markiert.","Es muss immer zusätzlich 65 (Ängstlich) und 69 (Innerlich unruhig) markiert werden.","Phobien werden unter 40 Verfolgungswahn codiert.","Phobien sind ein F-Merkmal."], ans:0, fb:"AMDP Kap. 2 (29/65): Bei reiner Phobie nur 29, nicht zusätzlich 65." }
+    {
+      id: "el1_q01",
+      cat: "E-Lerneinheit 1",
+      type: "match",
+      ctx: {
+        title: "Fallbeispiel: Herr Schmidt (45, Buchhalter)",
+        text: "Herr Schmidt, ein 45-jähriger Buchhalter, berichtet von andauernder Müdigkeit, Konzentrationsschwierigkeiten und Freudlosigkeit. Er erzählt: «Ich fühle mich einfach nur noch erschöpft und leer. Morgens fällt es mir schwer, aus dem Bett zu kommen. Auf der Arbeit kann ich mich kaum konzentrieren. Selbst Dinge, die mir früher Spass gemacht haben, interessieren mich nicht mehr.»"
+      },
+      q: "Welche Fragen könnten Sie Herrn Schmidt stellen, um die Symptome weiter zu explorieren? Bitte ordnen Sie die passenden Fragebeispiele zu.",
+      pairs: [
+        {
+          left: "Mit welcher Frage könnten Sie den Bereich der Aufmerksamkeits- und Gedächtnisstörungen explorieren?",
+          right: "«Könnten Sie bitte die Monatsnamen, beginnend bei Dezember, rückwärts aufsagen?»"
+        },
+        {
+          left: "Welche Frage eignet sich zur Erfassung der Affektivität?",
+          right: "«Fühlen Sie sich häufig niedergeschlagen, traurig oder hoffnungslos?»"
+        },
+        {
+          left: "Wie können Sie Antriebs- und psychomotorische Störungen erfassen?",
+          right: "«Fällt es Ihnen in letzter Zeit schwer, Aktivitäten nachzukommen, auch wenn Sie dies eigentlich gerne tun würden?»"
+        }
+      ],
+      hint: "Achte darauf, welche Frage eine direkte Leistungsprüfung (Konzentration), welche die Stimmungslage (Affektivität) und welche die Umsetzungsenergie (Antrieb) prüft.",
+      f: "Das Rückwärtsaufsagen der Monatsnamen prüft Aufmerksamkeit/Konzentration, die Frage nach Niedergeschlagenheit und Hoffnungslosigkeit erfasst die Affektivität, und Schwierigkeiten, Aktivitäten trotz vorhandenem Wunsch nachzukommen, erfassen Antriebsstörungen."
+    },
+    {
+      id: "el1_q02",
+      cat: "E-Lerneinheit 1",
+      type: "single",
+      q: "Wie könnten Sie den Wachheitsgrad des Patienten ermitteln?",
+      o: [
+        "Indem Sie den Patienten fragen, wie er vergangene Nacht geschlafen hat.",
+        "Indem Sie prüfen, ob der Patient seine aktuelle Situation nachvollziehbar schildern kann.",
+        "Indem Sie beobachten, wie schläfrig der Patient wirkt und ob er auf direkte Ansprache reagiert."
+      ],
+      a: [2],
+      hint: "Überlege dir, ob der quantitative Wachheitsgrad (Vigilanz) über Selbstbericht oder direkte Fremdbeobachtung (F) erfasst wird.",
+      f: "Bewusstseinsverminderung (quantitativer Wachheitsgrad) ist im AMDP-System eine reine Fremdbeurteilung (F) und wird durch Beobachtung von Schläfrigkeit und Reaktion auf direkte Ansprache ermittelt."
+    },
+    {
+      id: "el1_q03",
+      cat: "E-Lerneinheit 1",
+      type: "single",
+      q: "Wie könnten Sie qualitative Bewusstseinsveränderungen feststellen?",
+      o: [
+        "Indem Sie den Patienten fragen, ob sich sein Erleben in letzter Zeit verändert hat, beispielsweise Farben intensiver als üblich wahrgenommen werden.",
+        "Indem Sie prüfen, ob er eine Liste mit Objekten auswendig lernen kann.",
+        "Indem Sie den Patienten zu seiner Schlafqualität befragen."
+      ],
+      a: [0],
+      hint: "Denke an die AMDP-Bewusstseinsverschiebung (intensiveres oder verändertes Erleben von Raum, Zeit und Wahrnehmung, Datenquelle S).",
+      f: "Qualitative Bewusstseinsveränderungen (insbesondere Bewusstseinsverschiebung) werden durch gezielte Fragen nach verändertem oder intensiviertem Erleben – z. B. intensiverer Farbwahrnehmung – festgestellt."
+    },
+    {
+      id: "el1_q04",
+      cat: "E-Lerneinheit 1",
+      type: "cloze",
+      q: "Vervollständigen Sie den Lückentext zu den Explorationsfragen des psychischen Befundes:",
+      lines: [
+        "Mit diesen Fragen möchte man die Kategorie {{0}} des psychischen Befundes erfragen:",
+        "• Fällt es Ihnen schwer, {{1}}?",
+        "• Fällt es Ihnen in bestimmten Situationen schwer, {{2}}?"
+      ],
+      gaps: [
+        {
+          answer: "Aufmerksamkeit und Gedächtnis",
+          choices: [
+            "Aufmerksamkeit und Gedächtnis",
+            "Formale Denkstörungen",
+            "Orientierungsstörungen",
+            "Bewusstseinsstörungen",
+            "Störungen der Affektivität"
+          ]
+        },
+        {
+          answer: "dem Gespräch zu folgen",
+          choices: [
+            "dem Gespräch zu folgen",
+            "Entscheidungen zu treffen",
+            "den Heimweg zu finden",
+            "morgens wach zu werden",
+            "ruhig sitzen zu bleiben"
+          ]
+        },
+        {
+          answer: "bei der Sache zu bleiben",
+          choices: [
+            "bei der Sache zu bleiben",
+            "das Datum zu behalten",
+            "die Augen offen zu halten",
+            "Gefühle zu zeigen",
+            "Schlaf zu finden"
+          ]
+        }
+      ],
+      hint: "Beide Beispielfragen zielen direkt auf Auffassung und Konzentration während eines Gesprächs oder einer Aufgabe ab.",
+      f: "Die Fragen «Fällt es Ihnen schwer, dem Gespräch zu folgen?» und «Fällt es Ihnen in bestimmten Situationen schwer, bei der Sache zu bleiben?» explorieren den Bereich Aufmerksamkeit und Gedächtnis."
+    },
+    {
+      id: "el1_q05",
+      cat: "E-Lerneinheit 1",
+      type: "cloze",
+      q: "Vervollständigen Sie den Lückentext zu den Explorationsfragen:",
+      lines: [
+        "Bei diesen Fragen möchte man wissen, ob {{0}} vorliegen:",
+        "• Haben Sie das Gefühl, dass sich an Ihrem Denken etwas verändert hat?",
+        "• Fällt Ihnen das Denken schwerer/leichter als üblicherweise?",
+        "• Müssen Sie über bestimmte Dinge vermehrt {{1}}?",
+        "• Haben Sie das Gefühl, zu viele Gedanken gleichzeitig im Kopf zu haben? Überfluten Sie Ihre eigenen Gedanken vermehrt? Drängen sich Ihnen zu viele Gedanken auf?",
+        "• Haben Sie das Gefühl, dass Ihre Gedanken plötzlich {{2}}?"
+      ],
+      gaps: [
+        {
+          answer: "Formale Denkstörungen",
+          choices: [
+            "Formale Denkstörungen",
+            "Inhaltliche Denkstörungen",
+            "Ich-Störungen",
+            "Befürchtungen und Zwänge",
+            "Aufmerksamkeits- und Gedächtnisstörungen"
+          ]
+        },
+        {
+          answer: "grübeln",
+          choices: [
+            "grübeln",
+            "zweifeln",
+            "kontrollieren",
+            "nachfragen",
+            "halluzinieren"
+          ]
+        },
+        {
+          answer: "abreissen",
+          choices: [
+            "abreissen",
+            "fremdgesteuert werden",
+            "laut gehört werden",
+            "sich aufdrängen",
+            "verblassen"
+          ]
+        }
+      ],
+      hint: "Es geht darum, WIE das Denken abläuft (Tempo, kreisendes Nachdenken, Gedankendrängen und plötzlicher Abbruch) – nicht um Wahn oder Ich-Grenzen.",
+      f: "Veränderter Denkablauf, vermehrtes Grübeln, Gedankendrängen und plötzliches Gedankenabreissen gehören zur Kategorie Formale Denkstörungen."
+    },
+    {
+      id: "el1_q06",
+      cat: "E-Lerneinheit 1",
+      type: "match",
+      q: "Ordnen Sie die folgenden Symptome des AMDP-Systems ihrer jeweiligen Symptomgruppe zu:",
+      pairs: [
+        { left: "Parakinesen", right: "Antriebs- und psychomotorische Störungen" },
+        { left: "Eifersuchtswahn", right: "Wahn" },
+        { left: "Bewusstseinstrübung", right: "Bewusstseinsstörungen" },
+        { left: "Stimmenhören", right: "Sinnestäuschungen" },
+        { left: "Abends schlechter", right: "Circadiane Besonderheiten" },
+        { left: "Hypochondrie", right: "Befürchtungen und Zwänge" },
+        { left: "Konfabulationen", right: "Aufmerksamkeits- und Gedächtnisstörungen" },
+        { left: "Störung der Vitalgefühle", right: "Störungen der Affektivität" },
+        { left: "Gedankeneingebung", right: "Ich-Störungen" },
+        { left: "Perseverierend", right: "Formale Denkstörungen" },
+        { left: "Aggressivität", right: "Andere Störungen" }
+      ],
+      hint: "Achte besonders auf häufige Stolpersteine: Hypochondrie gehört zu «Befürchtungen und Zwänge», Störung der Vitalgefühle zu «Störungen der Affektivität» und Aggressivität zu «Andere Störungen».",
+      f: "Jedes der 11 Symptome gehört eindeutig zu einer eigenen AMDP-Symptomgruppe (Bereiche 1 und 3–12)."
+    },
+    {
+      id: "el1_q07",
+      cat: "E-Lerneinheit 1",
+      type: "single",
+      q: "Eine Patientin berichtet, dass ihre Stimmung abends jeweils deutlich schlechter sei als am Morgen. Welche Symptomgruppe enthält dieses Phänomen?",
+      o: [
+        "Andere Störungen",
+        "Circadiane Besonderheiten",
+        "Störungen der Affektivität",
+        "Antriebs- und psychomotorische Störungen"
+      ],
+      a: [1],
+      hint: "Es geht um regelmässige Schwankungen der Befindlichkeit im Tagesverlauf.",
+      f: "Tageszeitliche Schwankungen der Befindlichkeit wie «Abends schlechter» gehören im AMDP-System zur Symptomgruppe Circadiane Besonderheiten."
+    },
+    {
+      id: "el1_q08",
+      cat: "E-Lerneinheit 1",
+      type: "match",
+      q: "Ordnen Sie die in den Aussagen beschriebenen Symptome den zugrundeliegenden Symptomgruppen des AMDP-Systems zu:",
+      pairs: [
+        {
+          left: "«Ich kann mich nicht mehr an meine gestrige Mahlzeit erinnern.»",
+          right: "Aufmerksamkeits- und Gedächtnisstörungen"
+        },
+        {
+          left: "«Ich fühle mich oft traurig und habe wenig Lust, Dinge zu unternehmen.»",
+          right: "Störungen der Affektivität"
+        },
+        {
+          left: "«Ich denke immer wieder über diese Situation von vor einem Jahr nach, ich kann einfach nicht damit aufhören.»",
+          right: "Formale Denkstörungen"
+        },
+        {
+          left: "«Ich habe so ein eigenartiges Gefühl, mir scheint, dass etwas Seltsames in der Luft liegt, sich etwas zusammenbraut; ich kann aber gar nicht genau sagen, woran das liegt, mir kommt einfach vor, es wird bald etwas passieren.»",
+          right: "Wahn"
+        }
+      ],
+      hint: "Die vier Zitate beschreiben der Reihe nach eine Gedächtnisstörung, Deprimiertheit, Grübeln und Wahnstimmung.",
+      f: "Gedächtnisprobleme gehören zu Aufmerksamkeits- und Gedächtnisstörungen, Traurigkeit/Freudlosigkeit zur Affektivität, Grübeln zu Formalen Denkstörungen und die Wahnstimmung zur Gruppe Wahn."
+    },
+    {
+      id: "el1_q09",
+      cat: "E-Lerneinheit 1",
+      type: "cloze",
+      q: "Setzen Sie die passenden Symptome in die Lücken ein:",
+      lines: [
+        "• {{0}} beschreibt eine Stimmung, bei der sich der Patient bedrückt, missgestimmt und gereizt fühlt.",
+        "• Im Gegensatz dazu bezeichnet {{1}} ein übermässig positives und freudiges Gefühl.",
+        "• Wenn die Stimmung eines Patienten schnell und häufig wechselt, ist die korrekte Bezeichnung {{2}}.",
+        "• Wenn nur wenige Affekte in Mimik und Gestik eines Patienten beobachtbar sind, kann man dies als {{3}} bezeichnen."
+      ],
+      gaps: [
+        { answer: "Dysphorisch", choices: ["Dysphorisch", "Euphorisch", "Affektlabil", "Affektarm"] },
+        { answer: "Euphorisch", choices: ["Dysphorisch", "Euphorisch", "Affektlabil", "Affektarm"] },
+        { answer: "Affektlabil", choices: ["Dysphorisch", "Euphorisch", "Affektlabil", "Affektarm"] },
+        { answer: "Affektarm", choices: ["Dysphorisch", "Euphorisch", "Affektlabil", "Affektarm"] }
+      ],
+      hint: "Alle vier Begriffe stammen aus dem Bereich «Störungen der Affektivität». Unterscheide missgestimmt-gereizt (dysphorisch), gehoben (euphorisch), rasch wechselnd (affektlabil) und ausdrucksvermindert (affektarm).",
+      f: "Dysphorisch = bedrückt/missgestimmt/gereizt; euphorisch = übermässig positiv/freudig; affektlabil = rasche, häufige Stimmungswechsel; affektarm = wenige beobachtbare Affekte in Mimik und Gestik (F)."
+    },
+    {
+      id: "el1_q10",
+      cat: "E-Lerneinheit 1",
+      type: "match",
+      q: "Ordnen Sie die folgenden Beschreibungen dem jeweils passenden Symptom der Symptomgruppe «Formale Denkstörungen» zu:",
+      pairs: [
+        {
+          left: "Der Patient sagt, dass seine Gedanken mitten im Gedankengang plötzlich «weg» seien, als hätte er «den Faden verloren».",
+          right: "Gesperrt / Gedankenabreissen"
+        },
+        {
+          left: "Der Patient sagt, dass seine Gedanken sich immer wiederholen würden, das Nachdenken führe zu keinem Ergebnis. Inhaltlich würden sich die Gedanken in der Regel um unangenehme Themen drehen.",
+          right: "Grübeln"
+        },
+        {
+          left: "Der Patient führt seine Gedanken nicht zu Ende, weil er ständig von dazwischenkommenden Einfällen abgelenkt wird. Er berichtet z. B. über Ufos, assoziiert dann aber damit einen Professor, der bereits fossile Maschinen gebaut hat, und fährt dann fort, dass man aufgrund des Klimawandels gar keine Maschinen mehr benutzen sollte.",
+          right: "Ideenflüchtig"
+        },
+        {
+          left: "Der Patient berichtet, dass ihm ständig Gedanken durch den Kopf gehen, die er nicht beherrschen und nicht ordnen kann. Sie werden zudem meist als beschleunigt erlebt.",
+          right: "Gedankendrängen"
+        }
+      ],
+      hint: "Achte auf die Kernmerkmale: plötzlicher Abbruch vs. ergebnisloses Kreisen vs. sprunghaftes Assoziieren vs. subjektiver Druck unbeherrschbarer Gedanken.",
+      f: "Plötzliches «Wegsein» = Gesperrt / Gedankenabreissen; ergebnisloses Kreisen = Grübeln; sprunghaftes Ablenken ohne Ziel = Ideenflüchtig; subjektiver Druck unbeherrschbarer Gedanken = Gedankendrängen."
+    },
+    {
+      id: "el1_q11",
+      cat: "E-Lerneinheit 1",
+      type: "multi",
+      ctx: {
+        title: "Fallbeispiel: Frau Müller",
+        text: "Frau Müller berichtet, dass sie sich seit Wochen angespannt fühle, als hätte sie zehn Tassen Kaffee getrunken. Gleichzeitig erlebe sie jedoch eine starke Erschöpfung und das Gefühl, völlig ausgelaugt zu sein. Bei der Arbeit schweife sie gedanklich nach wenigen Minuten ab; im Gespräch fragt sie einige Male, welche Frage gerade gestellt wurde. Weiter berichtet sie, dass sie ihre Freundinnen in letzter Zeit weniger häufig sehen würde. Sie würde sich zwar gerne mehr mit diesen treffen, aber es fehle ihr einfach die Energie dazu."
+      },
+      q: "Wählen Sie die AMDP-Symptome aus, die Sie im Fallbeispiel erkennen:",
+      o: [
+        "Innerlich unruhig",
+        "Störung der Vitalgefühle",
+        "Merkfähigkeitsstörungen",
+        "Affektinkontinent",
+        "Antriebsgehemmt",
+        "Konzentrationsstörungen",
+        "Sozialer Rückzug",
+        "Dysphorisch"
+      ],
+      a: [0, 1, 4, 5, 6],
+      hint: "Es sind genau 5 Symptome enthalten. Prüfe genau, zu welchem Symptom im AMDP-Manual das gedankliche Abschweifen nach wenigen Minuten und das Nachfragen nach der gestellten Frage zählen.",
+      f: "Im Fall Frau Müller liegen 5 AMDP-Symptome vor: Innerlich unruhig («angespannt, als hätte sie zehn Tassen Kaffee getrunken»), Störung der Vitalgefühle («starke Erschöpfung, völlig ausgelaugt»), Konzentrationsstörungen (gedankliches Abschweifen und Nachfragen zur gestellten Frage sind wörtliche AMDP-Beispiele für Konzentrationsstörungen – nicht Merkfähigkeitsstörungen!), Antriebsgehemmt (möchte sich treffen, aber es fehlt die Energie) und Sozialer Rückzug (sieht Freundinnen weniger häufig)."
+    },
+    {
+      id: "el1_q12",
+      cat: "E-Lerneinheit 1",
+      type: "single",
+      q: "Ein Patient berichtet, dass sich in letzter Zeit etwas im Studium verändert habe. Alle würden ihn plötzlich so komisch ansehen. Es würde sich wohl irgendwas grundlegend ändern, was genau und weshalb, wisse er nicht. Er habe aber den Eindruck, dass etwas passieren würde, das verunsichere ihn. Welches Symptom zeigt der Patient?",
+      o: [
+        "Zwangsdenken",
+        "Misstrauen",
+        "Wahnstimmung"
+      ],
+      a: [2],
+      hint: "Achte auf die unbestimmte Atmosphäre einer rätselhaften Veränderung und Verunsicherung («irgendwas ändert sich, weiss nicht was, etwas wird passieren»).",
+      f: "Das unbestimmte, verunsichernde Erleben einer rätselhaften Veränderung mit dem Gefühl, dass etwas Besonderes bevorsteht, kennzeichnet die Wahnstimmung."
+    },
+    {
+      id: "el1_q13",
+      cat: "E-Lerneinheit 1",
+      type: "single",
+      q: "Welche Datenquelle soll zur Beurteilung von Gedankendrängen berücksichtigt werden?",
+      o: [
+        "S - Selbstbeurteilung",
+        "SF - beide Datenquellen können verwendet werden, der Selbstbericht und/oder die Beobachtung des Untersuchers.",
+        "F - Fremdbeurteilung"
+      ],
+      a: [0],
+      hint: "Überlege dir, ob der Untersucher von aussen beobachten kann, dass im Kopf des Patienten unkontrollierbar viele Gedanken drängen, oder ob dies nur subjektiv berichtet werden kann.",
+      f: "Gedankendrängen ist ein rein innerlich erlebtes Phänomen und wird im AMDP-System ausschliesslich über die Selbstbeurteilung (S) beurteilt."
+    },
+    {
+      id: "el1_q14",
+      cat: "E-Lerneinheit 1",
+      type: "single",
+      q: "Was ist die primäre Funktion des AMDP-Systems in der Psychiatrie / klinischen Psychologie?",
+      o: [
+        "Das AMDP dient primär der Therapieplanung, insbesondere werden spezifische Interventionen anhand der einzelnen Symptome geplant.",
+        "Das AMDP-System dient primär einer standardisierten Dokumentation psychopathologischer Symptome und Befunde.",
+        "Das AMDP dient vor allem der Beschreibung der Persönlichkeit des Patienten.",
+        "Anhand der AMDP-Interviews sollen neue Behandlungsmethoden entwickelt werden."
+      ],
+      a: [1],
+      hint: "Denke an den Zweck des AMDP-Manuals als gemeinsamer Fachsprache und einheitlichem Befundbogen.",
+      f: "Die primäre Funktion des AMDP-Systems ist die standardisierte Erfassung und Dokumentation psychopathologischer Symptome und Befunde."
+    },
+    {
+      id: "el1_q15",
+      cat: "E-Lerneinheit 1",
+      type: "single",
+      q: "Was bedeutet die Abkürzung «SF» in Bezug auf das AMDP-System?",
+      o: [
+        "SF kennzeichnet, dass dieses spezifische Symptom zu einem bestimmten psychischen Syndrom dazugehört.",
+        "SF bedeutet, dass das Symptom schwierig zu beurteilen ist und spezielle Fachkenntnisse erfordert.",
+        "Die Abkürzung SF bezieht sich auf die soziale Funktionsfähigkeit einer zu beurteilenden Person.",
+        "SF kennzeichnet, dass das Symptom sowohl durch Selbst- als auch durch Fremdbeobachtung erfasst werden kann."
+      ],
+      a: [3],
+      hint: "Die beiden Buchstaben stehen für die möglichen Informationsquellen bei der Befunderhebung.",
+      f: "«SF» steht für Selbst- und Fremdbeurteilung: Das Symptom kann sowohl anhand des Selbstberichts als auch durch Fremdbeobachtung beurteilt werden."
+    },
+    {
+      id: "el1_q16",
+      cat: "E-Lerneinheit 1",
+      type: "single",
+      q: "Was ist ein AMDP-Syndrom?",
+      o: [
+        "Eine Kombination von Symptomen, die häufig zusammen auftreten.",
+        "Ein genetisches Risikoprofil für psychische Erkrankungen.",
+        "Eine Nebenwirkung von Psychopharmaka.",
+        "Eine spezifische, besonders schwere Form einer psychischen Störung."
+      ],
+      a: [0],
+      hint: "Unterscheide begrifflich zwischen einem einzelnen Symptom, einem Syndrom und einer eigenständigen Diagnose.",
+      f: "Ein AMDP-Syndrom bezeichnet eine typische Kombination bzw. ein regelhaftes gemeinsames Auftreten mehrerer psychopathologischer Symptome."
+    }
   ];
 
   /***************************************************************************
@@ -570,7 +1193,7 @@
       mmArea: 4,
       mmSearch: "",
       mmFilter: "alle",
-      defCheck: { queue: [], idx: 0, round: 1, input: "", checked: false, autoStatus: null, tip: false },
+      defCheck: { dir: "fwd", queue: [], idx: 0, round: 1, input: "", checked: false, autoStatus: null, tip: false },
       // Tab 2
       connSub: "lines",
       linesFilter: "all",
@@ -592,7 +1215,8 @@
       // Tab 5
       basSub: "sfsf",
       sfsf: { queue: [], idx: 0, hits: 0, errors: [], streak: 0, answered: false, chosen: null },
-      exam: { cat: "Alle", queue: [], idx: 0, hits: 0, errors: [], answered: false, chosen: null }
+      examTotalHits: 0,
+      exam: { version: "el1_v2", cat: "Alle", queue: [], idx: 0, hits: 0, errors: [], answered: false, chosen: null, multiChosen: [], matchSel: {}, clozeSel: {}, lastOk: false, showHint: false, shuffledOpts: {} }
     };
   }
 
@@ -757,22 +1381,191 @@
       return okF && okQ;
     });
 
-    const cx = 500, cy = 260, rx = 385, ry = 205;
-    const nodes = DOMAINS.map((d, i) => {
-      const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
-      const x = cx + rx * Math.cos(ang), y = cy + ry * Math.sin(ang);
-      const list = SYMPTOMS.filter(s => s.domain === d.id);
-      const si = list.filter(s => S.symStatus[s.id] === "sicher").length;
-      return { ...d, x, y, total: list.length, si };
-    });
-    const paths = nodes.map(n => {
-      const sel = n.id === S.mmArea;
-      const cpx = cx + (n.x - cx) * 0.45, cpy = cy + (n.y - cy) * 0.15;
-      return `<path d="M ${cx} ${cy} Q ${cpx} ${cpy} ${n.x} ${n.y}" fill="none" stroke="${n.color}" stroke-width="${sel ? 4.5 : 2}" stroke-opacity="${sel ? 0.95 : 0.35}" stroke-linecap="round"/>`;
-    }).join("");
+    const AMDP_MM = (window.__amdpMm = window.__amdpMm || { activeDom: null, activeSym: null, tipMap: {} });
 
-    const activeDom = DOM_MAP[S.mmArea];
-    const radialSyms = SYMPTOMS.filter(s => s.domain === S.mmArea);
+    function amdpEsc(s) {
+      return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+    function buildAmdpTip(x, y, text, color) {
+      if (!text) return "";
+      const vw = 1360, vh = 900;
+      const label = text.length > 46 ? text.slice(0, 44) + "…" : text;
+      const w = Math.max(100, Math.round(label.length * 6.9 + 24));
+      const h = 28, pad = 10;
+      let tx = x - w / 2;
+      if (tx < pad) tx = pad;
+      if (tx + w > vw - pad) tx = vw - pad - w;
+      let ty = y - 22 - h;
+      if (ty < pad) ty = y + 20;
+      if (ty + h > vh - pad) ty = vh - pad - h;
+      return `<g style="pointer-events:none;">
+        <rect x="${tx + 1}" y="${ty + 2}" width="${w}" height="${h}" rx="9" fill="#0F172A" opacity="0.16"/>
+        <rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="9" fill="#0F172A" stroke="${amdpEsc(color || "#FFFFFF")}" stroke-width="1.8"/>
+        <text x="${tx + w / 2}" y="${ty + 18}" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">${amdpEsc(label)}</text>
+      </g>`;
+    }
+
+    function renderAmdpRadBelowHtml() {
+      if (!AMDP_MM.activeDom) return "";
+      const dom = DOM_MAP[AMDP_MM.activeDom];
+      if (!dom) return "";
+      if (AMDP_MM.activeSym != null) {
+        const sObj = SYMPTOMS.find(s => s.id === AMDP_MM.activeSym);
+        if (sObj) {
+          return `
+            <div class="bg-white rounded-2xl border-2 p-4 sm:p-5 shadow-xs" style="border-color:${dom.color};">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full" style="background:${dom.bg};color:${dom.color};">${dom.id}. ${dom.name}</span>
+                  <button type="button" onclick="amdpMmSelectDom(${dom.id})" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">← Alle in ${dom.short}</button>
+                </div>
+                ${srcBadge(sObj.source)}
+              </div>
+              ${renderSymCard(sObj)}
+            </div>
+          `;
+        }
+      }
+      const domSyms = SYMPTOMS.filter(s => s.domain === AMDP_MM.activeDom);
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs" style="border-top:4px solid ${dom.color};">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-extrabold" style="color:${dom.color};">${dom.id}. ${dom.name} (${dom.range})</h3>
+            <span class="text-xs text-slate-400">${domSyms.length} Symptome · Fahre über einen äusseren Knoten für die Einzelansicht</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${domSyms.map(renderSymCard).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindAmdpBelowStatusButtons() {
+      const below = document.getElementById("amdp-mm-below");
+      if (!below) return;
+      below.querySelectorAll("[data-stid]").forEach(b => b.onclick = () => {
+        const id = Number(b.dataset.stid), val = b.dataset.stval;
+        setSymStatus(id, S.symStatus[id] === val ? "offen" : val);
+        renderTab1Overview();
+      });
+    }
+
+    function syncAmdpMmDom() {
+      DOMAINS.forEach(d => {
+        const vis = AMDP_MM.activeDom === d.id;
+        const gL = document.getElementById("amdp-leaves-" + d.id);
+        if (gL) gL.style.display = vis ? "" : "none";
+        const bLn = document.getElementById("amdp-base-" + d.id);
+        if (bLn) { bLn.setAttribute("stroke-width", vis ? "3.5" : "2"); bLn.setAttribute("stroke-opacity", vis ? "0.9" : "0.4"); }
+        const rH = document.getElementById("amdp-hub-r-" + d.id);
+        const t1 = document.getElementById("amdp-hub-t1-" + d.id);
+        const t2 = document.getElementById("amdp-hub-t2-" + d.id);
+        if (rH) { rH.setAttribute("fill", vis ? d.color : d.bg); rH.setAttribute("stroke-width", vis ? "2.8" : "2"); }
+        if (t1) t1.setAttribute("fill", vis ? "#FFFFFF" : "#0F172A");
+        if (t2) t2.setAttribute("fill", vis ? "#E2E8F0" : "#475569");
+      });
+      SYMPTOMS.forEach(s => {
+        const d = DOM_MAP[s.domain];
+        const isSel = AMDP_MM.activeSym === s.id;
+        const dot = document.getElementById("amdp-dot-" + s.id);
+        const ln = document.getElementById("amdp-line-" + s.id);
+        if (dot) {
+          dot.setAttribute("r", isSel ? "9.5" : "7");
+          dot.setAttribute("stroke", isSel ? "#005A9C" : (d ? d.color : "#334155"));
+          dot.setAttribute("stroke-width", isSel ? "3" : "2");
+        }
+        if (ln) {
+          ln.setAttribute("stroke-width", isSel ? "2.6" : "1.4");
+          ln.setAttribute("stroke-opacity", isSel ? "0.95" : "0.55");
+        }
+      });
+      const tip = document.getElementById("amdp-mm-tip");
+      if (tip) {
+        tip.innerHTML = (AMDP_MM.activeSym != null && AMDP_MM.tipMap[AMDP_MM.activeSym]) ? AMDP_MM.tipMap[AMDP_MM.activeSym] : "";
+      }
+      const below = document.getElementById("amdp-mm-below");
+      if (below) {
+        below.innerHTML = renderAmdpRadBelowHtml();
+        bindAmdpBelowStatusButtons();
+      }
+    }
+
+    window.amdpMmSelectDom = function(did) {
+      if (AMDP_MM.activeDom === did && AMDP_MM.activeSym == null) return;
+      AMDP_MM.activeDom = did;
+      AMDP_MM.activeSym = null;
+      S.mmArea = did;
+      syncAmdpMmDom();
+    };
+    window.amdpMmSelectLeaf = function(did, sid) {
+      if (AMDP_MM.activeDom === did && AMDP_MM.activeSym === sid) return;
+      AMDP_MM.activeDom = did;
+      AMDP_MM.activeSym = sid;
+      S.mmArea = did;
+      S.mmSelSym = sid;
+      syncAmdpMmDom();
+    };
+    window.amdpMmReset = function() {
+      AMDP_MM.activeDom = null;
+      AMDP_MM.activeSym = null;
+      syncAmdpMmDom();
+    };
+
+    const vw = 1360, vh = 900, cx = 680, cy = 450, rxDom = 372, ryDom = 274, rxLeaf = 576, ryLeaf = 396;
+    let radBaseLines = "", radLeafGroups = "", radDoms = "";
+    AMDP_MM.tipMap = {};
+
+    DOMAINS.forEach((d, di) => {
+      const list = SYMPTOMS.filter(s => s.domain === d.id);
+      const total = list.length, si = list.filter(s => S.symStatus[s.id] === "sicher").length;
+      const midA = -Math.PI / 2 + (di / DOMAINS.length) * Math.PI * 2;
+      const dx = Math.round((cx + rxDom * Math.cos(midA)) * 10) / 10;
+      const dy = Math.round((cy + ryDom * Math.sin(midA)) * 10) / 10;
+      const isVis = AMDP_MM.activeDom === d.id;
+
+      radBaseLines += `<line id="amdp-base-${d.id}" x1="${cx}" y1="${cy}" x2="${dx}" y2="${dy}" stroke="${d.color}" stroke-width="${isVis ? 3.5 : 2}" stroke-opacity="${isVis ? 0.9 : 0.4}"/>`;
+
+      const span = Math.min(1.15, Math.max(0.28, list.length * 0.085));
+      let gLines = "", gDots = "";
+      list.forEach((s, idx) => {
+        const frac = list.length === 1 ? 0 : (idx / (list.length - 1)) - 0.5;
+        const sa = midA + frac * span;
+        const sx = Math.round((cx + rxLeaf * Math.cos(sa)) * 10) / 10;
+        const sy = Math.round((cy + ryLeaf * Math.sin(sa)) * 10) / 10;
+        const st = S.symStatus[s.id];
+        const fill = st === "sicher" ? "#16A34A" : st === "unsicher" ? "#D97706" : st === "wiederholen" ? "#DC2626" : "#FFFFFF";
+        const isSymSel = AMDP_MM.activeSym === s.id;
+        const tipLabel = `${s.id}. ${s.name}`;
+        AMDP_MM.tipMap[s.id] = buildAmdpTip(sx, sy, tipLabel, d.color);
+
+        gLines += `<line id="amdp-line-${s.id}" x1="${dx}" y1="${dy}" x2="${sx}" y2="${sy}" stroke="${d.color}" stroke-width="${isSymSel ? 2.6 : 1.4}" stroke-opacity="${isSymSel ? 0.95 : 0.55}"/>`;
+        gDots += `
+          <g style="cursor:pointer;"
+             onmouseenter="amdpMmSelectLeaf(${d.id},${s.id})"
+             onclick="amdpMmSelectLeaf(${d.id},${s.id})">
+            <circle cx="${sx}" cy="${sy}" r="14" fill="transparent"/>
+            <circle id="amdp-dot-${s.id}" cx="${sx}" cy="${sy}" r="${isSymSel ? 9.5 : 7}" fill="${fill}" stroke="${isSymSel ? "#005A9C" : d.color}" stroke-width="${isSymSel ? 3 : 2}"/>
+            <title>${amdpEsc(tipLabel)}</title>
+          </g>
+        `;
+      });
+      radLeafGroups += `<g id="amdp-leaves-${d.id}" style="${isVis ? "" : "display:none;"}">${gLines}${gDots}</g>`;
+
+      const fullLbl = `${d.id}. ${d.short}`;
+      const pw = Math.max(122, Math.round(fullLbl.length * 7.4 + 30));
+      radDoms += `
+        <g style="cursor:pointer;"
+           onmouseenter="amdpMmSelectDom(${d.id})"
+           onclick="amdpMmSelectDom(${d.id})">
+          <rect id="amdp-hub-r-${d.id}" x="${dx - pw / 2}" y="${dy - 20}" width="${pw}" height="40" rx="12" fill="${isVis ? d.color : d.bg}" stroke="${d.color}" stroke-width="${isVis ? 2.8 : 2}"/>
+          <text id="amdp-hub-t1-${d.id}" x="${dx}" y="${dy - 3}" text-anchor="middle" fill="${isVis ? "#FFFFFF" : "#0F172A"}" font-size="10.2" font-weight="800">${amdpEsc(fullLbl)}</text>
+          <text id="amdp-hub-t2-${d.id}" x="${dx}" y="${dy + 12}" text-anchor="middle" fill="${isVis ? "#E2E8F0" : "#475569"}" font-size="8.8" font-weight="700">${si}/${total} · (${d.range})</text>
+          <title>${amdpEsc(d.id + ". " + d.name)}</title>
+        </g>
+      `;
+    });
+
+    const initTip = (AMDP_MM.activeSym != null && AMDP_MM.tipMap[AMDP_MM.activeSym]) ? AMDP_MM.tipMap[AMDP_MM.activeSym] : "";
 
     body.innerHTML = `
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
@@ -789,38 +1582,32 @@
       </div>
 
       ${S.mmLayout === "radial" && !q && flt === "alle" ? `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs overflow-x-auto">
-          <div class="relative mx-auto" style="min-width:780px;max-width:1000px;height:500px;">
-            <svg viewBox="0 0 1000 520" class="w-full h-full pointer-events-none">${paths}</svg>
-            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 rounded-full bg-gradient-to-br from-slate-900 to-teal-900 text-white border-4 border-white shadow-lg flex flex-col items-center justify-center text-center p-3 z-20">
-              <span class="text-[10px] uppercase tracking-widest text-teal-300 font-extrabold">AMDP</span>
-              <span class="text-sm font-extrabold mt-0.5">Psychischer Befund</span>
-              <span class="text-[11px] text-slate-300 mt-1">12 Bereiche · 100</span>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs text-slate-500">Fahre über einen Bereich oder einen äusseren Knoten zum Auswählen (bleibt aktiv bis zum nächsten Knoten · Klick ins Zentrum setzt zurück).</span>
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+              <span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800">● Sicher</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">● Unsicher</span>
+              <span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800">● Wiederholen</span>
             </div>
-            ${nodes.map(n => {
-              const sel = n.id === S.mmArea;
-              return `
-                <button data-dom="${n.id}" class="mm-node ${sel ? "mm-node-active shadow-md" : "shadow-xs"} absolute rounded-2xl px-3 py-2 text-left border-2 cursor-pointer"
-                  style="left:${(n.x/1000)*100}%;top:${(n.y/520)*100}%;transform:translate(-50%,-50%);width:162px;background:${sel ? n.color : n.bg};border-color:${n.color};color:${sel ? "#FFF" : "#0F172A"};">
-                  <div class="flex items-center justify-between text-[10px] font-extrabold opacity-85">
-                    <span>${n.id}. (${n.range})</span><span>${n.si}/${n.total} ✅</span>
-                  </div>
-                  <div class="text-xs font-extrabold truncate mt-0.5">${n.short}</div>
-                </button>
-              `;
-            }).join("")}
           </div>
+          <svg viewBox="0 0 ${vw} ${vh}" class="w-full block mx-auto" style="max-height:600px;">
+            <ellipse cx="${cx}" cy="${cy}" rx="${rxDom}" ry="${ryDom}" fill="none" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+            <ellipse cx="${cx}" cy="${cy}" rx="${rxLeaf}" ry="${ryLeaf}" fill="none" stroke="#E2E8F0" stroke-dasharray="3 5"/>
+            ${radBaseLines}
+            ${radLeafGroups}
+            ${radDoms}
+            <g style="cursor:pointer;" onclick="amdpMmReset()">
+              <circle cx="${cx}" cy="${cy}" r="56" fill="#0F172A" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="${cx}" y="${cy - 12}" text-anchor="middle" fill="#5EEAD4" font-size="10" font-weight="800" letter-spacing="1.2">AMDP</text>
+              <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="800">Psych. Befund</text>
+              <text x="${cx}" y="${cy + 20}" text-anchor="middle" fill="#CBD5E1" font-size="10" font-weight="600">12 Bereiche · 100</text>
+              <title>Auswahl zurücksetzen</title>
+            </g>
+            <g id="amdp-mm-tip">${initTip}</g>
+          </svg>
         </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h3 class="text-base font-extrabold" style="color:${activeDom.color};">${activeDom.id}. ${activeDom.name} (${activeDom.range})</h3>
-            <span class="text-xs text-slate-400">Alle Infos &amp; Definitionen direkt sichtbar</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            ${radialSyms.map(renderSymCard).join("")}
-          </div>
-        </div>
+        <div id="amdp-mm-below" class="space-y-4">${renderAmdpRadBelowHtml()}</div>
       ` : `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
           <div class="flex items-center justify-between mb-3">
@@ -843,7 +1630,6 @@
     };
     body.querySelectorAll("[data-mmf]").forEach(b => b.onclick = () => { S.mmFilter = b.dataset.mmf; renderTab1Overview(); });
     document.getElementById("mm-layout-btn").onclick = () => { S.mmLayout = S.mmLayout === "radial" ? "grid" : "radial"; saveS(); renderTab1Overview(); };
-    body.querySelectorAll("[data-dom]").forEach(b => b.onclick = () => { S.mmArea = Number(b.dataset.dom); saveS(); renderTab1Overview(); });
     body.querySelectorAll("[data-stid]").forEach(b => b.onclick = () => {
       const id = Number(b.dataset.stid), val = b.dataset.stval;
       setSymStatus(id, S.symStatus[id] === val ? "offen" : val);
@@ -853,8 +1639,9 @@
 
   function renderSymCard(s) {
     const d = DOM_MAP[s.domain], st = S.symStatus[s.id] || "offen";
+    const isSel = window.__amdpMm && window.__amdpMm.activeSym === s.id;
     return `
-      <div class="rounded-xl p-3.5 border flex flex-col justify-between gap-2.5" style="background:${d.bg};border-color:${d.border};">
+      <div class="rounded-xl p-3.5 border flex flex-col justify-between gap-2.5 ${isSel ? "ring-2 ring-sky-600" : ""}" style="background:${d.bg};border-color:${d.border};">
         <div>
           <div class="flex items-center justify-between gap-2">
             <span class="text-sm font-extrabold text-slate-900">${s.id}. ${s.name}</span>
@@ -876,12 +1663,22 @@
 
   function renderTab1DefCheck() {
     ensureDefQueue();
+    if (!S.defCheck.dir) S.defCheck.dir = "fwd";
     const body = document.getElementById("t1-body");
-    const dc = S.defCheck, total = dc.queue.length;
+    const dc = S.defCheck, total = dc.queue.length, isRev = dc.dir === "rev";
     const revIds = SYMPTOMS.filter(s => S.symStatus[s.id] !== "sicher").map(s => s.id);
+    const dirBar = `
+      <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 mb-3 shadow-xs max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold text-slate-500">Abfragerichtung:</span>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-dcdir="fwd" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${!isRev ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"}">📝 Symptom → Definition</button>
+          <button type="button" data-dcdir="rev" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${isRev ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"}">🔄 Definition → Symptom</button>
+        </div>
+      </div>
+    `;
 
     if (dc.idx >= total) {
-      body.innerHTML = `
+      body.innerHTML = dirBar + `
         <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center max-w-xl mx-auto shadow-xs animate-fade">
           <div class="text-4xl mb-2">🎉</div>
           <h3 class="text-xl font-extrabold text-slate-900">Durchgang ${dc.round} abgeschlossen!</h3>
@@ -892,6 +1689,7 @@
           </div>
         </div>
       `;
+      bindDefDir(body);
       const rb = document.getElementById("dc-rep");
       if (rb) rb.onclick = startDefReview;
       document.getElementById("dc-rst").onclick = confirmDefReset;
@@ -903,48 +1701,115 @@
 
     let resHtml = "";
     if (dc.checked) {
-      const nIn = normText(dc.input);
-      const matched = sym.keywords.filter(k => nIn.includes(normText(k)));
-      const missing = sym.keywords.filter(k => !nIn.includes(normText(k)));
       const st = S.symStatus[sym.id] || dc.autoStatus;
       const boxCls = st === "sicher" ? "bg-emerald-50 border-emerald-200" : st === "unsicher" ? "bg-amber-50 border-amber-200" : "bg-rose-50 border-rose-200";
       const lbl = st === "sicher" ? "Sicher ✅" : st === "unsicher" ? "Unsicher ⚠️" : "Wiederholen 🔁";
-      resHtml = `
-        <div class="mt-4 p-4 rounded-2xl border ${boxCls} space-y-3 animate-fade">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-sm font-extrabold text-slate-900">Automatische Einstufung: ${lbl}</span>
-            <span class="text-xs font-bold" style="color:${dom.color};">Bereich ${dom.id}: ${dom.name} ${srcBadge(sym.source)}</span>
-          </div>
-          <div class="bg-white rounded-xl border border-slate-200 p-3.5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Offizielle AMDP-Definition</div>
-            <p class="text-sm text-slate-800 mt-1">${sym.def}</p>
-          </div>
-          <div class="text-xs space-y-1.5">
-            <div><strong>Erkannte Stichwörter (${matched.length}/${sym.keywords.length}):</strong>
-              ${matched.length ? matched.map(k => `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold mr-1">✓ ${k}</span>`).join("") : `<span class="text-slate-500">keine</span>`}
+      if (isRev) {
+        resHtml = `
+          <div class="mt-4 p-4 rounded-2xl border ${boxCls} space-y-3 animate-fade">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-extrabold text-slate-900">Automatische Einstufung: ${lbl}${dc.tip && st === "unsicher" ? " (mit Bereichs-Hinweis)" : ""}</span>
+              <span class="text-xs font-bold" style="color:${dom.color};">Bereich ${dom.id}: ${dom.name} ${srcBadge(sym.source)}</span>
             </div>
-            <div><strong>Kernbegriffe zum Merken:</strong>
-              ${missing.length ? missing.map(k => `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-600 mr-1">${k}</span>`).join("") : `<span class="text-emerald-700 font-bold">Alle getroffen!</span>`}
+            <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <strong class="text-base text-slate-900">Nr. ${sym.id} · ${sym.name}</strong>
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed"><strong>AMDP-Definition:</strong> ${sym.def}</p>
+              <p class="text-xs text-slate-500 italic">Beispiel: ${sym.statement}</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-900/10">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-500">Anpassen:</span>
+                ${[["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([v,l]) => `
+                  <button data-dcovr="${v}" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${st === v ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200"}">${l}</button>
+                `).join("")}
+              </div>
+              <button id="dc-next" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold hover:bg-indigo-700">Nächstes Symptom →</button>
             </div>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-900/10">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-xs font-bold text-slate-500">Anpassen:</span>
-              ${[["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([v,l]) => `
-                <button data-dcovr="${v}" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${st === v ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200"}">${l}</button>
-              `).join("")}
+        `;
+      } else {
+        const nIn = normText(dc.input);
+        const matched = sym.keywords.filter(k => nIn.includes(normText(k)));
+        const missing = sym.keywords.filter(k => !nIn.includes(normText(k)));
+        resHtml = `
+          <div class="mt-4 p-4 rounded-2xl border ${boxCls} space-y-3 animate-fade">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-extrabold text-slate-900">Automatische Einstufung: ${lbl}</span>
+              <span class="text-xs font-bold" style="color:${dom.color};">Bereich ${dom.id}: ${dom.name} ${srcBadge(sym.source)}</span>
             </div>
-            <button id="dc-next" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold hover:bg-indigo-700">Nächstes Symptom →</button>
+            <div class="bg-white rounded-xl border border-slate-200 p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Offizielle AMDP-Definition</div>
+              <p class="text-sm text-slate-800 mt-1">${sym.def}</p>
+            </div>
+            <div class="text-xs space-y-1.5">
+              <div><strong>Erkannte Stichwörter (${matched.length}/${sym.keywords.length}):</strong>
+                ${matched.length ? matched.map(k => `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold mr-1">✓ ${k}</span>`).join("") : `<span class="text-slate-500">keine</span>`}
+              </div>
+              <div><strong>Kernbegriffe zum Merken:</strong>
+                ${missing.length ? missing.map(k => `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-600 mr-1">${k}</span>`).join("") : `<span class="text-emerald-700 font-bold">Alle getroffen!</span>`}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-900/10">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-500">Anpassen:</span>
+                ${[["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([v,l]) => `
+                  <button data-dcovr="${v}" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${st === v ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200"}">${l}</button>
+                `).join("")}
+              </div>
+              <button id="dc-next" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold hover:bg-indigo-700">Nächstes Symptom →</button>
+            </div>
           </div>
-        </div>
-      `;
+        `;
+      }
     }
 
-    body.innerHTML = `
+    const promptHtml = isRev ? `
+      <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-500">Welches AMDP-Kernsymptom entspricht dieser Definition / diesem Erscheinungsbild?</span>
+      </div>
+      <blockquote class="bg-slate-50 border-l-4 border-indigo-600 p-4 rounded-r-xl text-sm sm:text-base font-semibold text-slate-900 mb-4 leading-relaxed">${sym.revPrompt}</blockquote>
+      <div class="mb-3">
+        ${dc.tip
+          ? `<span class="inline-block px-3 py-1 rounded-lg text-xs font-bold border" style="background:${dom.bg};color:${dom.color};border-color:${dom.border};">Tipp: Bereich ${dom.id} · ${dom.name} (${sym.source})</span>`
+          : `<button id="dc-tip" class="px-3 py-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">💡 Bereich &amp; S/F als Hinweis anzeigen</button>`
+        }
+      </div>
+      <div class="flex gap-2">
+        <input id="dc-in" type="text" value="${dc.input.replace(/"/g, "&quot;")}" ${dc.checked ? "disabled" : ""} placeholder="AMDP-Symptomname ODER Nr. eintippen (z. B. Gehemmt, Parathymie, 15)..."
+          class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        ${!dc.checked ? `<button id="dc-chk" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 whitespace-nowrap">✓ Prüfen</button>` : ""}
+      </div>
+      ${dc.checked ? resHtml : ""}
+    ` : `
+      <div class="text-center py-2 mb-4">
+        <span class="text-xs font-bold text-slate-400">AMDP-Kernsymptom Nr. ${sym.id}</span>
+        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">${sym.name}</h2>
+        <div class="mt-2.5">
+          ${dc.tip
+            ? `<span class="inline-block px-3 py-1 rounded-lg text-xs font-bold border" style="background:${dom.bg};color:${dom.color};border-color:${dom.border};">Tipp: Bereich ${dom.id} · ${dom.name}</span>`
+            : `<button id="dc-tip" class="px-3 py-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">💡 Bereich als Hinweis anzeigen</button>`
+          }
+        </div>
+      </div>
+
+      <textarea id="dc-in" rows="3" ${dc.checked ? "disabled" : ""} placeholder="Beschreibe das Symptom stichwortartig in eigenen Worten... (Strg+Enter zum Prüfen)"
+        class="w-full p-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">${dc.input}</textarea>
+
+      ${!dc.checked ? `
+        <div class="flex items-center justify-between mt-3">
+          <span class="text-xs text-slate-400">Stichwörter genügen (z. B. «subjektiv, gebremst, Widerstand»).</span>
+          <button id="dc-chk" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">✓ Prüfen</button>
+        </div>
+      ` : resHtml}
+    `;
+
+    body.innerHTML = dirBar + `
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs max-w-3xl mx-auto">
-        ${window.zhawTaskNav({ prevId: "dc-prev", skipId: "dc-skip", canPrev: dc.idx > 0, canSkip: dc.idx < total - 1, label: `${dc.idx + 1} / ${total}` })}
+        ${window.zhawTaskNav({ prevId: "dc-prev", skipId: "dc-skip", shuffleId: "dc-shuf", canPrev: dc.idx > 0, canSkip: dc.idx < total - 1, canShuffle: total > 1, label: `${dc.idx + 1} / ${total}` })}
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <span class="text-xs font-extrabold text-slate-500">Durchgang ${dc.round} · Symptom ${dc.idx + 1} von ${total}</span>
+          <span class="text-xs font-extrabold text-slate-500">Durchgang ${dc.round} · Symptom ${dc.idx + 1} von ${total}${isRev ? " · Umgekehrt-Modus" : ""}</span>
           <div class="flex gap-1.5">
             ${revIds.length > 0 && revIds.length < 100 ? `<button id="dc-rep-now" class="px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100">🔁 Nur Unsichere &amp; Wdh. (${revIds.length})</button>` : ""}
             <button id="dc-rst-now" class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">↺ Reset</button>
@@ -953,34 +1818,22 @@
         <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-5">
           <div class="h-full bg-gradient-to-r from-teal-500 to-indigo-600 transition-all" style="width:${pct}%"></div>
         </div>
-
-        <div class="text-center py-2 mb-4">
-          <span class="text-xs font-bold text-slate-400">AMDP-Kernsymptom Nr. ${sym.id}</span>
-          <h2 class="text-2xl font-extrabold text-slate-900 mt-1">${sym.name}</h2>
-          <div class="mt-2.5">
-            ${dc.tip
-              ? `<span class="inline-block px-3 py-1 rounded-lg text-xs font-bold border" style="background:${dom.bg};color:${dom.color};border-color:${dom.border};">Tipp: Bereich ${dom.id} · ${dom.name}</span>`
-              : `<button id="dc-tip" class="px-3 py-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">💡 Bereich als Hinweis anzeigen</button>`
-            }
-          </div>
-        </div>
-
-        <textarea id="dc-in" rows="3" ${dc.checked ? "disabled" : ""} placeholder="Beschreibe das Symptom stichwortartig in eigenen Worten... (Strg+Enter zum Prüfen)"
-          class="w-full p-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">${dc.input}</textarea>
-
-        ${!dc.checked ? `
-          <div class="flex items-center justify-between mt-3">
-            <span class="text-xs text-slate-400">Stichwörter genügen (z. B. «subjektiv, gebremst, Widerstand»).</span>
-            <button id="dc-chk" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">✓ Prüfen</button>
-          </div>
-        ` : resHtml}
+        ${promptHtml}
       </div>
     `;
 
+    bindDefDir(body);
     const dcPrev = document.getElementById("dc-prev");
     if (dcPrev) dcPrev.onclick = () => { if (dc.idx > 0) { dc.idx--; dc.input = ""; dc.checked = false; dc.autoStatus = null; dc.tip = false; saveS(); renderTab1DefCheck(); } };
     const dcSkip = document.getElementById("dc-skip");
     if (dcSkip) dcSkip.onclick = () => { if (dc.idx < total - 1) { dc.idx++; dc.input = ""; dc.checked = false; dc.autoStatus = null; dc.tip = false; saveS(); renderTab1DefCheck(); } };
+    const dcShuf = document.getElementById("dc-shuf");
+    if (dcShuf) dcShuf.onclick = () => {
+      const curId = dc.queue[dc.idx];
+      dc.queue = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(dc.queue.slice(), curId) : shuffle(dc.queue);
+      dc.idx = 0; dc.input = ""; dc.checked = false; dc.autoStatus = null; dc.tip = false;
+      saveS(); renderTab1DefCheck(); toast("Reihenfolge gemischt 🔀");
+    };
     const rn = document.getElementById("dc-rep-now");
     if (rn) rn.onclick = startDefReview;
     document.getElementById("dc-rst-now").onclick = confirmDefReset;
@@ -991,13 +1844,24 @@
     if (ta && !dc.checked) {
       ta.focus();
       ta.oninput = e => { dc.input = e.target.value; };
-      ta.onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) evalDef(sym); };
+      ta.onkeydown = e => {
+        if (isRev && e.key === "Enter") { e.preventDefault(); evalDefRev(sym); }
+        else if (!isRev && e.key === "Enter" && (e.ctrlKey || e.metaKey)) evalDef(sym);
+      };
     }
     const cb = document.getElementById("dc-chk");
-    if (cb) cb.onclick = () => evalDef(sym);
+    if (cb) cb.onclick = () => isRev ? evalDefRev(sym) : evalDef(sym);
     body.querySelectorAll("[data-dcovr]").forEach(b => b.onclick = () => { setSymStatus(sym.id, b.dataset.dcovr); renderTab1DefCheck(); });
     const nb = document.getElementById("dc-next");
     if (nb) nb.onclick = () => { dc.idx++; dc.input = ""; dc.checked = false; dc.autoStatus = null; dc.tip = false; saveS(); renderTab1DefCheck(); };
+  }
+
+  function bindDefDir(body) {
+    body.querySelectorAll("[data-dcdir]").forEach(btn => btn.onclick = () => {
+      if (S.defCheck.dir === btn.dataset.dcdir) return;
+      S.defCheck = { ...S.defCheck, dir: btn.dataset.dcdir, input: "", checked: false, autoStatus: null, tip: false };
+      saveS(); renderTab1DefCheck();
+    });
   }
 
   function evalDef(sym) {
@@ -1014,16 +1878,55 @@
     setSymStatus(sym.id, st); saveS(); renderTab1DefCheck();
   }
 
+  function evalDefRev(sym) {
+    const dc = S.defCheck, raw = normText(dc.input);
+    let st = "wiederholen";
+    const numMatch = raw.match(/^(?:nr\.?\s*|amdp\s*)?(\d{1,3})$/);
+    if (numMatch) {
+      const n = parseInt(numMatch[1], 10);
+      if (n === sym.id) {
+        st = dc.tip ? "unsicher" : "sicher";
+      } else if (SYM_MAP[n] && SYM_MAP[n].domain === sym.domain) {
+        st = "unsicher";
+      }
+    } else if (raw.length >= 3) {
+      const getTargets = s => {
+        const sp = s.name.includes("/") ? s.name.split("/").map(x => x.trim()) : [];
+        return [...new Set([s.name, ...sp, ...s.aliases].map(normText).filter(Boolean))];
+      };
+      const targets = getTargets(sym);
+      const exactOrClose = targets.some(t => t === raw || (t.length >= 5 && levenshtein(raw, t) <= (t.length >= 9 ? 2 : 1)));
+      if (exactOrClose) {
+        st = dc.tip ? "unsicher" : "sicher";
+      } else {
+        const isOtherSymptom = SYMPTOMS.some(o => o.id !== sym.id && getTargets(o).some(t => t === raw || (t.length >= 6 && levenshtein(raw, t) <= 1)));
+        if (!isOtherSymptom) {
+          const stop = new Set(["stoerung","stoerungen","andere","ueber","eigene","mangel","schlechter","besser","wahn","halluzination","halluzinationen","orientierungsstoerung","bewusstsein","gefuehl","gefuehle","behandlung","soziale","sozialer","denken","abends","morgens"]);
+          const sigParts = targets.flatMap(t => t.split(" ")).filter(w => w.length >= 5 && !stop.has(w));
+          if (sigParts.some(p => raw.includes(p.slice(0, 6)) || (raw.length >= 5 && p.includes(raw)))) {
+            st = "unsicher";
+          }
+        }
+      }
+    }
+    dc.checked = true; dc.autoStatus = st;
+    if (window.psychdleAwardXp) {
+      if (st === "sicher") window.psychdleAwardXp(20, "Definitions-Check (Umgekehrt)", { correctDelta: 1 });
+      else if (st === "unsicher") window.psychdleAwardXp(8, "Definitions-Check (Umgekehrt · teilweise)");
+    }
+    setSymStatus(sym.id, st); saveS(); renderTab1DefCheck();
+  }
+
   function startDefReview() {
     const ids = SYMPTOMS.filter(s => S.symStatus[s.id] !== "sicher").map(s => s.id);
     if (!ids.length) { toast("Alle 100 sind bereits sicher! 🎉", "success"); return; }
-    S.defCheck = { queue: shuffle(ids), idx: 0, round: S.defCheck.round + 1, input: "", checked: false, autoStatus: null, tip: false };
+    S.defCheck = { dir: S.defCheck.dir || "fwd", queue: shuffle(ids), idx: 0, round: S.defCheck.round + 1, input: "", checked: false, autoStatus: null, tip: false };
     saveS(); renderTab1DefCheck();
   }
 
   function confirmDefReset() {
     openConfirm("Definitions-Check neu starten?", "Es wird ein neuer Durchgang über alle 100 Symptome gestartet.", () => {
-      S.defCheck = { queue: shuffle(SYMPTOMS.map(s => s.id)), idx: 0, round: 1, input: "", checked: false, autoStatus: null, tip: false };
+      S.defCheck = { dir: S.defCheck.dir || "fwd", queue: shuffle(SYMPTOMS.map(s => s.id)), idx: 0, round: 1, input: "", checked: false, autoStatus: null, tip: false };
       saveS(); renderTab1DefCheck(); toast("Definitions-Check neu gestartet");
     });
   }
@@ -1095,7 +1998,7 @@
 
     body.innerHTML = `
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs">
-        ${window.zhawTaskNav({ prevId: "lines-prev", skipId: "lines-skip", canPrev: linesIdx > 0, canSkip: true, label: `Runde ${linesIdx + 1}` })}
+        ${window.zhawTaskNav({ prevId: "lines-prev", skipId: "lines-skip", shuffleId: "lines-shuf", canPrev: linesIdx > 0, canSkip: true, label: `Runde ${linesIdx + 1}` })}
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <p class="text-xs sm:text-sm text-slate-600">Klicke links ein <strong>Symptom</strong> und rechts die passende <strong>Definition</strong>.</p>
           <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">Verbunden: ${cnt} / 6</span>
@@ -1136,6 +2039,8 @@
     if (lp) lp.onclick = () => { if (linesIdx > 0) { linesIdx--; linesG = linesHist[linesIdx]; renderLines(); } };
     const ls = document.getElementById("lines-skip");
     if (ls) ls.onclick = () => { if (linesIdx < linesHist.length - 1) { linesIdx++; linesG = linesHist[linesIdx]; } else { initLines(); } renderLines(); };
+    const lsh = document.getElementById("lines-shuf");
+    if (lsh) lsh.onclick = () => { initLines(); renderLines(); toast("Neue Paare gemischt 🔀"); };
     body.querySelectorAll("[data-ll]").forEach(b => b.onclick = () => { linesG.selL = Number(b.dataset.ll); renderLines(); });
     body.querySelectorAll("[data-lr]").forEach(b => b.onclick = () => {
       if (linesG.selL === null) { toast("Zuerst links ein Symptom wählen", "warn"); return; }
@@ -1181,7 +2086,7 @@
     const rem = sortG.cards.filter(c => !c.placed);
     body.innerHTML = `
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
-        ${window.zhawTaskNav({ prevId: "sort-prev", skipId: "sort-skip", canPrev: sortIdx > 0, canSkip: true, label: `Runde ${sortIdx + 1}` })}
+        ${window.zhawTaskNav({ prevId: "sort-prev", skipId: "sort-skip", shuffleId: "sort-shuf", canPrev: sortIdx > 0, canSkip: true, label: `Runde ${sortIdx + 1}` })}
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p class="text-xs sm:text-sm text-slate-600">Ziehe jede Karte per <strong>Drag &amp; Drop</strong> in den richtigen Bereich – oder <strong>Karte anklicken → Bereich anklicken</strong>.</p>
           <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">Punkte: ${sortG.score} · 🔥 ${sortG.streak} · Fehler: ${sortG.mistakes}</span>
@@ -1216,6 +2121,8 @@
     if (sp) sp.onclick = () => { if (sortIdx > 0) { sortIdx--; sortG = sortHist[sortIdx]; renderSort(); } };
     const ss = document.getElementById("sort-skip");
     if (ss) ss.onclick = () => { if (sortIdx < sortHist.length - 1) { sortIdx++; sortG = sortHist[sortIdx]; } else { initSort(); } renderSort(); };
+    const ssh = document.getElementById("sort-shuf");
+    if (ssh) ssh.onclick = () => { initSort(); renderSort(); toast("Neue Karten gemischt 🔀"); };
     const ag = document.getElementById("s-again"); if (ag) ag.onclick = () => { initSort(); renderSort(); };
     body.querySelectorAll("[data-sc]").forEach(el => {
       const id = Number(el.dataset.sc);
@@ -1295,7 +2202,7 @@
     const q = DUELS[S.duelOrder[S.duelIdx]], pct = Math.round((S.duelIdx / DUELS.length) * 100);
     body.innerHTML = `
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs max-w-3xl mx-auto">
-        ${window.zhawTaskNav({ prevId: "duel-prev", skipId: "duel-skip", canPrev: S.duelIdx > 0, canSkip: S.duelIdx < DUELS.length - 1, label: `${S.duelIdx + 1} / ${DUELS.length}` })}
+        ${window.zhawTaskNav({ prevId: "duel-prev", skipId: "duel-skip", shuffleId: "duel-shuf", canPrev: S.duelIdx > 0, canSkip: S.duelIdx < DUELS.length - 1, canShuffle: DUELS.length > 1, label: `${S.duelIdx + 1} / ${DUELS.length}` })}
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-extrabold text-slate-500">Duell ${S.duelIdx + 1} / ${DUELS.length} · Treffer: ${S.duelScore}</span>
           <button id="d-shuf" class="px-3 py-1 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-50">↻ Neu mischen</button>
@@ -1341,7 +2248,14 @@
     if (dp) dp.onclick = () => { if (S.duelIdx > 0) { S.duelIdx--; S.duelAns = null; saveS(); renderTab3Duel(); } };
     const ds = document.getElementById("duel-skip");
     if (ds) ds.onclick = () => { if (S.duelIdx < DUELS.length - 1) { S.duelIdx++; S.duelAns = null; saveS(); renderTab3Duel(); } };
-    document.getElementById("d-shuf").onclick = () => { S.duelOrder = shuffle(DUELS.map((_, i) => i)); S.duelIdx = 0; S.duelScore = 0; S.duelAns = null; saveS(); renderTab3Duel(); };
+    const doShuffleDuel = () => {
+      const cur = S.duelOrder[S.duelIdx];
+      S.duelOrder = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(S.duelOrder.slice(), cur) : shuffle(DUELS.map((_, i) => i));
+      S.duelIdx = 0; S.duelScore = 0; S.duelAns = null; saveS(); renderTab3Duel(); toast("Duelle gemischt 🔀");
+    };
+    const dsh = document.getElementById("duel-shuf");
+    if (dsh) dsh.onclick = doShuffleDuel;
+    document.getElementById("d-shuf").onclick = doShuffleDuel;
     body.querySelectorAll("[data-do]").forEach(b => b.onclick = () => {
       S.duelAns = Number(b.dataset.do);
       if (S.duelAns === q.ans) {
@@ -1407,7 +2321,7 @@
 
     body.innerHTML = `
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs max-w-3xl mx-auto">
-        ${window.zhawTaskNav({ prevId: "ft-prev", skipId: "ft-skip", canPrev: ft.idx > 0, canSkip: ft.idx < total - 1, label: `${ft.idx + 1} / ${total}` })}
+        ${window.zhawTaskNav({ prevId: "ft-prev", skipId: "ft-skip", shuffleId: "ft-shuf", canPrev: ft.idx > 0, canSkip: ft.idx < total - 1, canShuffle: total > 1, label: `${ft.idx + 1} / ${total}` })}
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <span class="text-xs font-extrabold text-slate-500">Durchgang ${ft.round} · Aussage ${ft.idx + 1} / ${total} · Sicher: ${100 - revIds.length}/100</span>
           <div class="flex gap-1.5">
@@ -1432,6 +2346,13 @@
     if (fp) fp.onclick = () => { if (ft.idx > 0) { ft.idx--; ft.input = ""; ft.checked = false; ft.autoStatus = null; ft.tip = false; saveS(); renderTab3Ft(); } };
     const fs = document.getElementById("ft-skip");
     if (fs) fs.onclick = () => { if (ft.idx < total - 1) { ft.idx++; ft.input = ""; ft.checked = false; ft.autoStatus = null; ft.tip = false; saveS(); renderTab3Ft(); } };
+    const fsh = document.getElementById("ft-shuf");
+    if (fsh) fsh.onclick = () => {
+      const curId = ft.queue[ft.idx];
+      ft.queue = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(ft.queue.slice(), curId) : shuffle(ft.queue);
+      ft.idx = 0; ft.input = ""; ft.checked = false; ft.autoStatus = null; ft.tip = false;
+      saveS(); renderTab3Ft(); toast("Aussagen gemischt 🔀");
+    };
     const rn = document.getElementById("ft-rn"); if (rn) rn.onclick = startFtRev;
     document.getElementById("ft-rs").onclick = confirmFtReset;
     const tb = document.getElementById("ft-tip"); if (tb) tb.onclick = () => { ft.tip = true; saveS(); renderTab3Ft(); };
@@ -1524,7 +2445,10 @@
       return;
     }
 
-    const v = VIGNETTES[S.vigIdx];
+    if (!Array.isArray(S.vigOrder) || S.vigOrder.length !== totalCases) {
+      S.vigOrder = VIGNETTES.map((_, i) => i);
+    }
+    const v = VIGNETTES[S.vigOrder[S.vigIdx]];
     const pct = Math.round((S.vigIdx / totalCases) * 100);
     const searchQ = vigRun.search.trim().toLowerCase();
     const selSorted = [...vigRun.sel].sort((a, b) => a - b);
@@ -1556,7 +2480,7 @@
 
       <!-- FALLVIGNETTE -->
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-        ${window.zhawTaskNav({ prevId: "v-prev-case", skipId: "v-skip-case", canPrev: S.vigIdx > 0, canSkip: S.vigIdx < totalCases - 1, label: `Fall ${S.vigIdx + 1} / ${totalCases}` })}
+        ${window.zhawTaskNav({ prevId: "v-prev-case", skipId: "v-skip-case", shuffleId: "v-shuf-case", canPrev: S.vigIdx > 0, canSkip: S.vigIdx < totalCases - 1, canShuffle: totalCases > 1, label: `Fall ${S.vigIdx + 1} / ${totalCases}` })}
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${v.title}</h2>
           <span class="text-xs font-semibold text-slate-500">Schritt 1: Echter AMDP-Befund (alle 100 Merkmale, ohne Schweregrad)</span>
@@ -1730,6 +2654,15 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     };
+    const vsh = document.getElementById("v-shuf-case");
+    if (vsh) vsh.onclick = () => {
+      const cur = S.vigOrder[S.vigIdx];
+      S.vigOrder = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(S.vigOrder.slice(), cur) : shuffle(S.vigOrder);
+      S.vigIdx = 0; saveS();
+      vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set([4, 9]), search: "" };
+      renderTab4(); toast("Fälle gemischt 🔀");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
     document.getElementById("v-rst-all").onclick = () => openConfirm("Alle 20 Fälle zurücksetzen?", "Du startest wieder bei Fall 1 von 20 und dein Fall-Gesamtscore wird auf 0 gesetzt.", resetAllVignettes);
 
     const vs = document.getElementById("v-search");
@@ -1820,10 +2753,16 @@
   }
   function initIcd() { icdG = { items: shuffle(ICD_ITEMS).map(x => ({ ...x, placed: false })), sel: null, mistakes: 0, fb: "" }; }
   function ensureExam() {
-    if (!S.exam.queue || !S.exam.queue.length || !S.exam.shuffledOpts) {
-      S.exam = { cat: "Alle", queue: shuffle(EXAM_QS.map((_, i) => i)), idx: 0, hits: 0, errors: [], answered: false, chosen: null, shuffledOpts: {} };
+    const validCats = new Set(["Alle", ...EXAM_QS.map(q => q.cat)]);
+    const queueInvalid = !Array.isArray(S.exam.queue) || !S.exam.queue.length || S.exam.queue.some(i => !EXAM_QS[i]);
+    if (S.exam.version !== "el1_v2" || queueInvalid || !validCats.has(S.exam.cat) || !S.exam.shuffledOpts) {
+      S.exam = { version: "el1_v2", cat: "Alle", queue: shuffle(EXAM_QS.map((_, i) => i)), idx: 0, hits: 0, errors: [], answered: false, chosen: null, multiChosen: [], matchSel: {}, clozeSel: {}, lastOk: false, showHint: false, shuffledOpts: {} };
       saveS();
     }
+    if (!Array.isArray(S.exam.multiChosen)) S.exam.multiChosen = [];
+    if (!S.exam.matchSel || typeof S.exam.matchSel !== "object") S.exam.matchSel = {};
+    if (!S.exam.clozeSel || typeof S.exam.clozeSel !== "object") S.exam.clozeSel = {};
+    if (typeof S.exam.showHint !== "boolean") S.exam.showHint = false;
   }
 
   function renderTab5() {
@@ -1833,7 +2772,7 @@
       <div class="flex flex-wrap gap-2">
         <button id="t5-sf" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${S.basSub === "sfsf" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200"}">⚡ S/F/SF-Sprint (alle 100)</button>
         <button id="t5-icd" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${S.basSub === "icd" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200"}">📊 ICD-10-Eignung (9 Störungsbilder)</button>
-        <button id="t5-ex" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${S.basSub === "exam" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200"}">📘 Kap. 1 &amp; Block 1B Prüfungsfragen (30)</button>
+        <button id="t5-ex" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${S.basSub === "exam" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200"}">🎓 Original-Quiz E-Lerneinheit 1 (${EXAM_QS.length} Fragen)</button>
       </div>
       <div id="t5-body"></div>
     `;
@@ -1869,7 +2808,7 @@
     const sym = SYM_MAP[sf.queue[sf.idx]], dom = DOM_MAP[sym.domain], pct = Math.round((sf.idx / total) * 100);
     body.innerHTML = `
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-xs max-w-2xl mx-auto">
-        ${window.zhawTaskNav({ prevId: "sf-prev", skipId: "sf-skip", canPrev: sf.idx > 0, canSkip: sf.idx < total - 1, label: `${sf.idx + 1} / ${total}` })}
+        ${window.zhawTaskNav({ prevId: "sf-prev", skipId: "sf-skip", shuffleId: "sf-shuf", canPrev: sf.idx > 0, canSkip: sf.idx < total - 1, canShuffle: total > 1, label: `${sf.idx + 1} / ${total}` })}
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <span class="text-xs font-extrabold text-slate-500">${sf.idx + 1} / ${total} · Treffer: ${sf.hits} · Fehler: ${sf.errors.length} · 🔥 ${sf.streak}</span>
           <div class="flex gap-1.5">
@@ -1906,6 +2845,12 @@
     if (sfPrev) sfPrev.onclick = () => { if (sf.idx > 0) { sf.idx--; sf.answered = false; sf.chosen = null; saveS(); renderSfsf(); } };
     const sfSkip = document.getElementById("sf-skip");
     if (sfSkip) sfSkip.onclick = () => { if (sf.idx < total - 1) { sf.idx++; sf.answered = false; sf.chosen = null; saveS(); renderSfsf(); } };
+    const sfShuf = document.getElementById("sf-shuf");
+    if (sfShuf) sfShuf.onclick = () => {
+      const curId = sf.queue[sf.idx];
+      sf.queue = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(sf.queue.slice(), curId) : shuffle(sf.queue);
+      sf.idx = 0; sf.answered = false; sf.chosen = null; saveS(); renderSfsf(); toast("Reihenfolge gemischt 🔀");
+    };
     const ern = document.getElementById("sf-ern");
     if (ern) ern.onclick = () => { S.sfsf = { queue: shuffle([...new Set(sf.errors)]), idx: 0, hits: 0, errors: [], streak: 0, answered: false, chosen: null }; saveS(); renderSfsf(); };
     document.getElementById("sf-rst").onclick = () => openConfirm("S/F/SF-Sprint zurücksetzen?", "Alle 100 Symptome werden neu gemischt.", resetSfsf);
@@ -1992,28 +2937,38 @@
   function renderExam() {
     ensureExam();
     const body = document.getElementById("t5-body"), ex = S.exam, total = ex.queue.length;
-    const cats = ["Alle","Erstgespräch & Anamnese","Befund, Diagnose & S/F/SF","AMDP-Aufbau & Entscheidungsbaum","Spezialregeln & Abgrenzungen"];
+    const uniqueCats = [...new Set(EXAM_QS.map(x => x.cat))];
+    const cats = uniqueCats.length > 1 ? ["Alle", ...uniqueCats] : uniqueCats;
+    const catCount = c => c === "Alle" ? EXAM_QS.length : EXAM_QS.filter(x => x.cat === c).length;
+    const activeDeckLabel = ex.cat === "Alle" && uniqueCats.length === 1 ? uniqueCats[0] : ex.cat;
+
     const bar = `
-      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-2 mb-4">
-        <div class="flex flex-wrap gap-1.5">
-          ${cats.map(c => `<button data-ec="${c}" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${ex.cat === c ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-600 border-slate-200"}">${c}</button>`).join("")}
-        </div>
-        <div class="flex gap-1.5">
-          ${ex.errors.length > 0 ? `<button id="ex-re" class="px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-bold">🔁 Fehler (${ex.errors.length})</button>` : ""}
-          <button id="ex-rs" class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold">↺ Reset</button>
+      <div class="ex-card">
+        <div class="ex-bet">
+          <div class="ex-row">
+            ${uniqueCats.length > 1
+              ? cats.map(c => `<button data-ec="${exEsc(c)}" class="ex-btn ex-btn-sm ${ex.cat === c ? "ex-btn-p" : ""}">${exEsc(c)} (${catCount(c)})</button>`).join("")
+              : `<span class="ex-bdg ex-b-kr" style="font-size:0.75rem;padding:4px 10px;">🎓 ${exEsc(uniqueCats[0])} (${EXAM_QS.length} Originalfragen)</span>`
+            }
+          </div>
+          <div class="ex-row">
+            ${ex.errors.length > 0 ? `<button id="ex-re" class="ex-btn ex-btn-sm">🔁 Fehler (${ex.errors.length})</button>` : ""}
+            <button id="ex-rs" class="ex-btn ex-btn-sm ex-btn-er">↺ Reset</button>
+          </div>
         </div>
       </div>
     `;
 
     if (ex.idx >= total) {
+      const pctDone = total ? Math.round((ex.hits / total) * 100) : 0;
       body.innerHTML = bar + `
-        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center max-w-lg mx-auto shadow-xs animate-fade">
-          <div class="text-4xl mb-2">📘</div>
-          <h3 class="text-xl font-extrabold">Prüfungsfragen abgeschlossen!</h3>
-          <p class="text-sm text-slate-600 mt-2 mb-5">Treffer: <strong>${ex.hits} / ${total}</strong></p>
-          <div class="flex flex-wrap justify-center gap-2">
-            ${ex.errors.length > 0 ? `<button id="ex-re2" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">🔁 Nur Fehler wiederholen (${ex.errors.length})</button>` : ""}
-            <button id="ex-ag" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">↺ Nochmals starten</button>
+        <div class="ex-card animate-fade" style="max-width:540px;text-align:center;padding:28px;">
+          <div style="font-size:2.4rem;">🎓</div>
+          <h3 class="text-lg font-extrabold text-slate-900 mt-2">Original-Quiz abgeschlossen!</h3>
+          <p class="text-sm text-slate-500 mt-2 mb-5">Deck: <strong>${exEsc(activeDeckLabel)}</strong> · Exakte Treffer: <strong>${ex.hits} / ${total} (${pctDone} %)</strong></p>
+          <div class="ex-row" style="justify-content:center;">
+            ${ex.errors.length > 0 ? `<button id="ex-re2" class="ex-btn ex-btn-p">🔁 Nur Fehler (${ex.errors.length})</button>` : ""}
+            <button id="ex-ag" class="ex-btn">↺ Nochmals</button>
           </div>
         </div>
       `;
@@ -2025,55 +2980,338 @@
 
     const qIndex = ex.queue[ex.idx];
     const q = EXAM_QS[qIndex];
+    if (!q) { resetExam(ex.cat); return; }
     if (!ex.shuffledOpts) ex.shuffledOpts = {};
-    if (!ex.shuffledOpts[ex.idx]) {
-      ex.shuffledOpts[ex.idx] = shuffle(q.opts.map((text, oi) => ({ text, isCorrect: oi === q.ans })));
-      saveS();
-    }
-    const currentOpts = ex.shuffledOpts[ex.idx];
-    const pct = Math.round((ex.idx / total) * 100);
-    body.innerHTML = bar + `
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs max-w-3xl mx-auto">
-        ${window.zhawTaskNav({ prevId: "ex-prev", skipId: "ex-skip", canPrev: ex.idx > 0, canSkip: ex.idx < total - 1, label: `Frage ${ex.idx + 1} / ${total}` })}
-        <div class="flex justify-between text-xs font-extrabold text-slate-500 mb-2">
-          <span>Frage ${ex.idx + 1} / ${total} · ${q.cat}</span><span>Treffer: ${ex.hits}</span>
-        </div>
-        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4"><div class="h-full bg-indigo-600" style="width:${pct}%"></div></div>
-        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mb-4">${q.q}</h3>
-        <div class="space-y-2.5">
+
+    const typeLabel = q.type === "multi"
+      ? `<span class="ex-bdg ex-b-kr">Mehrfachauswahl</span>`
+      : q.type === "match"
+      ? `<span class="ex-bdg ex-b-tm">Zuordnung</span>`
+      : q.type === "cloze"
+      ? `<span class="ex-bdg ex-b-cl">Lückentext</span>`
+      : `<span class="ex-bdg ex-b-bi">Single Choice</span>`;
+
+    const ctxHtml = q.ctx ? `
+      <div class="ex-ctx">
+        <div class="ex-ctx-title">📋 ${exEsc(q.ctx.title)}</div>
+        <div>${exEsc(q.ctx.text)}</div>
+      </div>
+    ` : "";
+
+    let bodyHtml = "";
+    let feedbackBanner = "";
+
+    if (q.type === "single" || q.type === "multi") {
+      if (!ex.shuffledOpts[ex.idx]) {
+        const correctSet = new Set(q.a || []);
+        ex.shuffledOpts[ex.idx] = shuffle(q.o.map((text, oi) => ({ text, isCorrect: correctSet.has(oi) })));
+        saveS();
+      }
+      const currentOpts = ex.shuffledOpts[ex.idx];
+      const selArr = Array.isArray(ex.multiChosen) ? ex.multiChosen : [];
+      const selSet = new Set(selArr);
+
+      bodyHtml = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
           ${currentOpts.map((opt, oi) => {
-            let cls = "bg-slate-50 border-slate-200 hover:border-indigo-400 text-slate-800";
+            const isSel = q.type === "single" ? ex.chosen === oi : selSet.has(oi);
+            let cl = "";
+            let tag = "";
             if (ex.answered) {
-              if (opt.isCorrect) cls = "bg-emerald-50 border-emerald-500 text-emerald-900";
-              else if (oi === ex.chosen) cls = "bg-rose-50 border-rose-500 text-rose-900";
-              else cls = "bg-slate-50 border-slate-200 text-slate-400";
+              if (opt.isCorrect && isSel) { cl = "ok"; tag = '<span class="ex-tag" style="color:#065F46;">✓ Richtig</span>'; }
+              else if (opt.isCorrect && !isSel) { cl = q.type === "multi" ? "miss" : "ok"; tag = q.type === "multi" ? '<span class="ex-tag" style="color:#92400E;">⚠️ Übersehen</span>' : '<span class="ex-tag" style="color:#065F46;">✓ Lösung</span>'; }
+              else if (!opt.isCorrect && isSel) { cl = "er"; tag = '<span class="ex-tag" style="color:#991B1B;">✗ Falsch</span>'; }
+              else { cl = "dim"; }
+            } else if (isSel) {
+              cl = "sel";
             }
-            return `<button data-eo="${oi}" ${ex.answered ? "disabled" : ""} class="w-full p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-medium transition ${cls}">${opt.text}</button>`;
+            return `<button type="button" data-eo="${oi}" ${ex.answered ? "disabled" : ""} class="ex-opt ${cl}">
+              <div class="ex-opt-row">
+                <div style="display:flex;align-items:flex-start;gap:9px;flex:1;">
+                  ${q.type === "multi" ? `<span class="ex-chk">${isSel ? "✓" : ""}</span>` : ""}
+                  <span>${exEsc(opt.text)}</span>
+                </div>
+                ${tag}
+              </div>
+            </button>`;
           }).join("")}
         </div>
-        ${ex.answered ? `
-          <div class="mt-4 p-4 rounded-xl bg-indigo-50 border border-indigo-100 flex flex-wrap items-center justify-between gap-3 animate-fade">
-            <p class="text-xs sm:text-sm text-indigo-950 flex-1"><strong>${currentOpts[ex.chosen]?.isCorrect ? "✅ Richtig! " : "❌ Nicht ganz. "}</strong>${q.fb}</p>
-            <button id="ex-nx" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold">Weiter →</button>
+        ${!ex.answered && (q.type === "multi" || q.hint) ? `
+          <div class="ex-bet mt-3">
+            <div class="ex-row">
+              ${q.type === "multi" ? `<span class="text-xs text-slate-500 font-medium">Wähle alle zutreffenden Symptome aus (${selArr.length} gewählt).</span>` : ""}
+              ${q.hint ? `<button type="button" id="ex-hint-btn" class="ex-btn ex-btn-sm ex-btn-hint">${ex.showHint ? "Hinweis ausblenden" : "💡 Hinweis"}</button>` : ""}
+            </div>
+            ${q.type === "multi" ? `<button type="button" id="ex-check-multi" ${selArr.length === 0 ? "disabled" : ""} class="ex-btn ex-btn-p">✓ Antworten prüfen</button>` : ""}
           </div>
         ` : ""}
+      `;
+
+      if (ex.answered) {
+        const isOk = Boolean(ex.lastOk);
+        feedbackBanner = `
+          <div class="ex-bet mt-3 animate-fade" style="background:${isOk ? "#ECFDF5" : "#EEF2FF"};border:1px solid ${isOk ? "#A7F3D0" : "#C7D2FE"};padding:12px 14px;border-radius:11px;">
+            <p class="text-xs sm:text-sm text-slate-800" style="flex:1;line-height:1.5;">
+              <strong>${isOk ? "✅ Richtig! " : "❌ Nicht ganz. "}</strong>${exEsc(q.f)}
+            </p>
+            <button type="button" id="ex-nx" class="ex-btn ex-btn-p">Weiter →</button>
+          </div>
+        `;
+      }
+    } else if (q.type === "match") {
+      if (!ex.shuffledOpts[ex.idx]) {
+        ex.shuffledOpts[ex.idx] = {
+          rows: shuffle(q.pairs.map((p, idx) => ({ idx, left: p.left, right: p.right }))),
+          choices: shuffle([...new Set(q.pairs.map(p => p.right))])
+        };
+        saveS();
+      }
+      const matchData = ex.shuffledOpts[ex.idx];
+      const mSel = (ex.matchSel && typeof ex.matchSel === "object") ? ex.matchSel : {};
+      const filledCount = matchData.rows.filter(r => Boolean(mSel[r.idx])).length;
+      const allFilled = filledCount === matchData.rows.length;
+
+      bodyHtml = `
+        <div class="ex-match-list">
+          ${matchData.rows.map(r => {
+            const val = mSel[r.idx] || "";
+            const isRowOk = ex.answered && val === r.right;
+            const rowCls = ex.answered ? (isRowOk ? "ok" : "er") : "";
+            return `
+              <div class="ex-match-row ${rowCls}">
+                <div class="ex-match-left">${exEsc(r.left)}</div>
+                <div>
+                  <select data-msel="${r.idx}" ${ex.answered ? "disabled" : ""}>
+                    <option value="">– Bitte zuordnen –</option>
+                    ${matchData.choices.map(ch => `<option value="${exEsc(ch)}" ${val === ch ? "selected" : ""}>${exEsc(ch)}</option>`).join("")}
+                  </select>
+                  ${ex.answered && !isRowOk ? `<div class="ex-match-sol">✓ Richtig: ${exEsc(r.right)}</div>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        ${!ex.answered ? `
+          <div class="ex-bet mt-3">
+            <div class="ex-row">
+              <span class="text-xs text-slate-500 font-medium">${filledCount} von ${matchData.rows.length} zugeordnet.</span>
+              ${q.hint ? `<button type="button" id="ex-hint-btn" class="ex-btn ex-btn-sm ex-btn-hint">${ex.showHint ? "Hinweis ausblenden" : "💡 Hinweis"}</button>` : ""}
+            </div>
+            <button type="button" id="ex-check-match" ${!allFilled ? "disabled" : ""} class="ex-btn ex-btn-p">✓ Zuordnung prüfen</button>
+          </div>
+        ` : ""}
+      `;
+
+      if (ex.answered) {
+        const rightCount = matchData.rows.filter(r => mSel[r.idx] === r.right).length;
+        const isOk = Boolean(ex.lastOk);
+        feedbackBanner = `
+          <div class="ex-bet mt-3 animate-fade" style="background:${isOk ? "#ECFDF5" : "#EEF2FF"};border:1px solid ${isOk ? "#A7F3D0" : "#C7D2FE"};padding:12px 14px;border-radius:11px;">
+            <p class="text-xs sm:text-sm text-slate-800" style="flex:1;line-height:1.5;">
+              <strong>${isOk ? `✅ Alle ${rightCount}/${matchData.rows.length} richtig zugeordnet! ` : `❌ ${rightCount}/${matchData.rows.length} richtig zugeordnet. `}</strong>${exEsc(q.f)}
+            </p>
+            <button type="button" id="ex-nx" class="ex-btn ex-btn-p">Weiter →</button>
+          </div>
+        `;
+      }
+    } else if (q.type === "cloze") {
+      if (!ex.shuffledOpts[ex.idx]) {
+        ex.shuffledOpts[ex.idx] = q.gaps.map(g => shuffle(g.choices.slice()));
+        saveS();
+      }
+      const gapChoices = ex.shuffledOpts[ex.idx];
+      const cSel = (ex.clozeSel && typeof ex.clozeSel === "object") ? ex.clozeSel : {};
+      const filledCount = q.gaps.filter((_, gi) => Boolean(cSel[gi])).length;
+      const allFilled = filledCount === q.gaps.length;
+
+      const renderClozeLine = line => exEsc(line).replace(/\{\{(\d+)\}\}/g, (_, numStr) => {
+        const gi = Number(numStr);
+        const gap = q.gaps[gi];
+        const val = cSel[gi] || "";
+        const isGapOk = ex.answered && val === gap.answer;
+        const selCls = ex.answered ? (isGapOk ? "ok" : "er") : "";
+        const choices = gapChoices[gi] || gap.choices;
+        const selHtml = `<select class="ex-cloze-sel ${selCls}" data-csel="${gi}" ${ex.answered ? "disabled" : ""}>
+          <option value="">– Lücke ${gi + 1} –</option>
+          ${choices.map(ch => `<option value="${exEsc(ch)}" ${val === ch ? "selected" : ""}>${exEsc(ch)}</option>`).join("")}
+        </select>`;
+        const solHtml = ex.answered && !isGapOk ? `<span class="ex-cloze-sol">✓ ${exEsc(gap.answer)}</span>` : "";
+        return selHtml + solHtml;
+      });
+
+      bodyHtml = `
+        <div class="ex-cloze-box">
+          ${q.lines.map(line => `<div class="ex-cloze-line">${renderClozeLine(line)}</div>`).join("")}
+        </div>
+        ${!ex.answered ? `
+          <div class="ex-bet mt-3">
+            <div class="ex-row">
+              <span class="text-xs text-slate-500 font-medium">${filledCount} von ${q.gaps.length} Lücken ausgefüllt.</span>
+              ${q.hint ? `<button type="button" id="ex-hint-btn" class="ex-btn ex-btn-sm ex-btn-hint">${ex.showHint ? "Hinweis ausblenden" : "💡 Hinweis"}</button>` : ""}
+            </div>
+            <button type="button" id="ex-check-cloze" ${!allFilled ? "disabled" : ""} class="ex-btn ex-btn-p">✓ Lückentext prüfen</button>
+          </div>
+        ` : ""}
+      `;
+
+      if (ex.answered) {
+        const rightCount = q.gaps.filter((g, gi) => cSel[gi] === g.answer).length;
+        const isOk = Boolean(ex.lastOk);
+        feedbackBanner = `
+          <div class="ex-bet mt-3 animate-fade" style="background:${isOk ? "#ECFDF5" : "#EEF2FF"};border:1px solid ${isOk ? "#A7F3D0" : "#C7D2FE"};padding:12px 14px;border-radius:11px;">
+            <p class="text-xs sm:text-sm text-slate-800" style="flex:1;line-height:1.5;">
+              <strong>${isOk ? `✅ Alle ${rightCount}/${q.gaps.length} Lücken richtig! ` : `❌ ${rightCount}/${q.gaps.length} Lücken richtig. `}</strong>${exEsc(q.f)}
+            </p>
+            <button type="button" id="ex-nx" class="ex-btn ex-btn-p">Weiter →</button>
+          </div>
+        `;
+      }
+    }
+
+    const hintBoxHtml = q.hint && ex.showHint && !ex.answered ? `
+      <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 animate-fade">
+        <strong>💡 Hinweis:</strong> ${exEsc(q.hint)}
+      </div>
+    ` : "";
+
+    body.innerHTML = bar + `
+      <div class="ex-card">
+        ${window.zhawTaskNav({ prevId: "ex-prev", skipId: "ex-skip", shuffleId: "ex-shuf", canPrev: ex.idx > 0, canSkip: ex.idx < total - 1, canShuffle: total > 1, label: `Frage ${ex.idx + 1} / ${total}` })}
+        <div class="ex-bet mb-2">
+          <div class="ex-row">
+            <span class="text-xs font-extrabold text-slate-500">Frage ${ex.idx + 1} / ${total} · ${exEsc(q.cat)}</span>
+            ${typeLabel}
+          </div>
+          <span class="text-xs font-extrabold text-slate-500">Treffer: ${ex.hits}</span>
+        </div>
+        <div class="ex-pbar"><div class="ex-pfill" style="width:${Math.round((ex.idx / total) * 100)}%"></div></div>
+        ${ctxHtml}
+        <h3 class="font-extrabold text-slate-900 mb-3" style="font-size:1.03rem;line-height:1.45;">${exEsc(q.q)}</h3>
+        ${bodyHtml}
+        ${hintBoxHtml}
+        ${feedbackBanner}
       </div>
     `;
+
     bindExamBar(body);
+    const clearAnswerState = () => {
+      ex.answered = false;
+      ex.chosen = null;
+      ex.multiChosen = [];
+      ex.matchSel = {};
+      ex.clozeSel = {};
+      ex.lastOk = false;
+      ex.showHint = false;
+    };
+
     const exPrev = document.getElementById("ex-prev");
-    if (exPrev) exPrev.onclick = () => { if (ex.idx > 0) { ex.idx--; ex.answered = false; ex.chosen = null; saveS(); renderExam(); } };
+    if (exPrev) exPrev.onclick = () => { if (ex.idx > 0) { ex.idx--; clearAnswerState(); saveS(); renderExam(); } };
     const exSkip = document.getElementById("ex-skip");
-    if (exSkip) exSkip.onclick = () => { if (ex.idx < total - 1) { ex.idx++; ex.answered = false; ex.chosen = null; saveS(); renderExam(); } };
-    body.querySelectorAll("[data-eo]").forEach(b => b.onclick = () => {
-      ex.chosen = Number(b.dataset.eo); ex.answered = true;
-      const chosenOpt = currentOpts[ex.chosen];
-      if (chosenOpt.isCorrect) {
-        ex.hits++;
-        if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Prüfungsfrage", { correctDelta: 1 });
-      } else ex.errors.push(ex.queue[ex.idx]);
-      saveS(); renderExam();
-    });
-    const nx = document.getElementById("ex-nx"); if (nx) nx.onclick = () => { ex.idx++; ex.answered = false; ex.chosen = null; saveS(); renderExam(); };
+    if (exSkip) exSkip.onclick = () => { if (ex.idx < total - 1) { ex.idx++; clearAnswerState(); saveS(); renderExam(); } };
+    const exShuf = document.getElementById("ex-shuf");
+    if (exShuf) exShuf.onclick = () => {
+      const curQ = ex.queue[ex.idx];
+      ex.queue = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(ex.queue.slice(), curQ) : shuffle(ex.queue);
+      ex.idx = 0; clearAnswerState(); ex.shuffledOpts = {}; saveS(); renderExam(); toast("Fragen gemischt 🔀");
+    };
+    const hintBtn = document.getElementById("ex-hint-btn");
+    if (hintBtn) hintBtn.onclick = () => { ex.showHint = !ex.showHint; saveS(); renderExam(); };
+
+    if (q.type === "single") {
+      const currentOpts = ex.shuffledOpts[ex.idx];
+      body.querySelectorAll("[data-eo]").forEach(b => b.onclick = () => {
+        if (ex.answered) return;
+        const chosenOi = Number(b.dataset.eo);
+        ex.chosen = chosenOi;
+        ex.answered = true;
+        const isOk = Boolean(currentOpts[chosenOi]?.isCorrect);
+        ex.lastOk = isOk;
+        if (isOk) {
+          ex.hits++;
+          S.examTotalHits = (S.examTotalHits || 0) + 1;
+          if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Original-Quiz Frage", { correctDelta: 1 });
+        } else {
+          ex.errors.push(ex.queue[ex.idx]);
+        }
+        saveS(); renderExam();
+      });
+    } else if (q.type === "multi") {
+      const currentOpts = ex.shuffledOpts[ex.idx];
+      body.querySelectorAll("[data-eo]").forEach(b => b.onclick = () => {
+        if (ex.answered) return;
+        const oi = Number(b.dataset.eo);
+        const cur = new Set(Array.isArray(ex.multiChosen) ? ex.multiChosen : []);
+        if (cur.has(oi)) cur.delete(oi); else cur.add(oi);
+        ex.multiChosen = [...cur];
+        saveS(); renderExam();
+      });
+      const chkBtn = document.getElementById("ex-check-multi");
+      if (chkBtn) chkBtn.onclick = () => {
+        if (ex.answered || !ex.multiChosen.length) return;
+        const sel = new Set(ex.multiChosen);
+        const isOk = currentOpts.every((o, oi) => o.isCorrect === sel.has(oi));
+        ex.answered = true;
+        ex.lastOk = isOk;
+        if (isOk) {
+          ex.hits++;
+          S.examTotalHits = (S.examTotalHits || 0) + 1;
+          if (window.psychdleAwardXp) window.psychdleAwardXp(25, "Original-Quiz (Mehrfachauswahl)", { correctDelta: 1 });
+        } else {
+          ex.errors.push(ex.queue[ex.idx]);
+        }
+        saveS(); renderExam();
+      };
+    } else if (q.type === "match") {
+      const matchData = ex.shuffledOpts[ex.idx];
+      body.querySelectorAll("[data-msel]").forEach(selEl => selEl.onchange = e => {
+        if (ex.answered) return;
+        if (!ex.matchSel || typeof ex.matchSel !== "object") ex.matchSel = {};
+        ex.matchSel[Number(selEl.dataset.msel)] = e.target.value;
+        saveS(); renderExam();
+      });
+      const chkMatchBtn = document.getElementById("ex-check-match");
+      if (chkMatchBtn) chkMatchBtn.onclick = () => {
+        if (ex.answered) return;
+        const mSel = ex.matchSel || {};
+        const isOk = matchData.rows.every(r => mSel[r.idx] === r.right);
+        ex.answered = true;
+        ex.lastOk = isOk;
+        if (isOk) {
+          ex.hits++;
+          S.examTotalHits = (S.examTotalHits || 0) + 1;
+          if (window.psychdleAwardXp) window.psychdleAwardXp(30, "Original-Quiz (Zuordnung)", { correctDelta: 1 });
+        } else {
+          ex.errors.push(ex.queue[ex.idx]);
+        }
+        saveS(); renderExam();
+      };
+    } else if (q.type === "cloze") {
+      body.querySelectorAll("[data-csel]").forEach(selEl => selEl.onchange = e => {
+        if (ex.answered) return;
+        if (!ex.clozeSel || typeof ex.clozeSel !== "object") ex.clozeSel = {};
+        ex.clozeSel[Number(selEl.dataset.csel)] = e.target.value;
+        saveS(); renderExam();
+      });
+      const chkClozeBtn = document.getElementById("ex-check-cloze");
+      if (chkClozeBtn) chkClozeBtn.onclick = () => {
+        if (ex.answered) return;
+        const cSel = ex.clozeSel || {};
+        const isOk = q.gaps.every((g, gi) => cSel[gi] === g.answer);
+        ex.answered = true;
+        ex.lastOk = isOk;
+        if (isOk) {
+          ex.hits++;
+          S.examTotalHits = (S.examTotalHits || 0) + 1;
+          if (window.psychdleAwardXp) window.psychdleAwardXp(25, "Original-Quiz (Lückentext)", { correctDelta: 1 });
+        } else {
+          ex.errors.push(ex.queue[ex.idx]);
+        }
+        saveS(); renderExam();
+      };
+    }
+
+    const nx = document.getElementById("ex-nx");
+    if (nx) nx.onclick = () => { ex.idx++; clearAnswerState(); saveS(); renderExam(); };
   }
 
   function bindExamBar(body) {
@@ -2083,11 +3321,11 @@
   }
   function resetExam(cat) {
     const q = shuffle(EXAM_QS.map((x, i) => ({ x, i })).filter(o => cat === "Alle" || o.x.cat === cat).map(o => o.i));
-    S.exam = { cat, queue: q, idx: 0, hits: 0, errors: [], answered: false, chosen: null, shuffledOpts: {} }; saveS(); renderExam();
+    S.exam = { version: "el1_v2", cat, queue: q, idx: 0, hits: 0, errors: [], answered: false, chosen: null, multiChosen: [], matchSel: {}, clozeSel: {}, lastOk: false, showHint: false, shuffledOpts: {} }; saveS(); renderExam();
   }
   function repeatExamErr() {
     const errs = shuffle([...new Set(S.exam.errors)]); if (!errs.length) return;
-    S.exam = { cat: S.exam.cat, queue: errs, idx: 0, hits: 0, errors: [], answered: false, chosen: null, shuffledOpts: {} }; saveS(); renderExam();
+    S.exam = { version: "el1_v2", cat: S.exam.cat, queue: errs, idx: 0, hits: 0, errors: [], answered: false, chosen: null, multiChosen: [], matchSel: {}, clozeSel: {}, lastOk: false, showHint: false, shuffledOpts: {} }; saveS(); renderExam();
   }
 
   /***************************************************************************

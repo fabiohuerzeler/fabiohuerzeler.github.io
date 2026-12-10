@@ -1,17 +1,33 @@
 <!DOCTYPE html>
 <html lang="de-CH">
   <head>
+    <script>
+      (function () {
+        try {
+          var desc = Object.getOwnPropertyDescriptor(window, 'fetch');
+          if (desc && desc.get && !desc.set && desc.configurable) {
+            var _fetch = window.fetch;
+            Object.defineProperty(window, 'fetch', {
+              get: function () { return _fetch; },
+              set: function (val) { _fetch = val; },
+              configurable: true,
+              enumerable: true
+            });
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Psychdle Hub · Prüfungsvorbereitung Angewandte Psychologie (ZHAW VZ25)</title>
     <meta
       name="description"
-      content="Einheitliche ZHAW-Lernplattform für Angewandte Psychologie (AMDPdle, ICDdle, KVTdle, FREUDdle) mit Fortschritt, Gamification und Rangliste."
+      content="Einheitliche ZHAW-Lernplattform für Angewandte Psychologie (AMDPdle, ICDdle, KVTdle, FREUDdle, HUMANdle) mit Fortschritt, Gamification und Rangliste."
     />
     <meta property="og:title" content="Psychdle Hub · ZHAW Prüfungsvorbereitung" />
     <meta
       property="og:description"
-      content="Einheitliche ZHAW-Lernplattform für Angewandte Psychologie (AMDPdle, ICDdle, KVTdle, FREUDdle) mit Fortschritt, Gamification und Rangliste."
+      content="Einheitliche ZHAW-Lernplattform für Angewandte Psychologie (AMDPdle, ICDdle, KVTdle, FREUDdle, HUMANdle) mit Fortschritt, Gamification und Rangliste."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
