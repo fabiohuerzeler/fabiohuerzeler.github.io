@@ -46,12 +46,20 @@
 }
 
 /* 1. Unified Canvas, Typography & Container Rhythm */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html,
 body {
   font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   background-color: #F8FAFC !important;
   color: #0F172A !important;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip !important;
+  max-width: 100% !important;
 }
 
 h1,
@@ -66,21 +74,69 @@ h4,
 
 main,
 .app-main,
-#screen-app,
-#screen-exam {
-  max-width: 1120px !important;
+.container,
+.wrap {
+  max-width: 1920px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
   margin-left: auto !important;
   margin-right: auto !important;
-  padding: 20px 16px 40px !important;
+  padding: 16px 16px 36px !important;
+}
+
+#screen-app,
+#screen-exam {
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 0 !important;
 }
 
 @media (min-width: 640px) {
   main,
   .app-main,
-  #screen-app,
-  #screen-exam {
-    padding: 24px 24px 48px !important;
+  .container,
+  .wrap {
+    padding: 18px 24px 40px !important;
   }
+}
+
+@media (min-width: 1024px) {
+  main,
+  .app-main,
+  .container,
+  .wrap {
+    padding: 20px 32px 44px !important;
+  }
+}
+
+/* Allow full-width fluid grids inside ICDdle, AMDPdle, KVTdle, FREUDdle, HUMANdle & SYSTEMdle */
+.in,
+.max-w-7xl {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+/* Widen cramped single-question quiz, duel, exam, and mindmap cards on fullscreen desktop */
+main .max-w-3xl,
+main .max-w-2xl,
+.ex-card:not([style*="text-align:center"]),
+.check-card,
+#t1b > .card:not([style*="text-align:center"]),
+#mxb > .card:not([style*="text-align:center"]),
+#t4b > .card:not([style*="text-align:center"]),
+#eb > .card:not([style*="text-align:center"]),
+#screen-app .panel,
+.mindmap-svg {
+  max-width: 1280px !important;
+}
+
+.grid-blocks {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)) !important;
+}
+
+.grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)) !important;
 }
 
 /* 2. Remove Disparate Internal Headers, Navs, Legacy Start Screens & Footers
@@ -98,6 +154,8 @@ nav.tab-bar,
 footer {
   display: none !important;
 }
+
+/* 2b. Hoisted sub-tab hiding rules are placed at the end of this stylesheet for maximum precedence */
 
 /* 3. Unified Flat Academic Card Surface (1px hairline border, consistent radius) */
 .card,
@@ -119,10 +177,10 @@ blockquote {
   border-radius: 12px !important;
 }
 
-/* 4. Unified Sub-Tabs & Segmented Controls across all 4 modules */
-.subtabs,
-.sub-tabs,
-.sub-nav {
+/* 4. Unified Sub-Tabs & Segmented Controls (non-hoisted only) */
+.subtabs:not([data-zhaw-hoisted-subtabs="1"]),
+.sub-tabs:not([data-zhaw-hoisted-subtabs="1"]),
+.sub-nav:not([data-zhaw-hoisted-subtabs="1"]) {
   display: flex !important;
   flex-wrap: wrap !important;
   gap: 6px !important;
@@ -310,12 +368,12 @@ td {
   font-variant-numeric: tabular-nums;
 }
 
-/* 8. Unified Task Navigation Bar (← Zurück / 🔀 Mischen / Überspringen →) across ALL games & modules */
+/* 8. Unified Task Navigation Bar (← Zurück / x/x oder Runde / 🔀 Mischen / Überspringen →) across ALL games & modules */
 .zhaw-task-nav-bar {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  flex-wrap: wrap !important;
+  flex-wrap: nowrap !important;
   gap: 8px 10px !important;
   padding: 8px 10px !important;
   margin-bottom: 14px !important;
@@ -331,7 +389,8 @@ td {
   align-items: center !important;
   justify-content: center !important;
   gap: 10px !important;
-  flex-wrap: wrap !important;
+  flex-wrap: nowrap !important;
+  min-width: 0 !important;
 }
 
 .zhaw-nav-pos {
@@ -396,5 +455,202 @@ button.zhaw-nav-btn:disabled {
   background-color: #F8FAFC !important;
   border-color: #E2E8F0 !important;
   color: #94A3B8 !important;
+}
+
+/* 9. Strictly Hide Level-3 Sub-Tab Strips Hoisted into Psychdle's Collapsible Module Bar
+      (Placed at end with higher specificity so no module or theme rule can ever re-show them) */
+.subtabs,
+#tab1 > .subtab-bar,
+#tab2 > .subtab-bar,
+#tab3 > .subtab-bar,
+#tab5 > .subtab-bar,
+#view-sys > .flex-row.mb-1,
+#view-duel > .flex-row.mb-1,
+#view-sprint > .flex-row.mb-1,
+[data-zhaw-hoisted-subtabs="1"],
+div[data-zhaw-hoisted-subtabs="1"],
+nav[data-zhaw-hoisted-subtabs="1"],
+.subtabs[data-zhaw-hoisted-subtabs="1"],
+.subtab-bar[data-zhaw-hoisted-subtabs="1"],
+.sub-tabs[data-zhaw-hoisted-subtabs="1"],
+.sub-nav[data-zhaw-hoisted-subtabs="1"] {
+  display: none !important;
+}
+
+/* 10. Global Mobile Layout & Zero-Horizontal-Overflow Guard across ALL 6 Modules */
+.card,
+.panel,
+.kachel-card,
+.ex-card,
+.check-card,
+.node-card,
+.mm-card,
+.block-section,
+.studio-grid > *,
+.case-layout > *,
+.lab-grid > *,
+.grid-2 > *,
+.grid-blocks > *,
+.kachel-grid > *,
+.compare-grid > *,
+.sort-buckets > *,
+.choice-grid > *,
+.slot-grid > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-wrap: anywhere;
+}
+
+.kachel-top,
+.flex-between,
+.flex-row,
+.bet,
+.row {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  main,
+  .app-main,
+  .container,
+  .wrap {
+    padding: 12px 12px 32px !important;
+    max-width: 100% !important;
+  }
+
+  .card,
+  .panel,
+  .kachel-card,
+  .ex-card,
+  .check-card {
+    padding: 14px !important;
+    max-width: 100% !important;
+  }
+
+  .kachel-grid,
+  .concept-grid,
+  .goal-items,
+  .option-grid,
+  .grid-2,
+  .grid-blocks,
+  .compare-grid,
+  .sort-buckets,
+  .choice-grid,
+  .slot-grid,
+  .studio-grid,
+  .case-layout,
+  .lab-grid,
+  .wandel-grid,
+  .matrix-slots,
+  .g2,
+  .g3,
+  .g5,
+  .g12 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .kachel-top,
+  .flex-between,
+  .flex-row,
+  .bet,
+  .row {
+    flex-wrap: wrap !important;
+    gap: 6px 8px !important;
+  }
+
+  .kachel-top > *,
+  .flex-between > *,
+  .bet > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .slot-badge,
+  .chip,
+  .badge,
+  .pill,
+  .tag,
+  .stat-pill {
+    white-space: normal !important;
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+
+  input,
+  textarea,
+  select {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .conn-board,
+  .match-board {
+    grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr) !important;
+    gap: 4px !important;
+  }
+
+  .conn-item,
+  .match-item {
+    min-width: 0 !important;
+    padding: 8px 6px !important;
+    font-size: 0.76rem !important;
+    line-height: 1.3 !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+
+  .mindmap-svg,
+  svg:not(#conn-svg):not(#lsvg):not(.match-svg):not(.connect-svg) {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  .zhaw-task-nav-bar {
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 5px 6px !important;
+    gap: 4px !important;
+  }
+
+  .zhaw-nav-mid {
+    display: contents !important;
+  }
+
+  button.zhaw-nav-btn {
+    padding: 5px clamp(5px, 1.8vw, 9px) !important;
+    font-size: clamp(0.66rem, 2.9vw, 0.76rem) !important;
+    min-height: 34px !important;
+    gap: 3px !important;
+    border-radius: 8px !important;
+    flex-shrink: 0 !important;
+  }
+
+  button.zhaw-nav-btn.zhaw-nav-shuffle {
+    padding: 5px clamp(5px, 1.8vw, 9px) !important;
+  }
+
+  .zhaw-nav-pos {
+    font-size: clamp(0.68rem, 3vw, 0.76rem) !important;
+    letter-spacing: -0.02em !important;
+    flex-shrink: 0 !important;
+  }
+
+  .zhaw-action-bar {
+    gap: 6px !important;
+  }
+
+  .zhaw-action-bar > button {
+    max-width: 100% !important;
+  }
+
+  table {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 

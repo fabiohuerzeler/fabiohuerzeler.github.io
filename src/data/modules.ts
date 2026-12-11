@@ -34,6 +34,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Mindmap & Selbstcheck',
         description: 'Alle 12 Befundbereiche und 100 Kernsymptome systematisch durchgehen und selbst einschätzen.',
         category: 'lernen',
+        subTabs: ['🗺️ Übersicht', '✍️ AMDP Definitions-Check (1–100)'],
       },
       {
         id: 'connect',
@@ -41,6 +42,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Verbinden & Zuordnen',
         description: 'Symptome, Definitionen und Befundbereiche per Linien- und Zuordnungs-Training festigen.',
         category: 'ueben',
+        subTabs: ['🔗 Linien-Verbinden (6 Paare)', '📦 Bereichs-Sortierer (12 Bereiche)'],
       },
       {
         id: 'duel',
@@ -48,6 +50,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Abgrenzung & Freitext',
         description: 'Typische Verwechslungsgefahren trennen und Fachbegriffe im Freitext aktiv abrufen.',
         category: 'ueben',
+        subTabs: ['⚔️ Abgrenzungs-Duell (22 Duelle)', '✍️ Aussage → Symptom (1–100 Freitext)'],
       },
       {
         id: 'vignettes',
@@ -62,6 +65,11 @@ export const MODULES: ModuleConfig[] = [
         label: 'S/F/SF & Prüfung',
         description: 'Selbst-/Fremdbeurteilung (S/F/SF), Grundlagen und Prüfungsfragen unter Zeitdruck trainieren.',
         category: 'pruefung',
+        subTabs: [
+          '⚡ S/F/SF-Sprint (alle 100)',
+          '📊 ICD-10-Eignung (9 Störungsbilder)',
+          '🎓 Original-Quiz E-Lerneinheit 1 (16 Fragen)',
+        ],
       },
     ],
   },
@@ -92,6 +100,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Mindmap & Kriterien',
         description: '10 Diagnosegruppen und 60 ICD-10 Störungen strukturiert erkunden und abfragen.',
         category: 'lernen',
+        subTabs: ['🗺️ Übersicht', '✍️ ICD-10 Kriterien-Check (1–60)'],
       },
       {
         id: 'matrix',
@@ -99,6 +108,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Matrix-Trainer',
         description: 'ICD-10 Codes, Kategorien und Subtypen in drei Schwierigkeitsstufen sicher beherrschen.',
         category: 'ueben',
+        subTabs: ['🟢 Leicht · Gruppenname', '🟡 Mittel · Gruppencode', '🔴 Schwer · Code-Baukasten'],
       },
       {
         id: 'connect',
@@ -106,6 +116,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Verbinden & Zuordnen',
         description: 'Diagnosen, Leitsymptome und Gruppen verknüpfen und korrekt einsortieren.',
         category: 'ueben',
+        subTabs: ['🔗 Linien-Verbinden (6 Paare)', '📦 PS-Cluster-Sortierer (10 PS)', '⚗️ F1-Matrix-Trainer'],
       },
       {
         id: 'duel',
@@ -113,6 +124,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'DD-Duell & Freitext',
         description: 'Differentialdiagnosen trennscharf abgrenzen und Codes aktiv im Freitext benennen.',
         category: 'ueben',
+        subTabs: ['⚔️ DD-Duell (20 Abgrenzungen)', '✍️ Fallzitat → ICD-10 (Freitext, alle 60)'],
       },
       {
         id: 'lab',
@@ -127,6 +139,11 @@ export const MODULES: ModuleConfig[] = [
         label: 'Zeitkriterien & Prüfung',
         description: 'Zeitkriterien, ICD-11-Änderungen und Multiple-Choice-Prüfungsfragen trainieren.',
         category: 'pruefung',
+        subTabs: [
+          '⏱️ Zeitkriterien-Sprint (Alle 18)',
+          '🔄 ICD-10 → ICD-11 Wandel (10 Gruppen)',
+          '🎓 KP1 Prüfungsfragen (61 Fragen)',
+        ],
       },
     ],
   },
@@ -157,6 +174,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Mindmap & Selbstcheck',
         description: 'Die 10 Bausteine der KVT-Fallkonzeption erkunden und alle 36 Kernbegriffe im Definitions-Check aktiv abrufen.',
         category: 'lernen',
+        subTabs: ['🗺️ Übersicht', '✍️ KVT Definitions-Check (1–36)'],
       },
       {
         id: 'sys',
@@ -164,6 +182,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Verbinden & Matrix',
         description: 'SORCK-Elemente, Verstärkungsprinzipien und Verfahren verbinden, sortieren und zuordnen.',
         category: 'ueben',
+        subTabs: ['1. SVG-Linien-Verbinden', '2. Kategorien-Sortierer', '3. 3-Stufen-Matrix-Trainer'],
       },
       {
         id: 'duel',
@@ -171,6 +190,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Abgrenzung & Freitext',
         description: 'KVT-Konzepte im Direktvergleich abgrenzen und in Beispielsätzen erkennen.',
         category: 'ueben',
+        subTabs: ['1. Abgrenzungs-Duell (16)', '2. Freitext-Konzept-Erkennung (10)'],
       },
       {
         id: 'cases',
@@ -185,6 +205,11 @@ export const MODULES: ModuleConfig[] = [
         label: 'Sprint & 30er-Prüfung',
         description: 'Tempotraining, Vergleichskarten und 30-Aufgaben-Prüfungssimulation mit Auswertung.',
         category: 'pruefung',
+        subTabs: [
+          '1. Voll-Deck-Sprint (30)',
+          '2. Vergleichskarten ohne Spoiler (6)',
+          '3. 30-Aufgaben-Prüfung & Verlauf',
+        ],
       },
     ],
   },
@@ -215,6 +240,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Mindmap & Konzepte',
         description: '6 Theorieblöcke und 81 psychodynamische Konzepte erkunden und aktiv abfragen.',
         category: 'lernen',
+        subTabs: ['🗺️ Übersicht', '✍️ Psychodynamik Konzept-Check (1–43)'],
       },
       {
         id: 'tab2',
@@ -222,6 +248,11 @@ export const MODULES: ModuleConfig[] = [
         label: 'Verbinden & Matrix',
         description: 'Schulen, Epochen, Autorinnen/Autoren und Techniken in der 3-Stufen-Matrix üben.',
         category: 'ueben',
+        subTabs: [
+          'Linien-Verbinden (SVG)',
+          'Kategorien-Sortierer (Drag & Klick)',
+          '3-Stufen-Matrix-Trainer (TAB1–TAB6)',
+        ],
       },
       {
         id: 'tab3',
@@ -229,6 +260,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Abgrenzung & Freitext',
         description: 'Konflikt- vs. Strukturmodell, Abwehrmechanismen und Fachbegriffe abgrenzen.',
         category: 'ueben',
+        subTabs: ['Abgrenzungs-Duelle (18 Kprim-Fallen)', 'Freitext-Erkennung (30 Begriffe & Autor:innen)'],
       },
       {
         id: 'tab4',
@@ -243,6 +275,11 @@ export const MODULES: ModuleConfig[] = [
         label: 'Sprint & A-Typ/Kprim',
         description: 'Schnellrunde, Theorie-Wandel und realistische A-Typ- sowie Kprim-Prüfungssimulation.',
         category: 'pruefung',
+        subTabs: [
+          'Voll-Deck-Sprint (24 Karten · Tasten 1–4)',
+          'Wandelkarten (Damals vs. Heute)',
+          'MC-Prüfungspool (16 A-Typ + 10 Kprim)',
+        ],
       },
     ],
   },
@@ -273,6 +310,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Mindmap & Selbstcheck',
         description: 'Alle 4 Themenblöcke und 44 Kernkonzepte systematisch erkunden und aktiv abrufen.',
         category: 'lernen',
+        subTabs: ['🗺️ Übersicht', '✍️ HUMANdle Definitions-Check (1–44)'],
       },
       {
         id: 'tab2',
@@ -280,6 +318,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Verbinden & Sortieren',
         description: 'Begründer, Arbeitsfoki, Studienbefunde, Phasen und Grundmotivationen sicher zuordnen.',
         category: 'ueben',
+        subTabs: ['🔗 Linien-Verbinden', '🗂️ Kategorien-Sortierer', '🧩 3-Stufen-Matrix'],
       },
       {
         id: 'tab3',
@@ -287,6 +326,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Abgrenzung & Freitext',
         description: 'Typische Prüfungs-Verwechslungspaare trennscharf abgrenzen und Fachbegriffe frei abrufen.',
         category: 'ueben',
+        subTabs: ['⚔️ Abgrenzungs-Duell', '⌨️ Freitext-Erkennung'],
       },
       {
         id: 'tab4',
@@ -301,6 +341,12 @@ export const MODULES: ModuleConfig[] = [
         label: 'Sprint, Vergleich & Prüfung',
         description: 'Ebenen-Sprint, Modellvergleiche und realistische ZHAW-Prüfungsfragen (A+/A-, Typ N, Kprim) trainieren.',
         category: 'pruefung',
+        subTabs: [
+          '⚡ Ebenen-Sprint',
+          '⚖️ Modellvergleiche',
+          '📝 Prüfungsfragen-Pool',
+          '🎓 30er-Prüfung & Verlauf',
+        ],
       },
     ],
   },
@@ -331,6 +377,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Mindmap & Selbstcheck',
         description: 'Alle 8 Themenblöcke und 64 Kernkonzepte in Mindmap & Übersicht erkunden sowie vorwärts und umgekehrt abrufen.',
         category: 'lernen',
+        subTabs: ['🗺️ Übersicht', '✍️ SYSTEMdle Definitions-Check (1–64)'],
       },
       {
         id: 'tab2',
@@ -338,6 +385,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Verbinden & Sortieren',
         description: 'Theoretiker:innen, Schulen, Diagnostik-Dimensionen, Weltbilder und systemische Fragetypen sicher zuordnen.',
         category: 'ueben',
+        subTabs: ['🔗 Linien-Verbinden', '🗂️ Kategorien-Sortierer', '🧩 3-Stufen-Matrix'],
       },
       {
         id: 'tab3',
@@ -345,6 +393,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Abgrenzung & Freitext',
         description: 'Typische Prüfungs-Verwechslungspaare trennscharf abgrenzen und zentrale Fachbegriffe frei abrufen.',
         category: 'ueben',
+        subTabs: ['⚔️ Abgrenzungs-Duell', '⌨️ Freitext-Erkennung'],
       },
       {
         id: 'tab4',
@@ -359,6 +408,12 @@ export const MODULES: ModuleConfig[] = [
         label: 'Sprint, Vergleich & Prüfung',
         description: 'Voll-Deck-Sprint, Modellvergleiche, realistische Prüfungsfragen (A+/A- & Kprim) und 30er-Prüfungssimulation trainieren.',
         category: 'pruefung',
+        subTabs: [
+          '⚡ Ebenen-Sprint',
+          '⚖️ Modellvergleiche',
+          '📝 Prüfungsfragen-Pool',
+          '🎓 30er-Prüfung & Verlauf',
+        ],
       },
     ],
   },
@@ -563,4 +618,48 @@ export function createEmptyModuleProgress(moduleId: ModuleId): ModuleProgress {
     casesCompleted: 0,
     lastUpdatedAt: null,
   };
+}
+
+export const LAST_MODULE_TABS_KEY = 'psychdle_last_module_tabs_v1';
+export const LAST_MODULE_SUBTABS_KEY = 'psychdle_last_module_subtabs_v1';
+
+export function readSavedModuleTab(moduleId: ModuleId): 'overview' | string {
+  try {
+    const stored = JSON.parse(localStorage.getItem(LAST_MODULE_TABS_KEY) || '{}');
+    const last = stored[moduleId];
+    const modObj = MODULE_MAP[moduleId];
+    if (last && (last === 'overview' || modObj?.modes.some((m) => m.id === last))) {
+      return last;
+    }
+  } catch {}
+  return 'overview';
+}
+
+export function writeSavedModuleTab(moduleId: ModuleId, tabId: 'overview' | string): void {
+  try {
+    const stored = JSON.parse(localStorage.getItem(LAST_MODULE_TABS_KEY) || '{}');
+    stored[moduleId] = tabId;
+    localStorage.setItem(LAST_MODULE_TABS_KEY, JSON.stringify(stored));
+  } catch {}
+}
+
+export function readSavedSubTab(moduleId: ModuleId, tabId: string): number | null {
+  if (!tabId || tabId === 'overview') return null;
+  try {
+    const stored = JSON.parse(localStorage.getItem(LAST_MODULE_SUBTABS_KEY) || '{}');
+    const val = stored[`${moduleId}:${tabId}`];
+    if (typeof val === 'number' && Number.isInteger(val) && val >= 0) {
+      return val;
+    }
+  } catch {}
+  return null;
+}
+
+export function writeSavedSubTab(moduleId: ModuleId, tabId: string, index: number): void {
+  if (!tabId || tabId === 'overview' || !Number.isInteger(index) || index < 0) return;
+  try {
+    const stored = JSON.parse(localStorage.getItem(LAST_MODULE_SUBTABS_KEY) || '{}');
+    stored[`${moduleId}:${tabId}`] = index;
+    localStorage.setItem(LAST_MODULE_SUBTABS_KEY, JSON.stringify(stored));
+  } catch {}
 }

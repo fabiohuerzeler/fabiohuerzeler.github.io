@@ -1289,7 +1289,24 @@
     const ad = list.find(d => d.id===S.mmSel) || list[0] || ITEMS[0];
     const ag = GMAP[ad.groupId], ast = S.st[ad.id]||"offen";
 
-    const ICD_MM = (window.__icdMm = window.__icdMm || { activeGrp: null, activeItem: null, tipMap: {} });
+    const ICD_MM = (window.__icdMm = window.__icdMm || { pinnedGrp: null, pinnedItem: null, hoverGrp: null, hoverItem: null, activeGrp: null, activeItem: null, leaveTimer: null, tipMap: {} });
+    if (ICD_MM.pinnedGrp === undefined) ICD_MM.pinnedGrp = ICD_MM.activeGrp || null;
+    if (ICD_MM.pinnedItem === undefined) ICD_MM.pinnedItem = ICD_MM.activeItem != null ? ICD_MM.activeItem : null;
+    if (ICD_MM.hoverGrp === undefined) ICD_MM.hoverGrp = null;
+    if (ICD_MM.hoverItem === undefined) ICD_MM.hoverItem = null;
+
+    function icdCanHover() {
+      return !window.matchMedia || window.matchMedia("(hover: hover)").matches;
+    }
+    function icdEffState() {
+      const hasHover = ICD_MM.hoverGrp != null;
+      const effGrp = hasHover ? ICD_MM.hoverGrp : ICD_MM.pinnedGrp;
+      const effItem = hasHover ? ICD_MM.hoverItem : ICD_MM.pinnedItem;
+      const isPreview = hasHover && (ICD_MM.hoverGrp !== ICD_MM.pinnedGrp || ICD_MM.hoverItem !== ICD_MM.pinnedItem);
+      ICD_MM.activeGrp = effGrp;
+      ICD_MM.activeItem = effItem;
+      return { effGrp, effItem, isPreview };
+    }
 
     function icdEsc(s) {
       return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1336,15 +1353,17 @@
       `;
     }
 
-    function renderIcdSingleCard(item) {
+    function renderIcdSingleCard(item, isPreview) {
       const g = GMAP[item.groupId], st = S.st[item.id] || "offen";
+      const previewBadge = isPreview ? `<span style="font-size:0.72rem;font-weight:700;padding:2px 9px;border-radius:999px;background:#E0F2FE;color:#075985;border:1px solid #BAE6FD;">👁️ Vorschau · Klick zum Fixieren</span>` : "";
       return `
-        <div class="card" style="border:2px solid ${g.color};">
+        <div class="card" style="border:2px ${isPreview ? "dashed" : "solid"} ${g.color};">
           <div class="bet mb2">
             <div class="row">
               <span class="bdg" style="background:${g.bg};color:${g.color};">Block ${item.block} · ${g.name}</span>
               ${lbdg(item.level)}
-              <button type="button" class="btn btn-sm" onclick="icdMmSelectGrp('${g.id}')">← Alle in ${g.short}</button>
+              ${previewBadge}
+              <button type="button" class="btn btn-sm" onclick="icdMmPinGrp('${g.id}')">← Alle in ${g.short}</button>
             </div>
             <span class="bdg b-tm">⏱️ ${item.time}</span>
           </div>
@@ -1369,21 +1388,26 @@
     }
 
     function renderIcdRadBelowHtml() {
-      if (!ICD_MM.activeGrp) return "";
-      if (ICD_MM.activeItem != null) {
-        const it = IMAP[ICD_MM.activeItem];
-        if (it) return renderIcdSingleCard(it);
+      const { effGrp, effItem, isPreview } = icdEffState();
+      if (!effGrp) return "";
+      if (effItem != null) {
+        const it = IMAP[effItem];
+        if (it) return renderIcdSingleCard(it, isPreview);
       }
-      const g = GMAP[ICD_MM.activeGrp];
-      const grpItems = ITEMS.filter(d => d.groupId === ICD_MM.activeGrp);
+      const g = GMAP[effGrp];
+      const grpItems = ITEMS.filter(d => d.groupId === effGrp);
       if (!g) return "";
+      const previewBadge = isPreview ? `<span style="font-size:0.72rem;font-weight:700;padding:2px 9px;border-radius:999px;background:#E0F2FE;color:#075985;border:1px solid #BAE6FD;">👁️ Vorschau · Klick zum Fixieren</span>` : "";
       return `
         <div class="card" style="border-top:4px solid ${g.color};">
           <div class="bet mb2">
-            <h3 class="bld" style="font-size:1rem;color:${g.color};">Block ${g.block} · ${g.name} (${g.code})</h3>
-            <span class="tx-xs mut">${grpItems.length} Einträge · Fahre über einen äusseren Knoten für die Einzelansicht</span>
+            <div class="row" style="gap:8px;">
+              <h3 class="bld" style="font-size:1rem;color:${g.color};">Block ${g.block} · ${g.name} (${g.code})</h3>
+              ${previewBadge}
+            </div>
+            <span class="tx-xs mut">${grpItems.length} Einträge · Klicke auf einen Knoten zum Fixieren</span>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:10px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 320px),1fr));gap:12px;margin-top:10px;">
             ${grpItems.map(renderIcdCard).join("")}
           </div>
         </div>
@@ -1391,55 +1415,129 @@
     }
 
     function syncIcdMmDom() {
+      const { effGrp, effItem } = icdEffState();
       GROUPS.forEach(g => {
-        const vis = ICD_MM.activeGrp === g.id;
+        const isVis = effGrp === g.id;
+        const isPinned = ICD_MM.pinnedGrp === g.id;
+        const isHoverOnly = ICD_MM.hoverGrp === g.id && !isPinned;
         const gL = document.getElementById("icd-leaves-" + g.id);
-        if (gL) gL.style.display = vis ? "" : "none";
+        if (gL) gL.style.display = isVis ? "" : "none";
         const bLn = document.getElementById("icd-base-" + g.id);
-        if (bLn) { bLn.setAttribute("stroke-width", vis ? "3.5" : "2"); bLn.setAttribute("stroke-opacity", vis ? "0.9" : "0.4"); }
+        if (bLn) {
+          bLn.setAttribute("stroke-width", isPinned ? "3.8" : isHoverOnly ? "3" : "2");
+          bLn.setAttribute("stroke-opacity", isPinned ? "0.95" : isHoverOnly ? "0.75" : "0.4");
+        }
         const rH = document.getElementById("icd-hub-r-" + g.id);
         const t1 = document.getElementById("icd-hub-t1-" + g.id);
         const t2 = document.getElementById("icd-hub-t2-" + g.id);
-        if (rH) { rH.setAttribute("fill", vis ? g.color : g.bg); rH.setAttribute("stroke-width", vis ? "2.8" : "2"); }
-        if (t1) t1.setAttribute("fill", vis ? "#FFFFFF" : "#0F172A");
-        if (t2) t2.setAttribute("fill", vis ? "#E2E8F0" : "#475569");
+        if (rH) {
+          rH.setAttribute("fill", (isPinned || isHoverOnly) ? g.color : g.bg);
+          rH.setAttribute("fill-opacity", isHoverOnly ? "0.84" : "1");
+          rH.setAttribute("stroke", isPinned ? "#0F172A" : isHoverOnly ? "#005A9C" : g.color);
+          rH.setAttribute("stroke-width", isPinned ? "3.2" : isHoverOnly ? "2.6" : "2");
+          rH.setAttribute("stroke-dasharray", isHoverOnly ? "5 3" : "");
+        }
+        if (t1) t1.setAttribute("fill", (isPinned || isHoverOnly) ? "#FFFFFF" : "#0F172A");
+        if (t2) t2.setAttribute("fill", (isPinned || isHoverOnly) ? "#E2E8F0" : "#475569");
       });
       ITEMS.forEach(d => {
         const g = GMAP[d.groupId];
-        const isSel = ICD_MM.activeItem === d.id;
+        const isPinnedLeaf = ICD_MM.pinnedGrp === d.groupId && ICD_MM.pinnedItem === d.id;
+        const isHoverLeaf = ICD_MM.hoverGrp === d.groupId && ICD_MM.hoverItem === d.id && !isPinnedLeaf;
         const dot = document.getElementById("icd-dot-" + d.id);
         const ln = document.getElementById("icd-line-" + d.id);
         if (dot) {
-          dot.setAttribute("r", isSel ? "10" : "7.4");
-          dot.setAttribute("stroke", isSel ? "#005A9C" : (g ? g.color : "#334155"));
-          dot.setAttribute("stroke-width", isSel ? "3.2" : "2.1");
+          dot.setAttribute("r", isPinnedLeaf ? "10" : isHoverLeaf ? "9.8" : "7.4");
+          dot.setAttribute("stroke", isPinnedLeaf ? "#005A9C" : isHoverLeaf ? "#0F172A" : (g ? g.color : "#334155"));
+          dot.setAttribute("stroke-width", isPinnedLeaf ? "3.4" : isHoverLeaf ? "2.8" : "2.1");
+          dot.setAttribute("stroke-dasharray", isHoverLeaf ? "3 2" : "");
         }
         if (ln) {
-          ln.setAttribute("stroke-width", isSel ? "2.8" : "1.5");
-          ln.setAttribute("stroke-opacity", isSel ? "0.95" : "0.55");
+          ln.setAttribute("stroke-width", (isPinnedLeaf || isHoverLeaf) ? "2.8" : "1.5");
+          ln.setAttribute("stroke-opacity", (isPinnedLeaf || isHoverLeaf) ? "0.95" : "0.55");
         }
       });
       const tip = document.getElementById("icd-mm-tip");
       if (tip) {
-        tip.innerHTML = (ICD_MM.activeItem != null && ICD_MM.tipMap[ICD_MM.activeItem]) ? ICD_MM.tipMap[ICD_MM.activeItem] : "";
+        tip.innerHTML = (effItem != null && ICD_MM.tipMap[effItem]) ? ICD_MM.tipMap[effItem] : "";
       }
       const below = document.getElementById("icd-mm-below");
       if (below) below.innerHTML = renderIcdRadBelowHtml();
     }
 
+    function icdCancelLeave() {
+      if (ICD_MM.leaveTimer) { clearTimeout(ICD_MM.leaveTimer); ICD_MM.leaveTimer = null; }
+    }
     window.icdMmSelectGrp = function(gid) {
-      if (ICD_MM.activeGrp === gid && ICD_MM.activeItem == null) return;
-      ICD_MM.activeGrp = gid;
-      ICD_MM.activeItem = null;
+      icdCancelLeave();
+      ICD_MM.hoverGrp = null;
+      ICD_MM.hoverItem = null;
+      if (ICD_MM.pinnedGrp === gid && ICD_MM.pinnedItem == null) {
+        ICD_MM.pinnedGrp = null;
+        ICD_MM.pinnedItem = null;
+      } else {
+        ICD_MM.pinnedGrp = gid;
+        ICD_MM.pinnedItem = null;
+        S.mmGrp = gid;
+      }
+      syncIcdMmDom();
+    };
+    window.icdMmPinGrp = function(gid) {
+      icdCancelLeave();
+      ICD_MM.hoverGrp = null;
+      ICD_MM.hoverItem = null;
+      ICD_MM.pinnedGrp = gid;
+      ICD_MM.pinnedItem = null;
       S.mmGrp = gid;
       syncIcdMmDom();
     };
     window.icdMmSelectLeaf = function(gid, id) {
-      if (ICD_MM.activeGrp === gid && ICD_MM.activeItem === id) return;
-      ICD_MM.activeGrp = gid;
-      ICD_MM.activeItem = id;
-      S.mmGrp = gid;
-      S.mmSel = id;
+      icdCancelLeave();
+      ICD_MM.hoverGrp = null;
+      ICD_MM.hoverItem = null;
+      if (ICD_MM.pinnedGrp === gid && ICD_MM.pinnedItem === id) {
+        ICD_MM.pinnedGrp = null;
+        ICD_MM.pinnedItem = null;
+      } else {
+        ICD_MM.pinnedGrp = gid;
+        ICD_MM.pinnedItem = id;
+        S.mmGrp = gid;
+        S.mmSel = id;
+      }
+      syncIcdMmDom();
+    };
+    window.icdMmHoverGrp = function(gid) {
+      if (!icdCanHover()) return;
+      icdCancelLeave();
+      if (ICD_MM.hoverGrp === gid && ICD_MM.hoverItem == null) return;
+      ICD_MM.hoverGrp = gid;
+      ICD_MM.hoverItem = null;
+      syncIcdMmDom();
+    };
+    window.icdMmHoverLeaf = function(gid, id) {
+      if (!icdCanHover()) return;
+      icdCancelLeave();
+      if (ICD_MM.hoverGrp === gid && ICD_MM.hoverItem === id) return;
+      ICD_MM.hoverGrp = gid;
+      ICD_MM.hoverItem = id;
+      syncIcdMmDom();
+    };
+    window.icdMmHoverLeave = function() {
+      if (!icdCanHover()) return;
+      icdCancelLeave();
+      ICD_MM.leaveTimer = setTimeout(() => {
+        ICD_MM.leaveTimer = null;
+        if (ICD_MM.hoverGrp == null && ICD_MM.hoverItem == null) return;
+        ICD_MM.hoverGrp = null;
+        ICD_MM.hoverItem = null;
+        syncIcdMmDom();
+      }, 320);
+    };
+    window.icdMmHoverClearNow = function() {
+      icdCancelLeave();
+      if (ICD_MM.hoverGrp == null && ICD_MM.hoverItem == null) return;
+      ICD_MM.hoverGrp = null;
+      ICD_MM.hoverItem = null;
       syncIcdMmDom();
     };
     window.icdMmSetSt = function(id, v) {
@@ -1447,11 +1545,15 @@
       rT1Ov();
     };
     window.icdMmReset = function() {
-      ICD_MM.activeGrp = null;
-      ICD_MM.activeItem = null;
+      icdCancelLeave();
+      ICD_MM.pinnedGrp = null;
+      ICD_MM.pinnedItem = null;
+      ICD_MM.hoverGrp = null;
+      ICD_MM.hoverItem = null;
       syncIcdMmDom();
     };
 
+    const { effGrp: initEffGrp, effItem: initEffItem } = icdEffState();
     const vw = 1220, vh = 800, cx = 610, cy = 400, rxGrp = 306, ryGrp = 226, rxLeaf = 494, ryLeaf = 348;
     let radBaseLines = "", radLeafGroups = "", radGroups = "";
     ICD_MM.tipMap = {};
@@ -1462,9 +1564,11 @@
       const midA = -Math.PI / 2 + (gi / GROUPS.length) * Math.PI * 2;
       const gx = Math.round((cx + rxGrp * Math.cos(midA)) * 10) / 10;
       const gy = Math.round((cy + ryGrp * Math.sin(midA)) * 10) / 10;
-      const isVis = ICD_MM.activeGrp === g.id;
+      const isVis = initEffGrp === g.id;
+      const isPinned = ICD_MM.pinnedGrp === g.id;
+      const isHoverOnly = ICD_MM.hoverGrp === g.id && !isPinned;
 
-      radBaseLines += `<line id="icd-base-${g.id}" x1="${cx}" y1="${cy}" x2="${gx}" y2="${gy}" stroke="${g.color}" stroke-width="${isVis ? 3.5 : 2}" stroke-opacity="${isVis ? 0.9 : 0.4}"/>`;
+      radBaseLines += `<line id="icd-base-${g.id}" x1="${cx}" y1="${cy}" x2="${gx}" y2="${gy}" stroke="${g.color}" stroke-width="${isPinned ? 3.8 : isHoverOnly ? 3 : 2}" stroke-opacity="${isPinned ? 0.95 : isHoverOnly ? 0.75 : 0.4}"/>`;
 
       const span = Math.min(1.05, Math.max(0.32, ls.length * 0.11));
       let gLines = "", gDots = "";
@@ -1475,17 +1579,19 @@
         const dy = Math.round((cy + ryLeaf * Math.sin(da)) * 10) / 10;
         const st = S.st[d.id];
         const fill = st === "sicher" ? "#16A34A" : st === "unsicher" ? "#D97706" : st === "wiederholen" ? "#DC2626" : "#FFFFFF";
-        const isLeafSel = ICD_MM.activeItem === d.id;
+        const isPinnedLeaf = ICD_MM.pinnedGrp === g.id && ICD_MM.pinnedItem === d.id;
+        const isHoverLeaf = ICD_MM.hoverGrp === g.id && ICD_MM.hoverItem === d.id && !isPinnedLeaf;
         const tipLabel = `${d.code} · ${d.name}`;
         ICD_MM.tipMap[d.id] = buildIcdTip(dx, dy, tipLabel, g.color);
 
-        gLines += `<line id="icd-line-${d.id}" x1="${gx}" y1="${gy}" x2="${dx}" y2="${dy}" stroke="${g.color}" stroke-width="${isLeafSel ? 2.8 : 1.5}" stroke-opacity="${isLeafSel ? 0.95 : 0.55}"/>`;
+        gLines += `<line id="icd-line-${d.id}" x1="${gx}" y1="${gy}" x2="${dx}" y2="${dy}" stroke="${g.color}" stroke-width="${(isPinnedLeaf || isHoverLeaf) ? 2.8 : 1.5}" stroke-opacity="${(isPinnedLeaf || isHoverLeaf) ? 0.95 : 0.55}"/>`;
         gDots += `
           <g style="cursor:pointer;"
-             onmouseenter="icdMmSelectLeaf('${g.id}',${d.id})"
+             onmouseenter="icdMmHoverLeaf('${g.id}',${d.id})"
+             onmouseleave="icdMmHoverLeave()"
              onclick="icdMmSelectLeaf('${g.id}',${d.id})">
             <circle cx="${dx}" cy="${dy}" r="14" fill="transparent"/>
-            <circle id="icd-dot-${d.id}" cx="${dx}" cy="${dy}" r="${isLeafSel ? 10 : 7.4}" fill="${fill}" stroke="${isLeafSel ? "#005A9C" : g.color}" stroke-width="${isLeafSel ? 3.2 : 2.1}"/>
+            <circle id="icd-dot-${d.id}" cx="${dx}" cy="${dy}" r="${isPinnedLeaf ? 10 : isHoverLeaf ? 9.8 : 7.4}" fill="${fill}" stroke="${isPinnedLeaf ? "#005A9C" : isHoverLeaf ? "#0F172A" : g.color}" stroke-width="${isPinnedLeaf ? 3.4 : isHoverLeaf ? 2.8 : 2.1}" stroke-dasharray="${isHoverLeaf ? "3 2" : ""}"/>
             <title>${icdEsc(tipLabel)}</title>
           </g>
         `;
@@ -1496,11 +1602,12 @@
       const pw = Math.max(118, Math.round(fullLbl.length * 7.6 + 30));
       radGroups += `
         <g style="cursor:pointer;"
-           onmouseenter="icdMmSelectGrp('${g.id}')"
+           onmouseenter="icdMmHoverGrp('${g.id}')"
+           onmouseleave="icdMmHoverLeave()"
            onclick="icdMmSelectGrp('${g.id}')">
-          <rect id="icd-hub-r-${g.id}" x="${gx - pw / 2}" y="${gy - 20}" width="${pw}" height="40" rx="12" fill="${isVis ? g.color : g.bg}" stroke="${g.color}" stroke-width="${isVis ? 2.8 : 2}"/>
-          <text id="icd-hub-t1-${g.id}" x="${gx}" y="${gy - 3}" text-anchor="middle" fill="${isVis ? "#FFFFFF" : "#0F172A"}" font-size="10.4" font-weight="800">${icdEsc(fullLbl)}</text>
-          <text id="icd-hub-t2-${g.id}" x="${gx}" y="${gy + 12}" text-anchor="middle" fill="${isVis ? "#E2E8F0" : "#475569"}" font-size="9" font-weight="700">B${g.block} · ${si}/${tot}</text>
+          <rect id="icd-hub-r-${g.id}" x="${gx - pw / 2}" y="${gy - 20}" width="${pw}" height="40" rx="12" fill="${(isPinned || isHoverOnly) ? g.color : g.bg}" fill-opacity="${isHoverOnly ? "0.84" : "1"}" stroke="${isPinned ? "#0F172A" : isHoverOnly ? "#005A9C" : g.color}" stroke-width="${isPinned ? 3.2 : isHoverOnly ? 2.6 : 2}" stroke-dasharray="${isHoverOnly ? "5 3" : ""}"/>
+          <text id="icd-hub-t1-${g.id}" x="${gx}" y="${gy - 3}" text-anchor="middle" fill="${(isPinned || isHoverOnly) ? "#FFFFFF" : "#0F172A"}" font-size="10.4" font-weight="800">${icdEsc(fullLbl)}</text>
+          <text id="icd-hub-t2-${g.id}" x="${gx}" y="${gy + 12}" text-anchor="middle" fill="${(isPinned || isHoverOnly) ? "#E2E8F0" : "#475569"}" font-size="9" font-weight="700">B${g.block} · ${si}/${tot}</text>
           <title>${icdEsc(g.name)}</title>
         </g>
       `;
@@ -1513,7 +1620,7 @@
       return okF && okQ;
     });
     const showRadial = S.mmLay === "rad" && !q && S.mmS === "all";
-    const initTip = (ICD_MM.activeItem != null && ICD_MM.tipMap[ICD_MM.activeItem]) ? ICD_MM.tipMap[ICD_MM.activeItem] : "";
+    const initTip = (initEffItem != null && ICD_MM.tipMap[initEffItem]) ? ICD_MM.tipMap[initEffItem] : "";
 
     b.innerHTML = `
       <div class="card" style="display:flex;flex-direction:column;gap:12px;">
@@ -1531,20 +1638,20 @@
       ${showRadial ? `
         <div class="card">
           <div class="bet mb2">
-            <span class="tx-xs mut">Fahre über einen Bereich oder einen äusseren Knoten zum Auswählen (bleibt aktiv bis zum nächsten Knoten · Klick ins Zentrum setzt zurück).</span>
+            <span class="tx-xs mut">Klicke auf einen Bereich oder Knoten zum Fixieren (erneuter Klick oder Zentrum hebt Auswahl auf) · Hovern zeigt eine Vorschau.</span>
             <div class="row tx-xs bld">
               <span style="padding:2px 9px;border-radius:999px;background:#DCFCE7;color:#166534;">● Sicher</span>
               <span style="padding:2px 9px;border-radius:999px;background:#FEF3C7;color:#92400E;">● Unsicher</span>
               <span style="padding:2px 9px;border-radius:999px;background:#FEE2E2;color:#991B1B;">● Wiederholen</span>
             </div>
           </div>
-          <svg viewBox="0 0 ${vw} ${vh}" style="width:100%;max-height:600px;display:block;margin:0 auto;">
-            <ellipse cx="${cx}" cy="${cy}" rx="${rxGrp}" ry="${ryGrp}" fill="none" stroke="#E2E8F0" stroke-dasharray="4 4"/>
-            <ellipse cx="${cx}" cy="${cy}" rx="${rxLeaf}" ry="${ryLeaf}" fill="none" stroke="#E2E8F0" stroke-dasharray="3 5"/>
+          <svg viewBox="0 0 ${vw} ${vh}" style="width:100%;max-height:600px;display:block;margin:0 auto;" onmouseleave="icdMmHoverClearNow()" onclick="if(event.target===this)icdMmReset()">
+            <ellipse cx="${cx}" cy="${cy}" rx="${rxGrp}" ry="${ryGrp}" fill="none" stroke="#E2E8F0" stroke-dasharray="4 4" style="pointer-events:none;"/>
+            <ellipse cx="${cx}" cy="${cy}" rx="${rxLeaf}" ry="${ryLeaf}" fill="none" stroke="#E2E8F0" stroke-dasharray="3 5" style="pointer-events:none;"/>
             ${radBaseLines}
             ${radLeafGroups}
             ${radGroups}
-            <g style="cursor:pointer;" onclick="icdMmReset()">
+            <g style="cursor:pointer;" onmouseenter="icdMmHoverClearNow()" onclick="icdMmReset()">
               <circle cx="${cx}" cy="${cy}" r="54" fill="#0F172A" stroke="#FFFFFF" stroke-width="3"/>
               <text x="${cx}" y="${cy - 10}" text-anchor="middle" fill="#5EEAD4" font-size="10" font-weight="800" letter-spacing="1">ICD-10 KP1</text>
               <text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">10 Gruppen</text>
@@ -1562,7 +1669,7 @@
             <span class="tx-xs mut">Status wird automatisch gespeichert</span>
           </div>
           ${!filtered.length ? `<p class="tx-sm mut" style="text-align:center;padding:24px;">Keine Treffer für diesen Filter.</p>` : `
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 320px),1fr));gap:12px;">
               ${filtered.map(renderIcdCard).join("")}
             </div>
           `}

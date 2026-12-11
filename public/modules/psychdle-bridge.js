@@ -16,6 +16,11 @@
   var moduleId = (scriptEl && scriptEl.getAttribute('data-module')) || '';
   if (!moduleId) return;
 
+  var isPreviewMode = false;
+  try {
+    isPreviewMode = new URLSearchParams(window.location.search).get('preview') === '1';
+  } catch (e) {}
+
   var CANONICAL_KEY = 'psychdle_canonical_state_' + moduleId;
 
   var KNOWN_KEYS = {
@@ -81,6 +86,7 @@
   }
 
   function notifyState(rawJson, storageKey, isInitial) {
+    if (isPreviewMode) return;
     postToParent({
       type: 'PSYCHDLE_MODULE_STATE',
       moduleId: moduleId,
@@ -92,6 +98,7 @@
   }
 
   function notifyActiveTab(tabId) {
+    if (isPreviewMode) return;
     if (!tabId || tabId === 'start') return;
     postToParent({
       type: 'PSYCHDLE_ACTIVE_TAB',
@@ -102,7 +109,7 @@
 
   // Direct complexity-weighted XP channel for all module games & exercises
   window.psychdleAwardXp = function (xp, reason, meta) {
-    if (isNavSuppressed()) return;
+    if (isPreviewMode || isNavSuppressed()) return;
     var amount = Math.round(Number(xp) || 0);
     if (amount <= 0) return;
     var opts = meta && typeof meta === 'object' ? meta : {};
@@ -135,7 +142,17 @@
     return arr;
   };
 
-  // Unified Back / Shuffle / Skip task navigation bar rendered identically across all 5 modules
+  function formatTaskNavLabel(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    var frac = s.match(/(\d+)\s*\/\s*(\d+)/);
+    if (frac) return frac[1] + '/' + frac[2];
+    var runde = s.match(/runde\s*(\d+)/i);
+    if (runde) return 'Runde ' + runde[1];
+    return s;
+  }
+
+  // Unified Back / Position (x/x or Runde) / Shuffle / Skip task navigation bar across all 6 modules
   window.zhawTaskNav = function (opts) {
     var o = opts || {};
     var canPrev = o.canPrev !== false;
@@ -157,7 +174,8 @@
       : o.shuffleClick
       ? ' onclick="' + o.shuffleClick + '"'
       : '';
-    var label = o.label ? '<span class="zhaw-nav-pos">' + o.label + '</span>' : '';
+    var compactLabel = formatTaskNavLabel(o.label);
+    var label = compactLabel ? '<span class="zhaw-nav-pos">' + compactLabel + '</span>' : '';
     var shuffleBtn = hasShuffle
       ? '<button type="button" class="zhaw-nav-btn zhaw-nav-shuffle"' +
         shuffleAttr +
@@ -215,6 +233,9 @@
     };
 
     Storage.prototype.setItem = function (key, value) {
+      if (isPreviewMode && this === window.localStorage && isModuleStateKey(key)) {
+        return;
+      }
       var result = origSetItem.call(this, key, value);
       if (this === window.localStorage && isModuleStateKey(key)) {
         var strVal = String(value || '');
@@ -228,7 +249,7 @@
   } catch (e) {}
 
   // 2. Programmatic tab switching driven by Psychdle Hub's unified ZHAW Tab Strip
-  function switchModuleTab(tabId) {
+  function switchModuleTab(tabId, subIndex) {
     var target = tabId || DEFAULT_FIRST_TAB[moduleId];
     if (!target) return;
     try {
@@ -253,16 +274,173 @@
         }
       }
       window.scrollTo({ top: 0, behavior: 'instant' });
+      var subApplied = false;
+      function applyRequestedSub() {
+        syncSubTabs(true);
+        if (
+          !subApplied &&
+          typeof subIndex === 'number' &&
+          subIndex >= 0 &&
+          hoistedSubButtons[subIndex] &&
+          typeof hoistedSubButtons[subIndex].click === 'function'
+        ) {
+          subApplied = true;
+          if (!isActiveSubBtn(hoistedSubButtons[subIndex])) {
+            hoistedSubButtons[subIndex].click();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            window.setTimeout(function () {
+              syncSubTabs(true);
+            }, 30);
+          }
+        }
+      }
+      window.setTimeout(applyRequestedSub, 30);
+      window.setTimeout(function () {
+        if (!subApplied && typeof subIndex === 'number' && subIndex >= 0) {
+          applyRequestedSub();
+        } else {
+          syncSubTabs(false);
+        }
+      }, 150);
     } catch (e) {}
   }
 
-  // Listen for tab commands from the parent React shell
+  // 2b. Level-3 Sub-Tab Hoisting (discovers active category's sub-games and syncs with parent collapsible bar)
+  var hoistedSubButtons = [];
+  var lastSubTabsJson = '';
+
+  function isBranchVisible(el) {
+    var cur = el;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      if (cur.classList && cur.classList.contains('hidden')) return false;
+      if (cur !== el) {
+        var cs = window.getComputedStyle(cur);
+        if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+      }
+      cur = cur.parentElement;
+    }
+    return Boolean(el && el.isConnected);
+  }
+
+  function isActiveSubBtn(btn) {
+    if (!btn || !btn.classList) return false;
+    return (
+      btn.classList.contains('active') ||
+      btn.classList.contains('act') ||
+      btn.classList.contains('primary') ||
+      btn.classList.contains('bg-indigo-600') ||
+      btn.classList.contains('bg-teal-600')
+    );
+  }
+
+  function findHoistedSubTabGroup() {
+    var candidates = [];
+    if (moduleId === 'amdpdle') {
+      var anchorIds = ['t1-ov', 't2-l', 't3-d', 't5-sf'];
+      for (var a = 0; a < anchorIds.length; a++) {
+        var anchor = document.getElementById(anchorIds[a]);
+        if (anchor && anchor.parentElement) candidates.push(anchor.parentElement);
+      }
+    } else if (moduleId === 'freuddle') {
+      var freudTabs = ['tab1', 'tab2', 'tab3', 'tab4', 'tab5'];
+      for (var f = 0; f < freudTabs.length; f++) {
+        var panel = document.getElementById(freudTabs[f]);
+        if (!panel) continue;
+        var bar = panel.querySelector(':scope > .subtab-bar');
+        if (bar) candidates.push(bar);
+      }
+    } else if (moduleId === 'kvtdle') {
+      var kvtBoardSub = document.querySelector('#view-board .subtabs');
+      if (kvtBoardSub) candidates.push(kvtBoardSub);
+      var kvtIds = ['view-sys', 'view-duel', 'view-sprint'];
+      for (var k = 0; k < kvtIds.length; k++) {
+        var sec = document.getElementById(kvtIds[k]);
+        if (!sec) continue;
+        var row = sec.querySelector(':scope > .flex-row.mb-1');
+        if (row) candidates.push(row);
+      }
+    } else {
+      var generic = document.querySelectorAll('.subtabs');
+      for (var g = 0; g < generic.length; g++) {
+        candidates.push(generic[g]);
+      }
+    }
+
+    for (var i = 0; i < candidates.length; i++) {
+      var container = candidates[i];
+      if (!isBranchVisible(container)) continue;
+      var btns = Array.prototype.slice.call(container.querySelectorAll(':scope > button'));
+      if (btns.length >= 2) {
+        return { container: container, buttons: btns };
+      }
+    }
+    return null;
+  }
+
+  function syncSubTabs(forcePost) {
+    try {
+      var found = findHoistedSubTabGroup();
+      var items = [];
+      if (found) {
+        if (found.container.getAttribute('data-zhaw-hoisted-subtabs') !== '1') {
+          found.container.setAttribute('data-zhaw-hoisted-subtabs', '1');
+        }
+        found.container.style.setProperty('display', 'none', 'important');
+        hoistedSubButtons = found.buttons;
+        for (var i = 0; i < found.buttons.length; i++) {
+          var btn = found.buttons[i];
+          items.push({
+            index: i,
+            label: (btn.textContent || '').replace(/\s+/g, ' ').trim(),
+            active: isActiveSubBtn(btn),
+          });
+        }
+      } else {
+        hoistedSubButtons = [];
+      }
+
+      var json = JSON.stringify(items);
+      if (!isPreviewMode && (forcePost || json !== lastSubTabsJson)) {
+        lastSubTabsJson = json;
+        window.parent.postMessage(
+          {
+            type: 'PSYCHDLE_SUBTABS',
+            moduleId: moduleId,
+            items: items,
+          },
+          window.location.origin
+        );
+      }
+    } catch (e) {}
+  }
+
+  // Listen for tab & sub-tab commands from the parent React shell
   window.addEventListener('message', function (event) {
     if (event.origin !== window.location.origin) return;
     var data = event.data;
     if (!data || typeof data !== 'object') return;
     if (data.type === 'PSYCHDLE_SWITCH_TAB' && data.moduleId === moduleId && typeof data.tabId === 'string') {
-      switchModuleTab(data.tabId);
+      var targetSub = typeof data.subIndex === 'number' ? data.subIndex : null;
+      switchModuleTab(data.tabId, targetSub);
+    } else if (
+      data.type === 'PSYCHDLE_SELECT_SUBTAB' &&
+      data.moduleId === moduleId &&
+      typeof data.index === 'number'
+    ) {
+      var targetBtn = hoistedSubButtons[data.index];
+      if (!targetBtn) {
+        syncSubTabs(false);
+        targetBtn = hoistedSubButtons[data.index];
+      }
+      if (targetBtn && typeof targetBtn.click === 'function') {
+        targetBtn.click();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        window.setTimeout(function () {
+          syncSubTabs(true);
+        }, 25);
+      }
+    } else if (data.type === 'PSYCHDLE_REQUEST_SUBTABS' && data.moduleId === moduleId) {
+      syncSubTabs(true);
     }
   });
 
@@ -423,6 +601,7 @@
         var res = origAmdp.apply(this, arguments);
         notifyActiveTab(tab);
         normalizeControls();
+        syncSubTabs(true);
         return res;
       };
     } else if (moduleId === 'icddle' && typeof window.goTab === 'function') {
@@ -431,6 +610,7 @@
         var res = origIcd.apply(this, arguments);
         notifyActiveTab(t);
         normalizeControls();
+        syncSubTabs(true);
         return res;
       };
     } else if (moduleId === 'kvtdle' && typeof window.showView === 'function') {
@@ -440,6 +620,7 @@
         var res = origKvt.call(this, target);
         notifyActiveTab(target);
         normalizeControls();
+        syncSubTabs(true);
         return res;
       };
     } else if (moduleId === 'freuddle' && typeof window.switchTab === 'function') {
@@ -449,33 +630,57 @@
         var res = origFreud.apply(this, arguments);
         notifyActiveTab(tab);
         normalizeControls();
+        syncSubTabs(true);
         return res;
       };
+      if (typeof window.switchSub === 'function') {
+        var origFreudSub = window.switchSub;
+        window.switchSub = function () {
+          var res = origFreudSub.apply(this, arguments);
+          syncSubTabs(false);
+          return res;
+        };
+      }
     } else if ((moduleId === 'humandle' || moduleId === 'systemdle') && typeof window.switchTab === 'function') {
       var origHuman = window.switchTab;
       window.switchTab = function (tab) {
         var res = origHuman.apply(this, arguments);
         notifyActiveTab(tab);
         normalizeControls();
+        syncSubTabs(true);
         return res;
       };
+      if (typeof window.setSub === 'function') {
+        var origSetSub = window.setSub;
+        window.setSub = function () {
+          var res = origSetSub.apply(this, arguments);
+          syncSubTabs(false);
+          return res;
+        };
+      }
     }
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     injectUnifiedStyles();
 
-    // Determine initial requested tab from query string (?tab=...)
+    // Determine initial requested tab & sub-tab from query string (?tab=...&sub=...)
     var params = new URLSearchParams(window.location.search);
     var requestedTab = params.get('tab') || DEFAULT_FIRST_TAB[moduleId];
+    var rawSubParam = params.get('sub');
+    var requestedSub =
+      rawSubParam !== null && rawSubParam !== '' && !isNaN(Number(rawSubParam))
+        ? Math.max(0, parseInt(rawSubParam, 10))
+        : null;
 
     // Wait one microtask so module's own DOMContentLoaded boot finishes first
     window.setTimeout(function () {
       hookInternalTabFunctions();
-      switchModuleTab(requestedTab);
+      switchModuleTab(requestedTab, requestedSub);
       normalizeControls();
+      syncSubTabs(true);
 
-      // Observe DOM updates inside the module so dynamically rendered cards stay normalized
+      // Observe DOM updates inside the module so dynamically rendered cards & sub-tabs stay synced
       if (typeof MutationObserver !== 'undefined' && document.body) {
         var rafScheduled = false;
         var observer = new MutationObserver(function () {
@@ -484,9 +689,15 @@
           window.requestAnimationFrame(function () {
             rafScheduled = false;
             normalizeControls();
+            syncSubTabs(false);
           });
         });
-        observer.observe(document.body, { childList: true, subtree: true });
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['class'],
+        });
       }
     }, 30);
 

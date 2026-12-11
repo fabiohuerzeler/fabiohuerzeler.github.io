@@ -7,6 +7,7 @@ export interface ModuleMode {
   label: string;
   description: string;
   category: 'lernen' | 'ueben' | 'fall' | 'pruefung';
+  subTabs?: string[];
 }
 
 export interface ModuleConfig {

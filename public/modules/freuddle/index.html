@@ -323,7 +323,7 @@ button:disabled {
 }
 .goal-items {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: 12px;
 }
 .goal-item {
@@ -481,7 +481,7 @@ button:disabled {
 }
 .concept-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 14px;
 }
 .concept-card {
@@ -2866,14 +2866,14 @@ function renderOverview() {
     ${showRadial ? `
       <div class="panel">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-          <span style="font-size:0.8rem;color:#64748b;">Fahre über einen Bereich oder einen äusseren Knoten zum Auswählen (bleibt aktiv bis zum nächsten Knoten · Klick ins Zentrum setzt zurück).</span>
+          <span style="font-size:0.8rem;color:#64748b;">Klicke auf einen Bereich oder Knoten zum Fixieren (erneuter Klick oder Zentrum hebt Auswahl auf) · Hovern zeigt eine Vorschau.</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:0.74rem;font-weight:700;">
             <span style="padding:2px 9px;border-radius:999px;background:#dcfce7;color:#166534;">● Sicher</span>
             <span style="padding:2px 9px;border-radius:999px;background:#fef3c7;color:#92400e;">● Unsicher</span>
             <span style="padding:2px 9px;border-radius:999px;background:#fee2e2;color:#991b1b;">● Wiederholen</span>
           </div>
         </div>
-        <svg id="mindmap-svg" viewBox="0 0 980 700" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:600px;display:block;margin:0 auto;"></svg>
+        <svg id="mindmap-svg" viewBox="0 0 980 700" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:600px;display:block;margin:0 auto;" onmouseleave="freudMmHoverClearNow()" onclick="if(event.target===this)freudMmReset()"></svg>
       </div>
       <div id="mindmap-detail" style="display:none;margin-top:14px;"></div>
     ` : `
@@ -2883,7 +2883,7 @@ function renderOverview() {
           <span style="font-size:0.78rem;color:#94a3b8;">Status wird automatisch gespeichert</span>
         </div>
         ${filtered.length === 0 ? `<p style="text-align:center;color:#94a3b8;padding:24px 0;font-size:0.88rem;">Keine Treffer für diesen Filter.</p>` : `
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 320px),1fr));gap:12px;">
             ${filtered.map(c => renderFreudCard(c, false)).join('')}
           </div>
         `}
@@ -2923,9 +2923,30 @@ function resetStatuses() {
 }
 
 // ==================== TAB 1B: RADIAL MINDMAP ====================
+let pinnedMMBlock = null;
+let pinnedMMConceptId = null;
+let hoveredMMBlock = null;
+let hoveredMMConceptId = null;
 let selectedMMBlock = null;
 let selectedMMConceptId = null;
+let freudLeaveTimer = null;
 let freudTipMap = {};
+
+function freudCanHover() {
+  return !window.matchMedia || window.matchMedia('(hover: hover)').matches;
+}
+function freudEffState() {
+  const hasHover = hoveredMMBlock !== null;
+  const effBlock = hasHover ? hoveredMMBlock : pinnedMMBlock;
+  const effConcept = hasHover ? hoveredMMConceptId : pinnedMMConceptId;
+  const isPreview = hasHover && (hoveredMMBlock !== pinnedMMBlock || hoveredMMConceptId !== pinnedMMConceptId);
+  selectedMMBlock = effBlock;
+  selectedMMConceptId = effConcept;
+  return { effBlock, effConcept, isPreview };
+}
+function freudCancelLeave() {
+  if (freudLeaveTimer) { clearTimeout(freudLeaveTimer); freudLeaveTimer = null; }
+}
 
 function buildFreudMmTip(x, y, text, color) {
   if (!text) return '';
@@ -2948,66 +2969,86 @@ function buildFreudMmTip(x, y, text, color) {
 }
 
 function syncFreudMmDom() {
+  const { effBlock, effConcept } = freudEffState();
   BLOCKS.forEach(b => {
-    const vis = selectedMMBlock === b.id;
+    const isVis = effBlock === b.id;
+    const isPinned = pinnedMMBlock === b.id;
+    const isHoverOnly = hoveredMMBlock === b.id && !isPinned;
     const gL = document.getElementById('freud-leaves-' + b.id);
-    if (gL) gL.style.display = vis ? '' : 'none';
+    if (gL) gL.style.display = isVis ? '' : 'none';
     const bLn = document.getElementById('freud-base-' + b.id);
-    if (bLn) { bLn.setAttribute('stroke-width', vis ? '3.5' : '2'); bLn.setAttribute('opacity', vis ? '0.9' : '0.45'); }
+    if (bLn) {
+      bLn.setAttribute('stroke-width', isPinned ? '3.8' : isHoverOnly ? '3' : '2');
+      bLn.setAttribute('opacity', isPinned ? '0.95' : isHoverOnly ? '0.75' : '0.45');
+    }
     const rHub = document.getElementById('freud-hub-rect-' + b.id);
     const tHub = document.getElementById('freud-hub-txt-' + b.id);
     const tSub = document.getElementById('freud-hub-sub-' + b.id);
-    if (rHub) { rHub.setAttribute('fill', vis ? b.color : b.bg); rHub.setAttribute('stroke-width', vis ? '2.8' : '2'); }
-    if (tHub) tHub.setAttribute('fill', vis ? '#ffffff' : '#0f172a');
-    if (tSub) tSub.setAttribute('fill', vis ? '#e2e8f0' : '#475569');
+    if (rHub) {
+      rHub.setAttribute('fill', (isPinned || isHoverOnly) ? b.color : b.bg);
+      rHub.setAttribute('fill-opacity', isHoverOnly ? '0.84' : '1');
+      rHub.setAttribute('stroke', isPinned ? '#0f172a' : isHoverOnly ? '#005a9c' : b.color);
+      rHub.setAttribute('stroke-width', isPinned ? '3.2' : isHoverOnly ? '2.6' : '2');
+      rHub.setAttribute('stroke-dasharray', isHoverOnly ? '5 3' : '');
+    }
+    if (tHub) tHub.setAttribute('fill', (isPinned || isHoverOnly) ? '#ffffff' : '#0f172a');
+    if (tSub) tSub.setAttribute('fill', (isPinned || isHoverOnly) ? '#e2e8f0' : '#475569');
   });
   CONCEPTS.forEach(c => {
     const b = BLOCKS.find(x => x.id === c.block);
-    const isSel = selectedMMConceptId === c.id;
+    const isPinnedLeaf = pinnedMMBlock === c.block && pinnedMMConceptId === c.id;
+    const isHoverLeaf = hoveredMMBlock === c.block && hoveredMMConceptId === c.id && !isPinnedLeaf;
     const dot = document.getElementById('freud-dot-' + c.id);
     const ln = document.getElementById('freud-line-' + c.id);
     if (dot) {
-      dot.setAttribute('r', isSel ? '10.5' : '7.8');
-      dot.setAttribute('stroke', isSel ? '#005a9c' : (b ? b.color : '#334155'));
-      dot.setAttribute('stroke-width', isSel ? '3.2' : '2.1');
+      dot.setAttribute('r', isPinnedLeaf ? '10.5' : isHoverLeaf ? '10' : '7.8');
+      dot.setAttribute('stroke', isPinnedLeaf ? '#005a9c' : isHoverLeaf ? '#0f172a' : (b ? b.color : '#334155'));
+      dot.setAttribute('stroke-width', isPinnedLeaf ? '3.4' : isHoverLeaf ? '2.8' : '2.1');
+      dot.setAttribute('stroke-dasharray', isHoverLeaf ? '3 2' : '');
     }
     if (ln) {
-      ln.setAttribute('stroke-width', isSel ? '2.8' : '1.5');
-      ln.setAttribute('opacity', isSel ? '0.95' : '0.55');
+      ln.setAttribute('stroke-width', (isPinnedLeaf || isHoverLeaf) ? '2.8' : '1.5');
+      ln.setAttribute('opacity', (isPinnedLeaf || isHoverLeaf) ? '0.95' : '0.55');
     }
   });
   const tip = document.getElementById('freud-mm-tip');
   if (tip) {
-    tip.innerHTML = (selectedMMConceptId && freudTipMap[selectedMMConceptId]) ? freudTipMap[selectedMMConceptId] : '';
+    tip.innerHTML = (effConcept && freudTipMap[effConcept]) ? freudTipMap[effConcept] : '';
   }
   renderMindmapBelow();
 }
 
 window.freudMmReset = function() {
-  selectedMMBlock = null;
-  selectedMMConceptId = null;
+  freudCancelLeave();
+  pinnedMMBlock = null;
+  pinnedMMConceptId = null;
+  hoveredMMBlock = null;
+  hoveredMMConceptId = null;
   syncFreudMmDom();
 };
 
 function renderMindmap() {
   const svg = document.getElementById('mindmap-svg');
   if (!svg) return;
+  const { effBlock: initEffBlock, effConcept: initEffConcept } = freudEffState();
   const cx = 490, cy = 350;
   const rxBlock = 224, ryBlock = 178;
   const rxLeaf = 394, ryLeaf = 300;
   let baseLines = '', leafGroups = '', blockHubs = '';
   freudTipMap = {};
 
-  let out = `<ellipse cx="${cx}" cy="${cy}" rx="${rxBlock}" ry="${ryBlock}" fill="none" stroke="#e2e8f0" stroke-dasharray="4 4"/>`;
-  out += `<ellipse cx="${cx}" cy="${cy}" rx="${rxLeaf}" ry="${ryLeaf}" fill="none" stroke="#e2e8f0" stroke-dasharray="3 5"/>`;
+  let out = `<ellipse cx="${cx}" cy="${cy}" rx="${rxBlock}" ry="${ryBlock}" fill="none" stroke="#e2e8f0" stroke-dasharray="4 4" style="pointer-events:none;"/>`;
+  out += `<ellipse cx="${cx}" cy="${cy}" rx="${rxLeaf}" ry="${ryLeaf}" fill="none" stroke="#e2e8f0" stroke-dasharray="3 5" style="pointer-events:none;"/>`;
 
   BLOCKS.forEach((b, bi) => {
     const baseAngle = (-Math.PI / 2) + (bi * (2 * Math.PI / 6));
     const bx = Math.round((cx + Math.cos(baseAngle) * rxBlock) * 10) / 10;
     const by = Math.round((cy + Math.sin(baseAngle) * ryBlock) * 10) / 10;
-    const isVis = selectedMMBlock === b.id;
+    const isVis = initEffBlock === b.id;
+    const isPinned = pinnedMMBlock === b.id;
+    const isHoverOnly = hoveredMMBlock === b.id && !isPinned;
 
-    baseLines += `<line id="freud-base-${b.id}" x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="${b.color}" stroke-width="${isVis?3.5:2}" opacity="${isVis?0.9:0.45}"/>`;
+    baseLines += `<line id="freud-base-${b.id}" x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="${b.color}" stroke-width="${isPinned ? 3.8 : isHoverOnly ? 3 : 2}" opacity="${isPinned ? 0.95 : isHoverOnly ? 0.75 : 0.45}"/>`;
 
     const items = CONCEPTS.filter(c => c.block === b.id);
     const si = items.filter(c => state.statuses[c.id] === 'sicher').length;
@@ -3020,15 +3061,17 @@ function renderMindmap() {
       const ly = Math.round((cy + Math.sin(ang) * ryLeaf) * 10) / 10;
       const st = state.statuses[c.id];
       const dotFill = st === 'sicher' ? '#16a34a' : (st === 'unsicher' ? '#d97706' : (st === 'wiederholen' ? '#dc2626' : '#ffffff'));
-      const isSel = selectedMMConceptId === c.id;
+      const isPinnedLeaf = pinnedMMBlock === b.id && pinnedMMConceptId === c.id;
+      const isHoverLeaf = hoveredMMBlock === b.id && hoveredMMConceptId === c.id && !isPinnedLeaf;
       freudTipMap[c.id] = buildFreudMmTip(lx, ly, c.title, b.color);
 
-      gLines += `<line id="freud-line-${c.id}" x1="${bx}" y1="${by}" x2="${lx}" y2="${ly}" stroke="${b.color}" stroke-width="${isSel?2.8:1.5}" opacity="${isSel?0.95:0.55}"/>`;
+      gLines += `<line id="freud-line-${c.id}" x1="${bx}" y1="${by}" x2="${lx}" y2="${ly}" stroke="${b.color}" stroke-width="${(isPinnedLeaf || isHoverLeaf) ? 2.8 : 1.5}" opacity="${(isPinnedLeaf || isHoverLeaf) ? 0.95 : 0.55}"/>`;
       gDots += `<g class="mm-node" style="cursor:pointer;"
-        onmouseenter="selectMMConcept('${c.id}',${b.id})"
+        onmouseenter="hoverMMConcept('${c.id}',${b.id})"
+        onmouseleave="freudMmHoverLeave()"
         onclick="selectMMConcept('${c.id}',${b.id})">
         <circle cx="${lx}" cy="${ly}" r="15" fill="transparent"/>
-        <circle id="freud-dot-${c.id}" cx="${lx}" cy="${ly}" r="${isSel?10.5:7.8}" fill="${dotFill}" stroke="${isSel?'#005a9c':b.color}" stroke-width="${isSel?3.2:2.1}"/>
+        <circle id="freud-dot-${c.id}" cx="${lx}" cy="${ly}" r="${isPinnedLeaf ? 10.5 : isHoverLeaf ? 10 : 7.8}" fill="${dotFill}" stroke="${isPinnedLeaf ? '#005a9c' : isHoverLeaf ? '#0f172a' : b.color}" stroke-width="${isPinnedLeaf ? 3.4 : isHoverLeaf ? 2.8 : 2.1}" stroke-dasharray="${isHoverLeaf ? '3 2' : ''}"/>
         <title>${esc(c.title)}</title>
       </g>`;
     });
@@ -3037,18 +3080,19 @@ function renderMindmap() {
     const labelStr = `${b.id}. ${b.short}`;
     const bw = Math.max(138, Math.round(labelStr.length * 7.8 + 32));
     blockHubs += `<g class="mm-node" style="cursor:pointer;"
-      onmouseenter="selectMMBlock(${b.id})"
+      onmouseenter="hoverMMBlock(${b.id})"
+      onmouseleave="freudMmHoverLeave()"
       onclick="selectMMBlock(${b.id})">
-      <rect id="freud-hub-rect-${b.id}" x="${bx - bw / 2}" y="${by - 21}" width="${bw}" height="42" rx="12" fill="${isVis ? b.color : b.bg}" stroke="${b.color}" stroke-width="${isVis ? 2.8 : 2}"/>
-      <text id="freud-hub-txt-${b.id}" x="${bx}" y="${by - 3}" text-anchor="middle" font-size="10.8" font-weight="800" fill="${isVis ? '#ffffff' : '#0f172a'}">${esc(labelStr)}</text>
-      <text id="freud-hub-sub-${b.id}" x="${bx}" y="${by + 12}" text-anchor="middle" font-size="9" font-weight="700" fill="${isVis ? '#e2e8f0' : '#475569'}">${si}/${items.length}</text>
+      <rect id="freud-hub-rect-${b.id}" x="${bx - bw / 2}" y="${by - 21}" width="${bw}" height="42" rx="12" fill="${(isPinned || isHoverOnly) ? b.color : b.bg}" fill-opacity="${isHoverOnly ? '0.84' : '1'}" stroke="${isPinned ? '#0f172a' : isHoverOnly ? '#005a9c' : b.color}" stroke-width="${isPinned ? 3.2 : isHoverOnly ? 2.6 : 2}" stroke-dasharray="${isHoverOnly ? '5 3' : ''}"/>
+      <text id="freud-hub-txt-${b.id}" x="${bx}" y="${by - 3}" text-anchor="middle" font-size="10.8" font-weight="800" fill="${(isPinned || isHoverOnly) ? '#ffffff' : '#0f172a'}">${esc(labelStr)}</text>
+      <text id="freud-hub-sub-${b.id}" x="${bx}" y="${by + 12}" text-anchor="middle" font-size="9" font-weight="700" fill="${(isPinned || isHoverOnly) ? '#e2e8f0' : '#475569'}">${si}/${items.length}</text>
       <title>${esc(b.title)}</title>
     </g>`;
   });
 
   out += baseLines + leafGroups + blockHubs;
 
-  out += `<g style="cursor:pointer;" onclick="freudMmReset()">
+  out += `<g style="cursor:pointer;" onmouseenter="freudMmHoverClearNow()" onclick="freudMmReset()">
     <circle cx="${cx}" cy="${cy}" r="50" fill="#0f172a" stroke="#ffffff" stroke-width="3"/>
     <text x="${cx}" y="${cy - 10}" text-anchor="middle" font-size="10" font-weight="800" fill="#5eead4" letter-spacing="1">PS1-1</text>
     <text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">Psychodynamik</text>
@@ -3056,56 +3100,122 @@ function renderMindmap() {
     <title>Auswahl zurücksetzen</title>
   </g>`;
 
-  const initTip = (selectedMMConceptId && freudTipMap[selectedMMConceptId]) ? freudTipMap[selectedMMConceptId] : '';
+  const initTip = (initEffConcept && freudTipMap[initEffConcept]) ? freudTipMap[initEffConcept] : '';
   out += `<g id="freud-mm-tip">${initTip}</g>`;
 
   svg.innerHTML = out;
 }
 
 function selectMMBlock(bid) {
-  if (selectedMMBlock === bid && selectedMMConceptId === null) return;
-  selectedMMBlock = bid;
-  selectedMMConceptId = null;
+  freudCancelLeave();
+  hoveredMMBlock = null;
+  hoveredMMConceptId = null;
+  if (pinnedMMBlock === bid && pinnedMMConceptId === null) {
+    pinnedMMBlock = null;
+    pinnedMMConceptId = null;
+  } else {
+    pinnedMMBlock = bid;
+    pinnedMMConceptId = null;
+  }
+  syncFreudMmDom();
+}
+
+function pinMMBlock(bid) {
+  freudCancelLeave();
+  hoveredMMBlock = null;
+  hoveredMMConceptId = null;
+  pinnedMMBlock = bid;
+  pinnedMMConceptId = null;
   syncFreudMmDom();
 }
 
 function selectMMConcept(cid, bid) {
-  if (selectedMMBlock === bid && selectedMMConceptId === cid) return;
-  selectedMMBlock = bid;
-  selectedMMConceptId = cid;
+  freudCancelLeave();
+  hoveredMMBlock = null;
+  hoveredMMConceptId = null;
+  if (pinnedMMBlock === bid && pinnedMMConceptId === cid) {
+    pinnedMMBlock = null;
+    pinnedMMConceptId = null;
+  } else {
+    pinnedMMBlock = bid;
+    pinnedMMConceptId = cid;
+  }
+  syncFreudMmDom();
+}
+
+function hoverMMBlock(bid) {
+  if (!freudCanHover()) return;
+  freudCancelLeave();
+  if (hoveredMMBlock === bid && hoveredMMConceptId === null) return;
+  hoveredMMBlock = bid;
+  hoveredMMConceptId = null;
+  syncFreudMmDom();
+}
+
+function hoverMMConcept(cid, bid) {
+  if (!freudCanHover()) return;
+  freudCancelLeave();
+  if (hoveredMMBlock === bid && hoveredMMConceptId === cid) return;
+  hoveredMMBlock = bid;
+  hoveredMMConceptId = cid;
+  syncFreudMmDom();
+}
+
+function freudMmHoverLeave() {
+  if (!freudCanHover()) return;
+  freudCancelLeave();
+  freudLeaveTimer = setTimeout(() => {
+    freudLeaveTimer = null;
+    if (hoveredMMBlock === null && hoveredMMConceptId === null) return;
+    hoveredMMBlock = null;
+    hoveredMMConceptId = null;
+    syncFreudMmDom();
+  }, 320);
+}
+
+function freudMmHoverClearNow() {
+  freudCancelLeave();
+  if (hoveredMMBlock === null && hoveredMMConceptId === null) return;
+  hoveredMMBlock = null;
+  hoveredMMConceptId = null;
   syncFreudMmDom();
 }
 
 function renderMindmapBelow() {
   const el = document.getElementById('mindmap-detail');
   if (!el) return;
-  if (!selectedMMBlock) {
+  const { effBlock, effConcept, isPreview } = freudEffState();
+  if (!effBlock) {
     el.style.display = 'none';
     el.innerHTML = '';
     return;
   }
   el.style.display = '';
-  if (selectedMMConceptId) {
-    renderMindmapDetail(selectedMMConceptId);
+  if (effConcept) {
+    renderMindmapDetail(effConcept, isPreview);
     return;
   }
-  const b = BLOCKS.find(x => x.id === selectedMMBlock);
-  const items = CONCEPTS.filter(c => c.block === selectedMMBlock);
+  const b = BLOCKS.find(x => x.id === effBlock);
+  const items = CONCEPTS.filter(c => c.block === effBlock);
   if (!b) return;
+  const previewBadge = isPreview ? `<span style="font-size:0.72rem;font-weight:700;padding:2px 9px;border-radius:999px;background:#e0f2fe;color:#075985;border:1px solid #bae6fd;">👁️ Vorschau · Klick zum Fixieren</span>` : '';
   el.innerHTML = `
     <div class="panel" style="border-top:4px solid ${b.color};">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-        <h3 style="margin:0;font-size:1rem;color:${b.color};">${esc(b.title)}</h3>
-        <span style="font-size:0.78rem;color:#94a3b8;">${items.length} Konzepte · Fahre über einen äusseren Knoten für die Einzelansicht</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 style="margin:0;font-size:1rem;color:${b.color};">${esc(b.title)}</h3>
+          ${previewBadge}
+        </div>
+        <span style="font-size:0.78rem;color:#94a3b8;">${items.length} Konzepte · Klicke auf einen Knoten zum Fixieren</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 320px),1fr));gap:12px;">
         ${items.map(c => renderFreudCard(c, true)).join('')}
       </div>
     </div>
   `;
 }
 
-function renderMindmapDetail(cid) {
+function renderMindmapDetail(cid, isPreview) {
   const el = document.getElementById('mindmap-detail');
   if (!el) return;
   if (!cid) { renderMindmapBelow(); return; }
@@ -3113,13 +3223,15 @@ function renderMindmapDetail(cid) {
   const c = CONCEPTS.find(x => x.id === cid) || CONCEPTS[0];
   const b = BLOCKS.find(x => x.id === c.block) || BLOCKS[0];
   const st = state.statuses[c.id] || 'offen';
+  const previewBadge = isPreview ? `<span style="font-size:0.72rem;font-weight:700;padding:2px 9px;border-radius:999px;background:#e0f2fe;color:#075985;border:1px solid #bae6fd;">👁️ Vorschau · Klick zum Fixieren</span>` : '';
 
   el.innerHTML = `
-    <div class="panel" style="border:2px solid ${b.color};">
+    <div class="panel" style="border:2px ${isPreview ? 'dashed' : 'solid'} ${b.color};">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span style="font-size:0.76rem;font-weight:800;padding:3px 10px;border-radius:999px;background:${b.bg};color:${b.color};">${esc(b.title)}</span>
-          <button type="button" class="btn btn-sm" onclick="selectMMBlock(${c.block})">← Alle in ${esc(b.short)}</button>
+          ${previewBadge}
+          <button type="button" class="btn btn-sm" onclick="pinMMBlock(${c.block})">← Alle in ${esc(b.short)}</button>
         </div>
         <span style="font-size:0.78rem;color:#64748b;font-weight:700;">${esc(c.year)}</span>
       </div>

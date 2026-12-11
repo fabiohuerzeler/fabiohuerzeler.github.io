@@ -72,9 +72,9 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-7 sm:px-6 sm:py-10">
+    <div className="mx-auto w-full max-w-[1920px] px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
       {/* Header */}
-      <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium text-slate-500">
             {profile.isGuest
@@ -212,7 +212,7 @@ export function ProfilePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {TIERED_BADGE_SERIES.map((series) => {
             const currentValue = getBadgeMetricValue(profile, series.metricKey);
             const unlockedTiers = series.tiers.filter((step) => profile.badges.includes(step.id));
@@ -322,7 +322,7 @@ export function ProfilePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             {MILESTONE_BADGES.map((badge) => {
               const unlocked = profile.badges.includes(badge.id);
               return (

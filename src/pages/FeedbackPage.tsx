@@ -298,22 +298,23 @@ export function FeedbackPage() {
   );
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-7 sm:px-6 sm:py-10">
+    <div className="mx-auto w-full max-w-[1920px] px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
       {/* Header */}
-      <header className="border-b border-slate-200 pb-6">
+      <header className="border-b border-slate-200 pb-5">
         <p className="text-xs font-medium text-slate-500">
           Kontakt &amp; Qualitätssicherung · Psychdle Hub
         </p>
-        <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
           Fehler melden &amp; Feedback geben
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+        <p className="mt-1.5 max-w-4xl text-sm leading-relaxed text-slate-600">
           Hast du einen inhaltlichen Fehler in einem Prüfungsfach entdeckt, ein technisches Problem bemerkt oder einen Verbesserungsvorschlag? Melde es direkt hier.
         </p>
       </header>
 
+      <div className="mt-5 grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
       {/* Main Feedback Form Card */}
-      <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 xl:col-span-7">
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Category Selection */}
           <div>
@@ -513,7 +514,7 @@ export function FeedbackPage() {
 
       {/* Submitted Feedback List (Own entries for learners, full inbox with resolve toggle for verified Admin) */}
       {!profile.isGuest ? (
-        <section className="mt-8">
+        <section className="xl:col-span-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-slate-900">
@@ -649,7 +650,67 @@ export function FeedbackPage() {
             </div>
           )}
         </section>
-      ) : null}
+      ) : (
+        <aside className="space-y-4 xl:col-span-5 xl:sticky xl:top-20">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+            <h2 className="text-base font-bold text-slate-900">
+              So können wir am schnellsten helfen
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              Je konkreter dein Hinweis, desto schneller wird er direkt im Fachmodul korrigiert.
+            </p>
+            <ul className="mt-4 space-y-3 text-xs leading-relaxed text-slate-600">
+              <li className="flex items-start gap-2.5">
+                <FileWarning className="mt-0.5 h-4 w-4 shrink-0 text-[#005A9C]" />
+                <div>
+                  <p className="font-semibold text-slate-900">Inhaltliche Korrekturen</p>
+                  <p>Nenne kurz das Modul, den Begriff oder ICD-Code sowie die gewünschte Korrektur bzw. Folienstelle.</p>
+                </div>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Bug className="mt-0.5 h-4 w-4 shrink-0 text-[#005A9C]" />
+                <div>
+                  <p className="font-semibold text-slate-900">Technische Probleme</p>
+                  <p>Gib kurz Gerät (z. B. iPhone, MacBook) und Trainingsbereich an, damit wir den Fehler sofort nachstellen können.</p>
+                </div>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[#005A9C]" />
+                <div>
+                  <p className="font-semibold text-slate-900">Neue Ideen &amp; Module</p>
+                  <p>Schreib uns gerne, welche Prüfungsfächer, Spielmodi oder Filter dir beim Lernen noch fehlen.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div className="rounded-2xl border border-[#005A9C]/25 bg-[#EBF4FB]/60 p-5 sm:p-6">
+            <h3 className="text-sm font-bold text-slate-900">
+              Bearbeitungsstatus direkt verfolgen
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              Wenn du angemeldet bist, werden deine Meldungen direkt hier rechts gespeichert und du siehst jederzeit, ob ein Hinweis noch offen oder bereits erledigt ist.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setAuthModalOpen(true)}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#005A9C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#004377]"
+              >
+                <span>Jetzt anmelden</span>
+              </button>
+              <a
+                href={mailtoHref}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                <Mail className="h-3.5 w-3.5 text-[#005A9C]" />
+                <span>Direkt per E-Mail</span>
+              </a>
+            </div>
+          </div>
+        </aside>
+      )}
+      </div>
     </div>
   );
 }
