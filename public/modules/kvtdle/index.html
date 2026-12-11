@@ -2736,17 +2736,6 @@ window.kvtMmHoverSub = function(kid, si) {
   KVT_MM.hoverSub = si;
   syncKvtMmDom();
 };
-window.kvtMmHoverLeave = function() {
-  if (!kvtCanHover()) return;
-  kvtCancelLeave();
-  KVT_MM.leaveTimer = setTimeout(() => {
-    KVT_MM.leaveTimer = null;
-    if (KVT_MM.hoverK === null && KVT_MM.hoverSub === null) return;
-    KVT_MM.hoverK = null;
-    KVT_MM.hoverSub = null;
-    syncKvtMmDom();
-  }, 320);
-};
 window.kvtMmHoverClearNow = function() {
   kvtCancelLeave();
   if (KVT_MM.hoverK === null && KVT_MM.hoverSub === null) return;
@@ -2820,9 +2809,8 @@ function renderMindmapHtml() {
       gDots += `
         <g style="cursor:pointer;"
            onmouseenter="kvtMmHoverSub('${k.id}',${si})"
-           onmouseleave="kvtMmHoverLeave()"
            onclick="kvtMmSelectSub('${k.id}',${si})">
-          <circle cx="${sx}" cy="${sy}" r="15" fill="transparent"/>
+          <circle cx="${sx}" cy="${sy}" r="17" fill="transparent"/>
           <circle id="kvt-dot-${k.id}-${si}" cx="${sx}" cy="${sy}" r="${isPinnedLeaf ? 10 : isHoverLeaf ? 9.8 : 7.8}" fill="${fill}" stroke="${isPinnedLeaf ? '#005a9c' : isHoverLeaf ? '#0f172a' : col}" stroke-width="${isPinnedLeaf ? 3.4 : isHoverLeaf ? 2.8 : 2.1}" stroke-dasharray="${isHoverLeaf ? '3 2' : ''}"/>
           <title>${esc(tipLabel)}</title>
         </g>
@@ -2846,7 +2834,6 @@ function renderMindmapHtml() {
     kachelHtml += `
       <g class="mm-node" style="cursor:pointer;"
          onmouseenter="kvtMmHoverKachel('${k.id}')"
-         onmouseleave="kvtMmHoverLeave()"
          onclick="kvtMmSelectKachel('${k.id}')">
         <rect id="kvt-hub-${k.id}" x="${kx - pillW / 2}" y="${ky - pillH / 2}" width="${pillW}" height="${pillH}" rx="12" fill="${(isPinned || isHoverOnly) ? col : bs.bg}" fill-opacity="${isHoverOnly ? "0.84" : "1"}" stroke="${isPinned ? "#0f172a" : isHoverOnly ? "#005a9c" : col}" stroke-width="${isPinned ? 3.2 : isHoverOnly ? 2.6 : 2}" stroke-dasharray="${isHoverOnly ? "5 3" : ""}"/>
         ${textSvg}

@@ -12,6 +12,7 @@ export interface LivePreviewTarget {
 
 interface ModulePreviewOverlayProps {
   target: LivePreviewTarget | null;
+  topOffset: number;
 }
 
 const CATEGORY_LABELS: Record<ModuleMode['category'], string> = {
@@ -21,7 +22,7 @@ const CATEGORY_LABELS: Record<ModuleMode['category'], string> = {
   pruefung: '🎓 Prüfungssimulation',
 };
 
-export function ModulePreviewOverlay({ target }: ModulePreviewOverlayProps) {
+export function ModulePreviewOverlay({ target, topOffset }: ModulePreviewOverlayProps) {
   const { profile } = usePlatform();
 
   // Debounce ONLY cross-module swaps (80ms) so fast horizontal sweeps across Row 1 don't spawn extra iframe loads,
@@ -155,7 +156,8 @@ export function ModulePreviewOverlay({ target }: ModulePreviewOverlayProps) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-13 bottom-0 z-30 hidden flex-col overflow-hidden bg-[#F8FAFC] md:flex"
+      style={{ top: `${topOffset}px` }}
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 hidden flex-col overflow-hidden bg-[#F8FAFC] md:flex"
     >
       {/* Overview Preview (instant React render) */}
       {renderedTarget.tabId === 'overview' ? (

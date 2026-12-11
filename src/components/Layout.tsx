@@ -16,6 +16,7 @@ import { BadgeUnlockModal } from './BadgeUnlockModal';
 import { LevelUpModal } from './LevelUpModal';
 import { ModulePreviewOverlay, type LivePreviewTarget } from './ModulePreviewOverlay';
 import { PseudonymModal } from './PseudonymModal';
+import { SourceViewerPopup } from './SourceViewerPopup';
 import { ToastStack } from './ToastStack';
 
 const NAV_ITEMS = [
@@ -232,6 +233,24 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
     }
   };
 
+  // Track live desktop header height so the live preview overlay always aligns flush below the expanded header
+  const headerRef = useRef<HTMLElement | null>(null);
+  const [desktopHeaderHeight, setDesktopHeaderHeight] = useState(52);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const updateHeight = () => {
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h > 0) setDesktopHeaderHeight(h);
+    };
+    updateHeight();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   // Mobile bottom-sheet drag/swipe-down dismissal state
   const mobileSheetRef = useRef<HTMLDivElement | null>(null);
   const dragStartYRef = useRef<number | null>(null);
@@ -314,9 +333,14 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
-      {/* Strict 3-Zone Top Bar + Collapsible Hover/Click Module Bar Overlay */}
+    <div
+      className={`flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] ${
+        isModuleRoute ? 'md:h-dvh md:overflow-hidden' : ''
+      }`}
+    >
+      {/* Strict 3-Zone Top Bar + In-Flow Collapsible Desktop Module Bar */}
       <header
+        ref={headerRef}
         onMouseEnter={() => {
           if (isOpen) openBar(false);
         }}
@@ -329,10 +353,12 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
             scheduleClose(280);
           }
         }}
-        className={`z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md transition-all duration-200 ease-out md:sticky md:top-0 md:translate-y-0 md:opacity-100 md:pointer-events-auto ${
+        className={`z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md transition-[transform,opacity,box-shadow] duration-200 ease-out md:sticky md:top-0 md:shrink-0 md:translate-y-0 md:opacity-100 md:pointer-events-auto ${
+          isOpen ? 'md:shadow-sm' : ''
+        } ${
           isModuleRoute
             ? isOpen
-              ? 'fixed inset-x-0 top-0 translate-y-0 opacity-100 pointer-events-auto shadow-sm md:shadow-none'
+              ? 'fixed inset-x-0 top-0 translate-y-0 opacity-100 pointer-events-auto shadow-sm'
               : 'fixed inset-x-0 top-0 -translate-y-full opacity-0 pointer-events-none'
             : 'sticky top-0'
         }`}
@@ -461,22 +487,18 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        {/* Desktop Collapsible Module Switcher & Training Tab Bar (Overlay with generous bottom hover buffer) */}
+        {/* Desktop Collapsible Module Switcher & Training Tab Bar (In-flow accordion pushing content down cleanly) */}
         <div
           onMouseEnter={() => openBar(false)}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              closeBarImmediate();
-            }
-          }}
           aria-hidden={!isOpen}
-          className={`hidden md:block absolute inset-x-0 top-full z-40 pb-8 transition-all duration-150 ease-out ${
+          className={`hidden md:grid transition-[grid-template-rows,opacity,visibility] duration-200 ease-out ${
             isOpen
-              ? 'pointer-events-auto translate-y-0 opacity-100'
-              : 'pointer-events-none -translate-y-1.5 opacity-0'
+              ? 'grid-rows-[1fr] opacity-100 visible'
+              : 'grid-rows-[0fr] opacity-0 invisible pointer-events-none'
           }`}
         >
-          <div className="border-b border-slate-200 bg-white/98 shadow-md backdrop-blur-md">
+          <div className="overflow-hidden">
+            <div className="border-t border-slate-100 bg-white/98">
             {/* Row 1: Balanced 3-Zone Bar (Subtle subtitle/spacer left · All 6 Modules centered directly under «Module» · Progress/XP right) */}
             <div className="mx-auto flex w-full max-w-[1920px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 lg:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:gap-4">
               <div className="hidden min-w-0 items-center gap-2 xl:flex xl:justify-self-start">
@@ -693,6 +715,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           ) : null}
+            </div>
           </div>
         </div>
       </header>
@@ -893,12 +916,18 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Main Content */}
-      <main className={isModuleRoute ? 'flex-1 pb-14 md:pb-0' : 'flex-1 pb-20 md:pb-10'}>
+      <main
+        className={
+          isModuleRoute
+            ? 'relative flex min-h-0 flex-1 flex-col pb-14 md:pb-0'
+            : 'flex-1 pb-20 md:pb-10'
+        }
+      >
         {children}
       </main>
 
       {/* Desktop Live Game Preview Overlay when hovering any Module / Spielbereich / Unterspiel */}
-      <ModulePreviewOverlay target={livePreviewTarget} />
+      <ModulePreviewOverlay target={livePreviewTarget} topOffset={desktopHeaderHeight} />
 
       {/* Quiet Footer (hidden on full-screen module iframe routes to maximize viewport) */}
       {!isModuleRoute ? (
@@ -965,6 +994,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       <PseudonymModal />
       <LevelUpModal />
       <BadgeUnlockModal />
+      <SourceViewerPopup />
       <ToastStack />
     </div>
   );

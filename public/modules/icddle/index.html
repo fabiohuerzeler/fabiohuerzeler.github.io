@@ -1522,17 +1522,6 @@
       ICD_MM.hoverItem = id;
       syncIcdMmDom();
     };
-    window.icdMmHoverLeave = function() {
-      if (!icdCanHover()) return;
-      icdCancelLeave();
-      ICD_MM.leaveTimer = setTimeout(() => {
-        ICD_MM.leaveTimer = null;
-        if (ICD_MM.hoverGrp == null && ICD_MM.hoverItem == null) return;
-        ICD_MM.hoverGrp = null;
-        ICD_MM.hoverItem = null;
-        syncIcdMmDom();
-      }, 320);
-    };
     window.icdMmHoverClearNow = function() {
       icdCancelLeave();
       if (ICD_MM.hoverGrp == null && ICD_MM.hoverItem == null) return;
@@ -1588,9 +1577,8 @@
         gDots += `
           <g style="cursor:pointer;"
              onmouseenter="icdMmHoverLeaf('${g.id}',${d.id})"
-             onmouseleave="icdMmHoverLeave()"
              onclick="icdMmSelectLeaf('${g.id}',${d.id})">
-            <circle cx="${dx}" cy="${dy}" r="14" fill="transparent"/>
+            <circle cx="${dx}" cy="${dy}" r="16" fill="transparent"/>
             <circle id="icd-dot-${d.id}" cx="${dx}" cy="${dy}" r="${isPinnedLeaf ? 10 : isHoverLeaf ? 9.8 : 7.4}" fill="${fill}" stroke="${isPinnedLeaf ? "#005A9C" : isHoverLeaf ? "#0F172A" : g.color}" stroke-width="${isPinnedLeaf ? 3.4 : isHoverLeaf ? 2.8 : 2.1}" stroke-dasharray="${isHoverLeaf ? "3 2" : ""}"/>
             <title>${icdEsc(tipLabel)}</title>
           </g>
@@ -1603,7 +1591,6 @@
       radGroups += `
         <g style="cursor:pointer;"
            onmouseenter="icdMmHoverGrp('${g.id}')"
-           onmouseleave="icdMmHoverLeave()"
            onclick="icdMmSelectGrp('${g.id}')">
           <rect id="icd-hub-r-${g.id}" x="${gx - pw / 2}" y="${gy - 20}" width="${pw}" height="40" rx="12" fill="${(isPinned || isHoverOnly) ? g.color : g.bg}" fill-opacity="${isHoverOnly ? "0.84" : "1"}" stroke="${isPinned ? "#0F172A" : isHoverOnly ? "#005A9C" : g.color}" stroke-width="${isPinned ? 3.2 : isHoverOnly ? 2.6 : 2}" stroke-dasharray="${isHoverOnly ? "5 3" : ""}"/>
           <text id="icd-hub-t1-${g.id}" x="${gx}" y="${gy - 3}" text-anchor="middle" fill="${(isPinned || isHoverOnly) ? "#FFFFFF" : "#0F172A"}" font-size="10.4" font-weight="800">${icdEsc(fullLbl)}</text>

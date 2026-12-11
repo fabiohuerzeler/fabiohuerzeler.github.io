@@ -500,12 +500,20 @@
       return 'back';
     }
 
-    // Next control: Weiter →
+    // Next control: Weiter → (all post-solution advance controls across all 6 modules)
     if (
-      /^(nächste|nächstes|nächster|weiter)(\s+(frage|karte|duell|fall|aufgabe|vignette|konzept|begriff|symptom|diagnose))?\s*(→|›|>)?$/i.test(lower) ||
+      /^(nächste|nächstes|nächster|weiter)(\s+(frage|karte|duell|fall|aufgabe|vignette|konzept|begriff|symptom|diagnose|aussage|beispiel|wandelkarte|prüfungsfrage|6 paare|schule konstruieren))?(\s*\([^)]+\))?\s*(→|›|>)?$/i.test(lower) ||
       /^(weiter|nächste)\s*(→|›|>)$/i.test(lower)
     ) {
       btn.textContent = 'Weiter →';
+      btn.classList.add('zhaw-ctrl-next');
+      btn.dataset.zhawRole = 'next';
+      btn.dataset.zhawNormalized = '1';
+      return 'next';
+    }
+
+    // End-of-exam / summary evaluation button shown after the final question is answered
+    if (/^auswertung(\s*(&|und)\s*sum-up)?\s*anzeigen\s*(→|›|>)?$/i.test(lower)) {
       btn.classList.add('zhaw-ctrl-next');
       btn.dataset.zhawRole = 'next';
       btn.dataset.zhawNormalized = '1';
@@ -548,6 +556,193 @@
     return null;
   }
 
+  // 4b. Smart clinical/academic context extraction for Local PDF Original Source Viewer
+  var SOURCE_UI_NOISE = /^(richtig|falsch|korrekt|nicht ganz|teilweise richtig|super|perfekt|leider falsch|weiter|zurück|überspringen|prüfen|hinweis|tipp|erklärung|begründung|lösung|merke|anpassen|sicher|unsicher|wiederholen|wdh\.?|offen|originalquelle|auswertung|punkte|xp|streak|runde\s*\d+|frage\s*\d+|aufgabe\s*\d+|duell\s*\d+|fall\s*\d+|karte\s*\d+|kriterium|kriterien|definition|beispiel|zitat|abgrenzung|vergleich|stufe\s*\d+|block\s*\d+|bereich\s*\d+|gruppe\s*\d+|schwierigkeit|leicht|mittel|schwer|vorwärts|rückwärts|a-typ|kprim|typ\s*n|\d+\s*\/\s*\d+)$/i;
+
+  function cleanCandidateTerm(raw) {
+    if (!raw) return '';
+    var s = String(raw)
+      .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF✅❌⚠️🔁💡⚡🎯🧠📋🛋️🌱🌀📄📖🩺🎓✍️🔗⚔️🗺️🏠]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    // Strip leading feedback prefixes like "Korrekt ist " or "Richtig: " or item numbers "42. "
+    s = s
+      .replace(/^(richtig|falsch|korrekt ist|korrekt|lösung|gesucht|begriff|symptom|diagnose|konzept|bereich|gruppe|merke|erklärung|begründung)\s*[:–—-]?\s*/i, '')
+      .replace(/^\d{1,3}\.\s+/, '')
+      .replace(/^[:–—·\-•\s]+|[:–—·\-•!?\s]+$/g, '')
+      .trim();
+    if (!s || s.length < 3 || s.length > 72) return '';
+    if (SOURCE_UI_NOISE.test(s)) return '';
+    if (/^\d+(\s*[\/%]\s*\d+)?$/.test(s)) return '';
+    return s;
+  }
+
+  function findContextRoot(el) {
+    var cur = el;
+    var best = null;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      if (
+        cur.classList &&
+        (cur.classList.contains('card') ||
+          cur.classList.contains('ex-card') ||
+          cur.classList.contains('check-card') ||
+          cur.classList.contains('panel') ||
+          cur.classList.contains('bg-white') ||
+          cur.classList.contains('kachel-card') ||
+          cur.classList.contains('mm-card'))
+      ) {
+        best = cur;
+        if ((cur.textContent || '').trim().length >= 90) {
+          return cur;
+        }
+      }
+      cur = cur.parentElement;
+    }
+    return best || document.querySelector('main') || document.body;
+  }
+
+  function extractSourceContext(triggerEl) {
+    var root = findContextRoot(triggerEl);
+    var terms = [];
+    var seen = {};
+
+    function pushTerm(raw) {
+      var cleaned = cleanCandidateTerm(raw);
+      if (!cleaned) return;
+      var key = cleaned.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      terms.push(cleaned);
+    }
+
+    if (root) {
+      var fullText = root.textContent || '';
+
+      // 1. Prioritize exact ICD-10 codes (e.g. F32.1, F20.0, F41.1)
+      var codes = fullText.match(/\bF\d{2}(?:\.\d{1,2})?\b/gi) || [];
+      for (var c = 0; c < codes.length && c < 4; c++) {
+        pushTerm(codes[c].toUpperCase());
+      }
+
+      // 2. Headings & titles inside the active solution/card
+      var headings = root.querySelectorAll('h1, h2, h3, h4, .card-title');
+      for (var h = 0; h < headings.length; h++) {
+        if (!isBranchVisible(headings[h])) continue;
+        var hText = (headings[h].textContent || '').trim();
+        var parts = hText.split(/\s*[·|—–]\s*/);
+        for (var hp = 0; hp < parts.length; hp++) {
+          pushTerm(parts[hp]);
+        }
+      }
+
+      // 3. Bold/emphasized terms inside the card (usually the exact target concept, symptom, or solution)
+      var strongs = root.querySelectorAll('strong, b, .code-prev, [class*="font-bold"]');
+      for (var s = 0; s < strongs.length && terms.length < 10; s++) {
+        var stEl = strongs[s];
+        if (!isBranchVisible(stEl)) continue;
+        if (stEl.closest('button')) continue;
+        var stText = (stEl.textContent || '').trim();
+        if (stText.length <= 68) {
+          var subParts = stText.split(/\s*[·|]\s*/);
+          for (var sp = 0; sp < subParts.length; sp++) {
+            pushTerm(subParts[sp]);
+          }
+        }
+      }
+    }
+
+    var finalTerms = terms.slice(0, 6);
+    var primaryQuery = finalTerms[0] || '';
+    var title = finalTerms.slice(0, 2).join(' · ');
+
+    return {
+      query: primaryQuery,
+      terms: finalTerms,
+      title: title,
+    };
+  }
+
+  function createSourceButton(onExtractTarget) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'zhaw-ctrl-source';
+    btn.dataset.zhawRole = 'source';
+    btn.dataset.zhawNormalized = '1';
+    btn.title = 'Passende Seite & Grafiken in deinen hochgeladenen PDF-Originalquellen anzeigen';
+    btn.innerHTML =
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Originalquelle</span>';
+    btn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var ctx = extractSourceContext(onExtractTarget || btn);
+      postToParent({
+        type: 'PSYCHDLE_OPEN_SOURCE',
+        moduleId: moduleId,
+        query: ctx.query,
+        terms: ctx.terms,
+        title: ctx.title,
+      });
+    });
+    return btn;
+  }
+
+  function injectSourceButtons() {
+    if (isPreviewMode || !document.body) return;
+
+    // A. Place Originalquelle directly beside every visible post-solution Weiter button
+    var nextBtns = document.body.querySelectorAll('button[data-zhaw-role="next"]');
+    for (var i = 0; i < nextBtns.length; i++) {
+      var nextBtn = nextBtns[i];
+      if (!isBranchVisible(nextBtn) || nextBtn.disabled) continue;
+      if (nextBtn.closest('.zhaw-task-nav-bar')) continue;
+      if (nextBtn.dataset.zhawSourceBound === '1') continue;
+
+      var parent = nextBtn.parentElement;
+      if (!parent) continue;
+
+      // Avoid duplicates if container already has a source button
+      if (parent.querySelector(':scope > button[data-zhaw-role="source"]')) {
+        nextBtn.dataset.zhawSourceBound = '1';
+        continue;
+      }
+
+      var srcBtn = createSourceButton(nextBtn);
+      nextBtn.dataset.zhawSourceBound = '1';
+
+      if (parent.classList.contains('zhaw-action-bar')) {
+        parent.insertBefore(srcBtn, nextBtn);
+      } else {
+        var pair = document.createElement('span');
+        pair.className = 'zhaw-next-pair';
+        parent.insertBefore(pair, nextBtn);
+        pair.appendChild(srcBtn);
+        pair.appendChild(nextBtn);
+      }
+    }
+
+    // B. Also provide a clean Originalquelle button inside active radial mindmap detail panels
+    var mmDetailIds = [
+      'amdp-mm-below',
+      'icd-mm-below',
+      'kvt-mm-below',
+      'mindmap-detail',
+      'humandle-mm-below',
+      'systemdle-mm-below',
+    ];
+    for (var m = 0; m < mmDetailIds.length; m++) {
+      var box = document.getElementById(mmDetailIds[m]);
+      if (!box || !isBranchVisible(box)) continue;
+      var textLen = (box.textContent || '').trim().length;
+      if (textLen < 40) continue;
+      if (box.querySelector('button[data-zhaw-role="source"]')) continue;
+      var targetCard = box.querySelector('.card, .panel, .bg-white') || box;
+      var row = document.createElement('div');
+      row.className = 'zhaw-mm-source-row';
+      row.appendChild(createSourceButton(targetCard));
+      targetCard.appendChild(row);
+    }
+  }
+
   function normalizeControls() {
     if (isNormalizing || !document.body) return;
     isNormalizing = true;
@@ -563,27 +758,41 @@
         }
       }
 
-      // Apply uniform left-to-right ordering on recognized control bars:
-      // [Zurücksetzen] [← Zurück] [Hinweis anzeigen]   <spacer>   [Prüfen] [Weiter →]
+      // First mark recognized multi-button action bars
       containers.forEach(function (parent) {
         var children = Array.prototype.slice.call(parent.children);
         var roleBtns = children.filter(function (el) {
           return el.tagName === 'BUTTON' && el.dataset && el.dataset.zhawRole;
         });
-        if (roleBtns.length >= 2 && children.length <= 6) {
+        if (roleBtns.length >= 2 && children.length <= 7) {
           parent.classList.add('zhaw-action-bar');
-          // Reset prior push class
+        }
+      });
+
+      // Inject Originalquelle buttons beside post-solution Weiter buttons & mindmap detail cards
+      injectSourceButtons();
+
+      // Apply uniform left-to-right ordering on recognized control bars:
+      // [Zurücksetzen] [← Zurück] [Hinweis anzeigen]   <spacer>   [Prüfen] [Originalquelle] [Weiter →]
+      containers.forEach(function (parent) {
+        if (!parent.classList.contains('zhaw-action-bar')) return;
+        var children = Array.prototype.slice.call(parent.children);
+        var roleBtns = children.filter(function (el) {
+          return el.tagName === 'BUTTON' && el.dataset && el.dataset.zhawRole;
+        });
+        if (roleBtns.length >= 2) {
           for (var j = 0; j < roleBtns.length; j++) {
             roleBtns[j].classList.remove('zhaw-push-right');
           }
-          // Push the earliest right-side primary action (check first, else next) to the right
           var checkBtn = roleBtns.find(function (b) { return b.dataset.zhawRole === 'check'; });
+          var sourceBtn = roleBtns.find(function (b) { return b.dataset.zhawRole === 'source'; });
           var nextBtn = roleBtns.find(function (b) { return b.dataset.zhawRole === 'next'; });
           var hasLeft = roleBtns.some(function (b) {
             return b.dataset.zhawRole === 'back' || b.dataset.zhawRole === 'reset' || b.dataset.zhawRole === 'hint';
           });
           if (hasLeft) {
             if (checkBtn) checkBtn.classList.add('zhaw-push-right');
+            else if (sourceBtn) sourceBtn.classList.add('zhaw-push-right');
             else if (nextBtn) nextBtn.classList.add('zhaw-push-right');
           }
         }

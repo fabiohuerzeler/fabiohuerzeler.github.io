@@ -790,17 +790,6 @@
       MM_H.hoverItem = iid;
       syncHumandleMmDom();
     };
-    window.humandleMmHoverLeave = function () {
-      if (!humCanHover()) return;
-      humCancelLeave();
-      MM_H.leaveTimer = setTimeout(() => {
-        MM_H.leaveTimer = null;
-        if (MM_H.hoverBlock === null && MM_H.hoverItem === null) return;
-        MM_H.hoverBlock = null;
-        MM_H.hoverItem = null;
-        syncHumandleMmDom();
-      }, 320);
-    };
     window.humandleMmHoverClearNow = function () {
       humCancelLeave();
       if (MM_H.hoverBlock === null && MM_H.hoverItem === null) return;
@@ -860,9 +849,8 @@
           gDots += `
             <g style="cursor:pointer;"
                onmouseenter="humandleMmHoverLeaf('${esc(b.id)}','${esc(it.id)}')"
-               onmouseleave="humandleMmHoverLeave()"
                onclick="humandleMmSelectLeaf('${esc(b.id)}','${esc(it.id)}')">
-              <circle cx="${ix}" cy="${iy}" r="15" fill="transparent" />
+              <circle cx="${ix}" cy="${iy}" r="17" fill="transparent" />
               <circle id="hum-dot-${esc(it.id)}" cx="${ix}" cy="${iy}" r="${isPinnedLeaf ? 10 : isHoverLeaf ? 9.8 : 7.5}" fill="${fill}" stroke="${esc(stroke)}" stroke-width="${isPinnedLeaf ? 3.4 : isHoverLeaf ? 2.8 : 2.1}" stroke-dasharray="${isHoverLeaf ? "3 2" : ""}" />
               <title>${esc(tipLabel)}</title>
             </g>
@@ -874,7 +862,6 @@
         blockNodes += `
           <g style="cursor:pointer;"
              onmouseenter="humandleMmHoverBlock('${esc(b.id)}')"
-             onmouseleave="humandleMmHoverLeave()"
              onclick="humandleMmSelectBlock('${esc(b.id)}')">
             <rect id="hum-hub-${esc(b.id)}" x="${bx - pillW / 2}" y="${by - 21}" width="${pillW}" height="42" rx="12" fill="${(isPinned || isHoverOnly) ? esc(b.color) : esc(b.bg)}" fill-opacity="${isHoverOnly ? "0.84" : "1"}" stroke="${isPinned ? "#0F172A" : isHoverOnly ? "#005A9C" : esc(b.color)}" stroke-width="${isPinned ? 3.2 : isHoverOnly ? 2.6 : 2}" stroke-dasharray="${isHoverOnly ? "5 3" : ""}" />
             <text id="hum-hub-t1-${esc(b.id)}" x="${bx}" y="${by - 3}" text-anchor="middle" fill="${(isPinned || isHoverOnly) ? "#FFFFFF" : "#0F172A"}" font-size="10.8" font-weight="800">${esc(b.short)}</text>

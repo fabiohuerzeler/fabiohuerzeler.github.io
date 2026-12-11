@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Play } from 'lucide-react';
+import { ArrowRight, FileText, Play } from 'lucide-react';
 import {
   MODULES,
   MODULE_MAP,
@@ -11,6 +11,7 @@ import {
 } from '../data/modules';
 import { useModuleBar, type ModuleSubTabItem } from '../context/ModuleBarContext';
 import { usePlatform } from '../context/PlatformContext';
+import { useSourceViewer } from '../context/SourceViewerContext';
 import type { ModuleId, ModuleMode } from '../types/platform';
 
 interface ModulePageProps {
@@ -27,8 +28,10 @@ const CATEGORY_LABELS: Record<ModuleMode['category'], string> = {
 export function ModulePage({ moduleId }: ModulePageProps) {
   const { profile, iframeVersion, handleModuleStateUpdate, awardDirectXp } = usePlatform();
   const { setActiveModuleTabs } = useModuleBar();
+  const { openSourceLookup, openSourceManager, getModuleSourceCount } = useSourceViewer();
   const mod = MODULE_MAP[moduleId] ?? MODULES[0];
   const progress = profile.modules[mod.id] ?? createEmptyModuleProgress(mod.id);
+  const sourceCount = getModuleSourceCount(mod.id);
 
   // Restore last active tab for this module from localStorage, or default to 'overview' for first-time visitors
   const [activeTab, setActiveTab] = useState<'overview' | string>(() => readSavedModuleTab(moduleId));
@@ -216,11 +219,24 @@ export function ModulePage({ moduleId }: ModulePageProps) {
           }));
         setSubTabs(clean);
       }
+
+      // Open floating Original Source PDF/diagram popup directly from any quiz/solution card
+      if (data.type === 'PSYCHDLE_OPEN_SOURCE' && data.moduleId === moduleId) {
+        const terms = Array.isArray(data.terms)
+          ? data.terms.filter((t: unknown): t is string => typeof t === 'string' && t.trim().length > 0)
+          : [];
+        openSourceLookup({
+          moduleId,
+          query: typeof data.query === 'string' ? data.query : terms[0] ?? '',
+          terms,
+          title: typeof data.title === 'string' ? data.title : undefined,
+        });
+      }
     };
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [moduleId, mod.modes, handleModuleStateUpdate, awardDirectXp]);
+  }, [moduleId, mod.modes, handleModuleStateUpdate, awardDirectXp, openSourceLookup]);
 
   const firstModeId = mod.modes[0]?.id ?? 'mindmap';
   const reviewCount = progress.uncertainCount + progress.repeatCount;
@@ -238,8 +254,8 @@ export function ModulePage({ moduleId }: ModulePageProps) {
     <div
       className={
         activeTab === 'overview'
-          ? 'flex min-h-[calc(100dvh-3.5rem)] flex-col bg-[#F8FAFC] md:min-h-[calc(100dvh-3.25rem)]'
-          : 'flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden bg-[#F8FAFC] md:h-[calc(100dvh-3.25rem)]'
+          ? 'flex min-h-[calc(100dvh-3.5rem)] flex-col bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1 md:overflow-y-auto'
+          : 'flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1'
       }
     >
       {/* Unified ZHAW Subject Overview ("Was möchtest du heute trainieren?") */}
@@ -259,11 +275,20 @@ export function ModulePage({ moduleId }: ModulePageProps) {
               </p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-3">
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => openSourceManager(mod.id)}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-[#005A9C]/50 hover:text-[#005A9C] whitespace-nowrap cursor-pointer"
+              >
+                <FileText className="h-4 w-4 text-[#005A9C]" />
+                <span>Originalquellen</span>
+                <span className="font-mono-num text-xs text-slate-500">({sourceCount})</span>
+              </button>
               <button
                 type="button"
                 onClick={() => openMode(firstModeId)}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#005A9C] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#004377] whitespace-nowrap"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#005A9C] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#004377] whitespace-nowrap cursor-pointer"
               >
                 <Play className="h-4 w-4 fill-current" />
                 <span>Direkt starten</span>

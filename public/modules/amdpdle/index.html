@@ -1584,17 +1584,6 @@
       AMDP_MM.hoverSym = sid;
       syncAmdpMmDom();
     };
-    window.amdpMmHoverLeave = function() {
-      if (!amdpCanHover()) return;
-      amdpCancelLeave();
-      AMDP_MM.leaveTimer = setTimeout(() => {
-        AMDP_MM.leaveTimer = null;
-        if (AMDP_MM.hoverDom == null && AMDP_MM.hoverSym == null) return;
-        AMDP_MM.hoverDom = null;
-        AMDP_MM.hoverSym = null;
-        syncAmdpMmDom();
-      }, 320);
-    };
     window.amdpMmHoverClearNow = function() {
       amdpCancelLeave();
       if (AMDP_MM.hoverDom == null && AMDP_MM.hoverSym == null) return;
@@ -1646,9 +1635,8 @@
         gDots += `
           <g style="cursor:pointer;"
              onmouseenter="amdpMmHoverLeaf(${d.id},${s.id})"
-             onmouseleave="amdpMmHoverLeave()"
              onclick="amdpMmSelectLeaf(${d.id},${s.id})">
-            <circle cx="${sx}" cy="${sy}" r="14" fill="transparent"/>
+            <circle cx="${sx}" cy="${sy}" r="16" fill="transparent"/>
             <circle id="amdp-dot-${s.id}" cx="${sx}" cy="${sy}" r="${isPinnedLeaf ? 10 : isHoverLeaf ? 9.5 : 7}" fill="${fill}" stroke="${isPinnedLeaf ? "#005A9C" : isHoverLeaf ? "#0F172A" : d.color}" stroke-width="${isPinnedLeaf ? 3.4 : isHoverLeaf ? 2.8 : 2}" stroke-dasharray="${isHoverLeaf ? "3 2" : ""}"/>
             <title>${amdpEsc(tipLabel)}</title>
           </g>
@@ -1661,7 +1649,6 @@
       radDoms += `
         <g style="cursor:pointer;"
            onmouseenter="amdpMmHoverDom(${d.id})"
-           onmouseleave="amdpMmHoverLeave()"
            onclick="amdpMmSelectDom(${d.id})">
           <rect id="amdp-hub-r-${d.id}" x="${dx - pw / 2}" y="${dy - 20}" width="${pw}" height="40" rx="12" fill="${(isPinned || isHoverOnly) ? d.color : d.bg}" fill-opacity="${isHoverOnly ? "0.84" : "1"}" stroke="${isPinned ? "#0F172A" : isHoverOnly ? "#005A9C" : d.color}" stroke-width="${isPinned ? 3.2 : isHoverOnly ? 2.6 : 2}" stroke-dasharray="${isHoverOnly ? "5 3" : ""}"/>
           <text id="amdp-hub-t1-${d.id}" x="${dx}" y="${dy - 3}" text-anchor="middle" fill="${(isPinned || isHoverOnly) ? "#FFFFFF" : "#0F172A"}" font-size="10.2" font-weight="800">${amdpEsc(fullLbl)}</text>

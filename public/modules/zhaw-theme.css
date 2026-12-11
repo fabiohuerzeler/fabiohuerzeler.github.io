@@ -336,8 +336,31 @@ button.bg-slate-900:hover:not(:disabled) {
   background-color: #004377 !important;
 }
 
-.zhaw-ctrl-next {
+.zhaw-ctrl-source {
   order: 5 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #BFDBFE !important;
+  color: #005A9C !important;
+  min-height: 40px !important;
+  padding: 7px 14px !important;
+  font-size: 0.83rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+}
+.zhaw-ctrl-source:hover:not(:disabled) {
+  background-color: #EBF4FB !important;
+  border-color: #005A9C !important;
+  color: #004377 !important;
+}
+
+.zhaw-ctrl-next {
+  order: 6 !important;
   background-color: #005A9C !important;
   border: 1px solid #005A9C !important;
   color: #FFFFFF !important;
@@ -350,7 +373,21 @@ button.bg-slate-900:hover:not(:disabled) {
   background-color: #004377 !important;
 }
 
-/* Push primary right-side controls (Prüfen / Weiter) cleanly to the right end of action bars */
+.zhaw-next-pair {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+}
+
+.zhaw-mm-source-row {
+  display: flex !important;
+  justify-content: flex-end !important;
+  margin-top: 10px !important;
+}
+
+/* Push primary right-side controls (Prüfen / Originalquelle / Weiter) cleanly to the right end of action bars */
 .zhaw-action-bar > .zhaw-push-right {
   margin-left: auto !important;
 }

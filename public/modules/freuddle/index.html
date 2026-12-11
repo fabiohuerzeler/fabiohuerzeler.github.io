@@ -3068,9 +3068,8 @@ function renderMindmap() {
       gLines += `<line id="freud-line-${c.id}" x1="${bx}" y1="${by}" x2="${lx}" y2="${ly}" stroke="${b.color}" stroke-width="${(isPinnedLeaf || isHoverLeaf) ? 2.8 : 1.5}" opacity="${(isPinnedLeaf || isHoverLeaf) ? 0.95 : 0.55}"/>`;
       gDots += `<g class="mm-node" style="cursor:pointer;"
         onmouseenter="hoverMMConcept('${c.id}',${b.id})"
-        onmouseleave="freudMmHoverLeave()"
         onclick="selectMMConcept('${c.id}',${b.id})">
-        <circle cx="${lx}" cy="${ly}" r="15" fill="transparent"/>
+        <circle cx="${lx}" cy="${ly}" r="17" fill="transparent"/>
         <circle id="freud-dot-${c.id}" cx="${lx}" cy="${ly}" r="${isPinnedLeaf ? 10.5 : isHoverLeaf ? 10 : 7.8}" fill="${dotFill}" stroke="${isPinnedLeaf ? '#005a9c' : isHoverLeaf ? '#0f172a' : b.color}" stroke-width="${isPinnedLeaf ? 3.4 : isHoverLeaf ? 2.8 : 2.1}" stroke-dasharray="${isHoverLeaf ? '3 2' : ''}"/>
         <title>${esc(c.title)}</title>
       </g>`;
@@ -3081,7 +3080,6 @@ function renderMindmap() {
     const bw = Math.max(138, Math.round(labelStr.length * 7.8 + 32));
     blockHubs += `<g class="mm-node" style="cursor:pointer;"
       onmouseenter="hoverMMBlock(${b.id})"
-      onmouseleave="freudMmHoverLeave()"
       onclick="selectMMBlock(${b.id})">
       <rect id="freud-hub-rect-${b.id}" x="${bx - bw / 2}" y="${by - 21}" width="${bw}" height="42" rx="12" fill="${(isPinned || isHoverOnly) ? b.color : b.bg}" fill-opacity="${isHoverOnly ? '0.84' : '1'}" stroke="${isPinned ? '#0f172a' : isHoverOnly ? '#005a9c' : b.color}" stroke-width="${isPinned ? 3.2 : isHoverOnly ? 2.6 : 2}" stroke-dasharray="${isHoverOnly ? '5 3' : ''}"/>
       <text id="freud-hub-txt-${b.id}" x="${bx}" y="${by - 3}" text-anchor="middle" font-size="10.8" font-weight="800" fill="${(isPinned || isHoverOnly) ? '#ffffff' : '#0f172a'}">${esc(labelStr)}</text>
@@ -3159,18 +3157,6 @@ function hoverMMConcept(cid, bid) {
   hoveredMMBlock = bid;
   hoveredMMConceptId = cid;
   syncFreudMmDom();
-}
-
-function freudMmHoverLeave() {
-  if (!freudCanHover()) return;
-  freudCancelLeave();
-  freudLeaveTimer = setTimeout(() => {
-    freudLeaveTimer = null;
-    if (hoveredMMBlock === null && hoveredMMConceptId === null) return;
-    hoveredMMBlock = null;
-    hoveredMMConceptId = null;
-    syncFreudMmDom();
-  }, 320);
 }
 
 function freudMmHoverClearNow() {
