@@ -376,7 +376,10 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
 
         {/* Desktop Collapsible Module Switcher & Training Tab Bar (Anchored overlay directly under header — never jumps content or pops upward on click) */}
         <div
-          onMouseEnter={() => openBar(false)}
+          data-module-dropdown="true"
+          onMouseEnter={() => {
+            if (isOpen) openBar(false);
+          }}
           onPointerDown={() => markInsideInteraction()}
           aria-hidden={!isOpen}
           className={`hidden md:grid md:absolute md:inset-x-0 md:top-full md:z-40 transition-[grid-template-rows,opacity,visibility] duration-200 ease-out ${
@@ -558,6 +561,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       {isOpen ? (
         <div
           aria-hidden="true"
+          onPointerDown={closeBarImmediate}
           onClick={closeBarImmediate}
           className="fixed inset-0 bottom-14 z-30 bg-slate-900/20 backdrop-blur-[2px] md:hidden"
         />
@@ -566,6 +570,11 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Full-Width Bottom Sheet (stays open on item selection; closes only on swipe-down, blurred-zone tap, or Module toggle) */}
       <div
         aria-hidden={!isOpen}
+        onPointerDown={(e) => {
+          if (e.target === e.currentTarget) {
+            closeBarImmediate();
+          }
+        }}
         onClick={(e) => {
           if (e.target === e.currentTarget) {
             closeBarImmediate();
@@ -579,6 +588,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       >
         <div
           ref={mobileSheetRef}
+          data-mobile-module-sheet="true"
           onTouchStart={handleSheetTouchStart}
           onTouchMove={handleSheetTouchMove}
           onTouchEnd={handleSheetTouchEnd}

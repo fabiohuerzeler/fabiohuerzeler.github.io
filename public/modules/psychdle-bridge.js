@@ -444,8 +444,9 @@
     }
   });
 
-  // Notify parent shell when cursor moves or clicks inside the iframe so the Module dropdown reliably closes
+  // Notify parent shell when cursor moves, clicks/taps, or scrolls inside the iframe so the Module dropdown reliably closes
   var lastIframePtrSent = 0;
+  var lastIframeScrollSent = 0;
   function notifyParentIframePointer(kind) {
     try {
       if (window.parent && window.parent !== window) {
@@ -471,7 +472,37 @@
     function () {
       notifyParentIframePointer('down');
     },
-    { passive: true }
+    { passive: true, capture: true }
+  );
+  window.addEventListener(
+    'wheel',
+    function () {
+      var now = Date.now();
+      if (now - lastIframeScrollSent < 120) return;
+      lastIframeScrollSent = now;
+      notifyParentIframePointer('wheel');
+    },
+    { passive: true, capture: true }
+  );
+  window.addEventListener(
+    'scroll',
+    function () {
+      var now = Date.now();
+      if (now - lastIframeScrollSent < 120) return;
+      lastIframeScrollSent = now;
+      notifyParentIframePointer('scroll');
+    },
+    { passive: true, capture: true }
+  );
+  window.addEventListener(
+    'touchmove',
+    function () {
+      var now = Date.now();
+      if (now - lastIframeScrollSent < 120) return;
+      lastIframeScrollSent = now;
+      notifyParentIframePointer('touchmove');
+    },
+    { passive: true, capture: true }
   );
 
   // 3. Inject unified ZHAW fonts & shared stylesheet

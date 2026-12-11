@@ -125,7 +125,7 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
     }
   }, [clearCloseTimer, setModeSync]);
 
-  // Global dismissal: Escape, click outside header, iframe focus (blur), or hovering away for >= 1.5 seconds
+  // Global dismissal: Escape, click/tap outside dropdown, scroll/wheel, iframe focus/interaction, or hovering away for >= 1.5 seconds
   useEffect(() => {
     if (!isOpen) return;
 
@@ -135,18 +135,74 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    const onPointerDown = (e: PointerEvent) => {
+    const isInsideInteractiveHeader = (target: Node | null): boolean => {
       const headerEl = headerElRef.current;
+      if (!headerEl || !target || !headerEl.contains(target)) return false;
+      const el = target instanceof Element ? target : target.parentElement;
+      if (!el) return true;
+      // Inside the dropdown panel or on a top-bar button/link (e.g. Module trigger) counts as inside
+      if (el.closest('[data-module-dropdown]') || el.closest('button, a')) {
+        return true;
+      }
+      // Clicking/tapping empty whitespace inside the top header bar counts as tapping beside it -> close immediately
+      return false;
+    };
+
+    const isInsideMobileSheet = (target: Node | null): boolean => {
+      const el = target instanceof Element ? target : target?.parentElement;
+      return Boolean(el && el.closest('[data-mobile-module-sheet]'));
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null;
       if (!target) return;
-      if (headerEl && headerEl.contains(target)) {
+      if (isInsideInteractiveHeader(target)) {
         lastInteractionAtRef.current = Date.now();
         isPointerInsideRef.current = true;
         clearCloseTimer();
         return;
       }
-      // On mobile (< 768px), clicks inside the mobile bottom sheet / mobile nav are handled by Layout
+      // On mobile (< 768px), keep open only when tapping inside the mobile bottom sheet or mobile nav bar
       if (typeof window !== 'undefined' && window.innerWidth < 768) {
+        const el = target instanceof Element ? target : target.parentElement;
+        if (isInsideMobileSheet(target) || el?.closest('nav[aria-label="Mobile Navigation"]')) {
+          return;
+        }
+      }
+      closeBarImmediate();
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      const target = e.target as Node | null;
+      // On mobile, allow scrolling inside the mobile bottom sheet
+      if (typeof window !== 'undefined' && window.innerWidth < 768 && isInsideMobileSheet(target)) {
+        return;
+      }
+      const headerEl = headerElRef.current;
+      // Allow horizontal scrolling of overflowing tab strips inside the dropdown without closing
+      if (
+        headerEl &&
+        target &&
+        headerEl.contains(target) &&
+        Math.abs(e.deltaX) > Math.abs(e.deltaY)
+      ) {
+        return;
+      }
+      closeBarImmediate();
+    };
+
+    const onScroll = (e: Event) => {
+      // Ignore synthetic programmatic scroll right after clicking a tab inside the dropdown
+      if (Date.now() - lastInteractionAtRef.current < 350) {
+        return;
+      }
+      const target = e.target as Node | null;
+      const headerEl = headerElRef.current;
+      // Ignore horizontal scrolling inside the dropdown bar itself or scrolling inside mobile bottom sheet
+      if (headerEl && target && headerEl.contains(target)) {
+        return;
+      }
+      if (typeof window !== 'undefined' && window.innerWidth < 768 && isInsideMobileSheet(target)) {
         return;
       }
       closeBarImmediate();
@@ -185,8 +241,12 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
       if (e.origin !== window.location.origin) return;
       const data = e.data;
       if (!data || typeof data !== 'object' || data.type !== 'PSYCHDLE_IFRAME_POINTER') return;
-      if (data.kind === 'down') {
+      if (data.kind === 'down' || data.kind === 'wheel' || data.kind === 'touchmove') {
         closeBarImmediate();
+      } else if (data.kind === 'scroll') {
+        if (Date.now() - lastInteractionAtRef.current >= 350) {
+          closeBarImmediate();
+        }
       } else if (
         data.kind === 'move' &&
         typeof window !== 'undefined' &&
@@ -201,6 +261,8 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
 
     window.addEventListener('keydown', onKeyDown);
     document.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('wheel', onWheel, { passive: true, capture: true });
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('blur', onBlur);
     window.addEventListener('message', onMessage);
@@ -208,6 +270,8 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('wheel', onWheel, true);
+      window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('blur', onBlur);
       window.removeEventListener('message', onMessage);
