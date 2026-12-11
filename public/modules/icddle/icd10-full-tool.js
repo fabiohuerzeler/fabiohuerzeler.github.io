@@ -4,17 +4,14 @@
   var DRAFT_STORAGE_KEY = "psychdle_hub_icd10_full_draft_v1";
 
   var SECTION_COLORS = {
-    sec_time: "#4F46E5",
-    sec_f0: "#7C3AED",
-    sec_f1: "#EA580C",
-    sec_f2: "#DC2626",
-    sec_f3: "#2563EB",
-    sec_f4_anx: "#0D9488",
-    sec_f4_str: "#0891B2",
-    sec_f5: "#DB2777",
-    sec_f6: "#9333EA",
-    sec_f7_f8: "#059669",
-    sec_f9: "#D97706"
+    dom_affekt: "#2563EB",
+    dom_denken: "#DC2626",
+    dom_kogn: "#7C3AED",
+    dom_koerper: "#DB2777",
+    dom_beziehung: "#9333EA",
+    dom_substanz: "#EA580C",
+    dom_kontext: "#0891B2",
+    dom_zeit: "#4F46E5"
   };
 
   var state = {
@@ -22,7 +19,7 @@
     caseTitle: "",
     caseNotes: "",
     criteria: {}, // { [critId]: "yes" | "no" }
-    openSecs: ["sec_time"],
+    openSecs: [],
     critSearch: "",
     diagSearch: "",
     blockFilter: "ALL",
@@ -45,6 +42,7 @@
         blocks: [],
         substances: [],
         disorders: [],
+        criteriaTree: [],
         criteriaSections: [],
         profiles: {},
         comorbByBlock: {},
@@ -86,7 +84,11 @@
         state.caseTitle = typeof parsed.caseTitle === "string" ? parsed.caseTitle : "";
         state.caseNotes = typeof parsed.caseNotes === "string" ? parsed.caseNotes : "";
         if (parsed.criteria && typeof parsed.criteria === "object") state.criteria = parsed.criteria;
-        if (Array.isArray(parsed.openSecs) && parsed.openSecs.length) state.openSecs = parsed.openSecs;
+        if (Array.isArray(parsed.openSecs)) {
+          state.openSecs = parsed.openSecs.filter(function (id) {
+            return typeof id === "string" && id.indexOf("sec_") !== 0;
+          });
+        }
         if (Array.isArray(parsed.expandedCodes)) state.expandedCodes = parsed.expandedCodes;
         if (typeof parsed.globalSubstance === "string") state.globalSubstance = parsed.globalSubstance;
         if (typeof parsed.showExcluded === "boolean") state.showExcluded = parsed.showExcluded;
@@ -388,14 +390,38 @@
   /* =====================================================================
    * GLOBAL RANKING ENGINE (mirrors Freie Diagnose for all 164 F00–F99)
    * ===================================================================== */
+  function getChildNodes(node) {
+    return (node && (node.subgroups || node.children)) || [];
+  }
+
+  function collectTreeNodeIds(nodes, out) {
+    var list = nodes || [];
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i];
+      if (n.id) out.push(n.id);
+      var kids = getChildNodes(n);
+      if (kids.length) collectTreeNodeIds(kids, out);
+    }
+    return out;
+  }
+
   function buildCritMap(data) {
     var map = {};
-    var secs = data.criteriaSections || [];
-    for (var s = 0; s < secs.length; s++) {
-      var items = secs[s].items || [];
-      for (var i = 0; i < items.length; i++) {
-        map[items[i].id] = items[i];
+    function walkNodes(nodes) {
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        var items = n.items || [];
+        for (var j = 0; j < items.length; j++) {
+          map[items[j].id] = items[j];
+        }
+        var kids = getChildNodes(n);
+        if (kids.length) walkNodes(kids);
       }
+    }
+    if (data.criteriaTree && data.criteriaTree.length) {
+      walkNodes(data.criteriaTree);
+    } else {
+      walkNodes(data.criteriaSections || []);
     }
     return map;
   }
@@ -575,19 +601,44 @@
    * STYLES (reusing Freie Diagnose tokens + WHO full-criteria styles)
    * ===================================================================== */
   function injectStyles() {
-    if (document.getElementById("ifd-styles-v2")) return;
-    var old = document.getElementById("ifd-styles");
-    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (document.getElementById("ifd-styles-v4")) return;
+    ["ifd-styles", "ifd-styles-v2", "ifd-styles-v3"].forEach(function (oldId) {
+      var el = document.getElementById(oldId);
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    });
     var css = [
       ".ifd-wrap { display: flex; flex-direction: column; gap: 14px; }",
       ".ifd-toast { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 9px; background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; font-size: 0.78rem; font-weight: 700; }",
       ".ifd-filter-bar { display: grid; grid-template-columns: 1fr minmax(195px, 240px); gap: 8px; margin-bottom: 8px; }",
       "@media (max-width: 680px) { .ifd-filter-bar { grid-template-columns: 1fr; } }",
+      ".ifd-overview-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(190px, 1fr); gap: 8px; }",
+      "@media (max-width: 720px) { .ifd-overview-grid { grid-template-columns: 1fr; } }",
+      ".ifd-ov-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 4px; }",
+      ".ifd-ov-card.time { background: #FFFBEB; border-color: #FDE68A; }",
+      ".ifd-ov-lbl { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }",
+      ".ifd-ov-card.time .ifd-ov-lbl { color: #92400E; }",
+      ".ifd-ov-txt { font-size: 0.78rem; color: #0F172A; line-height: 1.46; }",
+      ".ifd-ov-meta { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; color: #78350F; line-height: 1.38; }",
+      ".ifd-ov-meta strong { color: #92400E; }",
       ".ifd-qtabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }",
       ".ifd-qtab { border: 1px solid #CBD5E1; background: #FFFFFF; color: #475569; border-radius: 8px; padding: 3px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }",
       ".ifd-qtab.act { background: #0F172A; border-color: #0F172A; color: #FFFFFF; }",
-      ".ifd-subst-inline { margin: 2px 0 6px; padding: 8px 10px; border-radius: 9px; background: #FFF7ED; border: 1px solid #FDBA74; display: flex; flex-direction: column; gap: 5px; }",
+      ".ifd-subst-inline { margin: 2px 0 8px; padding: 8px 10px; border-radius: 9px; background: #FFF7ED; border: 1px solid #FDBA74; display: flex; flex-direction: column; gap: 5px; }",
       ".ifd-subst-inline label { font-size: 0.72rem; font-weight: 800; color: #9A3412; }",
+      ".ifd-dom-sub { font-size: 0.69rem; font-weight: 500; color: #64748B; line-height: 1.3; margin-top: 2px; text-align: left; }",
+      ".ifd-tree-children { display: flex; flex-direction: column; gap: 6px; }",
+      ".ifd-subgrp { border: 1px solid #E2E8F0; border-left-width: 3px; border-radius: 9px; background: #FFFFFF; overflow: hidden; }",
+      ".ifd-subgrp-l2 { background: #F8FAFC; border-left-width: 2.5px; margin-top: 2px; }",
+      ".ifd-subgrp-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; background: #F8FAFC; border: none; cursor: pointer; text-align: left; font-size: 0.79rem; font-weight: 700; color: #1E293B; }",
+      ".ifd-subgrp-btn:hover { background: #F1F5F9; }",
+      ".ifd-subgrp-l2 > .ifd-subgrp-btn { background: #F1F5F9; font-size: 0.76rem; padding: 6px 9px; color: #334155; }",
+      ".ifd-subgrp-l2 > .ifd-subgrp-btn:hover { background: #E2E8F0; }",
+      ".ifd-subgrp-body { padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 5px; background: #FFFFFF; border-top: 1px solid #E2E8F0; }",
+      ".ifd-act-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; padding: 7px 8px; border-radius: 9px; background: #F8FAFC; border: 1px solid #E2E8F0; max-height: 108px; overflow-y: auto; }",
+      ".ifd-act-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 7px; font-size: 0.7rem; font-weight: 700; background: #ECFDF5; border: 1px solid #86EFAC; color: #065F46; }",
+      ".ifd-act-chip.no { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; }",
+      ".ifd-act-chip button { border: none; background: transparent; color: inherit; cursor: pointer; font-weight: 800; padding: 0 2px; line-height: 1; opacity: 0.75; }",
+      ".ifd-act-chip button:hover { opacity: 1; }",
       ".ifd-who-pill { font-size: 0.69rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }",
       ".ifd-who-pill.fulfilled { background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; }",
       ".ifd-who-pill.partial { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }",
@@ -641,7 +692,7 @@
       ".ifd-flash { box-shadow: 0 0 0 3px rgba(79,70,229,.35) !important; border-color: #4F46E5 !important; }"
     ].join("\n");
     var st = document.createElement("style");
-    st.id = "ifd-styles-v2";
+    st.id = "ifd-styles-v4";
     st.textContent = css;
     document.head.appendChild(st);
   }
@@ -1369,11 +1420,36 @@
       }
     }
 
+    var overviewTimeRows = "";
+    if (d.duration) {
+      overviewTimeRows += "<div>⏱️ <strong>Zeitkriterium:</strong> " + esc(d.duration) + "</div>";
+    }
+    if (d.onset) {
+      overviewTimeRows += "<div>📅 <strong>Beginn:</strong> " + esc(d.onset) + "</div>";
+    }
+    if (d.course) {
+      overviewTimeRows += "<div>📈 <strong>Verlauf:</strong> " + esc(d.course) + "</div>";
+    }
+    if (!overviewTimeRows) {
+      overviewTimeRows = "<div>⏱️ Kein starres Mindest-Zeitkriterium angegeben.</div>";
+    }
+
+    var overviewHtml =
+      '<div class="ifd-overview-grid">' +
+      '<div class="ifd-ov-card">' +
+      '<div class="ifd-ov-lbl">🩺 Klinisches Bild (Überblick · WHO Blue Book)</div>' +
+      '<div class="ifd-ov-txt">' +
+      esc(d.summary || "Keine Kurzbeschreibung hinterlegt.") +
+      "</div></div>" +
+      '<div class="ifd-ov-card time">' +
+      '<div class="ifd-ov-lbl">⏱️ Zeitkriterium &amp; Verlauf</div>' +
+      '<div class="ifd-ov-meta">' +
+      overviewTimeRows +
+      "</div></div>" +
+      "</div>";
+
     var refHtml =
       '<div class="ifd-ref-card">' +
-      '<div><div class="ifd-ref-h">Klinisches Bild (WHO Blue Book)</div><div class="ifd-ref-p">' +
-      esc(d.summary) +
-      "</div></div>" +
       (incHtml || excHtml ? '<div class="ifd-ref-cols">' + incHtml + excHtml + "</div>" : "") +
       (d.codingNotes
         ? '<div class="ifd-coding-note"><strong>💡 Codierhinweis:</strong> ' + esc(d.codingNotes) + "</div>"
@@ -1395,19 +1471,16 @@
     return (
       '<div class="ifd-who-box">' +
       '<div class="bet" style="gap:8px;">' +
-      '<div><div class="ifd-en-name">WHO: ' +
+      '<div class="ifd-en-name">WHO: ' +
       esc(d.enName || "") +
-      '</div><div class="ifd-meta-chips" style="margin-top:4px;">' +
-      (d.duration ? '<span class="ifd-meta-chip">⏱️ ' + esc(d.duration) + "</span>" : "") +
-      (d.onset ? '<span class="ifd-meta-chip">📅 Beginn: ' + esc(d.onset) + "</span>" : "") +
-      (d.course ? '<span class="ifd-meta-chip">📈 Verlauf: ' + esc(d.course) + "</span>" : "") +
-      "</div></div>" +
+      "</div>" +
       (ev.totalChecked > 0
         ? '<button type="button" class="btn btn-sm" data-wreset-diag="' +
           esc(d.code) +
           '">↺ Checkliste leeren</button>'
         : "") +
       "</div>" +
+      overviewHtml +
       substHtml +
       bannerHtml +
       groupsHtml +
@@ -1569,34 +1642,106 @@
     }
 
     // ------------------------------------------------------------------
-    // Left Column: 1. Kriterien & Symptome eingeben (11 Domains)
+    // Left Column: 1. Diagnosefreie Symptom- & Befunderfassung (Hierarchischer Baum)
     // ------------------------------------------------------------------
-    var sections = data.criteriaSections || [];
-    var critSectionsHtml = "";
-    for (var s = 0; s < sections.length; s++) {
-      var secObj = sections[s];
-      var secItems = [];
-      var actCnt = 0;
-      for (var ii = 0; ii < secObj.items.length; ii++) {
-        var cIt = secObj.items[ii];
-        if (state.criteria[cIt.id] === "yes" || state.criteria[cIt.id] === "no") actCnt++;
+    var treeNodes =
+      data.criteriaTree && data.criteriaTree.length ? data.criteriaTree : data.criteriaSections || [];
+
+    function renderCritRow(it) {
+      var st = state.criteria[it.id] || "";
+      return (
+        '<div class="fd-crit-row ' +
+        (st === "yes" ? "st-yes" : st === "no" ? "st-no" : "") +
+        '">' +
+        '<div class="fd-crit-txt" data-ifd-cycle="' +
+        esc(it.id) +
+        '">' +
+        '<div class="fd-crit-lbl">' +
+        esc(it.label) +
+        "</div>" +
+        (it.hint ? '<div class="fd-crit-hint">' + esc(it.hint) + "</div>" : "") +
+        "</div>" +
+        '<div class="fd-tri">' +
+        '<button type="button" data-ifd-set="' +
+        esc(it.id) +
+        '" data-val="yes" title="Trifft zu" class="fd-tbtn yes ' +
+        (st === "yes" ? "act" : "") +
+        '">✓</button>' +
+        '<button type="button" data-ifd-set="' +
+        esc(it.id) +
+        '" data-val="no" title="Trifft nicht zu / verneint" class="fd-tbtn no ' +
+        (st === "no" ? "act" : "") +
+        '">✕</button>' +
+        "</div></div>"
+      );
+    }
+
+    function countNodeActive(node) {
+      var act = 0;
+      var total = 0;
+      var items = node.items || [];
+      for (var i = 0; i < items.length; i++) {
+        total++;
+        var v = state.criteria[items[i].id];
+        if (v === "yes" || v === "no") act++;
+      }
+      var kids = getChildNodes(node);
+      for (var k = 0; k < kids.length; k++) {
+        var sub = countNodeActive(kids[k]);
+        act += sub.act;
+        total += sub.total;
+      }
+      return { act: act, total: total };
+    }
+
+    function filterTreeNode(node, q, ancestorMatch) {
+      if (!q) return node;
+      var selfMatch =
+        ancestorMatch ||
+        (node.title && node.title.toLowerCase().indexOf(q) !== -1) ||
+        (node.subtitle && node.subtitle.toLowerCase().indexOf(q) !== -1);
+
+      var matchedItems = [];
+      var items = node.items || [];
+      for (var i = 0; i < items.length; i++) {
+        var cIt = items[i];
         if (
-          !cq ||
-          cIt.label.toLowerCase().indexOf(cq) !== -1 ||
-          (cIt.hint && cIt.hint.toLowerCase().indexOf(cq) !== -1) ||
-          secObj.title.toLowerCase().indexOf(cq) !== -1
+          selfMatch ||
+          cIt.label.toLowerCase().indexOf(q) !== -1 ||
+          (cIt.hint && cIt.hint.toLowerCase().indexOf(q) !== -1)
         ) {
-          secItems.push(cIt);
+          matchedItems.push(cIt);
         }
       }
-      if (cq && !secItems.length) continue;
-      var isOpen = !!cq || !!openSet[secObj.id];
-      var dotColor = SECTION_COLORS[secObj.id] || "#4F46E5";
+
+      var matchedChildren = [];
+      var kids = getChildNodes(node);
+      for (var k = 0; k < kids.length; k++) {
+        var filteredChild = filterTreeNode(kids[k], q, selfMatch);
+        if (filteredChild) matchedChildren.push(filteredChild);
+      }
+
+      if (!matchedItems.length && !matchedChildren.length) return null;
+      return {
+        id: node.id,
+        title: node.title,
+        subtitle: node.subtitle,
+        color: node.color,
+        showSubstancePicker: node.showSubstancePicker,
+        items: matchedItems,
+        subgroups: matchedChildren
+      };
+    }
+
+    function renderTreeNode(node, depth, accentColor) {
+      var stats = countNodeActive(node);
+      var isOpen = !!cq || !!openSet[node.id];
+      var nodeColor = node.color || SECTION_COLORS[node.id] || accentColor || "#4F46E5";
 
       var bodyHtml = "";
       if (isOpen) {
         var extraSubHtml = "";
-        if (secObj.id === "sec_f1" && data.substances && data.substances.length) {
+        if (node.showSubstancePicker && data.substances && data.substances.length) {
           var gSubOpts = "";
           for (var gs = 0; gs < data.substances.length; gs++) {
             var gsb = data.substances[gs];
@@ -1606,75 +1751,137 @@
               '"' +
               (state.globalSubstance === gsb.code ? " selected" : "") +
               ">" +
-              esc(gsb.code) +
-              " · " +
               esc(gsb.name) +
               "</option>";
           }
           extraSubHtml =
             '<div class="ifd-subst-inline">' +
-            '<label for="ifd-global-subst">⚗️ Substanzklasse für F1x-Codes (3. Stelle):</label>' +
+            '<label for="ifd-global-subst">⚗️ Optional: Substanzklasse angeben (falls Konsum im Vordergrund steht):</label>' +
             '<select id="ifd-global-subst">' +
             gSubOpts +
             "</select></div>";
         }
 
-        var rowsHtml = "";
-        for (var ci = 0; ci < secItems.length; ci++) {
-          var it = secItems[ci];
-          var st = state.criteria[it.id] || "";
-          rowsHtml +=
-            '<div class="fd-crit-row ' +
-            (st === "yes" ? "st-yes" : st === "no" ? "st-no" : "") +
-            '">' +
-            '<div class="fd-crit-txt" data-ifd-cycle="' +
-            esc(it.id) +
-            '">' +
-            '<div class="fd-crit-lbl">' +
-            esc(it.label) +
-            "</div>" +
-            '<div class="fd-crit-hint">' +
-            esc(it.hint || "") +
-            "</div></div>" +
-            '<div class="fd-tri">' +
-            '<button type="button" data-ifd-set="' +
-            esc(it.id) +
-            '" data-val="yes" title="Trifft zu" class="fd-tbtn yes ' +
-            (st === "yes" ? "act" : "") +
-            '">✓</button>' +
-            '<button type="button" data-ifd-set="' +
-            esc(it.id) +
-            '" data-val="no" title="Trifft nicht zu / Ausschluss" class="fd-tbtn no ' +
-            (st === "no" ? "act" : "") +
-            '">✕</button>' +
-            "</div></div>";
+        var childrenHtml = "";
+        var kids = getChildNodes(node);
+        for (var c = 0; c < kids.length; c++) {
+          childrenHtml += renderTreeNode(kids[c], depth + 1, nodeColor);
         }
-        bodyHtml = '<div class="fd-sec-body">' + extraSubHtml + rowsHtml + "</div>";
+
+        var rowsHtml = "";
+        var items = node.items || [];
+        for (var ci = 0; ci < items.length; ci++) {
+          rowsHtml += renderCritRow(items[ci]);
+        }
+
+        if (depth === 0) {
+          bodyHtml =
+            '<div class="fd-sec-body">' +
+            extraSubHtml +
+            (childrenHtml ? '<div class="ifd-tree-children">' + childrenHtml + "</div>" : "") +
+            rowsHtml +
+            "</div>";
+        } else {
+          bodyHtml =
+            '<div class="ifd-subgrp-body">' +
+            (childrenHtml ? '<div class="ifd-tree-children">' + childrenHtml + "</div>" : "") +
+            rowsHtml +
+            "</div>";
+        }
       }
 
-      critSectionsHtml +=
-        '<div class="fd-sec">' +
+      if (depth === 0) {
+        return (
+          '<div class="fd-sec">' +
+          '<button type="button" data-ifd-sec="' +
+          esc(node.id) +
+          '" class="fd-sec-btn" style="align-items:flex-start;">' +
+          '<span style="display:flex;align-items:flex-start;gap:8px;min-width:0;">' +
+          '<span style="width:9px;height:9px;border-radius:999px;background:' +
+          nodeColor +
+          ';flex-shrink:0;margin-top:5px;"></span>' +
+          '<span style="display:flex;flex-direction:column;min-width:0;">' +
+          "<span>" +
+          esc(node.title) +
+          "</span>" +
+          (node.subtitle ? '<span class="ifd-dom-sub">' + esc(node.subtitle) + "</span>" : "") +
+          "</span></span>" +
+          '<span class="row" style="gap:6px;font-size:0.7rem;color:#64748B;flex-shrink:0;margin-top:2px;">' +
+          (stats.act > 0
+            ? '<strong style="color:#4F46E5;">' + stats.act + " aktiv</strong>"
+            : '<span style="color:#94A3B8;">' + stats.total + "</span>") +
+          "<span>" +
+          (isOpen ? "▲" : "▼") +
+          "</span></span></button>" +
+          bodyHtml +
+          "</div>"
+        );
+      }
+
+      var subCls = depth >= 2 ? "ifd-subgrp ifd-subgrp-l2" : "ifd-subgrp";
+      return (
+        '<div class="' +
+        subCls +
+        '" style="border-left-color:' +
+        nodeColor +
+        ';">' +
         '<button type="button" data-ifd-sec="' +
-        esc(secObj.id) +
-        '" class="fd-sec-btn">' +
-        '<span style="display:flex;align-items:center;gap:7px;">' +
-        '<span style="width:9px;height:9px;border-radius:999px;background:' +
-        dotColor +
-        ';flex-shrink:0;"></span>' +
+        esc(node.id) +
+        '" class="ifd-subgrp-btn">' +
         "<span>" +
-        esc(secObj.title) +
-        "</span></span>" +
-        '<span class="row" style="gap:6px;font-size:0.7rem;color:#64748B;">' +
-        (actCnt > 0 ? '<strong style="color:#4F46E5;">' + actCnt + " aktiv</strong>" : "") +
+        esc(node.title) +
+        "</span>" +
+        '<span class="row" style="gap:6px;font-size:0.69rem;color:#64748B;flex-shrink:0;">' +
+        (stats.act > 0
+          ? '<strong style="color:#4F46E5;">' + stats.act + " aktiv</strong>"
+          : '<span style="color:#94A3B8;">' + stats.total + "</span>") +
         "<span>" +
         (isOpen ? "▲" : "▼") +
         "</span></span></button>" +
         bodyHtml +
-        "</div>";
+        "</div>"
+      );
+    }
+
+    var critSectionsHtml = "";
+    for (var s = 0; s < treeNodes.length; s++) {
+      var filteredNode = filterTreeNode(treeNodes[s], cq, false);
+      if (!filteredNode) continue;
+      critSectionsHtml += renderTreeNode(filteredNode, 0, filteredNode.color);
     }
     if (!critSectionsHtml) {
       critSectionsHtml =
-        '<div class="card" style="text-align:center;color:#64748B;font-size:0.81rem;">Kein Kriterium für diesen Suchbegriff gefunden.</div>';
+        '<div class="card" style="text-align:center;color:#64748B;font-size:0.81rem;">Kein Symptom oder Befundmerkmal für diesen Suchbegriff gefunden.</div>';
+    }
+
+    // Active symptom summary chips (visible at a glance across all collapsed branches)
+    var activeChipsHtml = "";
+    if (hasAnyActive) {
+      var critLookup = buildCritMap(data);
+      var chipItems = "";
+      for (var yi = 0; yi < rank.yesIds.length; yi++) {
+        var yObj = critLookup[rank.yesIds[yi]];
+        if (!yObj) continue;
+        chipItems +=
+          '<span class="ifd-act-chip">✓ ' +
+          esc(yObj.label) +
+          '<button type="button" data-ifd-rm="' +
+          esc(yObj.id) +
+          '" title="Entfernen">×</button></span>';
+      }
+      for (var ni = 0; ni < rank.noIds.length; ni++) {
+        var nObj = critLookup[rank.noIds[ni]];
+        if (!nObj) continue;
+        chipItems +=
+          '<span class="ifd-act-chip no">✕ ' +
+          esc(nObj.label) +
+          '<button type="button" data-ifd-rm="' +
+          esc(nObj.id) +
+          '" title="Entfernen">×</button></span>';
+      }
+      if (chipItems) {
+        activeChipsHtml = '<div class="ifd-act-chips">' + chipItems + "</div>";
+      }
     }
 
     // ------------------------------------------------------------------
@@ -2101,19 +2308,19 @@
       '<div><label class="tx-xs bld" style="color:#475569;display:block;margin-bottom:3px;" for="ifd-title">Falltitel / Kürzel (optional)</label>' +
       '<input id="ifd-title" type="text" value="' +
       esc(state.caseTitle) +
-      '" placeholder="z.B. Real-Life Fall · Frau S., 38 J., depressive Episode" /></div>' +
+      '" placeholder="z.B. Fall · Frau S., 38 J. (AMDP / Erstgespräch)" /></div>' +
       '<div><label class="tx-xs bld" style="color:#475569;display:block;margin-bottom:3px;" for="ifd-notes">Kurze Fallnotizen / Befundkontext</label>' +
       '<input id="ifd-notes" type="text" value="' +
       esc(state.caseNotes) +
-      '" placeholder="z.B. Seit 4 Wochen, somatisch unauffällig, keine früheren Manien..." /></div>' +
+      '" placeholder="z.B. Seit 4 Wochen, somatisch unauffällig, Selbstbericht + Fremdanamnese..." /></div>' +
       "</div></div>" +
       // MAIN 2-COLUMN WORKSPACE
       '<div class="fd-grid">' +
-      // LEFT PANE: 1. Kriterien & Symptome
+      // LEFT PANE: 1. Symptome & Befund erfassen (diagnosefrei)
       '<div class="fd-panel">' +
       '<div class="bet mb2">' +
       "<div>" +
-      '<h3 class="bld" style="font-size:0.92rem;color:#0F172A;">1. Kriterien &amp; Symptome (F00–F99)</h3>' +
+      '<h3 class="bld" style="font-size:0.92rem;color:#0F172A;">1. Symptome &amp; Befund erfassen</h3>' +
       '<p class="tx-xs mut">' +
       (hasAnyActive
         ? '<strong style="color:#059669;">✓ ' +
@@ -2121,18 +2328,19 @@
           ' zutreffend</strong> · <strong style="color:#DC2626;">✕ ' +
           rank.noIds.length +
           " verneint</strong>"
-        : "Wähle zutreffende (✓) und verneinte (✕) Kriterien aus 11 Bereichen") +
+        : "Diagnosefrei nach Befund- &amp; Erlebnisbereichen (z.B. AMDP / Selbstbericht) — Bereiche schrittweise aufklappen") +
       "</p></div>" +
       '<div class="row" style="gap:4px;">' +
-      '<button type="button" id="ifd-secs-open" class="btn btn-sm" title="Alle Bereiche öffnen">Alle auf</button>' +
+      '<button type="button" id="ifd-secs-open" class="btn btn-sm" title="Alle Bereiche und Untergruppen öffnen">Alle auf</button>' +
       '<button type="button" id="ifd-secs-close" class="btn btn-sm" title="Alle Bereiche schliessen">Alle zu</button>' +
       (hasAnyActive ? '<button type="button" id="ifd-clear-crit" class="btn btn-sm">↺ Leeren</button>' : "") +
       "</div></div>" +
       '<div class="mb3">' +
       '<input id="ifd-csearch" type="text" value="' +
       esc(state.critSearch) +
-      '" placeholder="🔍 Kriterien suchen (z.B. Wahn, 2 Wochen, Panik, ADHS, Delir)..." />' +
+      '" placeholder="🔍 Symptome, Befund oder Dauer suchen (z.B. Schlaf, Stimmen, Angst, Gedächtnis, 2 Wochen)..." />' +
       "</div>" +
+      activeChipsHtml +
       '<div id="ifd-crit-scroll" style="max-height:760px;overflow-y:auto;padding-right:3px;">' +
       critSectionsHtml +
       "</div></div>" +
@@ -2330,7 +2538,9 @@
     var secsOpen = document.getElementById("ifd-secs-open");
     if (secsOpen) {
       secsOpen.onclick = function () {
-        state.openSecs = (getData().criteriaSections || []).map(function (s) { return s.id; });
+        var d = getData();
+        var roots = d.criteriaTree && d.criteriaTree.length ? d.criteriaTree : d.criteriaSections || [];
+        state.openSecs = collectTreeNodeIds(roots, []);
         saveDraft();
         render();
       };
@@ -2398,6 +2608,14 @@
         if (!cur) state.criteria[cid] = "yes";
         else if (cur === "yes") state.criteria[cid] = "no";
         else delete state.criteria[cid];
+        saveDraft();
+        render();
+      };
+    });
+    mountContainer.querySelectorAll("[data-ifd-rm]").forEach(function (b) {
+      b.onclick = function () {
+        var cid = b.getAttribute("data-ifd-rm");
+        delete state.criteria[cid];
         saveDraft();
         render();
       };
