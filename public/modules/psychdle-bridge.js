@@ -336,7 +336,7 @@
   function findHoistedSubTabGroup() {
     var candidates = [];
     if (moduleId === 'amdpdle') {
-      var anchorIds = ['t1-ov', 't2-l', 't3-d', 't5-sf'];
+      var anchorIds = ['t1-ov', 't2-l', 't3-d', 't4-vig', 't5-sf'];
       for (var a = 0; a < anchorIds.length; a++) {
         var anchor = document.getElementById(anchorIds[a]);
         if (anchor && anchor.parentElement) candidates.push(anchor.parentElement);
@@ -444,6 +444,36 @@
     }
   });
 
+  // Notify parent shell when cursor moves or clicks inside the iframe so the Module dropdown reliably closes
+  var lastIframePtrSent = 0;
+  function notifyParentIframePointer(kind) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(
+          { type: 'PSYCHDLE_IFRAME_POINTER', kind: kind, moduleId: moduleId },
+          window.location.origin
+        );
+      }
+    } catch (e) {}
+  }
+  window.addEventListener(
+    'pointermove',
+    function () {
+      var now = Date.now();
+      if (now - lastIframePtrSent < 220) return;
+      lastIframePtrSent = now;
+      notifyParentIframePointer('move');
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    'pointerdown',
+    function () {
+      notifyParentIframePointer('down');
+    },
+    { passive: true }
+  );
+
   // 3. Inject unified ZHAW fonts & shared stylesheet
   function injectUnifiedStyles() {
     if (!document.head) return;
@@ -500,12 +530,15 @@
       return 'back';
     }
 
-    // Next control: Weiter → (all post-solution advance controls across all 6 modules)
+    // Next control: Weiter → / Neue Runde → (all post-solution advance controls across all 6 modules)
     if (
       /^(nächste|nächstes|nächster|weiter)(\s+(frage|karte|duell|fall|aufgabe|vignette|konzept|begriff|symptom|diagnose|aussage|beispiel|wandelkarte|prüfungsfrage|6 paare|schule konstruieren))?(\s*\([^)]+\))?\s*(→|›|>)?$/i.test(lower) ||
-      /^(weiter|nächste)\s*(→|›|>)$/i.test(lower)
+      /^(weiter|nächste)\s*(→|›|>)$/i.test(lower) ||
+      /^neue\s+runde\s*(→|›|>)?$/i.test(lower)
     ) {
-      btn.textContent = 'Weiter →';
+      if (!/^neue\s+runde/i.test(lower)) {
+        btn.textContent = 'Weiter →';
+      }
       btn.classList.add('zhaw-ctrl-next');
       btn.dataset.zhawRole = 'next';
       btn.dataset.zhawNormalized = '1';
@@ -535,9 +568,20 @@
       return 'hint';
     }
 
-    // Check / Evaluate control: Prüfen
-    if (/^(✓\s*)?(prüfen|antwort prüfen|auswerten|check|überprüfen|lösung prüfen)$/i.test(lower)) {
+    // Check / Evaluate control: Prüfen (covers plain Prüfen, counters like "Prüfen (2/6)", and domain labels like "Verbindungen prüfen", "Code prüfen", "Kprim prüfen", "Stufe 1 prüfen (2 gewählt)", "Auswerten")
+    if (
+      /^(✓\s*)?(prüfen|antwort prüfen|antworten prüfen|lösung prüfen|überprüfen|check|auswerten)$/i.test(lower)
+    ) {
       btn.textContent = 'Prüfen';
+      btn.classList.add('zhaw-ctrl-check');
+      btn.dataset.zhawRole = 'check';
+      btn.dataset.zhawNormalized = '1';
+      return 'check';
+    }
+    if (
+      /^(✓\s*)?(prüfen\s*\(\d+\s*\/\s*\d+\)|[a-zäöü0-9\-\s:]{1,28}\s+(prüfen|auswerten)(\s*\([^)]+\))?\s*(✓)?)$/i.test(lower) &&
+      !/zurücksetzen|neu\s+starten|prüfung\s+starten|prüfungsmodus|prüfungsfragen/i.test(lower)
+    ) {
       btn.classList.add('zhaw-ctrl-check');
       btn.dataset.zhawRole = 'check';
       btn.dataset.zhawNormalized = '1';
@@ -557,22 +601,72 @@
   }
 
   // 4b. Smart clinical/academic context extraction for Local PDF Original Source Viewer
-  var SOURCE_UI_NOISE = /^(richtig|falsch|korrekt|nicht ganz|teilweise richtig|super|perfekt|leider falsch|weiter|zurück|überspringen|prüfen|hinweis|tipp|erklärung|begründung|lösung|merke|anpassen|sicher|unsicher|wiederholen|wdh\.?|offen|originalquelle|auswertung|punkte|xp|streak|runde\s*\d+|frage\s*\d+|aufgabe\s*\d+|duell\s*\d+|fall\s*\d+|karte\s*\d+|kriterium|kriterien|definition|beispiel|zitat|abgrenzung|vergleich|stufe\s*\d+|block\s*\d+|bereich\s*\d+|gruppe\s*\d+|schwierigkeit|leicht|mittel|schwer|vorwärts|rückwärts|a-typ|kprim|typ\s*n|\d+\s*\/\s*\d+)$/i;
+  var SOURCE_UI_NOISE = /^(richtig|falsch|korrekt|nicht ganz|teilweise richtig|super|perfekt|leider falsch|weiter|zurück|überspringen|prüfen|hinweis|tipp|erklärung|begründung|lösung|merke|anpassen|sicher|unsicher|wiederholen|wdh\.?|offen|originalquelle|originalquellen|originalquellen durchsuchen|auswertung|punkte|xp|streak|deck|runde\s*\d+|frage\s*\d+|aufgabe\s*\d+|duell\s*\d+|fall\s*\d+|karte\s*\d+|kriterium|kriterien|definition|beispiel|zitat|abgrenzung|vergleich|stufe\s*\d+|block\s*\d+|bereich\s*\d+|gruppe\s*\d+|kachel\s*\d+|nr\.?\s*\d+|schwierigkeit|leicht|mittel|schwer|vorwärts|rückwärts|a-typ|kprim|typ\s*n|neu mischen|neue runde|linien löschen|umgekehrt-modus|psyche|krankheit|technik|icd-10|icd-11|amdp|autor|autorin|jahr|quelle|quellen|status|modus|filter|themenblock|störungsgruppe|zeitkriterium|musterdefinition|musterlösung|amdp-definition|offizielle amdp-definition|gesuchtes konzept|gesuchte diagnose|erkannt|fehlend|ergänzen|keine|alle getroffen|übersicht|zusammenfassung|\d+\s*\/\s*\d+)$/i;
+
+  var SOURCE_NOISE_PATTERNS = [
+    /\beinstufung\b/i,
+    /\beingestuft\b/i,
+    /\bselbsteinschätzung\b/i,
+    /\bselbstcheck\b/i,
+    /\blernstatus\b/i,
+    /\bautomatisch\s+als\b/i,
+    /\bmit\s+(block|kachel|bereichs|gruppen)?-?hinweis\b/i,
+    /\brichtig\s+verbunden\b/i,
+    /\bsch[lü]sselbegriffe\s+erkannt\b/i,
+    /\b\+\d+\s*xp\b/i,
+    /^(ergebnis|durchgang|durchlauf|duell-runde|freitext-runde|mc-runde|wandel|treffer)\b/i,
+    /^(erkannt|erkannte\s+stichwörter|fehlend|ergänzen|kernbegriffe\s+zum\s+merken)\b/i,
+    /^(stark|teilweise|richtig|noch\s+nicht|noch\s+lückenhaft)\s+(getroffen|erkannt)/i,
+    /^(alle\s+\d+|alle\s*\(\d+\)|nur\s+offene|verbunden:\s*\d+\/\d+)/i,
+    /^(kachel|block|bereich|gruppe|stufe)\s*\d+\b/i,
+    /^(klicke|verbinde|wähle|ordne|ziehe|markiere|tippe|gib|erkläre|beschreibe|begründe|welche[rs]?|was\s+ist|wie\s+lautet|wie\s+heisst|stichwörter\s+genügen)\b/i,
+  ];
+
+  var PROMPT_STOPWORDS = {
+    aber: 1, alle: 1, allem: 1, allen: 1, alles: 1, andere: 1, anderen: 1, anderer: 1,
+    auch: 1, aufgabe: 1, aussage: 1, begriffe: 1, beispiel: 1, bereich: 1, besonders: 1,
+    beschreibung: 1, dabei: 1, dadurch: 1, dafür: 1, dagegen: 1, daher: 1, damit: 1, danach: 1,
+    darauf: 1, daraus: 1, darin: 1, darüber: 1, darum: 1, dieser: 1, diese: 1, dieses: 1,
+    diesem: 1, diesen: 1, durch: 1, eigenschaften: 1, einfach: 1, einige: 1, erste: 1,
+    ersten: 1, erscheinungsbild: 1, form: 1, frage: 1, gegenüber: 1, genau: 1, gerade: 1,
+    häufig: 1, hierbei: 1, immer: 1, indem: 1, jedoch: 1, keine: 1, keinem: 1, keinen: 1,
+    keiner: 1, konzept: 1, konzepte: 1, können: 1, könnte: 1, menschen: 1, merkmal: 1,
+    merkmale: 1, mittel: 1, möglich: 1, nicht: 1, nichts: 1, patient: 1, patienten: 1,
+    patientin: 1, person: 1, personen: 1, prozess: 1, rahmen: 1, regel: 1, selbst: 1,
+    situation: 1, sobald: 1, sogar: 1, solche: 1, sollen: 1, sollte: 1, sondern: 1, sowie: 1,
+    spielt: 1, statt: 1, stelle: 1, störung: 1, symptom: 1, symptome: 1, therapie: 1,
+    typisch: 1, unter: 1, verfahren: 1, verhalten: 1, vielen: 1, während: 1, wegen: 1,
+    weiter: 1, welche: 1, werden: 1, wieder: 1, wichtig: 1, wirklich: 1, wobei: 1, wurde: 1,
+    wurden: 1, würde: 1, zeigen: 1, zeigt: 1, zwischen: 1,
+  };
 
   function cleanCandidateTerm(raw) {
     if (!raw) return '';
     var s = String(raw)
-      .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF✅❌⚠️🔁💡⚡🎯🧠📋🛋️🌱🌀📄📖🩺🎓✍️🔗⚔️🗺️🏠]/gu, ' ')
+      .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF✅❌⚠️🔁💡⚡🎯🧠📋🛋️🌱🌀📄📖🩺🎓✍️🔗⚔️🗺️🏠⏱️✓✕~↺]/gu, ' ')
       .replace(/\s+/g, ' ')
       .trim();
-    // Strip leading feedback prefixes like "Korrekt ist " or "Richtig: " or item numbers "42. "
+
+    // Reject obvious UI/feedback/status sentences before stripping prefixes
+    for (var p = 0; p < SOURCE_NOISE_PATTERNS.length; p++) {
+      if (SOURCE_NOISE_PATTERNS[p].test(s)) return '';
+    }
+
+    // Strip leading feedback prefixes, option letters ("A) ", "B. "), or item numbers ("42. ", "Nr. 15 · ")
     s = s
-      .replace(/^(richtig|falsch|korrekt ist|korrekt|lösung|gesucht|begriff|symptom|diagnose|konzept|bereich|gruppe|merke|erklärung|begründung)\s*[:–—-]?\s*/i, '')
+      .replace(/^(richtig|falsch|korrekt ist|korrekt|lösung|gesuchtes konzept|gesuchte diagnose|gesucht|begriff|symptom|diagnose|konzept|merke|erklärung|begründung)\s*[:–—-]?\s*/i, '')
+      .replace(/^nr\.?\s*\d+\s*[·:\-–—]\s*/i, '')
+      .replace(/^[A-F]\s*[)\.]\s+/, '')
       .replace(/^\d{1,3}\.\s+/, '')
+      .replace(/\s+(AMDP|ICD-10|KVT|Klinisch|Basis|Vertiefung)$/i, '')
       .replace(/^[:–—·\-•\s]+|[:–—·\-•!?\s]+$/g, '')
       .trim();
-    if (!s || s.length < 3 || s.length > 72) return '';
+
+    if (!s || s.length < 3 || s.length > 76) return '';
     if (SOURCE_UI_NOISE.test(s)) return '';
+    for (var p2 = 0; p2 < SOURCE_NOISE_PATTERNS.length; p2++) {
+      if (SOURCE_NOISE_PATTERNS[p2].test(s)) return '';
+    }
     if (/^\d+(\s*[\/%]\s*\d+)?$/.test(s)) return '';
     return s;
   }
@@ -601,59 +695,210 @@
     return best || document.querySelector('main') || document.body;
   }
 
+  function extractItemLabel(el) {
+    if (!el) return '';
+    // Prefer bold title child inside multi-line items (e.g. ICDdle "F32.1 · Mittelgradige depressive Episode" without duration line)
+    var titleEl = el.querySelector('.bld, strong, b, .font-bold, [class*="font-bold"]');
+    if (titleEl && (titleEl.textContent || '').trim().length >= 3) {
+      return (titleEl.textContent || '').trim();
+    }
+    return (el.textContent || '').trim();
+  }
+
+  function extractSiblingValueAfterLabel(labelEl) {
+    if (!labelEl) return '';
+    var parts = [];
+    var node = labelEl.nextSibling;
+    while (node) {
+      if (node.nodeType === 3) {
+        var t = (node.nodeValue || '').trim();
+        if (t) parts.push(t);
+      } else if (node.nodeType === 1) {
+        var tag = (node.tagName || '').toUpperCase();
+        if (tag === 'BR' || tag === 'DIV' || tag === 'P') break;
+        var txt = (node.textContent || '').trim();
+        if (txt) parts.push(txt);
+      }
+      node = node.nextSibling;
+    }
+    return parts.join(' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function extractKeywordsFromPromptText(text, pushTerm, maxAdd) {
+    if (!text) return;
+    var added = 0;
+    // Prefer capitalized German nouns & compound clinical terms (5+ chars)
+    var tokens = text.match(/\b[A-ZÄÖÜ][a-zäöüßA-ZÄÖÜ\-]{4,}\b/g) || [];
+    for (var i = 0; i < tokens.length && added < maxAdd; i++) {
+      var tok = tokens[i].replace(/^-+|-+$/g, '');
+      if (tok.length < 5) continue;
+      if (PROMPT_STOPWORDS[tok.toLowerCase()]) continue;
+      var beforeLen = added;
+      if (pushTerm(tok)) {
+        added = beforeLen + 1;
+      }
+    }
+  }
+
   function extractSourceContext(triggerEl) {
     var root = findContextRoot(triggerEl);
     var terms = [];
     var seen = {};
+    var MAX_TERMS = 18;
 
     function pushTerm(raw) {
+      if (terms.length >= MAX_TERMS) return false;
       var cleaned = cleanCandidateTerm(raw);
-      if (!cleaned) return;
+      if (!cleaned) return false;
       var key = cleaned.toLowerCase();
-      if (seen[key]) return;
+      if (seen[key]) return false;
       seen[key] = true;
       terms.push(cleaned);
+      return true;
     }
 
     if (root) {
       var fullText = root.textContent || '';
 
-      // 1. Prioritize exact ICD-10 codes (e.g. F32.1, F20.0, F41.1)
-      var codes = fullText.match(/\bF\d{2}(?:\.\d{1,2})?\b/gi) || [];
-      for (var c = 0; c < codes.length && c < 4; c++) {
-        pushTerm(codes[c].toUpperCase());
-      }
+      // 1. Line-matching / Connect boards (extract EVERY left concept + concise right concepts so user can pick specific ones out of 10+)
+      var connectLeft = root.querySelectorAll(
+        '[data-ll], [data-cl], .connect-item[data-side="l"], #match-left .match-item, #match-left > button, #match-left > div'
+      );
+      var connectRight = root.querySelectorAll(
+        '[data-lr], [data-cr], .connect-item[data-side="r"], #match-right .match-item, #match-right > button, #match-right > div'
+      );
+      var hasConnectBoard = connectLeft.length > 0 || connectRight.length > 0;
 
-      // 2. Headings & titles inside the active solution/card
-      var headings = root.querySelectorAll('h1, h2, h3, h4, .card-title');
-      for (var h = 0; h < headings.length; h++) {
-        if (!isBranchVisible(headings[h])) continue;
-        var hText = (headings[h].textContent || '').trim();
-        var parts = hText.split(/\s*[·|—–]\s*/);
-        for (var hp = 0; hp < parts.length; hp++) {
-          pushTerm(parts[hp]);
+      for (var cl = 0; cl < connectLeft.length; cl++) {
+        if (!isBranchVisible(connectLeft[cl])) continue;
+        pushTerm(extractItemLabel(connectLeft[cl]));
+      }
+      for (var cr = 0; cr < connectRight.length; cr++) {
+        if (!isBranchVisible(connectRight[cr])) continue;
+        var rightLabel = extractItemLabel(connectRight[cr]);
+        if (rightLabel.length <= 68) {
+          pushTerm(rightLabel);
         }
       }
 
-      // 3. Bold/emphasized terms inside the card (usually the exact target concept, symptom, or solution)
-      var strongs = root.querySelectorAll('strong, b, .code-prev, [class*="font-bold"]');
-      for (var s = 0; s < strongs.length && terms.length < 10; s++) {
-        var stEl = strongs[s];
-        if (!isBranchVisible(stEl)) continue;
-        if (stEl.closest('button')) continue;
-        var stText = (stEl.textContent || '').trim();
-        if (stText.length <= 68) {
-          var subParts = stText.split(/\s*[·|]\s*/);
-          for (var sp = 0; sp < subParts.length; sp++) {
-            pushTerm(subParts[sp]);
+      // 2. Sort game cards & target category buckets
+      var sortCards = root.querySelectorAll('.sort-card, .sort-item, [data-sort-id], [data-card-id]');
+      for (var sc = 0; sc < sortCards.length; sc++) {
+        if (!isBranchVisible(sortCards[sc])) continue;
+        var sLabel = extractItemLabel(sortCards[sc]);
+        if (sLabel.length <= 72) pushTerm(sLabel);
+      }
+
+      // 3. Exact ICD-10 codes (e.g. F32.1, F20.0, F41.1) — skip duplicates if connect board already listed them
+      if (!hasConnectBoard) {
+        var codes = fullText.match(/\bF\d{2}(?:\.\d{1,2})?\b/gi) || [];
+        for (var c = 0; c < codes.length && c < 6; c++) {
+          pushTerm(codes[c].toUpperCase());
+        }
+      }
+
+      // 4. Headings & card titles inside the active card
+      if (!hasConnectBoard) {
+        var headings = root.querySelectorAll('h1, h2, h3, h4, .card-title');
+        for (var h = 0; h < headings.length; h++) {
+          if (!isBranchVisible(headings[h])) continue;
+          var hText = (headings[h].textContent || '').trim();
+          var parts = hText.split(/\s*[·|—–]\s*/);
+          for (var hp = 0; hp < parts.length; hp++) {
+            pushTerm(parts[hp]);
           }
+        }
+      }
+
+      // 5. Bold / emphasized solution titles, inline bold concept headings, and label-value pairs (e.g. "Gesuchtes Konzept: ...")
+      if (!hasConnectBoard) {
+        var emphasized = root.querySelectorAll(
+          'strong, b, .code-prev, .bld, [class*="font-bold"], [class*="font-extrabold"], div[style*="font-weight:800"], div[style*="font-weight: 800"], div[style*="font-weight:700"], div[style*="font-weight: 700"]'
+        );
+        for (var s = 0; s < emphasized.length && terms.length < MAX_TERMS; s++) {
+          var stEl = emphasized[s];
+          if (!isBranchVisible(stEl)) continue;
+          if (stEl.closest('button')) continue;
+          if (stEl.closest('.zhaw-task-nav-bar')) continue;
+
+          var stText = (stEl.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!stText) continue;
+
+          // Handle label-value pairs such as "<strong>Gesuchtes Konzept:</strong> Sokratischer Dialog"
+          if (/^(gesuchtes?\s+konzept|gesuchte\s+diagnose|lösung|konzept|begriff|diagnose|symptom)\s*:$/i.test(stText)) {
+            var val = extractSiblingValueAfterLabel(stEl);
+            if (val && val.length <= 76) {
+              pushTerm(val);
+            }
+            continue;
+          }
+
+          // Handle "Musterlösung (Sigmund Freud, 1923):" -> extract author name cleanly
+          var authorMatch = stText.match(/^musterlösung\s*\(([^,)]+)/i);
+          if (authorMatch && authorMatch[1]) {
+            pushTerm(authorMatch[1]);
+            continue;
+          }
+
+          // Handle comma-separated keyword lists inside <b> (e.g. "✓ Erkannt: <b>Empathie, Kongruenz</b>")
+          if (stText.indexOf(',') !== -1 && stText.length <= 140) {
+            var commaParts = stText.split(/\s*,\s*/);
+            if (commaParts.length >= 2 && commaParts.length <= 8) {
+              for (var cp = 0; cp < commaParts.length; cp++) {
+                pushTerm(commaParts[cp]);
+              }
+              continue;
+            }
+          }
+
+          if (stText.length <= 76) {
+            var subParts = stText.split(/\s*[·|]\s*/);
+            for (var sp = 0; sp < subParts.length; sp++) {
+              pushTerm(subParts[sp]);
+            }
+          }
+        }
+      }
+
+      // 6. Keyword chips shown in solution feedback (e.g. FREUDdle .kw-chip)
+      if (!hasConnectBoard) {
+        var kwChips = root.querySelectorAll('.kw-chip');
+        for (var kw = 0; kw < kwChips.length && terms.length < MAX_TERMS; kw++) {
+          if (!isBranchVisible(kwChips[kw])) continue;
+          pushTerm(kwChips[kw].textContent || '');
+        }
+      }
+
+      // 7. Multiple-choice / Duell / Option buttons (allows picking specific answer options to look up before or after checking)
+      if (!hasConnectBoard) {
+        var opts = root.querySelectorAll('.opt, .choice-btn, .ex-opt, .mc-opt');
+        for (var op = 0; op < opts.length && terms.length < MAX_TERMS; op++) {
+          var opEl = opts[op];
+          if (!isBranchVisible(opEl)) continue;
+          if (opEl.closest('.zhaw-task-nav-bar') || opEl.dataset.zhawRole) continue;
+          var opLabel = extractItemLabel(opEl);
+          if (opLabel.length <= 72) {
+            pushTerm(opLabel);
+          }
+        }
+      }
+
+      // 8. Fallback for Umgekehrt-Modus / vignettes BEFORE checking (extract distinctive domain terms from visible <blockquote>)
+      if (!hasConnectBoard && terms.length < 2) {
+        var quotes = root.querySelectorAll('blockquote, .bq');
+        for (var q = 0; q < quotes.length && terms.length < 8; q++) {
+          if (!isBranchVisible(quotes[q])) continue;
+          extractKeywordsFromPromptText(quotes[q].textContent || '', pushTerm, 6);
         }
       }
     }
 
-    var finalTerms = terms.slice(0, 6);
+    var finalTerms = terms.slice(0, MAX_TERMS);
     var primaryQuery = finalTerms[0] || '';
-    var title = finalTerms.slice(0, 2).join(' · ');
+    var title =
+      finalTerms.length > 3
+        ? finalTerms.length + ' Begriffe aus Aufgabe'
+        : finalTerms.slice(0, 2).join(' · ');
 
     return {
       query: primaryQuery,
@@ -668,9 +913,9 @@
     btn.className = 'zhaw-ctrl-source';
     btn.dataset.zhawRole = 'source';
     btn.dataset.zhawNormalized = '1';
-    btn.title = 'Passende Seite & Grafiken in deinen hochgeladenen PDF-Originalquellen anzeigen';
+    btn.title = 'Originalquellen nach Begriffen aus dieser Aufgabe durchsuchen';
     btn.innerHTML =
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Originalquelle</span>';
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Originalquellen durchsuchen</span>';
     btn.addEventListener('click', function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
@@ -686,41 +931,117 @@
     return btn;
   }
 
+  function attachSourceBesideAnchor(anchorBtn) {
+    var parent = anchorBtn.parentElement;
+    if (!parent) return;
+
+    // If this action container already has a source button, mark anchor bound and avoid duplicates
+    if (
+      parent.querySelector(':scope > button[data-zhaw-role="source"]') ||
+      (parent.classList.contains('zhaw-next-pair') &&
+        parent.querySelector('button[data-zhaw-role="source"]'))
+    ) {
+      anchorBtn.dataset.zhawSourceBound = '1';
+      return;
+    }
+
+    var srcBtn = createSourceButton(anchorBtn);
+    anchorBtn.dataset.zhawSourceBound = '1';
+
+    if (parent.classList.contains('zhaw-action-bar')) {
+      parent.insertBefore(srcBtn, anchorBtn);
+    } else {
+      var pair = document.createElement('span');
+      pair.className = 'zhaw-next-pair';
+      parent.insertBefore(pair, anchorBtn);
+      pair.appendChild(srcBtn);
+      pair.appendChild(anchorBtn);
+    }
+  }
+
   function injectSourceButtons() {
     if (isPreviewMode || !document.body) return;
 
-    // A. Place Originalquelle directly beside every visible post-solution Weiter button
-    var nextBtns = document.body.querySelectorAll('button[data-zhaw-role="next"]');
-    for (var i = 0; i < nextBtns.length; i++) {
-      var nextBtn = nextBtns[i];
-      if (!isBranchVisible(nextBtn) || nextBtn.disabled) continue;
-      if (nextBtn.closest('.zhaw-task-nav-bar')) continue;
-      if (nextBtn.dataset.zhawSourceBound === '1') continue;
-
-      var parent = nextBtn.parentElement;
-      if (!parent) continue;
-
-      // Avoid duplicates if container already has a source button
-      if (parent.querySelector(':scope > button[data-zhaw-role="source"]')) {
-        nextBtn.dataset.zhawSourceBound = '1';
-        continue;
-      }
-
-      var srcBtn = createSourceButton(nextBtn);
-      nextBtn.dataset.zhawSourceBound = '1';
-
-      if (parent.classList.contains('zhaw-action-bar')) {
-        parent.insertBefore(srcBtn, nextBtn);
-      } else {
-        var pair = document.createElement('span');
-        pair.className = 'zhaw-next-pair';
-        parent.insertBefore(pair, nextBtn);
-        pair.appendChild(srcBtn);
-        pair.appendChild(nextBtn);
+    // 0. Clean up any orphaned zhaw-next-pair wrappers whose anchor check/next button was removed by a game state update
+    var existingPairs = document.body.querySelectorAll('span.zhaw-next-pair');
+    for (var p = 0; p < existingPairs.length; p++) {
+      var pairEl = existingPairs[p];
+      var hasAnchor = pairEl.querySelector(
+        'button[data-zhaw-role="check"], button[data-zhaw-role="next"]'
+      );
+      if (!hasAnchor && pairEl.parentElement) {
+        pairEl.parentElement.removeChild(pairEl);
       }
     }
 
-    // B. Also provide a clean Originalquelle button inside active radial mindmap detail panels
+    // A. Place Originalquellen durchsuchen directly beside EVERY visible Prüfen (even when disabled!) and Weiter/Neue Runde button
+    var anchorBtns = document.body.querySelectorAll(
+      'button[data-zhaw-role="check"], button[data-zhaw-role="next"]'
+    );
+    var cardsWithPrimarySource = new Set();
+
+    for (var i = 0; i < anchorBtns.length; i++) {
+      var anchorBtn = anchorBtns[i];
+      if (!isBranchVisible(anchorBtn)) continue;
+      if (anchorBtn.closest('.zhaw-task-nav-bar')) continue;
+
+      var cardRoot = findContextRoot(anchorBtn);
+      if (cardRoot) {
+        cardsWithPrimarySource.add(cardRoot);
+      }
+
+      if (anchorBtn.dataset.zhawSourceBound === '1') continue;
+
+      // If this card already has another non-fallback source button inside the same action row, skip duplicate
+      if (
+        anchorBtn.parentElement &&
+        anchorBtn.parentElement.querySelector(':scope > button[data-zhaw-role="source"]')
+      ) {
+        anchorBtn.dataset.zhawSourceBound = '1';
+        continue;
+      }
+
+      attachSourceBesideAnchor(anchorBtn);
+    }
+
+    // Remove fallback source bars from any card that now has a primary Prüfen/Weiter source button
+    cardsWithPrimarySource.forEach(function (card) {
+      var fallbacks = card.querySelectorAll('[data-zhaw-fallback-source="1"]');
+      for (var f = 0; f < fallbacks.length; f++) {
+        if (fallbacks[f].parentElement) {
+          fallbacks[f].parentElement.removeChild(fallbacks[f]);
+        }
+      }
+    });
+
+    // B. Ensure games WITHOUT a currently visible Prüfen/Weiter button (e.g. Duell, Sprint, 1-click MC, Matrix, Vergleiche before answering)
+    // ALWAYS show a crisp Originalquellen durchsuchen button at the bottom of the game card
+    var taskNavs = document.body.querySelectorAll('.zhaw-task-nav-bar');
+    for (var t = 0; t < taskNavs.length; t++) {
+      var navBar = taskNavs[t];
+      if (!isBranchVisible(navBar)) continue;
+      var gameCard = findContextRoot(navBar);
+      if (!gameCard || gameCard === document.body) continue;
+
+      // Check if this game card already has any visible source button
+      var existingBtns = gameCard.querySelectorAll('button[data-zhaw-role="source"]');
+      var hasVisibleSource = false;
+      for (var eb = 0; eb < existingBtns.length; eb++) {
+        if (isBranchVisible(existingBtns[eb])) {
+          hasVisibleSource = true;
+          break;
+        }
+      }
+      if (hasVisibleSource) continue;
+
+      var fallbackBar = document.createElement('div');
+      fallbackBar.className = 'zhaw-game-source-bar';
+      fallbackBar.setAttribute('data-zhaw-fallback-source', '1');
+      fallbackBar.appendChild(createSourceButton(gameCard));
+      gameCard.appendChild(fallbackBar);
+    }
+
+    // C. Also provide a clean Originalquellen durchsuchen button inside active radial mindmap detail panels
     var mmDetailIds = [
       'amdp-mm-below',
       'icd-mm-below',
@@ -769,11 +1090,11 @@
         }
       });
 
-      // Inject Originalquelle buttons beside post-solution Weiter buttons & mindmap detail cards
+      // Inject Originalquellen durchsuchen buttons beside Prüfen / Weiter, in games without Prüfen yet, and in mindmap detail cards
       injectSourceButtons();
 
       // Apply uniform left-to-right ordering on recognized control bars:
-      // [Zurücksetzen] [← Zurück] [Hinweis anzeigen]   <spacer>   [Prüfen] [Originalquelle] [Weiter →]
+      // [Zurücksetzen] [← Zurück] [Hinweis anzeigen]   <spacer>   [Originalquellen durchsuchen] [Prüfen] [Weiter →]
       containers.forEach(function (parent) {
         if (!parent.classList.contains('zhaw-action-bar')) return;
         var children = Array.prototype.slice.call(parent.children);
@@ -784,15 +1105,15 @@
           for (var j = 0; j < roleBtns.length; j++) {
             roleBtns[j].classList.remove('zhaw-push-right');
           }
-          var checkBtn = roleBtns.find(function (b) { return b.dataset.zhawRole === 'check'; });
           var sourceBtn = roleBtns.find(function (b) { return b.dataset.zhawRole === 'source'; });
+          var checkBtn = roleBtns.find(function (b) { return b.dataset.zhawRole === 'check'; });
           var nextBtn = roleBtns.find(function (b) { return b.dataset.zhawRole === 'next'; });
           var hasLeft = roleBtns.some(function (b) {
             return b.dataset.zhawRole === 'back' || b.dataset.zhawRole === 'reset' || b.dataset.zhawRole === 'hint';
           });
           if (hasLeft) {
-            if (checkBtn) checkBtn.classList.add('zhaw-push-right');
-            else if (sourceBtn) sourceBtn.classList.add('zhaw-push-right');
+            if (sourceBtn) sourceBtn.classList.add('zhaw-push-right');
+            else if (checkBtn) checkBtn.classList.add('zhaw-push-right');
             else if (nextBtn) nextBtn.classList.add('zhaw-push-right');
           }
         }

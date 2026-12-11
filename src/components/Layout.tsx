@@ -8,13 +8,10 @@ import {
   createEmptyModuleProgress,
   readSavedModuleTab,
   readSavedSubTab,
-  writeSavedModuleTab,
-  writeSavedSubTab,
 } from '../data/modules';
 import { AuthModal } from './AuthModal';
 import { BadgeUnlockModal } from './BadgeUnlockModal';
 import { LevelUpModal } from './LevelUpModal';
-import { ModulePreviewOverlay, type LivePreviewTarget } from './ModulePreviewOverlay';
 import { PseudonymModal } from './PseudonymModal';
 import { SourceViewerPopup } from './SourceViewerPopup';
 import { ToastStack } from './ToastStack';
@@ -34,9 +31,11 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
   const {
     isOpen,
     openBar,
+    markInsideInteraction,
     scheduleClose,
     closeBarImmediate,
     handleTriggerClick,
+    registerHeaderEl,
     activeModuleTabs,
   } = useModuleBar();
   const location = useLocation();
@@ -62,24 +61,12 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
   }, [location.pathname, closeBarImmediate]);
 
   const handleModuleNavClick = () => {
-    if (!isModuleRoute) {
-      let lastRoute: string | null = null;
-      try {
-        const stored = localStorage.getItem('psychdle_last_module_route_v1');
-        if (stored && MODULE_PATHS.includes(stored)) {
-          lastRoute = stored;
-        }
-      } catch {}
-      if (lastRoute) {
-        closeBarImmediate();
-        navigate(lastRoute);
-        return;
-      }
-    }
+    // Always open/pin (or toggle closed if already pinned) when clicking «Module» — never snap shut on first click
     handleTriggerClick();
   };
 
-  const collapseIfTouchOnly = () => {
+  const keepOpenAfterDesktopClick = () => {
+    markInsideInteraction();
     if (
       typeof window !== 'undefined' &&
       window.matchMedia('(hover: none) and (pointer: coarse)').matches
@@ -97,69 +84,30 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
   const syncedTabs =
     activeModule && activeModuleTabs?.moduleId === activeModule.id ? activeModuleTabs : null;
 
-  // Desktop hover-preview state across all 3 levels (hover previews child games; only clicks select/navigate)
-  const [hoveredModuleId, setHoveredModuleId] = useState<string | null>(null);
-  const [hoveredModeId, setHoveredModeId] = useState<'overview' | string | null>(null);
-  const [hoveredSubIndex, setHoveredSubIndex] = useState<number | null>(null);
-
-  const clearHoverPreview = () => {
-    setHoveredModuleId(null);
-    setHoveredModeId(null);
-    setHoveredSubIndex(null);
-  };
-
-  useEffect(() => {
-    if (!isOpen) {
-      clearHoverPreview();
-    }
-  }, [isOpen]);
-
-  const previewModule =
-    (hoveredModuleId ? MODULES.find((m) => m.id === hoveredModuleId) : null) ?? activeModule;
-  const isPreviewingActiveModule =
-    previewModule !== null && previewModule.id === activeModule?.id;
-  const previewProgress = previewModule
-    ? (profile.modules[previewModule.id] ?? createEmptyModuleProgress(previewModule.id))
+  const activeModeId: 'overview' | string | null = activeModule
+    ? (syncedTabs?.activeTab ?? readSavedModuleTab(activeModule.id))
     : null;
 
-  const previewModeId: 'overview' | string | null = previewModule
-    ? hoveredModeId !== null
-      ? hoveredModeId
-      : isPreviewingActiveModule
-        ? (syncedTabs?.activeTab ?? 'overview')
-        : readSavedModuleTab(previewModule.id)
-    : null;
-
-  const previewModeObj =
-    previewModule && previewModeId && previewModeId !== 'overview'
-      ? (previewModule.modes.find((m) => m.id === previewModeId) ?? null)
+  const activeModeObj =
+    activeModule && activeModeId && activeModeId !== 'overview'
+      ? (activeModule.modes.find((m) => m.id === activeModeId) ?? null)
       : null;
-
-  const isPreviewingExactActiveMode =
-    isPreviewingActiveModule &&
-    previewModeId !== null &&
-    previewModeId === (syncedTabs?.activeTab ?? 'overview');
-
-  const hasAnyHoverPreview =
-    hoveredModuleId !== null || hoveredModeId !== null || hoveredSubIndex !== null;
 
   const displaySubTabs: Array<{
     index: number;
     label: string;
     active: boolean;
-    isSavedLast?: boolean;
   }> = (() => {
-    if (!previewModule || !previewModeId || previewModeId === 'overview') return [];
-    if (isPreviewingExactActiveMode && syncedTabs && syncedTabs.subTabs.length > 0) {
+    if (!activeModule || !activeModeId || activeModeId === 'overview') return [];
+    if (syncedTabs && syncedTabs.subTabs.length > 0) {
       return syncedTabs.subTabs;
     }
-    if (previewModeObj?.subTabs && previewModeObj.subTabs.length > 0) {
-      const savedSub = readSavedSubTab(previewModule.id, previewModeObj.id);
-      return previewModeObj.subTabs.map((label, index) => ({
+    if (activeModeObj?.subTabs && activeModeObj.subTabs.length > 0) {
+      const savedSub = readSavedSubTab(activeModule.id, activeModeObj.id) ?? 0;
+      return activeModeObj.subTabs.map((label, index) => ({
         index,
         label,
-        active: false,
-        isSavedLast: savedSub === index,
+        active: savedSub === index,
       }));
     }
     return [];
@@ -167,89 +115,21 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
 
   const showRow3SubTabs = displaySubTabs.length > 0;
 
-  // Compute live viewport preview target whenever the user hovers any Level 1 / 2 / 3 item that differs from the currently active game
-  const activeSubIndex = syncedTabs?.subTabs.find((s) => s.active)?.index ?? null;
-  const livePreviewTarget: LivePreviewTarget | null = (() => {
-    if (!isOpen || !hasAnyHoverPreview || !previewModule || !previewModeId) return null;
-    const targetSubIndex =
-      previewModeId === 'overview'
-        ? null
-        : hoveredSubIndex !== null
-          ? hoveredSubIndex
-          : isPreviewingExactActiveMode
-            ? activeSubIndex
-            : (readSavedSubTab(previewModule.id, previewModeId) ??
-              (previewModeObj?.subTabs && previewModeObj.subTabs.length > 0 ? 0 : null));
-
-    const isSameAsCurrentScreen =
-      activeModule !== null &&
-      previewModule.id === activeModule.id &&
-      previewModeId === (syncedTabs?.activeTab ?? 'overview') &&
-      (previewModeId === 'overview' ||
-        targetSubIndex === null ||
-        activeSubIndex === null ||
-        targetSubIndex === activeSubIndex);
-
-    if (isSameAsCurrentScreen) return null;
-
-    return {
-      moduleId: previewModule.id,
-      tabId: previewModeId,
-      subIndex: targetSubIndex,
-    };
-  })();
-
-  const handleDesktopSelectMode = (targetModuleId: string, targetRoute: string, tabId: 'overview' | string) => {
-    clearHoverPreview();
-    if (activeModule?.id === targetModuleId) {
-      syncedTabs?.onSelectTab(tabId);
-      collapseIfTouchOnly();
-    } else {
-      writeSavedModuleTab(targetModuleId, tabId);
-      openBar(false);
-      navigate(targetRoute);
-    }
+  const handleDesktopSelectMode = (tabId: 'overview' | string) => {
+    markInsideInteraction();
+    syncedTabs?.onSelectTab(tabId);
+    keepOpenAfterDesktopClick();
   };
 
-  const handleDesktopSelectSubTab = (
-    targetModuleId: string,
-    targetRoute: string,
-    tabId: string,
-    subIndex: number,
-  ) => {
-    clearHoverPreview();
-    if (activeModule?.id === targetModuleId) {
-      if (syncedTabs?.activeTab === tabId) {
-        syncedTabs.onSelectSubTab(subIndex);
-      } else {
-        syncedTabs?.onSelectTab(tabId, subIndex);
-      }
-      collapseIfTouchOnly();
+  const handleDesktopSelectSubTab = (tabId: string, subIndex: number) => {
+    markInsideInteraction();
+    if (syncedTabs?.activeTab === tabId) {
+      syncedTabs.onSelectSubTab(subIndex);
     } else {
-      writeSavedModuleTab(targetModuleId, tabId);
-      writeSavedSubTab(targetModuleId, tabId, subIndex);
-      openBar(false);
-      navigate(targetRoute);
+      syncedTabs?.onSelectTab(tabId, subIndex);
     }
+    keepOpenAfterDesktopClick();
   };
-
-  // Track live desktop header height so the live preview overlay always aligns flush below the expanded header
-  const headerRef = useRef<HTMLElement | null>(null);
-  const [desktopHeaderHeight, setDesktopHeaderHeight] = useState(52);
-
-  useEffect(() => {
-    const el = headerRef.current;
-    if (!el) return;
-    const updateHeight = () => {
-      const h = Math.round(el.getBoundingClientRect().height);
-      if (h > 0) setDesktopHeaderHeight(h);
-    };
-    updateHeight();
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   // Mobile bottom-sheet drag/swipe-down dismissal state
   const mobileSheetRef = useRef<HTMLDivElement | null>(null);
@@ -338,9 +218,9 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
         isModuleRoute ? 'md:h-dvh md:overflow-hidden' : ''
       }`}
     >
-      {/* Strict 3-Zone Top Bar + In-Flow Collapsible Desktop Module Bar */}
+      {/* Strict 3-Zone Top Bar + Overlay Collapsible Desktop Module Dropdown */}
       <header
-        ref={headerRef}
+        ref={registerHeaderEl}
         onMouseEnter={() => {
           if (isOpen) openBar(false);
         }}
@@ -348,9 +228,9 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
           if (
             isOpen &&
             typeof window !== 'undefined' &&
-            window.matchMedia('(hover: hover)').matches
+            window.matchMedia('(hover: hover) and (pointer: fine)').matches
           ) {
-            scheduleClose(280);
+            scheduleClose(1500);
           }
         }}
         className={`z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md transition-[transform,opacity,box-shadow] duration-200 ease-out md:sticky md:top-0 md:shrink-0 md:translate-y-0 md:opacity-100 md:pointer-events-auto ${
@@ -422,7 +302,14 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                     type="button"
                     aria-expanded={isOpen}
                     aria-haspopup="true"
-                    onMouseEnter={() => openBar(true)}
+                    onMouseEnter={() => {
+                      if (
+                        typeof window !== 'undefined' &&
+                        window.matchMedia('(hover: hover) and (pointer: fine)').matches
+                      ) {
+                        openBar(true);
+                      }
+                    }}
                     onClick={handleModuleNavClick}
                     className={`relative inline-flex h-13 items-center gap-1 px-3 -mx-3 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       active
@@ -487,35 +374,33 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        {/* Desktop Collapsible Module Switcher & Training Tab Bar (In-flow accordion pushing content down cleanly) */}
+        {/* Desktop Collapsible Module Switcher & Training Tab Bar (Anchored overlay directly under header — never jumps content or pops upward on click) */}
         <div
           onMouseEnter={() => openBar(false)}
+          onPointerDown={() => markInsideInteraction()}
           aria-hidden={!isOpen}
-          className={`hidden md:grid transition-[grid-template-rows,opacity,visibility] duration-200 ease-out ${
+          className={`hidden md:grid md:absolute md:inset-x-0 md:top-full md:z-40 transition-[grid-template-rows,opacity,visibility] duration-200 ease-out ${
             isOpen
               ? 'grid-rows-[1fr] opacity-100 visible'
               : 'grid-rows-[0fr] opacity-0 invisible pointer-events-none'
           }`}
         >
-          <div className="overflow-hidden">
-            <div className="border-t border-slate-100 bg-white/98">
+          <div
+            className={`overflow-hidden bg-white/98 backdrop-blur-md ${
+              isOpen ? 'border-b border-slate-200 shadow-[0_14px_32px_rgba(15,23,42,0.09)]' : ''
+            }`}
+          >
+            <div>
             {/* Row 1: Balanced 3-Zone Bar (Subtle subtitle/spacer left · All 6 Modules centered directly under «Module» · Progress/XP right) */}
             <div className="mx-auto flex w-full max-w-[1920px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 lg:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:gap-4">
               <div className="hidden min-w-0 items-center gap-2 xl:flex xl:justify-self-start">
-                {previewModule ? (
-                  <>
-                    {!isPreviewingActiveModule ? (
-                      <span className="shrink-0 rounded bg-[#005A9C]/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#005A9C]">
-                        Vorschau
-                      </span>
-                    ) : null}
-                    <span className="hidden text-xs font-medium text-slate-500 2xl:inline truncate">
-                      {previewModule.subtitle}
-                    </span>
-                  </>
+                {activeModule ? (
+                  <span className="hidden text-xs font-medium text-slate-500 2xl:inline truncate">
+                    {activeModule.subtitle}
+                  </span>
                 ) : (
                   <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">
-                    Fach wählen oder hovern
+                    Fach wählen
                   </span>
                 )}
               </div>
@@ -525,28 +410,19 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                 <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-0.5">
                   {MODULES.map((m) => {
                     const isActiveMod = activeModule?.id === m.id;
-                    const isHoveredMod = hoveredModuleId === m.id;
                     return (
                       <button
                         key={m.id}
                         type="button"
-                        onPointerEnter={(e) => {
-                          if (e.pointerType === 'touch') return;
-                          setHoveredModuleId(m.id);
-                          setHoveredModeId(null);
-                          setHoveredSubIndex(null);
-                        }}
                         onClick={() => {
-                          clearHoverPreview();
+                          markInsideInteraction();
                           openBar(false);
                           navigate(m.route);
                         }}
                         className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           isActiveMod
                             ? 'bg-white text-[#005A9C] shadow-xs'
-                            : isHoveredMod
-                              ? 'bg-white/85 text-[#005A9C] ring-1 ring-[#005A9C]/35'
-                              : 'text-slate-600 hover:text-slate-900'
+                            : 'text-slate-600 hover:bg-white/60 hover:text-slate-900'
                         }`}
                       >
                         <span aria-hidden="true">{m.emoji}</span>
@@ -559,21 +435,21 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
 
               {/* Compact Tabular Progress & XP (right-aligned balance cell) */}
               <div className="hidden items-center justify-end gap-2 text-xs text-slate-600 whitespace-nowrap shrink-0 sm:flex xl:justify-self-end">
-                {previewModule && previewProgress ? (
+                {activeModule && activeProgress ? (
                   <>
                     <div className="w-20">
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                         <div
                           className="h-full rounded-full transition-all duration-300"
                           style={{
-                            width: `${previewProgress.progressPct}%`,
-                            backgroundColor: previewModule.accentColor,
+                            width: `${activeProgress.progressPct}%`,
+                            backgroundColor: activeModule.accentColor,
                           }}
                         />
                       </div>
                     </div>
                     <span className="font-mono-num font-semibold text-slate-800">
-                      {previewProgress.progressPct}%
+                      {activeProgress.progressPct}%
                     </span>
                     <span className="text-slate-300" aria-hidden="true">
                       ·
@@ -590,36 +466,24 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
 
-          {/* Row 2: Training Tabs for the Active or Hover-Previewed Module */}
-          {previewModule ? (
+          {/* Row 2: Training Tabs for the Active Module (click-only selection) */}
+          {activeModule ? (
             <div className="border-t border-slate-100">
               <div className="mx-auto w-full max-w-[1920px] overflow-x-auto px-4 py-1 sm:px-6 lg:px-8">
                 <nav
-                  aria-label={`Trainingsbereiche in ${previewModule.title}`}
+                  aria-label={`Trainingsbereiche in ${activeModule.title}`}
                   className="mx-auto flex w-fit min-w-max items-center gap-1"
                 >
                   {(() => {
-                    const isOverviewActive =
-                      isPreviewingActiveModule && (syncedTabs?.activeTab ?? 'overview') === 'overview';
-                    const isOverviewPreviewed =
-                      !isOverviewActive && previewModeId === 'overview' && hasAnyHoverPreview;
+                    const isOverviewActive = activeModeId === 'overview';
                     return (
                       <button
                         type="button"
-                        onPointerEnter={(e) => {
-                          if (e.pointerType === 'touch') return;
-                          setHoveredModeId('overview');
-                          setHoveredSubIndex(null);
-                        }}
-                        onClick={() =>
-                          handleDesktopSelectMode(previewModule.id, previewModule.route, 'overview')
-                        }
+                        onClick={() => handleDesktopSelectMode('overview')}
                         className={`relative inline-flex min-h-[42px] items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:text-[13px] cursor-pointer ${
                           isOverviewActive
                             ? 'text-[#005A9C] after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-[#005A9C]'
-                            : isOverviewPreviewed
-                              ? 'bg-[#005A9C]/6 text-[#005A9C] after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-[#005A9C]/35'
-                              : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                         }`}
                       >
                         <span aria-hidden="true">🏠</span>
@@ -633,29 +497,17 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                     aria-hidden="true"
                   />
 
-                  {previewModule.modes.map((mode) => {
-                    const isModeActive =
-                      isPreviewingActiveModule && syncedTabs?.activeTab === mode.id;
-                    const isModePreviewed =
-                      !isModeActive && previewModeId === mode.id && hasAnyHoverPreview;
+                  {activeModule.modes.map((mode) => {
+                    const isModeActive = activeModeId === mode.id;
                     return (
                       <button
-                        key={`${previewModule.id}-${mode.id}`}
+                        key={`${activeModule.id}-${mode.id}`}
                         type="button"
-                        onPointerEnter={(e) => {
-                          if (e.pointerType === 'touch') return;
-                          setHoveredModeId(mode.id);
-                          setHoveredSubIndex(null);
-                        }}
-                        onClick={() =>
-                          handleDesktopSelectMode(previewModule.id, previewModule.route, mode.id)
-                        }
+                        onClick={() => handleDesktopSelectMode(mode.id)}
                         className={`relative inline-flex min-h-[42px] items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:text-[13px] cursor-pointer ${
                           isModeActive
                             ? 'text-[#005A9C] after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-[#005A9C]'
-                            : isModePreviewed
-                              ? 'bg-[#005A9C]/6 text-[#005A9C] after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-[#005A9C]/35'
-                              : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                         }`}
                       >
                         <span aria-hidden="true">{mode.emoji}</span>
@@ -668,8 +520,8 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
             </div>
           ) : null}
 
-          {/* Row 3: Level-3 Sub-Games (Active or Hover-Previewed) */}
-          {previewModule && previewModeId && showRow3SubTabs ? (
+          {/* Row 3: Level-3 Sub-Games for the Active Module & Active Mode (click-only selection) */}
+          {activeModule && activeModeId && showRow3SubTabs ? (
             <div className="border-t border-slate-100 bg-slate-50/90">
               <div className="mx-auto w-full max-w-[1920px] overflow-x-auto px-4 py-2.5 sm:px-6 lg:px-8">
                 <div
@@ -677,40 +529,22 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                   aria-label="Spiele & Modi im ausgewählten Bereich"
                   className="mx-auto flex w-fit min-w-max items-center gap-2"
                 >
-                  {displaySubTabs.map((sub) => {
-                    const isSubHovered = hoveredSubIndex === sub.index;
-                    return (
-                      <button
-                        key={`${previewModule.id}-${previewModeId}-${sub.index}-${sub.label}`}
-                        type="button"
-                        role="tab"
-                        aria-selected={sub.active}
-                        onPointerEnter={(e) => {
-                          if (e.pointerType === 'touch') return;
-                          setHoveredSubIndex(sub.index);
-                        }}
-                        onClick={() =>
-                          handleDesktopSelectSubTab(
-                            previewModule.id,
-                            previewModule.route,
-                            previewModeId,
-                            sub.index,
-                          )
-                        }
-                        className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                          sub.active
-                            ? 'bg-[#005A9C] text-white shadow-xs'
-                            : isSubHovered
-                              ? 'border border-[#005A9C] bg-[#005A9C]/8 text-[#005A9C] shadow-2xs'
-                              : sub.isSavedLast
-                                ? 'border border-[#005A9C]/35 bg-white text-[#005A9C] hover:border-[#005A9C]'
-                                : 'border border-slate-200 bg-white text-slate-600 hover:border-[#005A9C]/50 hover:text-[#005A9C]'
-                        }`}
-                      >
-                        <span>{sub.label}</span>
-                      </button>
-                    );
-                  })}
+                  {displaySubTabs.map((sub) => (
+                    <button
+                      key={`${activeModule.id}-${activeModeId}-${sub.index}-${sub.label}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={sub.active}
+                      onClick={() => handleDesktopSelectSubTab(activeModeId, sub.index)}
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                        sub.active
+                          ? 'bg-[#005A9C] text-white shadow-xs'
+                          : 'border border-slate-200 bg-white text-slate-600 hover:border-[#005A9C]/50 hover:text-[#005A9C]'
+                      }`}
+                    >
+                      <span>{sub.label}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
@@ -925,9 +759,6 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       >
         {children}
       </main>
-
-      {/* Desktop Live Game Preview Overlay when hovering any Module / Spielbereich / Unterspiel */}
-      <ModulePreviewOverlay target={livePreviewTarget} topOffset={desktopHeaderHeight} />
 
       {/* Quiet Footer (hidden on full-screen module iframe routes to maximize viewport) */}
       {!isModuleRoute ? (

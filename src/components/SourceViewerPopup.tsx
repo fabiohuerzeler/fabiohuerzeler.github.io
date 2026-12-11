@@ -1,16 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
+  ArrowRight,
+  Check,
   ChevronLeft,
   ChevronRight,
-  FileImage,
-  FileText,
   FolderOpen,
   GripHorizontal,
   Loader2,
   Maximize2,
   Minimize2,
   Search,
-  Trash2,
   Upload,
   X,
   ZoomIn,
@@ -19,9 +19,8 @@ import {
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist/types/src/display/api';
 import { MODULES, MODULE_MAP } from '../data/modules';
 import { useSourceViewer } from '../context/SourceViewerContext';
+import { ModuleSourcesPanel } from './ModuleSourcesPanel';
 import {
-  collectFilesFromDataTransfer,
-  formatBytes,
   getSourceRecord,
   normalizeForSearch,
   pdfjsLib,
@@ -41,6 +40,7 @@ const MIN_WIDTH = 420;
 const MIN_HEIGHT = 380;
 
 export function SourceViewerPopup() {
+  const navigate = useNavigate();
   const {
     isOpen,
     activeModuleId,
@@ -48,27 +48,23 @@ export function SourceViewerPopup() {
     lookupQuery,
     lookupTerms,
     lookupTitle,
+    lookupSourceId,
     lookupNonce,
     sourcesByModule,
-    indexing,
-    uploadError,
-    uploadNote,
-    clearUploadError,
     setActiveView,
     setActiveModuleId,
+    requestOverviewSourcesTab,
     closePopup,
-    uploadFiles,
-    removeSource,
-    updateKeywords,
   } = useSourceViewer();
 
   const mod = MODULE_MAP[activeModuleId] ?? MODULES[0];
   const moduleSources: LocalSourceMeta[] = sourcesByModule[activeModuleId] ?? [];
 
-  // Search & navigation state
+  // Search, customizable term selection & navigation state
   const [searchInput, setSearchInput] = useState('');
   const [activeQuery, setActiveQuery] = useState('');
-  const [activeSuggestedTerms, setActiveSuggestedTerms] = useState<string[]>([]);
+  const [availableTerms, setAvailableTerms] = useState<string[]>([]);
+  const [selectedTerms, setSelectedTerms] = useState<string[]>([]);
   const [selectedHitIdx, setSelectedHitIdx] = useState(0);
   const [activeSourceId, setActiveSourceId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -82,21 +78,6 @@ export function SourceViewerPopup() {
   const [highlightBoxes, setHighlightBoxes] = useState<HighlightBox[]>([]);
   const [imageObjectUrl, setImageObjectUrl] = useState<string | null>(null);
 
-  // Drag-and-drop upload state
-  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
-  const [editingKeywordsId, setEditingKeywordsId] = useState<string | null>(null);
-  const [keywordsDraft, setKeywordsDraft] = useState('');
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const folderInputRef = useRef<HTMLInputElement | null>(null);
-
-  // Set non-standard folder selection attributes cleanly on the hidden folder input
-  useEffect(() => {
-    const el = folderInputRef.current;
-    if (!el) return;
-    el.setAttribute('webkitdirectory', '');
-    el.setAttribute('directory', '');
-  }, [isOpen]);
-
   // Floating window position & size state (desktop)
   const [isMaximized, setIsMaximized] = useState(false);
   const [isDesktop, setIsDesktop] = useState(() =>
@@ -105,8 +86,8 @@ export function SourceViewerPopup() {
   const [box, setBox] = useState(() => {
     const vw = typeof window !== 'undefined' ? window.innerWidth : 1440;
     const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
-    const w = Math.min(680, Math.max(460, Math.round(vw * 0.48)));
-    const h = Math.min(760, Math.max(480, Math.round(vh * 0.8)));
+    const w = Math.min(700, Math.max(460, Math.round(vw * 0.5)));
+    const h = Math.min(780, Math.max(480, Math.round(vh * 0.82)));
     return {
       x: Math.max(16, vw - w - 24),
       y: Math.max(64, Math.round((vh - h) / 2)),
@@ -164,25 +145,71 @@ export function SourceViewerPopup() {
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, closePopup]);
 
-  // Sync incoming lookup query from quiz/game trigger
+  // Sync incoming lookup query & detected terms from game trigger
   useEffect(() => {
     if (!isOpen) return;
-    setSearchInput(lookupQuery);
-    setActiveQuery(lookupQuery);
-    setActiveSuggestedTerms(lookupTerms);
+
+    if (lookupSourceId) {
+      setAvailableTerms([]);
+      setSelectedTerms([]);
+      setSearchInput('');
+      setActiveQuery('');
+      setSelectedHitIdx(0);
+      setActiveSourceId(lookupSourceId);
+      setCurrentPage(1);
+      return;
+    }
+
+    const deduped: string[] = [];
+    const seen = new Set<string>();
+    for (const raw of lookupTerms) {
+      const trimmed = raw.trim();
+      if (!trimmed) continue;
+      const key = normalizeForSearch(trimmed);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      deduped.push(trimmed);
+    }
+
+    setAvailableTerms(deduped);
     setSelectedHitIdx(0);
-  }, [lookupNonce, lookupQuery, lookupTerms, isOpen]);
+
+    if (deduped.length === 0) {
+      setSelectedTerms([]);
+      setSearchInput(lookupQuery);
+      setActiveQuery(lookupQuery);
+    } else if (deduped.length <= 3) {
+      // Focused single-task lookup: pre-select all detected terms so matching pages open right away
+      setSelectedTerms(deduped);
+      setSearchInput('');
+      setActiveQuery('');
+    } else {
+      // Multi-term game (e.g. Linien zuordnen with 6–12 items): let the user pick only the terms they actually want to search
+      setSelectedTerms([]);
+      setSearchInput('');
+      setActiveQuery('');
+    }
+  }, [lookupNonce, lookupQuery, lookupTerms, lookupSourceId, isOpen]);
+
+  const hasActiveSearchCriteria = Boolean(activeQuery.trim() || selectedTerms.length > 0);
 
   // Compute ranked search hits across all PDFs/images of the active module
   const searchHits: SourceSearchHit[] = useMemo(
-    () => searchModuleSources(moduleSources, activeQuery, activeSuggestedTerms, 35),
-    [moduleSources, activeQuery, activeSuggestedTerms],
+    () => searchModuleSources(moduleSources, activeQuery, selectedTerms, 35),
+    [moduleSources, activeQuery, selectedTerms],
   );
 
   // Auto-jump to top matching source & page whenever search hits or module sources update
   useEffect(() => {
     if (!isOpen || activeView !== 'viewer') return;
-    if (searchHits.length > 0) {
+    if (lookupSourceId && !hasActiveSearchCriteria) {
+      const exists = moduleSources.some((s) => s.id === lookupSourceId);
+      if (exists) {
+        setActiveSourceId(lookupSourceId);
+        return;
+      }
+    }
+    if (searchHits.length > 0 && hasActiveSearchCriteria) {
       const best = searchHits[0];
       setSelectedHitIdx(0);
       setActiveSourceId(best.sourceId);
@@ -198,14 +225,14 @@ export function SourceViewerPopup() {
       setCurrentPage(1);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchHits, activeModuleId, activeView, isOpen]);
+  }, [searchHits, activeModuleId, activeView, isOpen, hasActiveSearchCriteria]);
 
   const activeSourceMeta = useMemo(
     () => moduleSources.find((s) => s.id === activeSourceId) ?? moduleSources[0] ?? null,
     [moduleSources, activeSourceId],
   );
 
-  const activeHit = searchHits[selectedHitIdx] ?? null;
+  const activeHit = hasActiveSearchCriteria ? (searchHits[selectedHitIdx] ?? null) : null;
 
   // Cleanup cached PDF document & object URL on unmount
   useEffect(() => {
@@ -318,7 +345,7 @@ export function SourceViewerPopup() {
       await page.render({ canvasContext: ctx, viewport, canvas }).promise;
       if (seq !== renderSeqRef.current) return;
 
-      // Compute exact highlight boxes on this rendered PDF page for matched terms
+      // Compute exact highlight boxes on this rendered PDF page for matched / selected terms
       const termsToHighlight = Array.from(
         new Set(
           [
@@ -327,6 +354,11 @@ export function SourceViewerPopup() {
             activeHit.pageNumber === clampedPage
               ? activeHit.matchedTerms
               : []),
+            ...selectedTerms.flatMap((t) =>
+              normalizeForSearch(t)
+                .split(/[^a-z0-9äöü.]+/i)
+                .filter((part) => part.length >= 3),
+            ),
             ...normalizeForSearch(activeQuery)
               .split(/[^a-z0-9äöü.]+/i)
               .filter((t) => t.length >= 3),
@@ -377,7 +409,7 @@ export function SourceViewerPopup() {
         setIsRendering(false);
       }
     }
-  }, [isOpen, activeView, activeSourceMeta, currentPage, zoom, activeHit, activeQuery]);
+  }, [isOpen, activeView, activeSourceMeta, currentPage, zoom, activeHit, activeQuery, selectedTerms]);
 
   useEffect(() => {
     void renderCurrentPage();
@@ -461,30 +493,32 @@ export function SourceViewerPopup() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setActiveQuery(searchInput.trim());
-    setActiveSuggestedTerms([]);
+    const cleaned = searchInput.trim();
+    setActiveQuery(cleaned);
+    setSelectedHitIdx(0);
   };
 
-  const handlePickSuggestedTerm = (term: string) => {
-    setSearchInput(term);
-    setActiveQuery(term);
-    setActiveSuggestedTerms([]);
+  const toggleTerm = (term: string) => {
+    setSelectedTerms((prev) => {
+      const exists = prev.includes(term);
+      return exists ? prev.filter((t) => t !== term) : [...prev, term];
+    });
+    setSelectedHitIdx(0);
   };
 
-  const handleFileChange = async (files: FileList | null) => {
-    if (!files || !files.length) return;
-    await uploadFiles(activeModuleId, files);
-    if (fileInputRef.current) fileInputRef.current.value = '';
-    if (folderInputRef.current) folderInputRef.current.value = '';
+  const selectAllTerms = () => {
+    setSelectedTerms(availableTerms);
+    setSelectedHitIdx(0);
   };
 
-  const handleDropFiles = async (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDraggingFiles(false);
-    const collected = await collectFilesFromDataTransfer(e.dataTransfer);
-    if (collected.length) {
-      await uploadFiles(activeModuleId, collected);
-    }
+  const clearSelectedTerms = () => {
+    setSelectedTerms([]);
+    setSelectedHitIdx(0);
+  };
+
+  const handleGoToModuleUploadTab = () => {
+    requestOverviewSourcesTab(activeModuleId);
+    navigate(mod.route);
   };
 
   if (!isOpen) return null;
@@ -549,7 +583,7 @@ export function SourceViewerPopup() {
                 <span className="text-slate-300" aria-hidden="true">
                   ·
                 </span>
-                <span className="truncate font-semibold text-[#005A9C]">Originalquelle</span>
+                <span className="truncate font-semibold text-[#005A9C]">Originalquellen</span>
               </div>
               {lookupTitle && activeView === 'viewer' ? (
                 <p className="truncate text-[11px] text-slate-500">{lookupTitle}</p>
@@ -569,7 +603,7 @@ export function SourceViewerPopup() {
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Ansicht
+                Durchsuchen
               </button>
               <button
                 type="button"
@@ -614,97 +648,54 @@ export function SourceViewerPopup() {
         {/* BODY: VIEWER MODE */}
         {activeView === 'viewer' ? (
           moduleSources.length === 0 ? (
-            /* Friendly Empty State with Immediate Dropzone */
+            /* Clickable Empty-State Notice redirecting directly to the Module Overview Upload Tab */
             <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-              <div className="mx-auto max-w-md">
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#005A9C]/10 text-[#005A9C]">
-                  <FolderOpen className="h-6 w-6" />
-                </div>
-                <h3 className="text-base font-bold text-slate-900">
-                  Noch keine Originalquellen für {mod.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                  Lade deine Vorlesungs-PDFs, Bilder, ganze Ordner oder ZIP-Archive für {mod.title} hoch.
-                  Danach springt dieses Fenster nach jeder Aufgabe automatisch zur passenden Originalseite inkl. Grafiken.
-                </p>
-
-                <div
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDraggingFiles(true);
-                  }}
-                  onDragLeave={() => setIsDraggingFiles(false)}
-                  onDrop={handleDropFiles}
-                  className={`mt-5 flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-5 py-6 transition-colors ${
-                    isDraggingFiles
-                      ? 'border-[#005A9C] bg-[#005A9C]/6'
-                      : 'border-slate-300 bg-slate-50 hover:border-[#005A9C]/60'
-                  }`}
+              <div className="mx-auto w-full max-w-md">
+                <button
+                  type="button"
+                  onClick={handleGoToModuleUploadTab}
+                  className="group w-full rounded-2xl border-2 border-dashed border-[#005A9C]/35 bg-[#EBF4FB]/60 p-6 text-center transition-all hover:border-[#005A9C] hover:bg-[#EBF4FB] cursor-pointer"
                 >
-                  <Upload className="h-6 w-6 text-[#005A9C]" />
-                  <span className="mt-2 text-sm font-semibold text-slate-800">
-                    PDFs, Ordner oder ZIP-Dateien hier ablegen
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-[#005A9C] shadow-xs">
+                    <Upload className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Keine Originalquellen für {mod.title} hochgeladen
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    Klicke hier, um direkt zum Reiter{' '}
+                    <span className="font-semibold text-slate-900">
+                      «Originalquellen hochladen»
+                    </span>{' '}
+                    in der {mod.title}-Übersicht zu wechseln und deine PDFs, Bilder, Ordner oder
+                    ZIP-Archive hinzuzufügen.
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#005A9C] px-4 py-2.5 text-xs font-semibold text-white transition-colors group-hover:bg-[#004377]">
+                    <FolderOpen className="h-3.5 w-3.5" />
+                    <span>Zu «Originalquellen hochladen» wechseln</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
-                  <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#005A9C] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#004377] cursor-pointer"
-                    >
-                      <FileText className="h-3.5 w-3.5" />
-                      <span>Dateien / ZIP wählen</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => folderInputRef.current?.click()}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-[#005A9C] hover:text-[#005A9C] cursor-pointer"
-                    >
-                      <FolderOpen className="h-3.5 w-3.5 text-[#005A9C]" />
-                      <span>Ordner wählen</span>
-                    </button>
-                  </div>
-                </div>
+                </button>
 
-                {indexing ? (
-                  <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-left text-xs text-slate-700">
-                    <div className="flex items-center justify-between gap-2 font-semibold">
-                      <span className="truncate">
-                        {indexing.phase === 'unpacking'
-                          ? indexing.fileName
-                          : `Datei ${indexing.fileIndex}/${indexing.totalFiles}: ${indexing.fileName}`}
-                      </span>
-                      {indexing.phase !== 'unpacking' ? (
-                        <span className="font-mono-num shrink-0 text-[#005A9C]">
-                          S. {indexing.currentPage}/{indexing.totalPages}
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                      <div
-                        className="h-full bg-[#005A9C] transition-all duration-150"
-                        style={{
-                          width:
-                            indexing.phase === 'unpacking'
-                              ? '45%'
-                              : `${Math.round((indexing.currentPage / Math.max(1, indexing.totalPages)) * 100)}%`,
-                        }}
-                      />
-                    </div>
+                {availableTerms.length > 0 ? (
+                  <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-left">
+                    <p className="text-[11px] font-semibold text-slate-500">
+                      Erkannte Begriffe aus dieser Aufgabe ({availableTerms.length}):
+                    </p>
+                    <p className="mt-1 line-clamp-2 text-xs text-slate-700">
+                      {availableTerms.join(' · ')}
+                    </p>
                   </div>
-                ) : null}
-
-                {uploadError ? (
-                  <p className="mt-3 text-xs font-medium text-rose-700">{uploadError}</p>
                 ) : null}
 
                 <p className="mt-4 text-[11px] text-slate-500">
-                  Privat &amp; lokal: Alle Dateien werden ausschliesslich in deinem eigenen Browser gespeichert.
+                  Privat &amp; lokal: Deine Dateien bleiben ausschliesslich in deinem Browser gespeichert.
                 </p>
               </div>
             </div>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col">
-              {/* Search & Suggested Terms Bar */}
+              {/* Search Box & Interactive Selectable Concept Chips */}
               <div className="shrink-0 border-b border-slate-200 bg-white px-3.5 py-2.5">
                 <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
                   <div className="relative flex-1">
@@ -713,7 +704,7 @@ export function SourceViewerPopup() {
                       type="text"
                       value={searchInput}
                       onChange={(e) => setSearchInput(e.target.value)}
-                      placeholder={`In ${moduleSources.length} ${moduleSources.length === 1 ? 'Quelle' : 'Quellen'} suchen (Begriff, Code, Autor)…`}
+                      placeholder={`Eigenen Suchbegriff eingeben (in ${moduleSources.length} ${moduleSources.length === 1 ? 'Quelle' : 'Quellen'})…`}
                       className="h-9 w-full rounded-lg border border-slate-300 bg-white pr-8 pl-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#005A9C] focus:ring-2 focus:ring-[#005A9C]/15 focus:outline-none"
                     />
                     {searchInput ? (
@@ -722,9 +713,8 @@ export function SourceViewerPopup() {
                         onClick={() => {
                           setSearchInput('');
                           setActiveQuery('');
-                          setActiveSuggestedTerms([]);
                         }}
-                        aria-label="Suche leeren"
+                        aria-label="Suchfeld leeren"
                         className="absolute top-1/2 right-2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
                       >
                         <X className="h-3.5 w-3.5" />
@@ -739,27 +729,69 @@ export function SourceViewerPopup() {
                   </button>
                 </form>
 
-                {/* Quick-click extracted concepts from the current solution */}
-                {lookupTerms.length > 1 ? (
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="font-medium text-slate-500">Begriffe aus Aufgabe:</span>
-                    {lookupTerms.slice(0, 5).map((term) => {
-                      const isCurrent = normalizeForSearch(activeQuery) === normalizeForSearch(term);
-                      return (
+                {/* Selectable Concept Chips: choose exactly which terms from the current game to search */}
+                {availableTerms.length > 0 ? (
+                  <div className="mt-2.5 rounded-xl border border-slate-200 bg-slate-50/80 px-2.5 py-2">
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span className="font-semibold text-slate-700">
+                        Begriffe aus dieser Aufgabe auswählen{' '}
+                        <span className="font-mono-num font-medium text-slate-500">
+                          ({selectedTerms.length}/{availableTerms.length} aktiv)
+                        </span>
+                      </span>
+                      <div className="flex items-center gap-2">
                         <button
-                          key={term}
                           type="button"
-                          onClick={() => handlePickSuggestedTerm(term)}
-                          className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                            isCurrent
-                              ? 'border-[#005A9C] bg-[#005A9C]/10 text-[#005A9C]'
-                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100'
-                          }`}
+                          onClick={selectAllTerms}
+                          disabled={selectedTerms.length === availableTerms.length}
+                          className="font-semibold text-[#005A9C] hover:underline disabled:text-slate-400 disabled:no-underline cursor-pointer"
                         >
-                          {term}
+                          Alle
                         </button>
-                      );
-                    })}
+                        <span className="text-slate-300" aria-hidden="true">
+                          ·
+                        </span>
+                        <button
+                          type="button"
+                          onClick={clearSelectedTerms}
+                          disabled={selectedTerms.length === 0}
+                          className="font-semibold text-slate-600 hover:text-slate-900 hover:underline disabled:text-slate-400 disabled:no-underline cursor-pointer"
+                        >
+                          Keine
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto pr-0.5">
+                      {availableTerms.map((term) => {
+                        const isSelected = selectedTerms.includes(term);
+                        return (
+                          <button
+                            key={term}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => toggleTerm(term)}
+                            className={`inline-flex max-w-full items-center gap-1 rounded-lg border px-2 py-1 text-left text-[11px] font-medium transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'border-[#005A9C] bg-[#005A9C] text-white shadow-2xs'
+                                : 'border-slate-200 bg-white text-slate-700 hover:border-[#005A9C]/50 hover:text-[#005A9C]'
+                            }`}
+                          >
+                            {isSelected ? (
+                              <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            ) : null}
+                            <span className="truncate">{term}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {selectedTerms.length === 0 && !activeQuery.trim() ? (
+                      <p className="mt-1.5 text-[11px] text-[#005A9C]">
+                        Klicke einen oder mehrere Begriffe an, die du in deinen Originalquellen
+                        suchen möchtest.
+                      </p>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -794,7 +826,7 @@ export function SourceViewerPopup() {
                   ) : null}
 
                   {/* Hit navigation */}
-                  {activeQuery || activeSuggestedTerms.length > 0 ? (
+                  {hasActiveSearchCriteria ? (
                     searchHits.length > 0 ? (
                       <div className="flex items-center gap-1 border-l border-slate-200 pl-2">
                         <button
@@ -891,8 +923,8 @@ export function SourceViewerPopup() {
                 </div>
               </div>
 
-              {/* Optional Collapsible Hits List Strip (jump straight to slides with diagrams/tables) */}
-              {showHitsDrawer && searchHits.length > 0 ? (
+              {/* Optional Collapsible Hits List Strip */}
+              {showHitsDrawer && hasActiveSearchCriteria && searchHits.length > 0 ? (
                 <div className="max-h-40 shrink-0 overflow-y-auto border-b border-slate-200 bg-slate-50 px-3 py-2">
                   <div className="flex flex-col gap-1.5">
                     {searchHits.map((hit, idx) => {
@@ -999,273 +1031,20 @@ export function SourceViewerPopup() {
             </div>
           )
         ) : (
-          /* BODY: SOURCE MANAGER MODE */
+          /* BODY: SOURCE MANAGER MODE (reuses ModuleSourcesPanel) */
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
-            {/* Module Switcher inside Manager so user can upload PDFs for any subject cleanly */}
-            <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 pb-3">
-              {MODULES.map((m) => {
-                const count = (sourcesByModule[m.id] ?? []).length;
-                const active = m.id === activeModuleId;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => {
-                      clearUploadError();
-                      setActiveModuleId(m.id);
-                    }}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                      active
-                        ? 'bg-[#005A9C] text-white'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
-                    }`}
-                  >
-                    <span aria-hidden="true">{m.emoji}</span>
-                    <span>{m.shortTitle}</span>
-                    {count > 0 ? (
-                      <span className="font-mono-num text-[11px] opacity-85">({count})</span>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Drag & Drop Upload Zone */}
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDraggingFiles(true);
+            <ModuleSourcesPanel
+              moduleId={activeModuleId}
+              showModuleSwitcher
+              onSelectModule={setActiveModuleId}
+              onOpenSource={(sourceId) => {
+                setActiveSourceId(sourceId);
+                setCurrentPage(1);
+                setActiveView('viewer');
               }}
-              onDragLeave={() => setIsDraggingFiles(false)}
-              onDrop={handleDropFiles}
-              className={`mt-4 flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-5 text-center transition-colors ${
-                isDraggingFiles
-                  ? 'border-[#005A9C] bg-[#005A9C]/6'
-                  : 'border-slate-300 bg-slate-50 hover:border-[#005A9C]/60'
-              }`}
-            >
-              <Upload className="h-5 w-5 text-[#005A9C]" />
-              <p className="mt-2 text-sm font-semibold text-slate-900">
-                PDFs, Bilder, Ordner oder ZIP-Archive für {mod.title}
-              </p>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Hier ablegen oder unten auswählen – alles bleibt 100 % lokal im Browser
-              </p>
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#005A9C] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#004377] cursor-pointer"
-                >
-                  <FileText className="h-3.5 w-3.5" />
-                  <span>Dateien / ZIP wählen</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => folderInputRef.current?.click()}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-[#005A9C] hover:text-[#005A9C] cursor-pointer"
-                >
-                  <FolderOpen className="h-3.5 w-3.5 text-[#005A9C]" />
-                  <span>Ordner wählen</span>
-                </button>
-              </div>
-            </div>
-
-            {indexing ? (
-              <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
-                <div className="flex items-center justify-between gap-2 font-semibold">
-                  <span className="truncate">
-                    {indexing.phase === 'unpacking'
-                      ? indexing.fileName
-                      : `Datei ${indexing.fileIndex}/${indexing.totalFiles}: ${indexing.fileName}`}
-                  </span>
-                  {indexing.phase !== 'unpacking' ? (
-                    <span className="font-mono-num shrink-0 text-[#005A9C]">
-                      S. {indexing.currentPage}/{indexing.totalPages}
-                    </span>
-                  ) : null}
-                </div>
-                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                  <div
-                    className="h-full bg-[#005A9C] transition-all duration-150"
-                    style={{
-                      width:
-                        indexing.phase === 'unpacking'
-                          ? '45%'
-                          : `${Math.round((indexing.currentPage / Math.max(1, indexing.totalPages)) * 100)}%`,
-                    }}
-                  />
-                </div>
-              </div>
-            ) : null}
-
-            {uploadNote ? (
-              <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
-                <span>{uploadNote}</span>
-                <button
-                  type="button"
-                  onClick={clearUploadError}
-                  className="shrink-0 font-semibold underline cursor-pointer"
-                >
-                  OK
-                </button>
-              </div>
-            ) : null}
-
-            {uploadError ? (
-              <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
-                <span>{uploadError}</span>
-                <button
-                  type="button"
-                  onClick={clearUploadError}
-                  className="shrink-0 font-semibold underline cursor-pointer"
-                >
-                  OK
-                </button>
-              </div>
-            ) : null}
-
-            {/* Uploaded Files List */}
-            <div className="mt-4">
-              <div className="mb-2 flex items-baseline justify-between gap-2">
-                <h4 className="text-xs font-bold text-slate-800">
-                  Hinterlegte Quellen für {mod.title}
-                </h4>
-                <span className="font-mono-num text-[11px] text-slate-500">
-                  {moduleSources.length} {moduleSources.length === 1 ? 'Datei' : 'Dateien'} ·{' '}
-                  {formatBytes(moduleSources.reduce((acc, s) => acc + s.sizeBytes, 0))}
-                </span>
-              </div>
-
-              {moduleSources.length === 0 ? (
-                <p className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-5 text-center text-xs text-slate-500">
-                  Für {mod.title} wurden noch keine Dateien hochgeladen.
-                </p>
-              ) : (
-                <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
-                  {moduleSources.map((src) => {
-                    const isPdf = src.mimeType.includes('pdf');
-                    const isEditing = editingKeywordsId === src.id;
-                    return (
-                      <div key={src.id} className="p-3">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex min-w-0 items-start gap-2.5">
-                            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#005A9C]">
-                              {isPdf ? (
-                                <FileText className="h-4 w-4" />
-                              ) : (
-                                <FileImage className="h-4 w-4" />
-                              )}
-                            </div>
-                            <div className="min-w-0">
-                              <p className="truncate text-xs font-semibold text-slate-900">
-                                {src.name}
-                              </p>
-                              <p className="mt-0.5 font-mono-num text-[11px] text-slate-500">
-                                {isPdf
-                                  ? `${src.pageCount} ${src.pageCount === 1 ? 'Seite' : 'Seiten'}`
-                                  : 'Bild / Grafik'}{' '}
-                                · {formatBytes(src.sizeBytes)}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="flex shrink-0 items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActiveSourceId(src.id);
-                                setCurrentPage(1);
-                                setActiveView('viewer');
-                              }}
-                              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#005A9C] hover:border-[#005A9C] hover:bg-[#005A9C]/5 cursor-pointer"
-                            >
-                              Öffnen
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void removeSource(src.id, activeModuleId)}
-                              aria-label={`${src.name} entfernen`}
-                              title="Entfernen"
-                              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Optional keywords for scanned slides / diagram screenshots */}
-                        <div className="mt-2 pl-10">
-                          {isEditing ? (
-                            <form
-                              onSubmit={(e) => {
-                                e.preventDefault();
-                                void updateKeywords(src.id, activeModuleId, keywordsDraft);
-                                setEditingKeywordsId(null);
-                              }}
-                              className="flex items-center gap-1.5"
-                            >
-                              <input
-                                type="text"
-                                value={keywordsDraft}
-                                onChange={(e) => setKeywordsDraft(e.target.value)}
-                                placeholder="Stichwörter (z. B. SORCK, Ideenflucht, F32)…"
-                                className="h-7 flex-1 rounded-md border border-slate-300 px-2 text-[11px] text-slate-900 focus:border-[#005A9C] focus:outline-none"
-                              />
-                              <button
-                                type="submit"
-                                className="h-7 rounded-md bg-[#005A9C] px-2 text-[11px] font-semibold text-white cursor-pointer"
-                              >
-                                Speichern
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setEditingKeywordsId(null)}
-                                className="h-7 rounded-md px-1.5 text-[11px] text-slate-500 hover:text-slate-800 cursor-pointer"
-                              >
-                                Abbrechen
-                              </button>
-                            </form>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditingKeywordsId(src.id);
-                                setKeywordsDraft(src.keywords || '');
-                              }}
-                              className="text-[11px] text-slate-500 hover:text-[#005A9C] cursor-pointer"
-                            >
-                              {src.keywords
-                                ? `Stichwörter: ${src.keywords} (bearbeiten)`
-                                : '+ Stichwörter für Suche hinzufügen'}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            />
           </div>
         )}
-
-        {/* Hidden shared file & folder inputs */}
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          accept=".pdf,.zip,application/pdf,application/zip,application/x-zip-compressed,image/png,image/jpeg,image/webp"
-          onChange={(e) => void handleFileChange(e.target.files)}
-          className="hidden"
-        />
-        <input
-          ref={folderInputRef}
-          type="file"
-          multiple
-          onChange={(e) => void handleFileChange(e.target.files)}
-          className="hidden"
-        />
 
         {/* Desktop bottom-right resize grip */}
         {isDesktop && !isMaximized ? (

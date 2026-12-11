@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, FileText, Play } from 'lucide-react';
+import { ArrowRight, FileText, LayoutGrid, Play } from 'lucide-react';
+import { ModuleSourcesPanel } from '../components/ModuleSourcesPanel';
 import {
   MODULES,
   MODULE_MAP,
@@ -28,13 +29,20 @@ const CATEGORY_LABELS: Record<ModuleMode['category'], string> = {
 export function ModulePage({ moduleId }: ModulePageProps) {
   const { profile, iframeVersion, handleModuleStateUpdate, awardDirectXp } = usePlatform();
   const { setActiveModuleTabs } = useModuleBar();
-  const { openSourceLookup, openSourceManager, getModuleSourceCount } = useSourceViewer();
+  const {
+    openSourceLookup,
+    openSourcePreview,
+    getModuleSourceCount,
+    pendingOverviewSources,
+    clearPendingOverviewSources,
+  } = useSourceViewer();
   const mod = MODULE_MAP[moduleId] ?? MODULES[0];
   const progress = profile.modules[mod.id] ?? createEmptyModuleProgress(mod.id);
   const sourceCount = getModuleSourceCount(mod.id);
 
   // Restore last active tab for this module from localStorage, or default to 'overview' for first-time visitors
   const [activeTab, setActiveTab] = useState<'overview' | string>(() => readSavedModuleTab(moduleId));
+  const [overviewSection, setOverviewSection] = useState<'modes' | 'sources'>('modes');
 
   const [subTabs, setSubTabs] = useState<ModuleSubTabItem[]>([]);
   const activeTabRef = useRef<'overview' | string>(activeTab);
@@ -51,9 +59,19 @@ export function ModulePage({ moduleId }: ModulePageProps) {
     const target = readSavedModuleTab(moduleId);
     setActiveTab(target);
     activeTabRef.current = target;
+    setOverviewSection('modes');
     setSubTabs([]);
     iframeReadyRef.current = false;
   }, [moduleId, iframeVersion]);
+
+  // Jump straight to the "Originalquellen hochladen" tab in the module overview when redirected from a game
+  useEffect(() => {
+    if (!pendingOverviewSources || pendingOverviewSources.moduleId !== mod.id) return;
+    setActiveTab('overview');
+    activeTabRef.current = 'overview';
+    setOverviewSection('sources');
+    clearPendingOverviewSources();
+  }, [pendingOverviewSources, mod.id, clearPendingOverviewSources]);
 
   const sendTabToIframe = useCallback(
     (tabId: string, subIndex?: number | null) => {
@@ -107,6 +125,7 @@ export function ModulePage({ moduleId }: ModulePageProps) {
       }
       setActiveTab(tabId);
       activeTabRef.current = tabId;
+      setSubTabs([]);
       if (tabId !== 'overview' && iframeReadyRef.current) {
         const targetSub =
           typeof explicitSubIndex === 'number'
@@ -138,8 +157,12 @@ export function ModulePage({ moduleId }: ModulePageProps) {
       subTabs: activeTab === 'overview' ? [] : subTabs,
       onSelectSubTab: selectSubTab,
     });
-    return () => setActiveModuleTabs(null);
   }, [mod.id, activeTab, openMode, subTabs, selectSubTab, setActiveModuleTabs]);
+
+  // Only clear registered tabs when unmounting ModulePage completely (never on tab switch)
+  useEffect(() => {
+    return () => setActiveModuleTabs(null);
+  }, [setActiveModuleTabs]);
 
   const handleIframeLoad = useCallback(() => {
     iframeReadyRef.current = true;
@@ -278,8 +301,12 @@ export function ModulePage({ moduleId }: ModulePageProps) {
             <div className="flex shrink-0 flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => openSourceManager(mod.id)}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-[#005A9C]/50 hover:text-[#005A9C] whitespace-nowrap cursor-pointer"
+                onClick={() => setOverviewSection('sources')}
+                className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  overviewSection === 'sources'
+                    ? 'border-[#005A9C] bg-[#005A9C]/8 text-[#005A9C]'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-[#005A9C]/50 hover:text-[#005A9C]'
+                }`}
               >
                 <FileText className="h-4 w-4 text-[#005A9C]" />
                 <span>Originalquellen</span>
@@ -296,116 +323,166 @@ export function ModulePage({ moduleId }: ModulePageProps) {
             </div>
           </section>
 
-          {/* Compact 4-Stat Subject Progress Row (Tabular Numerals, Flat Cards) */}
-          <section
-            aria-label="Fachfortschritt"
-            className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4"
+          {/* Overview Sub-Navigation Tabs: Trainingsbereiche vs. Originalquellen hochladen */}
+          <div
+            role="tablist"
+            aria-label="Übersicht-Reiter"
+            className="mt-4 flex flex-wrap items-center gap-1 border-b border-slate-200"
           >
-            <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="text-xs font-medium text-slate-500">Fortschritt</p>
-                <p className="font-mono-num text-xl font-semibold text-slate-900">
-                  {progress.progressPct}%
-                </p>
-              </div>
-              <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                <div
-                  className="h-full rounded-full transition-all duration-300"
-                  style={{
-                    width: `${progress.progressPct}%`,
-                    backgroundColor: mod.accentColor,
-                  }}
-                />
-              </div>
-            </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={overviewSection === 'modes'}
+              onClick={() => setOverviewSection('modes')}
+              className={`relative inline-flex min-h-[42px] items-center gap-2 px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
+                overviewSection === 'modes'
+                  ? 'text-[#005A9C] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[#005A9C]'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <LayoutGrid className="h-4 w-4" />
+              <span>Trainingsbereiche</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={overviewSection === 'sources'}
+              onClick={() => setOverviewSection('sources')}
+              className={`relative inline-flex min-h-[42px] items-center gap-2 px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
+                overviewSection === 'sources'
+                  ? 'text-[#005A9C] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[#005A9C]'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <FileText className="h-4 w-4" />
+              <span>Originalquellen hochladen</span>
+              <span className="font-mono-num rounded-md bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">
+                {sourceCount}
+              </span>
+            </button>
+          </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-              <p className="text-xs font-medium text-slate-500">Sicher beherrscht</p>
-              <div className="mt-1 flex items-baseline justify-between gap-2">
-                <p className="font-mono-num text-xl font-semibold text-emerald-700">
-                  {progress.masteredCount}{' '}
-                  <span className="text-sm font-medium text-slate-500">
-                    / {progress.totalCount}
-                  </span>
-                </p>
-                <p className="text-xs text-slate-500">{mod.itemLabel}</p>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-              <p className="text-xs font-medium text-slate-500">Wiederholen &amp; unsicher</p>
-              <div className="mt-1 flex items-baseline justify-between gap-2">
-                <p className="font-mono-num text-xl font-semibold text-amber-700">
-                  {reviewCount}
-                </p>
-                <p className="truncate text-xs text-slate-500">
-                  {progress.repeatCount} wiederholen · {progress.uncertainCount} unsicher
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-              <p className="text-xs font-medium text-slate-500">{mod.caseLabel}</p>
-              <div className="mt-1 flex items-baseline justify-between gap-2">
-                <p className="font-mono-num text-xl font-semibold text-slate-900">
-                  {progress.casesCompleted}{' '}
-                  <span className="text-sm font-medium text-slate-500">
-                    / {mod.totalCases}
-                  </span>
-                </p>
-                <p className="text-xs text-slate-500">abgeschlossen</p>
-              </div>
-            </div>
-          </section>
-
-          {/* Standardized Training Modes Grid (3 Columns on Desktop for Above-the-Fold Visibility) */}
-          <section aria-label="Trainingsbereiche" className="mt-5">
-            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-base font-bold text-slate-900">Trainingsbereiche</h3>
-              <p className="text-xs text-slate-500">
-                Wähle einen Bereich oder wechsle jederzeit über «Module» in der Kopfzeile
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
-              {mod.modes.map((mode, idx) => (
-                <button
-                  key={mode.id}
-                  type="button"
-                  onClick={() => openMode(mode.id)}
-                  className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left transition-all duration-150 hover:border-[#005A9C]/50 hover:shadow-sm"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
-                      <span className="font-medium">{CATEGORY_LABELS[mode.category]}</span>
-                      <span className="font-mono-num text-slate-400">0{idx + 1}</span>
-                    </div>
-                    <div className="mt-2 flex items-center gap-2.5">
-                      <span
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-base leading-none"
-                        aria-hidden="true"
-                      >
-                        {mode.emoji}
-                      </span>
-                      <h4 className="text-[15px] font-bold text-slate-900 group-hover:text-[#005A9C]">
-                        {mode.label}
-                      </h4>
-                    </div>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                      {mode.description}
+          {overviewSection === 'sources' ? (
+            <section aria-label="Originalquellen hochladen" className="mt-5 max-w-4xl">
+              <ModuleSourcesPanel
+                moduleId={mod.id}
+                onOpenSource={(sourceId) => openSourcePreview(mod.id, sourceId)}
+              />
+            </section>
+          ) : (
+            <>
+              {/* Compact 4-Stat Subject Progress Row (Tabular Numerals, Flat Cards) */}
+              <section
+                aria-label="Fachfortschritt"
+                className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4"
+              >
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-xs font-medium text-slate-500">Fortschritt</p>
+                    <p className="font-mono-num text-xl font-semibold text-slate-900">
+                      {progress.progressPct}%
                     </p>
                   </div>
-
-                  <div className="mt-3.5 flex items-center justify-end border-t border-slate-100 pt-2.5">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#005A9C]">
-                      <span>Bereich öffnen</span>
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-                    </span>
+                  <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{
+                        width: `${progress.progressPct}%`,
+                        backgroundColor: mod.accentColor,
+                      }}
+                    />
                   </div>
-                </button>
-              ))}
-            </div>
-          </section>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+                  <p className="text-xs font-medium text-slate-500">Sicher beherrscht</p>
+                  <div className="mt-1 flex items-baseline justify-between gap-2">
+                    <p className="font-mono-num text-xl font-semibold text-emerald-700">
+                      {progress.masteredCount}{' '}
+                      <span className="text-sm font-medium text-slate-500">
+                        / {progress.totalCount}
+                      </span>
+                    </p>
+                    <p className="text-xs text-slate-500">{mod.itemLabel}</p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+                  <p className="text-xs font-medium text-slate-500">Wiederholen &amp; unsicher</p>
+                  <div className="mt-1 flex items-baseline justify-between gap-2">
+                    <p className="font-mono-num text-xl font-semibold text-amber-700">
+                      {reviewCount}
+                    </p>
+                    <p className="truncate text-xs text-slate-500">
+                      {progress.repeatCount} wiederholen · {progress.uncertainCount} unsicher
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+                  <p className="text-xs font-medium text-slate-500">{mod.caseLabel}</p>
+                  <div className="mt-1 flex items-baseline justify-between gap-2">
+                    <p className="font-mono-num text-xl font-semibold text-slate-900">
+                      {progress.casesCompleted}{' '}
+                      <span className="text-sm font-medium text-slate-500">
+                        / {mod.totalCases}
+                      </span>
+                    </p>
+                    <p className="text-xs text-slate-500">abgeschlossen</p>
+                  </div>
+                </div>
+              </section>
+
+              {/* Standardized Training Modes Grid (3 Columns on Desktop for Above-the-Fold Visibility) */}
+              <section aria-label="Trainingsbereiche" className="mt-5">
+                <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="text-base font-bold text-slate-900">Trainingsbereiche</h3>
+                  <p className="text-xs text-slate-500">
+                    Wähle einen Bereich oder wechsle jederzeit über «Module» in der Kopfzeile
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+                  {mod.modes.map((mode, idx) => (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => openMode(mode.id)}
+                      className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left transition-all duration-150 hover:border-[#005A9C]/50 hover:shadow-sm"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
+                          <span className="font-medium">{CATEGORY_LABELS[mode.category]}</span>
+                          <span className="font-mono-num text-slate-400">0{idx + 1}</span>
+                        </div>
+                        <div className="mt-2 flex items-center gap-2.5">
+                          <span
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-base leading-none"
+                            aria-hidden="true"
+                          >
+                            {mode.emoji}
+                          </span>
+                          <h4 className="text-[15px] font-bold text-slate-900 group-hover:text-[#005A9C]">
+                            {mode.label}
+                          </h4>
+                        </div>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                          {mode.description}
+                        </p>
+                      </div>
+
+                      <div className="mt-3.5 flex items-center justify-end border-t border-slate-100 pt-2.5">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#005A9C]">
+                          <span>Bereich öffnen</span>
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </>
+          )}
         </div>
       ) : null}
 

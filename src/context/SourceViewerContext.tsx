@@ -26,6 +26,11 @@ export interface IndexingProgress {
   phase?: 'unpacking' | 'indexing';
 }
 
+export interface PendingOverviewSources {
+  moduleId: ModuleId;
+  nonce: number;
+}
+
 interface SourceViewerContextValue {
   isOpen: boolean;
   activeModuleId: ModuleId;
@@ -33,7 +38,9 @@ interface SourceViewerContextValue {
   lookupQuery: string;
   lookupTerms: string[];
   lookupTitle: string;
+  lookupSourceId: string | null;
   lookupNonce: number;
+  pendingOverviewSources: PendingOverviewSources | null;
   sourcesByModule: Record<string, LocalSourceMeta[]>;
   isLoadingStore: boolean;
   indexing: IndexingProgress | null;
@@ -43,11 +50,15 @@ interface SourceViewerContextValue {
   setActiveView: (view: 'viewer' | 'manage') => void;
   setActiveModuleId: (moduleId: ModuleId) => void;
   openSourceLookup: (req: SourceLookupRequest) => void;
+  openSourcePreview: (moduleId: ModuleId, sourceId: string) => void;
   openSourceManager: (moduleId: ModuleId) => void;
+  requestOverviewSourcesTab: (moduleId: ModuleId) => void;
+  clearPendingOverviewSources: () => void;
   closePopup: () => void;
   uploadFiles: (
     moduleId: ModuleId,
     files: FileList | File[] | IncomingSourceFile[],
+    options?: { autoSwitchToViewer?: boolean },
   ) => Promise<LocalSourceMeta[]>;
   removeSource: (id: string, moduleId: ModuleId) => Promise<void>;
   updateKeywords: (id: string, moduleId: ModuleId, keywords: string) => Promise<void>;
@@ -63,7 +74,10 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
   const [lookupQuery, setLookupQuery] = useState('');
   const [lookupTerms, setLookupTerms] = useState<string[]>([]);
   const [lookupTitle, setLookupTitle] = useState('');
+  const [lookupSourceId, setLookupSourceId] = useState<string | null>(null);
   const [lookupNonce, setLookupNonce] = useState(0);
+  const [pendingOverviewSources, setPendingOverviewSources] =
+    useState<PendingOverviewSources | null>(null);
 
   const [sourcesByModule, setSourcesByModule] = useState<Record<string, LocalSourceMeta[]>>({});
   const [isLoadingStore, setIsLoadingStore] = useState(true);
@@ -91,21 +105,31 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
     void refreshAllSources();
   }, [refreshAllSources]);
 
-  const openSourceLookup = useCallback(
-    (req: SourceLookupRequest) => {
-      setUploadError(null);
-      setUploadNote(null);
-      setActiveModuleId(req.moduleId);
-      setLookupQuery(req.query.trim());
-      setLookupTerms(req.terms.filter(Boolean));
-      setLookupTitle(req.title?.trim() || '');
-      setLookupNonce((n) => n + 1);
-      const count = (sourcesByModule[req.moduleId] ?? []).length;
-      setActiveView(count > 0 ? 'viewer' : 'manage');
-      setIsOpen(true);
-    },
-    [sourcesByModule],
-  );
+  const openSourceLookup = useCallback((req: SourceLookupRequest) => {
+    setUploadError(null);
+    setUploadNote(null);
+    setActiveModuleId(req.moduleId);
+    setLookupQuery(req.query.trim());
+    setLookupTerms(req.terms.filter(Boolean));
+    setLookupTitle(req.title?.trim() || '');
+    setLookupSourceId(null);
+    setLookupNonce((n) => n + 1);
+    setActiveView('viewer');
+    setIsOpen(true);
+  }, []);
+
+  const openSourcePreview = useCallback((moduleId: ModuleId, sourceId: string) => {
+    setUploadError(null);
+    setUploadNote(null);
+    setActiveModuleId(moduleId);
+    setLookupQuery('');
+    setLookupTerms([]);
+    setLookupTitle('');
+    setLookupSourceId(sourceId);
+    setLookupNonce((n) => n + 1);
+    setActiveView('viewer');
+    setIsOpen(true);
+  }, []);
 
   const openSourceManager = useCallback((moduleId: ModuleId) => {
     setUploadError(null);
@@ -113,6 +137,18 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
     setActiveModuleId(moduleId);
     setActiveView('manage');
     setIsOpen(true);
+  }, []);
+
+  const requestOverviewSourcesTab = useCallback((moduleId: ModuleId) => {
+    setIsOpen(false);
+    setPendingOverviewSources((prev) => ({
+      moduleId,
+      nonce: (prev?.nonce ?? 0) + 1,
+    }));
+  }, []);
+
+  const clearPendingOverviewSources = useCallback(() => {
+    setPendingOverviewSources(null);
   }, []);
 
   const closePopup = useCallback(() => {
@@ -123,6 +159,7 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
     async (
       moduleId: ModuleId,
       fileList: FileList | File[] | IncomingSourceFile[],
+      options?: { autoSwitchToViewer?: boolean },
     ): Promise<LocalSourceMeta[]> => {
       setUploadError(null);
       setUploadNote(null);
@@ -216,7 +253,9 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
           [moduleId]: [...added, ...(prev[moduleId] ?? [])],
         }));
         setLookupNonce((n) => n + 1);
-        setActiveView('viewer');
+        if (options?.autoSwitchToViewer) {
+          setActiveView('viewer');
+        }
       }
 
       return added;
@@ -261,7 +300,9 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       lookupQuery,
       lookupTerms,
       lookupTitle,
+      lookupSourceId,
       lookupNonce,
+      pendingOverviewSources,
       sourcesByModule,
       isLoadingStore,
       indexing,
@@ -271,7 +312,10 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       setActiveView,
       setActiveModuleId,
       openSourceLookup,
+      openSourcePreview,
       openSourceManager,
+      requestOverviewSourcesTab,
+      clearPendingOverviewSources,
       closePopup,
       uploadFiles,
       removeSource,
@@ -285,7 +329,9 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       lookupQuery,
       lookupTerms,
       lookupTitle,
+      lookupSourceId,
       lookupNonce,
+      pendingOverviewSources,
       sourcesByModule,
       isLoadingStore,
       indexing,
@@ -293,7 +339,10 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       uploadNote,
       clearUploadError,
       openSourceLookup,
+      openSourcePreview,
       openSourceManager,
+      requestOverviewSourcesTab,
+      clearPendingOverviewSources,
       closePopup,
       uploadFiles,
       removeSource,

@@ -4,6 +4,13 @@
   <script src="/modules/psychdle-bridge.js" data-module="icddle"></script>
   <script src="/modules/icddle/lab60-data.js"></script>
   <script src="/modules/icddle/exam61-data.js"></script>
+  <script src="/modules/icddle/data/icd10-full-f00-f19.js"></script>
+  <script src="/modules/icddle/data/icd10-full-f20-f39.js"></script>
+  <script src="/modules/icddle/data/icd10-full-f40-f59.js"></script>
+  <script src="/modules/icddle/data/icd10-full-f60-f79.js"></script>
+  <script src="/modules/icddle/data/icd10-full-f80-f99.js"></script>
+  <script src="/modules/icddle/data/icd10-full-profiles.js"></script>
+  <script src="/modules/icddle/icd10-full-tool.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ICDdle beta · Interaktiver ICD-10 Diagnosetrainer (KP1 ZHAW)</title>
@@ -769,6 +776,259 @@
       font-size: 2.2rem;
     }
 
+    /* FREIE DIAGNOSE WORKBENCH (#sec-lab .fd-*) */
+    #sec-lab .fd-head {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(15,23,42,.04);
+    }
+    #sec-lab .fd-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      #sec-lab .fd-grid { grid-template-columns: 1fr; }
+    }
+    #sec-lab .fd-panel {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(15,23,42,.04);
+    }
+    #sec-lab .fd-sec {
+      border: 1px solid #E2E8F0;
+      border-radius: 13px;
+      overflow: hidden;
+      margin-bottom: 9px;
+      background: #FFFFFF;
+    }
+    #sec-lab .fd-sec-btn {
+      width: 100%;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    #sec-lab .fd-sec-btn:hover { background: #F1F5F9; }
+    #sec-lab .fd-sec-body {
+      padding: 8px 10px 10px;
+      border-top: 1px solid #F1F5F9;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    #sec-lab .fd-crit-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1.5px solid #E2E8F0;
+      background: #FFFFFF;
+      transition: 0.12s;
+    }
+    #sec-lab .fd-crit-row.st-yes {
+      background: #ECFDF5;
+      border-color: #10B981;
+    }
+    #sec-lab .fd-crit-row.st-no {
+      background: #FEF2F2;
+      border-color: #F87171;
+    }
+    #sec-lab .fd-crit-txt {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    #sec-lab .fd-crit-lbl {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.35;
+    }
+    #sec-lab .fd-crit-hint {
+      font-size: 0.69rem;
+      color: #64748B;
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+    #sec-lab .fd-tri {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    #sec-lab .fd-tbtn {
+      width: 28px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.12s;
+    }
+    #sec-lab .fd-tbtn.yes:hover { border-color: #10B981; color: #059669; }
+    #sec-lab .fd-tbtn.no:hover { border-color: #EF4444; color: #DC2626; }
+    #sec-lab .fd-tbtn.yes.act { background: #059669; border-color: #059669; color: #FFFFFF; }
+    #sec-lab .fd-tbtn.no.act { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
+
+    #sec-lab .fd-tier-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      margin: 12px 0 7px;
+    }
+    #sec-lab .fd-tier-hdr:first-child { margin-top: 0; }
+    #sec-lab .fd-tier-top { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+    #sec-lab .fd-tier-multi { background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; }
+    #sec-lab .fd-tier-two { background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
+    #sec-lab .fd-tier-one { background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; }
+    #sec-lab .fd-tier-excl { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+
+    #sec-lab .fd-dcard {
+      border: 1.5px solid #E2E8F0;
+      border-radius: 13px;
+      padding: 11px 13px;
+      background: #FFFFFF;
+      margin-bottom: 8px;
+      transition: 0.14s;
+    }
+    #sec-lab .fd-dcard.locked {
+      border-color: #4F46E5;
+      background: #F5F7FF;
+      box-shadow: 0 0 0 2px rgba(79,70,229,.16);
+    }
+    #sec-lab .fd-dcard.excl {
+      background: #F8FAFC;
+      border-color: #E2E8F0;
+      opacity: 0.72;
+    }
+    #sec-lab .fd-dcard.excl.locked { opacity: 1; }
+    #sec-lab .fd-dtop {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    #sec-lab .fd-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #EEF2FF;
+      color: #312E81;
+      border: 1px solid #C7D2FE;
+    }
+    #sec-lab .fd-score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.69rem;
+      font-weight: 800;
+    }
+    #sec-lab .fd-score-pill.all { background: #D1FAE5; color: #065F46; }
+    #sec-lab .fd-score-pill.part { background: #E0E7FF; color: #3730A3; }
+    #sec-lab .fd-score-pill.one { background: #FEF3C7; color: #92400E; }
+    #sec-lab .fd-score-pill.excl { background: #FEE2E2; color: #991B1B; }
+    #sec-lab .fd-score-pill.zero { background: #E2E8F0; color: #475569; }
+    #sec-lab .fd-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 7px;
+    }
+    #sec-lab .fd-tag-ok {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+    #sec-lab .fd-tag-ex {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+    }
+    #sec-lab .fd-lock-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      transition: 0.14s;
+    }
+    #sec-lab .fd-lock-btn:hover { border-color: #4F46E5; color: #4F46E5; }
+    #sec-lab .fd-lock-btn.act { background: #4F46E5; border-color: #4F46E5; color: #FFFFFF; }
+
+    #sec-lab .fd-dd-panel {
+      margin-top: 16px;
+      background: #FFFFFF;
+      border: 2px solid #4F46E5;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(79,70,229,.08);
+    }
+    #sec-lab .fd-dd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    @media (max-width: 820px) {
+      #sec-lab .fd-dd-grid { grid-template-columns: 1fr; }
+    }
+    #sec-lab .fd-dd-box {
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 13px;
+      background: #F8FAFC;
+    }
+    #sec-lab .fd-dd-item {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 11px;
+      padding: 10px 11px;
+      margin-top: 8px;
+    }
+
     /* =====================================================================
        TAB 6: KP1 PRÜFUNGSFRAGEN (61 FRAGEN: SINGLE / MULTI / ZUORDNUNG)
        ===================================================================== */
@@ -877,7 +1137,7 @@
         <button data-tab="matrix" class="ntab">🧩 Matrix-Trainer</button>
         <button data-tab="connect" class="ntab">🔗 Verbinden &amp; Zuordnen</button>
         <button data-tab="duel" class="ntab">⚔️ DD-Duell &amp; Freitext</button>
-        <button data-tab="lab" class="ntab">🩺 Diagnose-Labor (60 Fälle)</button>
+        <button data-tab="lab" class="ntab">🩺 Diagnose</button>
         <button data-tab="exam" class="ntab">⚡ Zeitkriterien, ICD-11 &amp; Prüfung</button>
       </nav>
     </div>
@@ -1196,7 +1456,8 @@
       // TAB 4: DD-DUELL & FREITEXT
       dSub:"duel", dOrd:[], dIdx:0, dSc:0, dAns:null,
       ftSt:{}, ft:{ q:[], i:0, r:1, inp:"", done:false, auto:null, tip:false },
-      // TAB 5: DIAGNOSE-LABOR
+      // TAB 5: DIAGNOSE-LABOR (60 FÄLLE + FREIE DIAGNOSE)
+      labSub:"cases",
       labI:0, labH:0, labP:0, labQH:0, labQT:0, labOrd:[], labDoneIds:[],
       // TAB 6: ZEIT, ICD-11, PRÜFUNG
       eSub:"time",
@@ -2608,8 +2869,1538 @@
     });
   }
 
+  // =========================================================================
+  // TAB 5B: FREIE DIAGNOSE — KLINISCHE KRITERIEN, RANKING, DD & KOMORBIDITÄT
+  // =========================================================================
+  const FREE_ICD_KEY = "psychdle_hub_free_icd_v1";
+
+  const FD_SECTIONS = [
+    {
+      id: "time",
+      title: "⏱️ Zeitkriterien (Dauer & Verlaufsspanne)",
+      color: "#D97706",
+      items: [
+        { id: "t_acute_3d", label: "Akut: Beginn Min.–Std., Dauer ≤ 3 Tage / Rausch / Entzug", hint: "Typisch für F43.0, F10.0, F10.3, F10.4" },
+        { id: "t_4d", label: "≥ 4 Tage (bis < 1 Woche)", hint: "Mindestdauer Hypomanie (F30.0 / F31.0)" },
+        { id: "t_1w", label: "≥ 1 Woche", hint: "Mindestdauer Manie (F30.1/.2, F31.1/.2)" },
+        { id: "t_2w", label: "≥ 2 Wochen (an den meisten Tagen)", hint: "Depression (F32/F33), gemischte Episode (F31.6), Zwang (F42)" },
+        { id: "t_1m", label: "≥ 1 Monat (fast ständig / mehrere Attacken in ~1 Mon.)", hint: "Schizophrenie (F20), PTBS (> 1 Mon.), Panikstörung, Alkoholabhängigkeit, Anpassungsstörung (≤ 6 Mon.)" },
+        { id: "t_3m", label: "≥ 3 Monate wiederkehrend (z. B. ≥ 2×/Wo.)", hint: "Bulimia nervosa (F50.2), anhaltende Angst-/Essstörung" },
+        { id: "t_6m", label: "> 6 Monate anhaltend / chronisch", hint: "Demenz (F00–F03), Hypochondrie (F45.2), Schmerzstörung (F45.4), GAS (F41.1)" },
+        { id: "t_2y", label: "≥ 2 Jahre chronisch anhaltend", hint: "Dysthymia (F34.1), Zyklothymia (F34.0), Somatisierungsstörung (F45.0)" },
+        { id: "t_youth", label: "Stabil / überdauernd seit später Kindheit oder Adoleszenz", hint: "Persönlichkeitsstörungen (F60–F60.7)" }
+      ]
+    },
+    {
+      id: "course",
+      title: "📈 Verlaufs- & Episodenkriterien",
+      color: "#4F46E5",
+      items: [
+        { id: "c_first_ep", label: "Erstmalige (einzelne) Episode – keine frühere affektive Phase", hint: "Spricht für F30.0–.2 oder F32.0–.3 (gegen F31 / F33)" },
+        { id: "c_prev_dep", label: "Frühere depressive Episode(n) in der Vorgeschichte (≥ 2 Episoden)", hint: "Spricht für F33 (rezidivierend) oder F31 (falls auch Manie/Hypomanie)" },
+        { id: "c_prev_mania", label: "Frühere Manie, Hypomanie oder gemischte Episode (bipolar)", hint: "Zwingend für F31.0–F31.6; schliesst F30 / F32 / F33 aus" },
+        { id: "c_mixed_switch", label: "Gleichzeitiges Auftreten / rascher Wechsel manischer & depressiver Symptome", hint: "Kernsymptom gemischte Episode (F31.6) oder Zyklothymia (F34.0)" },
+        { id: "c_subthresh", label: "Stimmungsinstabilität / Verstimmung unterhalb voller Episodenschwelle", hint: "F34.0 Zyklothymia oder F34.1 Dysthymia" },
+        { id: "c_gradual_prog", label: "Schleichender Beginn & stetige Verschlechterung (progredient)", hint: "Alzheimer-Demenz (F00.0 / F00.1)" },
+        { id: "c_post_trigger", label: "Klarer zeitlicher Beginn nach Auslöser / Belastung / Absetzen", hint: "F43.0 / F43.1 / F43.2 oder F10.3 / F10.4" }
+      ]
+    },
+    {
+      id: "psychosis",
+      title: "🌀 Psychose-Kriterium",
+      color: "#059669",
+      items: [
+        { id: "p_psychotic", label: "Psychotische Symptome vorhanden (Wahn, Halluzinationen, Stupor)", hint: "✓ stützt F20*, F30.2, F31.2, F31.5, F32.3, F10.4, F10.5 · ✕ schliesst diese aus" },
+        { id: "p_schneider", label: "Schneider-Erstrang / Schizophrenie Gr. 1–4", hint: "Gedankenlautwerden/-eingebung/-entzug/-ausbreitung, Kontrollwahn, Wahnwahrnehmung, kommentierende/dialogische Stimmen, bizarrer Wahn" },
+        { id: "p_schiz_5_8", label: "Schizophrenie Gr. 5–8 (≥ 2 Symptome)", hint: "Anhaltende Halluzinationen, Gedankenabreissen/-einschiebung, Katatonie, Negativsymptome" }
+      ]
+    },
+    {
+      id: "exclusion",
+      title: "🚫 Ausschluss-, Funktions- & Kontextkriterien",
+      color: "#DC2626",
+      items: [
+        { id: "e_clouded", label: "Bewusstsein getrübt / delirant / desorientiert", hint: "✓ typisch für F10.0 / F10.4 · ✕ (klares Bewusstsein) erforderlich für Demenz (F00–F03) & F10.5" },
+        { id: "e_organic", label: "Organische Hirnerkrankung / primär medizinische Ursache vorhanden", hint: "✓ schliesst F20 & F60 aus; stützt F00–F03 · ✕ = Organik ausgeschlossen" },
+        { id: "e_substance", label: "Alkohol-/Substanzkonsum, Intoxikation oder Entzug als Ursache", hint: "✓ stützt F10.0–F10.5 und schliesst primäre F20 / F60 aus · ✕ = keine Substanzursache" },
+        { id: "e_severe_func", label: "Schwere berufliche / soziale Funktionsstörung bzw. Alltagseinbruch", hint: "✓ Manie (F30.1/.2, F31.1/.2), schwere Depression, Demenz · ✕ spricht bei Hochphase für Hypomanie (F30.0/F31.0)" },
+        { id: "e_trauma_ext", label: "Aussergewöhnliches, lebensbedrohliches Extremtrauma", hint: "Erforderlich für PTBS (F43.1) und typisch für F43.0; nicht bei F43.2" },
+        { id: "e_life_change", label: "Einschneidende Lebensveränderung im sozialen Gefüge (kein Extremtrauma)", hint: "Zentral für Anpassungsstörung (F43.2)" },
+        { id: "e_med_unexpl", label: "Körperliche Beschwerden ohne ausreichende organische Erklärung", hint: "Zentral für Somatoforme Störungen (F45.0 / F45.2 / F45.3 / F45.4)" },
+        { id: "e_age_lt65", label: "Erkrankungsbeginn unter 65 Jahren (< 65 J.)", hint: "✓ F00.0 (früher Beginn) · ✕ (> 65 J.) für F00.1 (später Beginn)" }
+      ]
+    },
+    {
+      id: "sym_aff",
+      title: "🎭 Symptome: Affektiv (Depression & Manie)",
+      color: "#4338CA",
+      items: [
+        { id: "s_dep_main2", label: "≥ 2 Depressions-Hauptsymptome (gedrückte Stimmung, Freudverlust, Antrieb↓)", hint: "Grundlage für F32.0–.3, F33, F31.3–.5" },
+        { id: "s_dep_mild", label: "4–5 depressive Symptome (leichte Ausprägung)", hint: "F32.0, F33, F31.3" },
+        { id: "s_dep_mod", label: "6–7 depressive Symptome (mittelgradig, deutliche Alltagsprobleme)", hint: "F32.1, F33, F31.3" },
+        { id: "s_dep_all3", label: "Alle 3 Hauptsymptome + ≥ 4–5 Zusatzsymptome (≥ 8 Symptome, schwer)", hint: "F32.2, F32.3, F33, F31.4, F31.5" },
+        { id: "s_mania_mild", label: "Leicht gehobene/gereizte Stimmung, Energie↑, Schlaf↓, Gesprächigkeit (ohne schweren Einbruch)", hint: "F30.0, F31.0, F34.0" },
+        { id: "s_mania_full", label: "Stark gehobene/expansive Stimmung, Ideenflucht, Logorrhö, Enthemmung, Grössenideen", hint: "F30.1, F30.2, F31.1, F31.2, F31.6" }
+      ]
+    },
+    {
+      id: "sym_ang",
+      title: "😰 Symptome: Angst, Phobien & Zwang",
+      color: "#2563EB",
+      items: [
+        { id: "s_agora", label: "Angst & Vermeidung in ≥ 2 Situationen (Menschenmengen, ÖV, weite/alleinige Reisen; Flucht erschwert)", hint: "F40.00 / F40.01 (Hierarchieregel: Vorrang vor F41.0!)" },
+        { id: "s_social_fear", label: "Furcht vor prüfender Beobachtung / negativer Bewertung in kleineren Gruppen (Erröten, Zittern)", hint: "F40.1 Soziale Phobie" },
+        { id: "s_spec_phobia", label: "Angst streng auf umschriebenes Objekt / Situation begrenzt (Tiere, Höhe, Blut/Spritzen)", hint: "F40.2 Spezifische Phobie" },
+        { id: "s_panic", label: "Wiederkehrende vegetative Panikattacken (Herzrasen, Atemnot, Todes-/Kontrollverlustangst)", hint: "F41.0 (spontan) oder F40.01 (mit Agoraphobie)" },
+        { id: "s_gad", label: "Anhaltende frei flottierende Sorgen, motorische Anspannung & vegetative Übererregbarkeit", hint: "F41.1 Generalisierte Angststörung" },
+        { id: "s_ocd_thoughts", label: "Ich-dystone, als unsinnig erkannte eigene Zwangsgedanken/-impulse gegen Widerstand", hint: "F42.0 oder F42.2" },
+        { id: "s_ocd_acts", label: "Stereotype Zwangshandlungen/-rituale (Waschen, Kontrollieren, Zählen) gegen Widerstand", hint: "F42.1 oder F42.2" }
+      ]
+    },
+    {
+      id: "sym_som_bel",
+      title: "⚡ Symptome: Somatoform & Belastung / Trauma",
+      color: "#0D9488",
+      items: [
+        { id: "s_som_multi", label: "Multiple, wechselnde körperliche Beschwerden in verschiedenen Organsystemen", hint: "F45.0 Somatisierungsstörung (kein Vortäuschen)" },
+        { id: "s_hypochondria", label: "Hartnäckige Überzeugung / Angst vor schwerer Krankheit trotz negativer Befunde", hint: "F45.2 Hypochondrische Störung (inkl. Dysmorphophobie)" },
+        { id: "s_som_auto", label: "Vegetative Beschwerden streng auf EIN Organsystem beschränkt (Herz, GI, Atmung, Urogenital)", hint: "F45.3 Somatoforme autonome Funktionsstörung" },
+        { id: "s_som_pain", label: "Dominierender, quälender chronischer Schmerz i. Z. m. emotionalem Konflikt", hint: "F45.4 Anhaltende somatoforme Schmerzstörung" },
+        { id: "s_asr_daze", label: "Initiale Betäubung + rasch wechselnd Angst/Ärger/Rückzug/Überaktivität, evtl. Amnesie", hint: "F43.0 Akute Belastungsreaktion" },
+        { id: "s_ptsd_core", label: "Intrusionen / Flashbacks / Alpträume + Vermeidung / Numbing + Hyperarousal", hint: "F43.1 PTBS" },
+        { id: "s_adj_routine", label: "Affektive Symptome & beeinträchtigte Alltagsroutine nach Lebensveränderung", hint: "F43.2 Anpassungsstörung" }
+      ]
+    },
+    {
+      id: "sym_sub_ess",
+      title: "🍷🍽️ Symptome: Substanz (Alkohol) & Essstörungen",
+      color: "#DB2777",
+      items: [
+        { id: "s_alc_intox", label: "Akuter Alkoholrausch (Ataxie, Dysarthrie, Enthemmung, Foetor alcoholicus)", hint: "F10.0 Akute Alkoholintoxikation" },
+        { id: "s_alc_harm", label: "Nachweisliche körperliche/psychische Gesundheitsschädigung durch Alkohol (ohne Abhängigkeit)", hint: "F10.1 Schädlicher Gebrauch" },
+        { id: "s_alc_dep", label: "≥ 3 von 6 Abhängigkeitskriterien (Craving, Kontrollverlust, Entzug, Toleranz, Vernachlässigung, Weiterkonsum)", hint: "F10.2 Alkoholabhängigkeitssyndrom" },
+        { id: "s_alc_withdr", label: "Vegetativer Entzug nach Absetzen/Reduktion (Zittern, Schwitzen, Puls↑, Unruhe)", hint: "F10.3 oder F10.4" },
+        { id: "s_alc_delir", label: "Entzugsdelir (Desorientiertheit, optische/szenische Halluzinationen, Wahn, evtl. Krampfanfall)", hint: "F10.4 Delirium tremens" },
+        { id: "s_alc_psych", label: "Lebhafte Halluzinationen (Alkoholhalluzinose) / Wahn bei klarem Bewusstsein während/nach Konsum", hint: "F10.5 Psychotische Störung durch Alkohol" },
+        { id: "s_an_weight", label: "Selbst herbeigeführtes Untergewicht (BMI ≤ 17,5 / ≥ 15 % unter Norm) + Körperschemastörung + Amenorrhö", hint: "F50.00 oder F50.01" },
+        { id: "s_purging", label: "Aktive Gegenmassnahmen / Purging (Erbrechen, Laxanzien, Diuretika, Hungerperioden)", hint: "F50.01 (bei Untergewicht) oder F50.2 (meist Normalgewicht); schliesst F50.00 aus" },
+        { id: "s_binge", label: "Wiederkehrende Essattacken / Esszwang mit Kontrollverlust (meist Normalgewicht)", hint: "F50.2 Bulimia nervosa (oder F50.01 bei Untergewicht)" }
+      ]
+    },
+    {
+      id: "sym_ps_schiz_dem",
+      title: "🧩🧠 Symptome: Persönlichkeit, Schizophrenie & Demenz",
+      color: "#7C3AED",
+      items: [
+        { id: "s_ps_gen", label: "Situationsübergreifend unflexible Normabweichung (> 1 Bereich) + Leidensdruck/sozial nachteilig", hint: "Allgemeine PS-Kriterien (F60–F60.7)" },
+        { id: "s_ps_paranoid", label: "Durchgängiges Misstrauen, nachtragend, kränkbar, Deutung als Intrige, Eifersucht", hint: "F60.0 Paranoide PS (Cluster A)" },
+        { id: "s_ps_schizoid", label: "Emotionale Kühle/Distanz, einzelgängerisch, indifferent gegenüber Kontakten/Lob/Kritik", hint: "F60.1 Schizoide PS (Cluster A)" },
+        { id: "s_ps_dissocial", label: "Fehlendes Mitgefühl/Reue, Normverstösse/Manipulation, geringe Aggressionsschwelle", hint: "F60.2 Dissoziale PS (Cluster B)" },
+        { id: "s_ps_impulsive", label: "Impulsives Handeln ohne Konsequenzprüfung, Streitlust, Wut-/Gewaltausbrüche bei Kritik", hint: "F60.30 Emotional instabile PS, impulsiver Typ" },
+        { id: "s_ps_borderline", label: "Unklare Identität, innere Leere, Selbstverletzung/Suizidalität, instabile Beziehungen, Verlassensangst", hint: "F60.31 Emotional instabile PS, Borderline-Typ" },
+        { id: "s_ps_histrionic", label: "Dramatisierung, Selbstinszenierung, Aufmerksamkeitsbedürfnis, unangemessen verführerisch", hint: "F60.4 Histrionische PS (Cluster B)" },
+        { id: "s_ps_anankastic", label: "Perfektionismus, Detailversessenheit, starre Regeln/Pläne, Delegationsunfähigkeit, Zweifel", hint: "F60.5 Anankastische PS (Cluster C)" },
+        { id: "s_ps_anxious", label: "Minderwertigkeitsgefühl, extreme Angst vor Kritik/Ablehnung, soziales Vermeiden trotz Nähewunsch", hint: "F60.6 Ängstliche (vermeidende) PS (Cluster C)" },
+        { id: "s_ps_dependent", label: "Hilfloses Selbstbild, Unterordnung, Alltagsentscheidungen delegieren, Angst vor Alleinsein", hint: "F60.7 Abhängige (dependente) PS (Cluster C)" },
+        { id: "s_schiz_para", label: "Dauerhafter paranoider Wahn + akustische Halluzinationen (Stimmenhören)", hint: "F20.0 Paranoide Schizophrenie" },
+        { id: "s_schiz_hebe", label: "Affektveränderungen im Vordergrund (flach/unpassend, Kichern, Grimassieren, ziellos)", hint: "F20.1 Hebephrene Schizophrenie" },
+        { id: "s_schiz_kata", label: "Psychomotorische Extreme (Stupor/Mutismus ↔ Erregung, Haltungsstereotypien, Negativismus)", hint: "F20.2 Katatone Schizophrenie" },
+        { id: "s_dem_cog", label: "Abnahme von Gedächtnis UND Denken (höhere kortikale Funktionen) + Alltagsbeeinträchtigung", hint: "F00–F03 / F00.0 / F00.1 Demenz" },
+        { id: "s_dem_aprax", label: "Raschere Progression mit früher Aphasie, Agraphie, Alexie oder Apraxie", hint: "F00.0 Alzheimer-Demenz, früher Beginn (< 65 J.)" }
+      ]
+    }
+  ];
+
+  const FD_CRIT_MAP = {};
+  FD_SECTIONS.forEach(sec => sec.items.forEach(it => { FD_CRIT_MAP[it.id] = { ...it, secId: sec.id }; }));
+  const FD_TIME_IDS = new Set(FD_SECTIONS[0].items.map(i => i.id));
+
+  // Klinische Kriterien-Profile für alle 60 ICDdle-Diagnosen
+  // match: positive Kriterien, must: Kernkriterien (wenn auf 'no' gesetzt -> Ausschluss),
+  // forbid: Ausschlusskriterien (wenn auf 'yes' gesetzt -> Ausschluss),
+  // noSupports: Kriterien, die bei 'no' explizit für diese Diagnose sprechen (z. B. keine Psychose),
+  // times: kompatible Zeitkriterien
+  const FD_PROFILES = {
+    // 1. AFFEKTIV (17)
+    "F30.0": { match:["t_4d","c_first_ep","s_mania_mild"], must:["s_mania_mild"], forbid:["p_psychotic","p_schneider","c_prev_dep","c_prev_mania","e_severe_func","e_substance","e_organic"], noSupports:["p_psychotic","e_severe_func","c_prev_mania"], times:["t_4d","t_1w"] },
+    "F30.1": { match:["t_1w","c_first_ep","e_severe_func","s_mania_full"], must:["s_mania_full"], forbid:["p_psychotic","p_schneider","c_prev_dep","c_prev_mania","e_substance","e_organic"], noSupports:["p_psychotic","c_prev_mania"], times:["t_1w","t_2w","t_1m"] },
+    "F30.2": { match:["t_1w","c_first_ep","e_severe_func","p_psychotic","s_mania_full"], must:["s_mania_full","p_psychotic"], forbid:["c_prev_dep","c_prev_mania","e_substance","e_organic"], noSupports:["c_prev_mania"], times:["t_1w","t_2w","t_1m"] },
+    "F31.0": { match:["t_4d","c_prev_dep","c_prev_mania","s_mania_mild"], must:["s_mania_mild"], forbid:["p_psychotic","p_schneider","c_first_ep","e_severe_func"], noSupports:["p_psychotic","e_severe_func"], times:["t_4d","t_1w"] },
+    "F31.1": { match:["t_1w","c_prev_dep","c_prev_mania","e_severe_func","s_mania_full"], must:["s_mania_full"], forbid:["p_psychotic","p_schneider","c_first_ep"], noSupports:["p_psychotic"], times:["t_1w","t_2w","t_1m"] },
+    "F31.2": { match:["t_1w","c_prev_dep","c_prev_mania","e_severe_func","p_psychotic","s_mania_full"], must:["s_mania_full","p_psychotic"], forbid:["c_first_ep"], noSupports:[], times:["t_1w","t_2w","t_1m"] },
+    "F31.3": { match:["t_2w","c_prev_mania","s_dep_main2","s_dep_mild","s_dep_mod"], must:["c_prev_mania","s_dep_main2"], forbid:["p_psychotic","c_first_ep","s_dep_all3"], noSupports:["p_psychotic"], times:["t_2w","t_1m","t_3m","t_6m"] },
+    "F31.4": { match:["t_2w","c_prev_mania","e_severe_func","s_dep_main2","s_dep_all3"], must:["c_prev_mania","s_dep_all3"], forbid:["p_psychotic","c_first_ep"], noSupports:["p_psychotic"], times:["t_2w","t_1m","t_3m","t_6m"] },
+    "F31.5": { match:["t_2w","c_prev_mania","e_severe_func","p_psychotic","s_dep_main2","s_dep_all3"], must:["c_prev_mania","s_dep_all3","p_psychotic"], forbid:["c_first_ep"], noSupports:[], times:["t_2w","t_1m","t_3m","t_6m"] },
+    "F31.6": { match:["t_2w","c_prev_dep","c_prev_mania","c_mixed_switch","s_mania_full","s_dep_main2"], must:["c_mixed_switch"], forbid:["c_first_ep"], noSupports:[], times:["t_2w","t_1m","t_3m"] },
+    "F32.0": { match:["t_2w","c_first_ep","s_dep_main2","s_dep_mild"], must:["s_dep_main2"], forbid:["p_psychotic","c_prev_dep","c_prev_mania","s_dep_all3","s_mania_full"], noSupports:["p_psychotic","c_prev_mania","c_prev_dep"], times:["t_2w","t_1m","t_3m","t_6m"] },
+    "F32.1": { match:["t_2w","c_first_ep","s_dep_main2","s_dep_mod"], must:["s_dep_main2"], forbid:["p_psychotic","c_prev_dep","c_prev_mania","s_dep_all3","s_mania_full"], noSupports:["p_psychotic","c_prev_mania","c_prev_dep"], times:["t_2w","t_1m","t_3m","t_6m"] },
+    "F32.2": { match:["t_2w","c_first_ep","e_severe_func","s_dep_main2","s_dep_all3"], must:["s_dep_all3"], forbid:["p_psychotic","c_prev_dep","c_prev_mania","s_mania_full"], noSupports:["p_psychotic","c_prev_mania","c_prev_dep"], times:["t_2w","t_1m","t_3m","t_6m"] },
+    "F32.3": { match:["t_2w","c_first_ep","e_severe_func","p_psychotic","s_dep_main2","s_dep_all3"], must:["s_dep_all3","p_psychotic"], forbid:["c_prev_dep","c_prev_mania","s_mania_full"], noSupports:["c_prev_mania","c_prev_dep"], times:["t_2w","t_1m","t_3m","t_6m"] },
+    "F33.0–F33.3": { match:["t_2w","c_prev_dep","s_dep_main2","s_dep_mild","s_dep_mod","s_dep_all3","p_psychotic"], must:["c_prev_dep","s_dep_main2"], forbid:["c_prev_mania","c_first_ep","s_mania_full","s_mania_mild"], noSupports:["c_prev_mania"], times:["t_2w","t_1m","t_3m","t_6m","t_2y"] },
+    "F34.0": { match:["t_2y","c_subthresh","c_mixed_switch","s_mania_mild"], must:["c_subthresh"], forbid:["p_psychotic","s_mania_full","s_dep_all3"], noSupports:["p_psychotic"], times:["t_6m","t_2y","t_youth"] },
+    "F34.1": { match:["t_2y","c_subthresh","s_dep_mild"], must:["c_subthresh"], forbid:["p_psychotic","c_prev_mania","s_mania_full","s_mania_mild","s_dep_all3"], noSupports:["p_psychotic","c_prev_mania"], times:["t_2y","t_6m"] },
+
+    // 2. ANGST (6)
+    "F40.00": { match:["t_1m","t_3m","t_6m","s_agora"], must:["s_agora"], forbid:["s_panic","p_psychotic"], noSupports:["s_panic","p_psychotic"], times:["t_1m","t_3m","t_6m","t_2y"] },
+    "F40.01": { match:["t_1m","t_3m","t_6m","s_agora","s_panic"], must:["s_agora","s_panic"], forbid:["p_psychotic"], noSupports:["p_psychotic"], times:["t_1m","t_3m","t_6m","t_2y"] },
+    "F40.1": { match:["t_1m","t_3m","t_6m","s_social_fear"], must:["s_social_fear"], forbid:["p_psychotic"], noSupports:["p_psychotic"], times:["t_1m","t_3m","t_6m","t_2y","t_youth"] },
+    "F40.2": { match:["t_1m","t_3m","t_6m","s_spec_phobia"], must:["s_spec_phobia"], forbid:["p_psychotic"], noSupports:["p_psychotic"], times:["t_1m","t_3m","t_6m","t_2y","t_youth"] },
+    "F41.0": { match:["t_1m","s_panic"], must:["s_panic"], forbid:["s_agora","p_psychotic","e_organic"], noSupports:["s_agora","p_psychotic"], times:["t_1m","t_3m","t_6m"] },
+    "F41.1": { match:["t_1m","t_3m","t_6m","s_gad"], must:["s_gad"], forbid:["p_psychotic"], noSupports:["p_psychotic"], times:["t_2w","t_1m","t_3m","t_6m","t_2y"] },
+
+    // 3. ZWANG (3)
+    "F42.0": { match:["t_2w","t_1m","t_3m","t_6m","s_ocd_thoughts"], must:["s_ocd_thoughts"], forbid:["s_ocd_acts","p_psychotic"], noSupports:["s_ocd_acts","p_psychotic"], times:["t_2w","t_1m","t_3m","t_6m","t_2y"] },
+    "F42.1": { match:["t_2w","t_1m","t_3m","t_6m","s_ocd_acts"], must:["s_ocd_acts"], forbid:["s_ocd_thoughts","p_psychotic"], noSupports:["s_ocd_thoughts","p_psychotic"], times:["t_2w","t_1m","t_3m","t_6m","t_2y"] },
+    "F42.2": { match:["t_2w","t_1m","t_3m","t_6m","s_ocd_thoughts","s_ocd_acts"], must:["s_ocd_thoughts","s_ocd_acts"], forbid:["p_psychotic"], noSupports:["p_psychotic"], times:["t_2w","t_1m","t_3m","t_6m","t_2y"] },
+
+    // 4. SOMATOFORM (4)
+    "F45.0": { match:["t_2y","e_med_unexpl","s_som_multi"], must:["e_med_unexpl","s_som_multi"], forbid:["e_organic","p_psychotic"], noSupports:["e_organic","p_psychotic"], times:["t_2y","t_6m"] },
+    "F45.2": { match:["t_6m","e_med_unexpl","s_hypochondria"], must:["s_hypochondria"], forbid:["p_psychotic"], noSupports:["e_organic","p_psychotic"], times:["t_6m","t_2y","t_3m"] },
+    "F45.3": { match:["t_3m","t_6m","e_med_unexpl","s_som_auto"], must:["e_med_unexpl","s_som_auto"], forbid:["e_organic","p_psychotic"], noSupports:["e_organic","p_psychotic"], times:["t_1m","t_3m","t_6m","t_2y"] },
+    "F45.4": { match:["t_6m","e_med_unexpl","s_som_pain"], must:["s_som_pain"], forbid:["p_psychotic"], noSupports:["e_organic","p_psychotic"], times:["t_6m","t_2y"] },
+
+    // 5. BELASTUNG (3)
+    "F43.0": { match:["t_acute_3d","c_post_trigger","e_trauma_ext","s_asr_daze"], must:["s_asr_daze"], forbid:["t_2w","t_1m","t_3m","t_6m","t_2y","t_youth"], noSupports:[], times:["t_acute_3d"] },
+    "F43.1": { match:["t_1m","t_3m","t_6m","c_post_trigger","e_trauma_ext","s_ptsd_core"], must:["e_trauma_ext","s_ptsd_core"], forbid:["t_acute_3d"], noSupports:[], times:["t_1m","t_3m","t_6m","t_2y"] },
+    "F43.2": { match:["t_1m","t_3m","c_post_trigger","e_life_change","s_adj_routine"], must:["e_life_change","s_adj_routine"], forbid:["e_trauma_ext","t_acute_3d","s_ptsd_core"], noSupports:["e_trauma_ext"], times:["t_2w","t_1m","t_3m","t_6m"] },
+
+    // 6. SUBSTANZ (6)
+    "F10.0": { match:["t_acute_3d","e_substance","e_clouded","s_alc_intox"], must:["e_substance","s_alc_intox"], forbid:["t_2y","t_youth"], noSupports:[], times:["t_acute_3d"] },
+    "F10.1": { match:["t_1m","t_3m","t_6m","e_substance","s_alc_harm"], must:["e_substance","s_alc_harm"], forbid:["s_alc_dep"], noSupports:["s_alc_dep"], times:["t_1m","t_3m","t_6m","t_2y"] },
+    "F10.2": { match:["t_1m","t_3m","t_6m","t_2y","e_substance","s_alc_dep","s_alc_withdr"], must:["e_substance","s_alc_dep"], forbid:["t_acute_3d"], noSupports:[], times:["t_1m","t_3m","t_6m","t_2y"] },
+    "F10.3": { match:["t_acute_3d","c_post_trigger","e_substance","s_alc_withdr"], must:["e_substance","s_alc_withdr"], forbid:["e_clouded","s_alc_delir","p_psychotic"], noSupports:["e_clouded","p_psychotic"], times:["t_acute_3d","t_4d"] },
+    "F10.4": { match:["t_acute_3d","c_post_trigger","e_substance","e_clouded","p_psychotic","s_alc_withdr","s_alc_delir"], must:["e_substance","s_alc_delir"], forbid:[], noSupports:[], times:["t_acute_3d","t_4d"] },
+    "F10.5": { match:["t_1m","e_substance","p_psychotic","s_alc_psych"], must:["e_substance","p_psychotic","s_alc_psych"], forbid:["e_clouded"], noSupports:["e_clouded"], times:["t_acute_3d","t_4d","t_1w","t_2w","t_1m"] },
+
+    // 7. ESSSTÖRUNG (3)
+    "F50.00": { match:["t_3m","t_6m","t_2y","s_an_weight"], must:["s_an_weight"], forbid:["s_purging","s_binge"], noSupports:["s_purging","s_binge"], times:["t_1m","t_3m","t_6m","t_2y"] },
+    "F50.01": { match:["t_3m","t_6m","t_2y","s_an_weight","s_purging","s_binge"], must:["s_an_weight","s_purging"], forbid:[], noSupports:[], times:["t_1m","t_3m","t_6m","t_2y"] },
+    "F50.2": { match:["t_3m","t_6m","t_2y","s_binge","s_purging"], must:["s_binge","s_purging"], forbid:["s_an_weight"], noSupports:["s_an_weight"], times:["t_3m","t_6m","t_2y"] },
+
+    // 8. PERSÖNLICHKEIT (10)
+    "F60": { match:["t_youth","t_2y","s_ps_gen"], must:["s_ps_gen"], forbid:["e_organic","e_substance","t_acute_3d"], noSupports:["e_organic","e_substance"], times:["t_youth","t_2y"] },
+    "F60.0": { match:["t_youth","t_2y","s_ps_gen","s_ps_paranoid"], must:["s_ps_paranoid"], forbid:["e_organic","e_substance","p_schneider","t_acute_3d"], noSupports:["e_organic","e_substance","p_psychotic"], times:["t_youth","t_2y"] },
+    "F60.1": { match:["t_youth","t_2y","s_ps_gen","s_ps_schizoid"], must:["s_ps_schizoid"], forbid:["e_organic","e_substance","p_schneider","t_acute_3d"], noSupports:["e_organic","e_substance","p_psychotic"], times:["t_youth","t_2y"] },
+    "F60.2": { match:["t_youth","t_2y","s_ps_gen","s_ps_dissocial"], must:["s_ps_dissocial"], forbid:["e_organic","e_substance","t_acute_3d"], noSupports:["e_organic","e_substance"], times:["t_youth","t_2y"] },
+    "F60.30": { match:["t_youth","t_2y","s_ps_gen","s_ps_impulsive"], must:["s_ps_impulsive"], forbid:["e_organic","e_substance","t_acute_3d"], noSupports:["e_organic","e_substance"], times:["t_youth","t_2y"] },
+    "F60.31": { match:["t_youth","t_2y","s_ps_gen","s_ps_impulsive","s_ps_borderline"], must:["s_ps_borderline"], forbid:["e_organic","e_substance","t_acute_3d"], noSupports:["e_organic","e_substance"], times:["t_youth","t_2y"] },
+    "F60.4": { match:["t_youth","t_2y","s_ps_gen","s_ps_histrionic"], must:["s_ps_histrionic"], forbid:["e_organic","e_substance","t_acute_3d"], noSupports:["e_organic","e_substance"], times:["t_youth","t_2y"] },
+    "F60.5": { match:["t_youth","t_2y","s_ps_gen","s_ps_anankastic"], must:["s_ps_anankastic"], forbid:["e_organic","e_substance","t_acute_3d"], noSupports:["e_organic","e_substance","s_ocd_thoughts"], times:["t_youth","t_2y"] },
+    "F60.6": { match:["t_youth","t_2y","s_ps_gen","s_ps_anxious"], must:["s_ps_anxious"], forbid:["e_organic","e_substance","t_acute_3d"], noSupports:["e_organic","e_substance"], times:["t_youth","t_2y"] },
+    "F60.7": { match:["t_youth","t_2y","s_ps_gen","s_ps_dependent"], must:["s_ps_dependent"], forbid:["e_organic","e_substance","t_acute_3d"], noSupports:["e_organic","e_substance"], times:["t_youth","t_2y"] },
+
+    // 9. SCHIZOPHRENIE (5)
+    "F20": { match:["t_1m","t_3m","t_6m","p_psychotic","p_schneider","p_schiz_5_8","e_severe_func"], must:["p_psychotic"], forbid:["e_organic","e_substance","e_clouded","t_acute_3d","t_4d","t_1w","t_2w"], noSupports:["e_organic","e_substance","e_clouded"], times:["t_1m","t_3m","t_6m","t_2y"] },
+    "F20.0": { match:["t_1m","t_3m","t_6m","p_psychotic","p_schneider","s_schiz_para"], must:["p_psychotic","s_schiz_para"], forbid:["e_organic","e_substance","e_clouded","t_acute_3d","t_4d","t_1w","t_2w"], noSupports:["e_organic","e_substance"], times:["t_1m","t_3m","t_6m","t_2y"] },
+    "F20.1": { match:["t_1m","t_3m","t_6m","p_psychotic","p_schiz_5_8","s_schiz_hebe"], must:["s_schiz_hebe"], forbid:["e_organic","e_substance","e_clouded","t_acute_3d","t_4d","t_1w","t_2w"], noSupports:["e_organic","e_substance"], times:["t_1m","t_3m","t_6m","t_2y"] },
+    "F20.2": { match:["t_1m","t_3m","t_6m","p_psychotic","p_schiz_5_8","s_schiz_kata"], must:["s_schiz_kata"], forbid:["e_organic","e_substance","e_clouded","t_acute_3d","t_4d","t_1w","t_2w"], noSupports:["e_organic","e_substance"], times:["t_1m","t_3m","t_6m","t_2y"] },
+    "F20.3": { match:["t_1m","t_3m","t_6m","p_psychotic","p_schneider","p_schiz_5_8"], must:["p_psychotic"], forbid:["e_organic","e_substance","e_clouded","t_acute_3d","t_4d","t_1w","t_2w"], noSupports:["e_organic","e_substance"], times:["t_1m","t_3m","t_6m","t_2y"] },
+
+    // 10. DEMENZ (3)
+    "F00–F03": { match:["t_6m","t_2y","e_organic","e_severe_func","s_dem_cog","c_gradual_prog"], must:["s_dem_cog"], forbid:["e_clouded","t_acute_3d","t_4d","t_1w","t_2w","t_1m","t_3m"], noSupports:["e_clouded"], times:["t_6m","t_2y"] },
+    "F00.0": { match:["t_6m","t_2y","e_organic","e_severe_func","c_gradual_prog","e_age_lt65","s_dem_cog","s_dem_aprax"], must:["s_dem_cog","e_age_lt65"], forbid:["e_clouded","t_acute_3d","t_4d","t_1w","t_2w","t_1m","t_3m"], noSupports:["e_clouded"], times:["t_6m","t_2y"] },
+    "F00.1": { match:["t_6m","t_2y","e_organic","e_severe_func","c_gradual_prog","s_dem_cog"], must:["s_dem_cog"], forbid:["e_clouded","e_age_lt65","t_acute_3d","t_4d","t_1w","t_2w","t_1m","t_3m"], noSupports:["e_clouded","e_age_lt65"], times:["t_6m","t_2y"] }
+  };
+
+  // Klinische Differentialdiagnosen (DD) & wahrscheinliche Komorbiditäten pro Diagnose / Gruppe
+  const FD_DD_EXACT = {
+    "F30.0": [
+      { code:"F30.1", why:"Abgrenzung über Schweregrad & Dauer: Manie ≥ 1 Woche mit schwerem beruflichem/sozialem Einbruch; Hypomanie ≥ 4 Tage ohne schweren Einbruch." },
+      { code:"F31.0", why:"Vorgeschichte prüfen: Sobald früher bereits eine affektive Episode vorlag, ist es F31.0 statt F30.0." },
+      { code:"F34.0", why:"Zyklothymia verläuft chronisch unterhalb der vollen Episodenschwelle mit anhaltender Stimmungsinstabilität." }
+    ],
+    "F30.1": [
+      { code:"F30.0", why:"Hypomanie dauert ≥ 4 Tage ohne schweren Funktionsverlust." },
+      { code:"F30.2", why:"Bei Wahn, Halluzinationen oder manischem Stupor → F30.2 (Manie mit psychotischen Symptomen)." },
+      { code:"F31.1", why:"Bei früherer affektiver Episode in der Anamnese (auch frühere Manie/Depression) → F31.1." }
+    ],
+    "F30.2": [
+      { code:"F20.0", why:"Affektive Stimmung (Euphorie/Grössenideen, stimmungskongruenter Wahn) vs. Schneider-Erstrangsymptome über ≥ 1 Monat ohne primär affektive Episode." },
+      { code:"F31.2", why:"Bei früherer affektiver Episode → F31.2." },
+      { code:"F10.5", why:"Substanzinduzierte Psychose bzw. Intoxikation immer ausschliessen." }
+    ],
+    "F31.0": [
+      { code:"F30.0", why:"F30.0 nur bei erstmaliger Episode ohne affektive Vorgeschichte." },
+      { code:"F31.1", why:"Schwere Funktionsstörung & ≥ 1 Woche Dauer → F31.1." },
+      { code:"F34.0", why:"Zyklothymia erreicht nie die volle Episodenschwelle." }
+    ],
+    "F31.1": [
+      { code:"F31.2", why:"Psychotische Symptome (Wahn/Halluzinationen) aktiv explorieren." },
+      { code:"F31.6", why:"Bei gleichzeitigem Auftreten/raschem Wechsel depressiver & manischer Symptome ≥ 2 Wochen → F31.6." },
+      { code:"F20.0", why:"Abgrenzung gegen Schizophrenie über Episodenverlauf & primär affektive Symptomatik." }
+    ],
+    "F31.2": [
+      { code:"F20.0", why:"Verlauf & Schneider-Erstrangsymptome prüfen (Schizophrenie ≥ 1 Mon. unabhängig von Stimmungsepisoden)." },
+      { code:"F30.2", why:"Ohne frühere affektive Episode wäre es F30.2." },
+      { code:"F31.6", why:"Gleichzeitige schwere depressive Symptome über ≥ 2 Wochen → gemischte Episode F31.6." }
+    ],
+    "F31.3": [
+      { code:"F32.1", why:"Frühere (Hypo-)Manie gezielt erfragen – wird im Depressions-Querschnitt häufig übersehen!" },
+      { code:"F33.0–F33.3", why:"Rezidivierende Depression setzt voraus, dass NIE eine Manie/Hypomanie auftrat." },
+      { code:"F31.4", why:"Symptomzahl prüfen: alle 3 Hauptsymptome + ≥ 4–5 Zusatzsymptome → F31.4." }
+    ],
+    "F31.4": [
+      { code:"F31.5", why:"Schuld-, Verarmungs-, hypochondrischen Wahn oder Stupor aktiv ausschliessen." },
+      { code:"F32.2", why:"Bei fehlender bipolarer Vorgeschichte → F32.2 (bzw. F33 bei rezidivierender Depression)." },
+      { code:"F31.6", why:"Rascher Wechsel mit manischen Symptomen ≥ 2 Wochen → F31.6." }
+    ],
+    "F31.5": [
+      { code:"F32.3", why:"Ohne frühere (Hypo-)Manie → F32.3." },
+      { code:"F20.0", why:"Wahn bei F31.5 typischerweise synthym (Schuld-/Verarmungswahn) und streng episodenabhängig." }
+    ],
+    "F31.6": [
+      { code:"F60.31", why:"Borderline-Affektinstabilität ist situativ/reaktiv und überdauernd seit Jugend, nicht episodisch ≥ 2 Wochen." },
+      { code:"F31.1", why:"Rein manische Symptomatik ohne ausgeprägte depressive Elemente → F31.1." }
+    ],
+    "F32.0": [
+      { code:"F43.2", why:"Anpassungsstörung beginnt ≤ 1 Mon. nach Lebensveränderung und erreicht meist nicht die vollen Depressionskriterien." },
+      { code:"F34.1", why:"Dysthymia dauert ≥ 2 Jahre leichtgradig unterhalb der Episodenschwelle." },
+      { code:"F32.1", why:"Symptomzahl exakt auszählen (4–5 = leicht vs. 6–7 = mittelgradig)." }
+    ],
+    "F32.1": [
+      { code:"F32.2", why:"Alle 3 Hauptsymptome + ≥ 4–5 Zusatzsymptome (≥ 8 gesamt) → schwere Episode F32.2." },
+      { code:"F33.0–F33.3", why:"Frühere depressive Episoden erfragen → dann F33 statt F32." },
+      { code:"F31.3", why:"Frühere (Hypo-)Manie unbedingt ausschliessen!" }
+    ],
+    "F32.2": [
+      { code:"F32.3", why:"Psychotische Symptome (Schuld-/Verarmungswahn, Halluzinationen, Stupor) aktiv abklären." },
+      { code:"F31.4", why:"Bipolare Vorgeschichte (frühere Hypomanie/Manie) ausschliessen." },
+      { code:"F00–F03", why:"Im höheren Alter depressive Pseudodemenz vs. echte Demenz (> 6 Monate, progredient) abgrenzen." }
+    ],
+    "F32.3": [
+      { code:"F20.0", why:"Synthymer Wahn (Schuld/Verarmung/Krankheit) eingebettet in schwere Depression vs. Schneider-Erstrang über ≥ 1 Monat." },
+      { code:"F31.5", why:"Frühere (Hypo-)Manie ausschliessen." }
+    ],
+    "F33.0–F33.3": [
+      { code:"F31.3", why:"Sobald jemals eine Manie/Hypomanie vorlag, gilt F31 statt F33." },
+      { code:"F34.1", why:"Chronische leichte Verstimmung ≥ 2 Jahre ohne volle Episoden → Dysthymia (Double Depression möglich!)." },
+      { code:"F32.1", why:"F32 nur bei der allerersten depressiven Episode." }
+    ],
+    "F34.0": [
+      { code:"F31.0", why:"Bei Erreichen voller hypomanischer/depressiver Episoden → bipolare Störung F31." },
+      { code:"F60.31", why:"Borderline zeigt Identitätsstörung, Verlassensangst und Selbstverletzung zusätzlich zur Affektinstabilität." }
+    ],
+    "F34.1": [
+      { code:"F32.0", why:"Volle Episode ≥ 2 Wochen mit ≥ 4 Symptomen → F32 (bzw. Double Depression bei F34.1 + F32/F33)." },
+      { code:"F43.2", why:"Längere depressive Anpassungsstörung (F43.21 ≤ 2 J.) ist direkt an Lebensveränderung gekoppelt." }
+    ],
+    "F40.00": [
+      { code:"F40.01", why:"Bei zusätzlichen Panikattacken → F40.01 (Agoraphobie mit Panikstörung)." },
+      { code:"F40.1", why:"Soziale Phobie = Angst vor negativer Bewertung in kleineren Gruppen (nicht Flucht/Hilfe in anonymen Menschenmengen)." },
+      { code:"F40.2", why:"Spezifische Phobie ist streng auf ein einzelnes Objekt/eine Situation begrenzt." }
+    ],
+    "F40.01": [
+      { code:"F41.0", why:"Hierarchieregel ICD-10: Agoraphobie hat Vorrang vor isolierter Panikstörung (F41.0 nur ohne Phobie!)." },
+      { code:"F40.00", why:"Ohne Panikattacken → F40.00." }
+    ],
+    "F40.1": [
+      { code:"F60.6", why:"Ängstlich-vermeidende PS ist tiefgreifender, seit Jugend stabil und betrifft das gesamte Selbstbild (Minderwertigkeit)." },
+      { code:"F40.00", why:"Bei Agoraphobie stehen Flucht/Hilfe in öffentlichen Situationen im Vordergrund, nicht soziale Bewertung." }
+    ],
+    "F40.2": [
+      { code:"F40.00", why:"Agoraphobie betrifft ≥ 2 typische Flucht-/Vermeidungssituationen." },
+      { code:"F43.1", why:"Nach Extremtrauma mit Flashbacks/Hyperarousal → PTBS statt isolierter Phobie." }
+    ],
+    "F41.0": [
+      { code:"F40.01", why:"Hierarchieregel: Sobald agoraphobische Vermeidung (≥ 2 Situationen) vorliegt → F40.01!" },
+      { code:"F41.1", why:"GAS = anhaltende frei flottierende Sorgen, keine plötzlich anfallsartigen Panikspitzen." },
+      { code:"F45.3", why:"Bei somatoformer autonomer Funktionsstörung stehen dauerhafte Organbeschwerden ohne akute Todesangst-Attacken im Vordergrund." }
+    ],
+    "F41.1": [
+      { code:"F32.1", why:"Bei Depression stehen gedrückte Stimmung, Freud- und Antriebsverlust im Vordergrund (nicht primär Sorgen/Spannung)." },
+      { code:"F41.0", why:"Panikstörung verläuft episodisch-paroxysmal mit angstfreien Intervallen." },
+      { code:"F45.2", why:"Bei Hypochondrie drehen sich die Sorgen primär um eine schwere körperliche Krankheit." }
+    ],
+    "F42.0": [
+      { code:"F42.2", why:"Bei zusätzlichen Zwangsritualen → F42.2 (häufigste Form ~75 %)." },
+      { code:"F20.0", why:"Zwangsgedanken werden als EIGENE, unsinnige Gedanken erlebt (ich-dyston) – keine fremdgemachte Gedankeneingebung!" },
+      { code:"F32.1", why:"Depressives Grübeln ist ich-synton und thematisch stimmungskongruent (Schuld, Wertlosigkeit)." }
+    ],
+    "F42.1": [
+      { code:"F42.2", why:"Bei begleitenden Zwangsgedanken → F42.2." },
+      { code:"F60.5", why:"Anankastische PS ist ich-syntoner Perfektionismus/Regelhaftigkeit ohne echte Zwangsrituale gegen Widerstand." }
+    ],
+    "F42.2": [
+      { code:"F60.5", why:"Perfektionismus & Kontrolle ich-synton ab Jugend (F60.5) vs. ich-dystone Zwänge gegen Widerstand (F42.2)." },
+      { code:"F20.0", why:"Einsicht / Ich-Dystonie prüfen vs. wahnhafte Überzeugung bzw. Ich-Störungen." },
+      { code:"F45.2", why:"Krankheitsangst ohne typische Zwangsrituale → F45.2 (in ICD-11 neu im Zwangskapitel 6B23)." }
+    ],
+    "F45.0": [
+      { code:"F45.3", why:"F45.3 betrifft nur EIN vegetatives Organsystem; F45.0 multiple wechselnde Organsysteme über ≥ 2 Jahre." },
+      { code:"F45.2", why:"Bei Hypochondrie dominiert die Angst vor einer konkreten schweren Krankheit, nicht die Vielfalt der Symptome." },
+      { code:"F45.4", why:"Bei F45.4 dominiert ausschliesslich ein anhaltender quälender Schmerz." }
+    ],
+    "F45.2": [
+      { code:"F32.3", why:"Hypochondrischer Wahn bei schwerer Depression ist unkorrigierbar wahnhaft und episodenabhängig." },
+      { code:"F41.1", why:"GAS betrifft Sorgen über viele Lebensbereiche, nicht fokussiert auf schwere Krankheit." },
+      { code:"F42.0", why:"Abgrenzung zu zwanghaften Krankheitsgedanken (in ICD-11 wandert Hypochondrie als 6B23 ins Zwangskapitel)." }
+    ],
+    "F45.3": [
+      { code:"F45.0", why:"Multiple wechselnde Organsysteme ≥ 2 Jahre → Somatisierungsstörung F45.0." },
+      { code:"F41.0", why:"Anfallsartige Todesangst mit akutem Vegetativum → Panikstörung F41.0." }
+    ],
+    "F45.4": [
+      { code:"F45.0", why:"Multiple wechselnde körperliche Symptome neben Schmerz → F45.0." },
+      { code:"F32.1", why:"Schmerz als somatisches Begleitsymptom einer depressiven Episode abklären." }
+    ],
+    "F43.0": [
+      { code:"F43.1", why:"Zeitkriterium! F43.0 beginnt Min.–Std. und klingt ≤ 3 Tage ab; PTBS dauert > 1 Monat mit Intrusionen/Vermeidung/Hyperarousal." },
+      { code:"F43.2", why:"Anpassungsstörung folgt auf Lebensveränderung (kein Extremtrauma), beginnt ≤ 1 Mon., dauert meist ≤ 6 Mon." }
+    ],
+    "F43.1": [
+      { code:"F43.0", why:"Dauer ≤ 3 Tage unmittelbar nach Ereignis → Akute Belastungsreaktion F43.0." },
+      { code:"F43.2", why:"Ohne Extremtrauma / ohne Intrusionen-Trias → Anpassungsstörung F43.2." },
+      { code:"F60.31", why:"Bei chronischer Traumatisierung vs. Borderline: Identitätsstörung & Verlassensangst prüfen (ICD-11: Komplexe PTBS 6B41)." }
+    ],
+    "F43.2": [
+      { code:"F32.0", why:"Sobald volle Kriterien einer depressiven Episode (≥ 2 Wo., ≥ 4 Symptome) erfüllt sind, hat F32 Vorrang!" },
+      { code:"F43.1", why:"Nach Extremtrauma mit Flashbacks/Hyperarousal > 1 Monat → PTBS F43.1." },
+      { code:"F43.0", why:"Beginn Min.–Std., Dauer ≤ 3 Tage → F43.0." }
+    ],
+    "F10.0": [
+      { code:"F10.4", why:"Delirium tremens tritt im Entzug (2–3 Tage nach Stopp) mit vegetativem Entzug auf, nicht im akuten Rausch." },
+      { code:"F10.2", why:"Prüfen, ob hinter der akuten Intoxikation bereits eine Alkoholabhängigkeit (≥ 3/6 Kriterien) steht." }
+    ],
+    "F10.1": [
+      { code:"F10.2", why:"Sobald ≥ 3 von 6 Abhängigkeitskriterien (Craving, Kontrollverlust, Toleranz, Entzug) ≥ 1 Monat vorliegen → F10.2!" }
+    ],
+    "F10.2": [
+      { code:"F10.1", why:"Schädlicher Gebrauch nur ohne Erfüllung der 3/6 Abhängigkeitskriterien." },
+      { code:"F10.3", why:"Aktuelles akutes Entzugssyndrom zusätzlich als F10.3 (oder F10.4 mit Delir) kodieren." }
+    ],
+    "F10.3": [
+      { code:"F10.4", why:"Sobald Desorientiertheit, Halluzinationen, Wahn oder Krampfanfälle hinzukommen → F10.4 (Notfall!)." },
+      { code:"F41.0", why:"Vegetative Symptome (Zittern, Schwitzen, Puls↑) im zeitlichen Zusammenhang mit Alkoholreduktion prüfen." }
+    ],
+    "F10.4": [
+      { code:"F10.5", why:"Alkoholhalluzinose (F10.5) verläuft bei KLAREM Bewusstsein & erhaltener Orientierung; Delir (F10.4) mit Bewusstseinstrübung/Desorientiertheit!" },
+      { code:"F00–F03", why:"Demenz verläuft chronisch (> 6 Mon.) bei ungetrübtem Bewusstsein; Delir akut mit fluktuierender Bewusstseinstrübung." }
+    ],
+    "F10.5": [
+      { code:"F20.0", why:"Zeitlicher Zusammenhang mit Alkoholkonsum & Rückgang meist ≤ 1 Monat bei Abstinenz vs. primäre Schizophrenie." },
+      { code:"F10.4", why:"Bewusstsein und Orientierung sind bei F10.5 klar (kein Delir)." }
+    ],
+    "F50.00": [
+      { code:"F50.01", why:"Sobald aktives Purging (Erbrechen, Laxanzien) oder Essanfälle hinzukommen → F50.01." },
+      { code:"F32.2", why:"Gewichtsverlust bei Depression ohne Körperschemastörung und ohne absichtliche Gewichtsreduktion." }
+    ],
+    "F50.01": [
+      { code:"F50.2", why:"Gewichtskriterium entscheidet! BMI ≤ 17,5 (≥ 15 % Untergewicht) → Anorexie F50.01; Normalgewicht → Bulimie F50.2." },
+      { code:"F50.00", why:"Ohne aktive Purging-Massnahmen → F50.00." }
+    ],
+    "F50.2": [
+      { code:"F50.01", why:"Bei Untergewicht (BMI ≤ 17,5) + Amenorrhö hat Anorexia nervosa (Purging-Typ F50.01) Vorrang." },
+      { code:"F60.31", why:"Impulsive Essanfälle können auch im Rahmen einer Borderline-PS auftreten (Komorbidität häufig!)." }
+    ],
+    "F60": [
+      { code:"F34.1", why:"Affektive Störungen verlaufen episodisch oder stimmungsfokussiert, nicht als situationsübergreifendes Persönlichkeitsmuster in > 1 Bereich ab Jugend." },
+      { code:"F00–F03", why:"Organische Hirnerkrankung / Wesensänderung immer ausschliessen (Kriterium 6)." }
+    ],
+    "F60.0": [
+      { code:"F20.0", why:"Paranoide PS zeigt durchgängiges Misstrauen ohne echten unkorrigierbaren Wahn oder Halluzinationen." },
+      { code:"F60.1", why:"Schizoide PS ist emotional kühl/indifferent, nicht feindselig-misstrauisch." }
+    ],
+    "F60.1": [
+      { code:"F60.6", why:"Ängstliche PS sehnt sich nach Nähe und meidet nur aus Ablehnungsangst; Schizoide PS ist wirklich indifferent gegenüber Kontakten." },
+      { code:"F20.1", why:"Schizophrenie zeigt produktive Symptome/Knick in der Lebenslinie." }
+    ],
+    "F60.2": [
+      { code:"F60.30", why:"Impulsiver Typ handelt unkontrolliert-aggressiv ohne kalte instrumentelle Manipulation/Reuelosigkeit." },
+      { code:"F10.2", why:"Dissoziales Verhalten rein zur Substanzbeschaffung vs. durchgängiges Muster seit Jugend." }
+    ],
+    "F60.30": [
+      { code:"F60.31", why:"Borderline-Typ (F60.31) umfasst zusätzlich Identitätsstörung, chronische Leere, Selbstverletzung & Verlassensangst." },
+      { code:"F60.2", why:"Bei fehlendem Mitgefühl & fehlender Reue bei Normverstössen → F60.2." }
+    ],
+    "F60.31": [
+      { code:"F31.6", why:"Bipolare gemischte Episode ist zeitlich abgrenzbar (≥ 2 Wo.), Borderline-Instabilität überdauernd & stark beziehungsreaktiv." },
+      { code:"F43.1", why:"PTBS zeigt Intrusionen/Flashbacks nach Extremtrauma (Komorbidität sehr häufig; ICD-11: Komplexe PTBS)." },
+      { code:"F60.30", why:"Ohne Identitätsstörung/Leere/Verlassensangst → impulsiver Typ F60.30." }
+    ],
+    "F60.4": [
+      { code:"F60.31", why:"Histrionische PS sucht Aufmerksamkeit/Dramatisierung, ohne die typische chronische Leere & Selbstverletzung der BPS." },
+      { code:"F30.1", why:"Manie ist zeitlich begrenzte Episode mit Schlaf↓ und Ideenflucht, kein überdauernder Persönlichkeitsstil." }
+    ],
+    "F60.5": [
+      { code:"F42.2", why:"Schlüssel-DD! Zwangsstörung (F42) = ich-dystone Zwangsgedanken/-handlungen gegen Widerstand; Anankastische PS (F60.5) = ich-syntoner Perfektionismus/Regelstarre." }
+    ],
+    "F60.6": [
+      { code:"F40.1", why:"Soziale Phobie ist stärker auf spezifische Bewertungssituationen begrenzt; F60.6 betrifft durchgängiges Minderwertigkeits-Selbstbild seit Jugend." },
+      { code:"F60.1", why:"Schizoide PS hat keinen Nähewunsch; F60.6 wünscht sich Nähe, fürchtet aber Ablehnung." },
+      { code:"F60.7", why:"Abhängige PS klammert sich an Bezugspersonen statt sozial zu vermeiden." }
+    ],
+    "F60.7": [
+      { code:"F60.6", why:"Vermeidende PS zieht sich aus Kritikangst zurück; abhängige PS ordnet sich unter und delegiert Entscheidungen." },
+      { code:"F60.31", why:"Verlassensangst bei BPS führt zu Wut/Leere/instabilen Beziehungen, bei F60.7 zu passiver Unterordnung." }
+    ],
+    "F20": [
+      { code:"F32.3", why:"Schwere Depression / Manie mit Psychose (F30.2/F31.2/F32.3): psychotische Symptome treten nur während der affektiven Episode auf." },
+      { code:"F10.5", why:"Substanzinduzierte Psychose und organische Hirnerkrankungen zwingend ausschliessen." }
+    ],
+    "F20.0": [
+      { code:"F10.5", why:"Alkoholhalluzinose tritt im direkten Zusammenhang mit Alkoholkonsum auf und bildet sich meist ≤ 1 Monat zurück." },
+      { code:"F30.2", why:"Manie mit psychotischen Symptomen zeigt primär gehobene Stimmung, Schlaf↓ und Logorrhö." },
+      { code:"F60.0", why:"Paranoide PS hat überdauerndes Misstrauen ohne echten Wahn oder Halluzinationen." }
+    ],
+    "F20.1": [
+      { code:"F30.1", why:"Manische Enthemmung/Euphorie vs. inadäquater/flacher Affekt, Kichern, Manierismen und zielloses Verhalten." },
+      { code:"F20.0", why:"Bei F20.1 stehen Affektveränderungen im Vordergrund, Wahn/Halluzinationen sind nur flüchtig/bruchstückhaft." }
+    ],
+    "F20.2": [
+      { code:"F32.3", why:"Depressiver Stupor im Rahmen einer schweren depressiven Episode abgrenzen." },
+      { code:"F00–F03", why:"Organische/neurologische Ursache von Stupor oder Mutismus ausschliessen." }
+    ],
+    "F20.3": [
+      { code:"F20.0", why:"Prüfen, ob paranoider Wahn/Stimmenhören (F20.0), Affektstörung (F20.1) oder Katatonie (F20.2) doch klar dominiert." }
+    ],
+    "F00–F03": [
+      { code:"F10.4", why:"Delir verläuft akut mit getrübtem Bewusstsein; Demenz > 6 Monate bei UNGETRÜBTEM Bewusstsein!" },
+      { code:"F32.2", why:"Depressive Pseudodemenz: rascherer Beginn, starkes Klagen über Gedächtnisdefizite, Besserung bei Depressionsbehandlung." }
+    ],
+    "F00.0": [
+      { code:"F00.1", why:"Altersgrenze: < 65 J. + raschere Progression + frühe Aphasie/Apraxie = F00.0 vs. > 65 J. + langsamer Verlauf = F00.1." },
+      { code:"F32.2", why:"Depressive Pseudodemenz im mittleren Lebensalter ausschliessen." }
+    ],
+    "F00.1": [
+      { code:"F00.0", why:"Erkrankungsbeginn < 65 J. → F00.0." },
+      { code:"F10.4", why:"Akute Verwirrtheit mit Bewusstseinstrübung spricht für ein Delir, nicht für Alzheimer-Demenz." },
+      { code:"F32.1", why:"Altersdepression kann kognitive Einbussen vortäuschen (oder komorbid auftreten!)." }
+    ]
+  };
+
+  const FD_COMORB_BY_GROUP = {
+    affektiv: [
+      { code:"F41.1", note:"Angststörungen (GAS, Panik, soziale Phobie) sind die häufigsten Begleitdiagnosen bei Depressionen & bipolaren Störungen." },
+      { code:"F10.2", note:"Sekundärer Alkoholmissbrauch / -abhängigkeit («Selbstmedikation» bei Schlafstörung, Unruhe oder Manie)." },
+      { code:"F45.4", note:"Somatoforme Schmerz- oder autonome Beschwerden treten sehr häufig komorbid zu depressiven Episoden auf." },
+      { code:"F60.31", note:"Persönlichkeitsstörungen (v. a. Borderline, ängstlich-vermeidend, abhängig) erhöhen das Rückfallrisiko deutlich." }
+    ],
+    angst: [
+      { code:"F32.1", note:"Sekundäre depressive Episoden entwickeln sich häufig infolge chronischer Angst und Vermeidung." },
+      { code:"F10.2", note:"Hohes Risiko für Alkohol- oder Beruhigungsmittelmissbrauch zur kurzfristigen Angstbewältigung." },
+      { code:"F40.1", note:"Angststörungen treten häufig kombiniert auf (z. B. Panik/Agoraphobie + soziale Phobie oder GAS)." },
+      { code:"F45.3", note:"Vegetative Organbeschwerden begleiten Angststörungen besonders häufig." }
+    ],
+    zwang: [
+      { code:"F32.1", note:"Depression ist die mit Abstand häufigste Komorbidität bei Zwangsstörungen (oft sekundär durch hohen Leidensdruck)." },
+      { code:"F40.1", note:"Soziale Phobie und andere Angststörungen sind häufig komorbid." },
+      { code:"F60.5", note:"Zwanghafte (anankastische) oder vermeidende Persönlichkeitszüge treten gehäuft begleitend auf." },
+      { code:"F50.00", note:"Überlappung von Rigidität/Kontrollbedürfnis mit Essstörungen (v. a. restriktiver Anorexie)." }
+    ],
+    somatoform: [
+      { code:"F32.1", note:"Depressive Störungen treten sehr häufig gemeinsam mit chronischen somatoformen Beschwerden und Schmerzen auf." },
+      { code:"F41.1", note:"Generalisierte Angst und Panikattacken verstärken die körperbezogene Aufmerksamkeit." },
+      { code:"F43.2", note:"Psychosoziale Belastungen und Anpassungskrisen fungieren oft als Auslöser oder Aufrechterhalter." }
+    ],
+    belastung: [
+      { code:"F32.1", note:"Depressive Episoden gehören zu den häufigsten Komorbiditäten bei PTBS (> 50 %) und Anpassungsstörungen." },
+      { code:"F10.2", note:"Substanzgebrauch (Alkohol/Medikamente) zur Dämpfung von Intrusionen, Alpträumen und Hyperarousal." },
+      { code:"F41.0", note:"Panikattacken und anhaltende Angststörungen begleiten Traumafolgestörungen häufig." },
+      { code:"F60.31", note:"Besonders nach wiederholter/früher Traumatisierung häufige Komorbidität mit Borderline-PS." }
+    ],
+    substanz: [
+      { code:"F32.1", note:"Sehr häufige bidirektionale Komorbidität zwischen Alkoholstörungen und Depressionen." },
+      { code:"F40.1", note:"Soziale Phobie, Panikstörung und GAS begünstigen Alkohol als angstlösende Selbstmedikation." },
+      { code:"F43.1", note:"PTBS und traumatische Belastungen sind bei Alkoholabhängigkeit stark überrepräsentiert." },
+      { code:"F60.2", note:"Cluster-B-Persönlichkeitsstörungen (dissozial, Borderline, impulsiv) zeigen hohe Substanz-Komorbidität." }
+    ],
+    essstoerung: [
+      { code:"F32.1", note:"Depressive Episoden sind die häufigste Begleiterkrankung bei Anorexie und Bulimie." },
+      { code:"F42.2", note:"Zwangssymptome (Kontrolle, Kalorien-/Wiegerituale) treten v. a. bei Anorexia nervosa häufig komorbid auf." },
+      { code:"F60.31", note:"Borderline-PS und Impulskontrollprobleme sind besonders bei Bulimie und Purging-Typ häufig." },
+      { code:"F40.1", note:"Soziale Phobie und starke Bewertungsangst begleiten Essstörungen häufig." }
+    ],
+    persoenlichkeit: [
+      { code:"F32.1", note:"Affektive Störungen (depressive Episoden, Dysthymia) sind bei fast allen F60-Störungen sehr häufig." },
+      { code:"F10.2", note:"Substanzgebrauchsstörungen treten v. a. bei Cluster B (Borderline, dissozial, impulsiv) gehäuft auf." },
+      { code:"F43.1", note:"PTBS ist insbesondere bei emotional instabiler PS (Borderline-Typ) sehr häufig komorbid." },
+      { code:"F40.1", note:"Angststörungen (v. a. soziale Phobie) überlappen stark mit Cluster-C-PS (F60.6 / F60.7)." },
+      { code:"F50.2", note:"Essstörungen (Bulimie/Purging) treten gehäuft komorbid zur Borderline-PS auf." }
+    ],
+    schizophrenie: [
+      { code:"F10.2", note:"Substanzgebrauchsstörungen (Alkohol, Cannabis, Nikotin) sind bei Schizophrenie extrem häufig (Doppeldiagnose)." },
+      { code:"F32.1", note:"Postschizophrene bzw. komorbide depressive Episoden erhöhen das Suizidrisiko deutlich." },
+      { code:"F40.1", note:"Soziale Angst und Rückzug treten begleitend häufig auf." },
+      { code:"F42.2", note:"Zwangssymptome können komorbid zu schizophrenen Störungen auftreten." }
+    ],
+    demenz: [
+      { code:"F32.1", note:"Depressive Episoden sind im Frühstadium einer Demenz sehr häufig und verschlechtern die Kognition zusätzlich." },
+      { code:"F41.1", note:"Angst, Unruhe und nächtliche Verunsicherung begleiten den kognitiven Abbau häufig." },
+      { code:"F10.4", note:"Erhöhte Vulnerabilität für akute Delirien bei Infekten, Exsikkose, Medikamenten oder Entzug." }
+    ]
+  };
+
+  const FREE_ICD_CASES_KEY = "psychdle_hub_free_icd_cases_v1";
+
+  function defaultFreeIcd() {
+    return {
+      activeCaseId: null,
+      title: "",
+      notes: "",
+      criteria: {}, // { [critId]: 'yes' | 'no' }
+      openSecs: ["time", "course", "psychosis", "exclusion", "sym_aff"],
+      critSearch: "",
+      diagSearch: "",
+      lockedCodes: [], // committed diagnosis codes (1 or multiple)
+      expandedCodes: [],
+      whoEntries: {}, // { [code]: { checks: {}, specifiers: {}, note: "" } }
+      showExcluded: true,
+      showSaved: false
+    };
+  }
+
+  function loadFreeIcd() {
+    try {
+      const raw = localStorage.getItem(FREE_ICD_KEY);
+      if (!raw) return defaultFreeIcd();
+      const p = JSON.parse(raw);
+      return {
+        ...defaultFreeIcd(),
+        ...p,
+        activeCaseId: p && p.activeCaseId ? String(p.activeCaseId) : null,
+        criteria: p && typeof p.criteria === "object" && p.criteria ? p.criteria : {},
+        openSecs: Array.isArray(p && p.openSecs) ? p.openSecs : defaultFreeIcd().openSecs,
+        lockedCodes: Array.isArray(p && p.lockedCodes) ? p.lockedCodes : [],
+        whoEntries: p && typeof p.whoEntries === "object" && p.whoEntries ? p.whoEntries : {}
+      };
+    } catch (e) {
+      return defaultFreeIcd();
+    }
+  }
+
+  function loadFreeIcdCases() {
+    try {
+      const raw = localStorage.getItem(FREE_ICD_CASES_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveFreeIcdCases(list) {
+    try {
+      localStorage.setItem(FREE_ICD_CASES_KEY, JSON.stringify(list));
+    } catch (e) { /* ignore quota */ }
+  }
+
+  let freeIcd = loadFreeIcd();
+  let freeIcdCases = loadFreeIcdCases();
+
+  function saveFreeIcd() {
+    try {
+      localStorage.setItem(FREE_ICD_KEY, JSON.stringify({
+        activeCaseId: freeIcd.activeCaseId,
+        title: freeIcd.title,
+        notes: freeIcd.notes,
+        criteria: freeIcd.criteria,
+        openSecs: freeIcd.openSecs,
+        lockedCodes: freeIcd.lockedCodes,
+        whoEntries: freeIcd.whoEntries || {},
+        showExcluded: freeIcd.showExcluded
+      }));
+    } catch (e) { /* ignore quota */ }
+  }
+
+  function getFreeWhoEntry(code) {
+    if (!freeIcd.whoEntries || typeof freeIcd.whoEntries !== "object") freeIcd.whoEntries = {};
+    if (!freeIcd.whoEntries[code]) {
+      freeIcd.whoEntries[code] = { checks: {}, specifiers: {}, note: "" };
+    }
+    return freeIcd.whoEntries[code];
+  }
+
+  function fmtDateTimeIcd(iso) {
+    if (!iso) return "";
+    try {
+      const d = new Date(iso);
+      return d.toLocaleDateString("de-CH", { day: "2-digit", month: "2-digit", year: "numeric" }) + ", " + d.toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" });
+    } catch (e) { return ""; }
+  }
+
+  function saveCurrentFreeIcdCase(asNew) {
+    const nowIso = new Date().toISOString();
+    const defaultLabel = freeIcd.lockedCodes.length
+      ? `${freeIcd.lockedCodes.slice(0, 2).join(" + ")} (${new Date().toLocaleDateString("de-CH")})`
+      : `ICD-Fall ${new Date().toLocaleDateString("de-CH")}`;
+    const finalTitle = (freeIcd.title || "").trim() || defaultLabel;
+    freeIcd.title = finalTitle;
+
+    const snapshot = {
+      id: (!asNew && freeIcd.activeCaseId) ? freeIcd.activeCaseId : ("icd_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+      title: finalTitle,
+      notes: freeIcd.notes || "",
+      criteria: JSON.parse(JSON.stringify(freeIcd.criteria || {})),
+      lockedCodes: [...(freeIcd.lockedCodes || [])],
+      whoEntries: JSON.parse(JSON.stringify(freeIcd.whoEntries || {})),
+      updatedAt: nowIso
+    };
+
+    const existingIdx = freeIcdCases.findIndex(c => c.id === snapshot.id);
+    if (existingIdx >= 0) {
+      freeIcdCases.splice(existingIdx, 1);
+    }
+    freeIcdCases.unshift(snapshot);
+    freeIcd.activeCaseId = snapshot.id;
+    freeIcd.showSaved = true;
+    saveFreeIcdCases(freeIcdCases);
+    saveFreeIcd();
+    rT5Free();
+    toast(existingIdx >= 0 && !asNew ? `Fall «${finalTitle}» aktualisiert ✅` : `Fall «${finalTitle}» lokal gespeichert ✅`, "ok");
+  }
+
+  function loadFreeIcdCaseById(caseId) {
+    const found = freeIcdCases.find(c => c.id === caseId);
+    if (!found) return;
+    freeIcd = {
+      ...defaultFreeIcd(),
+      activeCaseId: found.id,
+      title: found.title || "",
+      notes: found.notes || "",
+      criteria: JSON.parse(JSON.stringify(found.criteria || {})),
+      lockedCodes: Array.isArray(found.lockedCodes) ? [...found.lockedCodes] : [],
+      whoEntries: JSON.parse(JSON.stringify(found.whoEntries || {})),
+      showSaved: true
+    };
+    saveFreeIcd();
+    rT5Free();
+    toast(`Fall «${found.title}» geladen 📂`);
+  }
+
+  function deleteFreeIcdCaseById(caseId) {
+    const found = freeIcdCases.find(c => c.id === caseId);
+    if (!found) return;
+    ask("Gespeicherten Fall löschen?", `Der lokal gespeicherte Fall «${found.title}» wird dauerhaft aus deiner Liste entfernt.`, () => {
+      freeIcdCases = freeIcdCases.filter(c => c.id !== caseId);
+      if (freeIcd.activeCaseId === caseId) freeIcd.activeCaseId = null;
+      saveFreeIcdCases(freeIcdCases);
+      saveFreeIcd();
+      rT5Free();
+      toast(`Fall «${found.title}» gelöscht`);
+    });
+  }
+
+  function fdEvaluateAll() {
+    const entries = Object.entries(freeIcd.criteria).filter(([, v]) => v === "yes" || v === "no");
+    const yesIds = entries.filter(([, v]) => v === "yes").map(([k]) => k);
+    const noIds = entries.filter(([, v]) => v === "no").map(([k]) => k);
+    const activeTimeYes = yesIds.filter(id => FD_TIME_IDS.has(id));
+    const hasAnyActive = entries.length > 0;
+
+    const sortedItems = [...ITEMS].sort((a, b) => labCompareCodes(a.code, b.code));
+
+    const results = sortedItems.map(item => {
+      const prof = FD_PROFILES[item.code] || { match: [], must: [], forbid: [], noSupports: [], times: [] };
+      const matched = [];
+      const excludedReasons = [];
+
+      if (hasAnyActive) {
+        // 1. Positive Treffer (yes in match)
+        yesIds.forEach(cid => {
+          if (prof.match.includes(cid)) {
+            matched.push({ id: cid, label: FD_CRIT_MAP[cid] ? FD_CRIT_MAP[cid].label : cid, dir: "yes" });
+          }
+        });
+        // 2. Stützende Ausschlüsse (no in noSupports, z. B. keine Psychose -> stützt F32.2)
+        noIds.forEach(cid => {
+          if (prof.noSupports && prof.noSupports.includes(cid)) {
+            matched.push({ id: cid, label: "Nicht vorhanden: " + (FD_CRIT_MAP[cid] ? FD_CRIT_MAP[cid].label : cid), dir: "no" });
+          }
+        });
+        // 3. Harte Ausschlüsse (forbid auf yes)
+        yesIds.forEach(cid => {
+          if (prof.forbid.includes(cid)) {
+            excludedReasons.push("Ausschlusskriterium: «" + (FD_CRIT_MAP[cid] ? FD_CRIT_MAP[cid].label : cid) + "»");
+          }
+        });
+        // 4. Fehlende Kernkriterien (must auf no)
+        noIds.forEach(cid => {
+          if (prof.must.includes(cid)) {
+            excludedReasons.push("Kernkriterium verneint: «" + (FD_CRIT_MAP[cid] ? FD_CRIT_MAP[cid].label : cid) + "»");
+          }
+        });
+        // 5. Zeitkriterium-Kompatibilität
+        if (activeTimeYes.length > 0 && Array.isArray(prof.times) && prof.times.length > 0) {
+          const anyTimeOk = activeTimeYes.some(tid => prof.times.includes(tid));
+          if (!anyTimeOk && !excludedReasons.some(r => r.includes("Zeitkriterium"))) {
+            excludedReasons.push(`Zeitkriterium passt nicht (erfordert: ${item.time})`);
+          }
+        }
+      }
+
+      const hardExcluded = excludedReasons.length > 0;
+      const zeroMatchesWithYes = hasAnyActive && yesIds.length > 0 && matched.length === 0;
+      const isExcluded = hardExcluded || zeroMatchesWithYes;
+      if (zeroMatchesWithYes && !hardExcluded) {
+        excludedReasons.push("Keines der gewählten Symptome/Kriterien trifft zu");
+      }
+
+      const posMatchedCount = matched.filter(m => m.dir === "yes").length;
+      const totalMatched = matched.length;
+      const allYesMatched = yesIds.length > 0 && posMatchedCount === yesIds.length && !hardExcluded;
+      const coverage = yesIds.length > 0 ? posMatchedCount / yesIds.length : (entries.length > 0 ? totalMatched / entries.length : 0);
+
+      let tier = 5; // 5=initial, 4=alle/sehr wahrscheinlich, 3=mehrere (3+), 2=2 Treffer, 1=1 Treffer, 0=ausgeschlossen/0 Treffer
+      if (hasAnyActive) {
+        if (isExcluded) tier = 0;
+        else if (allYesMatched && totalMatched >= 2) tier = 4;
+        else if (allYesMatched && yesIds.length === 1 && totalMatched >= 1) tier = 4;
+        else if (totalMatched >= 3) tier = 3;
+        else if (totalMatched === 2) tier = 2;
+        else if (totalMatched === 1) tier = 1;
+        else tier = 0;
+      }
+
+      return {
+        item,
+        matched,
+        posMatchedCount,
+        totalMatched,
+        allYesMatched,
+        coverage,
+        hardExcluded,
+        isExcluded,
+        excludedReasons,
+        tier
+      };
+    });
+
+    if (!hasAnyActive) {
+      return { hasAnyActive, yesIds, noIds, results };
+    }
+
+    // Strikte Sortierung nach Wahrscheinlichkeit:
+    // Nicht-ausgeschlossene zuerst -> Tier absteigend -> Trefferzahl absteigend -> Abdeckung absteigend -> ICD-Code aufsteigend
+    // Ausgeschlossene / 0 Treffer ganz unten (erst 0-Treffer ohne harten Widerspruch, dann weniger Widersprüche, dann ICD-Code)
+    results.sort((a, b) => {
+      if (a.isExcluded !== b.isExcluded) return a.isExcluded ? 1 : -1;
+      if (!a.isExcluded) {
+        if (b.tier !== a.tier) return b.tier - a.tier;
+        if (b.totalMatched !== a.totalMatched) return b.totalMatched - a.totalMatched;
+        if (Math.abs(b.coverage - a.coverage) > 0.001) return b.coverage - a.coverage;
+        return labCompareCodes(a.item.code, b.item.code);
+      }
+      // Beide ausgeschlossen: erst nur 0-Treffer, dann hart ausgeschlossene mit mehr Teil-Treffern, dann weniger Ausschlussgründe
+      if (a.hardExcluded !== b.hardExcluded) return a.hardExcluded ? 1 : -1;
+      if (a.excludedReasons.length !== b.excludedReasons.length) return a.excludedReasons.length - b.excludedReasons.length;
+      if (b.totalMatched !== a.totalMatched) return b.totalMatched - a.totalMatched;
+      return labCompareCodes(a.item.code, b.item.code);
+    });
+
+    return { hasAnyActive, yesIds, noIds, results };
+  }
+
+  function fdBuildSummaryText(evalData) {
+    const lines = [];
+    lines.push("ICD-10 FREIE DIAGNOSE – KLINISCHE EINSCHÄTZUNG");
+    lines.push("==============================================");
+    if (freeIcd.title.trim()) lines.push(`Fall / Kürzel: ${freeIcd.title.trim()}`);
+    if (freeIcd.notes.trim()) {
+      lines.push("");
+      lines.push("Fallnotizen:");
+      lines.push(freeIcd.notes.trim());
+    }
+    lines.push("");
+    lines.push(`Zutreffende Kriterien (${evalData.yesIds.length}):`);
+    if (evalData.yesIds.length) {
+      evalData.yesIds.forEach(id => lines.push(`  ✓ ${FD_CRIT_MAP[id] ? FD_CRIT_MAP[id].label : id}`));
+    } else {
+      lines.push("  (keine ausgewählt)");
+    }
+    if (evalData.noIds.length) {
+      lines.push("");
+      lines.push(`Ausgeschlossene / verneinte Kriterien (${evalData.noIds.length}):`);
+      evalData.noIds.forEach(id => lines.push(`  ✕ ${FD_CRIT_MAP[id] ? FD_CRIT_MAP[id].label : id}`));
+    }
+    const lockedItems = freeIcd.lockedCodes.map(c => ITEMS.find(x => x.code === c)).filter(Boolean);
+    lines.push("");
+    lines.push(`Festgelegte Arbeitsdiagnose(n) (${lockedItems.length}):`);
+    if (lockedItems.length) {
+      lockedItems.forEach(d => lines.push(`  • ${d.code} – ${d.name} (${d.time})`));
+      const ddSet = new Map();
+      const cmSet = new Map();
+      lockedItems.forEach(d => {
+        (FD_DD_EXACT[d.code] || []).forEach(dd => {
+          if (!freeIcd.lockedCodes.includes(dd.code) && !ddSet.has(dd.code)) ddSet.set(dd.code, dd);
+        });
+        (FD_COMORB_BY_GROUP[d.groupId] || []).forEach(cm => {
+          if (!freeIcd.lockedCodes.includes(cm.code) && !cmSet.has(cm.code)) cmSet.set(cm.code, cm);
+        });
+      });
+      if (ddSet.size) {
+        lines.push("");
+        lines.push("Wichtige Differentialdiagnosen (DD):");
+        ddSet.forEach(dd => {
+          const t = ITEMS.find(x => x.code === dd.code);
+          lines.push(`  ↔ ${dd.code}${t ? " " + t.name : ""}: ${dd.why}`);
+        });
+      }
+      if (cmSet.size) {
+        lines.push("");
+        lines.push("Wahrscheinliche Komorbiditäten:");
+        cmSet.forEach(cm => {
+          const t = ITEMS.find(x => x.code === cm.code);
+          lines.push(`  + ${cm.code}${t ? " " + t.name : ""}: ${cm.note}`);
+        });
+      }
+    } else {
+      lines.push("  (noch keine Diagnose festgelegt)");
+    }
+    return lines.join("\n");
+  }
+
   function rT5Lab() {
     const sec = document.getElementById("sec-lab");
+    const sub = S.labSub === "free" ? "free" : S.labSub === "full" ? "full" : "cases";
+    sec.innerHTML = `
+      <div class="subtabs">
+        <button id="t5-cases" class="stab ${sub === "cases" ? "act" : ""}">🩺 60 Diagnose-Fälle</button>
+        <button id="t5-free" class="stab ${sub === "free" ? "act" : ""}">🔍 Freie Diagnose (60)</button>
+        <button id="t5-full" class="stab ${sub === "full" ? "act" : ""}">📖 ICD-10 Voll-Diagnostik (F00–F99)</button>
+      </div>
+      <div id="t5-body"></div>
+    `;
+    document.getElementById("t5-cases").onclick = () => { S.labSub = "cases"; saveS(); rT5Lab(); };
+    document.getElementById("t5-free").onclick = () => { S.labSub = "free"; saveS(); rT5Lab(); };
+    document.getElementById("t5-full").onclick = () => { S.labSub = "full"; saveS(); rT5Lab(); };
+
+    if (sub === "full") {
+      if (typeof window.renderIcd10FullTool === "function") {
+        window.renderIcd10FullTool(document.getElementById("t5-body"));
+      }
+    } else if (sub === "free") {
+      rT5Free();
+    } else {
+      rT5LabCases();
+    }
+  }
+
+  function rT5Free() {
+    const body = document.getElementById("t5-body");
+    if (!body) return;
+
+    const prevWinY = window.scrollY || document.documentElement.scrollTop || 0;
+    const prevDiagScrollEl = document.getElementById("fd-diag-scroll");
+    const prevDiagScrollTop = prevDiagScrollEl ? prevDiagScrollEl.scrollTop : 0;
+    const prevSavedScrollEl = document.getElementById("fd-saved-scroll");
+    const prevSavedScrollTop = prevSavedScrollEl ? prevSavedScrollEl.scrollTop : 0;
+
+    const evalData = fdEvaluateAll();
+    const { hasAnyActive, yesIds, noIds, results } = evalData;
+    const openSet = new Set(freeIcd.openSecs);
+    const lockedSet = new Set(freeIcd.lockedCodes);
+    const expSet = new Set(freeIcd.expandedCodes || []);
+    const cq = (freeIcd.critSearch || "").trim().toLowerCase();
+    const dq = (freeIcd.diagSearch || "").trim().toLowerCase();
+
+    const filteredResults = results.filter(r => {
+      if (hasAnyActive && !freeIcd.showExcluded && r.isExcluded && !lockedSet.has(r.item.code)) return false;
+      if (!dq) return true;
+      const g = GMAP[r.item.groupId];
+      return (
+        r.item.code.toLowerCase().includes(dq) ||
+        r.item.name.toLowerCase().includes(dq) ||
+        r.item.summary.toLowerCase().includes(dq) ||
+        (g && g.name.toLowerCase().includes(dq))
+      );
+    });
+
+    const excludedCount = results.filter(r => r.isExcluded).length;
+    const candidateCount = results.length - excludedCount;
+
+    // Gruppierung nach Wahrscheinlichkeits-Stufe für klare visuelle Hierarchie
+    function tierMeta(tier) {
+      if (tier === 4) return { cls: "fd-tier-top", label: "🟢 Höchste Wahrscheinlichkeit · Alle ausgewählten Kriterien zutreffend" };
+      if (tier === 3) return { cls: "fd-tier-multi", label: "🔵 Mehrere Kriterien zutreffend (3+)" };
+      if (tier === 2) return { cls: "fd-tier-two", label: "🟦 2 Kriterien zutreffend" };
+      if (tier === 1) return { cls: "fd-tier-one", label: "🟠 1 Kriterium zutreffend" };
+      return { cls: "fd-tier-excl", label: "⛔ Ausgeschlossen / keine zutreffenden Kriterien" };
+    }
+
+    const whoHelper = window.ICD10_FULL_HELPER || null;
+    if (whoHelper && typeof whoHelper.ensureStyles === "function") whoHelper.ensureStyles();
+
+    let diagListHtml = "";
+    let lastTier = null;
+    filteredResults.forEach(r => {
+      const d = r.item;
+      const g = GMAP[d.groupId];
+      const isLocked = lockedSet.has(d.code);
+      const isExp = expSet.has(d.code);
+      const isFullKrit = d.level === "kriterien";
+      const whoDis = isFullKrit && whoHelper ? whoHelper.getExamDisorder(d.code) : null;
+      const whoEnt = whoDis && freeIcd.whoEntries ? freeIcd.whoEntries[d.code] || null : null;
+      const whoEv = whoDis && whoHelper ? whoHelper.evaluateDisorder(whoDis, whoEnt) : null;
+      const displayCode = whoDis && whoHelper && whoEnt ? whoHelper.composeCode(whoDis, whoEnt) : d.code;
+
+      if (hasAnyActive && r.tier !== lastTier) {
+        lastTier = r.tier;
+        const tm = tierMeta(r.tier);
+        const countInTier = filteredResults.filter(x => x.tier === r.tier).length;
+        diagListHtml += `<div class="fd-tier-hdr ${tm.cls}"><span>${tm.label}</span><span>${countInTier}</span></div>`;
+      }
+
+      let scoreBadge = "";
+      if (!hasAnyActive) {
+        scoreBadge = `<span class="bdg b-tm">⏱️ ${labEsc(d.time)}</span>`;
+      } else if (r.isExcluded) {
+        scoreBadge = r.hardExcluded
+          ? `<span class="fd-score-pill excl">✕ Ausgeschlossen</span>`
+          : `<span class="fd-score-pill zero">0 Treffer</span>`;
+      } else if (r.allYesMatched) {
+        scoreBadge = `<span class="fd-score-pill all">✓ ${r.totalMatched} zutreffend (Top)</span>`;
+      } else if (r.totalMatched >= 2) {
+        scoreBadge = `<span class="fd-score-pill part">${r.totalMatched} zutreffend</span>`;
+      } else {
+        scoreBadge = `<span class="fd-score-pill one">1 zutreffend</span>`;
+      }
+
+      let whoPill = "";
+      if (whoEv) {
+        if (whoEv.overall === "fulfilled") whoPill = `<span class="ifd-who-pill fulfilled">✅ WHO erfüllt</span>`;
+        else if (whoEv.overall === "excluded") whoPill = `<span class="ifd-who-pill excluded">⛔ WHO Ausschluss</span>`;
+        else if (whoEv.overall === "partial") whoPill = `<span class="ifd-who-pill partial">🟡 WHO ${whoEv.pct} %</span>`;
+      }
+
+      const detailBtnLabel = isFullKrit
+        ? (isExp ? "Vollkriterien ▲" : "Vollkriterien ▼")
+        : (isExp ? "Erscheinungsbild ▲" : "Erscheinungsbild ▼");
+
+      let expandedHtml = "";
+      if (isExp) {
+        const icd11Box = `
+          <div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:8px;padding:7px 9px;color:#312E81;font-size:0.76rem;line-height:1.5;">
+            <strong>🔄 ICD-11:</strong> ${labEsc(d.icd11)}
+          </div>
+        `;
+        if (isFullKrit && whoDis && whoHelper) {
+          expandedHtml = whoHelper.renderChecklistHtml(whoDis, getFreeWhoEntry(d.code), {
+            hideDdJump: true,
+            extraFooterHtml: icd11Box
+          });
+        } else {
+          expandedHtml = `
+            <div style="margin-top:9px;padding-top:9px;border-top:1px solid #E2E8F0;font-size:0.78rem;color:#334155;line-height:1.55;">
+              <div style="margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+                <span class="bdg b-bi">Nur Erscheinungsbild / Logik</span>
+                <span class="tx-xs mut">Für die Prüfung genügt das klinische Erscheinungsbild</span>
+              </div>
+              <div style="margin-bottom:7px;"><strong>Erscheinungsbild:</strong> ${labEsc(d.summary)}</div>
+              ${icd11Box}
+            </div>
+          `;
+        }
+      }
+
+      diagListHtml += `
+        <div class="fd-dcard ${isLocked ? "locked" : ""} ${hasAnyActive && r.isExcluded ? "excl" : ""}">
+          <div class="fd-dtop">
+            <div style="flex:1;min-width:210px;">
+              <div class="row" style="gap:6px;margin-bottom:4px;">
+                <span class="fd-code">${labEsc(displayCode)}</span>
+                <span class="bdg" style="background:${g.bg};color:${g.color};border-color:${g.bd};">${labEsc(g.short)}</span>
+                ${lbdg(d.level)}
+                ${scoreBadge}
+                ${whoPill}
+                ${hasAnyActive ? `<span class="bdg b-tm">⏱️ ${labEsc(d.time)}</span>` : ""}
+              </div>
+              <div class="bld" style="font-size:0.86rem;color:#0F172A;">${labEsc(d.name)}</div>
+            </div>
+            <div class="row" style="gap:5px;flex-shrink:0;">
+              <button type="button" data-fdexp="${labEsc(d.code)}" class="btn btn-sm" style="${isExp ? "background:#EEF2FF;border-color:#818CF8;color:#3730A3;" : ""}">${detailBtnLabel}</button>
+              <button type="button" data-fdlock="${labEsc(d.code)}" class="fd-lock-btn ${isLocked ? "act" : ""}">
+                ${isLocked ? "✓ Festgelegt" : "+ Festlegen"}
+              </button>
+            </div>
+          </div>
+
+          ${hasAnyActive && (r.matched.length > 0 || r.excludedReasons.length > 0) ? `
+            <div class="fd-tags">
+              ${r.matched.slice(0, 6).map(m => `<span class="fd-tag-ok">✓ ${labEsc(m.label)}</span>`).join("")}
+              ${r.matched.length > 6 ? `<span class="fd-tag-ok">+${r.matched.length - 6} weitere</span>` : ""}
+              ${r.excludedReasons.map(ex => `<span class="fd-tag-ex">✕ ${labEsc(ex)}</span>`).join("")}
+            </div>
+          ` : ""}
+
+          ${expandedHtml}
+        </div>
+      `;
+    });
+
+    if (!diagListHtml) {
+      diagListHtml = `<div class="card" style="text-align:center;color:#64748B;font-size:0.82rem;">Keine Diagnosen für den aktuellen Filter gefunden.</div>`;
+    }
+
+    // DD & Komorbiditäten-Panel bei Festlegung auf 1 oder mehrere Diagnosen
+    const lockedItems = freeIcd.lockedCodes.map(c => ITEMS.find(x => x.code === c)).filter(Boolean);
+    let ddComorbHtml = "";
+    if (lockedItems.length > 0) {
+      const ddMap = new Map();
+      const comorbMap = new Map();
+      const scoreLookup = new Map(results.map(r => [r.item.code, r]));
+
+      lockedItems.forEach(d => {
+        (FD_DD_EXACT[d.code] || []).forEach(dd => {
+          if (lockedSet.has(dd.code)) return;
+          if (!ddMap.has(dd.code)) {
+            ddMap.set(dd.code, { code: dd.code, from: [d.code], why: [dd.why] });
+          } else {
+            const ex = ddMap.get(dd.code);
+            if (!ex.from.includes(d.code)) ex.from.push(d.code);
+            if (!ex.why.includes(dd.why)) ex.why.push(dd.why);
+          }
+        });
+        (FD_COMORB_BY_GROUP[d.groupId] || []).forEach(cm => {
+          if (lockedSet.has(cm.code)) return;
+          if (!comorbMap.has(cm.code)) {
+            comorbMap.set(cm.code, { code: cm.code, from: [d.code], note: [cm.note] });
+          } else {
+            const ex = comorbMap.get(cm.code);
+            if (!ex.from.includes(d.code)) ex.from.push(d.code);
+            if (!ex.note.includes(cm.note)) ex.note.push(cm.note);
+          }
+        });
+      });
+
+      const ddList = Array.from(ddMap.values()).sort((a, b) => {
+        const ra = scoreLookup.get(a.code), rb = scoreLookup.get(b.code);
+        const sa = ra && !ra.isExcluded ? ra.totalMatched : -1;
+        const sb = rb && !rb.isExcluded ? rb.totalMatched : -1;
+        if (sb !== sa) return sb - sa;
+        return labCompareCodes(a.code, b.code);
+      });
+      const comorbList = Array.from(comorbMap.values());
+
+      ddComorbHtml = `
+        <div id="fd-dd-section" class="fd-dd-panel">
+          <div class="bet mb2">
+            <div>
+              <span class="bdg b-kr" style="margin-bottom:4px;">🎯 Diagnose-Festlegung aktiv (${lockedItems.length})</span>
+              <h3 class="bld" style="font-size:1.02rem;color:#0F172A;">Differentialdiagnosen &amp; Wahrscheinliche Komorbiditäten</h3>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button type="button" id="fd-save-2" class="btn btn-p btn-sm">💾 Fall lokal speichern</button>
+              <button type="button" id="fd-copy-sum" class="btn btn-sm">📋 Begründung kopieren</button>
+            </div>
+          </div>
+
+          <div class="row" style="gap:6px;margin-bottom:10px;">
+            ${lockedItems.map(d => `
+              <span class="lab-chip" style="background:#4F46E5;color:#FFFFFF;border-color:#4F46E5;">
+                ✓ ${labEsc(d.code)} · ${labEsc(d.name)}
+                <button type="button" data-fdlock="${labEsc(d.code)}" class="lab-chip-rm" style="color:#E0E7FF;" title="Entfernen">×</button>
+              </span>
+            `).join("")}
+          </div>
+
+          <div class="fd-dd-grid">
+            <div class="fd-dd-box">
+              <div class="bet">
+                <strong style="font-size:0.84rem;color:#312E81;">⚖️ Wichtige Differentialdiagnosen (DD)</strong>
+                <span class="tx-xs mut">Abgrenzung prüfen</span>
+              </div>
+              ${ddList.length ? ddList.map(dd => {
+                const target = ITEMS.find(x => x.code === dd.code);
+                const rScore = scoreLookup.get(dd.code);
+                const hitTag = hasAnyActive && rScore && !rScore.isExcluded && rScore.totalMatched > 0
+                  ? `<span class="fd-score-pill part">${rScore.totalMatched} Kriterien passen</span>`
+                  : "";
+                return `
+                  <div class="fd-dd-item">
+                    <div class="bet" style="gap:6px;margin-bottom:4px;">
+                      <div class="row" style="gap:5px;">
+                        <span class="fd-code">${labEsc(dd.code)}</span>
+                        <strong style="font-size:0.79rem;color:#0F172A;">${target ? labEsc(target.name) : ""}</strong>
+                        ${hitTag}
+                      </div>
+                      <button type="button" data-fdlock="${labEsc(dd.code)}" class="btn btn-sm">+ Auch festlegen</button>
+                    </div>
+                    <p class="tx-xs" style="color:#334155;line-height:1.5;">${dd.why.map(labEsc).join(" · ")}</p>
+                    <div class="tx-xs mut" style="margin-top:3px;font-size:0.68rem;">Relevant zu: ${labEsc(dd.from.join(", "))}</div>
+                  </div>
+                `;
+              }).join("") : `<p class="tx-xs mut mt2">Keine weiteren offenen Differentialdiagnosen (alle direkten DD bereits festgelegt).</p>`}
+            </div>
+
+            <div class="fd-dd-box" style="background:#F0FDF4;border-color:#BBF7D0;">
+              <div class="bet">
+                <strong style="font-size:0.84rem;color:#065F46;">🔗 Wahrscheinliche Komorbiditäten</strong>
+                <span class="tx-xs" style="color:#047857;">Häufige Begleitstörungen</span>
+              </div>
+              ${comorbList.length ? comorbList.map(cm => {
+                const target = ITEMS.find(x => x.code === cm.code);
+                const rScore = scoreLookup.get(cm.code);
+                const hitTag = hasAnyActive && rScore && !rScore.isExcluded && rScore.totalMatched > 0
+                  ? `<span class="fd-score-pill all">${rScore.totalMatched} Treffer im Fall</span>`
+                  : "";
+                return `
+                  <div class="fd-dd-item" style="border-color:#DCFCE7;">
+                    <div class="bet" style="gap:6px;margin-bottom:4px;">
+                      <div class="row" style="gap:5px;">
+                        <span class="fd-code" style="background:#ECFDF5;color:#065F46;border-color:#A7F3D0;">${labEsc(cm.code)}</span>
+                        <strong style="font-size:0.79rem;color:#0F172A;">${target ? labEsc(target.name) : ""}</strong>
+                        ${hitTag}
+                      </div>
+                      <button type="button" data-fdlock="${labEsc(cm.code)}" class="btn btn-sm">+ Als Komorbidität</button>
+                    </div>
+                    <p class="tx-xs" style="color:#334155;line-height:1.5;">${cm.note.map(labEsc).join(" · ")}</p>
+                    <div class="tx-xs mut" style="margin-top:3px;font-size:0.68rem;">Häufig bei: ${labEsc(cm.from.join(", "))}</div>
+                  </div>
+                `;
+              }).join("") : `<p class="tx-xs mut mt2">Alle typischen Komorbiditäten sind bereits ausgewählt.</p>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const activeSavedIcd = freeIcd.activeCaseId ? freeIcdCases.find(c => c.id === freeIcd.activeCaseId) : null;
+
+    body.innerHTML = `
+      <div class="fd-head">
+        <div class="bet mb2">
+          <div>
+            <div class="row" style="gap:6px;margin-bottom:4px;">
+              <span class="bdg b-kr">🔍 Diagnose · Freie Diagnose</span>
+              ${activeSavedIcd
+                ? `<span class="bdg" style="background:#EEF2FF;color:#3730A3;border-color:#C7D2FE;">📂 Geladen: ${labEsc(activeSavedIcd.title)}</span>`
+                : `<span class="tx-xs mut">Alle 60 ICD-10 Diagnosen · Dynamische Wahrscheinlichkeits-Sortierung</span>`}
+            </div>
+            <h2 class="bld" style="font-size:1.08rem;color:#0F172A;">Freie ICD-10 Diagnose herleiten</h2>
+            <p class="tx-xs mut" style="margin-top:2px;">
+              Wähle Symptome sowie Zeit-, Verlaufs-, Psychose- und Ausschlusskriterien mit <strong>✓ (trifft zu)</strong> oder <strong>✕ (trifft nicht zu / Ausschluss)</strong>.
+              Speichere deine Fälle lokal in der App oder lege dich am Schluss auf eine oder mehrere Diagnosen fest, um Differentialdiagnosen &amp; Komorbiditäten zu sehen.
+            </p>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button type="button" id="fd-save" class="btn btn-p btn-sm">${activeSavedIcd ? "💾 Änderungen speichern" : "💾 Fall speichern"}</button>
+            ${activeSavedIcd ? `<button type="button" id="fd-save-new" class="btn btn-sm">💾 Als neuen Fall</button>` : ""}
+            <button type="button" id="fd-toggle-saved" class="btn btn-sm" style="${freeIcd.showSaved ? "background:#0F172A;border-color:#0F172A;color:#FFFFFF;" : ""}">📁 Gespeicherte Fälle (${freeIcdCases.length})</button>
+            ${lockedItems.length > 0 ? `<button type="button" id="fd-jump-dd" class="btn btn-sm" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;">🎯 DD &amp; Komorb. (${lockedItems.length})</button>` : ""}
+            <button type="button" id="fd-copy-top" class="btn btn-sm">📋 Kopieren</button>
+            <button type="button" id="fd-reset" class="btn btn-sm btn-er">＋ Neuer Fall</button>
+          </div>
+        </div>
+
+        ${freeIcd.showSaved ? `
+          <div style="margin:10px 0 12px;padding:12px;border-radius:13px;background:#F8FAFC;border:1px solid #E2E8F0;">
+            <div class="bet mb2">
+              <strong class="tx-xs" style="color:#0F172A;">📁 Lokal gespeicherte ICD-Fälle (${freeIcdCases.length})</strong>
+              <span class="tx-xs mut">Wird lokal im Browser gespeichert</span>
+            </div>
+            ${freeIcdCases.length === 0 ? `
+              <p class="tx-xs mut">Noch keine Fälle gespeichert. Klicke oben auf <strong>«💾 Fall speichern»</strong>, um deine aktuelle Diagnose hier abzulegen.</p>
+            ` : `
+              <div id="fd-saved-scroll" class="g2" style="max-height:220px;overflow-y:auto;padding-right:2px;">
+                ${freeIcdCases.map(c => {
+                  const crEntries = Object.values(c.criteria || {});
+                  const yCnt = crEntries.filter(v => v === "yes").length;
+                  const nCnt = crEntries.filter(v => v === "no").length;
+                  const codes = Array.isArray(c.lockedCodes) ? c.lockedCodes : [];
+                  const isAct = freeIcd.activeCaseId === c.id;
+                  return `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:11px;background:#FFFFFF;border:1.5px solid ${isAct ? "#4F46E5" : "#E2E8F0"};${isAct ? "box-shadow:0 0 0 2px rgba(79,70,229,.12);" : ""}">
+                      <div style="min-width:0;flex:1;">
+                        <div class="row" style="gap:5px;">
+                          <strong style="font-size:0.78rem;color:#0F172A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${labEsc(c.title)}</strong>
+                          ${isAct ? `<span class="bdg" style="background:#4F46E5;color:#FFFFFF;">Aktiv</span>` : ""}
+                        </div>
+                        <div class="tx-xs mut" style="font-size:0.69rem;margin-top:2px;">
+                          ✓ ${yCnt} · ✕ ${nCnt} Kriterien${c.updatedAt ? " · " + fmtDateTimeIcd(c.updatedAt) : ""}
+                        </div>
+                        ${codes.length ? `
+                          <div class="row" style="gap:4px;margin-top:4px;">
+                            ${codes.map(cd => `<span class="fd-code" style="font-size:0.68rem;padding:1px 5px;">${labEsc(cd)}</span>`).join("")}
+                          </div>
+                        ` : ""}
+                      </div>
+                      <div class="row" style="gap:4px;flex-shrink:0;">
+                        <button type="button" data-fdload="${labEsc(c.id)}" class="btn btn-sm" style="background:#EEF2FF;border-color:#C7D2FE;color:#3730A3;">📂 Laden</button>
+                        <button type="button" data-fddel="${labEsc(c.id)}" class="btn btn-sm btn-er" title="Löschen">🗑️</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `}
+          </div>
+        ` : ""}
+
+        <div class="g2" style="margin-top:10px;">
+          <div>
+            <label class="tx-xs bld mut" style="display:block;margin-bottom:4px;">Falltitel / Kürzel</label>
+            <input id="fd-title" type="text" value="${labEsc(freeIcd.title)}" placeholder="z. B. Realer Fall, Übungsfall Skript..." />
+          </div>
+          <div>
+            <label class="tx-xs bld mut" style="display:block;margin-bottom:4px;">Kurze Fallnotizen (optional)</label>
+            <input id="fd-notes" type="text" value="${labEsc(freeIcd.notes)}" placeholder="Alter, Auslöser, zentrale Aussagen, Besonderheiten..." />
+          </div>
+        </div>
+      </div>
+
+      <div class="fd-grid">
+        <!-- LINKE SPALTE: Kriterien & Symptome -->
+        <div class="fd-panel">
+          <div class="bet mb2">
+            <div>
+              <h3 class="bld" style="font-size:0.92rem;color:#0F172A;">1. Kriterien &amp; Symptome eingeben</h3>
+              <p class="tx-xs mut">✓ = trifft zu · ✕ = trifft nicht zu / Ausschluss</p>
+            </div>
+            <div class="row" style="gap:5px;">
+              <span class="fd-score-pill all">✓ ${yesIds.length}</span>
+              <span class="fd-score-pill excl">✕ ${noIds.length}</span>
+            </div>
+          </div>
+
+          <div class="row mb2" style="gap:6px;">
+            <input id="fd-csearch" type="text" value="${labEsc(freeIcd.critSearch)}" placeholder="🔍 Kriterium oder Symptom suchen (z. B. 2 Wochen, Wahn, Panik, Trauma)..." style="flex:1;min-width:170px;" />
+            <button type="button" id="fd-c-open" class="btn btn-sm">Alle auf</button>
+            <button type="button" id="fd-c-close" class="btn btn-sm">Alle zu</button>
+          </div>
+
+          ${(yesIds.length > 0 || noIds.length > 0) ? `
+            <div class="row mb2" style="gap:4px;padding:7px 9px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;">
+              ${yesIds.map(id => `<span class="fd-tag-ok" style="cursor:pointer;" data-fdclear="${labEsc(id)}" title="Entfernen">✓ ${labEsc((FD_CRIT_MAP[id]?.label || id).slice(0, 34))} ×</span>`).join("")}
+              ${noIds.map(id => `<span class="fd-tag-ex" style="cursor:pointer;" data-fdclear="${labEsc(id)}" title="Entfernen">✕ ${labEsc((FD_CRIT_MAP[id]?.label || id).slice(0, 34))} ×</span>`).join("")}
+            </div>
+          ` : ""}
+
+          <div>
+            ${FD_SECTIONS.map(secObj => {
+              const items = secObj.items.filter(it => !cq || it.label.toLowerCase().includes(cq) || it.hint.toLowerCase().includes(cq));
+              if (cq && items.length === 0) return "";
+              const isOpen = Boolean(cq) || openSet.has(secObj.id);
+              const actCnt = secObj.items.filter(it => freeIcd.criteria[it.id]).length;
+              return `
+                <div class="fd-sec">
+                  <button type="button" data-fdsec="${labEsc(secObj.id)}" class="fd-sec-btn">
+                    <span style="display:flex;align-items:center;gap:7px;">
+                      <span style="width:9px;height:9px;border-radius:999px;background:${secObj.color};flex-shrink:0;"></span>
+                      <span>${labEsc(secObj.title)}</span>
+                    </span>
+                    <span class="row" style="gap:6px;font-size:0.7rem;color:#64748B;">
+                      ${actCnt > 0 ? `<strong style="color:#4F46E5;">${actCnt} aktiv</strong>` : ""}
+                      <span>${isOpen ? "▲" : "▼"}</span>
+                    </span>
+                  </button>
+                  ${isOpen ? `
+                    <div class="fd-sec-body">
+                      ${items.map(it => {
+                        const st = freeIcd.criteria[it.id] || "";
+                        return `
+                          <div class="fd-crit-row ${st === "yes" ? "st-yes" : st === "no" ? "st-no" : ""}">
+                            <div class="fd-crit-txt" data-fdcycle="${labEsc(it.id)}">
+                              <div class="fd-crit-lbl">${labEsc(it.label)}</div>
+                              <div class="fd-crit-hint">${labEsc(it.hint)}</div>
+                            </div>
+                            <div class="fd-tri">
+                              <button type="button" data-fdset="${labEsc(it.id)}" data-val="yes" title="Trifft zu" class="fd-tbtn yes ${st === "yes" ? "act" : ""}">✓</button>
+                              <button type="button" data-fdset="${labEsc(it.id)}" data-val="no" title="Trifft nicht zu / Ausschluss" class="fd-tbtn no ${st === "no" ? "act" : ""}">✕</button>
+                            </div>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <!-- RECHTE SPALTE: Alle 60 ICD-10 Diagnosen (erst nach Code, dann nach Wahrscheinlichkeit) -->
+        <div class="fd-panel">
+          <div class="bet mb2">
+            <div>
+              <h3 class="bld" style="font-size:0.92rem;color:#0F172A;">
+                2. Diagnosen-Ranking (${filteredResults.length} / ${ITEMS.length})
+              </h3>
+              <p class="tx-xs mut">
+                ${hasAnyActive
+                  ? `Sortiert nach Wahrscheinlichkeit · <strong>${candidateCount}</strong> möglich · <strong>${excludedCount}</strong> ausgeschlossen/0 Treffer (ganz unten)`
+                  : `Anfangsstatus: Alle ${ITEMS.length} Diagnosen sortiert nach ICD-10 Code (F00–F60.7)`}
+              </p>
+            </div>
+            ${hasAnyActive ? `
+              <button type="button" id="fd-toggle-excl" class="btn btn-sm">
+                ${freeIcd.showExcluded ? `Ausgeschlossene ausblenden (${excludedCount})` : `Ausgeschlossene anzeigen (${excludedCount})`}
+              </button>
+            ` : ""}
+          </div>
+
+          <div class="mb3">
+            <input id="fd-dsearch" type="text" value="${labEsc(freeIcd.diagSearch)}" placeholder="🔍 Diagnosen filtern (Code, Name, Störungsgruppe)..." />
+          </div>
+
+          <div id="fd-diag-scroll" style="max-height:760px;overflow-y:auto;padding-right:4px;">
+            ${diagListHtml}
+          </div>
+        </div>
+      </div>
+
+      ${ddComorbHtml || `
+        <div class="card mt3" style="text-align:center;border:1.5px dashed #CBD5E1;background:#F8FAFC;">
+          <p class="tx-sm bld" style="color:#334155;">🎯 Nächster Schritt: Auf eine oder mehrere Diagnosen festlegen</p>
+          <p class="tx-xs mut mt2">Klicke rechts bei deiner Arbeitsdiagnose (oder mehreren Diagnosen) auf <strong>«+ Festlegen»</strong> – danach erscheinen hier automatisch passende <strong>Differentialdiagnosen (DD)</strong> und <strong>wahrscheinliche Komorbiditäten</strong>.</p>
+        </div>
+      `}
+    `;
+
+    // Scrollpositionen von Diagnosen-Liste, gespeicherten Fällen und Fenster exakt beibehalten
+    const newDiagScrollEl = document.getElementById("fd-diag-scroll");
+    if (newDiagScrollEl) newDiagScrollEl.scrollTop = prevDiagScrollTop;
+    const newSavedScrollEl = document.getElementById("fd-saved-scroll");
+    if (newSavedScrollEl) newSavedScrollEl.scrollTop = prevSavedScrollTop;
+    if ((window.scrollY || document.documentElement.scrollTop || 0) !== prevWinY) {
+      try { window.scrollTo({ top: prevWinY, behavior: "instant" }); } catch { window.scrollTo(0, prevWinY); }
+    }
+
+    // Events Freie Diagnose
+    const tInp = document.getElementById("fd-title");
+    if (tInp) tInp.oninput = e => { freeIcd.title = e.target.value; saveFreeIcd(); };
+    const nInp = document.getElementById("fd-notes");
+    if (nInp) nInp.oninput = e => { freeIcd.notes = e.target.value; saveFreeIcd(); };
+
+    const csInp = document.getElementById("fd-csearch");
+    if (csInp) csInp.oninput = e => {
+      freeIcd.critSearch = e.target.value;
+      rT5Free();
+      const el = document.getElementById("fd-csearch");
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    };
+    const dsInp = document.getElementById("fd-dsearch");
+    if (dsInp) dsInp.oninput = e => {
+      freeIcd.diagSearch = e.target.value;
+      rT5Free();
+      const el = document.getElementById("fd-dsearch");
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    };
+
+    const cOpen = document.getElementById("fd-c-open");
+    if (cOpen) cOpen.onclick = () => { freeIcd.openSecs = FD_SECTIONS.map(s => s.id); saveFreeIcd(); rT5Free(); };
+    const cClose = document.getElementById("fd-c-close");
+    if (cClose) cClose.onclick = () => { freeIcd.openSecs = []; saveFreeIcd(); rT5Free(); };
+
+    const togExcl = document.getElementById("fd-toggle-excl");
+    if (togExcl) togExcl.onclick = () => { freeIcd.showExcluded = !freeIcd.showExcluded; saveFreeIcd(); rT5Free(); };
+
+    const jumpDd = document.getElementById("fd-jump-dd");
+    if (jumpDd) jumpDd.onclick = () => {
+      const el = document.getElementById("fd-dd-section");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    const doCopyIcd = () => {
+      const txt = fdBuildSummaryText(evalData);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast("Diagnose-Zusammenfassung kopiert ✅", "ok")).catch(() => toast("Kopieren fehlgeschlagen", "wn"));
+      }
+    };
+    const svIcd = document.getElementById("fd-save"); if (svIcd) svIcd.onclick = () => saveCurrentFreeIcdCase(false);
+    const svIcd2 = document.getElementById("fd-save-2"); if (svIcd2) svIcd2.onclick = () => saveCurrentFreeIcdCase(false);
+    const svIcdNew = document.getElementById("fd-save-new"); if (svIcdNew) svIcdNew.onclick = () => saveCurrentFreeIcdCase(true);
+    const togSavedIcd = document.getElementById("fd-toggle-saved");
+    if (togSavedIcd) togSavedIcd.onclick = () => { freeIcd.showSaved = !freeIcd.showSaved; rT5Free(); };
+    const cpTop = document.getElementById("fd-copy-top"); if (cpTop) cpTop.onclick = doCopyIcd;
+    const cpSum = document.getElementById("fd-copy-sum"); if (cpSum) cpSum.onclick = doCopyIcd;
+
+    const rstBtn = document.getElementById("fd-reset");
+    if (rstBtn) rstBtn.onclick = () => ask("Neuen leeren Fall starten?", "Das aktuelle Formular wird geleert. Bereits gespeicherte Fälle unter «Gespeicherte Fälle» bleiben erhalten.", () => {
+      const keepOpen = freeIcd.showSaved;
+      freeIcd = defaultFreeIcd();
+      freeIcd.showSaved = keepOpen;
+      saveFreeIcd();
+      rT5Free();
+      toast("Neuer freier Fall gestartet");
+    });
+    body.querySelectorAll("[data-fdload]").forEach(btn => btn.onclick = () => loadFreeIcdCaseById(btn.dataset.fdload));
+    body.querySelectorAll("[data-fddel]").forEach(btn => btn.onclick = () => deleteFreeIcdCaseById(btn.dataset.fddel));
+
+    body.querySelectorAll("[data-fdsec]").forEach(btn => {
+      btn.onclick = () => {
+        const sid = btn.dataset.fdsec;
+        const s = new Set(freeIcd.openSecs);
+        if (s.has(sid)) s.delete(sid); else s.add(sid);
+        freeIcd.openSecs = [...s];
+        saveFreeIcd();
+        rT5Free();
+      };
+    });
+
+    body.querySelectorAll("[data-fdset]").forEach(btn => {
+      btn.onclick = () => {
+        const cid = btn.dataset.fdset;
+        const val = btn.dataset.val;
+        if (freeIcd.criteria[cid] === val) delete freeIcd.criteria[cid];
+        else freeIcd.criteria[cid] = val;
+        saveFreeIcd();
+        rT5Free();
+      };
+    });
+
+    body.querySelectorAll("[data-fdcycle]").forEach(el => {
+      el.onclick = () => {
+        const cid = el.dataset.fdcycle;
+        const cur = freeIcd.criteria[cid];
+        if (!cur) freeIcd.criteria[cid] = "yes";
+        else if (cur === "yes") freeIcd.criteria[cid] = "no";
+        else delete freeIcd.criteria[cid];
+        saveFreeIcd();
+        rT5Free();
+      };
+    });
+
+    body.querySelectorAll("[data-fdclear]").forEach(el => {
+      el.onclick = () => {
+        delete freeIcd.criteria[el.dataset.fdclear];
+        saveFreeIcd();
+        rT5Free();
+      };
+    });
+
+    body.querySelectorAll("[data-fdexp]").forEach(btn => {
+      btn.onclick = () => {
+        const code = btn.dataset.fdexp;
+        const s = new Set(freeIcd.expandedCodes || []);
+        if (s.has(code)) s.delete(code); else s.add(code);
+        freeIcd.expandedCodes = [...s];
+        rT5Free();
+      };
+    });
+
+    if (whoHelper && typeof whoHelper.bindChecklistEvents === "function") {
+      whoHelper.bindChecklistEvents(
+        body,
+        code => getFreeWhoEntry(code),
+        code => whoHelper.getExamDisorder(code),
+        shouldRerender => {
+          saveFreeIcd();
+          if (shouldRerender) rT5Free();
+        }
+      );
+    }
+
+    body.querySelectorAll("[data-fdlock]").forEach(btn => {
+      btn.onclick = () => {
+        const code = btn.dataset.fdlock;
+        const s = new Set(freeIcd.lockedCodes);
+        if (s.has(code)) {
+          s.delete(code);
+          toast(`${code} entfernt`);
+        } else {
+          s.add(code);
+          toast(`${code} festgelegt – DD & Komorbiditäten aktualisiert`, "ok");
+        }
+        freeIcd.lockedCodes = [...s].sort(labCompareCodes);
+        saveFreeIcd();
+        rT5Free();
+      };
+    });
+  }
+
+  function rT5LabCases() {
+    const sec = document.getElementById("t5-body");
+    if (!sec) return;
     const total = LAB_CASES_60.length;
 
     if (!total) {
@@ -2637,7 +4428,11 @@
 
     labEnsureOrder();
     const actualIdx = S.labOrd[S.labI];
-    if (labRun.caseIdx !== actualIdx) {
+    const sameCase = labRun.caseIdx === actualIdx;
+    const prevLabWinY = sameCase ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
+    const prevLabDiagEl = sameCase ? document.getElementById("labDiagList") : null;
+    const prevLabDiagScrollTop = prevLabDiagEl ? prevLabDiagEl.scrollTop : 0;
+    if (!sameCase) {
       labInitCaseState(actualIdx);
     }
 
@@ -2810,6 +4605,12 @@
     });
 
     const diagListEl = document.getElementById("labDiagList");
+    if (sameCase && diagListEl) {
+      diagListEl.scrollTop = prevLabDiagScrollTop;
+    }
+    if (sameCase && (window.scrollY || document.documentElement.scrollTop || 0) !== prevLabWinY) {
+      try { window.scrollTo({ top: prevLabWinY, behavior: "instant" }); } catch { window.scrollTo(0, prevLabWinY); }
+    }
     labBindDiagListEvents(diagListEl, c);
 
     const searchInp = document.getElementById("labSearchInput");

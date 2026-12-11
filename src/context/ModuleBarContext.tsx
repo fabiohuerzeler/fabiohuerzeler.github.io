@@ -15,12 +15,17 @@ export interface ActiveModuleTabsState {
   onSelectSubTab: (index: number) => void;
 }
 
+export type ModuleBarOpenMode = 'closed' | 'hover' | 'pinned';
+
 interface ModuleBarContextValue {
   isOpen: boolean;
+  openMode: ModuleBarOpenMode;
   openBar: (fromHover?: boolean) => void;
+  markInsideInteraction: () => void;
   scheduleClose: (delayMs?: number) => void;
   closeBarImmediate: () => void;
   handleTriggerClick: () => void;
+  registerHeaderEl: (el: HTMLElement | null) => void;
   activeModuleTabs: ActiveModuleTabsState | null;
   setActiveModuleTabs: (state: ActiveModuleTabsState | null) => void;
 }
@@ -28,12 +33,21 @@ interface ModuleBarContextValue {
 const ModuleBarContext = createContext<ModuleBarContextValue | null>(null);
 
 export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [openMode, setOpenMode] = useState<ModuleBarOpenMode>('closed');
   const [activeModuleTabs, setActiveModuleTabs] = useState<ActiveModuleTabsState | null>(null);
 
+  const openModeRef = useRef<ModuleBarOpenMode>('closed');
   const closeTimerRef = useRef<number | null>(null);
-  const openedByHoverAtRef = useRef<number>(0);
   const isPointerInsideRef = useRef<boolean>(false);
+  const lastInteractionAtRef = useRef<number>(0);
+  const headerElRef = useRef<HTMLElement | null>(null);
+
+  const isOpen = openMode !== 'closed';
+
+  const setModeSync = useCallback((next: ModuleBarOpenMode) => {
+    openModeRef.current = next;
+    setOpenMode(next);
+  }, []);
 
   const clearCloseTimer = useCallback(() => {
     if (closeTimerRef.current !== null) {
@@ -42,77 +56,163 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const registerHeaderEl = useCallback((el: HTMLElement | null) => {
+    headerElRef.current = el;
+  }, []);
+
+  const markInsideInteraction = useCallback(() => {
+    clearCloseTimer();
+    lastInteractionAtRef.current = Date.now();
+    isPointerInsideRef.current = true;
+  }, [clearCloseTimer]);
+
   const openBar = useCallback(
     (fromHover = false) => {
       clearCloseTimer();
       isPointerInsideRef.current = true;
-      setIsOpen((prev) => {
-        if (!prev && fromHover) {
-          openedByHoverAtRef.current = Date.now();
+      if (fromHover) {
+        // Never downgrade a click-pinned bar back to hover mode
+        if (openModeRef.current === 'closed') {
+          setModeSync('hover');
         }
-        return true;
-      });
+      } else {
+        // Keep pinned if already pinned; otherwise keep open in current open mode (or hover)
+        if (openModeRef.current === 'closed') {
+          setModeSync('hover');
+        }
+      }
     },
-    [clearCloseTimer],
+    [clearCloseTimer, setModeSync],
   );
 
   const closeBarImmediate = useCallback(() => {
     clearCloseTimer();
     isPointerInsideRef.current = false;
-    setIsOpen(false);
-  }, [clearCloseTimer]);
+    setModeSync('closed');
+  }, [clearCloseTimer, setModeSync]);
+
+  const HOVER_CLOSE_DELAY_MS = 1500;
 
   const scheduleClose = useCallback(
-    (delayMs = 130) => {
+    (delayMs = HOVER_CLOSE_DELAY_MS) => {
       clearCloseTimer();
       isPointerInsideRef.current = false;
+      if (openModeRef.current === 'closed') {
+        return;
+      }
       closeTimerRef.current = window.setTimeout(() => {
-        setIsOpen(false);
+        if (openModeRef.current !== 'closed' && !isPointerInsideRef.current) {
+          setModeSync('closed');
+        }
         closeTimerRef.current = null;
       }, delayMs);
     },
-    [clearCloseTimer],
+    [clearCloseTimer, setModeSync],
   );
 
   const handleTriggerClick = useCallback(() => {
     clearCloseTimer();
-    setIsOpen((prev) => {
-      if (!prev) {
-        openedByHoverAtRef.current = 0;
-        isPointerInsideRef.current = true;
-        return true;
-      }
-      // If mouse just hovered to open the bar right before clicking, keep it open
-      if (Date.now() - openedByHoverAtRef.current < 400) {
-        isPointerInsideRef.current = true;
-        return true;
-      }
+    lastInteractionAtRef.current = Date.now();
+    isPointerInsideRef.current = true;
+    const current = openModeRef.current;
+    if (current === 'closed' || current === 'hover') {
+      // Clicking when closed OR when previewed via hover pins the dropdown open (never pops up!)
+      setModeSync('pinned');
+    } else {
+      // Second explicit click on a pinned trigger cleanly closes the dropdown
       isPointerInsideRef.current = false;
-      return false;
-    });
-  }, [clearCloseTimer]);
+      setModeSync('closed');
+    }
+  }, [clearCloseTimer, setModeSync]);
 
-  // Collapse on Escape or when user clicks into an iframe AFTER moving mouse off the bar
+  // Global dismissal: Escape, click outside header, iframe focus (blur), or hovering away for >= 1.5 seconds
   useEffect(() => {
     if (!isOpen) return;
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         closeBarImmediate();
       }
     };
+
+    const onPointerDown = (e: PointerEvent) => {
+      const headerEl = headerElRef.current;
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (headerEl && headerEl.contains(target)) {
+        lastInteractionAtRef.current = Date.now();
+        isPointerInsideRef.current = true;
+        clearCloseTimer();
+        return;
+      }
+      // On mobile (< 768px), clicks inside the mobile bottom sheet / mobile nav are handled by Layout
+      if (typeof window !== 'undefined' && window.innerWidth < 768) {
+        return;
+      }
+      closeBarImmediate();
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (
+        typeof window === 'undefined' ||
+        !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+      ) {
+        return;
+      }
+      const headerEl = headerElRef.current;
+      const target = e.target as Node | null;
+      if (!headerEl || !target) return;
+      const inside = headerEl.contains(target);
+      if (inside) {
+        isPointerInsideRef.current = true;
+        clearCloseTimer();
+      } else if (closeTimerRef.current === null) {
+        scheduleClose(HOVER_CLOSE_DELAY_MS);
+      }
+    };
+
     const onBlur = () => {
-      // Ignore blur caused by an iframe game auto-focusing an input while the mouse is still on the bar
+      // Ignore synthetic blur caused by an iframe game auto-focusing an input right after clicking a tab
+      if (Date.now() - lastInteractionAtRef.current < 350) {
+        return;
+      }
       if (!isPointerInsideRef.current) {
         closeBarImmediate();
       }
     };
+
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin) return;
+      const data = e.data;
+      if (!data || typeof data !== 'object' || data.type !== 'PSYCHDLE_IFRAME_POINTER') return;
+      if (data.kind === 'down') {
+        closeBarImmediate();
+      } else if (
+        data.kind === 'move' &&
+        typeof window !== 'undefined' &&
+        window.matchMedia('(hover: hover) and (pointer: fine)').matches
+      ) {
+        isPointerInsideRef.current = false;
+        if (closeTimerRef.current === null) {
+          scheduleClose(HOVER_CLOSE_DELAY_MS);
+        }
+      }
+    };
+
     window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('blur', onBlur);
+    window.addEventListener('message', onMessage);
+
     return () => {
       window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('blur', onBlur);
+      window.removeEventListener('message', onMessage);
     };
-  }, [isOpen, closeBarImmediate]);
+  }, [isOpen, clearCloseTimer, closeBarImmediate, scheduleClose]);
 
   useEffect(() => {
     return () => clearCloseTimer();
@@ -122,10 +222,13 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
     <ModuleBarContext.Provider
       value={{
         isOpen,
+        openMode,
         openBar,
+        markInsideInteraction,
         scheduleClose,
         closeBarImmediate,
         handleTriggerClick,
+        registerHeaderEl,
         activeModuleTabs,
         setActiveModuleTabs,
       }}

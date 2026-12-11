@@ -55,9 +55,10 @@ export const MODULES: ModuleConfig[] = [
       {
         id: 'vignettes',
         emoji: '🩺',
-        label: 'Fallvignetten',
-        description: '20 klinische Fallvignetten mit Befundmarkierung und Explorationsfragen bearbeiten.',
+        label: 'Diagnose',
+        description: '20 klinische Fallvignetten mit Befundmarkierung sowie einen freien AMDP-Befund für eigene Echtfälle bearbeiten und lokal speichern.',
         category: 'fall',
+        subTabs: ['🩺 Fallvignetten (20)', '📝 Freier Befund'],
       },
       {
         id: 'basics',
@@ -129,9 +130,10 @@ export const MODULES: ModuleConfig[] = [
       {
         id: 'lab',
         emoji: '🩺',
-        label: 'Diagnose-Labor',
-        description: '60 klinische Fallvignetten mit vollen ICD-10-Kriterienkatalogen Schritt für Schritt codieren.',
+        label: 'Diagnose',
+        description: '60 klinische Fallvignetten codieren, die Freie Diagnose (60) nutzen oder im Real-Life ICD-10 Voll-Diagnostik-Tool alle Blöcke F00–F99 anhand voller WHO-Kriterien prüfen und lokal speichern.',
         category: 'fall',
+        subTabs: ['🩺 60 Diagnose-Fälle', '🔍 Freie Diagnose (60)', '📖 ICD-10 Voll-Diagnostik (F00–F99)'],
       },
       {
         id: 'exam',
