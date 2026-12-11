@@ -301,19 +301,6 @@ export function ModulePage({ moduleId }: ModulePageProps) {
             <div className="flex shrink-0 flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => setOverviewSection('sources')}
-                className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                  overviewSection === 'sources'
-                    ? 'border-[#005A9C] bg-[#005A9C]/8 text-[#005A9C]'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-[#005A9C]/50 hover:text-[#005A9C]'
-                }`}
-              >
-                <FileText className="h-4 w-4 text-[#005A9C]" />
-                <span>Originalquellen</span>
-                <span className="font-mono-num text-xs text-slate-500">({sourceCount})</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => openMode(firstModeId)}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#005A9C] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#004377] whitespace-nowrap cursor-pointer"
               >
