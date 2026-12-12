@@ -20,9 +20,10 @@
     caseNotes: "",
     criteria: {}, // { [critId]: "yes" | "no" }
     inputMode: "tree", // "tree" | "amdp"
-    amdpSelected: [], // number[] (1..100)
+    amdpSelected: [], // number[] (1..140)
     amdpMappedIds: [], // critIds auto-activated from AMDP
     openAmdpDoms: [],
+    expandedAmdpTags: [], // critIds whose "+x weitere" AMDP badge is expanded
     amdpSearch: "",
     showAmdpPaste: false,
     amdpPasteText: "",
@@ -132,6 +133,9 @@
         if (typeof parsed.globalSubstance === "string") state.globalSubstance = parsed.globalSubstance;
         if (typeof parsed.showExcluded === "boolean") state.showExcluded = parsed.showExcluded;
         if (parsed.entries && typeof parsed.entries === "object") state.entries = parsed.entries;
+        if (state.amdpSelected && state.amdpSelected.length > 0) {
+          syncAmdpToCriteria();
+        }
       }
     } catch (e) {}
   }
@@ -489,6 +493,15 @@
       return critMap[id] && critMap[id].isTime;
     });
 
+    var noSet = {};
+    for (var ns0 = 0; ns0 < noIds.length; ns0++) noSet[noIds[ns0]] = true;
+
+    var bridge = getAmdpBridge();
+    var synByTargetCrit =
+      hasAnyActive && bridge && typeof bridge.getSynonymMatches === "function"
+        ? bridge.getSynonymMatches(state.amdpSelected || [], yesIds, critMap)
+        : {};
+
     var results = [];
     for (var i = 0; i < data.disorders.length; i++) {
       var d = data.disorders[i];
@@ -516,6 +529,7 @@
       for (var ti = 0; ti < timesArr.length; ti++) timesSet[timesArr[ti]] = true;
 
       var matched = [];
+      var matchedIdSet = {};
       var unmatchedYes = [];
       var excludedReasons = [];
       var supportiveNo = [];
@@ -528,6 +542,7 @@
           excludedReasons.push("Ausschluss: " + yObj.label);
         } else if (matchSet[yid] || (yObj.isTime && timesSet[yid])) {
           matched.push(yObj);
+          matchedIdSet[yid] = true;
         } else if (yObj.isTime && timesArr.length === 0) {
           neutralTimeCount++;
         } else {
@@ -562,11 +577,30 @@
         excludedReasons.push("WHO-Vollkriterien: Ausschluss / Pflichtkriterium verfehlt");
       }
 
+      // Klinische Synonym-Treffer prüfen (nur für Kriterien in prof.match, die nicht bereits exakt getroffen, verneint oder verboten sind)
+      var synonymMatched = [];
+      if (hasAnyActive && excludedReasons.length === 0) {
+        for (var smi = 0; smi < mArr.length; smi++) {
+          var targetCid = mArr[smi];
+          if (matchedIdSet[targetCid] || noSet[targetCid] || forbidSet[targetCid]) continue;
+          var synHits = synByTargetCrit[targetCid];
+          if (synHits && synHits.length) {
+            synonymMatched.push({
+              critId: targetCid,
+              critLabel: critMap[targetCid] ? critMap[targetCid].label : targetCid,
+              sources: synHits
+            });
+          }
+        }
+      }
+
       var hardExcluded = excludedReasons.length > 0;
-      var zeroMatchExcluded = yesIds.length > 0 && matched.length === 0 && ev.overall !== "fulfilled";
+      var zeroMatchExcluded =
+        yesIds.length > 0 && matched.length === 0 && synonymMatched.length === 0 && ev.overall !== "fulfilled";
       var isExcluded = hardExcluded || zeroMatchExcluded;
 
       var totalMatched = matched.length + supportiveNo.length;
+      var synonymOnly = !isExcluded && totalMatched === 0 && synonymMatched.length > 0 && ev.overall !== "fulfilled";
       var effectiveYesCount = yesIds.length - neutralTimeCount;
       var allYesMatched =
         effectiveYesCount > 0 && matched.length >= effectiveYesCount && unmatchedYes.length === 0 && !hardExcluded;
@@ -578,12 +612,14 @@
       } else if (isExcluded) {
         tier = 0;
       } else if (allYesMatched || ev.overall === "fulfilled") {
-        tier = 4;
+        tier = 5;
       } else if (totalMatched >= 3) {
-        tier = 3;
+        tier = 4;
       } else if (totalMatched === 2) {
-        tier = 2;
+        tier = 3;
       } else if (totalMatched === 1) {
+        tier = 2;
+      } else if (synonymMatched.length > 0) {
         tier = 1;
       } else {
         tier = 0;
@@ -593,6 +629,8 @@
         item: d,
         ev: ev,
         matched: matched,
+        synonymMatched: synonymMatched,
+        synonymOnly: synonymOnly,
         supportiveNo: supportiveNo,
         unmatchedYes: unmatchedYes,
         excludedReasons: excludedReasons,
@@ -620,6 +658,9 @@
           if (bf !== af) return bf - af;
           if (b.totalMatched !== a.totalMatched) return b.totalMatched - a.totalMatched;
           if (b.coverage !== a.coverage) return b.coverage - a.coverage;
+          if (b.synonymMatched.length !== a.synonymMatched.length) {
+            return b.synonymMatched.length - a.synonymMatched.length;
+          }
           if (b.ev.pct !== a.ev.pct) return b.ev.pct - a.ev.pct;
           return compareCodes(a.item.code, b.item.code);
         }
@@ -644,8 +685,8 @@
    * STYLES (reusing Freie Diagnose tokens + WHO full-criteria styles)
    * ===================================================================== */
   function injectStyles() {
-    if (document.getElementById("ifd-styles-v8")) return;
-    ["ifd-styles", "ifd-styles-v2", "ifd-styles-v3", "ifd-styles-v4", "ifd-styles-v5", "ifd-styles-v6", "ifd-styles-v7"].forEach(function (oldId) {
+    if (document.getElementById("ifd-styles-v9")) return;
+    ["ifd-styles", "ifd-styles-v2", "ifd-styles-v3", "ifd-styles-v4", "ifd-styles-v5", "ifd-styles-v6", "ifd-styles-v7", "ifd-styles-v8"].forEach(function (oldId) {
       var el = document.getElementById(oldId);
       if (el && el.parentNode) el.parentNode.removeChild(el);
     });
@@ -669,9 +710,18 @@
       ".ifd-mode-btn:hover { color: #0F172A; }",
       ".ifd-mode-btn.act { background: #FFFFFF; color: #0F172A; box-shadow: 0 1px 3px rgba(15,23,42,.1); }",
       ".ifd-mode-btn.act.amdp { color: #0F766E; }",
-      ".ifd-amdp-tag { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; padding: 1px 6px; border-radius: 5px; font-size: 0.66rem; font-weight: 700; background: #F0FDFA; border: 1px solid #99F6E4; color: #115E59; line-height: 1.35; max-width: 100%; overflow-wrap: anywhere; }",
+      ".ifd-amdp-tag { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; padding: 2px 6px; border-radius: 5px; font-size: 0.66rem; font-weight: 700; background: #F0FDFA; border: 1px solid #99F6E4; color: #115E59; line-height: 1.38; max-width: 100%; overflow-wrap: anywhere; }",
       ".ifd-amdp-tag.partial { background: #F8FAFC; border-color: #CBD5E1; color: #475569; }",
       ".ifd-amdp-tag.anamnese { background: #F8FAFC; border-color: #E2E8F0; color: #64748B; font-weight: 600; }",
+      ".ifd-amdp-more { display: inline-flex; align-items: center; gap: 2px; border: 1px solid #5EEAD4; background: #FFFFFF; color: #0F766E; border-radius: 4px; padding: 0 5px; font-size: 0.64rem; font-weight: 800; cursor: pointer; line-height: 1.45; vertical-align: baseline; }",
+      ".ifd-amdp-more:hover { background: #CCFBF1; border-color: #14B8A6; }",
+      ".ifd-amdp-tag.partial .ifd-amdp-more { border-color: #94A3B8; color: #334155; }",
+      ".ifd-amdp-tag.partial .ifd-amdp-more:hover { background: #E2E8F0; }",
+      ".fd-tier-syn { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }",
+      ".fd-score-pill.syn { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }",
+      ".fd-tag-syn { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #FFFBEB; color: #92400E; border: 1px solid #FCD34D; max-width: 100%; overflow-wrap: anywhere; }",
+      ".ifd-syn-disclaimer { margin-top: 7px; padding: 6px 9px; border-radius: 8px; background: #FFFBEB; border: 1px solid #FCD34D; color: #78350F; font-size: 0.71rem; line-height: 1.44; overflow-wrap: anywhere; }",
+      ".ifd-syn-disclaimer strong { color: #92400E; }",
       ".ifd-amdp-box { margin-bottom: 9px; padding: 9px 10px; border-radius: 10px; background: #F0FDFA; border: 1px solid #99F6E4; display: flex; flex-direction: column; gap: 7px; width: 100%; min-width: 0; max-width: 100%; overflow-x: hidden; }",
       ".ifd-amdp-imp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; min-width: 0; max-width: 100%; }",
       ".ifd-amdp-imp-row select { flex: 1 1 140px; min-width: 0; max-width: 100%; font-size: 0.76rem; padding: 5px 8px; border-radius: 7px; border: 1px solid #99F6E4; background: #FFFFFF; }",
@@ -767,7 +817,7 @@
       ".ifd-flash { box-shadow: 0 0 0 3px rgba(79,70,229,.35) !important; border-color: #4F46E5 !important; }"
     ].join("\n");
     var st = document.createElement("style");
-    st.id = "ifd-styles-v8";
+    st.id = "ifd-styles-v9";
     st.textContent = css;
     document.head.appendChild(st);
   }
@@ -1050,6 +1100,9 @@
         state.showSaved = false;
         state.confirmDeleteId = null;
         state.confirmReset = false;
+        if (state.amdpSelected && state.amdpSelected.length > 0) {
+          syncAmdpToCriteria();
+        }
         saveDraft();
         showToast("✓ Fall «" + c.title + "» geladen");
         return;
@@ -1652,12 +1705,14 @@
     var countChecked = 0;
     var countFulfilled = 0;
     var excludedCount = 0;
+    var synonymOnlyCount = 0;
 
     for (var ri = 0; ri < results.length; ri++) {
       var r = results[ri];
       if (r.ev.totalChecked > 0 || r.ev.role) countChecked++;
       if (r.ev.overall === "fulfilled") countFulfilled++;
       if (r.isExcluded) excludedCount++;
+      if (r.synonymOnly) synonymOnlyCount++;
       if (r.ev.role === "main" || r.ev.role === "sub") {
         lockedList.push({ d: r.item, e: peekEntry(r.item.code), ev: r.ev });
       }
@@ -1667,6 +1722,7 @@
       return compareCodes(a.d.code, b.d.code);
     });
     var candidateCount = results.length - excludedCount;
+    var exactCandidateCount = candidateCount - synonymOnlyCount;
 
     var openSet = {};
     for (var oi = 0; oi < state.openSecs.length; oi++) openSet[state.openSecs[oi]] = true;
@@ -1765,14 +1821,50 @@
     function renderCritRow(it) {
       var st = state.criteria[it.id] || "";
       var amdpInfo = amdpBridge ? amdpBridge.formatAmdpBadge(it.id) : null;
-      var amdpTagHtml = amdpInfo
-        ? '<div class="ifd-amdp-tag ' +
-          esc(amdpInfo.kind) +
-          '">' +
-          (amdpInfo.kind === "anamnese" ? "📋 " : "🧠 ") +
-          esc(amdpInfo.shortLabel) +
-          "</div>"
-        : "";
+      var amdpTagHtml = "";
+      if (amdpInfo) {
+        var amdpIcon = amdpInfo.kind === "anamnese" ? "📋 " : "🧠 ";
+        var amdpItems = amdpInfo.items || [];
+        if (amdpItems.length > 3) {
+          var isAmdpExp = (state.expandedAmdpTags || []).indexOf(it.id) >= 0;
+          var visibleItems = isAmdpExp ? amdpItems : amdpItems.slice(0, 3);
+          var listTxt = visibleItems
+            .map(function (x) {
+              return x.id + " " + x.name;
+            })
+            .join(" · ");
+          var moreBtnHtml = isAmdpExp
+            ? '<button type="button" class="ifd-amdp-more" data-amdp-tag-exp="' +
+              esc(it.id) +
+              '" title="AMDP-Liste einklappen">▲ weniger</button>'
+            : '<button type="button" class="ifd-amdp-more" data-amdp-tag-exp="' +
+              esc(it.id) +
+              '" title="Alle ' +
+              amdpItems.length +
+              ' AMDP-Symptome anzeigen">+' +
+              (amdpItems.length - 3) +
+              " weitere ▼</button>";
+          amdpTagHtml =
+            '<div class="ifd-amdp-tag ' +
+            esc(amdpInfo.kind) +
+            '"><span>' +
+            amdpIcon +
+            "AMDP " +
+            esc(listTxt) +
+            "</span>" +
+            moreBtnHtml +
+            (amdpInfo.note ? " <span>(" + esc(amdpInfo.note) + ")</span>" : "") +
+            "</div>";
+        } else {
+          amdpTagHtml =
+            '<div class="ifd-amdp-tag ' +
+            esc(amdpInfo.kind) +
+            '">' +
+            amdpIcon +
+            esc(amdpInfo.shortLabel) +
+            "</div>";
+        }
+      }
       return (
         '<div class="fd-crit-row ' +
         (st === "yes" ? "st-yes" : st === "no" ? "st-no" : "") +
@@ -2017,15 +2109,21 @@
     // Right Column: 2. Live-Diagnose-Ranking (alle 164 F00–F99)
     // ------------------------------------------------------------------
     function tierMeta(tier) {
-      if (tier === 4) {
+      if (tier === 5) {
         return {
           cls: "fd-tier-top",
-          label: "🟢 Höchste Wahrscheinlichkeit · Alle ausgewählten Kriterien zutreffend / WHO erfüllt"
+          label: "🟢 Höchste Wahrscheinlichkeit · Alle ausgewählten Kriterien exakt zutreffend / WHO erfüllt"
         };
       }
-      if (tier === 3) return { cls: "fd-tier-multi", label: "🔵 Mehrere Kriterien zutreffend (3+)" };
-      if (tier === 2) return { cls: "fd-tier-two", label: "🟦 2 Kriterien zutreffend" };
-      if (tier === 1) return { cls: "fd-tier-one", label: "🟠 1 Kriterium zutreffend" };
+      if (tier === 4) return { cls: "fd-tier-multi", label: "🔵 Mehrere Kriterien exakt zutreffend (3+)" };
+      if (tier === 3) return { cls: "fd-tier-two", label: "🟦 2 Kriterien exakt zutreffend" };
+      if (tier === 2) return { cls: "fd-tier-one", label: "🟠 1 Kriterium exakt zutreffend" };
+      if (tier === 1) {
+        return {
+          cls: "fd-tier-syn",
+          label: "🟡 Mögliche Diagnosen über klinische Synonyme (nicht exakter ICD-10-Wortlaut)"
+        };
+      }
       return { cls: "fd-tier-excl", label: "⛔ Ausgeschlossen / keine zutreffenden Kriterien" };
     }
 
@@ -2059,6 +2157,9 @@
         scoreBadge = dr.hardExcluded
           ? '<span class="fd-score-pill excl">✕ Ausgeschlossen</span>'
           : '<span class="fd-score-pill zero">0 Treffer</span>';
+      } else if (dr.synonymOnly) {
+        scoreBadge =
+          '<span class="fd-score-pill syn">≈ Synonym-Treffer (' + dr.synonymMatched.length + ")</span>";
       } else if (dr.allYesMatched) {
         scoreBadge = '<span class="fd-score-pill all">✓ ' + dr.totalMatched + " zutreffend (Top)</span>";
       } else if (dr.totalMatched >= 2) {
@@ -2077,7 +2178,14 @@
       }
 
       var tagsHtml = "";
-      if (hasAnyActive && (dr.matched.length > 0 || dr.supportiveNo.length > 0 || dr.excludedReasons.length > 0)) {
+      var synDisclaimerHtml = "";
+      if (
+        hasAnyActive &&
+        (dr.matched.length > 0 ||
+          dr.supportiveNo.length > 0 ||
+          dr.synonymMatched.length > 0 ||
+          dr.excludedReasons.length > 0)
+      ) {
         var okChips = dr.matched.concat(dr.supportiveNo);
         var tagInner = "";
         for (var tmi = 0; tmi < Math.min(okChips.length, 6); tmi++) {
@@ -2086,10 +2194,40 @@
         if (okChips.length > 6) {
           tagInner += '<span class="fd-tag-ok">+' + (okChips.length - 6) + " weitere</span>";
         }
+        // Kompakter Synonym-Tag bei Diagnosen, die zusätzlich zu exakten Treffern auch Synonym-Hinweise haben
+        if (!dr.synonymOnly && dr.synonymMatched.length > 0) {
+          for (var smt = 0; smt < Math.min(dr.synonymMatched.length, 3); smt++) {
+            var smObj = dr.synonymMatched[smt];
+            var firstSrc = smObj.sources[0];
+            tagInner +=
+              '<span class="fd-tag-syn" title="Kein exakter ICD-10-Wortlaut, sondern klinisch verwandter Begriff / Synonym">≈ Synonym: ' +
+              esc(firstSrc.sourceLabel + " ≈ " + firstSrc.targetTerm) +
+              "</span>";
+          }
+        }
         for (var tei = 0; tei < dr.excludedReasons.length; tei++) {
           tagInner += '<span class="fd-tag-ex">✕ ' + esc(dr.excludedReasons[tei]) + "</span>";
         }
-        tagsHtml = '<div class="fd-tags">' + tagInner + "</div>";
+        if (tagInner) {
+          tagsHtml = '<div class="fd-tags">' + tagInner + "</div>";
+        }
+        // Deutlicher Disclaimer bei Synonym-Treffern (kein exakter ICD-10-Wortlaut)
+        if (dr.synonymOnly && dr.synonymMatched.length > 0) {
+          var synPairs = [];
+          for (var sdi = 0; sdi < dr.synonymMatched.length; sdi++) {
+            var smItem = dr.synonymMatched[sdi];
+            for (var ssi = 0; ssi < Math.min(smItem.sources.length, 2); ssi++) {
+              var srcPair = smItem.sources[ssi];
+              synPairs.push(esc(srcPair.sourceLabel) + " ≈ <em>" + esc(srcPair.targetTerm) + "</em>");
+            }
+          }
+          synDisclaimerHtml =
+            '<div class="ifd-syn-disclaimer">' +
+            "<strong>⚠️ Synonym-Hinweis (nicht exakter ICD-10-Wortlaut):</strong> " +
+            synPairs.slice(0, 4).join(" · ") +
+            " — klinisch verwandter Begriff, bitte exakte WHO-Vollkriterien prüfen." +
+            "</div>";
+        }
       }
 
       var roleToggleBtn = isLocked
@@ -2149,6 +2287,7 @@
         "</button>" +
         "</div></div>" +
         tagsHtml +
+        synDisclaimerHtml +
         (isExp ? renderWhoChecklistHtml(d, ev, data) : "") +
         "</div>";
     }
@@ -2501,15 +2640,41 @@
               "</div>"
             : "";
 
+        var topCand = results.length && !results[0].isExcluded ? results[0] : null;
+        var topCodePreview = topCand ? composeCode(topCand.item, peekEntry(topCand.item.code)) : "";
+        var liveBadgeHtml =
+          hasAnyActive && candidateCount > 0
+            ? '<span class="tx-xs" style="color:#065F46;font-weight:700;">→ ' +
+              candidateCount +
+              " mögliche " +
+              (candidateCount === 1 ? "Diagnose" : "Diagnosen") +
+              (topCodePreview ? " · Top: " + esc(topCodePreview) : "") +
+              "</span>"
+            : "";
+
         amdpMappingBoxHtml =
           '<div class="ifd-amdp-map">' +
           '<div class="bet" style="gap:6px;">' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;">' +
           '<span class="tx-xs bld" style="color:#312E81;">✓ ' +
           state.amdpSelected.length +
-          " AMDP-Merkmale → " +
+          " AMDP-" +
+          (state.amdpSelected.length === 1 ? "Merkmal" : "Merkmale") +
+          " → " +
           amdpTrans.mappedList.length +
-          " Diagnose-Kriterien aktiv</span>" +
-          '<button type="button" id="ifd-amdp-jump-time" class="btn btn-sm" style="background:#FFFFFF;border-color:#A5B4FC;color:#3730A3;">⏱️ Zeitdauer &amp; Ausschlüsse ergänzen →</button>' +
+          " Diagnose-" +
+          (amdpTrans.mappedList.length === 1 ? "Kriterium" : "Kriterien") +
+          " aktiv</span>" +
+          liveBadgeHtml +
+          "</div>" +
+          '<div class="row" style="gap:5px;">' +
+          (hasAnyActive
+            ? '<button type="button" id="ifd-amdp-jump-diag" class="btn btn-sm" style="background:#ECFDF5;border-color:#6EE7B7;color:#065F46;">↓ Live-Diagnose (' +
+              candidateCount +
+              ")</button>"
+            : "") +
+          '<button type="button" id="ifd-amdp-jump-time" class="btn btn-sm" style="background:#FFFFFF;border-color:#A5B4FC;color:#3730A3;">⏱️ Zeitdauer &amp; Ausschlüsse →</button>' +
+          "</div>" +
           "</div>" +
           '<div style="display:flex;flex-wrap:wrap;gap:4px;max-height:74px;overflow-y:auto;">' +
           amdpChips +
@@ -2751,7 +2916,7 @@
       leftPaneBodyHtml +
       "</div>" +
       // RIGHT PANE: 2. Live-Diagnose-Ranking + WHO Vollkriterien
-      '<div class="fd-panel">' +
+      '<div id="ifd-diag-panel" class="fd-panel">' +
       '<div class="bet mb2">' +
       "<div>" +
       '<h3 class="bld" style="font-size:0.92rem;color:#0F172A;">2. Live-Diagnose-Ranking (' +
@@ -2762,8 +2927,12 @@
       '<p class="tx-xs mut">' +
       (hasAnyActive
         ? "Sortiert nach Wahrscheinlichkeit · <strong>" +
-          candidateCount +
-          "</strong> möglich · <strong>" +
+          exactCandidateCount +
+          "</strong> exakt" +
+          (synonymOnlyCount > 0
+            ? ' · <strong style="color:#92400E;">' + synonymOnlyCount + "</strong> über Synonyme"
+            : "") +
+          " · <strong>" +
           excludedCount +
           "</strong> ausgeschlossen/0 Treffer (ganz unten)"
         : "Anfangsstatus: Alle " + data.disorders.length + " WHO ICD-10 Diagnosen sortiert nach ICD-10 Code (F00–F99)") +
@@ -3035,6 +3204,16 @@
       };
     }
 
+    var amdpJumpDiag = document.getElementById("ifd-amdp-jump-diag");
+    if (amdpJumpDiag) {
+      amdpJumpDiag.onclick = function () {
+        var diagPanel = document.getElementById("ifd-diag-panel");
+        if (diagPanel && typeof diagPanel.scrollIntoView === "function") {
+          diagPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      };
+    }
+
     var amdpJumpTime = document.getElementById("ifd-amdp-jump-time");
     if (amdpJumpTime) {
       amdpJumpTime.onclick = function () {
@@ -3180,8 +3359,22 @@
         render();
       };
     });
+    mountContainer.querySelectorAll("[data-amdp-tag-exp]").forEach(function (b) {
+      b.onclick = function (e) {
+        if (e) {
+          e.stopPropagation();
+          e.preventDefault();
+        }
+        var cid = b.getAttribute("data-amdp-tag-exp");
+        var idx = state.expandedAmdpTags.indexOf(cid);
+        if (idx >= 0) state.expandedAmdpTags.splice(idx, 1);
+        else state.expandedAmdpTags.push(cid);
+        render();
+      };
+    });
     mountContainer.querySelectorAll("[data-ifd-cycle]").forEach(function (el) {
-      el.onclick = function () {
+      el.onclick = function (e) {
+        if (e && e.target && e.target.closest && e.target.closest("[data-amdp-tag-exp]")) return;
         var cid = el.getAttribute("data-ifd-cycle");
         var cur = state.criteria[cid] || "";
         if (!cur) state.criteria[cid] = "yes";

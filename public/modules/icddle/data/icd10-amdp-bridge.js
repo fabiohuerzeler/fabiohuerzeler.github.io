@@ -473,8 +473,8 @@
         activate("x_delir_consc", conscHits, "cluster");
       }
     }
-    if (has(90) && (conscHits.length >= 1 || has(50))) {
-      activate("f0_fluct", presentOf([90, 1, 2, 5, 6, 7, 101, 102]), "cluster");
+    if (has(90)) {
+      activate("f0_fluct", presentOf([90, 1, 2, 5, 6, 7, 101, 102]), conscHits.length >= 1 ? "direkt" : "cluster");
     }
     if (has(3) && !has(1) && !has(2)) {
       activate("f4_asr", [3], "cluster");
@@ -507,19 +507,31 @@
     if (has(15) || has(16)) {
       activate("f3_energ", presentOf([15, 16, 62, 80, 81, 105]), "cluster");
     }
-    if (has(17) && has(18)) {
-      activate("f6_anan", [17, 18], "cluster");
+    if (has(17)) {
+      if (memHits.length >= 1 || has(19)) {
+        activate("f0_cort", presentOf([9, 12, 17, 19]), "cluster");
+      } else {
+        activate("f6_anan", presentOf([17, 18]), "cluster");
+      }
     }
-    if (has(19) && memHits.length >= 1) {
-      activate("f0_cort", presentOf([9, 12, 19]), "cluster");
+    if (has(18) && !has(17)) {
+      if (has(63) || has(60)) {
+        activate("f3_add_cog", [18], "cluster");
+      } else {
+        activate("f4_obs", presentOf([18, 20, 21, 30, 31]), "cluster");
+      }
+    }
+    if (has(19)) {
+      activate("f0_cort", presentOf([9, 12, 17, 19]), "cluster");
     }
     if (has(21) && !has(22) && !has(66) && !has(82)) {
       activate("f4_obs", presentOf([20, 21, 30, 31]), "cluster");
     }
 
     // 4. Befürchtungen & Zwänge
+    var delusHits = presentOf([35, 36, 37, 38, 39, 40, 41, 44, 45]);
     if (has(27)) {
-      var hasDelus = presentOf([34, 35, 36, 37, 39, 40, 41, 45, 46]).length > 0;
+      var hasDelus = delusHits.length > 0 || has(34) || has(46);
       if (!hasDelus) activate("f6_para", presentOf([27, 68]), "cluster");
       else consumedAmdp[27] = true;
     }
@@ -547,7 +559,6 @@
     if (ichHits.length >= 1) {
       activate("f2_ich", ichHits, "direkt");
     }
-    var delusHits = presentOf([35, 36, 37, 39, 40, 41, 44, 45]);
     if (delusHits.length >= 1) {
       activate("f2_delus", delusHits, "direkt");
     }
@@ -579,6 +590,9 @@
     if (dpdrHits.length >= 1) {
       activate("f4_dpdr", dpdrHits, "direkt");
     }
+    if (has(59) && !conscHits.length) {
+      activate("f2_poly", [59], "cluster");
+    }
 
     // 7. Affektivität — depressiver Pol (inkl. Somatik 104, 105, 106, 109)
     var depMoodHits = presentOf([63, 67]);
@@ -598,22 +612,41 @@
     } else if (has(105) && (has(63) || has(60))) {
       activate("f3_energ", [105], "cluster");
     }
+    var isNeuraPattern =
+      (has(105) || has(62)) &&
+      !hasCoreDepMood &&
+      !conscHits.length &&
+      presentOf([10, 62, 105, 118, 126, 128]).length >= 3;
     var cogDepHits = presentOf([64, 71, 73, 74]);
     if (cogDepHits.length >= 1) {
       activate("f3_add_cog", presentOf([10, 64, 71, 73, 74]), "direkt");
-    } else if (has(10) && hasDepContext) {
-      activate("f3_add_cog", [10], "cluster");
+    } else if (has(10)) {
+      if (hasDepContext) {
+        activate("f3_add_cog", [10], "cluster");
+      } else if (isNeuraPattern) {
+        consumedAmdp[10] = true;
+      } else if (has(83) && !conscHits.length) {
+        activate("f9_adhd", [10, 83], "cluster");
+      } else if (memHits.length >= 1 || has(9)) {
+        activate("f0_mci", presentOf([9, 10]), "cluster");
+      } else if (!conscHits.length) {
+        activate("f3_add_cog", [10], "cluster");
+      }
     }
     var depSomCluster = presentOf([89, 91, 104, 106, 109]);
-    if (has(89) || (hasDepContext && (has(91) || has(104) || depSomCluster.length >= 2))) {
+    if (has(89) || has(91) || (hasDepContext && (has(104) || depSomCluster.length >= 2))) {
       activate("f3_som", presentOf([89, 91, 62, 104, 106, 109]), "direkt");
     }
 
     // 8. Affektivität — manischer / hypomaner Pol & Mischzustände (inkl. 103 Schlafdauer)
     var maniaHits = presentOf([66, 72, 22, 82, 88, 93]);
-    var severeMania = maniaHits.length >= 3 || has(22) || (has(45) && maniaHits.length >= 1) || (has(97) && maniaHits.length >= 2);
+    var severeMania =
+      maniaHits.length >= 3 ||
+      has(22) ||
+      (has(45) && maniaHits.length >= 1) ||
+      (has(97) && maniaHits.length >= 2);
     if (severeMania) {
-      activate("f3_mania", presentOf([66, 68, 72, 22, 82, 88, 93, 97, 103]), "direkt");
+      activate("f3_mania", presentOf([66, 68, 72, 22, 82, 88, 93, 97, 98, 99, 103]), "direkt");
     } else if (maniaHits.length >= 1) {
       activate("f3_hypo", presentOf([66, 68, 72, 82, 88, 93, 103]), "direkt");
     }
@@ -636,30 +669,33 @@
     if (has(65) && has(63) && !has(60) && !energHits.length && panicVegHits.length < 2) {
       activate("f4_mixad", [63, 65], "cluster");
     }
-    if ((has(65) && (has(69) || has(20)) && panicVegHits.length < 3) || (has(65) && !has(29) && !has(63) && panicVegHits.length < 2)) {
+    if (
+      (has(65) && (has(69) || has(20)) && panicVegHits.length < 3) ||
+      (has(65) && !has(29) && !has(63) && panicVegHits.length < 2)
+    ) {
       activate("f4_gas", presentOf([20, 65, 69, 111, 117, 118, 119, 122, 134]), "direkt");
     }
     if (has(20) && !has(65) && !has(30) && !has(31) && !has(63)) {
       activate("f4_obs", [20], "cluster");
     }
 
-    // Vegetative & somatoforme Störungen (Somatik 111–130, 140)
-    var autonHits = presentOf([111, 112, 114, 116, 117, 119, 120, 122, 124, 129, 134]);
+    // Vegetative & somatoforme Störungen (Somatik 110–130, 134, 140)
+    var autonHits = presentOf([110, 111, 112, 113, 114, 116, 117, 118, 119, 120, 122, 124, 129, 130]);
     var withdVegHits = presentOf([112, 113, 119, 122, 134]);
-    var isLikelyWithd = !has(65) && withdVegHits.length >= 2 && has(134) && has(122) && (has(83) || has(69) || has(101) || has(102) || has(112) || has(113));
+    var isLikelyWithd =
+      !has(65) &&
+      withdVegHits.length >= 2 &&
+      has(134) &&
+      has(122) &&
+      (has(83) || has(69) || has(101) || has(102) || has(112) || has(113));
     if (isLikelyWithd && !conscHits.length) {
       activate("f1_withd", presentOf([65, 69, 83, 101, 102, 112, 113, 119, 122, 134]), "cluster");
     } else if (conscHits.length >= 1 && (has(122) || has(134)) && has(50)) {
       activate("f1_dt", presentOf([2, 5, 6, 50, 51, 83, 122, 134]), "cluster");
     }
 
-    if (autonHits.length >= 2 && !has(65) && !isLikelyWithd && !conscHits.length) {
-      activate("f4_auton", presentOf([69, 111, 112, 114, 116, 117, 119, 120, 122, 124, 129, 134]), "direkt");
-    }
-
     var somatMultiHits = presentOf([112, 114, 115, 116, 118, 124, 126, 127, 128, 140]);
-    var painHits = presentOf([126, 127, 128]);
-    var isNeuraPattern = (has(105) || has(62)) && !hasCoreDepMood && !conscHits.length && presentOf([10, 62, 105, 118, 126, 128]).length >= 3;
+    var painHits = presentOf([126, 127]);
     if (isNeuraPattern) {
       activate("f4_neura", presentOf([62, 10, 105, 118, 126, 128]), "direkt");
     }
@@ -668,8 +704,53 @@
     } else if (has(70) && !has(63) && !painHits.length) {
       activate("f4_somat", [70], "cluster");
     }
-    if (painHits.length >= 1 && (has(70) || painHits.length >= 2) && somatMultiHits.length < 3 && !isNeuraPattern) {
-      activate("f4_pain", presentOf([70, 126, 127, 128]), "cluster");
+    if (painHits.length >= 1 && somatMultiHits.length < 3 && !isNeuraPattern) {
+      activate("f4_pain", presentOf([70, 126, 127]), painHits.length >= 2 || has(70) ? "direkt" : "cluster");
+    }
+    if (has(128) && !isNeuraPattern && somatMultiHits.length < 3) {
+      if (hasCoreDepMood) activate("f3_energ", [128], "cluster");
+      else activate("f4_neura", [128], "cluster");
+    }
+
+    var neuroAll = presentOf([132, 133, 134, 135, 136, 137, 138, 139]);
+    var neuroNonTremor = presentOf([132, 133, 135, 136, 137, 138, 139]);
+
+    if (autonHits.length >= 1 && !has(65) && !isLikelyWithd && !conscHits.length && !isNeuraPattern) {
+      // Vermeide unnötige Übersteuerung von Bulimie (107+113) oder Somatisierungsstörung (3+ somatMultiHits)
+      var onlyBulimiaVomit = autonHits.length === 1 && has(113) && has(107);
+      var onlyHypersalivNeuro = autonHits.length === 1 && has(110) && neuroNonTremor.length >= 1;
+      if (!onlyBulimiaVomit && !onlyHypersalivNeuro && somatMultiHits.length < 3) {
+        activate(
+          "f4_auton",
+          presentOf([69, 110, 111, 112, 113, 114, 116, 117, 118, 119, 120, 122, 124, 129, 130, 134]),
+          autonHits.length >= 2 ? "direkt" : "cluster"
+        );
+      }
+    }
+    if (has(69) && !has(65) && !isLikelyWithd && !autonHits.length && !hasDepContext) {
+      activate("f4_gas", [69], "cluster");
+    } else if (has(69) && hasDepContext && !has(65)) {
+      consumedAmdp[69] = true;
+    }
+
+    // Weitere Einzel-Somatikitems (108, 115, 121, 123, 125, 140)
+    if (has(108)) {
+      if (conscHits.length >= 1 || has(4)) activate("f1_intox", [108], "cluster");
+      else activate("f4_somat", [108], "cluster");
+    }
+    if (has(115) && somatMultiHits.length < 3) {
+      if (hasDepContext) activate("f3_som", [115], "cluster");
+      else activate("f4_somat", [115], "cluster");
+    }
+    if (has(121)) {
+      if (neuroNonTremor.length >= 1) activate("f0_neuro", [121], "cluster");
+      else activate("f4_somat", [121], "cluster");
+    }
+    if (has(123)) {
+      activate("f0_neuro", [123], "cluster");
+    }
+    if (has(140) && !has(65) && !has(131) && somatMultiHits.length < 3) {
+      activate("f4_somat", [140], "cluster");
     }
 
     // 10. Schlaf, Appetenz, Sexualität & Erschöpfung (Somatik 101–109, 113, 125)
@@ -690,9 +771,18 @@
     }
     if (has(106) && has(125) && !hasDepContext) {
       activate("f5_anor", [106, 125], "cluster");
+    } else {
+      if (has(106) && !hasDepContext) {
+        activate("f3_sleep_app", [106], "direkt");
+      }
+      if (has(125) && !has(106)) {
+        activate("f4_somat", [125], "cluster");
+      }
     }
     if (has(107) && has(113)) {
       activate("f5_bul", [107, 113], "cluster");
+    } else if (has(107) && !hasDepContext) {
+      activate("f5_bul", [107], "cluster");
     }
     if (has(109) && !hasDepContext) {
       activate("f5_sex", [109], "direkt");
@@ -702,9 +792,12 @@
     if (has(131)) {
       activate("f4_diss_mot", presentOf([131, 87, 133, 138, 140]), "direkt");
     }
-    var negHits = presentOf([61, 79, 87, 92]);
-    if (negHits.length >= 2 || (has(61) && has(80)) || (has(79) && has(80))) {
-      activate("f2_neg", presentOf([61, 79, 80, 87, 92]), "direkt");
+    var negCoreHits = presentOf([61, 79, 92]);
+    if (negCoreHits.length >= 1) {
+      var isSocPhOnly = negCoreHits.length === 1 && has(92) && has(29);
+      if (!isSocPhOnly) {
+        activate("f2_neg", presentOf([61, 79, 80, 87, 92]), negCoreHits.length >= 2 || has(80) ? "direkt" : "cluster");
+      }
     }
     var hebHits = presentOf([76, 85]);
     if (hebHits.length >= 1) {
@@ -717,36 +810,70 @@
       } else {
         activate("f9_tic", [84], "cluster");
       }
-    } else if (has(87) && !negHits.length && !has(131)) {
-      activate("f9_mut", [87], "cluster");
-    } else if (has(87) && (has(80) || has(83) || has(132) || has(136))) {
-      activate("f2_catat", presentOf([87, 80, 83, 132, 136]), "cluster");
+    } else if (has(87)) {
+      if (has(80) || has(83) || has(132) || has(136) || hasPsyCore) {
+        activate("f2_catat", presentOf([87, 80, 83, 132, 136]), "cluster");
+      } else if (!has(131) && !negCoreHits.length) {
+        activate("f9_mut", [87], "cluster");
+      }
     }
-    if (has(10) && has(83) && !has(63) && !has(65) && !conscHits.length) {
-      activate("f9_adhd", [10, 83], "cluster");
-    }
-    // Neurologische Herd-/Intoxikationszeichen (132–139)
-    var intoxNeuro = presentOf([138, 139]);
-    if (intoxNeuro.length >= 2 || (intoxNeuro.length >= 1 && (has(1) || has(2) || has(4)))) {
-      activate("f1_intox", presentOf([1, 2, 4, 66, 138, 139]), "cluster");
-    }
-    var neuroAll = presentOf([132, 133, 134, 135, 136, 137, 138, 139]);
-    if (neuroAll.length >= 2 && !has(65) && !isLikelyWithd && !has(131) && !hasPsyCore) {
-      activate("f0_neuro", neuroAll, "cluster");
+    if (has(83) && !isLikelyWithd && !conscHits.length && !has(84) && !has(87) && !severeMania && !maniaHits.length) {
+      if (has(10) && !has(63) && !has(65)) {
+        activate("f9_adhd", [10, 83], "cluster");
+      } else if (!has(65)) {
+        activate("f4_gas", [83], "cluster");
+      }
     }
 
-    // 12. Persönlichkeit, Impulsivität, Suizidalität & Alltag
+    // Neurologische Herd-, EPS- & Intoxikationszeichen (132–139)
+    var intoxNeuro = presentOf([138, 139]);
+    var isIntoxNeuro = intoxNeuro.length >= 2 || (intoxNeuro.length >= 1 && (has(1) || has(2) || has(4)));
+    if (isIntoxNeuro) {
+      activate("f1_intox", presentOf([1, 2, 4, 66, 138, 139]), "cluster");
+    }
+    var isCatatNeuroActive = (has(84) || has(87)) && catatNeuro.length > 0;
+    if (
+      neuroNonTremor.length >= 1 &&
+      !isIntoxNeuro &&
+      !isCatatNeuroActive &&
+      !(neuroNonTremor.length === 1 && has(133) && has(131))
+    ) {
+      activate("f0_neuro", presentOf([110, 121, 123, 132, 133, 134, 135, 136, 137, 138, 139]), neuroNonTremor.length >= 2 ? "direkt" : "cluster");
+    } else if (has(134) && !has(65) && !isLikelyWithd && !conscHits.length && !autonHits.length) {
+      activate("f0_neuro", [134], "cluster");
+    }
+
+    // 12. Persönlichkeit, Impulsivität, Suizidalität, Krankheitseinsicht & Alltag
     var suicHits = presentOf([95, 96]);
     if (suicHits.length >= 1) {
       activate("f3_suic", suicHits, "direkt");
     }
     var bpsHits = presentOf([60, 75, 77, 96]);
-    if ((has(77) && has(96)) || bpsHits.length >= 3 || (has(75) && has(77))) {
+    var bpsActive = (has(77) && has(96)) || bpsHits.length >= 3 || (has(75) && has(77));
+    if (bpsActive) {
       activate("f6_bps", presentOf([60, 75, 77, 95, 96]), "cluster");
+    }
+    if (has(75) && !bpsActive) {
+      if (hasPsyCore) activate("f2_neg", [75], "cluster");
+      else activate("f6_anan", [75], "cluster");
     }
     var impHits = presentOf([68, 77, 78, 94]);
     if (impHits.length >= 2 && !severeMania && !memHits.length) {
       activate("f6_imp", impHits, "cluster");
+    } else {
+      if (has(68) && !severeMania && !maniaHits.length && !has(27) && !has(63)) {
+        activate("f3_hypo", [68], "cluster");
+      } else if (has(68) && has(63) && !has(66) && !has(22) && !has(82)) {
+        consumedAmdp[68] = true;
+      }
+      if (has(77) && !bpsActive && !has(86) && !(has(63) && (has(66) || has(22) || has(82)))) {
+        if (memHits.length >= 1) activate("f0_adl", [77], "cluster");
+        else activate("f6_imp", [77], "cluster");
+      }
+      if (has(78)) {
+        if (memHits.length >= 1 || has(100)) activate("f0_adl", [78], "cluster");
+        else activate("f6_imp", [78], "cluster");
+      }
     }
     if (has(86)) {
       activate("f6_hist", presentOf([86, 77]), "direkt");
@@ -759,6 +886,18 @@
         activate("f0_adl", presentOf([12, 78, 100]), "direkt");
       } else {
         activate("f3_sev_imp", presentOf([100, 80]), "direkt");
+      }
+    }
+    var insightHits = presentOf([97, 98, 99]);
+    if (insightHits.length >= 1 && !severeMania) {
+      if (hasPsyCore) {
+        for (var ii3 = 0; ii3 < insightHits.length; ii3++) consumedAmdp[insightHits[ii3]] = true;
+      } else if (memHits.length >= 1 || conscHits.length >= 1) {
+        activate("f0_adl", insightHits, "cluster");
+      } else if (maniaHits.length >= 1) {
+        activate("f3_mania", insightHits, "cluster");
+      } else {
+        activate("f2_delus", insightHits, "cluster");
       }
     }
 
@@ -873,13 +1012,974 @@
     return sources;
   }
 
+  /* =====================================================================
+   * KLINISCHE SYNONYME & VERWANDTE BEGRIFFE (AMDP 1–140 & SCREENING-BAUM)
+   * Ermöglicht Synonym-Treffer im Live-Diagnose-Ranking mit klarem Hinweis,
+   * wenn der Wortlaut zwischen AMDP/Befund und ICD-10-Kriterium abweicht
+   * (z.B. «Konzentrationsstörungen» ≈ «Aufmerksamkeitsstörung» bei ADHS,
+   *  «Motorisch unruhig» ≈ «Überaktivität / Hyperaktivität» bei ADHS).
+   * ===================================================================== */
+  var AMDP_SYNONYMS = {
+    // 1. Bewusstsein (1–4)
+    1: [
+      { critId: "f5_hyper", term: "Tagesschläfrigkeit / Somnolenz" },
+      { critId: "f1_intox", term: "Sedierung / Bewusstseinsdämpfung im Rausch" },
+      { critId: "f0_fluct", term: "Vigilanzminderung / Bewusstseinsschwankung" }
+    ],
+    2: [
+      { critId: "f1_intox", term: "Verwirrtheit / Bewusstseinstrübung im Rausch" },
+      { critId: "f1_dt", term: "Entzugsdelir mit Bewusstseinstrübung" },
+      { critId: "f4_asr", term: "Akute Betäubung / Desorientierung nach Belastung" }
+    ],
+    3: [
+      { critId: "f4_diss_mem", term: "Dissoziative Einengung / Fugue / Stupor" },
+      { critId: "f4_ptsd", term: "Dissoziative Einengung nach Trauma" },
+      { critId: "x_delir_consc", term: "Qualitative Bewusstseinsveränderung" }
+    ],
+    4: [
+      { critId: "f4_dpdr", term: "Verändertes Wirklichkeits- / Wahrnehmungserleben" },
+      { critId: "f2_styp", term: "Ungewöhnliche Wahrnehmungserlebnisse" },
+      { critId: "f3_mania", term: "Intensiviertes / übersteigertes Erleben" }
+    ],
+
+    // 2. Orientierung (5–8)
+    5: [
+      { critId: "f0_mem", term: "Zeitliche Desorientierung bei kognitivem Abbau" },
+      { critId: "f0_amnes", term: "Zeitliche Orientierungsstörung (amnestisch)" },
+      { critId: "f1_dt", term: "Desorientiertheit im Entzugsdelir" }
+    ],
+    6: [
+      { critId: "f0_mem", term: "Örtliche Desorientierung bei Demenz" },
+      { critId: "f0_amnes", term: "Örtliche Orientierungsstörung (amnestisch)" },
+      { critId: "f1_dt", term: "Desorientiertheit im Entzugsdelir" }
+    ],
+    7: [
+      { critId: "f0_mem", term: "Situative Desorientierung bei Demenz" },
+      { critId: "f1_dt", term: "Verwirrtheit im Entzugsdelir" },
+      { critId: "f4_asr", term: "Situative Betäubung nach Extrembelastung" }
+    ],
+    8: [
+      { critId: "f0_mem", term: "Verlust biografischer Grunddaten bei Demenz" },
+      { critId: "f4_diss_mem", term: "Dissoziative Amnesie / Identitätsverlust (Fugue)" },
+      { critId: "f4_diss_id", term: "Dissoziative Identitätsunsicherheit" }
+    ],
+
+    // 3. Aufmerksamkeit & Gedächtnis (9–14)
+    9: [
+      { critId: "f0_mem", term: "Kognitive Informationsverarbeitungsstörung" },
+      { critId: "f0_mci", term: "Leichte kognitive Beeinträchtigung" },
+      { critId: "f0_cort", term: "Erschwertes Sprach- / Sinnverständnis" },
+      { critId: "f7_iq", term: "Verminderte geistige Auffassungsgabe" },
+      { critId: "f9_adhd", term: "Aufnahme- / Aufmerksamkeitsdefizit" },
+      { critId: "f2_formal", term: "Konkretismus / formale Denkauffälligkeit" }
+    ],
+    10: [
+      { critId: "f9_adhd", term: "Aufmerksamkeitsstörung / Ablenkbarkeit (ADHS)" },
+      { critId: "f3_add_cog", term: "Verminderte Konzentration / Aufmerksamkeit (Depression)" },
+      { critId: "f0_mci", term: "Leichte Konzentrations- / kognitive Schwäche" },
+      { critId: "f0_mem", term: "Kognitive Einbussen / Nachlassen der Aufmerksamkeit" },
+      { critId: "f4_neura", term: "Geistige Ermüdbarkeit / Konzentrationsschwäche" },
+      { critId: "f4_gas", term: "Konzentrationsprobleme bei Anspannung & Sorgen" },
+      { critId: "f4_ptsd", term: "Konzentrationsstörung im Hyperarousal" },
+      { critId: "f0_sht", term: "Postkommotionelle Konzentrationsschwäche" },
+      { critId: "f9_stut", term: "Isolierte Aufmerksamkeitsstörung ohne Hyperaktivität" }
+    ],
+    11: [
+      { critId: "f0_mci", term: "Leichte Merkfähigkeits- / Gedächtnisschwäche" },
+      { critId: "f0_amnes", term: "Merkfähigkeitsstörung (Neugedächtnis)" },
+      { critId: "f3_add_cog", term: "Konzentrations- / Merkprobleme (depressive Pseudodemenz)" },
+      { critId: "f9_adhd", term: "Vergesslichkeit im Alltag / Arbeitsgedächtnis" }
+    ],
+    12: [
+      { critId: "f0_amnes", term: "Amnestisches Syndrom / Gedächtnislücken" },
+      { critId: "f0_adl", term: "Alltagsrelevante Gedächtniseinbussen" },
+      { critId: "f4_diss_mem", term: "Psychogene / dissoziative Amnesie (Erinnerungslücke)" },
+      { critId: "f1_res", term: "Substanzbedingter kognitiver Restzustand" }
+    ],
+    13: [
+      { critId: "f0_mem", term: "Gedächtniseinbussen mit Erinnerungslücken" }
+    ],
+    14: [
+      { critId: "f1_res", term: "Nachhallzustände / Flashbacks nach Substanzkonsum" },
+      { critId: "f4_dpdr", term: "Déjà-vu / Entfremdungserleben" }
+    ],
+
+    // 4. Formales Denken (15–26)
+    15: [
+      { critId: "f3_som", term: "Psychomotorische Hemmung (somatisches Syndrom)" },
+      { critId: "f2_neg", term: "Denk- / Sprachverarmung (Negativsymptomatik)" },
+      { critId: "f0_mem", term: "Kognitive Verlangsamung" }
+    ],
+    16: [
+      { critId: "f3_som", term: "Beobachtbare psychomotorische Verlangsamung" },
+      { critId: "f2_neg", term: "Verlangsamte / verarmte Sprache" },
+      { critId: "f0_mem", term: "Verlangsamte Informationsverarbeitung" }
+    ],
+    17: [
+      { critId: "f6_anan", term: "Detailfixierung / Pedanterie" },
+      { critId: "f0_cort", term: "Organische Umständlichkeit" },
+      { critId: "f0_mem", term: "Kognitive Weitschweifigkeit" },
+      { critId: "f2_styp", term: "Umständliche / verschrobene Sprache" }
+    ],
+    18: [
+      { critId: "f3_add_cog", term: "Depressive gedankliche Einengung" },
+      { critId: "f4_obs", term: "Gedankliches Haften / Kreisen" },
+      { critId: "f6_anan", term: "Kognitive Starrheit / Rigidität" },
+      { critId: "f8_aut", term: "Eingeschränkte, repetitive Interessen" },
+      { critId: "f8_asp", term: "Enge Sonderinteressen" }
+    ],
+    19: [
+      { critId: "f0_mem", term: "Kognitives Haftenbleiben bei Demenz" },
+      { critId: "f2_formal", term: "Formale Denkstörung (Perseveration)" },
+      { critId: "f8_aut", term: "Stereotype Wiederholungen" }
+    ],
+    20: [
+      { critId: "f4_gas", term: "Anhaltendes Sich-Sorgen / Gedankenkreisen" },
+      { critId: "f4_obs", term: "Quälendes Zwangsgrübeln" },
+      { critId: "f3_add_cog", term: "Depressives Grübeln / Pessimismus" },
+      { critId: "f5_insom", term: "Nächtliches Grübeln / Schlafbesorgnis" }
+    ],
+    21: [
+      { critId: "f4_obs", term: "Aufdringliche, unbeherrschbare Gedanken" },
+      { critId: "f3_mania", term: "Gedankenrasen / Ideenflucht (Manie)" },
+      { critId: "f3_hypo", term: "Beschleunigter Gedankenfluss (Hypomanie)" },
+      { critId: "f9_adhd", term: "Inneres Gedankenrasen / leichte Ablenkbarkeit" },
+      { critId: "f4_gas", term: "Unkontrollierbare Gedankenflut / Sorgen" }
+    ],
+    22: [
+      { critId: "f3_hypo", term: "Gesteigerter Ideenfluss / Rededrang" },
+      { critId: "f2_formal", term: "Gelockerte Assoziationen / sprunghaftes Denken" },
+      { critId: "f9_adhd", term: "Sprunghafte Aufmerksamkeit / rascher Themenwechsel" }
+    ],
+    23: [
+      { critId: "f4_diss_id", term: "Vorbeireden (Ganser-Syndrom / Dissoziation)" }
+    ],
+    24: [
+      { critId: "f2_ich", term: "Gedankenabreissen (nahe Gedankenentzug)" },
+      { critId: "f4_diss_mem", term: "Plötzliche Denk- / Reaktionsblockierung" }
+    ],
+    25: [
+      { critId: "x_delir_consc", term: "Zerfahrene / verwirrte Sprache im Delir" }
+    ],
+    26: [
+      { critId: "f2_styp", term: "Eigenartige / metaphorische Sprache" }
+    ],
+
+    // 5. Befürchtungen & Zwänge (27–32)
+    27: [
+      { critId: "f6_para", term: "Durchgängiges Misstrauen / Argwohn" },
+      { critId: "f2_styp", term: "Misstrauen & argwöhnische Ideen" },
+      { critId: "f2_delus", term: "Argwohn / Vorstufe Verfolgungsideen" },
+      { critId: "f9_att_inh", term: "Überwachsames, misstrauisches Kontaktverhalten" }
+    ],
+    28: [
+      { critId: "f4_somat", term: "Anhaltende Krankheitsängste bei Körperbeschwerden" },
+      { critId: "f4_gas", term: "Sorgen um die eigene Gesundheit" },
+      { critId: "f3_dep_psy", term: "Übergang zu hypochondrischem Wahn" }
+    ],
+    29: [
+      { critId: "f4_agora", term: "Situationsangst & Vermeidung (Plätze / ÖV / Reisen)" },
+      { critId: "f4_socph", term: "Angst & Vermeidung in sozialen Situationen" },
+      { critId: "f4_specph", term: "Objekt- / situationsgebundene Phobie" },
+      { critId: "f9_sep", term: "Starke Trennungsangst im Kindesalter" }
+    ],
+    30: [
+      { critId: "f6_anan", term: "Zwanghafte Grübelneigung / Perfektionismus" },
+      { critId: "f4_gas", term: "Anhaltende quälende Sorgen" }
+    ],
+    31: [
+      { critId: "f6_ic", term: "Aufdringliche Handlungsimpulse" },
+      { critId: "f9_tic", term: "Vorgefühl / dranghafte Impulse (Tourette)" }
+    ],
+    32: [
+      { critId: "f9_tic", term: "Komplexe Tics / zwanghafte Rituale (Tourette)" },
+      { critId: "f6_anan", term: "Starre Ordnungs- / Kontrollrituale" }
+    ],
+
+    // 6. Wahn (33–46)
+    33: [
+      { critId: "f2_poly", term: "Hochdynamische, beginnende akute Psychose" },
+      { critId: "f2_delus", term: "Vorfeld realitätsferner Überzeugungen" }
+    ],
+    34: [
+      { critId: "f2_delus", term: "Wahnhafte Bedeutungszuschreibung" }
+    ],
+    35: [
+      { critId: "f2_poly", term: "Akut einschiessende Wahneinfälle" },
+      { critId: "f1_psy", term: "Substanzinduzierte Wahnphänomene" }
+    ],
+    36: [
+      { critId: "f2_folie", term: "Geteilte Wahngedanken (induzierte Störung)" },
+      { critId: "f1_psy", term: "Substanzinduzierte Wahngedanken" }
+    ],
+    37: [
+      { critId: "f2_folie", term: "Systematisierter geteilter Wahn" }
+    ],
+    38: [
+      { critId: "f2_poly", term: "Stark affektiv getönte Wahndynamik" }
+    ],
+    39: [
+      { critId: "f2_styp", term: "Beziehungsideen (ohne vollen Wahn)" },
+      { critId: "f1_psy", term: "Substanzinduziertes Beziehungserleben" }
+    ],
+    40: [
+      { critId: "f1_psy", term: "Substanzinduzierter Verfolgungswahn" },
+      { critId: "f6_para", term: "Abgrenzung paranoid-misstrauische Persönlichkeit" }
+    ],
+    41: [
+      { critId: "f1_psy", term: "Substanzinduzierter Eifersuchtswahn (z.B. Alkohol)" }
+    ],
+    42: [
+      { critId: "f3_add_cog", term: "Schwere Schuldüberzeugungen (depressives Spektrum)" }
+    ],
+    43: [
+      { critId: "f3_add_cog", term: "Schwere Verarmungsüberzeugungen (depressives Spektrum)" }
+    ],
+    44: [
+      { critId: "f3_dep_psy", term: "Hypochondrischer / nihilistischer Wahn bei Depression" },
+      { critId: "f4_hypo", term: "Abgrenzung nicht-wahnhafte Hypochondrie" }
+    ],
+    45: [
+      { critId: "f3_mania", term: "Grössenwahn / Grössenideen bei Manie" },
+      { critId: "f6_narc", term: "Abgrenzung grandioses Selbstbild" }
+    ],
+    46: [
+      { critId: "f2_delus", term: "Unkorrigierbare Wahninhalte" }
+    ],
+
+    // 7. Sinnestäuschungen (47–52)
+    47: [
+      { critId: "x_delir_consc", term: "Illusionäre Verkennungen im Delir" },
+      { critId: "f2_hall", term: "Wahrnehmungstäuschungen / Halluzinationen" },
+      { critId: "f1_intox", term: "Wahrnehmungsveränderung im Rausch" }
+    ],
+    48: [
+      { critId: "f2_hall", term: "Akustische Sinnestäuschungen" },
+      { critId: "f1_psy", term: "Substanzinduziertes Stimmenhören" },
+      { critId: "f3_dep_psy", term: "Stimmen bei psychotischer Depression" }
+    ],
+    49: [
+      { critId: "f2_voices", term: "Akustische Halluzinationen (Geräusche / Stimmen)" },
+      { critId: "f1_psy", term: "Substanzinduzierte akustische Täuschungen" }
+    ],
+    50: [
+      { critId: "f1_dt", term: "Optische Halluzinationen im Entzugsdelir" },
+      { critId: "f1_psy", term: "Substanzinduzierte optische Halluzinationen" },
+      { critId: "x_delir_consc", term: "Optische Trugwahrnehmungen im Delir" }
+    ],
+    51: [
+      { critId: "f1_dt", term: "Taktile Halluzinationen im Entzugsdelir" },
+      { critId: "f1_psy", term: "Substanzinduzierte Körperhalluzinationen" },
+      { critId: "f4_somat", term: "Abgrenzung somatoforme Körpermissempfindungen" }
+    ],
+    52: [
+      { critId: "f1_psy", term: "Substanzinduzierte Geruchs-/Geschmackshalluzinationen" },
+      { critId: "f3_dep_psy", term: "Geruchshalluzinationen bei schwerer Depression" }
+    ],
+
+    // 8. Ich-Störungen (53–58)
+    53: [
+      { critId: "f4_panic", term: "Derealisation als Symptom einer Panikattacke" },
+      { critId: "f4_ptsd", term: "Dissoziatives Entfremdungserleben nach Trauma" },
+      { critId: "f2_styp", term: "Ungewöhnliches Entfremdungserleben" }
+    ],
+    54: [
+      { critId: "f4_panic", term: "Depersonalisation als Symptom einer Panikattacke" },
+      { critId: "f4_ptsd", term: "Dissoziation / Entfremdung bei PTBS" },
+      { critId: "f4_diss_mem", term: "Dissoziatives Erleben" }
+    ],
+    55: [
+      { critId: "f2_ctrl", term: "Ich-Grenzenstörung / Beeinflussungserleben" }
+    ],
+    56: [
+      { critId: "f2_ctrl", term: "Fremdeingriff in eigene Gedanken" }
+    ],
+    57: [
+      { critId: "f2_ctrl", term: "Gemachte / von aussen eingegebene Gedanken" }
+    ],
+    58: [
+      { critId: "f2_ich", term: "Ich-Störung / Fremdbeeinflussung" }
+    ],
+
+    // 9. Affektivität (59–79)
+    59: [
+      { critId: "x_delir_consc", term: "Verwirrtheit / fehlende situative Einordnung" },
+      { critId: "f4_asr", term: "Akute Betäubung / Überforderung nach Belastung" }
+    ],
+    60: [
+      { critId: "f3_mood", term: "Depressiver Gefühlsverlust / Niedergeschlagenheit" },
+      { critId: "f6_bps", term: "Chronisches Gefühl innerer Leere (Borderline)" },
+      { critId: "f4_ptsd", term: "Emotionales Taubheitsgefühl (Numbing bei PTBS)" },
+      { critId: "f2_neg", term: "Verflachtes / verarmtes Gefühlserleben" }
+    ],
+    61: [
+      { critId: "f6_schiz", term: "Emotionale Kühle / verflachte Affektivität" },
+      { critId: "f8_aut", term: "Verminderter mimisch-affektiver Ausdruck" },
+      { critId: "f0_front", term: "Emotionale Abstumpfung (frontotemporal)" },
+      { critId: "f3_anhed", term: "Eingeschränkte emotionale Schwingungsfähigkeit" }
+    ],
+    62: [
+      { critId: "f3_energ", term: "Kraftlosigkeit / verminderter Antrieb" },
+      { critId: "f3_som", term: "Körperlich-vitale Herabsetzung (somatisch)" },
+      { critId: "f4_neura", term: "Mattigkeit / körperlich-geistige Erschöpfbarkeit" },
+      { critId: "f0_sht", term: "Postkommotionelle Erschöpfung" }
+    ],
+    63: [
+      { critId: "f3_chron_mild", term: "Chronisch gedrückte Verstimmung (Dysthymia)" },
+      { critId: "f4_adj", term: "Depressive Reaktion auf Belastung (Anpassungsstörung)" },
+      { critId: "f4_mixad", term: "Niedergeschlagenheit & Ängstlichkeit gemischt" }
+    ],
+    64: [
+      { critId: "f3_mood", term: "Verzweifelte / gedrückte Grundstimmung" },
+      { critId: "f3_suic", term: "Lebensüberdruss / Suizidalitätsrisiko" },
+      { critId: "f4_adj", term: "Verzweiflung bei belastender Lebensveränderung" }
+    ],
+    65: [
+      { critId: "f4_panic", term: "Akute Angstanfälle / Panik" },
+      { critId: "f4_gas", term: "Anhaltende Ängstlichkeit & Sorgen" },
+      { critId: "f4_agora", term: "Situationsangst auf öffentlichen Plätzen / Reisen" },
+      { critId: "f4_socph", term: "Soziale Angst / Bewertungsangst" },
+      { critId: "f4_specph", term: "Gerichtete Furcht / Phobie" },
+      { critId: "f4_mixad", term: "Ängstlichkeit & Niedergeschlagenheit gemischt" },
+      { critId: "f4_adj", term: "Ängstliche Anpassungsreaktion" },
+      { critId: "f4_asr", term: "Akute Angst / Schock nach Extrembelastung" },
+      { critId: "f4_ptsd", term: "Ängstliche Übererregbarkeit nach Trauma" },
+      { critId: "f6_avoi", term: "Ängstliche Grundhaltung / Angst vor Ablehnung" },
+      { critId: "f9_sep", term: "Trennungsangst im Kindesalter" }
+    ],
+    66: [
+      { critId: "f3_mania", term: "Ausgeprägte Hochstimmung (Manie)" },
+      { critId: "f3_hypo", term: "Gehobene Stimmung (Hypomanie)" },
+      { critId: "f1_intox", term: "Rauscheuphorie bei Substanzkonsum" },
+      { critId: "f3_mixed", term: "Gehobener Pol im Mischzustand" }
+    ],
+    67: [
+      { critId: "f3_chron_mild", term: "Anhaltende missmutige Verstimmung (Dysthymia)" },
+      { critId: "f3_hypo", term: "Gereizt-dysphorische Hypomanie" },
+      { critId: "f3_mixed", term: "Dysphorischer Mischzustand" },
+      { critId: "f6_imp", term: "Launenhaft-reizbare Stimmung" },
+      { critId: "f4_adj", term: "Missmutige Belastungsreaktion" }
+    ],
+    68: [
+      { critId: "f3_mood", term: "Gereizte / dysphorische Verstimmung (Depression)" },
+      { critId: "f3_hypo", term: "Gereizte Grundstimmung (Hypomanie)" },
+      { critId: "f3_mania", term: "Gereizt-erregbare Manie" },
+      { critId: "f4_gas", term: "Reizbarkeit bei ständiger Anspannung" },
+      { critId: "f4_ptsd", term: "Reizbarkeit / Wutausbrüche (PTBS-Hyperarousal)" },
+      { critId: "f4_neura", term: "Reizbarkeit bei Erschöpfung (Neurasthenie)" },
+      { critId: "f6_imp", term: "Niedrige Frustrationsschwelle / Wutausbrüche" },
+      { critId: "f6_para", term: "Streitsucht / feindselige Gereiztheit" },
+      { critId: "f9_odd", term: "Rasche Gereiztheit / aufsässiges Verhalten" },
+      { critId: "f9_adhd", term: "Affektive Reizbarkeit / Impulsivität (ADHS)" },
+      { critId: "f0_sht", term: "Organische Reizbarkeit nach Kopfverletzung" }
+    ],
+    69: [
+      { critId: "f9_adhd", term: "Innere Getriebenheit / Unruhe (ADHS, v.a. Erwachsene)" },
+      { critId: "f4_gas", term: "Nervosität / Anspannung / Nicht-entspannen-Können" },
+      { critId: "f4_panic", term: "Ängstliche Erregung / Panikanspannung" },
+      { critId: "f4_ptsd", term: "Übererregbarkeit / Hyperarousal" },
+      { critId: "f4_adj", term: "Innere Anspannung bei Lebensbelastung" },
+      { critId: "f1_withd", term: "Entzugsunruhe nach Absetzen" },
+      { critId: "f3_som", term: "Agitierte Unruhe bei Depression" },
+      { critId: "f6_ic", term: "Innere Anspannung vor Impulshandlungen" }
+    ],
+    70: [
+      { critId: "f4_pain", term: "Anhaltendes Klagen über quälende Schmerzen" },
+      { critId: "f3_mood", term: "Jammerig-gedrückte Stimmung" },
+      { critId: "f4_hypo", term: "Klagen über befürchtete Krankheiten" }
+    ],
+    71: [
+      { critId: "f6_avoi", term: "Minderwertigkeitsgefühl / Selbstunsicherheit" },
+      { critId: "f6_dep", term: "Gefühl eigener Hilflosigkeit / Unzulänglichkeit" },
+      { critId: "f4_socph", term: "Angst vor Versagen oder Kritik" }
+    ],
+    72: [
+      { critId: "f3_mania", term: "Grössenideen / Selbstüberschätzung (Manie)" },
+      { critId: "f6_narc", term: "Überhöhtes Selbstbild / Grandiosität" }
+    ],
+    73: [
+      { critId: "f3_mood", term: "Depressive Selbstvorwürfe" },
+      { critId: "f3_dep_psy", term: "Abgrenzung Schuldgefühl vs. Schuldwahn" }
+    ],
+    74: [
+      { critId: "f3_mood", term: "Depressive Zukunfts-/Verarmungsangst" },
+      { critId: "f3_dep_psy", term: "Abgrenzung Verarmungsgefühl vs. Verarmungswahn" }
+    ],
+    75: [
+      { critId: "f6_anan", term: "Übermässige Entscheidungszweifel" },
+      { critId: "f6_bps", term: "Widersprüchliches Erleben von Selbst & Beziehungen" },
+      { critId: "f2_neg", term: "Affektive Ambivalenz (schizophrenes Spektrum)" },
+      { critId: "f9_att_inh", term: "Ambivalentes Kontaktverhalten im Kindesalter" }
+    ],
+    76: [
+      { critId: "f2_styp", term: "Unangemessener / verschrobener Affekt" }
+    ],
+    77: [
+      { critId: "f6_bps", term: "Affektive Instabilität (Borderline)" },
+      { critId: "f6_imp", term: "Launenhafte, rasch wechselnde Stimmung" },
+      { critId: "f3_chron_mild", term: "Wiederkehrende Stimmungsschwankungen (Zyklothymia)" },
+      { critId: "f3_mixed", term: "Rascher Stimmungswechsel im Mischzustand" },
+      { critId: "f6_hist", term: "Oberflächliche, rasch wechselnde Affekte" },
+      { critId: "f2_poly", term: "Stark schwankende Affekte (polymorphe Psychose)" },
+      { critId: "f0_adl", term: "Organische Affektlabilität" }
+    ],
+    78: [
+      { critId: "f0_adl", term: "Organische Affektinkontinenz (Demenz)" },
+      { critId: "f0_vasc", term: "Affektinkontinenz nach Gefässereignis (vaskulär)" },
+      { critId: "f6_imp", term: "Unkontrollierte emotionale Ausbrüche" },
+      { critId: "f0_front", term: "Enthemmte Affektausbrüche (frontotemporal)" }
+    ],
+    79: [
+      { critId: "f6_schiz", term: "Emotionale Kühle / fehlende Schwingungsfähigkeit" },
+      { critId: "f3_mood", term: "Mangelnde affektive Aufhellbarkeit" }
+    ],
+
+    // 10. Antrieb & Psychomotorik (80–88)
+    80: [
+      { critId: "f3_anhed", term: "Interessen- und Initiativverlust" },
+      { critId: "f2_neg", term: "Avolition / Antriebsverlust (Negativsymptomatik)" },
+      { critId: "f4_neura", term: "Erschöpfung / mangelnde Kraft" },
+      { critId: "f0_front", term: "Apathie / Antriebsverlust (frontotemporal)" },
+      { critId: "f3_som", term: "Psychomotorische Hemmung" },
+      { critId: "f2_catat", term: "Katatone Bewegungsarmut / Stupor" }
+    ],
+    81: [
+      { critId: "f3_som", term: "Psychomotorische Hemmung (somatisches Syndrom)" },
+      { critId: "f4_neura", term: "Rasche Erschöpfbarkeit bei Anstrengung" },
+      { critId: "f2_neg", term: "Verlangsamter / gebremster Antrieb" }
+    ],
+    82: [
+      { critId: "f9_adhd", term: "Motorische Überaktivität / Hyperaktivität (ADHS)" },
+      { critId: "f3_mania", term: "Gesteigerter Tatendrang / Aktivität (Manie)" },
+      { critId: "f3_hypo", term: "Erhöhte Energie / Aktivität (Hypomanie)" },
+      { critId: "f3_mixed", term: "Antriebssteigerung im Mischzustand" }
+    ],
+    83: [
+      { critId: "f9_adhd", term: "Überaktivität / Hyperaktivität / ständiges Zappeln (ADHS)" },
+      { critId: "f4_gas", term: "Unruhe / Nervosität / Nicht-stillsitzen-Können" },
+      { critId: "f3_mania", term: "Psychomotorische Unruhe / Rastlosigkeit (Manie)" },
+      { critId: "f3_hypo", term: "Körperliche Unruhe / gesteigerte Aktivität" },
+      { critId: "f1_withd", term: "Motorische Entzugsunruhe / Agitation" },
+      { critId: "f1_dt", term: "Psychomotorische Unruhe im Entzugsdelir" },
+      { critId: "f2_catat", term: "Katatone motorische Erregung" },
+      { critId: "f3_som", term: "Agitierte Unruhe (somatisches Depressionssyndrom)" },
+      { critId: "f4_ptsd", term: "Motorische Übererregbarkeit (Hyperarousal)" },
+      { critId: "f0_fluct", term: "Psychomotorische Unruhe im Delir" }
+    ],
+    84: [
+      { critId: "f9_tic", term: "Motorische Zuckungen / Tics" },
+      { critId: "f2_catat", term: "Katatone Stereotypien / Manierismen / Echopraxie" },
+      { critId: "f8_aut", term: "Repetitive motorische Stereotypien (Autismus)" },
+      { critId: "f9_stut", term: "Stereotype Bewegungsstörung" }
+    ],
+    85: [
+      { critId: "f2_styp", term: "Exzentrisches / verschrobenes Verhalten" },
+      { critId: "f2_catat", term: "Katatone Manierismen / Haltungsstereotypien" }
+    ],
+    86: [
+      { critId: "f6_fact", term: "Dramatisch überzeichnete Symptomdarstellung" }
+    ],
+    87: [
+      { critId: "f9_mut", term: "Situationsgebundenes Schweigen (elektiver Mutismus)" },
+      { critId: "f2_catat", term: "Katatoner Mutismus / Stupor" },
+      { critId: "f4_diss_mot", term: "Dissoziativer Stimmverlust (Aphonie)" },
+      { critId: "f4_diss_mem", term: "Dissoziativer Stupor / Erstarrung" },
+      { critId: "f2_neg", term: "Ausgeprägte Sprachverarmung (Alogie)" }
+    ],
+    88: [
+      { critId: "f3_mania", term: "Massiver Rededrang (Manie)" },
+      { critId: "f9_adhd", term: "Übermässiges Reden / Hineinplatzen (ADHS)" }
+    ],
+
+    // 11. Circadian (89–91)
+    89: [
+      { critId: "f3_mood", term: "Morgentief bei depressiver Episode" },
+      { critId: "f5_circ", term: "Tageszeitliche Rhythmusauffälligkeit" }
+    ],
+    90: [
+      { critId: "f5_circ", term: "Verschobener / umgekehrter Schlaf-Wach-Rhythmus" },
+      { critId: "x_delir_consc", term: "Abendliche Verwirrtheitszunahme (Sundowning)" }
+    ],
+    91: [
+      { critId: "f3_mood", term: "Typische Abendaufhellung bei Depression" }
+    ],
+
+    // 12. Andere Störungen (92–100)
+    92: [
+      { critId: "f4_socph", term: "Vermeidung sozialer Kontakte / Begegnungen" },
+      { critId: "f6_avoi", term: "Ängstlich-vermeidender Rückzug" },
+      { critId: "f6_schiz", term: "Einzelgängertendenz / kaum Beziehungswunsch" },
+      { critId: "f8_aut", term: "Erschwerte soziale Gegenseitigkeit / Rückzug" },
+      { critId: "f8_asp", term: "Soziale Interaktionsbesonderheiten" },
+      { critId: "f4_ptsd", term: "Rückzug & Entfremdung von anderen (PTBS)" },
+      { critId: "f3_anhed", term: "Rückzug durch Interessen- & Freudverlust" }
+    ],
+    93: [
+      { critId: "f3_mania", term: "Soziale Enthemmung / Distanzlosigkeit (Manie)" },
+      { critId: "f0_front", term: "Frühe soziale Enthemmung / Taktlosigkeit" },
+      { critId: "f9_att_dis", term: "Distanzloses Kontaktverhalten (Kindesalter)" }
+    ],
+    94: [
+      { critId: "f6_imp", term: "Rasche Wutausbrüche / aggressive Impulse" },
+      { critId: "f9_cd", term: "Aggressives, bedrohliches Verhalten (Kindheit/Jugend)" },
+      { critId: "f9_odd", term: "Aufsässiges, provokantes Verhalten" },
+      { critId: "f0_front", term: "Organische Enthemmung / Aggressivität" }
+    ],
+    95: [
+      { critId: "f3_mood", term: "Schwere depressive Episode mit Suizidalität" },
+      { critId: "f6_bps", term: "Wiederkehrende suizidale Krisen (Borderline)" }
+    ],
+    96: [
+      { critId: "f6_bps", term: "Selbstverletzendes Verhalten (Borderline)" }
+    ],
+    97: [
+      { critId: "f3_mania", term: "Fehlendes Krankheitsgefühl bei Manie" },
+      { critId: "f0_adl", term: "Anosognosie / fehlende Einsicht bei Demenz" },
+      { critId: "f5_anor", term: "Verleugnung des Untergewichts (Anorexie)" }
+    ],
+    98: [
+      { critId: "f3_mania", term: "Fehlende Krankheitseinsicht bei Manie" },
+      { critId: "f0_adl", term: "Fehlende Defiziteinsicht bei Demenz" }
+    ],
+    99: [
+      { critId: "f3_mania", term: "Behandlungsablehnung bei Manie" },
+      { critId: "f5_anor", term: "Therapieabwehr bei Essstörung" }
+    ],
+    100: [
+      { critId: "f0_adl", term: "Verlust alltäglicher Selbstständigkeit (Demenz)" },
+      { critId: "f3_sev_imp", term: "Schwere Alltagsunfähigkeit (schwere Depression)" }
+    ],
+
+    // 13. Schlaf & Vigilanz (101–105)
+    101: [
+      { critId: "f3_sleep_app", term: "Schlafstörungen (Depression / GAS / PTBS)" },
+      { critId: "f4_gas", term: "Einschlafprobleme durch Sorgen & Anspannung" },
+      { critId: "f4_ptsd", term: "Schlafstörung im Hyperarousal (PTBS)" },
+      { critId: "f1_withd", term: "Schlaflosigkeit im Entzug" },
+      { critId: "f5_circ", term: "Verschobener Schlaf-Wach-Rhythmus" },
+      { critId: "f0_fluct", term: "Schlaf-Wach-Störung im Delir" }
+    ],
+    102: [
+      { critId: "f3_sleep_app", term: "Durchschlafstörungen (Depression / GAS / PTBS)" },
+      { critId: "f4_ptsd", term: "Nächtliches Erwachen / Albträume (PTBS)" },
+      { critId: "f5_para", term: "Nächtliches Aufschrecken / Parasomnie" },
+      { critId: "f1_withd", term: "Unruhiger Schlaf im Entzug" },
+      { critId: "f0_fluct", term: "Nächtliche Unruhe / Schlaf-Wach-Umkehr" }
+    ],
+    103: [
+      { critId: "f3_mania", term: "Vermindertes Schlafbedürfnis (Manie)" },
+      { critId: "f3_hypo", term: "Reduzierter Schlafbedarf (Hypomanie)" },
+      { critId: "f3_sleep_app", term: "Verkürzter Schlaf bei affektiver Störung" }
+    ],
+    104: [
+      { critId: "f3_som", term: "Früherwachen ≥ 2 Std. (somatisches Depressionssyndrom)" },
+      { critId: "f3_sleep_app", term: "Morgendliches Früherwachen bei Depression" }
+    ],
+    105: [
+      { critId: "f4_neura", term: "Quälende Erschöpfbarkeit / rasche Ermüdung" },
+      { critId: "f3_energ", term: "Gesteigerte Ermüdbarkeit / Kraftlosigkeit (Depression)" },
+      { critId: "f0_sht", term: "Erschöpfung nach Kopfverletzung" },
+      { critId: "f5_circ", term: "Tagesmüdigkeit bei Rhythmusstörung" }
+    ],
+
+    // 14. Appetenz (106–109)
+    106: [
+      { critId: "f3_som", term: "Appetit-/Gewichtsverlust (somatisches Syndrom)" },
+      { critId: "f5_anor", term: "Verminderte Nahrungsaufnahme / Gewichtsverlust" },
+      { critId: "f9_feed", term: "Nahrungsverweigerung im Kindesalter" }
+    ],
+    107: [
+      { critId: "f3_sleep_app", term: "Deutliche Appetitveränderung (atypische Depression)" }
+    ],
+    108: [
+      { critId: "f1_intox", term: "Vermehrter Durst bei Substanz-/Medikamentenwirkung" }
+    ],
+    109: [
+      { critId: "f3_som", term: "Libidoverlust (somatisches Depressionssyndrom)" }
+    ],
+
+    // 15. Gastrointestinal (110–116)
+    110: [
+      { critId: "f0_neuro", term: "Hypersalivation (extrapyramidal / medikamentös)" }
+    ],
+    111: [
+      { critId: "f4_gas", term: "Mundtrockenheit als vegetatives Angstsymptom" },
+      { critId: "f4_panic", term: "Vegetative Begleitsymptomatik bei Panik" }
+    ],
+    112: [
+      { critId: "f4_panic", term: "Übelkeit / Bauchbeschwerden bei Panikattacke" },
+      { critId: "f4_socph", term: "Übelkeit bei sozialer Bewertungsangst" },
+      { critId: "f1_withd", term: "Übelkeit im Substanzentzug" },
+      { critId: "f4_somat", term: "Gastrointestinale Körperbeschwerden (Somatisierung)" },
+      { critId: "f9_sep", term: "Körperbeschwerden bei Trennungsangst" }
+    ],
+    113: [
+      { critId: "f5_bul", term: "Selbstinduziertes Erbrechen (Bulimia nervosa)" },
+      { critId: "f5_anor", term: "Gegenmassnahmen / Erbrechen (Anorexie)" },
+      { critId: "f1_withd", term: "Erbrechen im Entzug" },
+      { critId: "f4_somat", term: "Wiederkehrendes Erbrechen ohne Organbefund" }
+    ],
+    114: [
+      { critId: "f4_somat", term: "Magen-Darm-Beschwerden ohne Organbefund" },
+      { critId: "f4_panic", term: "Abdominelle Missempfindung bei Panik" },
+      { critId: "f9_sep", term: "Bauchschmerzen bei Trennungsangst" }
+    ],
+    115: [
+      { critId: "f3_som", term: "Vegetative Obstipation bei schwerer Depression" },
+      { critId: "f4_auton", term: "Funktionelle Darmstörung" }
+    ],
+    116: [
+      { critId: "f4_somat", term: "Funktionelle Durchfälle ohne Organbefund" },
+      { critId: "f9_elim", term: "Ausscheidungsauffälligkeiten im Kindesalter" }
+    ],
+
+    // 16. Kardio-respiratorisch (117–120)
+    117: [
+      { critId: "f4_panic", term: "Atemnot / Erstickungsgefühl bei Panikattacke" },
+      { critId: "f4_gas", term: "Atembeschwerden bei vegetativer Angst" },
+      { critId: "f4_somat", term: "Kardio-respiratorische Somatisierung" }
+    ],
+    118: [
+      { critId: "f4_panic", term: "Schwindel / Ohnmachtsgefühl bei Panikattacke" },
+      { critId: "f4_agora", term: "Schwindel / Unsicherheit auf öffentlichen Plätzen" },
+      { critId: "f4_neura", term: "Schwindel bei Erschöpfung (Neurasthenie)" },
+      { critId: "f0_sht", term: "Postkommotioneller Schwindel" },
+      { critId: "f4_somat", term: "Funktioneller Schwindel ohne Organbefund" }
+    ],
+    119: [
+      { critId: "f4_panic", term: "Herzrasen / Palpitationen bei Panikattacke" },
+      { critId: "f4_gas", term: "Herzklopfen bei anhaltender Angst/Anspannung" },
+      { critId: "f4_agora", term: "Herzklopfen in agoraphoben Situationen" },
+      { critId: "f1_withd", term: "Pulsanstieg / Tachykardie im Entzug" },
+      { critId: "f4_asr", term: "Vegetative Erregung bei akuter Belastung" }
+    ],
+    120: [
+      { critId: "f4_panic", term: "Brustenge / Brustschmerz bei Panikattacke" },
+      { critId: "f4_somat", term: "Funktionelle Brustbeschwerden ohne Befund" }
+    ],
+
+    // 17. Andere vegetative Störungen (121–125)
+    121: [
+      { critId: "f0_neuro", term: "Medikamentöse / neurologische Sehstörung" },
+      { critId: "f4_diss_mot", term: "Funktionelle / dissoziative Sehstörung" }
+    ],
+    122: [
+      { critId: "f4_panic", term: "Schweissausbrüche bei Panikattacke" },
+      { critId: "f4_gas", term: "Vegetatives Schwitzen bei Angst" },
+      { critId: "f4_socph", term: "Schwitzen in sozialen Situationen" },
+      { critId: "f1_withd", term: "Starkes Schwitzen im Substanzentzug" },
+      { critId: "f1_dt", term: "Vegetatives Beben / Schwitzen im Delir" },
+      { critId: "f4_asr", term: "Vegetative Reaktion auf Extrembelastung" }
+    ],
+    123: [
+      { critId: "f0_neuro", term: "Extrapyramidales Zeichen (Salbengesicht / Parkinson)" }
+    ],
+    124: [
+      { critId: "f9_elim", term: "Einnässen / Enuresis im Kindesalter" },
+      { critId: "f4_somat", term: "Funktionelle Blasenbeschwerden" }
+    ],
+    125: [
+      { critId: "f5_anor", term: "Ausbleiben der Periode (Amenorrhoe bei Anorexie)" }
+    ],
+
+    // 18. Weitere körperliche Störungen (126–131)
+    126: [
+      { critId: "f4_somat", term: "Körperbeschwerden / Kopfschmerzen ohne Organbefund" },
+      { critId: "f4_neura", term: "Spannungskopfschmerz bei Neurasthenie" },
+      { critId: "f0_sht", term: "Kopfschmerz nach Schädel-Hirn-Trauma" },
+      { critId: "f4_gas", term: "Spannungskopfschmerz bei chronischer Anspannung" }
+    ],
+    127: [
+      { critId: "f4_somat", term: "Funktionelle Rückenschmerzen ohne Organbefund" },
+      { critId: "f4_gas", term: "Muskelverspannung bei anhaltender Sorge" },
+      { critId: "f4_neura", term: "Muskelschmerzen bei Erschöpfung" }
+    ],
+    128: [
+      { critId: "f3_energ", term: "Bleierne Erschöpfung / Kraftlosigkeit (Depression)" },
+      { critId: "f4_somat", term: "Wechselnde Gliederbeschwerden (Somatisierung)" },
+      { critId: "f4_pain", term: "Anhaltende Glieder-/Körperschmerzen" }
+    ],
+    129: [
+      { critId: "f4_panic", term: "Hitzewallungen bei Panikattacke" },
+      { critId: "f4_socph", term: "Erröten in sozialen Situationen" },
+      { critId: "f4_somat", term: "Vegetative Missempfindungen" }
+    ],
+    130: [
+      { critId: "f4_panic", term: "Kälteschauer / Frösteln bei Panikattacke" },
+      { critId: "f1_withd", term: "Frieren / Kälteschauer im Entzug" }
+    ],
+    131: [
+      { critId: "f4_somat", term: "Körperliche Ausfälle ohne Organbefund" }
+    ],
+
+    // 19. Neurologische Störungen (132–140)
+    132: [
+      { critId: "f2_catat", term: "Katatoner Rigor / Haltungsstarre" }
+    ],
+    133: [
+      { critId: "f4_diss_mot", term: "Funktionelle Lähmung / schlaffer Tonus" }
+    ],
+    134: [
+      { critId: "f1_withd", term: "Entzugstremor / Zittern nach Absetzen" },
+      { critId: "f1_dt", term: "Grobschlägiges Beben im Entzugsdelir" },
+      { critId: "f4_panic", term: "Zittern / Beben bei Panikattacke" },
+      { critId: "f4_gas", term: "Zittern bei vegetativer Übererregung" },
+      { critId: "f4_socph", term: "Zittern vor anderen (soziale Angst)" },
+      { critId: "f4_auton", term: "Vegetatives Zittern" }
+    ],
+    135: [
+      { critId: "f9_tic", term: "Unwillkürliche motorische Zuckungen / Tics" },
+      { critId: "f2_catat", term: "Katatone Bewegungsauffälligkeiten" }
+    ],
+    136: [
+      { critId: "f2_catat", term: "Katatone Bewegungsarmut / Stupor" },
+      { critId: "f3_energ", term: "Psychomotorische Verlangsamung" }
+    ],
+    137: [
+      { critId: "f9_adhd", term: "Quälende Sitzunruhe / Bewegungsdrang (ADHS)" },
+      { critId: "f4_gas", term: "Körperliche Unruhe / Nicht-stillsitzen-Können" }
+    ],
+    138: [
+      { critId: "f1_intox", term: "Gangunsicherheit / Torkeln im Rausch" },
+      { critId: "f0_vasc", term: "Fokales neurologisches Zeichen (vaskulär)" },
+      { critId: "f8_mot", term: "Motorische Koordinationsschwäche" },
+      { critId: "f4_diss_mot", term: "Funktionelle Gangstörung (Astasie-Abasie)" }
+    ],
+    139: [
+      { critId: "f1_intox", term: "Nystagmus bei Substanzintoxikation" }
+    ],
+    140: [
+      { critId: "f4_panic", term: "Kribbeln / Taubheitsgefühl bei Panik / Hyperventilation" },
+      { critId: "f4_diss_mot", term: "Dissoziative Gefühls- / Sensibilitätsausfälle" }
+    ]
+  };
+
+  /* Synonyme zwischen Screening-Kriterien im Symptom- & Befundbaum (auch ohne AMDP-Tab wirksam) */
+  var CRIT_SYNONYMS = {
+    f3_add_cog: [
+      { critId: "f9_adhd", term: "Aufmerksamkeitsstörung / Ablenkbarkeit (ADHS)" },
+      { critId: "f0_mci", term: "Leichte Konzentrations- / Gedächtnisschwäche" },
+      { critId: "f4_neura", term: "Geistige Erschöpfbarkeit / Konzentrationsmangel" },
+      { critId: "f4_gas", term: "Konzentrationsprobleme durch ständige Sorgen" },
+      { critId: "f4_ptsd", term: "Konzentrationsstörung im Hyperarousal" },
+      { critId: "f6_avoi", term: "Minderwertigkeits- / Selbstwertproblematik" }
+    ],
+    f4_gas: [
+      { critId: "f9_adhd", term: "Innere / motorische Unruhe & Getriebenheit (ADHS)" },
+      { critId: "f4_panic", term: "Angst & vegetative Übererregung" },
+      { critId: "f4_ptsd", term: "Anhaltende Übererregbarkeit / Anspannung" },
+      { critId: "f4_auton", term: "Vegetative Begleitsymptome" },
+      { critId: "f1_withd", term: "Unruhe & vegetative Übererregung im Entzug" }
+    ],
+    f3_energ: [
+      { critId: "f4_neura", term: "Rasche geistige/körperliche Erschöpfbarkeit" },
+      { critId: "f5_hyper", term: "Ausgeprägte Tagesmüdigkeit / Schläfrigkeit" },
+      { critId: "f2_neg", term: "Antriebsverlust / Avolition" },
+      { critId: "f0_sht", term: "Erschöpfung nach Kopfverletzung" }
+    ],
+    f3_anhed: [
+      { critId: "f2_neg", term: "Interessenlosigkeit / verflachter Affekt" },
+      { critId: "f6_bps", term: "Chronische innere Leere" },
+      { critId: "f4_ptsd", term: "Emotionales Taubheitsgefühl / Rückzug" },
+      { critId: "f6_schiz", term: "Verminderte Genussfähigkeit" }
+    ],
+    f3_mood: [
+      { critId: "f3_chron_mild", term: "Langjährig gedrückte Grundstimmung (Dysthymia)" },
+      { critId: "f4_adj", term: "Depressive Reaktion auf Belastung" },
+      { critId: "f4_mixad", term: "Gedrückte Stimmung & Ängstlichkeit gemischt" }
+    ],
+    f3_hypo: [
+      { critId: "f9_adhd", term: "Erhöhte Energie / Überaktivität / Rededrang (ADHS)" },
+      { critId: "f3_mania", term: "Übergang zu ausgeprägter Manie" },
+      { critId: "f6_imp", term: "Gereiztheit & Impulsivität" }
+    ],
+    f3_mania: [
+      { critId: "f3_hypo", term: "Milde Ausprägung: Hypomanie" },
+      { critId: "f9_adhd", term: "Motorische Überaktivität / Impulsivität / Rededrang" },
+      { critId: "f6_narc", term: "Grössenideen / überhöhtes Selbstbild" }
+    ],
+    f3_sleep_app: [
+      { critId: "f5_insom", term: "Anhaltende Ein- oder Durchschlafstörung" },
+      { critId: "f5_anor", term: "Deutlicher Appetit- bzw. Gewichtsverlust" },
+      { critId: "f1_withd", term: "Schlaflosigkeit im Substanzentzug" },
+      { critId: "f4_gas", term: "Schlafstörungen bei Sorgen & Anspannung" },
+      { critId: "f4_ptsd", term: "Schlafstörungen nach Trauma" }
+    ],
+    f5_insom: [
+      { critId: "f3_sleep_app", term: "Schlafstörung als Depressions-/Angstsymptom" },
+      { critId: "f3_som", term: "Früherwachen / Schlafstörung (somatisch)" },
+      { critId: "f5_circ", term: "Gestörter Schlaf-Wach-Rhythmus" },
+      { critId: "f4_gas", term: "Schlafprobleme bei innerer Unruhe" },
+      { critId: "f4_ptsd", term: "Schlafstörung bei Übererregbarkeit" },
+      { critId: "f1_withd", term: "Schlaflosigkeit im Entzug" }
+    ],
+    f5_hyper: [
+      { critId: "f3_energ", term: "Gesteigerte Ermüdbarkeit / Antriebsmangel" },
+      { critId: "f4_neura", term: "Erschöpfbarkeit ohne Erholung durch Schlaf" }
+    ],
+    f4_panic: [
+      { critId: "f4_agora", term: "Panikartige Angst auf Plätzen / unterwegs" },
+      { critId: "f4_gas", term: "Stark ausgeprägte Angst & vegetative Erregung" },
+      { critId: "f4_auton", term: "Vegetative Herz-/Atembeschwerden" }
+    ],
+    f4_specph: [
+      { critId: "f4_agora", term: "Situationsgebundene Angst (Plätze / ÖV)" },
+      { critId: "f4_socph", term: "Soziale Bewertungsangst" },
+      { critId: "f9_sep", term: "Trennungsangst im Kindesalter" }
+    ],
+    f4_obs: [
+      { critId: "f4_gas", term: "Anhaltendes quälendes Grübeln / Sorgen" },
+      { critId: "f6_anan", term: "Zwanghafte Detailkontrolle & Zweifel" }
+    ],
+    f4_auton: [
+      { critId: "f4_panic", term: "Vegetative Symptome einer Panikattacke" },
+      { critId: "f4_gas", term: "Vegetative Übererregung bei GAS" },
+      { critId: "f4_somat", term: "Anhaltende körperliche Beschwerden" },
+      { critId: "f1_withd", term: "Vegetative Entzugszeichen" }
+    ],
+    f4_somat: [
+      { critId: "f4_auton", term: "Organbezogene vegetative Beschwerden" },
+      { critId: "f4_pain", term: "Anhaltende körperliche Schmerzen" },
+      { critId: "f4_hypo", term: "Krankheitsbefürchtungen bei Körperbeschwerden" },
+      { critId: "f4_neura", term: "Erschöpfung mit vielfältigen Körperbeschwerden" }
+    ],
+    f4_pain: [
+      { critId: "f4_somat", term: "Schmerzen im Rahmen einer Somatisierungsstörung" },
+      { critId: "f4_neura", term: "Muskel-/Kopfschmerzen bei Erschöpfung" }
+    ],
+    f4_neura: [
+      { critId: "f3_energ", term: "Antriebsmangel & rasche Ermüdbarkeit" },
+      { critId: "f0_sht", term: "Erschöpfung / Schwindel nach Kopfverletzung" }
+    ],
+    f4_dpdr: [
+      { critId: "f4_panic", term: "Entfremdungserleben während Panikattacken" },
+      { critId: "f4_ptsd", term: "Dissoziatives Erleben nach Trauma" },
+      { critId: "f2_styp", term: "Ungewöhnliches Entfremdungserleben" }
+    ],
+    f4_ptsd: [
+      { critId: "f4_asr", term: "Akute Reaktion unmittelbar nach Trauma" },
+      { critId: "f4_adj", term: "Belastungsreaktion auf kritisches Ereignis" },
+      { critId: "f6_chg", term: "Anhaltende Wesensänderung nach Extrembelastung" }
+    ],
+    f4_adj: [
+      { critId: "f3_mood", term: "Depressive Verstimmung nach Auslöser" },
+      { critId: "f4_mixad", term: "Angst & Depression gemischt" },
+      { critId: "f4_asr", term: "Akute Belastungsreaktion" }
+    ],
+    f2_neg: [
+      { critId: "f3_anhed", term: "Freud- und Interessenverlust" },
+      { critId: "f3_energ", term: "Antriebsmangel" },
+      { critId: "f6_schiz", term: "Emotionale Kühle & Rückzug" },
+      { critId: "f8_aut", term: "Verminderte soziale Gegenseitigkeit" }
+    ],
+    f2_voices: [
+      { critId: "f2_hall", term: "Akustische Sinnestäuschungen" },
+      { critId: "f1_psy", term: "Substanzinduziertes Stimmenhören" }
+    ],
+    f2_hall: [
+      { critId: "f2_voices", term: "Stimmenhören (akustische Halluzination)" },
+      { critId: "f1_psy", term: "Substanzinduzierte Sinnestäuschungen" },
+      { critId: "f1_dt", term: "Halluzinationen im Entzugsdelir" }
+    ],
+    f2_delus: [
+      { critId: "f3_dep_psy", term: "Wahnhafte Überzeugungen bei schwerer Depression" },
+      { critId: "f2_bizarre", term: "Unkorrigierbare / bizarre Überzeugungen" },
+      { critId: "f1_psy", term: "Substanzinduzierte Realitätsverkennung" },
+      { critId: "f6_para", term: "Abgrenzung paranoides Misstrauen" }
+    ],
+    f0_mem: [
+      { critId: "f0_mci", term: "Leichte kognitive Gedächtnisschwäche" },
+      { critId: "f0_amnes", term: "Isolierte Merkfähigkeitsstörung" },
+      { critId: "f4_diss_mem", term: "Psychogene Erinnerungslücke (Amnesie)" }
+    ],
+    f0_mci: [
+      { critId: "f0_mem", term: "Beginnende Gedächtnis-/Kognitionsabnahme" },
+      { critId: "f9_adhd", term: "Aufmerksamkeits-/Konzentrationsschwäche" },
+      { critId: "f3_add_cog", term: "Depressive Konzentrationsschwäche" }
+    ],
+    f6_imp: [
+      { critId: "f9_adhd", term: "Impulsivität & fehlende Verhaltensbremsung (ADHS)" },
+      { critId: "f9_odd", term: "Rasche Gereiztheit & Wutausbrüche" },
+      { critId: "f9_cd", term: "Impulsiv-aggressives Verhalten" },
+      { critId: "f6_bps", term: "Emotionale Instabilität (Borderline)" }
+    ],
+    f3_suic: [
+      { critId: "f6_bps", term: "Selbstverletzung / suizidale Krisen (Borderline)" }
+    ],
+    f9_tic: [
+      { critId: "f2_catat", term: "Stereotype Bewegungen / Manierismen" },
+      { critId: "f8_aut", term: "Motorische Stereotypien" },
+      { critId: "f9_stut", term: "Stereotype Bewegungsstörung" }
+    ],
+    f9_mut: [
+      { critId: "f2_catat", term: "Katatoner Mutismus / Schweigen" },
+      { critId: "f4_diss_mot", term: "Dissoziativer Stimmverlust" },
+      { critId: "f4_diss_mem", term: "Dissoziativer Stupor" }
+    ]
+  };
+
+  /* Berechnet alle klinischen Synonym-Zielkriterien aus aktiven AMDP-Items und/oder Screening-Kriterien */
+  function getSynonymMatches(amdpSelectedIds, yesCritIds, critMap) {
+    var byTargetCrit = {}; // targetCritId -> [{ sourceLabel, targetTerm, fromAmdp }]
+    var seenPair = {};
+
+    function addSyn(targetCritId, sourceLabel, targetTerm, fromAmdp) {
+      if (!targetCritId) return;
+      var key = targetCritId + "::" + sourceLabel;
+      if (seenPair[key]) return;
+      seenPair[key] = true;
+      if (!byTargetCrit[targetCritId]) byTargetCrit[targetCritId] = [];
+      byTargetCrit[targetCritId].push({
+        sourceLabel: sourceLabel,
+        targetTerm: targetTerm,
+        fromAmdp: !!fromAmdp
+      });
+    }
+
+    var aIds = Array.isArray(amdpSelectedIds) ? amdpSelectedIds : [];
+    for (var i = 0; i < aIds.length; i++) {
+      var aid = parseInt(aIds[i], 10);
+      var sym = AMDP_BY_ID[aid];
+      var syns = AMDP_SYNONYMS[aid];
+      if (!sym || !syns) continue;
+      var sLbl = "AMDP " + sym.id + " «" + sym.name + "»";
+      for (var j = 0; j < syns.length; j++) {
+        addSyn(syns[j].critId, sLbl, syns[j].term, true);
+      }
+    }
+
+    // Wenn im Symptom-Baum manuell Kriterien gewählt wurden (oder ergänzend zu AMDP):
+    // Vermeide doppelte Baum-Synonyme für Kriterien, die ausschliesslich aus AMDP abgeleitet wurden,
+    // wenn AMDP selbst bereits spezifischere Synonyme liefert.
+    var yIds = Array.isArray(yesCritIds) ? yesCritIds : [];
+    for (var k = 0; k < yIds.length; k++) {
+      var yid = yIds[k];
+      var cSyns = CRIT_SYNONYMS[yid];
+      if (!cSyns) continue;
+      var cObj = critMap && critMap[yid];
+      var cLbl = cObj ? "«" + cObj.label + "»" : yid;
+      for (var m = 0; m < cSyns.length; m++) {
+        var target = cSyns[m].critId;
+        // Wenn bereits ein spezifischeres AMDP-Synonym für dasselbe Zielkriterium existiert, nicht überlagern
+        var existing = byTargetCrit[target];
+        if (existing && existing.some(function (x) { return x.fromAmdp; })) continue;
+        addSyn(target, cLbl, cSyns[m].term, false);
+      }
+    }
+
+    return byTargetCrit;
+  }
+
   window.ICD10_AMDP_BRIDGE = {
     domains: AMDP_DOMAINS,
     symptoms: AMDP_SYMPTOMS,
     byId: AMDP_BY_ID,
     critToAmdp: CRIT_TO_AMDP,
+    amdpSynonyms: AMDP_SYNONYMS,
+    critSynonyms: CRIT_SYNONYMS,
     formatAmdpBadge: formatAmdpBadge,
     translateAmdpToCriteria: translateAmdpToCriteria,
+    getSynonymMatches: getSynonymMatches,
     parseAmdpText: parseAmdpText,
     loadAmdpDleSources: loadAmdpDleSources
   };
