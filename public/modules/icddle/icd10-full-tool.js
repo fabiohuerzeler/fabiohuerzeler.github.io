@@ -32,9 +32,17 @@
     diagSearch: "",
     blockFilter: "ALL",
     quickFilter: "all", // all | checked | fulfilled | locked
+    diagViewMode: "families", // "families" (default grouped) | "single" (all 164 codes)
     showExcluded: true,
     expandedCodes: [],
     expandedDdCodes: [],
+    exploreFamilyId: null, // currently open Exploration Window family id
+    exploreStep: 1, // 1: Allgemein, 2: Genauer/Unterformen, 3: Ergebnis & Diagnose
+    exploreSubtypeOrder: [], // frozen subtype code order for the active exploration session
+    exploreOpenSecs: {}, // { [secId]: true|false } locked section open states during active session
+    exploreFocusSub: "", // optional subtype code to scroll/expand in Step 2
+    exploreInfoKey: "", // active '?' diagnosis description key inside Exploration Window
+    exploreInfoSubCode: "", // optional selected subtype inside family header '?' description
     globalSubstance: "F10",
     showSaved: false,
     confirmReset: false,
@@ -61,6 +69,21 @@
 
   function getAmdpBridge() {
     return window.ICD10_AMDP_BRIDGE || null;
+  }
+
+  function getFamilyExplorer() {
+    return window.ICD10_FAMILY_EXPLORER || null;
+  }
+
+  var cachedFamilyReg = null;
+  var cachedFamilyCount = -1;
+  function getFamilyRegistry(data) {
+    var fx = getFamilyExplorer();
+    if (!fx || !data || !data.disorders) return null;
+    if (cachedFamilyReg && cachedFamilyCount === data.disorders.length) return cachedFamilyReg;
+    cachedFamilyReg = fx.buildFamilies(data);
+    cachedFamilyCount = data.disorders.length;
+    return cachedFamilyReg;
   }
 
   function syncAmdpToCriteria() {
@@ -685,8 +708,8 @@
    * STYLES (reusing Freie Diagnose tokens + WHO full-criteria styles)
    * ===================================================================== */
   function injectStyles() {
-    if (document.getElementById("ifd-styles-v9")) return;
-    ["ifd-styles", "ifd-styles-v2", "ifd-styles-v3", "ifd-styles-v4", "ifd-styles-v5", "ifd-styles-v6", "ifd-styles-v7", "ifd-styles-v8"].forEach(function (oldId) {
+    if (document.getElementById("ifd-styles-v12")) return;
+    ["ifd-styles", "ifd-styles-v2", "ifd-styles-v3", "ifd-styles-v4", "ifd-styles-v5", "ifd-styles-v6", "ifd-styles-v7", "ifd-styles-v8", "ifd-styles-v9", "ifd-styles-v10", "ifd-styles-v11"].forEach(function (oldId) {
       var el = document.getElementById(oldId);
       if (el && el.parentNode) el.parentNode.removeChild(el);
     });
@@ -814,10 +837,84 @@
       ".ifd-dd-jump { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.73rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; border: 1.5px solid #A5B4FC; background: #EEF2FF; color: #3730A3; cursor: pointer; white-space: nowrap; flex-shrink: 0; }",
       ".ifd-dd-jump:hover { background: #4F46E5; color: #FFFFFF; border-color: #4F46E5; }",
       ".ifd-coding-note { padding: 8px 10px; border-radius: 8px; background: #FFFBEB; border: 1px solid #FDE68A; color: #78350F; font-size: 0.76rem; line-height: 1.44; overflow-wrap: anywhere; }",
-      ".ifd-flash { box-shadow: 0 0 0 3px rgba(79,70,229,.35) !important; border-color: #4F46E5 !important; }"
+      ".ifd-flash { box-shadow: 0 0 0 3px rgba(79,70,229,.35) !important; border-color: #4F46E5 !important; }",
+      /* Grouped family view & segmented toggle */
+      ".ifd-view-seg { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 9px; background: #F1F5F9; border: 1px solid #E2E8F0; flex-shrink: 0; }",
+      ".ifd-view-btn { border: none; background: transparent; color: #475569; font-size: 0.72rem; font-weight: 700; padding: 5px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; transition: background 0.14s, color 0.14s; }",
+      ".ifd-view-btn:hover { color: #0F172A; }",
+      ".ifd-view-btn.act { background: #FFFFFF; color: #0F172A; box-shadow: 0 1px 2px rgba(15,23,42,.08); }",
+      ".ifd-fam-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.73rem; color: #64748B; margin-top: 3px; font-variant-numeric: tabular-nums; }",
+      ".ifd-fam-likely { margin-top: 6px; padding: 6px 9px; border-radius: 8px; background: #F8FAFC; border: 1px solid #CBD5E1; font-size: 0.75rem; color: #1E293B; line-height: 1.4; }",
+      ".ifd-fam-likely strong { color: #1E3A8A; }",
+      ".ifd-fam-done { margin-top: 6px; padding: 6px 9px; border-radius: 8px; background: #ECFDF5; border: 1px solid #86EFAC; font-size: 0.75rem; color: #065F46; line-height: 1.4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }",
+      ".ifd-explore-btn { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #312E81; background: #4F46E5; color: #FFFFFF; border-radius: 8px; padding: 6px 12px; font-size: 0.74rem; font-weight: 700; line-height: 1.2; cursor: pointer; white-space: nowrap; transition: background 0.14s, border-color 0.14s, color 0.14s; }",
+      ".ifd-explore-btn:hover { background: #4338CA; }",
+      ".ifd-explore-btn.ifd-exp-muted { background: #FFFFFF; color: #3730A3; border-color: #A5B4FC; }",
+      ".ifd-explore-btn.ifd-exp-muted:hover { background: #EEF2FF; border-color: #818CF8; }",
+      /* Progressive 3-step Exploration Window Modal */
+      ".ifd-exp-backdrop { position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 14px; }",
+      ".ifd-exp-modal { width: 100%; max-width: 860px; max-height: calc(100vh - 28px); background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 14px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25); display: flex; flex-direction: column; overflow: hidden; }",
+      ".ifd-exp-hdr { padding: 14px 18px 12px; border-bottom: 1px solid #E2E8F0; background: #FFFFFF; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-shrink: 0; }",
+      ".ifd-exp-title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }",
+      ".ifd-exp-code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.82rem; font-weight: 800; color: #3730A3; font-variant-numeric: tabular-nums; }",
+      ".ifd-exp-title { font-size: 1.04rem; font-weight: 800; color: #0F172A; line-height: 1.25; }",
+      ".ifd-exp-sub { font-size: 0.76rem; color: #64748B; margin-top: 3px; line-height: 1.38; font-variant-numeric: tabular-nums; }",
+      ".ifd-exp-close { border: 1px solid #CBD5E1; background: #FFFFFF; color: #475569; border-radius: 8px; padding: 6px 11px; font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }",
+      ".ifd-exp-close:hover { background: #F1F5F9; color: #0F172A; }",
+      ".ifd-exp-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid #E2E8F0; background: #F8FAFC; flex-shrink: 0; }",
+      ".ifd-exp-step { border: none; border-bottom: 2px solid transparent; background: transparent; padding: 10px 12px; cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.78rem; font-weight: 700; color: #64748B; transition: background 0.14s, color 0.14s; min-width: 0; }",
+      ".ifd-exp-step:hover { background: #F1F5F9; color: #0F172A; }",
+      ".ifd-exp-step.act { background: #FFFFFF; color: #0F172A; border-bottom-color: #4F46E5; }",
+      ".ifd-exp-step-cnt { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.71rem; font-variant-numeric: tabular-nums; color: #475569; white-space: nowrap; }",
+      ".ifd-exp-step.act .ifd-exp-step-cnt { color: #4F46E5; font-weight: 800; }",
+      ".ifd-exp-body { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 16px; background: #FFFFFF; }",
+      ".ifd-exp-banner { padding: 10px 13px; border-radius: 9px; background: #F8FAFC; border: 1px solid #E2E8F0; font-size: 0.78rem; color: #334155; line-height: 1.45; font-variant-numeric: tabular-nums; }",
+      ".ifd-exp-sec { border-bottom: 1px solid #E2E8F0; padding-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }",
+      ".ifd-exp-sec:last-child { border-bottom: none; padding-bottom: 4px; }",
+      ".ifd-exp-sec-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }",
+      ".ifd-exp-sec-btn { border: none; background: transparent; padding: 0; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }",
+      ".ifd-exp-sec-title { font-size: 0.86rem; font-weight: 800; color: #0F172A; line-height: 1.3; }",
+      ".ifd-exp-sec-note { font-size: 0.74rem; color: #64748B; line-height: 1.4; }",
+      ".ifd-exp-rows { display: flex; flex-direction: column; gap: 5px; }",
+      ".ifd-exp-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid #E2E8F0; background: #FFFFFF; transition: background 0.12s, border-color 0.12s; }",
+      ".ifd-exp-row.yes, .ifd-exp-row.ex-ok { background: #ECFDF5; border-color: #86EFAC; }",
+      ".ifd-exp-row.no, .ifd-exp-row.ex-hit { background: #FEF2F2; border-color: #FCA5A5; }",
+      ".ifd-exp-row-txt { flex: 1; min-width: 0; font-size: 0.8rem; color: #0F172A; line-height: 1.42; overflow-wrap: anywhere; }",
+      ".ifd-exp-row-meta { font-size: 0.71rem; color: #64748B; margin-top: 2px; }",
+      ".ifd-exp-ftr { padding: 12px 18px; border-top: 1px solid #E2E8F0; background: #F8FAFC; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }",
+      /* Verdict buckets in Step 3 */
+      ".ifd-verd-sec { display: flex; flex-direction: column; gap: 8px; }",
+      ".ifd-verd-hdr { display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; font-weight: 800; padding-bottom: 6px; border-bottom: 1px solid #E2E8F0; font-variant-numeric: tabular-nums; }",
+      ".ifd-verd-hdr.ok { color: #065F46; border-bottom-color: #A7F3D0; }",
+      ".ifd-verd-hdr.near { color: #92400E; border-bottom-color: #FDE68A; }",
+      ".ifd-verd-hdr.open { color: #475569; }",
+      ".ifd-verd-hdr.excl { color: #991B1B; border-bottom-color: #FECACA; }",
+      ".ifd-verd-row { padding: 11px 13px; border-radius: 10px; border: 1px solid #E2E8F0; background: #FFFFFF; display: flex; flex-direction: column; gap: 7px; }",
+      ".ifd-verd-row.ok { background: #F0FDF4; border-color: #86EFAC; }",
+      ".ifd-verd-row.ok.superseded { background: #F8FAFC; border-color: #CBD5E1; opacity: 0.88; }",
+      ".ifd-verd-row.near { background: #FFFBEB; border-color: #FDE68A; }",
+      ".ifd-verd-row.excl { background: #FEF2F2; border-color: #FECACA; opacity: 0.88; }",
+      ".ifd-verd-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; }",
+      ".ifd-verd-reason { font-size: 0.76rem; color: #334155; line-height: 1.42; }",
+      /* Diagnosis '?' short-description buttons & inline info box inside Exploration Window */
+      ".ifd-exp-info-btn { width: 22px; height: 22px; border-radius: 999px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475569; font-size: 0.72rem; font-weight: 800; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; transition: background 0.14s, color 0.14s, border-color 0.14s; vertical-align: middle; }",
+      ".ifd-exp-info-btn:hover { background: #EEF2FF; border-color: #818CF8; color: #3730A3; }",
+      ".ifd-exp-info-btn.act { background: #4F46E5; border-color: #4F46E5; color: #FFFFFF; }",
+      ".ifd-exp-info-box { padding: 10px 12px; border-radius: 9px; background: #F8FAFC; border: 1px solid #CBD5E1; display: flex; flex-direction: column; gap: 5px; width: 100%; max-width: 100%; overflow-wrap: anywhere; }",
+      ".ifd-exp-info-hdr { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; font-size: 0.78rem; font-weight: 800; color: #0F172A; line-height: 1.35; }",
+      ".ifd-exp-info-close { border: none; background: transparent; color: #64748B; font-size: 0.8rem; font-weight: 800; cursor: pointer; padding: 0 3px; line-height: 1; flex-shrink: 0; }",
+      ".ifd-exp-info-close:hover { color: #0F172A; }",
+      ".ifd-exp-info-txt { font-size: 0.78rem; color: #1E293B; line-height: 1.48; }",
+      ".ifd-exp-info-meta { font-size: 0.72rem; color: #64748B; line-height: 1.4; font-variant-numeric: tabular-nums; }",
+      ".ifd-exp-info-subs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; padding-top: 6px; border-top: 1px solid #E2E8F0; }",
+      ".ifd-exp-info-subbtn { border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; border-radius: 6px; padding: 3px 7px; font-size: 0.7rem; font-weight: 700; cursor: pointer; font-family: 'IBM Plex Mono', ui-monospace, monospace; transition: background 0.12s, color 0.12s, border-color 0.12s; white-space: nowrap; }",
+      ".ifd-exp-info-subbtn:hover { background: #EEF2FF; border-color: #818CF8; color: #3730A3; }",
+      ".ifd-exp-info-subbtn.act { background: #4F46E5; border-color: #4F46E5; color: #FFFFFF; }",
+      ".ifd-exp-info-subdetail { margin-top: 4px; padding-top: 7px; border-top: 1px solid #E2E8F0; display: flex; flex-direction: column; gap: 3px; }",
+      "@media (max-width: 640px) { .ifd-exp-backdrop { padding: 6px; } .ifd-exp-modal { max-height: calc(100vh - 12px); border-radius: 12px; } .ifd-exp-hdr { padding: 11px 12px; } .ifd-exp-body { padding: 12px; } .ifd-exp-ftr { padding: 10px 12px; } .ifd-exp-step { padding: 9px 7px; font-size: 0.72rem; flex-direction: column; align-items: flex-start; gap: 2px; } .ifd-exp-row { flex-direction: column; align-items: stretch; gap: 6px; } .ifd-exp-info-btn { width: 26px; height: 26px; font-size: 0.76rem; } }"
     ].join("\n");
     var st = document.createElement("style");
-    st.id = "ifd-styles-v9";
+    st.id = "ifd-styles-v12";
     st.textContent = css;
     document.head.appendChild(st);
   }
@@ -1251,6 +1348,19 @@
       var ent = getEntry(code);
       ent.substance = substanceOverride || resolved.substance;
     }
+    var famReg = getFamilyRegistry(getData());
+    if (state.diagViewMode === "families" && famReg && famReg.codeToFamilyId[code]) {
+      state.exploreFamilyId = famReg.codeToFamilyId[code];
+      state.exploreStep = 1;
+      state.exploreSubtypeOrder = [];
+      state.exploreOpenSecs = {};
+      state.exploreFocusSub = code;
+      state.exploreInfoKey = "";
+      state.exploreInfoSubCode = "";
+      saveDraft();
+      render();
+      return;
+    }
     if (state.expandedCodes.indexOf(code) === -1) {
       state.expandedCodes.push(code);
     }
@@ -1659,6 +1769,886 @@
   }
 
   /* =====================================================================
+   * PROGRESSIVES EXPLORATIONSFENSTER (Familien-Check & Unterform-Auswertung)
+   * ===================================================================== */
+  var activeExploreItemMap = {};
+
+  function getExploreCheckVal(targets) {
+    if (!targets || !targets.length) return "";
+    for (var i = 0; i < targets.length; i++) {
+      var ent = peekEntry(targets[i].code);
+      if (ent && ent.checks && ent.checks[targets[i].key]) {
+        return ent.checks[targets[i].key];
+      }
+    }
+    return "";
+  }
+
+  function setTargetsValue(targets, val) {
+    for (var i = 0; i < targets.length; i++) {
+      var ent = getEntry(targets[i].code);
+      if (!val) delete ent.checks[targets[i].key];
+      else ent.checks[targets[i].key] = val;
+    }
+  }
+
+  // Automatische Synchronisation abgeleiteter Depressions-Kriterien (F33 r1, Somatisches Syndrom .x1)
+  function syncDepressionDerivedChecks() {
+    var f320 = peekEntry("F32.0");
+    var ck = (f320 && f320.checks) || {};
+    var mainYes = 0;
+    var mainNo = 0;
+    ["m1", "m2", "m3"].forEach(function (id) {
+      if (ck["f320_main:" + id] === "yes") mainYes++;
+      else if (ck["f320_main:" + id] === "no") mainNo++;
+    });
+    var addYes = 0;
+    var addNo = 0;
+    ["a1", "a2", "a3", "a4", "a5", "a6", "a7"].forEach(function (id) {
+      if (ck["f320_add:" + id] === "yes") addYes++;
+      else if (ck["f320_add:" + id] === "no") addNo++;
+    });
+    var durVal = ck["f320_time:t1"] || "";
+
+    // Synchronisiere f330_rec:r1, f331_rec:r1, f332_rec:r1 anhand Dauer + Haupt-/Zusatzsymptome
+    var recChecks = [
+      { code: "F33.0", key: "f330_rec:r1", ok: durVal === "yes" && mainYes >= 2 && addYes >= 2, fail: durVal === "no" || mainNo > 1 || addNo > 5 },
+      { code: "F33.1", key: "f331_rec:r1", ok: durVal === "yes" && mainYes >= 2 && addYes >= 4, fail: durVal === "no" || mainNo > 1 || addNo > 3 },
+      { code: "F33.2", key: "f332_rec:r1", ok: durVal === "yes" && mainYes >= 3 && addYes >= 4, fail: durVal === "no" || mainNo > 0 || addNo > 3 }
+    ];
+    for (var i = 0; i < recChecks.length; i++) {
+      var rc = recChecks[i];
+      var rEnt = getEntry(rc.code);
+      if (rc.ok) rEnt.checks[rc.key] = "yes";
+      else if (rc.fail) rEnt.checks[rc.key] = "no";
+      else delete rEnt.checks[rc.key];
+    }
+
+    // Somatisches Syndrom (.x1) automatisch setzen wenn ≥ 4 von 8 zutreffen
+    var somYes = 0;
+    ["sm1", "sm2", "sm3", "sm4", "sm5", "sm6", "sm7", "sm8"].forEach(function (id) {
+      if (ck["f320_som:" + id] === "yes") somYes++;
+    });
+    if (somYes >= 4) {
+      var somCodes = ["F32.0", "F32.1", "F32.2", "F33.0", "F33.1"];
+      for (var si = 0; si < somCodes.length; si++) {
+        var res = resolveDisorderByCode(somCodes[si]);
+        if (!res || !res.disorder.specifiers) continue;
+        var sEnt = getEntry(somCodes[si]);
+        sEnt.specifiers = sEnt.specifiers || {};
+        for (var spI = 0; spI < res.disorder.specifiers.length; spI++) {
+          var sp = res.disorder.specifiers[spI];
+          for (var opI = 0; opI < sp.options.length; opI++) {
+            var sVal = sp.options[opI].suffix !== undefined ? sp.options[opI].suffix : sp.options[opI].code || "";
+            if (sVal === "1" || sVal === ".1") {
+              sEnt.specifiers[sp.id] = sVal;
+              break;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function applyExploreItemCheck(famId, item, clickedVal) {
+    if (!item) return;
+    var nextVal = item.val === clickedVal ? "" : clickedVal;
+
+    if (famId === "fam_f32_dep") {
+      if (item.specialAction === "dep_recurrent") {
+        // Frühere depressive Episode: Ja -> F33 aktiv, F32 ausgeschlossen; Nein -> F33 ausgeschlossen, F32 frei (sofern keine Manie)
+        setTargetsValue(item.targets, nextVal);
+        var f330e = peekEntry("F33.0");
+        var maniaYes = !!(f330e && f330e.checks && f330e.checks["f330_excl:e1"] === "yes");
+        var f32PrevTargets = [
+          { code: "F32.0", key: "f320_excl:e1" },
+          { code: "F32.1", key: "f321_excl:e1" },
+          { code: "F32.2", key: "f322_excl:e2" },
+          { code: "F32.3", key: "f323_excl:e2" }
+        ];
+        if (nextVal === "yes") setTargetsValue(f32PrevTargets, "yes");
+        else if (nextVal === "no") setTargetsValue(f32PrevTargets, maniaYes ? "yes" : "no");
+        else setTargetsValue(f32PrevTargets, maniaYes ? "yes" : "");
+        syncDepressionDerivedChecks();
+        return;
+      }
+      if (item.specialAction === "dep_mania_excl") {
+        setTargetsValue(item.targets, nextVal);
+        var f330r = peekEntry("F33.0");
+        var recYes = !!(f330r && f330r.checks && f330r.checks["f330_rec:r2"] === "yes");
+        var f32ManTargets = [
+          { code: "F32.0", key: "f320_excl:e1" },
+          { code: "F32.1", key: "f321_excl:e1" },
+          { code: "F32.2", key: "f322_excl:e2" },
+          { code: "F32.3", key: "f323_excl:e2" }
+        ];
+        if (nextVal === "yes") setTargetsValue(f32ManTargets, "yes");
+        else if (nextVal === "no") setTargetsValue(f32ManTargets, recYes ? "yes" : "no");
+        else setTargetsValue(f32ManTargets, recYes ? "yes" : "");
+        syncDepressionDerivedChecks();
+        return;
+      }
+      if (item.specialAction === "dep_remitted") {
+        var r334 = getEntry("F33.4");
+        if (nextVal === "yes") {
+          r334.checks["f334_core:c1"] = "yes";
+          r334.checks["f334_core:c2"] = "yes";
+        } else if (nextVal === "no") {
+          r334.checks["f334_core:c2"] = "no";
+        } else {
+          delete r334.checks["f334_core:c1"];
+          delete r334.checks["f334_core:c2"];
+        }
+        return;
+      }
+      if (item.specialAction === "dep_func_level") {
+        if (nextVal === "yes") {
+          getEntry("F32.0").checks["f320_time:t2"] = item.funcLevel === "mild" ? "yes" : "no";
+          getEntry("F32.1").checks["f321_time:t2"] = item.funcLevel === "mod" ? "yes" : "no";
+          getEntry("F32.2").checks["f322_time:t2"] = item.funcLevel === "sev" ? "yes" : "no";
+        } else {
+          setTargetsValue(item.targets, nextVal);
+        }
+        syncDepressionDerivedChecks();
+        return;
+      }
+      if (item.specialAction === "dep_psych_item") {
+        setTargetsValue(item.targets, nextVal);
+        var e323 = peekEntry("F32.3");
+        var ck323 = (e323 && e323.checks) || {};
+        var anyPYes = ck323["f323_psych:p1"] === "yes" || ck323["f323_psych:p2"] === "yes" || ck323["f323_psych:p3"] === "yes";
+        var allPNo = ck323["f323_psych:p1"] === "no" && ck323["f323_psych:p2"] === "no" && ck323["f323_psych:p3"] === "no";
+        var p333 = getEntry("F33.3");
+        var e322 = getEntry("F32.2");
+        var e332 = getEntry("F33.2");
+        if (anyPYes) {
+          p333.checks["f333_psych:p1"] = "yes";
+          e322.checks["f322_excl:e1"] = "yes";
+          e332.checks["f332_excl:e1"] = "yes";
+        } else if (allPNo) {
+          p333.checks["f333_psych:p1"] = "no";
+          e322.checks["f322_excl:e1"] = "no";
+          e332.checks["f332_excl:e1"] = "no";
+        } else {
+          delete p333.checks["f333_psych:p1"];
+          delete e322.checks["f322_excl:e1"];
+          delete e332.checks["f332_excl:e1"];
+        }
+        syncDepressionDerivedChecks();
+        return;
+      }
+      setTargetsValue(item.targets, nextVal);
+      syncDepressionDerivedChecks();
+      return;
+    }
+
+    setTargetsValue(item.targets, nextVal);
+  }
+
+  function renderExploreModalHtml(data, famEntry) {
+    var fx = getFamilyExplorer();
+    if (!fx || !famEntry) return "";
+    var fam = famEntry.family;
+    var members = famEntry.members.map(function (m) { return m.item; });
+
+    // Reihenfolge der Unterformen beim Öffnen einfrieren, damit beim Ankreuzen nichts umherspringt!
+    if (!state.exploreSubtypeOrder || state.exploreSubtypeOrder.length !== famEntry.sortedMembers.length) {
+      state.exploreSubtypeOrder = famEntry.sortedMembers.map(function (m) { return m.item.code; });
+    }
+    var memberResByCode = {};
+    for (var mri = 0; mri < famEntry.members.length; mri++) {
+      memberResByCode[famEntry.members[mri].item.code] = famEntry.members[mri];
+    }
+    var frozenOrderedMembers = [];
+    for (var foi = 0; foi < state.exploreSubtypeOrder.length; foi++) {
+      var mMatch = memberResByCode[state.exploreSubtypeOrder[foi]];
+      if (mMatch) frozenOrderedMembers.push(mMatch);
+    }
+    if (frozenOrderedMembers.length !== famEntry.members.length) {
+      frozenOrderedMembers = famEntry.sortedMembers;
+    }
+
+    var plan =
+      fam.mode === "depression"
+        ? fx.buildDepressionPlan(members, getExploreCheckVal)
+        : fx.buildAutoPlan(fam, members, frozenOrderedMembers, getExploreCheckVal);
+
+    var verdict = fx.evaluateFamilyVerdict(fam, members, evaluateDisorder, peekEntry, composeCode, composeDisplayName);
+    var evByCode = {};
+    for (var vi = 0; vi < verdict.all.length; vi++) evByCode[verdict.all[vi].code] = verdict.all[vi];
+
+    // Registriere Items für Klick-Handler
+    activeExploreItemMap = {};
+    var s1Answered = 0;
+    var s1Total = 0;
+    var s2Answered = 0;
+    var s2Total = 0;
+
+    function registerSections(secs, isStep1) {
+      for (var si = 0; si < secs.length; si++) {
+        for (var ii = 0; ii < secs[si].items.length; ii++) {
+          var it = secs[si].items[ii];
+          activeExploreItemMap[it.id] = it;
+          if (isStep1) {
+            s1Total++;
+            if (it.val) s1Answered++;
+          } else {
+            s2Total++;
+            if (it.val) s2Answered++;
+          }
+        }
+      }
+    }
+    registerSections(plan.step1Sections, true);
+    registerSections(plan.step2Sections, false);
+
+    // Falls Schritt 2 leer ist (seltene Einzeldiagnose ohne Ausschlüsse), biete trotzdem Step 1 + Step 3 sauber an
+    var hasStep2 = plan.step2Sections.length > 0;
+    var curStep = state.exploreStep || 1;
+    if (curStep === 2 && !hasStep2) curStep = 3;
+
+    var memberByCode = {};
+    for (var mbc = 0; mbc < members.length; mbc++) {
+      memberByCode[members[mbc].code] = members[mbc];
+    }
+
+    function renderInfoBtn(infoKey, label) {
+      var isAct = state.exploreInfoKey === infoKey;
+      var lbl = "Kurzbeschreibung: " + (label || "Diagnose");
+      return (
+        '<button type="button" class="ifd-exp-info-btn' +
+        (isAct ? " act" : "") +
+        '" data-exp-info="' +
+        esc(infoKey) +
+        '" title="' +
+        esc(lbl) +
+        '" aria-label="' +
+        esc(lbl) +
+        '" aria-expanded="' +
+        (isAct ? "true" : "false") +
+        '">?</button>'
+      );
+    }
+
+    function renderDisorderInfoBox(d, composedCodeOpt, composedNameOpt) {
+      if (!d) return "";
+      var ent = peekEntry(d.code);
+      var codeTxt = composedCodeOpt || composeCode(d, ent);
+      var nameTxt = composedNameOpt || composeDisplayName(d, ent);
+      var metaParts = [];
+      if (d.duration) metaParts.push("Dauer: " + d.duration);
+      if (d.onset) metaParts.push("Beginn: " + d.onset);
+      if (d.includes && d.includes.length) metaParts.push("Inkl.: " + d.includes.slice(0, 2).join(", "));
+      return (
+        '<div class="ifd-exp-info-box" role="region" aria-label="Kurzbeschreibung der Diagnose">' +
+        '<div class="ifd-exp-info-hdr">' +
+        '<span><span class="ifd-exp-code" style="font-size:0.74rem;margin-right:6px;">' +
+        esc(codeTxt) +
+        "</span>" +
+        esc(nameTxt) +
+        "</span>" +
+        '<button type="button" class="ifd-exp-info-close" data-exp-info-close="1" title="Schliessen" aria-label="Beschreibung schliessen">✕</button>' +
+        "</div>" +
+        '<div class="ifd-exp-info-txt">' +
+        esc(d.summary || "Keine Kurzbeschreibung hinterlegt.") +
+        "</div>" +
+        (metaParts.length ? '<div class="ifd-exp-info-meta">' + esc(metaParts.join(" · ")) + "</div>" : "") +
+        "</div>"
+      );
+    }
+
+    function renderCustomInfoBox(title, text) {
+      return (
+        '<div class="ifd-exp-info-box" role="region" aria-label="Kurzbeschreibung">' +
+        '<div class="ifd-exp-info-hdr">' +
+        "<span>" +
+        esc(title) +
+        "</span>" +
+        '<button type="button" class="ifd-exp-info-close" data-exp-info-close="1" title="Schliessen" aria-label="Beschreibung schliessen">✕</button>' +
+        "</div>" +
+        '<div class="ifd-exp-info-txt">' +
+        esc(text) +
+        "</div></div>"
+      );
+    }
+
+    function renderHeaderInfoBox() {
+      if (state.exploreInfoKey !== "fam") return "";
+      if (!fam.isMulti && members[0]) {
+        return renderDisorderInfoBox(members[0]);
+      }
+      var subBtns = "";
+      for (var sbi2 = 0; sbi2 < frozenOrderedMembers.length; sbi2++) {
+        var sd = frozenOrderedMembers[sbi2].item;
+        var scCode = composeCode(sd, peekEntry(sd.code));
+        var isSel = state.exploreInfoSubCode === sd.code;
+        subBtns +=
+          '<button type="button" class="ifd-exp-info-subbtn' +
+          (isSel ? " act" : "") +
+          '" data-exp-info-sub="' +
+          esc(sd.code) +
+          '" title="' +
+          esc(sd.name) +
+          '">' +
+          esc(scCode) +
+          "</button>";
+      }
+      var subDetailHtml = "";
+      if (state.exploreInfoSubCode && memberByCode[state.exploreInfoSubCode]) {
+        var subDis = memberByCode[state.exploreInfoSubCode];
+        var subEnt = peekEntry(subDis.code);
+        var sMeta = [];
+        if (subDis.duration) sMeta.push("Dauer: " + subDis.duration);
+        if (subDis.onset) sMeta.push("Beginn: " + subDis.onset);
+        subDetailHtml =
+          '<div class="ifd-exp-info-subdetail">' +
+          '<div style="font-size:0.75rem;font-weight:800;color:#0F172A;">' +
+          '<span class="ifd-exp-code" style="font-size:0.72rem;margin-right:5px;">' +
+          esc(composeCode(subDis, subEnt)) +
+          "</span>" +
+          esc(composeDisplayName(subDis, subEnt)) +
+          "</div>" +
+          '<div class="ifd-exp-info-txt">' +
+          esc(subDis.summary || "") +
+          "</div>" +
+          (sMeta.length ? '<div class="ifd-exp-info-meta">' + esc(sMeta.join(" · ")) + "</div>" : "") +
+          "</div>";
+      }
+      return (
+        '<div class="ifd-exp-info-box" role="region" aria-label="Kurzbeschreibung der Diagnosefamilie">' +
+        '<div class="ifd-exp-info-hdr">' +
+        '<span><span class="ifd-exp-code" style="font-size:0.74rem;margin-right:6px;">' +
+        esc(fam.codeRange) +
+        "</span>" +
+        esc(fam.name) +
+        "</span>" +
+        '<button type="button" class="ifd-exp-info-close" data-exp-info-close="1" title="Schliessen" aria-label="Beschreibung schliessen">✕</button>' +
+        "</div>" +
+        '<div class="ifd-exp-info-txt">' +
+        esc(fam.description || fam.subtitle || "") +
+        "</div>" +
+        '<div class="ifd-exp-info-subs">' +
+        '<span style="font-size:0.7rem;color:#64748B;align-self:center;margin-right:2px;">Unterform:</span>' +
+        subBtns +
+        "</div>" +
+        subDetailHtml +
+        "</div>"
+      );
+    }
+
+    function renderExploreRows(secs, isStep2) {
+      var html = "";
+      for (var si = 0; si < secs.length; si++) {
+        var sec = secs[si];
+        var subEval = sec.subtypeCode ? evByCode[sec.subtypeCode] : null;
+        // Initialen Aufklapp-Zustand nur EINMALIG beim ersten Anzeigen festlegen,
+        // damit ein Abschnitt beim Ankreuzen von «Nein» niemals unter dem Cursor zuklappt!
+        if (state.exploreOpenSecs[sec.id] === undefined) {
+          var initCollapsed = !!sec.collapsedByDefault;
+          if (isStep2 && subEval && subEval.bucket === "excluded" && state.exploreFocusSub !== sec.subtypeCode) {
+            initCollapsed = true;
+          }
+          state.exploreOpenSecs[sec.id] = !initCollapsed;
+        }
+        var isOpen = state.exploreFocusSub === sec.subtypeCode ? true : !!state.exploreOpenSecs[sec.id];
+
+        var secInfoDisorder = sec.subtypeCode
+          ? memberByCode[sec.subtypeCode]
+          : sec.infoCode
+          ? memberByCode[sec.infoCode]
+          : null;
+        var hasSecInfo = !!(secInfoDisorder || sec.infoText);
+        var secInfoKey = "sec:" + sec.id;
+        var secInfoBoxHtml = "";
+        if (hasSecInfo && state.exploreInfoKey === secInfoKey) {
+          secInfoBoxHtml = secInfoDisorder
+            ? renderDisorderInfoBox(secInfoDisorder)
+            : renderCustomInfoBox(sec.infoTitle || sec.title, sec.infoText);
+        }
+
+        var secAns = 0;
+        for (var ai = 0; ai < sec.items.length; ai++) {
+          if (sec.items[ai].val) secAns++;
+        }
+
+        var subStatusText = "";
+        if (subEval) {
+          if (subEval.bucket === "fulfilled") {
+            subStatusText = '<span style="color:#065F46;font-weight:800;">✓ Erfüllt</span>';
+          } else if (subEval.bucket === "excluded") {
+            subStatusText = '<span style="color:#991B1B;font-weight:700;">✕ Ausgeschlossen</span>';
+          } else if (subEval.ev.totalChecked > 0) {
+            subStatusText = '<span style="color:#92400E;font-weight:700;">' + subEval.ev.pct + " %</span>";
+          }
+        }
+
+        var rowsInner = "";
+        if (isOpen) {
+          for (var ri = 0; ri < sec.items.length; ri++) {
+            var it = sec.items[ri];
+            var rowCls = "ifd-exp-row";
+            if (it.isExclude) {
+              if (it.val === "no") rowCls += " ex-ok";
+              else if (it.val === "yes") rowCls += " ex-hit";
+            } else {
+              if (it.val === "yes") rowCls += " yes";
+              else if (it.val === "no") rowCls += " no";
+            }
+            var yesLbl = it.isExclude ? "⛔ Vorhanden" : "✓ Ja";
+            var noLbl = it.isExclude ? "✓ Ausgeschlossen" : "✕ Nein";
+            var yesBtnCls = it.isExclude ? "no" : "yes";
+            var noBtnCls = it.isExclude ? "yes" : "no";
+
+            rowsInner +=
+              '<div class="' +
+              rowCls +
+              '">' +
+              '<div class="ifd-exp-row-txt">' +
+              "<div>" +
+              esc(it.text) +
+              "</div>" +
+              (it.groupLabel
+                ? '<div class="ifd-exp-row-meta">' + esc(it.groupLabel) + "</div>"
+                : it.sharedCount && it.sharedCount > 1
+                ? '<div class="ifd-exp-row-meta">Gilt synchron für ' + it.sharedCount + " Unterformen</div>"
+                : "") +
+              "</div>" +
+              '<div class="ifd-toggles">' +
+              '<button type="button" class="ifd-tbtn ' +
+              yesBtnCls +
+              (it.val === "yes" ? " act" : "") +
+              '" data-exp-chk="' +
+              esc(it.id) +
+              '" data-exp-val="yes">' +
+              yesLbl +
+              "</button>" +
+              '<button type="button" class="ifd-tbtn ' +
+              noBtnCls +
+              (it.val === "no" ? " act" : "") +
+              '" data-exp-chk="' +
+              esc(it.id) +
+              '" data-exp-val="no">' +
+              noLbl +
+              "</button>" +
+              "</div></div>";
+          }
+        }
+
+        var secIdAttr = sec.subtypeCode ? ' id="ifd-exp-sub-' + esc(sec.subtypeCode.replace(/[^a-zA-Z0-9_-]/g, "_")) + '"' : "";
+        html +=
+          '<div class="ifd-exp-sec"' +
+          secIdAttr +
+          ">" +
+          '<div class="ifd-exp-sec-hdr">' +
+          '<div style="display:flex;align-items:center;gap:7px;flex:1;min-width:0;">' +
+          '<button type="button" class="ifd-exp-sec-btn" data-exp-sec-toggle="' +
+          esc(sec.id) +
+          '">' +
+          '<span style="color:#64748B;font-size:0.72rem;width:14px;flex-shrink:0;">' +
+          (isOpen ? "▼" : "▶") +
+          "</span>" +
+          '<span class="ifd-exp-sec-title">' +
+          esc(sec.title) +
+          "</span>" +
+          "</button>" +
+          (hasSecInfo ? renderInfoBtn(secInfoKey, sec.title) : "") +
+          "</div>" +
+          '<div class="row" style="gap:8px;font-size:0.72rem;color:#64748B;font-variant-numeric:tabular-nums;flex-shrink:0;">' +
+          subStatusText +
+          "<span>" +
+          secAns +
+          "/" +
+          sec.items.length +
+          "</span>" +
+          (isOpen && fam.mode !== "depression" && sec.items.length > 1
+            ? '<button type="button" class="btn btn-sm" data-exp-sec-all="' +
+              esc(sec.id) +
+              '|yes" title="Alle in diesem Abschnitt auf Ja">Alle Ja</button>' +
+              '<button type="button" class="btn btn-sm" data-exp-sec-all="' +
+              esc(sec.id) +
+              '|no" title="Alle in diesem Abschnitt auf Nein">Alle Nein</button>'
+            : "") +
+          "</div></div>" +
+          secInfoBoxHtml +
+          (sec.note && isOpen ? '<div class="ifd-exp-sec-note">' + esc(sec.note) + "</div>" : "") +
+          (isOpen ? '<div class="ifd-exp-rows">' + rowsInner + "</div>" : "") +
+          "</div>";
+      }
+      return html;
+    }
+
+    // Substanz-Auswahl bei F1x oben im Explorationsfenster
+    var substBarHtml = "";
+    if (fam.id === "fam_f1x_subst" && data.substances && data.substances.length) {
+      var sOpts = "";
+      for (var sbi = 0; sbi < data.substances.length; sbi++) {
+        var subObj = data.substances[sbi];
+        sOpts +=
+          '<option value="' +
+          esc(subObj.code) +
+          '"' +
+          (state.globalSubstance === subObj.code ? " selected" : "") +
+          ">" +
+          esc(subObj.code + " · " + subObj.name) +
+          "</option>";
+      }
+      substBarHtml =
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 11px;border-radius:9px;background:#FFF7ED;border:1px solid #FDBA74;">' +
+        '<span class="tx-xs bld" style="color:#9A3412;">Substanzklasse (F10–F19):</span>' +
+        '<select id="ifd-exp-subst" style="flex:1;min-width:190px;padding:5px 8px;font-size:0.78rem;">' +
+        sOpts +
+        "</select></div>";
+    }
+
+    var hdrInfoHtml = renderHeaderInfoBox();
+    var bodyHtml = "";
+    if (curStep === 1) {
+      bodyHtml =
+        hdrInfoHtml +
+        substBarHtml +
+        '<div class="ifd-exp-banner">' +
+        esc(plan.banner) +
+        "</div>" +
+        renderExploreRows(plan.step1Sections, false);
+    } else if (curStep === 2) {
+      bodyHtml =
+        hdrInfoHtml +
+        substBarHtml +
+        '<div class="ifd-exp-banner">' +
+        (fam.isMulti
+          ? "Prüfe jetzt die spezifischen Merkmale zur genauen Eingrenzung von Schweregrad, Verlauf oder Unterform."
+          : "Prüfe Ausschlusskriterien und optionale Zusatzmerkmale.") +
+        "</div>" +
+        renderExploreRows(plan.step2Sections, true);
+    } else {
+      // SCHRITT 3: ERGEBNIS & GENAUE DIAGNOSE
+      var vHtml = "";
+      var primaryFulfilled = verdict.fulfilled.filter(function (x) { return !x.supersededBy; });
+
+      var summaryText = "";
+      if (primaryFulfilled.length > 0) {
+        summaryText =
+          "<strong>Genaue Diagnose ermittelt:</strong> " +
+          primaryFulfilled
+            .map(function (x) {
+              return esc(x.composedCode + " " + x.composedName);
+            })
+            .join(" · ");
+      } else if (verdict.nearMiss.length > 0) {
+        summaryText =
+          "Noch keine Unterform vollständig erfüllt — <strong>" +
+          verdict.nearMiss.length +
+          " " +
+          (verdict.nearMiss.length === 1 ? "Diagnose knapp verfehlt / teilweise erfüllt" : "Diagnosen knapp verfehlt / teilweise erfüllt") +
+          "</strong>. Prüfe die fehlenden Punkte unten oder klicke auf «Weiter prüfen →».";
+      } else if (verdict.excluded.length === verdict.all.length && verdict.all.length > 0) {
+        summaryText = "Alle Unterformen dieser Störungsfamilie sind anhand der geprüften Kriterien ausgeschlossen bzw. nicht erfüllt.";
+      } else {
+        summaryText = "Es wurden noch nicht genügend Kriterien in Schritt 1 & 2 geprüft, um eine genaue Unterform festzulegen.";
+      }
+      vHtml += '<div class="ifd-exp-banner">' + summaryText + "</div>";
+
+      // 1. VOLLSTÄNDIG ERFÜLLT
+      if (verdict.fulfilled.length > 0) {
+        var okRows = "";
+        for (var fi = 0; fi < verdict.fulfilled.length; fi++) {
+          var fObj = verdict.fulfilled[fi];
+          var fEnt = peekEntry(fObj.code);
+          var isMain = fEnt && fEnt.role === "main";
+          var isSub = fEnt && fEnt.role === "sub";
+
+          // Inline 4./5.-Stelle Specifier falls vorhanden
+          var specInline = "";
+          if (fObj.disorder.specifiers && fObj.disorder.specifiers.length) {
+            var spBits = "";
+            for (var spi = 0; spi < fObj.disorder.specifiers.length; spi++) {
+              var sp = fObj.disorder.specifiers[spi];
+              var curV = (fEnt && fEnt.specifiers && fEnt.specifiers[sp.id]) || "";
+              var spOpts = '<option value="">— ' + esc(sp.label) + " —</option>";
+              for (var oi = 0; oi < sp.options.length; oi++) {
+                var op = sp.options[oi];
+                var oVal = op.suffix !== undefined ? op.suffix : op.code || "";
+                spOpts +=
+                  '<option value="' +
+                  esc(oVal) +
+                  '"' +
+                  (curV === oVal ? " selected" : "") +
+                  ">" +
+                  esc(op.label) +
+                  "</option>";
+              }
+              spBits +=
+                '<select data-wspec="' +
+                esc(fObj.code + "|" + sp.id) +
+                '" style="padding:4px 8px;font-size:0.74rem;max-width:340px;">' +
+                spOpts +
+                "</select>";
+            }
+            specInline = '<div class="row" style="gap:6px;flex-wrap:wrap;">' + spBits + "</div>";
+          }
+
+          var fInfoKey = "verdict:" + fObj.code;
+          okRows +=
+            '<div class="ifd-verd-row ok' +
+            (fObj.supersededBy ? " superseded" : "") +
+            '">' +
+            '<div class="ifd-verd-top">' +
+            '<div style="flex:1;min-width:180px;">' +
+            '<div class="row" style="gap:7px;align-items:center;">' +
+            '<span class="fd-code">' +
+            esc(fObj.composedCode) +
+            "</span>" +
+            '<span class="bld" style="font-size:0.88rem;color:#0F172A;">' +
+            esc(fObj.composedName) +
+            "</span>" +
+            renderInfoBtn(fInfoKey, fObj.composedCode + " " + fObj.composedName) +
+            "</div>" +
+            '<div class="ifd-verd-reason" style="margin-top:3px;">' +
+            (fObj.supersededBy
+              ? "Mindestkriterien erfüllt, aber klinisch überholt durch höheren Schweregrad <strong>" + esc(fObj.supersededBy) + "</strong>."
+              : "Alle erforderlichen WHO-Kriterien erfüllt (" +
+                fObj.ev.pct +
+                " % · " +
+                fObj.ev.exclusionsCleared +
+                "/" +
+                fObj.ev.exclusionsTotal +
+                " Ausschlüsse geprüft).") +
+            "</div></div>" +
+            '<div class="row" style="gap:5px;flex-shrink:0;">' +
+            '<button type="button" class="btn btn-sm' +
+            (isMain ? " btn-p" : "") +
+            '" data-exp-lock="' +
+            esc(fObj.code) +
+            '|main">' +
+            (isMain ? "✓ Hauptdiagnose (HD)" : "+ Als HD festlegen") +
+            "</button>" +
+            '<button type="button" class="btn btn-sm' +
+            (isSub ? " btn-p" : "") +
+            '" data-exp-lock="' +
+            esc(fObj.code) +
+            '|sub">' +
+            (isSub ? "✓ Nebendiagnose (ND)" : "+ Als ND") +
+            "</button>" +
+            "</div></div>" +
+            (state.exploreInfoKey === fInfoKey ? renderDisorderInfoBox(fObj.disorder, fObj.composedCode, fObj.composedName) : "") +
+            specInline +
+            "</div>";
+        }
+        vHtml +=
+          '<div class="ifd-verd-sec">' +
+          '<div class="ifd-verd-hdr ok"><span>✅ Vollständig erfüllt · Genaue Diagnose</span><span>' +
+          verdict.fulfilled.length +
+          "</span></div>" +
+          okRows +
+          "</div>";
+      }
+
+      // 2. KNAPP VERFEHLT / TEILWEISE ERFÜLLT
+      if (verdict.nearMiss.length > 0) {
+        var nearRows = "";
+        for (var ni = 0; ni < verdict.nearMiss.length; ni++) {
+          var nObj = verdict.nearMiss[ni];
+          var nInfoKey = "verdict:" + nObj.code;
+          var reasons = nObj.excludedNotes.concat(nObj.missingNotes).slice(0, 3);
+          nearRows +=
+            '<div class="ifd-verd-row near">' +
+            '<div class="ifd-verd-top">' +
+            '<div style="flex:1;min-width:180px;">' +
+            '<div class="row" style="gap:7px;align-items:center;">' +
+            '<span class="fd-code">' +
+            esc(nObj.composedCode) +
+            "</span>" +
+            '<span class="bld" style="font-size:0.84rem;color:#0F172A;">' +
+            esc(nObj.composedName) +
+            "</span>" +
+            renderInfoBtn(nInfoKey, nObj.composedCode + " " + nObj.composedName) +
+            '<span class="tx-xs" style="color:#92400E;font-weight:700;font-variant-numeric:tabular-nums;">' +
+            nObj.ev.pct +
+            " %</span>" +
+            "</div>" +
+            '<div class="ifd-verd-reason" style="margin-top:3px;">' +
+            (reasons.length ? "<strong>Was fehlt:</strong> " + reasons.map(esc).join(" · ") : "Teilweise erfüllt — restliche Kriterien noch offen.") +
+            "</div></div>" +
+            (hasStep2
+              ? '<button type="button" class="btn btn-sm" data-exp-jump-sub="' +
+                esc(nObj.code) +
+                '">Weiter prüfen →</button>'
+              : '<button type="button" class="btn btn-sm" data-exp-step="1">Kriterien prüfen →</button>') +
+            "</div>" +
+            (state.exploreInfoKey === nInfoKey ? renderDisorderInfoBox(nObj.disorder, nObj.composedCode, nObj.composedName) : "") +
+            "</div>";
+        }
+        vHtml +=
+          '<div class="ifd-verd-sec">' +
+          '<div class="ifd-verd-hdr near"><span>🟡 Knapp verfehlt / Teilweise erfüllt</span><span>' +
+          verdict.nearMiss.length +
+          "</span></div>" +
+          nearRows +
+          "</div>";
+      }
+
+      // 3. NOCH OFFEN / NICHT GEPRÜFT
+      if (verdict.open.length > 0) {
+        var openRows = "";
+        for (var oi2 = 0; oi2 < verdict.open.length; oi2++) {
+          var oObj = verdict.open[oi2];
+          var oInfoKey = "verdict:" + oObj.code;
+          openRows +=
+            '<div class="ifd-verd-row">' +
+            '<div class="ifd-verd-top">' +
+            '<div style="flex:1;min-width:160px;">' +
+            '<div class="row" style="gap:7px;align-items:center;">' +
+            '<span class="fd-code">' +
+            esc(oObj.composedCode) +
+            '</span><span style="font-size:0.82rem;font-weight:700;color:#334155;">' +
+            esc(oObj.composedName) +
+            "</span>" +
+            renderInfoBtn(oInfoKey, oObj.composedCode + " " + oObj.composedName) +
+            "</div>" +
+            (oObj.missingNotes.length
+              ? '<div class="ifd-verd-reason" style="margin-top:2px;color:#64748B;">' + esc(oObj.missingNotes[0]) + "</div>"
+              : "") +
+            "</div>" +
+            (hasStep2
+              ? '<button type="button" class="btn btn-sm" data-exp-jump-sub="' + esc(oObj.code) + '">Prüfen →</button>'
+              : "") +
+            "</div>" +
+            (state.exploreInfoKey === oInfoKey ? renderDisorderInfoBox(oObj.disorder, oObj.composedCode, oObj.composedName) : "") +
+            "</div>";
+        }
+        vHtml +=
+          '<div class="ifd-verd-sec">' +
+          '<div class="ifd-verd-hdr open"><span>⚪ Noch offen / Nicht weiter exploriert</span><span>' +
+          verdict.open.length +
+          "</span></div>" +
+          openRows +
+          "</div>";
+      }
+
+      // 4. KLAR AUSGESCHLOSSEN / NICHT ERFÜLLT
+      if (verdict.excluded.length > 0) {
+        var exRows = "";
+        for (var exi = 0; exi < verdict.excluded.length; exi++) {
+          var eObj = verdict.excluded[exi];
+          var eInfoKey = "verdict:" + eObj.code;
+          var exReason = eObj.excludedNotes.length
+            ? eObj.excludedNotes.slice(0, 2).map(esc).join(" · ")
+            : "Erforderliche Kriterien nicht erfüllt.";
+          exRows +=
+            '<div class="ifd-verd-row excl">' +
+            '<div class="ifd-verd-top">' +
+            '<div style="flex:1;min-width:160px;">' +
+            '<div class="row" style="gap:7px;align-items:center;">' +
+            '<span class="fd-code">' +
+            esc(eObj.composedCode) +
+            '</span><span style="font-size:0.82rem;font-weight:700;color:#7F1D1D;">' +
+            esc(eObj.composedName) +
+            "</span>" +
+            renderInfoBtn(eInfoKey, eObj.composedCode + " " + eObj.composedName) +
+            "</div>" +
+            '<div class="ifd-verd-reason" style="margin-top:2px;color:#991B1B;">' +
+            exReason +
+            "</div></div></div>" +
+            (state.exploreInfoKey === eInfoKey ? renderDisorderInfoBox(eObj.disorder, eObj.composedCode, eObj.composedName) : "") +
+            "</div>";
+        }
+        vHtml +=
+          '<div class="ifd-verd-sec">' +
+          '<div class="ifd-verd-hdr excl"><span>⛔ Klar ausgeschlossen / Nicht erfüllt</span><span>' +
+          verdict.excluded.length +
+          "</span></div>" +
+          exRows +
+          "</div>";
+      }
+
+      bodyHtml = hdrInfoHtml + substBarHtml + vHtml;
+    }
+
+    var totalFamChecked = 0;
+    for (var fc = 0; fc < verdict.all.length; fc++) totalFamChecked += verdict.all[fc].ev.totalChecked;
+
+    var step2Title = fam.isMulti ? "2. Genauer & Unterformen" : "2. Ausschlüsse & Zusatz";
+    var nextStepBtn =
+      curStep === 1
+        ? '<button type="button" class="ifd-explore-btn" data-exp-step="' +
+          (hasStep2 ? "2" : "3") +
+          '">' +
+          (hasStep2 ? "Weiter: " + step2Title.replace(/^2\.\s*/, "") + " →" : "Auswerten: Ergebnis anzeigen →") +
+          "</button>"
+        : curStep === 2
+        ? '<button type="button" class="ifd-explore-btn" data-exp-step="3">Auswerten: Genaue Diagnose →</button>'
+        : '<button type="button" class="ifd-explore-btn" id="ifd-exp-done">Fertig &amp; Schliessen</button>';
+
+    var prevStepBtn =
+      curStep === 1
+        ? '<button type="button" class="btn btn-sm" id="ifd-exp-close-ftr">Abbrechen</button>'
+        : '<button type="button" class="btn btn-sm" data-exp-step="' +
+          (curStep === 3 && !hasStep2 ? "1" : String(curStep - 1)) +
+          '">← Zurück</button>';
+
+    return (
+      '<div id="ifd-exp-backdrop" class="ifd-exp-backdrop" role="dialog" aria-modal="true" aria-label="Diagnose explorieren">' +
+      '<div class="ifd-exp-modal">' +
+      '<div class="ifd-exp-hdr">' +
+      '<div style="min-width:0;flex:1;">' +
+      '<div class="ifd-exp-title-row" style="align-items:center;">' +
+      '<span class="ifd-exp-code">' +
+      esc(fam.codeRange) +
+      "</span>" +
+      '<span class="ifd-exp-title">' +
+      esc(fam.name) +
+      "</span>" +
+      renderInfoBtn("fam", fam.codeRange + " " + fam.name) +
+      "</div>" +
+      '<div class="ifd-exp-sub">' +
+      (fam.isMulti ? fam.codes.length + " Unterformen · " : "Einzeldiagnose · ") +
+      (verdict.fulfilled.length > 0
+        ? '<strong style="color:#065F46;">' + verdict.fulfilled.length + " erfüllt</strong>"
+        : verdict.nearMiss.length > 0
+        ? '<strong style="color:#92400E;">' + verdict.nearMiss.length + " knapp verfehlt</strong>"
+        : "Schrittweise WHO-Kriterienprüfung") +
+      "</div></div>" +
+      '<button type="button" id="ifd-exp-close" class="ifd-exp-close">✕ Schliessen</button>' +
+      "</div>" +
+      '<div class="ifd-exp-steps">' +
+      '<button type="button" class="ifd-exp-step' +
+      (curStep === 1 ? " act" : "") +
+      '" data-exp-step="1"><span>1. Allgemeine Kriterien</span><span class="ifd-exp-step-cnt">' +
+      s1Answered +
+      "/" +
+      s1Total +
+      "</span></button>" +
+      '<button type="button" class="ifd-exp-step' +
+      (curStep === 2 ? " act" : "") +
+      '" data-exp-step="2"' +
+      (!hasStep2 ? ' disabled style="opacity:0.45;cursor:not-allowed;"' : "") +
+      "><span>" +
+      step2Title +
+      '</span><span class="ifd-exp-step-cnt">' +
+      (hasStep2 ? s2Answered + "/" + s2Total : "—") +
+      "</span></button>" +
+      '<button type="button" class="ifd-exp-step' +
+      (curStep === 3 ? " act" : "") +
+      '" data-exp-step="3"><span>3. Ergebnis &amp; Diagnose</span><span class="ifd-exp-step-cnt">' +
+      (verdict.fulfilled.length > 0 ? "✓ " + verdict.fulfilled.length : verdict.nearMiss.length > 0 ? "~ " + verdict.nearMiss.length : "—") +
+      "</span></button>" +
+      "</div>" +
+      '<div id="ifd-exp-scroll" class="ifd-exp-body">' +
+      bodyHtml +
+      "</div>" +
+      '<div class="ifd-exp-ftr">' +
+      prevStepBtn +
+      '<div class="row" style="gap:6px;">' +
+      (totalFamChecked > 0
+        ? '<button type="button" class="btn btn-sm" id="ifd-exp-reset">↺ Familie zurücksetzen</button>'
+        : "") +
+      nextStepBtn +
+      "</div></div>" +
+      "</div></div>"
+    );
+  }
+
+  /* =====================================================================
    * MAIN RENDER
    * ===================================================================== */
   var mountContainer = null;
@@ -1681,6 +2671,8 @@
     var prevDiagTop = prevDiagEl ? prevDiagEl.scrollTop : 0;
     var prevSavedEl = document.getElementById("ifd-saved-scroll");
     var prevSavedTop = prevSavedEl ? prevSavedEl.scrollTop : 0;
+    var prevExpEl = document.getElementById("ifd-exp-scroll");
+    var prevExpTop = prevExpEl ? prevExpEl.scrollTop : 0;
 
     var savedCases = loadSavedCases();
     var activeSaved = null;
@@ -2127,175 +3119,428 @@
       return { cls: "fd-tier-excl", label: "⛔ Ausgeschlossen / keine zutreffenden Kriterien" };
     }
 
-    var diagListHtml = "";
-    var lastTier = null;
-    for (var di = 0; di < filteredResults.length; di++) {
-      var dr = filteredResults[di];
-      var d = dr.item;
-      var ev = dr.ev;
-      var blk = blockMap[d.block];
-      var isLocked = ev.role === "main" || ev.role === "sub";
-      var isExp = !!expSet[d.code];
-      var compCode = composeCode(d, peekEntry(d.code));
-      var compName = composeDisplayName(d, peekEntry(d.code));
+    var famExplorer = getFamilyExplorer();
+    var famReg = getFamilyRegistry(data);
+    var useFamilyView = !!(famExplorer && famReg && state.diagViewMode === "families");
 
-      if (hasAnyActive && dr.tier !== lastTier) {
-        lastTier = dr.tier;
-        var tm = tierMeta(dr.tier);
-        var cntInTier = 0;
-        for (var tc = 0; tc < filteredResults.length; tc++) {
-          if (filteredResults[tc].tier === dr.tier) cntInTier++;
-        }
-        diagListHtml +=
-          '<div class="fd-tier-hdr ' + tm.cls + '"><span>' + tm.label + "</span><span>" + cntInTier + "</span></div>";
-      }
+    var allRankedFamilies = famExplorer && famReg ? famExplorer.rankFamilies(famReg.families, rank, hasAnyActive) : [];
+    var filteredFamilies = [];
+    var famExactCount = 0;
+    var famSynOnlyCount = 0;
+    var famExclCount = 0;
+    var famCheckedCount = 0;
+    var famFulfilledCount = 0;
+    var famLockedCount = 0;
 
-      var scoreBadge = "";
-      if (!hasAnyActive) {
-        scoreBadge = d.duration ? '<span class="bdg b-tm">⏱️ ' + esc(d.duration) + "</span>" : "";
-      } else if (dr.isExcluded) {
-        scoreBadge = dr.hardExcluded
-          ? '<span class="fd-score-pill excl">✕ Ausgeschlossen</span>'
-          : '<span class="fd-score-pill zero">0 Treffer</span>';
-      } else if (dr.synonymOnly) {
-        scoreBadge =
-          '<span class="fd-score-pill syn">≈ Synonym-Treffer (' + dr.synonymMatched.length + ")</span>";
-      } else if (dr.allYesMatched) {
-        scoreBadge = '<span class="fd-score-pill all">✓ ' + dr.totalMatched + " zutreffend (Top)</span>";
-      } else if (dr.totalMatched >= 2) {
-        scoreBadge = '<span class="fd-score-pill part">' + dr.totalMatched + " zutreffend</span>";
-      } else {
-        scoreBadge = '<span class="fd-score-pill one">1 zutreffend</span>';
-      }
+    if (allRankedFamilies.length) {
+      for (var fi0 = 0; fi0 < allRankedFamilies.length; fi0++) {
+        var fe = allRankedFamilies[fi0];
+        var famLocked = fe.lockedMembers.length > 0;
+        var famChecked = fe.exploredCount > 0 || famLocked;
+        var famFulfilled = fe.fulfilledMembers.length > 0;
+        if (famChecked) famCheckedCount++;
+        if (famFulfilled) famFulfilledCount++;
+        if (famLocked) famLockedCount++;
+        if (fe.isExcluded) famExclCount++;
+        else if (fe.synonymOnly) famSynOnlyCount++;
+        else famExactCount++;
 
-      var whoPill = "";
-      if (ev.overall === "fulfilled") {
-        whoPill = '<span class="ifd-who-pill fulfilled">✅ WHO erfüllt</span>';
-      } else if (ev.overall === "excluded") {
-        whoPill = '<span class="ifd-who-pill excluded">⛔ WHO Ausschluss</span>';
-      } else if (ev.overall === "partial") {
-        whoPill = '<span class="ifd-who-pill partial">🟡 WHO ' + ev.pct + " %</span>";
-      }
+        if (state.blockFilter !== "ALL" && fe.family.block !== state.blockFilter) continue;
+        if (state.quickFilter === "checked" && !famChecked) continue;
+        if (state.quickFilter === "fulfilled" && !famFulfilled) continue;
+        if (state.quickFilter === "locked" && !famLocked) continue;
+        if (hasAnyActive && !state.showExcluded && fe.isExcluded && !famLocked) continue;
 
-      var tagsHtml = "";
-      var synDisclaimerHtml = "";
-      if (
-        hasAnyActive &&
-        (dr.matched.length > 0 ||
-          dr.supportiveNo.length > 0 ||
-          dr.synonymMatched.length > 0 ||
-          dr.excludedReasons.length > 0)
-      ) {
-        var okChips = dr.matched.concat(dr.supportiveNo);
-        var tagInner = "";
-        for (var tmi = 0; tmi < Math.min(okChips.length, 6); tmi++) {
-          tagInner += '<span class="fd-tag-ok">✓ ' + esc(okChips[tmi].label) + "</span>";
-        }
-        if (okChips.length > 6) {
-          tagInner += '<span class="fd-tag-ok">+' + (okChips.length - 6) + " weitere</span>";
-        }
-        // Kompakter Synonym-Tag bei Diagnosen, die zusätzlich zu exakten Treffern auch Synonym-Hinweise haben
-        if (!dr.synonymOnly && dr.synonymMatched.length > 0) {
-          for (var smt = 0; smt < Math.min(dr.synonymMatched.length, 3); smt++) {
-            var smObj = dr.synonymMatched[smt];
-            var firstSrc = smObj.sources[0];
-            tagInner +=
-              '<span class="fd-tag-syn" title="Kein exakter ICD-10-Wortlaut, sondern klinisch verwandter Begriff / Synonym">≈ Synonym: ' +
-              esc(firstSrc.sourceLabel + " ≈ " + firstSrc.targetTerm) +
-              "</span>";
-          }
-        }
-        for (var tei = 0; tei < dr.excludedReasons.length; tei++) {
-          tagInner += '<span class="fd-tag-ex">✕ ' + esc(dr.excludedReasons[tei]) + "</span>";
-        }
-        if (tagInner) {
-          tagsHtml = '<div class="fd-tags">' + tagInner + "</div>";
-        }
-        // Deutlicher Disclaimer bei Synonym-Treffern (kein exakter ICD-10-Wortlaut)
-        if (dr.synonymOnly && dr.synonymMatched.length > 0) {
-          var synPairs = [];
-          for (var sdi = 0; sdi < dr.synonymMatched.length; sdi++) {
-            var smItem = dr.synonymMatched[sdi];
-            for (var ssi = 0; ssi < Math.min(smItem.sources.length, 2); ssi++) {
-              var srcPair = smItem.sources[ssi];
-              synPairs.push(esc(srcPair.sourceLabel) + " ≈ <em>" + esc(srcPair.targetTerm) + "</em>");
+        if (dq) {
+          var famHay = (fe.family.codeRange + " " + fe.family.name + " " + fe.family.subtitle).toLowerCase();
+          var anyMemberMatch = famHay.indexOf(dq) !== -1;
+          if (!anyMemberMatch) {
+            for (var fm = 0; fm < fe.members.length; fm++) {
+              if (matchesDiagSearch(fe.members[fm].item, dq, blockMap[fe.members[fm].item.block])) {
+                anyMemberMatch = true;
+                break;
+              }
             }
           }
-          synDisclaimerHtml =
-            '<div class="ifd-syn-disclaimer">' +
-            "<strong>⚠️ Synonym-Hinweis (nicht exakter ICD-10-Wortlaut):</strong> " +
-            synPairs.slice(0, 4).join(" · ") +
-            " — klinisch verwandter Begriff, bitte exakte WHO-Vollkriterien prüfen." +
-            "</div>";
+          if (!anyMemberMatch) continue;
         }
+        filteredFamilies.push(fe);
       }
+    }
 
-      var roleToggleBtn = isLocked
-        ? '<button type="button" data-ifd-role="' +
+    var diagListHtml = "";
+    var lastTier = null;
+
+    if (useFamilyView) {
+      for (var dfi = 0; dfi < filteredFamilies.length; dfi++) {
+        var feCard = filteredFamilies[dfi];
+        var famObj = feCard.family;
+        var blkFam = blockMap[famObj.block];
+        var famHasLocked = feCard.lockedMembers.length > 0;
+
+        if (hasAnyActive && feCard.tier !== lastTier) {
+          lastTier = feCard.tier;
+          var tmFam = tierMeta(feCard.tier);
+          var cntFamTier = 0;
+          for (var tcf = 0; tcf < filteredFamilies.length; tcf++) {
+            if (filteredFamilies[tcf].tier === feCard.tier) cntFamTier++;
+          }
+          diagListHtml +=
+            '<div class="fd-tier-hdr ' + tmFam.cls + '"><span>' + tmFam.label + "</span><span>" + cntFamTier + "</span></div>";
+        }
+
+        var famScoreBadge = "";
+        if (!hasAnyActive) {
+          famScoreBadge = "";
+        } else if (feCard.isExcluded) {
+          famScoreBadge = feCard.hardExcluded
+            ? '<span class="fd-score-pill excl">✕ Ausgeschlossen</span>'
+            : '<span class="fd-score-pill zero">0 Treffer</span>';
+        } else if (feCard.synonymOnly) {
+          famScoreBadge =
+            '<span class="fd-score-pill syn">≈ Synonym-Treffer (' + feCard.synonymMatched.length + ")</span>";
+        } else if (feCard.allYesMatched) {
+          famScoreBadge = '<span class="fd-score-pill all">✓ ' + feCard.totalMatched + " zutreffend (Top)</span>";
+        } else if (feCard.totalMatched >= 2) {
+          famScoreBadge = '<span class="fd-score-pill part">' + feCard.totalMatched + " zutreffend</span>";
+        } else {
+          famScoreBadge = '<span class="fd-score-pill one">1 zutreffend</span>';
+        }
+
+        // Clean unboxed metadata line
+        var metaParts = [];
+        if (blkFam) metaParts.push(esc(blkFam.code));
+        if (famObj.isMulti) metaParts.push(famObj.codes.length + " Unterformen / Schweregrade");
+        else if (feCard.lead.item.duration) metaParts.push("Dauer: " + esc(feCard.lead.item.duration));
+        if (feCard.exploredCount > 0 && feCard.fulfilledMembers.length === 0) {
+          metaParts.push(feCard.exploredCount + " geprüft");
+        }
+
+        // Wahrscheinliche Unterform — NUR anzeigen wenn anhand der Symptome tatsächlich differenziert!
+        var likelyHtml = "";
+        if (feCard.likelySubtypes.length > 0) {
+          var lNames = feCard.likelySubtypes.map(function (st) {
+            return "<strong>" + esc(st.item.code) + "</strong> " + esc(st.item.name);
+          });
+          likelyHtml =
+            '<div class="ifd-fam-likely">Wahrscheinliche Unterform: ' + lNames.join(" · ") + "</div>";
+        } else if (feCard.likelyGroupHint) {
+          likelyHtml =
+            '<div class="ifd-fam-likely">Wahrscheinliche Richtung: <strong>' + esc(feCard.likelyGroupHint) + "</strong></div>";
+        }
+
+        // Bereits explorierte / erfüllte / festgelegte Unterformen hervorheben
+        var doneHtml = "";
+        if (feCard.fulfilledMembers.length > 0 || feCard.lockedMembers.length > 0) {
+          var doneParts = [];
+          if (feCard.fulfilledMembers.length > 0) {
+            doneParts.push(
+              "<strong>✓ WHO erfüllt:</strong> " +
+                feCard.fulfilledMembers
+                  .map(function (fm2) {
+                    return esc(composeCode(fm2.item, peekEntry(fm2.item.code)) + " " + composeDisplayName(fm2.item, peekEntry(fm2.item.code)));
+                  })
+                  .join(" · ")
+            );
+          }
+          if (feCard.lockedMembers.length > 0) {
+            doneParts.push(
+              "<strong>📌 Festgelegt:</strong> " +
+                feCard.lockedMembers
+                  .map(function (lm) {
+                    var rLbl = lm.ev.role === "main" ? "HD " : "ND ";
+                    return esc(rLbl + composeCode(lm.item, peekEntry(lm.item.code)));
+                  })
+                  .join(", ")
+            );
+          }
+          doneHtml = '<div class="ifd-fam-done">' + doneParts.join(" · ") + "</div>";
+        }
+
+        // Tags & Synonym-Disclaimer
+        var fTagsHtml = "";
+        var fSynDiscHtml = "";
+        if (
+          hasAnyActive &&
+          (feCard.matched.length > 0 || feCard.synonymMatched.length > 0 || feCard.excludedReasons.length > 0)
+        ) {
+          var fTagInner = "";
+          for (var ftm = 0; ftm < Math.min(feCard.matched.length, 6); ftm++) {
+            fTagInner += '<span class="fd-tag-ok">✓ ' + esc(feCard.matched[ftm].label) + "</span>";
+          }
+          if (feCard.matched.length > 6) {
+            fTagInner += '<span class="fd-tag-ok">+' + (feCard.matched.length - 6) + " weitere</span>";
+          }
+          if (!feCard.synonymOnly && feCard.synonymMatched.length > 0) {
+            for (var fsm = 0; fsm < Math.min(feCard.synonymMatched.length, 2); fsm++) {
+              var fsFirst = feCard.synonymMatched[fsm].sources[0];
+              fTagInner +=
+                '<span class="fd-tag-syn" title="Kein exakter ICD-10-Wortlaut, sondern klinisch verwandter Begriff / Synonym">≈ Synonym: ' +
+                esc(fsFirst.sourceLabel + " ≈ " + fsFirst.targetTerm) +
+                "</span>";
+            }
+          }
+          for (var fer = 0; fer < Math.min(feCard.excludedReasons.length, 3); fer++) {
+            fTagInner += '<span class="fd-tag-ex">✕ ' + esc(feCard.excludedReasons[fer]) + "</span>";
+          }
+          if (fTagInner) fTagsHtml = '<div class="fd-tags">' + fTagInner + "</div>";
+
+          if (feCard.synonymOnly && feCard.synonymMatched.length > 0) {
+            var fSynPairs = [];
+            for (var fsdi = 0; fsdi < feCard.synonymMatched.length; fsdi++) {
+              var fsmItem = feCard.synonymMatched[fsdi];
+              for (var fssi = 0; fssi < Math.min(fsmItem.sources.length, 2); fssi++) {
+                var fSrc = fsmItem.sources[fssi];
+                fSynPairs.push(esc(fSrc.sourceLabel) + " ≈ <em>" + esc(fSrc.targetTerm) + "</em>");
+              }
+            }
+            fSynDiscHtml =
+              '<div class="ifd-syn-disclaimer">' +
+              "<strong>⚠️ Synonym-Hinweis (nicht exakter ICD-10-Wortlaut):</strong> " +
+              fSynPairs.slice(0, 4).join(" · ") +
+              " — klinisch verwandter Begriff, bitte im Explorationsfenster exakt prüfen." +
+              "</div>";
+          }
+        }
+
+        // Direkte Festlegen-Aktion für 1-Code-Diagnosen
+        var singleQuickLock = "";
+        if (!famObj.isMulti) {
+          var singleCode = famObj.codes[0];
+          var sLocked = feCard.lead.ev.role === "main" || feCard.lead.ev.role === "sub";
+          singleQuickLock =
+            (sLocked
+              ? '<button type="button" data-ifd-role="' +
+                esc(singleCode) +
+                '" class="ifd-role-btn ' +
+                (feCard.lead.ev.role === "sub" ? "sub" : "") +
+                '">' +
+                (feCard.lead.ev.role === "main" ? "HD" : "ND") +
+                "</button>"
+              : "") +
+            '<button type="button" data-ifd-lock="' +
+            esc(singleCode) +
+            '" class="fd-lock-btn ' +
+            (sLocked ? "act" : "") +
+            '">' +
+            (sLocked ? "✓ Festgelegt" : "+ Festlegen") +
+            "</button>";
+        }
+
+        diagListHtml +=
+          '<div class="fd-dcard ' +
+          (famHasLocked ? "locked " : "") +
+          (hasAnyActive && feCard.isExcluded ? "excl" : "") +
+          '">' +
+          '<div class="fd-dtop">' +
+          '<div style="flex:1 1 200px;min-width:0;max-width:100%;">' +
+          '<div class="row" style="gap:6px;margin-bottom:3px;">' +
+          '<span class="fd-code">' +
+          esc(famObj.codeRange) +
+          "</span>" +
+          famScoreBadge +
+          "</div>" +
+          '<div class="bld" style="font-size:0.89rem;color:#0F172A;overflow-wrap:anywhere;">' +
+          esc(famObj.name) +
+          "</div>" +
+          '<div class="ifd-fam-meta">' +
+          metaParts.join(' <span aria-hidden="true">·</span> ') +
+          "</div></div>" +
+          '<div class="row" style="gap:6px;flex-shrink:0;justify-content:flex-end;align-items:center;max-width:100%;">' +
+          singleQuickLock +
+          '<button type="button" data-exp-open="' +
+          esc(famObj.id) +
+          '" class="ifd-explore-btn' +
+          (hasAnyActive && feCard.isExcluded ? " ifd-exp-muted" : "") +
+          '">' +
+          (feCard.exploredCount > 0 ? "Weiter explorieren →" : "Explorieren →") +
+          "</button>" +
+          "</div></div>" +
+          likelyHtml +
+          doneHtml +
+          fTagsHtml +
+          fSynDiscHtml +
+          "</div>";
+      }
+    } else {
+      for (var di = 0; di < filteredResults.length; di++) {
+        var dr = filteredResults[di];
+        var d = dr.item;
+        var ev = dr.ev;
+        var blk = blockMap[d.block];
+        var isLocked = ev.role === "main" || ev.role === "sub";
+        var isExp = !!expSet[d.code];
+        var compCode = composeCode(d, peekEntry(d.code));
+        var compName = composeDisplayName(d, peekEntry(d.code));
+
+        if (hasAnyActive && dr.tier !== lastTier) {
+          lastTier = dr.tier;
+          var tm = tierMeta(dr.tier);
+          var cntInTier = 0;
+          for (var tc = 0; tc < filteredResults.length; tc++) {
+            if (filteredResults[tc].tier === dr.tier) cntInTier++;
+          }
+          diagListHtml +=
+            '<div class="fd-tier-hdr ' + tm.cls + '"><span>' + tm.label + "</span><span>" + cntInTier + "</span></div>";
+        }
+
+        var scoreBadge = "";
+        if (!hasAnyActive) {
+          scoreBadge = d.duration ? '<span class="bdg b-tm">⏱️ ' + esc(d.duration) + "</span>" : "";
+        } else if (dr.isExcluded) {
+          scoreBadge = dr.hardExcluded
+            ? '<span class="fd-score-pill excl">✕ Ausgeschlossen</span>'
+            : '<span class="fd-score-pill zero">0 Treffer</span>';
+        } else if (dr.synonymOnly) {
+          scoreBadge =
+            '<span class="fd-score-pill syn">≈ Synonym-Treffer (' + dr.synonymMatched.length + ")</span>";
+        } else if (dr.allYesMatched) {
+          scoreBadge = '<span class="fd-score-pill all">✓ ' + dr.totalMatched + " zutreffend (Top)</span>";
+        } else if (dr.totalMatched >= 2) {
+          scoreBadge = '<span class="fd-score-pill part">' + dr.totalMatched + " zutreffend</span>";
+        } else {
+          scoreBadge = '<span class="fd-score-pill one">1 zutreffend</span>';
+        }
+
+        var whoPill = "";
+        if (ev.overall === "fulfilled") {
+          whoPill = '<span class="ifd-who-pill fulfilled">✅ WHO erfüllt</span>';
+        } else if (ev.overall === "excluded") {
+          whoPill = '<span class="ifd-who-pill excluded">⛔ WHO Ausschluss</span>';
+        } else if (ev.overall === "partial") {
+          whoPill = '<span class="ifd-who-pill partial">🟡 WHO ' + ev.pct + " %</span>";
+        }
+
+        var tagsHtml = "";
+        var synDisclaimerHtml = "";
+        if (
+          hasAnyActive &&
+          (dr.matched.length > 0 ||
+            dr.supportiveNo.length > 0 ||
+            dr.synonymMatched.length > 0 ||
+            dr.excludedReasons.length > 0)
+        ) {
+          var okChips = dr.matched.concat(dr.supportiveNo);
+          var tagInner = "";
+          for (var tmi = 0; tmi < Math.min(okChips.length, 6); tmi++) {
+            tagInner += '<span class="fd-tag-ok">✓ ' + esc(okChips[tmi].label) + "</span>";
+          }
+          if (okChips.length > 6) {
+            tagInner += '<span class="fd-tag-ok">+' + (okChips.length - 6) + " weitere</span>";
+          }
+          if (!dr.synonymOnly && dr.synonymMatched.length > 0) {
+            for (var smt = 0; smt < Math.min(dr.synonymMatched.length, 3); smt++) {
+              var smObj = dr.synonymMatched[smt];
+              var firstSrc = smObj.sources[0];
+              tagInner +=
+                '<span class="fd-tag-syn" title="Kein exakter ICD-10-Wortlaut, sondern klinisch verwandter Begriff / Synonym">≈ Synonym: ' +
+                esc(firstSrc.sourceLabel + " ≈ " + firstSrc.targetTerm) +
+                "</span>";
+            }
+          }
+          for (var tei = 0; tei < dr.excludedReasons.length; tei++) {
+            tagInner += '<span class="fd-tag-ex">✕ ' + esc(dr.excludedReasons[tei]) + "</span>";
+          }
+          if (tagInner) {
+            tagsHtml = '<div class="fd-tags">' + tagInner + "</div>";
+          }
+          if (dr.synonymOnly && dr.synonymMatched.length > 0) {
+            var synPairs = [];
+            for (var sdi = 0; sdi < dr.synonymMatched.length; sdi++) {
+              var smItem = dr.synonymMatched[sdi];
+              for (var ssi = 0; ssi < Math.min(smItem.sources.length, 2); ssi++) {
+                var srcPair = smItem.sources[ssi];
+                synPairs.push(esc(srcPair.sourceLabel) + " ≈ <em>" + esc(srcPair.targetTerm) + "</em>");
+              }
+            }
+            synDisclaimerHtml =
+              '<div class="ifd-syn-disclaimer">' +
+              "<strong>⚠️ Synonym-Hinweis (nicht exakter ICD-10-Wortlaut):</strong> " +
+              synPairs.slice(0, 4).join(" · ") +
+              " — klinisch verwandter Begriff, bitte exakte WHO-Vollkriterien prüfen." +
+              "</div>";
+          }
+        }
+
+        var roleToggleBtn = isLocked
+          ? '<button type="button" data-ifd-role="' +
+            esc(d.code) +
+            '" class="ifd-role-btn ' +
+            (ev.role === "sub" ? "sub" : "") +
+            '" title="Zwischen Hauptdiagnose (HD) und Nebendiagnose (ND) wechseln">' +
+            (ev.role === "main" ? "HD" : "ND") +
+            "</button>"
+          : "";
+
+        diagListHtml +=
+          '<div id="ifd-card-' +
+          esc(d.code.replace(/[^a-zA-Z0-9_-]/g, "_")) +
+          '" class="fd-dcard ' +
+          (isLocked ? "locked " : "") +
+          (hasAnyActive && dr.isExcluded ? "excl" : "") +
+          '">' +
+          '<div class="fd-dtop">' +
+          '<div style="flex:1 1 180px;min-width:0;max-width:100%;">' +
+          '<div class="row" style="gap:5px;margin-bottom:4px;">' +
+          '<span class="fd-code">' +
+          esc(compCode) +
+          "</span>" +
+          (blk
+            ? '<span class="bdg" style="background:' +
+              blk.bg +
+              ";color:" +
+              blk.color +
+              ';border-color:transparent;">' +
+              esc(blk.code) +
+              "</span>"
+            : "") +
+          scoreBadge +
+          whoPill +
+          (hasAnyActive && d.duration ? '<span class="bdg b-tm">⏱️ ' + esc(d.duration) + "</span>" : "") +
+          "</div>" +
+          '<div class="bld" style="font-size:0.86rem;color:#0F172A;overflow-wrap:anywhere;">' +
+          esc(compName) +
+          "</div></div>" +
+          '<div class="row" style="gap:5px;flex-shrink:1;max-width:100%;">' +
+          '<button type="button" data-ifd-exp="' +
           esc(d.code) +
-          '" class="ifd-role-btn ' +
-          (ev.role === "sub" ? "sub" : "") +
-          '" title="Zwischen Hauptdiagnose (HD) und Nebendiagnose (ND) wechseln">' +
-          (ev.role === "main" ? "HD" : "ND") +
-          "</button>"
-        : "";
-
-      diagListHtml +=
-        '<div id="ifd-card-' +
-        esc(d.code.replace(/[^a-zA-Z0-9_-]/g, "_")) +
-        '" class="fd-dcard ' +
-        (isLocked ? "locked " : "") +
-        (hasAnyActive && dr.isExcluded ? "excl" : "") +
-        '">' +
-        '<div class="fd-dtop">' +
-        '<div style="flex:1 1 180px;min-width:0;max-width:100%;">' +
-        '<div class="row" style="gap:5px;margin-bottom:4px;">' +
-        '<span class="fd-code">' +
-        esc(compCode) +
-        "</span>" +
-        (blk
-          ? '<span class="bdg" style="background:' +
-            blk.bg +
-            ";color:" +
-            blk.color +
-            ';border-color:transparent;">' +
-            esc(blk.code) +
-            "</span>"
-          : "") +
-        scoreBadge +
-        whoPill +
-        (hasAnyActive && d.duration ? '<span class="bdg b-tm">⏱️ ' + esc(d.duration) + "</span>" : "") +
-        "</div>" +
-        '<div class="bld" style="font-size:0.86rem;color:#0F172A;overflow-wrap:anywhere;">' +
-        esc(compName) +
-        "</div></div>" +
-        '<div class="row" style="gap:5px;flex-shrink:1;max-width:100%;">' +
-        '<button type="button" data-ifd-exp="' +
-        esc(d.code) +
-        '" class="btn btn-sm" style="' +
-        (isExp ? "background:#EEF2FF;border-color:#818CF8;color:#3730A3;" : "") +
-        '">' +
-        (isExp ? "Vollkriterien ▲" : "Vollkriterien ▼") +
-        "</button>" +
-        roleToggleBtn +
-        '<button type="button" data-ifd-lock="' +
-        esc(d.code) +
-        '" class="fd-lock-btn ' +
-        (isLocked ? "act" : "") +
-        '">' +
-        (isLocked ? "✓ Festgelegt" : "+ Festlegen") +
-        "</button>" +
-        "</div></div>" +
-        tagsHtml +
-        synDisclaimerHtml +
-        (isExp ? renderWhoChecklistHtml(d, ev, data) : "") +
-        "</div>";
+          '" class="btn btn-sm" style="' +
+          (isExp ? "background:#EEF2FF;border-color:#818CF8;color:#3730A3;" : "") +
+          '">' +
+          (isExp ? "Vollkriterien ▲" : "Vollkriterien ▼") +
+          "</button>" +
+          roleToggleBtn +
+          '<button type="button" data-ifd-lock="' +
+          esc(d.code) +
+          '" class="fd-lock-btn ' +
+          (isLocked ? "act" : "") +
+          '">' +
+          (isLocked ? "✓ Festgelegt" : "+ Festlegen") +
+          "</button>" +
+          "</div></div>" +
+          tagsHtml +
+          synDisclaimerHtml +
+          (isExp ? renderWhoChecklistHtml(d, ev, data) : "") +
+          "</div>";
+      }
     }
 
     if (!diagListHtml) {
       diagListHtml =
         '<div class="card" style="text-align:center;color:#64748B;font-size:0.82rem;">Keine ICD-10 Diagnosen für den aktuellen Filter gefunden.</div>';
     }
+
+    // Aktives Explorationsfenster rendern falls geöffnet
+    var activeFamEntry = null;
+    if (state.exploreFamilyId && allRankedFamilies.length) {
+      for (var afi = 0; afi < allRankedFamilies.length; afi++) {
+        if (allRankedFamilies[afi].family.id === state.exploreFamilyId) {
+          activeFamEntry = allRankedFamilies[afi];
+          break;
+        }
+      }
+    }
+    var exploreModalHtml = activeFamEntry ? renderExploreModalHtml(data, activeFamEntry) : "";
 
     // Block <select> options
     var blockOpts = '<option value="ALL">Alle Blöcke F00–F99 (' + data.disorders.length + ")</option>";
@@ -2915,36 +4160,54 @@
       step1ModeSwitchHtml +
       leftPaneBodyHtml +
       "</div>" +
-      // RIGHT PANE: 2. Live-Diagnose-Ranking + WHO Vollkriterien
+      // RIGHT PANE: 2. Live-Diagnose-Ranking + WHO Vollkriterien / Exploration
       '<div id="ifd-diag-panel" class="fd-panel">' +
-      '<div class="bet mb2">' +
-      "<div>" +
+      '<div class="bet mb2" style="gap:8px;align-items:flex-start;">' +
+      '<div style="min-width:0;flex:1;">' +
       '<h3 class="bld" style="font-size:0.92rem;color:#0F172A;">2. Live-Diagnose-Ranking (' +
-      filteredResults.length +
-      " / " +
-      data.disorders.length +
+      (useFamilyView
+        ? filteredFamilies.length + " / " + allRankedFamilies.length + " Störungsbilder"
+        : filteredResults.length + " / " + data.disorders.length) +
       ")</h3>" +
       '<p class="tx-xs mut">' +
       (hasAnyActive
         ? "Sortiert nach Wahrscheinlichkeit · <strong>" +
-          exactCandidateCount +
+          (useFamilyView ? famExactCount : exactCandidateCount) +
           "</strong> exakt" +
-          (synonymOnlyCount > 0
-            ? ' · <strong style="color:#92400E;">' + synonymOnlyCount + "</strong> über Synonyme"
+          ((useFamilyView ? famSynOnlyCount : synonymOnlyCount) > 0
+            ? ' · <strong style="color:#92400E;">' +
+              (useFamilyView ? famSynOnlyCount : synonymOnlyCount) +
+              "</strong> über Synonyme"
             : "") +
           " · <strong>" +
-          excludedCount +
-          "</strong> ausgeschlossen/0 Treffer (ganz unten)"
-        : "Anfangsstatus: Alle " + data.disorders.length + " WHO ICD-10 Diagnosen sortiert nach ICD-10 Code (F00–F99)") +
+          (useFamilyView ? famExclCount : excludedCount) +
+          "</strong> ausgeschlossen/0 Treffer"
+        : useFamilyView
+        ? "Gruppiert nach Störungsbildern (F00–F99) — klicke «Explorieren →» für Schweregrad &amp; Unterform"
+        : "Anfangsstatus: Alle " + data.disorders.length + " WHO ICD-10 Einzelcodes sortiert nach Code (F00–F99)") +
       "</p></div>" +
+      '<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end;">' +
+      (famExplorer && famReg
+        ? '<div class="ifd-view-seg" role="tablist" aria-label="Ansicht wählen">' +
+          '<button type="button" class="ifd-view-btn' +
+          (useFamilyView ? " act" : "") +
+          '" data-ifd-dview="families">Störungsbilder (' +
+          allRankedFamilies.length +
+          ")</button>" +
+          '<button type="button" class="ifd-view-btn' +
+          (!useFamilyView ? " act" : "") +
+          '" data-ifd-dview="single">Einzelcodes (' +
+          data.disorders.length +
+          ")</button></div>"
+        : "") +
       (hasAnyActive
         ? '<button type="button" id="ifd-toggle-excl" class="btn btn-sm">' +
           (state.showExcluded
-            ? "Ausgeschlossene ausblenden (" + excludedCount + ")"
-            : "Ausgeschlossene anzeigen (" + excludedCount + ")") +
+            ? "Ausgeschlossene ausblenden (" + (useFamilyView ? famExclCount : excludedCount) + ")"
+            : "Ausgeschlossene anzeigen (" + (useFamilyView ? famExclCount : excludedCount) + ")") +
           "</button>"
         : "") +
-      "</div>" +
+      "</div></div>" +
       '<div class="ifd-filter-bar">' +
       '<input id="ifd-dsearch" type="text" value="' +
       esc(state.diagSearch) +
@@ -2956,22 +4219,22 @@
       '<button type="button" class="ifd-qtab ' +
       (state.quickFilter === "all" ? "act" : "") +
       '" data-ifd-qtab="all">Alle (' +
-      data.disorders.length +
+      (useFamilyView ? allRankedFamilies.length : data.disorders.length) +
       ")</button>" +
       '<button type="button" class="ifd-qtab ' +
       (state.quickFilter === "checked" ? "act" : "") +
       '" data-ifd-qtab="checked">WHO geprüft (' +
-      countChecked +
+      (useFamilyView ? famCheckedCount : countChecked) +
       ")</button>" +
       '<button type="button" class="ifd-qtab ' +
       (state.quickFilter === "fulfilled" ? "act" : "") +
       '" data-ifd-qtab="fulfilled">✅ WHO erfüllt (' +
-      countFulfilled +
+      (useFamilyView ? famFulfilledCount : countFulfilled) +
       ")</button>" +
       '<button type="button" class="ifd-qtab ' +
       (state.quickFilter === "locked" ? "act" : "") +
       '" data-ifd-qtab="locked">📌 Festgelegt (' +
-      lockedList.length +
+      (useFamilyView ? famLockedCount : lockedList.length) +
       ")</button>" +
       "</div>" +
       '<div id="ifd-diag-scroll" style="width:100%;max-width:100%;max-height:760px;overflow-y:auto;overflow-x:hidden;padding-right:4px;">' +
@@ -2980,6 +4243,7 @@
       "</div>" +
       // BOTTOM PANEL: 3. DD & Komorbiditäten
       ddComorbHtml +
+      exploreModalHtml +
       "</div>";
 
     // Restore ALL scroll positions synchronously (prevents jump-to-top bug!)
@@ -2989,6 +4253,20 @@
     if (newDiagEl) newDiagEl.scrollTop = prevDiagTop;
     var newSavedEl = document.getElementById("ifd-saved-scroll");
     if (newSavedEl) newSavedEl.scrollTop = prevSavedTop;
+    var newExpEl = document.getElementById("ifd-exp-scroll");
+    if (newExpEl) {
+      if (state.exploreFocusSub && state.exploreStep === 2) {
+        var focusTarget = document.getElementById("ifd-exp-sub-" + state.exploreFocusSub.replace(/[^a-zA-Z0-9_-]/g, "_"));
+        if (focusTarget) {
+          newExpEl.scrollTop = Math.max(0, focusTarget.offsetTop - 16);
+        } else {
+          newExpEl.scrollTop = prevExpTop;
+        }
+        state.exploreFocusSub = "";
+      } else {
+        newExpEl.scrollTop = prevExpTop;
+      }
+    }
     if ((window.scrollY || document.documentElement.scrollTop || 0) !== prevWinY) {
       try {
         window.scrollTo({ top: prevWinY, behavior: "instant" });
@@ -3645,6 +4923,216 @@
         ent.note = e.target.value;
         saveDraft();
       };
+    });
+
+    // 8. Grouped Family View Toggle (Störungsbilder vs. Einzelcodes)
+    mountContainer.querySelectorAll("[data-ifd-dview]").forEach(function (b) {
+      b.onclick = function () {
+        var mode = b.getAttribute("data-ifd-dview");
+        if (mode === state.diagViewMode) return;
+        state.diagViewMode = mode;
+        render();
+      };
+    });
+
+    // 9. Open Exploration Window Modal
+    mountContainer.querySelectorAll("[data-exp-open]").forEach(function (b) {
+      b.onclick = function () {
+        state.exploreFamilyId = b.getAttribute("data-exp-open");
+        state.exploreStep = 1;
+        state.exploreSubtypeOrder = [];
+        state.exploreOpenSecs = {};
+        state.exploreFocusSub = "";
+        state.exploreInfoKey = "";
+        state.exploreInfoSubCode = "";
+        render();
+      };
+    });
+
+    // 10. Exploration Window Modal controls
+    function closeExploreModal() {
+      state.exploreFamilyId = null;
+      state.exploreSubtypeOrder = [];
+      state.exploreOpenSecs = {};
+      state.exploreFocusSub = "";
+      state.exploreInfoKey = "";
+      state.exploreInfoSubCode = "";
+      render();
+    }
+    var expCloseBtn = document.getElementById("ifd-exp-close");
+    if (expCloseBtn) expCloseBtn.onclick = closeExploreModal;
+    var expCloseFtr = document.getElementById("ifd-exp-close-ftr");
+    if (expCloseFtr) expCloseFtr.onclick = closeExploreModal;
+    var expDoneBtn = document.getElementById("ifd-exp-done");
+    if (expDoneBtn) expDoneBtn.onclick = closeExploreModal;
+    var expBackdrop = document.getElementById("ifd-exp-backdrop");
+    if (expBackdrop) {
+      expBackdrop.onclick = function (e) {
+        if (e.target === expBackdrop) closeExploreModal();
+      };
+    }
+
+    mountContainer.querySelectorAll("[data-exp-info]").forEach(function (b) {
+      b.onclick = function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        var k = b.getAttribute("data-exp-info") || "";
+        if (state.exploreInfoKey === k) {
+          state.exploreInfoKey = "";
+          state.exploreInfoSubCode = "";
+        } else {
+          state.exploreInfoKey = k;
+          state.exploreInfoSubCode = "";
+          if (k === "fam") {
+            var scElTop = document.getElementById("ifd-exp-scroll");
+            if (scElTop) scElTop.scrollTop = 0;
+          }
+        }
+        render();
+      };
+    });
+
+    mountContainer.querySelectorAll("[data-exp-info-close]").forEach(function (b) {
+      b.onclick = function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        state.exploreInfoKey = "";
+        state.exploreInfoSubCode = "";
+        render();
+      };
+    });
+
+    mountContainer.querySelectorAll("[data-exp-info-sub]").forEach(function (b) {
+      b.onclick = function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        var sc = b.getAttribute("data-exp-info-sub") || "";
+        state.exploreInfoSubCode = state.exploreInfoSubCode === sc ? "" : sc;
+        render();
+      };
+    });
+
+    mountContainer.querySelectorAll("[data-exp-step]").forEach(function (b) {
+      b.onclick = function () {
+        if (b.disabled) return;
+        var stNum = parseInt(b.getAttribute("data-exp-step"), 10) || 1;
+        state.exploreStep = stNum;
+        state.exploreInfoKey = "";
+        state.exploreInfoSubCode = "";
+        var scEl = document.getElementById("ifd-exp-scroll");
+        if (scEl) scEl.scrollTop = 0;
+        render();
+      };
+    });
+
+    mountContainer.querySelectorAll("[data-exp-chk]").forEach(function (b) {
+      b.onclick = function () {
+        var itemId = b.getAttribute("data-exp-chk");
+        var val = b.getAttribute("data-exp-val");
+        var item = activeExploreItemMap[itemId];
+        if (!item) return;
+        applyExploreItemCheck(state.exploreFamilyId, item, val);
+        saveDraft();
+        render();
+      };
+    });
+
+    mountContainer.querySelectorAll("[data-exp-sec-toggle]").forEach(function (b) {
+      b.onclick = function () {
+        var sid = b.getAttribute("data-exp-sec-toggle");
+        var cur = state.exploreOpenSecs[sid];
+        // Determine current visual state from DOM sibling rows
+        var parentSec = b.closest(".ifd-exp-sec");
+        var isCurrentlyOpen = parentSec ? !!parentSec.querySelector(".ifd-exp-rows") : cur !== false;
+        state.exploreOpenSecs[sid] = !isCurrentlyOpen;
+        render();
+      };
+    });
+
+    mountContainer.querySelectorAll("[data-exp-sec-all]").forEach(function (b) {
+      b.onclick = function () {
+        var parts = b.getAttribute("data-exp-sec-all").split("|");
+        var val = parts[1];
+        var secEl = b.closest(".ifd-exp-sec");
+        if (!secEl) return;
+        secEl.querySelectorAll('[data-exp-chk][data-exp-val="' + val + '"]').forEach(function (btn) {
+          var item = activeExploreItemMap[btn.getAttribute("data-exp-chk")];
+          if (item && item.val !== val) {
+            applyExploreItemCheck(state.exploreFamilyId, item, val);
+          }
+        });
+        saveDraft();
+        render();
+      };
+    });
+
+    mountContainer.querySelectorAll("[data-exp-jump-sub]").forEach(function (b) {
+      b.onclick = function () {
+        var subCode = b.getAttribute("data-exp-jump-sub");
+        state.exploreStep = 2;
+        state.exploreFocusSub = subCode;
+        state.exploreOpenSecs["sub_" + subCode.replace(/[^a-zA-Z0-9]/g, "_")] = true;
+        render();
+      };
+    });
+
+    mountContainer.querySelectorAll("[data-exp-lock]").forEach(function (b) {
+      b.onclick = function () {
+        var parts = b.getAttribute("data-exp-lock").split("|");
+        var code = parts[0];
+        var role = parts[1];
+        var ent = getEntry(code);
+        ent.role = ent.role === role ? "" : role;
+        saveDraft();
+        showToast(ent.role ? code + " als " + (role === "main" ? "Hauptdiagnose (HD)" : "Nebendiagnose (ND)") + " festgelegt." : code + " Festlegung entfernt.");
+        render();
+      };
+    });
+
+    var expSubst = document.getElementById("ifd-exp-subst");
+    if (expSubst) {
+      expSubst.onchange = function (e) {
+        var v = e.target.value;
+        state.globalSubstance = v;
+        var famRegNow = getFamilyRegistry(getData());
+        var famObjNow = famRegNow && famRegNow.famById[state.exploreFamilyId];
+        if (famObjNow) {
+          for (var ci = 0; ci < famObjNow.codes.length; ci++) {
+            getEntry(famObjNow.codes[ci]).substance = v;
+          }
+        }
+        saveDraft();
+        render();
+      };
+    }
+
+    var expResetBtn = document.getElementById("ifd-exp-reset");
+    if (expResetBtn) {
+      expResetBtn.onclick = function () {
+        var famRegNow = getFamilyRegistry(getData());
+        var famObjNow = famRegNow && famRegNow.famById[state.exploreFamilyId];
+        if (famObjNow) {
+          for (var ci = 0; ci < famObjNow.codes.length; ci++) {
+            var ent = peekEntry(famObjNow.codes[ci]);
+            if (ent) ent.checks = {};
+          }
+        }
+        saveDraft();
+        render();
+      };
+    }
+  }
+
+  // Escape-Taste schliesst das Explorationsfenster sauber
+  if (!window.__ifdEscBound) {
+    window.__ifdEscBound = true;
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && state.exploreFamilyId) {
+        state.exploreFamilyId = null;
+        state.exploreSubtypeOrder = [];
+        state.exploreOpenSecs = {};
+        state.exploreFocusSub = "";
+        state.exploreInfoKey = "";
+        state.exploreInfoSubCode = "";
+        render();
+      }
     });
   }
 
