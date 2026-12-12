@@ -19,6 +19,13 @@
     caseTitle: "",
     caseNotes: "",
     criteria: {}, // { [critId]: "yes" | "no" }
+    inputMode: "tree", // "tree" | "amdp"
+    amdpSelected: [], // number[] (1..100)
+    amdpMappedIds: [], // critIds auto-activated from AMDP
+    openAmdpDoms: [],
+    amdpSearch: "",
+    showAmdpPaste: false,
+    amdpPasteText: "",
     openSecs: [],
     critSearch: "",
     diagSearch: "",
@@ -49,6 +56,34 @@
         comorbExact: {}
       }
     );
+  }
+
+  function getAmdpBridge() {
+    return window.ICD10_AMDP_BRIDGE || null;
+  }
+
+  function syncAmdpToCriteria() {
+    var bridge = getAmdpBridge();
+    if (!bridge) return null;
+    // Remove previously AMDP-auto-activated criteria that are still "yes"
+    var prev = state.amdpMappedIds || [];
+    for (var i = 0; i < prev.length; i++) {
+      if (state.criteria[prev[i]] === "yes") {
+        delete state.criteria[prev[i]];
+      }
+    }
+    var res = bridge.translateAmdpToCriteria(state.amdpSelected || []);
+    var nextMapped = [];
+    var cKeys = Object.keys(res.criteria || {});
+    for (var k = 0; k < cKeys.length; k++) {
+      var cid = cKeys[k];
+      if (state.criteria[cid] !== "no") {
+        state.criteria[cid] = "yes";
+        nextMapped.push(cid);
+      }
+    }
+    state.amdpMappedIds = nextMapped;
+    return res;
   }
 
   function esc(str) {
@@ -84,6 +119,10 @@
         state.caseTitle = typeof parsed.caseTitle === "string" ? parsed.caseTitle : "";
         state.caseNotes = typeof parsed.caseNotes === "string" ? parsed.caseNotes : "";
         if (parsed.criteria && typeof parsed.criteria === "object") state.criteria = parsed.criteria;
+        if (parsed.inputMode === "amdp" || parsed.inputMode === "tree") state.inputMode = parsed.inputMode;
+        if (Array.isArray(parsed.amdpSelected)) state.amdpSelected = parsed.amdpSelected;
+        if (Array.isArray(parsed.amdpMappedIds)) state.amdpMappedIds = parsed.amdpMappedIds;
+        if (Array.isArray(parsed.openAmdpDoms)) state.openAmdpDoms = parsed.openAmdpDoms;
         if (Array.isArray(parsed.openSecs)) {
           state.openSecs = parsed.openSecs.filter(function (id) {
             return typeof id === "string" && id.indexOf("sec_") !== 0;
@@ -106,6 +145,10 @@
           caseTitle: state.caseTitle,
           caseNotes: state.caseNotes,
           criteria: state.criteria,
+          inputMode: state.inputMode,
+          amdpSelected: state.amdpSelected,
+          amdpMappedIds: state.amdpMappedIds,
+          openAmdpDoms: state.openAmdpDoms,
           openSecs: state.openSecs,
           expandedCodes: state.expandedCodes,
           globalSubstance: state.globalSubstance,
@@ -601,98 +644,130 @@
    * STYLES (reusing Freie Diagnose tokens + WHO full-criteria styles)
    * ===================================================================== */
   function injectStyles() {
-    if (document.getElementById("ifd-styles-v4")) return;
-    ["ifd-styles", "ifd-styles-v2", "ifd-styles-v3"].forEach(function (oldId) {
+    if (document.getElementById("ifd-styles-v8")) return;
+    ["ifd-styles", "ifd-styles-v2", "ifd-styles-v3", "ifd-styles-v4", "ifd-styles-v5", "ifd-styles-v6", "ifd-styles-v7"].forEach(function (oldId) {
       var el = document.getElementById(oldId);
       if (el && el.parentNode) el.parentNode.removeChild(el);
     });
     var css = [
-      ".ifd-wrap { display: flex; flex-direction: column; gap: 14px; }",
-      ".ifd-toast { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 9px; background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; font-size: 0.78rem; font-weight: 700; }",
-      ".ifd-filter-bar { display: grid; grid-template-columns: 1fr minmax(195px, 240px); gap: 8px; margin-bottom: 8px; }",
-      "@media (max-width: 680px) { .ifd-filter-bar { grid-template-columns: 1fr; } }",
-      ".ifd-overview-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(190px, 1fr); gap: 8px; }",
-      "@media (max-width: 720px) { .ifd-overview-grid { grid-template-columns: 1fr; } }",
-      ".ifd-ov-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 4px; }",
+      ".ifd-wrap { display: flex; flex-direction: column; gap: 14px; width: 100%; min-width: 0; max-width: 100%; overflow-x: hidden; }",
+      ".ifd-wrap select { display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
+      ".ifd-toast { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 9px; background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; font-size: 0.78rem; font-weight: 700; max-width: 100%; overflow-wrap: anywhere; }",
+      ".ifd-filter-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px); gap: 8px; margin-bottom: 8px; width: 100%; min-width: 0; max-width: 100%; }",
+      "@media (max-width: 680px) { .ifd-filter-bar { grid-template-columns: minmax(0, 1fr); } }",
+      ".ifd-overview-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 8px; width: 100%; min-width: 0; max-width: 100%; }",
+      "@media (max-width: 720px) { .ifd-overview-grid { grid-template-columns: minmax(0, 1fr); } }",
+      ".ifd-ov-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }",
       ".ifd-ov-card.time { background: #FFFBEB; border-color: #FDE68A; }",
-      ".ifd-ov-lbl { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }",
+      ".ifd-ov-lbl { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; overflow-wrap: anywhere; }",
       ".ifd-ov-card.time .ifd-ov-lbl { color: #92400E; }",
-      ".ifd-ov-txt { font-size: 0.78rem; color: #0F172A; line-height: 1.46; }",
-      ".ifd-ov-meta { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; color: #78350F; line-height: 1.38; }",
+      ".ifd-ov-txt { font-size: 0.78rem; color: #0F172A; line-height: 1.46; overflow-wrap: anywhere; }",
+      ".ifd-ov-meta { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; color: #78350F; line-height: 1.38; overflow-wrap: anywhere; }",
       ".ifd-ov-meta strong { color: #92400E; }",
-      ".ifd-qtabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }",
-      ".ifd-qtab { border: 1px solid #CBD5E1; background: #FFFFFF; color: #475569; border-radius: 8px; padding: 3px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }",
+      ".ifd-mode-sw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px; margin-bottom: 9px; padding: 4px; border-radius: 10px; background: #F1F5F9; border: 1px solid #E2E8F0; width: 100%; max-width: 100%; }",
+      ".ifd-mode-btn { border: none; background: transparent; color: #475569; border-radius: 7px; padding: 6px 8px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: 0.14s; min-width: 0; max-width: 100%; text-align: center; line-height: 1.25; }",
+      ".ifd-mode-btn:hover { color: #0F172A; }",
+      ".ifd-mode-btn.act { background: #FFFFFF; color: #0F172A; box-shadow: 0 1px 3px rgba(15,23,42,.1); }",
+      ".ifd-mode-btn.act.amdp { color: #0F766E; }",
+      ".ifd-amdp-tag { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; padding: 1px 6px; border-radius: 5px; font-size: 0.66rem; font-weight: 700; background: #F0FDFA; border: 1px solid #99F6E4; color: #115E59; line-height: 1.35; max-width: 100%; overflow-wrap: anywhere; }",
+      ".ifd-amdp-tag.partial { background: #F8FAFC; border-color: #CBD5E1; color: #475569; }",
+      ".ifd-amdp-tag.anamnese { background: #F8FAFC; border-color: #E2E8F0; color: #64748B; font-weight: 600; }",
+      ".ifd-amdp-box { margin-bottom: 9px; padding: 9px 10px; border-radius: 10px; background: #F0FDFA; border: 1px solid #99F6E4; display: flex; flex-direction: column; gap: 7px; width: 100%; min-width: 0; max-width: 100%; overflow-x: hidden; }",
+      ".ifd-amdp-imp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; min-width: 0; max-width: 100%; }",
+      ".ifd-amdp-imp-row select { flex: 1 1 140px; min-width: 0; max-width: 100%; font-size: 0.76rem; padding: 5px 8px; border-radius: 7px; border: 1px solid #99F6E4; background: #FFFFFF; }",
+      ".ifd-amdp-map { margin-bottom: 9px; padding: 8px 10px; border-radius: 10px; background: #EEF2FF; border: 1px solid #C7D2FE; display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; max-width: 100%; overflow-x: hidden; }",
+      ".ifd-amdp-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 8px; border: 1px solid #E2E8F0; background: #FFFFFF; cursor: pointer; transition: 0.12s; min-width: 0; max-width: 100%; }",
+      ".ifd-amdp-row:hover { border-color: #5EEAD4; background: #F0FDFA; }",
+      ".ifd-amdp-row.sel { background: #ECFDF5; border-color: #6EE7B7; }",
+      ".ifd-amdp-num { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.72rem; font-weight: 800; color: #0F766E; min-width: 26px; flex-shrink: 0; margin-top: 1px; }",
+      ".ifd-amdp-src { font-size: 0.64rem; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; flex-shrink: 0; }",
+      ".ifd-amdp-chk { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #CBD5E1; background: #FFFFFF; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; flex-shrink: 0; margin-top: 1px; }",
+      ".ifd-amdp-row.sel .ifd-amdp-chk { background: #059669; border-color: #059669; }",
+      ".ifd-amdp-part-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin: 4px 0 6px; padding: 5px 9px; border-radius: 8px; background: #F0FDFA; border: 1px solid #99F6E4; color: #115E59; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; max-width: 100%; }",
+      ".ifd-amdp-part-hdr.somat { margin-top: 12px; background: #FDF2F8; border-color: #FBCFE8; color: #9D174D; }",
+      ".ifd-qtabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; max-width: 100%; }",
+      ".ifd-qtab { border: 1px solid #CBD5E1; background: #FFFFFF; color: #475569; border-radius: 8px; padding: 3px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; max-width: 100%; }",
       ".ifd-qtab.act { background: #0F172A; border-color: #0F172A; color: #FFFFFF; }",
-      ".ifd-subst-inline { margin: 2px 0 8px; padding: 8px 10px; border-radius: 9px; background: #FFF7ED; border: 1px solid #FDBA74; display: flex; flex-direction: column; gap: 5px; }",
+      ".ifd-subst-inline { margin: 2px 0 8px; padding: 8px 10px; border-radius: 9px; background: #FFF7ED; border: 1px solid #FDBA74; display: flex; flex-direction: column; gap: 5px; width: 100%; min-width: 0; max-width: 100%; }",
       ".ifd-subst-inline label { font-size: 0.72rem; font-weight: 800; color: #9A3412; }",
-      ".ifd-dom-sub { font-size: 0.69rem; font-weight: 500; color: #64748B; line-height: 1.3; margin-top: 2px; text-align: left; }",
-      ".ifd-tree-children { display: flex; flex-direction: column; gap: 6px; }",
-      ".ifd-subgrp { border: 1px solid #E2E8F0; border-left-width: 3px; border-radius: 9px; background: #FFFFFF; overflow: hidden; }",
+      ".ifd-dom-sub { font-size: 0.69rem; font-weight: 500; color: #64748B; line-height: 1.3; margin-top: 2px; text-align: left; overflow-wrap: anywhere; }",
+      ".ifd-tree-children { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; }",
+      ".ifd-subgrp { border: 1px solid #E2E8F0; border-left-width: 3px; border-radius: 9px; background: #FFFFFF; overflow: hidden; min-width: 0; max-width: 100%; }",
       ".ifd-subgrp-l2 { background: #F8FAFC; border-left-width: 2.5px; margin-top: 2px; }",
-      ".ifd-subgrp-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; background: #F8FAFC; border: none; cursor: pointer; text-align: left; font-size: 0.79rem; font-weight: 700; color: #1E293B; }",
+      ".ifd-subgrp-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; background: #F8FAFC; border: none; cursor: pointer; text-align: left; font-size: 0.79rem; font-weight: 700; color: #1E293B; min-width: 0; }",
       ".ifd-subgrp-btn:hover { background: #F1F5F9; }",
       ".ifd-subgrp-l2 > .ifd-subgrp-btn { background: #F1F5F9; font-size: 0.76rem; padding: 6px 9px; color: #334155; }",
       ".ifd-subgrp-l2 > .ifd-subgrp-btn:hover { background: #E2E8F0; }",
-      ".ifd-subgrp-body { padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 5px; background: #FFFFFF; border-top: 1px solid #E2E8F0; }",
-      ".ifd-act-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; padding: 7px 8px; border-radius: 9px; background: #F8FAFC; border: 1px solid #E2E8F0; max-height: 108px; overflow-y: auto; }",
-      ".ifd-act-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 7px; font-size: 0.7rem; font-weight: 700; background: #ECFDF5; border: 1px solid #86EFAC; color: #065F46; }",
+      ".ifd-subgrp-body { padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 5px; background: #FFFFFF; border-top: 1px solid #E2E8F0; min-width: 0; max-width: 100%; }",
+      ".ifd-act-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; padding: 7px 8px; border-radius: 9px; background: #F8FAFC; border: 1px solid #E2E8F0; max-height: 108px; overflow-y: auto; max-width: 100%; }",
+      ".ifd-act-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 7px; font-size: 0.7rem; font-weight: 700; background: #ECFDF5; border: 1px solid #86EFAC; color: #065F46; max-width: 100%; overflow-wrap: anywhere; }",
       ".ifd-act-chip.no { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; }",
-      ".ifd-act-chip button { border: none; background: transparent; color: inherit; cursor: pointer; font-weight: 800; padding: 0 2px; line-height: 1; opacity: 0.75; }",
+      ".ifd-act-chip.amdp { background: #F0FDFA; border-color: #5EEAD4; color: #115E59; }",
+      ".ifd-act-chip button { border: none; background: transparent; color: inherit; cursor: pointer; font-weight: 800; padding: 0 2px; line-height: 1; opacity: 0.75; flex-shrink: 0; }",
       ".ifd-act-chip button:hover { opacity: 1; }",
-      ".ifd-who-pill { font-size: 0.69rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }",
+      ".ifd-who-pill { font-size: 0.69rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; max-width: 100%; }",
       ".ifd-who-pill.fulfilled { background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; }",
       ".ifd-who-pill.partial { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }",
       ".ifd-who-pill.excluded { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }",
       ".ifd-role-btn { border: 1.5px solid #C7D2FE; background: #EEF2FF; color: #3730A3; border-radius: 7px; padding: 3px 7px; font-size: 0.71rem; font-weight: 800; cursor: pointer; }",
       ".ifd-role-btn.sub { border-color: #5EEAD4; background: #F0FDFA; color: #0F766E; }",
-      ".ifd-who-box { margin-top: 10px; padding-top: 11px; border-top: 1.5px solid #E2E8F0; display: flex; flex-direction: column; gap: 10px; }",
-      ".ifd-en-name { font-size: 0.75rem; color: #64748B; font-style: italic; }",
-      ".ifd-meta-chips { display: flex; flex-wrap: wrap; gap: 5px; }",
-      ".ifd-meta-chip { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 7px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #334155; }",
-      ".ifd-banner { border-radius: 10px; padding: 10px 12px; border: 1.5px solid #E2E8F0; background: #F8FAFC; }",
+      ".ifd-who-box { margin-top: 10px; padding-top: 11px; border-top: 1.5px solid #E2E8F0; display: flex; flex-direction: column; gap: 10px; width: 100%; min-width: 0; max-width: 100%; overflow-x: hidden; overflow-wrap: anywhere; }",
+      ".ifd-who-box > * { width: 100%; min-width: 0; max-width: 100%; }",
+      ".ifd-who-box select, .ifd-who-box textarea { display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }",
+      ".ifd-who-box select { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
+      ".ifd-en-name { font-size: 0.75rem; color: #64748B; font-style: italic; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }",
+      ".ifd-meta-chips { display: flex; flex-wrap: wrap; gap: 5px; max-width: 100%; }",
+      ".ifd-meta-chip { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 7px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #334155; max-width: 100%; overflow-wrap: anywhere; }",
+      ".ifd-banner { border-radius: 10px; padding: 10px 12px; border: 1.5px solid #E2E8F0; background: #F8FAFC; width: 100%; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }",
       ".ifd-banner.fulfilled { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }",
       ".ifd-banner.partial { background: #FFFBEB; border-color: #FCD34D; color: #92400E; }",
       ".ifd-banner.excluded { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; }",
-      ".ifd-banner-title { font-size: 0.82rem; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }",
-      ".ifd-banner-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }",
-      ".ifd-gchip { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,.8); border: 1px solid rgba(15,23,42,.12); color: #1E293B; }",
+      ".ifd-banner-title { font-size: 0.82rem; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-width: 0; max-width: 100%; }",
+      ".ifd-banner-title > span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }",
+      ".ifd-banner-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; max-width: 100%; }",
+      ".ifd-gchip { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,.8); border: 1px solid rgba(15,23,42,.12); color: #1E293B; max-width: 100%; overflow-wrap: anywhere; }",
       ".ifd-gchip.ok { background: #D1FAE5; border-color: #6EE7B7; color: #065F46; }",
       ".ifd-gchip.bad { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }",
-      ".ifd-spec-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 6px; }",
-      ".ifd-spec-title { font-size: 0.76rem; font-weight: 800; color: #1E293B; }",
-      ".ifd-group { border: 1.5px solid #E2E8F0; border-radius: 10px; overflow: hidden; background: #FFFFFF; }",
+      ".ifd-spec-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; max-width: 100%; overflow-x: hidden; }",
+      ".ifd-spec-box > div { width: 100%; min-width: 0; max-width: 100%; }",
+      ".ifd-spec-title { font-size: 0.76rem; font-weight: 800; color: #1E293B; overflow-wrap: anywhere; }",
+      ".ifd-group { border: 1.5px solid #E2E8F0; border-radius: 10px; overflow: hidden; background: #FFFFFF; width: 100%; min-width: 0; max-width: 100%; }",
       ".ifd-group.passed { border-color: #86EFAC; }",
       ".ifd-group.failed, .ifd-group.excluded { border-color: #FCA5A5; }",
-      ".ifd-group-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 11px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; }",
+      ".ifd-group-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 11px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; min-width: 0; max-width: 100%; }",
+      ".ifd-group-hdr > div { min-width: 0; max-width: 100%; }",
       ".ifd-group.passed .ifd-group-hdr { background: #ECFDF5; border-bottom-color: #A7F3D0; }",
       ".ifd-group.failed .ifd-group-hdr, .ifd-group.excluded .ifd-group-hdr { background: #FEF2F2; border-bottom-color: #FECACA; }",
-      ".ifd-group-title { font-size: 0.8rem; font-weight: 800; color: #0F172A; }",
-      ".ifd-group-note { font-size: 0.73rem; color: #475569; padding: 6px 11px 0; line-height: 1.4; }",
-      ".ifd-group-body { padding: 7px 9px 9px; display: flex; flex-direction: column; gap: 5px; }",
-      ".ifd-crit { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: 8px; border: 1px solid #E2E8F0; background: #FFFFFF; }",
+      ".ifd-group-title { font-size: 0.8rem; font-weight: 800; color: #0F172A; overflow-wrap: anywhere; }",
+      ".ifd-group-note { font-size: 0.73rem; color: #475569; padding: 6px 11px 0; line-height: 1.4; overflow-wrap: anywhere; }",
+      ".ifd-group-body { padding: 7px 9px 9px; display: flex; flex-direction: column; gap: 5px; width: 100%; min-width: 0; max-width: 100%; }",
+      ".ifd-crit { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: 8px; border: 1px solid #E2E8F0; background: #FFFFFF; width: 100%; min-width: 0; max-width: 100%; }",
       ".ifd-crit.yes, .ifd-crit.ex-ok { background: #ECFDF5; border-color: #86EFAC; }",
       ".ifd-crit.no, .ifd-crit.ex-hit { background: #FEF2F2; border-color: #FCA5A5; }",
-      ".ifd-crit-txt { font-size: 0.79rem; color: #0F172A; line-height: 1.4; flex: 1; }",
-      ".ifd-crit-hint { font-size: 0.71rem; color: #64748B; margin-top: 2px; }",
-      ".ifd-toggles { display: flex; gap: 4px; flex-shrink: 0; }",
-      ".ifd-tbtn { border: 1.5px solid #CBD5E1; background: #FFFFFF; color: #475569; border-radius: 7px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap; }",
+      ".ifd-crit-txt { font-size: 0.79rem; color: #0F172A; line-height: 1.4; flex: 1; min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }",
+      ".ifd-crit-txt > div { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }",
+      ".ifd-crit-hint { font-size: 0.71rem; color: #64748B; margin-top: 2px; overflow-wrap: anywhere; }",
+      ".ifd-toggles { display: flex; flex-wrap: wrap; gap: 4px; flex-shrink: 0; max-width: 100%; }",
+      ".ifd-tbtn { border: 1.5px solid #CBD5E1; background: #FFFFFF; color: #475569; border-radius: 7px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap; max-width: 100%; }",
+      "@media (max-width: 640px) { .ifd-crit { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; } .ifd-toggles { width: 100%; justify-content: flex-end; flex-shrink: 1; } .ifd-tbtn { white-space: normal; text-align: center; } .ifd-who-pill { white-space: normal; } .ifd-mode-btn { font-size: 0.71rem; padding: 6px 5px; } .ifd-group-hdr { padding: 8px 9px; } .ifd-group-body { padding: 6px 7px 8px; } .ifd-banner { padding: 8px 10px; } .ifd-spec-box, .ifd-ref-card { padding: 8px 9px; } }",
       ".ifd-tbtn.yes:hover { border-color: #10B981; color: #059669; }",
       ".ifd-tbtn.no:hover { border-color: #EF4444; color: #DC2626; }",
       ".ifd-tbtn.yes.act { background: #059669; border-color: #059669; color: #FFFFFF; }",
       ".ifd-tbtn.no.act { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }",
-      ".ifd-som-hint { margin: 7px 9px 0; padding: 7px 10px; border-radius: 8px; background: #EEF2FF; border: 1px solid #A5B4FC; color: #3730A3; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }",
-      ".ifd-ref-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }",
+      ".ifd-som-hint { margin: 7px 9px 0; padding: 7px 10px; border-radius: 8px; background: #EEF2FF; border: 1px solid #A5B4FC; color: #3730A3; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; max-width: 100%; overflow-wrap: anywhere; }",
+      ".ifd-ref-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; max-width: 100%; overflow-x: hidden; overflow-wrap: anywhere; }",
+      ".ifd-ref-card > div { min-width: 0; max-width: 100%; }",
       ".ifd-ref-h { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; margin-bottom: 3px; }",
-      ".ifd-ref-p { font-size: 0.78rem; color: #1E293B; line-height: 1.46; }",
-      ".ifd-ref-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }",
-      "@media (max-width: 680px) { .ifd-ref-cols { grid-template-columns: 1fr; } }",
+      ".ifd-ref-p { font-size: 0.78rem; color: #1E293B; line-height: 1.46; overflow-wrap: anywhere; }",
+      ".ifd-ref-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; width: 100%; min-width: 0; max-width: 100%; }",
+      "@media (max-width: 680px) { .ifd-ref-cols { grid-template-columns: minmax(0, 1fr); } }",
       ".ifd-dd-jump { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.73rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; border: 1.5px solid #A5B4FC; background: #EEF2FF; color: #3730A3; cursor: pointer; white-space: nowrap; flex-shrink: 0; }",
       ".ifd-dd-jump:hover { background: #4F46E5; color: #FFFFFF; border-color: #4F46E5; }",
-      ".ifd-coding-note { padding: 8px 10px; border-radius: 8px; background: #FFFBEB; border: 1px solid #FDE68A; color: #78350F; font-size: 0.76rem; line-height: 1.44; }",
+      ".ifd-coding-note { padding: 8px 10px; border-radius: 8px; background: #FFFBEB; border: 1px solid #FDE68A; color: #78350F; font-size: 0.76rem; line-height: 1.44; overflow-wrap: anywhere; }",
       ".ifd-flash { box-shadow: 0 0 0 3px rgba(79,70,229,.35) !important; border-color: #4F46E5 !important; }"
     ].join("\n");
     var st = document.createElement("style");
-    st.id = "ifd-styles-v4";
+    st.id = "ifd-styles-v8";
     st.textContent = css;
     document.head.appendChild(st);
   }
@@ -743,6 +818,34 @@
     }
     if (!rank.yesIds.length && !rank.noIds.length) {
       lines.push("  (keine globalen Screening-Kriterien markiert)");
+    }
+    var bridgeRep = getAmdpBridge();
+    if (bridgeRep && state.amdpSelected && state.amdpSelected.length) {
+      var psychIds = state.amdpSelected.filter(function (id) { return id <= 100; });
+      var somatIds = state.amdpSelected.filter(function (id) { return id > 100; });
+      lines.push("  Überführter AMDP-Befund (" + state.amdpSelected.length + " Merkmale, 1–140):");
+      if (psychIds.length) {
+        lines.push(
+          "    Psychisch (1–100): " +
+            psychIds
+              .map(function (id) {
+                var s = bridgeRep.byId[id];
+                return s ? s.id + " " + s.name : String(id);
+              })
+              .join(", ")
+        );
+      }
+      if (somatIds.length) {
+        lines.push(
+          "    Somatisch (101–140): " +
+            somatIds
+              .map(function (id) {
+                var s = bridgeRep.byId[id];
+                return s ? s.id + " " + s.name : String(id);
+              })
+              .join(", ")
+        );
+      }
     }
     lines.push("");
 
@@ -895,6 +998,8 @@
           cases[c].lockedSummary = lockedSummary;
           cases[c].critCount = critCount;
           cases[c].criteria = JSON.parse(JSON.stringify(state.criteria));
+          cases[c].amdpSelected = (state.amdpSelected || []).slice();
+          cases[c].amdpMappedIds = (state.amdpMappedIds || []).slice();
           cases[c].globalSubstance = state.globalSubstance;
           cases[c].entries = cleanEntries;
           found = true;
@@ -916,6 +1021,8 @@
         lockedSummary: lockedSummary,
         critCount: critCount,
         criteria: JSON.parse(JSON.stringify(state.criteria)),
+        amdpSelected: (state.amdpSelected || []).slice(),
+        amdpMappedIds: (state.amdpMappedIds || []).slice(),
         globalSubstance: state.globalSubstance,
         entries: cleanEntries
       });
@@ -935,6 +1042,8 @@
         state.caseTitle = c.title || "";
         state.caseNotes = c.notes || "";
         state.criteria = JSON.parse(JSON.stringify(c.criteria || {}));
+        state.amdpSelected = Array.isArray(c.amdpSelected) ? c.amdpSelected.slice() : [];
+        state.amdpMappedIds = Array.isArray(c.amdpMappedIds) ? c.amdpMappedIds.slice() : [];
         state.globalSubstance = c.globalSubstance || "F10";
         state.entries = JSON.parse(JSON.stringify(c.entries || {}));
         state.expandedCodes = [];
@@ -966,6 +1075,11 @@
     state.caseTitle = "";
     state.caseNotes = "";
     state.criteria = {};
+    state.amdpSelected = [];
+    state.amdpMappedIds = [];
+    state.amdpSearch = "";
+    state.amdpPasteText = "";
+    state.showAmdpPaste = false;
     state.entries = {};
     state.expandedCodes = [];
     state.critSearch = "";
@@ -1408,13 +1522,13 @@
       for (var ddi = 0; ddi < d.dd.length; ddi++) {
         var ddObj = d.dd[ddi];
         ddRowsHtml +=
-          '<div style="display:flex;align-items:flex-start;gap:7px;padding:6px 8px;border-radius:8px;background:#FFFFFF;border:1px solid #E2E8F0;font-size:0.76rem;color:#1E293B;">' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:7px;padding:6px 8px;border-radius:8px;background:#FFFFFF;border:1px solid #E2E8F0;font-size:0.76rem;color:#1E293B;min-width:0;max-width:100%;">' +
           '<button type="button" class="ifd-dd-jump" data-open-dd="' +
           esc(ddObj.code) +
           '">' +
           esc(ddObj.code) +
           " ↗</button>" +
-          "<span>" +
+          '<span style="flex:1;min-width:0;overflow-wrap:break-word;">' +
           esc(ddObj.note) +
           "</span></div>";
       }
@@ -1455,7 +1569,7 @@
         ? '<div class="ifd-coding-note"><strong>💡 Codierhinweis:</strong> ' + esc(d.codingNotes) + "</div>"
         : "") +
       (ddRowsHtml
-        ? '<div><div class="ifd-ref-h">Direkte Differentialdiagnosen (Klick öffnet Vollkriterien)</div><div style="display:flex;flex-direction:column;gap:5px;">' +
+        ? '<div style="min-width:0;max-width:100%;"><div class="ifd-ref-h">Direkte Differentialdiagnosen (Klick öffnet Vollkriterien)</div><div style="display:flex;flex-direction:column;gap:5px;min-width:0;max-width:100%;">' +
           ddRowsHtml +
           "</div></div>"
         : "") +
@@ -1642,13 +1756,23 @@
     }
 
     // ------------------------------------------------------------------
-    // Left Column: 1. Diagnosefreie Symptom- & Befunderfassung (Hierarchischer Baum)
+    // Left Column: 1. Diagnosefreie Symptom- & Befunderfassung (Baum + AMDP-Befund)
     // ------------------------------------------------------------------
+    var amdpBridge = getAmdpBridge();
     var treeNodes =
       data.criteriaTree && data.criteriaTree.length ? data.criteriaTree : data.criteriaSections || [];
 
     function renderCritRow(it) {
       var st = state.criteria[it.id] || "";
+      var amdpInfo = amdpBridge ? amdpBridge.formatAmdpBadge(it.id) : null;
+      var amdpTagHtml = amdpInfo
+        ? '<div class="ifd-amdp-tag ' +
+          esc(amdpInfo.kind) +
+          '">' +
+          (amdpInfo.kind === "anamnese" ? "📋 " : "🧠 ") +
+          esc(amdpInfo.shortLabel) +
+          "</div>"
+        : "";
       return (
         '<div class="fd-crit-row ' +
         (st === "yes" ? "st-yes" : st === "no" ? "st-no" : "") +
@@ -1660,6 +1784,7 @@
         esc(it.label) +
         "</div>" +
         (it.hint ? '<div class="fd-crit-hint">' + esc(it.hint) + "</div>" : "") +
+        amdpTagHtml +
         "</div>" +
         '<div class="fd-tri">' +
         '<button type="button" data-ifd-set="' +
@@ -1705,10 +1830,14 @@
       var items = node.items || [];
       for (var i = 0; i < items.length; i++) {
         var cIt = items[i];
+        var amdpInfo = amdpBridge ? amdpBridge.formatAmdpBadge(cIt.id) : null;
         if (
           selfMatch ||
           cIt.label.toLowerCase().indexOf(q) !== -1 ||
-          (cIt.hint && cIt.hint.toLowerCase().indexOf(q) !== -1)
+          (cIt.hint && cIt.hint.toLowerCase().indexOf(q) !== -1) ||
+          (amdpInfo &&
+            (amdpInfo.searchTokens.indexOf(q) !== -1 ||
+              amdpInfo.shortLabel.toLowerCase().indexOf(q) !== -1))
         ) {
           matchedItems.push(cIt);
         }
@@ -1981,7 +2110,7 @@
         (hasAnyActive && dr.isExcluded ? "excl" : "") +
         '">' +
         '<div class="fd-dtop">' +
-        '<div style="flex:1;min-width:205px;">' +
+        '<div style="flex:1 1 180px;min-width:0;max-width:100%;">' +
         '<div class="row" style="gap:5px;margin-bottom:4px;">' +
         '<span class="fd-code">' +
         esc(compCode) +
@@ -1999,10 +2128,10 @@
         whoPill +
         (hasAnyActive && d.duration ? '<span class="bdg b-tm">⏱️ ' + esc(d.duration) + "</span>" : "") +
         "</div>" +
-        '<div class="bld" style="font-size:0.86rem;color:#0F172A;">' +
+        '<div class="bld" style="font-size:0.86rem;color:#0F172A;overflow-wrap:anywhere;">' +
         esc(compName) +
         "</div></div>" +
-        '<div class="row" style="gap:5px;flex-shrink:0;">' +
+        '<div class="row" style="gap:5px;flex-shrink:1;max-width:100%;">' +
         '<button type="button" data-ifd-exp="' +
         esc(d.code) +
         '" class="btn btn-sm" style="' +
@@ -2264,6 +2393,284 @@
         '<button type="button" id="ifd-reset-cancel" class="btn btn-sm">Abbrechen</button>'
       : '<button type="button" id="ifd-reset-ask" class="btn btn-sm btn-er">＋ Neuer Fall</button>';
 
+    // Build AMDP-Befund workbench HTML when in "amdp" mode
+    var amdpPaneHtml = "";
+    if (amdpBridge && state.inputMode === "amdp") {
+      var amdpSelSet = {};
+      for (var asi = 0; asi < state.amdpSelected.length; asi++) {
+        amdpSelSet[state.amdpSelected[asi]] = true;
+      }
+      var amdpOpenSet = {};
+      for (var aoi = 0; aoi < state.openAmdpDoms.length; aoi++) {
+        amdpOpenSet[state.openAmdpDoms[aoi]] = true;
+      }
+      var aq = (state.amdpSearch || "").trim().toLowerCase();
+      var amdpSources = amdpBridge.loadAmdpDleSources();
+      var critLookupAmdp = buildCritMap(data);
+      var amdpTrans = amdpBridge.translateAmdpToCriteria(state.amdpSelected);
+
+      // 1. AMDPdle Importer + Paste toggle
+      var impSelectHtml = "";
+      if (amdpSources.length > 0) {
+        var srcOpts = "";
+        for (var sri = 0; sri < amdpSources.length; sri++) {
+          var srcObj = amdpSources[sri];
+          var cntSel = Object.keys(srcObj.selected || {}).length;
+          srcOpts +=
+            '<option value="' +
+            esc(srcObj.id) +
+            '">' +
+            (srcObj.isDraft ? "📝 " : "📁 ") +
+            esc(srcObj.title) +
+            " (" +
+            cntSel +
+            " Merkmale)</option>";
+        }
+        impSelectHtml =
+          '<div class="ifd-amdp-imp-row">' +
+          '<select id="ifd-amdp-src-sel">' +
+          srcOpts +
+          "</select>" +
+          '<button type="button" id="ifd-amdp-import" class="btn btn-sm btn-p">Übernehmen</button>' +
+          '<button type="button" id="ifd-amdp-toggle-paste" class="btn btn-sm">📋 Text einfügen</button>' +
+          "</div>";
+      } else {
+        impSelectHtml =
+          '<div class="bet" style="gap:6px;">' +
+          '<span class="tx-xs" style="color:#115E59;">Markiere Merkmale direkt im vollständigen 140er-AMDP-Bogen (Psychisch 1–100 &amp; Somatisch 101–140) oder übernimm Befunde aus <strong>AMDPdle → Freier Befund</strong>.</span>' +
+          '<button type="button" id="ifd-amdp-toggle-paste" class="btn btn-sm" style="flex-shrink:0;">📋 Befundtext einfügen</button>' +
+          "</div>";
+      }
+
+      var pasteBoxHtml = state.showAmdpPaste
+        ? '<div style="display:flex;flex-direction:column;gap:5px;padding-top:4px;border-top:1px solid #99F6E4;">' +
+          '<textarea id="ifd-amdp-paste-ta" rows="3" placeholder="Kopierten AMDP-Befundtext hier einfügen (1–140, z.B. 63 Deprimiert, 104 Früherwachen, 119 Herzklopfen, 48 Stimmenhören...)">' +
+          esc(state.amdpPasteText || "") +
+          "</textarea>" +
+          '<div class="row" style="gap:6px;justify-content:flex-end;">' +
+          '<button type="button" id="ifd-amdp-parse-btn" class="btn btn-sm btn-p">✓ AMDP-Merkmale erkennen &amp; überführen</button>' +
+          "</div></div>"
+        : "";
+
+      var amdpImportBoxHtml =
+        '<div class="ifd-amdp-box">' +
+        '<div style="font-size:0.73rem;font-weight:800;color:#0F766E;">🧠 AMDP-Befund direkt in Diagnose überführen</div>' +
+        impSelectHtml +
+        pasteBoxHtml +
+        "</div>";
+
+      // 2. Live Mapping Summary (Selected AMDP -> Derived Criteria + Quick-Jump to Duration/Exclusions)
+      var amdpMappingBoxHtml = "";
+      if (state.amdpSelected.length > 0) {
+        var amdpChips = "";
+        for (var ci2 = 0; ci2 < state.amdpSelected.length; ci2++) {
+          var sItem = amdpBridge.byId[state.amdpSelected[ci2]];
+          if (!sItem) continue;
+          amdpChips +=
+            '<span class="ifd-act-chip amdp">' +
+            esc(sItem.id + " " + sItem.name) +
+            '<button type="button" data-amdp-toggle="' +
+            sItem.id +
+            '" title="Entfernen">×</button></span>';
+        }
+        var mappedRows = "";
+        for (var mi = 0; mi < amdpTrans.mappedList.length; mi++) {
+          var mp = amdpTrans.mappedList[mi];
+          var cObj = critLookupAmdp[mp.critId];
+          if (!cObj) continue;
+          var srcNums = mp.fromAmdp
+            .map(function (x) {
+              return x.id;
+            })
+            .join(", ");
+          mappedRows +=
+            '<span class="ifd-act-chip">✓ ' +
+            esc(cObj.label) +
+            ' <span style="opacity:0.72;">(AMDP ' +
+            esc(srcNums) +
+            ")</span></span>";
+        }
+        var ctxNoteHtml =
+          amdpTrans.contextAmdp && amdpTrans.contextAmdp.length
+            ? '<div class="tx-xs" style="color:#475569;"><strong>Klinischer Zusatzkontext (AMDP):</strong> ' +
+              amdpTrans.contextAmdp
+                .map(function (x) {
+                  return esc(x.id + " " + x.name);
+                })
+                .join(" · ") +
+              "</div>"
+            : "";
+
+        amdpMappingBoxHtml =
+          '<div class="ifd-amdp-map">' +
+          '<div class="bet" style="gap:6px;">' +
+          '<span class="tx-xs bld" style="color:#312E81;">✓ ' +
+          state.amdpSelected.length +
+          " AMDP-Merkmale → " +
+          amdpTrans.mappedList.length +
+          " Diagnose-Kriterien aktiv</span>" +
+          '<button type="button" id="ifd-amdp-jump-time" class="btn btn-sm" style="background:#FFFFFF;border-color:#A5B4FC;color:#3730A3;">⏱️ Zeitdauer &amp; Ausschlüsse ergänzen →</button>' +
+          "</div>" +
+          '<div style="display:flex;flex-wrap:wrap;gap:4px;max-height:74px;overflow-y:auto;">' +
+          amdpChips +
+          "</div>" +
+          (mappedRows
+            ? '<div style="display:flex;flex-wrap:wrap;gap:4px;padding-top:4px;border-top:1px solid #C7D2FE;max-height:84px;overflow-y:auto;">' +
+              mappedRows +
+              "</div>"
+            : "") +
+          ctxNoteHtml +
+          "</div>";
+      }
+
+      // 3. 19-Domain Interactive AMDP-140 Accordion (Psychisch 1–100 + Somatisch 101–140)
+      var amdpDomsHtml = "";
+      var psychActTotal = state.amdpSelected.filter(function (id) { return id <= 100; }).length;
+      var somatActTotal = state.amdpSelected.filter(function (id) { return id > 100; }).length;
+      var shownPsychHdr = false;
+      var shownSomatHdr = false;
+      for (var di2 = 0; di2 < amdpBridge.domains.length; di2++) {
+        var domObj = amdpBridge.domains[di2];
+        var domSyms = [];
+        var domAct = 0;
+        for (var si2 = 0; si2 < amdpBridge.symptoms.length; si2++) {
+          var symObj = amdpBridge.symptoms[si2];
+          if (symObj.domain !== domObj.id) continue;
+          if (amdpSelSet[symObj.id]) domAct++;
+          if (
+            !aq ||
+            String(symObj.id) === aq ||
+            symObj.name.toLowerCase().indexOf(aq) !== -1 ||
+            symObj.def.toLowerCase().indexOf(aq) !== -1 ||
+            domObj.name.toLowerCase().indexOf(aq) !== -1 ||
+            (symObj.aliases || []).some(function (al) {
+              return al.toLowerCase().indexOf(aq) !== -1;
+            })
+          ) {
+            domSyms.push(symObj);
+          }
+        }
+        if (aq && !domSyms.length) continue;
+
+        if (domObj.part === "psych" && !shownPsychHdr) {
+          shownPsychHdr = true;
+          amdpDomsHtml +=
+            '<div class="ifd-amdp-part-hdr">' +
+            "<span>🧠 Psychischer Befund (Bereiche 1–12 · Items 1–100)</span>" +
+            (psychActTotal > 0 ? "<span>" + psychActTotal + " aktiv</span>" : "<span>100 Items</span>") +
+            "</div>";
+        } else if (domObj.part === "somat" && !shownSomatHdr) {
+          shownSomatHdr = true;
+          amdpDomsHtml +=
+            '<div class="ifd-amdp-part-hdr somat">' +
+            "<span>🩺 Somatischer Befund (Bereiche 13–19 · Items 101–140)</span>" +
+            (somatActTotal > 0 ? "<span>" + somatActTotal + " aktiv</span>" : "<span>40 Items</span>") +
+            "</div>";
+        }
+
+        var dOpen = !!aq || !!amdpOpenSet[domObj.id];
+        var dBodyHtml = "";
+        if (dOpen) {
+          var sRows = "";
+          for (var sri2 = 0; sri2 < domSyms.length; sri2++) {
+            var sy = domSyms[sri2];
+            var isSelA = !!amdpSelSet[sy.id];
+            sRows +=
+              '<div class="ifd-amdp-row ' +
+              (isSelA ? "sel" : "") +
+              '" data-amdp-toggle="' +
+              sy.id +
+              '">' +
+              '<span class="ifd-amdp-num">' +
+              sy.id +
+              "</span>" +
+              '<div style="flex:1;min-width:0;">' +
+              '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
+              '<span class="bld" style="font-size:0.79rem;color:#0F172A;">' +
+              esc(sy.name) +
+              "</span>" +
+              '<span class="ifd-amdp-src">' +
+              esc(sy.source) +
+              "</span></div>" +
+              '<div style="font-size:0.7rem;color:#64748B;line-height:1.35;margin-top:1px;">' +
+              esc(sy.def) +
+              "</div></div>" +
+              '<span class="ifd-amdp-chk">' +
+              (isSelA ? "✓" : "") +
+              "</span></div>";
+          }
+          dBodyHtml = '<div class="fd-sec-body">' + sRows + "</div>";
+        }
+
+        amdpDomsHtml +=
+          '<div class="fd-sec">' +
+          '<button type="button" data-amdp-dom="' +
+          domObj.id +
+          '" class="fd-sec-btn">' +
+          '<span style="display:flex;align-items:center;gap:7px;">' +
+          '<span style="width:9px;height:9px;border-radius:999px;background:' +
+          domObj.color +
+          ';flex-shrink:0;"></span>' +
+          "<span>" +
+          esc(domObj.id + ". " + domObj.name) +
+          ' <span style="font-weight:600;color:#94A3B8;font-size:0.71rem;">(' +
+          esc(domObj.range) +
+          ")</span></span></span>" +
+          '<span class="row" style="gap:6px;font-size:0.7rem;color:#64748B;flex-shrink:0;">' +
+          (domAct > 0 ? '<strong style="color:#0F766E;">' + domAct + " aktiv</strong>" : "") +
+          "<span>" +
+          (dOpen ? "▲" : "▼") +
+          "</span></span></button>" +
+          dBodyHtml +
+          "</div>";
+      }
+      if (!amdpDomsHtml) {
+        amdpDomsHtml =
+          '<div class="card" style="text-align:center;color:#64748B;font-size:0.81rem;">Kein AMDP-Merkmal für diesen Suchbegriff gefunden.</div>';
+      }
+
+      amdpPaneHtml =
+        amdpImportBoxHtml +
+        amdpMappingBoxHtml +
+        '<div class="mb3">' +
+        '<input id="ifd-amdp-search" type="text" value="' +
+        esc(state.amdpSearch) +
+        '" placeholder="🔍 AMDP-Merkmal oder Nummer (1–140) suchen (z.B. 48, 104, Früherwachen, 119, Herzklopfen, 131)..." />' +
+        "</div>" +
+        '<div id="ifd-crit-scroll" style="width:100%;max-width:100%;max-height:700px;overflow-y:auto;overflow-x:hidden;padding-right:3px;">' +
+        amdpDomsHtml +
+        "</div>";
+    }
+
+    var step1ModeSwitchHtml = amdpBridge
+      ? '<div class="ifd-mode-sw" role="tablist" aria-label="Eingabemodus Befund">' +
+        '<button type="button" role="tab" aria-selected="' +
+        (state.inputMode === "tree" ? "true" : "false") +
+        '" data-ifd-inmode="tree" class="ifd-mode-btn ' +
+        (state.inputMode === "tree" ? "act" : "") +
+        '">🌳 Symptom-Baum (128)</button>' +
+        '<button type="button" role="tab" aria-selected="' +
+        (state.inputMode === "amdp" ? "true" : "false") +
+        '" data-ifd-inmode="amdp" class="ifd-mode-btn amdp ' +
+        (state.inputMode === "amdp" ? "act" : "") +
+        '">📋 AMDP-Befund (1–140)' +
+        (state.amdpSelected.length > 0 ? " (" + state.amdpSelected.length + ")" : "") +
+        "</button></div>"
+      : "";
+
+    var leftPaneBodyHtml =
+      state.inputMode === "amdp" && amdpBridge
+        ? amdpPaneHtml
+        : '<div class="mb3">' +
+          '<input id="ifd-csearch" type="text" value="' +
+          esc(state.critSearch) +
+          '" placeholder="🔍 Symptome, AMDP-Nr./Begriff oder Dauer suchen (z.B. Schlaf, 48, Deprimiert, Angst, 2 Wochen)..." />' +
+          "</div>" +
+          activeChipsHtml +
+          '<div id="ifd-crit-scroll" style="width:100%;max-width:100%;max-height:760px;overflow-y:auto;overflow-x:hidden;padding-right:3px;">' +
+          critSectionsHtml +
+          "</div>";
+
     mountContainer.innerHTML =
       '<div class="ifd-wrap">' +
       // TOP HEADER CARD
@@ -2281,7 +2688,7 @@
       "</div>" +
       '<h2 class="bld" style="font-size:1.08rem;color:#0F172A;">Klinisches ICD-10 Diagnose-Tool (F00–F99)</h2>' +
       '<p class="tx-xs mut" style="margin-top:2px;">' +
-      "1. Links Symptome, Zeit-, Verlaufs- &amp; Ausschlusskriterien mit <strong>✓</strong> oder <strong>✕</strong> eingeben → " +
+      "1. Links Symptome im <strong>Symptom-Baum</strong> oder direkt als <strong>AMDP-Befund (1–140)</strong> erfassen → " +
       "2. Rechts das Live-Ranking prüfen und per <strong>«Vollkriterien ▼»</strong> jede WHO-Checkliste (inkl. 4./5. Stelle) exakt verifizieren → " +
       "3. Mit <strong>«+ Festlegen»</strong> unten automatisch Differentialdiagnosen &amp; Komorbiditäten abrufen." +
       "</p></div>" +
@@ -2316,7 +2723,7 @@
       "</div></div>" +
       // MAIN 2-COLUMN WORKSPACE
       '<div class="fd-grid">' +
-      // LEFT PANE: 1. Symptome & Befund erfassen (diagnosefrei)
+      // LEFT PANE: 1. Symptome & Befund erfassen (diagnosefrei + AMDP-Befund)
       '<div class="fd-panel">' +
       '<div class="bet mb2">' +
       "<div>" +
@@ -2327,23 +2734,22 @@
           rank.yesIds.length +
           ' zutreffend</strong> · <strong style="color:#DC2626;">✕ ' +
           rank.noIds.length +
-          " verneint</strong>"
-        : "Diagnosefrei nach Befund- &amp; Erlebnisbereichen (z.B. AMDP / Selbstbericht) — Bereiche schrittweise aufklappen") +
+          " verneint</strong>" +
+          (state.amdpSelected.length > 0
+            ? ' · <strong style="color:#0F766E;">🧠 ' + state.amdpSelected.length + " AMDP</strong>"
+            : "")
+        : "Diagnosefrei nach Befund- &amp; Erlebnisbereichen oder direkt per AMDP-Befund (1–140)") +
       "</p></div>" +
       '<div class="row" style="gap:4px;">' +
-      '<button type="button" id="ifd-secs-open" class="btn btn-sm" title="Alle Bereiche und Untergruppen öffnen">Alle auf</button>' +
+      '<button type="button" id="ifd-secs-open" class="btn btn-sm" title="Alle Bereiche öffnen">Alle auf</button>' +
       '<button type="button" id="ifd-secs-close" class="btn btn-sm" title="Alle Bereiche schliessen">Alle zu</button>' +
-      (hasAnyActive ? '<button type="button" id="ifd-clear-crit" class="btn btn-sm">↺ Leeren</button>' : "") +
+      (hasAnyActive || state.amdpSelected.length > 0
+        ? '<button type="button" id="ifd-clear-crit" class="btn btn-sm">↺ Leeren</button>'
+        : "") +
       "</div></div>" +
-      '<div class="mb3">' +
-      '<input id="ifd-csearch" type="text" value="' +
-      esc(state.critSearch) +
-      '" placeholder="🔍 Symptome, Befund oder Dauer suchen (z.B. Schlaf, Stimmen, Angst, Gedächtnis, 2 Wochen)..." />' +
+      step1ModeSwitchHtml +
+      leftPaneBodyHtml +
       "</div>" +
-      activeChipsHtml +
-      '<div id="ifd-crit-scroll" style="max-height:760px;overflow-y:auto;padding-right:3px;">' +
-      critSectionsHtml +
-      "</div></div>" +
       // RIGHT PANE: 2. Live-Diagnose-Ranking + WHO Vollkriterien
       '<div class="fd-panel">' +
       '<div class="bet mb2">' +
@@ -2399,7 +2805,7 @@
       lockedList.length +
       ")</button>" +
       "</div>" +
-      '<div id="ifd-diag-scroll" style="max-height:760px;overflow-y:auto;padding-right:4px;">' +
+      '<div id="ifd-diag-scroll" style="width:100%;max-width:100%;max-height:760px;overflow-y:auto;overflow-x:hidden;padding-right:4px;">' +
       diagListHtml +
       "</div></div>" +
       "</div>" +
@@ -2522,6 +2928,167 @@
       b.onclick = function () { deleteCaseById(b.getAttribute("data-del-confirm")); };
     });
 
+    // Step 1 input mode switcher (Symptom-Baum vs. AMDP-Befund)
+    mountContainer.querySelectorAll("[data-ifd-inmode]").forEach(function (b) {
+      b.onclick = function () {
+        var nextMode = b.getAttribute("data-ifd-inmode");
+        if (nextMode === "tree" || nextMode === "amdp") {
+          state.inputMode = nextMode;
+          saveDraft();
+          render();
+        }
+      };
+    });
+
+    // AMDP-Befund controls (Import from AMDPdle, Paste parser, Search, Accordions, Item toggle)
+    var amdpImpBtn = document.getElementById("ifd-amdp-import");
+    if (amdpImpBtn) {
+      amdpImpBtn.onclick = function () {
+        var bridge = getAmdpBridge();
+        var selEl = document.getElementById("ifd-amdp-src-sel");
+        if (!bridge || !selEl) return;
+        var chosenId = selEl.value;
+        var sources = bridge.loadAmdpDleSources();
+        var matchSrc = null;
+        for (var i = 0; i < sources.length; i++) {
+          if (sources[i].id === chosenId) {
+            matchSrc = sources[i];
+            break;
+          }
+        }
+        if (!matchSrc) return;
+        var ids = Object.keys(matchSrc.selected || {})
+          .map(function (k) {
+            return parseInt(k, 10);
+          })
+          .filter(function (n) {
+            return !!bridge.byId[n];
+          })
+          .sort(function (a, b) {
+            return a - b;
+          });
+        state.amdpSelected = ids;
+        if (!state.caseTitle.trim() && matchSrc.title && !matchSrc.isDraft) {
+          state.caseTitle = matchSrc.title;
+        }
+        if (!state.caseNotes.trim()) {
+          var noteParts = [];
+          if (matchSrc.setting) noteParts.push(matchSrc.setting);
+          if (matchSrc.notes) noteParts.push(matchSrc.notes);
+          if (noteParts.length) state.caseNotes = noteParts.join(" · ");
+        }
+        var res = syncAmdpToCriteria();
+        saveDraft();
+        showToast(
+          "✓ AMDP-Befund übernommen: " +
+            ids.length +
+            " Merkmale → " +
+            (res ? res.mappedList.length : 0) +
+            " Diagnose-Kriterien"
+        );
+      };
+    }
+
+    var amdpTogglePaste = document.getElementById("ifd-amdp-toggle-paste");
+    if (amdpTogglePaste) {
+      amdpTogglePaste.onclick = function () {
+        state.showAmdpPaste = !state.showAmdpPaste;
+        render();
+      };
+    }
+    var amdpPasteTa = document.getElementById("ifd-amdp-paste-ta");
+    if (amdpPasteTa) {
+      amdpPasteTa.oninput = function (e) {
+        state.amdpPasteText = e.target.value;
+      };
+    }
+    var amdpParseBtn = document.getElementById("ifd-amdp-parse-btn");
+    if (amdpParseBtn) {
+      amdpParseBtn.onclick = function () {
+        var bridge = getAmdpBridge();
+        if (!bridge) return;
+        var parsedIds = bridge.parseAmdpText(state.amdpPasteText || "");
+        if (!parsedIds.length) {
+          showToast("Keine AMDP-Symptome im Text erkannt");
+          return;
+        }
+        var merged = {};
+        for (var i = 0; i < state.amdpSelected.length; i++) merged[state.amdpSelected[i]] = true;
+        for (var j = 0; j < parsedIds.length; j++) merged[parsedIds[j]] = true;
+        state.amdpSelected = Object.keys(merged)
+          .map(function (k) {
+            return parseInt(k, 10);
+          })
+          .sort(function (a, b) {
+            return a - b;
+          });
+        state.showAmdpPaste = false;
+        var res = syncAmdpToCriteria();
+        saveDraft();
+        showToast(
+          "✓ " +
+            parsedIds.length +
+            " AMDP-Merkmale erkannt → " +
+            (res ? res.mappedList.length : 0) +
+            " Diagnose-Kriterien aktiv"
+        );
+      };
+    }
+
+    var amdpJumpTime = document.getElementById("ifd-amdp-jump-time");
+    if (amdpJumpTime) {
+      amdpJumpTime.onclick = function () {
+        state.inputMode = "tree";
+        var wantOpen = ["dom_zeit", "sg_dauer", "dom_kontext", "sg_somat_cause", "dom_substanz", "sg_sub_akut"];
+        for (var i = 0; i < wantOpen.length; i++) {
+          if (state.openSecs.indexOf(wantOpen[i]) === -1) state.openSecs.push(wantOpen[i]);
+        }
+        saveDraft();
+        render();
+      };
+    }
+
+    var amdpSearchEl = document.getElementById("ifd-amdp-search");
+    if (amdpSearchEl) {
+      amdpSearchEl.oninput = function (e) {
+        state.amdpSearch = e.target.value;
+        render();
+        var el = document.getElementById("ifd-amdp-search");
+        if (el) {
+          el.focus();
+          el.setSelectionRange(el.value.length, el.value.length);
+        }
+      };
+    }
+
+    mountContainer.querySelectorAll("[data-amdp-dom]").forEach(function (b) {
+      b.onclick = function () {
+        var domId = parseInt(b.getAttribute("data-amdp-dom"), 10);
+        var idx = state.openAmdpDoms.indexOf(domId);
+        if (idx >= 0) state.openAmdpDoms.splice(idx, 1);
+        else state.openAmdpDoms.push(domId);
+        saveDraft();
+        render();
+      };
+    });
+
+    mountContainer.querySelectorAll("[data-amdp-toggle]").forEach(function (el) {
+      el.onclick = function () {
+        var symId = parseInt(el.getAttribute("data-amdp-toggle"), 10);
+        var idx = state.amdpSelected.indexOf(symId);
+        if (idx >= 0) state.amdpSelected.splice(idx, 1);
+        else {
+          state.amdpSelected.push(symId);
+          state.amdpSelected.sort(function (a, b) {
+            return a - b;
+          });
+        }
+        syncAmdpToCriteria();
+        saveDraft();
+        render();
+      };
+    });
+
     // Left pane search & controls
     var cSearch = document.getElementById("ifd-csearch");
     if (cSearch) {
@@ -2538,9 +3105,15 @@
     var secsOpen = document.getElementById("ifd-secs-open");
     if (secsOpen) {
       secsOpen.onclick = function () {
-        var d = getData();
-        var roots = d.criteriaTree && d.criteriaTree.length ? d.criteriaTree : d.criteriaSections || [];
-        state.openSecs = collectTreeNodeIds(roots, []);
+        if (state.inputMode === "amdp" && getAmdpBridge()) {
+          state.openAmdpDoms = getAmdpBridge().domains.map(function (d) {
+            return d.id;
+          });
+        } else {
+          var d = getData();
+          var roots = d.criteriaTree && d.criteriaTree.length ? d.criteriaTree : d.criteriaSections || [];
+          state.openSecs = collectTreeNodeIds(roots, []);
+        }
         saveDraft();
         render();
       };
@@ -2548,7 +3121,11 @@
     var secsClose = document.getElementById("ifd-secs-close");
     if (secsClose) {
       secsClose.onclick = function () {
-        state.openSecs = [];
+        if (state.inputMode === "amdp") {
+          state.openAmdpDoms = [];
+        } else {
+          state.openSecs = [];
+        }
         saveDraft();
         render();
       };
@@ -2557,6 +3134,8 @@
     if (clearCrit) {
       clearCrit.onclick = function () {
         state.criteria = {};
+        state.amdpSelected = [];
+        state.amdpMappedIds = [];
         saveDraft();
         render();
       };

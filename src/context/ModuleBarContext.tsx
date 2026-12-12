@@ -153,6 +153,9 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
       return Boolean(el && el.closest('[data-mobile-module-sheet]'));
     };
 
+    const isMobileViewport = () =>
+      typeof window !== 'undefined' && window.innerWidth < 768;
+
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null;
       if (!target) return;
@@ -162,10 +165,13 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
         clearCloseTimer();
         return;
       }
-      // On mobile (< 768px), keep open only when tapping inside the mobile bottom sheet or mobile nav bar
-      if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      // On mobile (< 768px), keep open when tapping inside the mobile bottom sheet or mobile nav bar
+      if (isMobileViewport()) {
         const el = target instanceof Element ? target : target.parentElement;
         if (isInsideMobileSheet(target) || el?.closest('nav[aria-label="Mobile Navigation"]')) {
+          lastInteractionAtRef.current = Date.now();
+          isPointerInsideRef.current = true;
+          clearCloseTimer();
           return;
         }
       }
@@ -173,11 +179,9 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
     };
 
     const onWheel = (e: WheelEvent) => {
+      // On mobile (< 768px), the bottom sheet is closed only by dragging down, tapping outside, or toggling Module
+      if (isMobileViewport()) return;
       const target = e.target as Node | null;
-      // On mobile, allow scrolling inside the mobile bottom sheet
-      if (typeof window !== 'undefined' && window.innerWidth < 768 && isInsideMobileSheet(target)) {
-        return;
-      }
       const headerEl = headerElRef.current;
       // Allow horizontal scrolling of overflowing tab strips inside the dropdown without closing
       if (
@@ -192,17 +196,16 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
     };
 
     const onScroll = (e: Event) => {
+      // On mobile (< 768px), never collapse from background layout/iframe scroll while selecting items in the sheet
+      if (isMobileViewport()) return;
       // Ignore synthetic programmatic scroll right after clicking a tab inside the dropdown
       if (Date.now() - lastInteractionAtRef.current < 350) {
         return;
       }
       const target = e.target as Node | null;
       const headerEl = headerElRef.current;
-      // Ignore horizontal scrolling inside the dropdown bar itself or scrolling inside mobile bottom sheet
+      // Ignore horizontal scrolling inside the dropdown bar itself
       if (headerEl && target && headerEl.contains(target)) {
-        return;
-      }
-      if (typeof window !== 'undefined' && window.innerWidth < 768 && isInsideMobileSheet(target)) {
         return;
       }
       closeBarImmediate();
@@ -210,6 +213,7 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
 
     const onPointerMove = (e: PointerEvent) => {
       if (
+        isMobileViewport() ||
         typeof window === 'undefined' ||
         !window.matchMedia('(hover: hover) and (pointer: fine)').matches
       ) {
@@ -228,6 +232,8 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
     };
 
     const onBlur = () => {
+      // On mobile (< 768px), iframe focus changes when selecting a module/tab must never collapse the bottom sheet
+      if (isMobileViewport()) return;
       // Ignore synthetic blur caused by an iframe game auto-focusing an input right after clicking a tab
       if (Date.now() - lastInteractionAtRef.current < 350) {
         return;
@@ -241,6 +247,8 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
       if (e.origin !== window.location.origin) return;
       const data = e.data;
       if (!data || typeof data !== 'object' || data.type !== 'PSYCHDLE_IFRAME_POINTER') return;
+      // On mobile (< 768px), the blurred backdrop covers the iframe — synthetic iframe scroll/focus must never collapse the sheet
+      if (isMobileViewport()) return;
       if (data.kind === 'down' || data.kind === 'wheel' || data.kind === 'touchmove') {
         closeBarImmediate();
       } else if (data.kind === 'scroll') {

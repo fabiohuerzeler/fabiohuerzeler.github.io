@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=8" data-module="icddle"></script>
   <script src="/modules/icddle/lab60-data.js"></script>
   <script src="/modules/icddle/exam61-data.js"></script>
   <script src="/modules/icddle/data/icd10-full-f00-f19.js"></script>
@@ -10,7 +10,8 @@
   <script src="/modules/icddle/data/icd10-full-f60-f79.js"></script>
   <script src="/modules/icddle/data/icd10-full-f80-f99.js"></script>
   <script src="/modules/icddle/data/icd10-full-profiles.js"></script>
-  <script src="/modules/icddle/icd10-full-tool.js"></script>
+  <script src="/modules/icddle/data/icd10-amdp-bridge.js?v=8"></script>
+  <script src="/modules/icddle/icd10-full-tool.js?v=8"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ICDdle beta · Interaktiver ICD-10 Diagnosetrainer (KP1 ZHAW)</title>
@@ -34,6 +35,12 @@
       --erb: #FEF2F2;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       background: var(--bg);
@@ -54,7 +61,8 @@
       font-family: inherit;
       font-size: 0.9rem;
     }
-    input, textarea, select { padding: 9px 12px; width: 100%; }
+    input, textarea, select { padding: 9px 12px; width: 100%; max-width: 100%; min-width: 0; }
+    select { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     textarea { min-height: 86px; resize: vertical; }
     input:focus, textarea:focus, select:focus {
       outline: none;
@@ -88,19 +96,21 @@
     .banner { background: #1E293B; border-top: 1px solid #334155; color: #CBD5E1; font-size: 0.72rem; padding: 6px 16px; }
     .banner-in { max-width: 1260px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 
-    main { flex: 1; max-width: 1260px; width: 100%; margin: 0 auto; padding: 18px 16px 36px; }
-    .sec { display: none; animation: fi .18s ease; }
+    main { flex: 1; max-width: min(1260px, 100%); width: 100%; min-width: 0; margin: 0 auto; padding: 18px 16px 36px; overflow-x: hidden; }
+    @media (max-width: 640px) { main { padding: 12px 10px 30px; } }
+    .sec { display: none; animation: fi .18s ease; width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden; }
     .sec.act { display: block; }
+    #t5-body { width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden; }
     @keyframes fi { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     /* CARDS & CONTROLS */
-    .card { background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.05); margin-bottom: 14px; }
+    .card { background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.05); margin-bottom: 14px; min-width: 0; max-width: 100%; }
     .subtabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
     .stab { padding: 8px 13px; border-radius: 10px; border: 1.5px solid var(--bd); background: #FFF; color: var(--mut); font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: .15s; }
     .stab:hover { border-color: #A5B4FC; color: var(--pri); }
     .stab.act { background: var(--pri); border-color: var(--pri); color: #FFF; }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--bds); background: #FFF; color: var(--tx); font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: .14s; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--bds); background: #FFF; color: var(--tx); font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: .14s; max-width: 100%; }
     .btn:hover:not(:disabled) { background: var(--alt); border-color: #94A3B8; }
     .btn:disabled { opacity: .45; cursor: not-allowed; }
     .btn-p { background: var(--pri); border-color: var(--pri); color: #FFF; }
@@ -109,14 +119,14 @@
     .btn-er { background: var(--erb); border-color: #FECACA; color: var(--er); }
     .btn-sm { padding: 5px 10px; font-size: 0.74rem; border-radius: 8px; }
 
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .bet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+    .bet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; max-width: 100%; }
     .g2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
     .g3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
     .g5 { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 9px; }
     .g12 { display: grid; grid-template-columns: 5fr 7fr; gap: 14px; align-items: start; }
     @media (max-width: 900px) { .g12, .g3, .g5 { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-    @media (max-width: 640px) { .g2, .g3, .g5, .g12 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .g2, .g3, .g5, .g12 { grid-template-columns: minmax(0, 1fr); } }
 
     .bdg { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px; font-size: 0.68rem; font-weight: 800; border: 1px solid transparent; }
     .b-kr { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; }
@@ -255,6 +265,8 @@
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       gap: 20px;
       align-items: start;
+      min-width: 0;
+      max-width: 100%;
     }
     #sec-lab .lab-card {
       background: #FFFFFF;
@@ -262,6 +274,9 @@
       border-radius: 22px;
       padding: 22px 24px;
       box-shadow: 0 1px 4px rgba(15,23,42,.05);
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: hidden;
     }
     #sec-lab .lab-sidebar {
       background: #FFFFFF;
@@ -271,9 +286,11 @@
       box-shadow: 0 1px 4px rgba(15,23,42,.05);
       position: sticky;
       top: 138px;
+      min-width: 0;
+      max-width: 100%;
     }
     @media (max-width: 1024px) {
-      #sec-lab .lab-grid { grid-template-columns: 1fr; }
+      #sec-lab .lab-grid { grid-template-columns: minmax(0, 1fr); }
       #sec-lab .lab-sidebar { position: static; }
     }
     #sec-lab .lab-card-head {
@@ -365,6 +382,9 @@
       background: rgba(238,242,255,0.65);
       border: 1px solid #C7D2FE;
       border-radius: 16px;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: hidden;
     }
     #sec-lab .lab-crit-head {
       display: flex;
@@ -617,6 +637,7 @@
     }
     #sec-lab .lab-chip {
       display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 5px;
       background: #EEF2FF;
@@ -626,6 +647,8 @@
       border-radius: 8px;
       font-size: 0.74rem;
       font-weight: 700;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     #sec-lab .lab-chip-rm {
       border: none;
@@ -784,15 +807,19 @@
       padding: 16px 18px;
       margin-bottom: 14px;
       box-shadow: 0 1px 4px rgba(15,23,42,.04);
+      min-width: 0;
+      max-width: 100%;
     }
     #sec-lab .fd-grid {
       display: grid;
       grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr);
       gap: 16px;
       align-items: start;
+      min-width: 0;
+      max-width: 100%;
     }
     @media (max-width: 980px) {
-      #sec-lab .fd-grid { grid-template-columns: 1fr; }
+      #sec-lab .fd-grid { grid-template-columns: minmax(0, 1fr); }
     }
     #sec-lab .fd-panel {
       background: #FFFFFF;
@@ -800,6 +827,13 @@
       border-radius: 18px;
       padding: 16px;
       box-shadow: 0 1px 4px rgba(15,23,42,.04);
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    @media (max-width: 640px) {
+      #sec-lab .fd-head, #sec-lab .fd-panel { padding: 11px; border-radius: 14px; }
     }
     #sec-lab .fd-sec {
       border: 1px solid #E2E8F0;
@@ -917,6 +951,14 @@
       background: #FFFFFF;
       margin-bottom: 8px;
       transition: 0.14s;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 640px) {
+      #sec-lab .fd-dcard { padding: 10px; }
     }
     #sec-lab .fd-dcard.locked {
       border-color: #4F46E5;
@@ -935,6 +977,8 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
+      min-width: 0;
+      max-width: 100%;
     }
     #sec-lab .fd-code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1005,21 +1049,26 @@
       border-radius: 18px;
       padding: 18px;
       box-shadow: 0 6px 20px rgba(79,70,229,.08);
+      min-width: 0;
+      max-width: 100%;
     }
     #sec-lab .fd-dd-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
       margin-top: 12px;
+      min-width: 0;
     }
     @media (max-width: 820px) {
-      #sec-lab .fd-dd-grid { grid-template-columns: 1fr; }
+      #sec-lab .fd-dd-grid { grid-template-columns: minmax(0, 1fr); }
     }
     #sec-lab .fd-dd-box {
       border: 1px solid #E2E8F0;
       border-radius: 14px;
       padding: 13px;
       background: #F8FAFC;
+      min-width: 0;
+      max-width: 100%;
     }
     #sec-lab .fd-dd-item {
       background: #FFFFFF;
@@ -1027,6 +1076,16 @@
       border-radius: 11px;
       padding: 10px 11px;
       margin-top: 8px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 640px) {
+      #sec-lab .fd-dd-panel { padding: 11px; border-radius: 14px; }
+      #sec-lab .fd-dd-box { padding: 9px; }
+      #fd-diag-scroll, #ifd-diag-scroll, #ifd-crit-scroll { padding-right: 0 !important; }
     }
 
     /* =====================================================================
@@ -3880,8 +3939,8 @@
           });
         } else {
           expandedHtml = `
-            <div style="margin-top:9px;padding-top:9px;border-top:1px solid #E2E8F0;font-size:0.78rem;color:#334155;line-height:1.55;">
-              <div style="margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+            <div style="margin-top:9px;padding-top:9px;border-top:1px solid #E2E8F0;font-size:0.78rem;color:#334155;line-height:1.55;min-width:0;max-width:100%;overflow-wrap:anywhere;">
+              <div style="margin-bottom:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
                 <span class="bdg b-bi">Nur Erscheinungsbild / Logik</span>
                 <span class="tx-xs mut">Für die Prüfung genügt das klinische Erscheinungsbild</span>
               </div>
@@ -3895,7 +3954,7 @@
       diagListHtml += `
         <div class="fd-dcard ${isLocked ? "locked" : ""} ${hasAnyActive && r.isExcluded ? "excl" : ""}">
           <div class="fd-dtop">
-            <div style="flex:1;min-width:210px;">
+            <div style="flex:1 1 180px;min-width:0;max-width:100%;">
               <div class="row" style="gap:6px;margin-bottom:4px;">
                 <span class="fd-code">${labEsc(displayCode)}</span>
                 <span class="bdg" style="background:${g.bg};color:${g.color};border-color:${g.bd};">${labEsc(g.short)}</span>
@@ -3904,9 +3963,9 @@
                 ${whoPill}
                 ${hasAnyActive ? `<span class="bdg b-tm">⏱️ ${labEsc(d.time)}</span>` : ""}
               </div>
-              <div class="bld" style="font-size:0.86rem;color:#0F172A;">${labEsc(d.name)}</div>
+              <div class="bld" style="font-size:0.86rem;color:#0F172A;overflow-wrap:anywhere;">${labEsc(d.name)}</div>
             </div>
-            <div class="row" style="gap:5px;flex-shrink:0;">
+            <div class="row" style="gap:5px;flex-shrink:1;max-width:100%;">
               <button type="button" data-fdexp="${labEsc(d.code)}" class="btn btn-sm" style="${isExp ? "background:#EEF2FF;border-color:#818CF8;color:#3730A3;" : ""}">${detailBtnLabel}</button>
               <button type="button" data-fdlock="${labEsc(d.code)}" class="fd-lock-btn ${isLocked ? "act" : ""}">
                 ${isLocked ? "✓ Festgelegt" : "+ Festlegen"}
@@ -4153,7 +4212,7 @@
           </div>
 
           <div class="row mb2" style="gap:6px;">
-            <input id="fd-csearch" type="text" value="${labEsc(freeIcd.critSearch)}" placeholder="🔍 Kriterium oder Symptom suchen (z. B. 2 Wochen, Wahn, Panik, Trauma)..." style="flex:1;min-width:170px;" />
+            <input id="fd-csearch" type="text" value="${labEsc(freeIcd.critSearch)}" placeholder="🔍 Kriterium oder Symptom suchen (z. B. 2 Wochen, Wahn, Panik, Trauma)..." style="flex:1 1 160px;min-width:0;" />
             <button type="button" id="fd-c-open" class="btn btn-sm">Alle auf</button>
             <button type="button" id="fd-c-close" class="btn btn-sm">Alle zu</button>
           </div>
@@ -4232,7 +4291,7 @@
             <input id="fd-dsearch" type="text" value="${labEsc(freeIcd.diagSearch)}" placeholder="🔍 Diagnosen filtern (Code, Name, Störungsgruppe)..." />
           </div>
 
-          <div id="fd-diag-scroll" style="max-height:760px;overflow-y:auto;padding-right:4px;">
+          <div id="fd-diag-scroll" style="width:100%;max-width:100%;max-height:760px;overflow-y:auto;overflow-x:hidden;padding-right:4px;">
             ${diagListHtml}
           </div>
         </div>

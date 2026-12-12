@@ -67,14 +67,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
 
   const keepOpenAfterDesktopClick = () => {
     markInsideInteraction();
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(hover: none) and (pointer: coarse)').matches
-    ) {
-      closeBarImmediate();
-    } else {
-      openBar(false);
-    }
+    openBar(false);
   };
 
   const activeProgress = activeModule
@@ -135,6 +128,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
   const mobileSheetRef = useRef<HTMLDivElement | null>(null);
   const dragStartYRef = useRef<number | null>(null);
   const dragModeRef = useRef<'pointer' | 'touch' | null>(null);
+  const sheetDragYRef = useRef<number>(0);
   const [sheetDragY, setSheetDragY] = useState(0);
   const [isDraggingSheet, setIsDraggingSheet] = useState(false);
 
@@ -142,6 +136,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
     if (!isOpen) {
       dragStartYRef.current = null;
       dragModeRef.current = null;
+      sheetDragYRef.current = 0;
       setSheetDragY(0);
       setIsDraggingSheet(false);
     }
@@ -150,6 +145,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
   const finishSheetDrag = (finalDeltaY: number) => {
     dragStartYRef.current = null;
     dragModeRef.current = null;
+    sheetDragYRef.current = 0;
     setIsDraggingSheet(false);
     setSheetDragY(0);
     if (finalDeltaY >= 48) {
@@ -161,6 +157,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     dragStartYRef.current = e.clientY;
     dragModeRef.current = 'pointer';
+    sheetDragYRef.current = 0;
     setIsDraggingSheet(true);
     setSheetDragY(0);
     try {
@@ -171,6 +168,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
   const handleGrabberPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (dragModeRef.current !== 'pointer' || dragStartYRef.current === null) return;
     const delta = Math.max(0, e.clientY - dragStartYRef.current);
+    sheetDragYRef.current = delta;
     setSheetDragY(delta);
   };
 
@@ -192,6 +190,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
     if (el && el.scrollTop > 2) return;
     dragStartYRef.current = e.touches[0].clientY;
     dragModeRef.current = 'touch';
+    sheetDragYRef.current = 0;
     setSheetDragY(0);
   };
 
@@ -201,20 +200,22 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
     const delta = e.touches[0].clientY - dragStartYRef.current;
     if (delta > 6) {
       setIsDraggingSheet(true);
+      sheetDragYRef.current = delta;
       setSheetDragY(delta);
     } else {
+      sheetDragYRef.current = 0;
       setSheetDragY(0);
     }
   };
 
   const handleSheetTouchEnd = () => {
     if (dragModeRef.current !== 'touch') return;
-    finishSheetDrag(sheetDragY);
+    finishSheetDrag(sheetDragYRef.current);
   };
 
   return (
     <div
-      className={`flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] ${
+      className={`flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-[#F8FAFC] text-[#0F172A] ${
         isModuleRoute ? 'md:h-dvh md:overflow-hidden' : ''
       }`}
     >
@@ -562,7 +563,6 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
         <div
           aria-hidden="true"
           onPointerDown={closeBarImmediate}
-          onClick={closeBarImmediate}
           className="fixed inset-0 bottom-14 z-30 bg-slate-900/20 backdrop-blur-[2px] md:hidden"
         />
       ) : null}
@@ -571,11 +571,6 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       <div
         aria-hidden={!isOpen}
         onPointerDown={(e) => {
-          if (e.target === e.currentTarget) {
-            closeBarImmediate();
-          }
-        }}
-        onClick={(e) => {
           if (e.target === e.currentTarget) {
             closeBarImmediate();
           }
@@ -589,6 +584,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
         <div
           ref={mobileSheetRef}
           data-mobile-module-sheet="true"
+          onPointerDown={() => markInsideInteraction()}
           onTouchStart={handleSheetTouchStart}
           onTouchMove={handleSheetTouchMove}
           onTouchEnd={handleSheetTouchEnd}
@@ -635,6 +631,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                     role="tab"
                     aria-selected={sub.active}
                     onClick={() => {
+                      markInsideInteraction();
                       syncedTabs.onSelectSubTab(sub.index);
                       openBar(false);
                     }}
@@ -664,6 +661,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => {
+                    markInsideInteraction();
                     syncedTabs?.onSelectTab('overview');
                     openBar(false);
                   }}
@@ -689,6 +687,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                       key={`mobile-mode-${mode.id}`}
                       type="button"
                       onClick={() => {
+                        markInsideInteraction();
                         syncedTabs?.onSelectTab(mode.id);
                         openBar(false);
                       }}
@@ -738,6 +737,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                     key={`mobile-mod-${m.id}`}
                     type="button"
                     onClick={() => {
+                      markInsideInteraction();
                       openBar(false);
                       navigate(m.route);
                     }}
@@ -763,8 +763,8 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       <main
         className={
           isModuleRoute
-            ? 'relative flex min-h-0 flex-1 flex-col pb-14 md:pb-0'
-            : 'flex-1 pb-20 md:pb-10'
+            ? 'relative flex min-h-0 w-full max-w-full min-w-0 flex-1 flex-col overflow-x-hidden pb-14 md:pb-0'
+            : 'w-full max-w-full min-w-0 flex-1 pb-20 md:pb-10'
         }
       >
         {children}

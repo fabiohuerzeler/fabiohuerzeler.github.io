@@ -58,8 +58,10 @@ body {
   background-color: #F8FAFC !important;
   color: #0F172A !important;
   -webkit-font-smoothing: antialiased;
-  overflow-x: clip !important;
+  width: 100% !important;
   max-width: 100% !important;
+  overflow-x: hidden !important;
+  overflow-x: clip !important;
 }
 
 h1,
@@ -76,9 +78,12 @@ main,
 .app-main,
 .container,
 .wrap {
-  max-width: 1920px !important;
+  max-width: min(1920px, 100%) !important;
   width: 100% !important;
+  min-width: 0 !important;
   box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  overflow-x: clip !important;
   margin-left: auto !important;
   margin-right: auto !important;
   padding: 16px 16px 36px !important;
@@ -227,6 +232,15 @@ select {
   border: 1px solid #CBD5E1 !important;
   border-radius: 10px !important;
   min-height: 40px;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+select {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
 }
 
 input:focus,
@@ -526,9 +540,29 @@ nav[data-zhaw-hoisted-subtabs="1"],
 .node-card,
 .mm-card,
 .block-section,
+.fd-head,
+.fd-panel,
+.fd-dcard,
+.fd-dd-panel,
+.fd-dd-box,
+.fd-dd-item,
+.ifd-wrap,
+.ifd-who-box,
+.ifd-who-box > *,
+.ifd-group,
+.ifd-spec-box,
+.ifd-ref-card,
+.ifd-banner,
+.lab-card,
+.lab-sidebar,
+.lab-crit-panel,
 .studio-grid > *,
 .case-layout > *,
 .lab-grid > *,
+.fd-grid > *,
+.fd-dd-grid > *,
+.ifd-overview-grid > *,
+.ifd-ref-cols > *,
 .grid-2 > *,
 .grid-blocks > *,
 .kachel-grid > *,
@@ -547,6 +581,7 @@ nav[data-zhaw-hoisted-subtabs="1"],
 .bet,
 .row {
   min-width: 0;
+  max-width: 100%;
 }
 
 @media (max-width: 640px) {
@@ -580,6 +615,11 @@ nav[data-zhaw-hoisted-subtabs="1"],
   .studio-grid,
   .case-layout,
   .lab-grid,
+  .fd-grid,
+  .fd-dd-grid,
+  .ifd-overview-grid,
+  .ifd-ref-cols,
+  .ifd-filter-bar,
   .wandel-grid,
   .matrix-slots,
   .g2,

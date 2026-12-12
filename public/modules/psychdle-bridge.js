@@ -517,7 +517,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css';
+    themeLink.href = '/modules/zhaw-theme.css?v=8';
     document.head.appendChild(themeLink);
   }
 

@@ -270,15 +270,15 @@ export function ModulePage({ moduleId }: ModulePageProps) {
     const bootTab = savedTab !== 'overview' ? savedTab : firstModeId;
     const savedSub = readSavedSubTab(mod.id, bootTab);
     const subParam = savedSub !== null ? `&sub=${savedSub}` : '';
-    return `${mod.iframeSrc}?tab=${encodeURIComponent(bootTab)}${subParam}`;
+    return `${mod.iframeSrc}?tab=${encodeURIComponent(bootTab)}${subParam}&v=8`;
   }, [mod.id, mod.iframeSrc, firstModeId, iframeVersion]);
 
   return (
     <div
       className={
         activeTab === 'overview'
-          ? 'flex min-h-[calc(100dvh-3.5rem)] flex-col bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1 md:overflow-y-auto'
-          : 'flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1'
+          ? 'flex min-h-[calc(100dvh-3.5rem)] w-full max-w-full min-w-0 flex-col overflow-x-hidden bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1 md:overflow-y-auto'
+          : 'flex h-[calc(100dvh-3.5rem)] w-full max-w-full min-w-0 flex-col overflow-hidden bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1'
       }
     >
       {/* Unified ZHAW Subject Overview ("Was möchtest du heute trainieren?") */}
@@ -480,10 +480,15 @@ export function ModulePage({ moduleId }: ModulePageProps) {
         src={initialIframeSrc}
         onLoad={handleIframeLoad}
         title={`${mod.title} – ${mod.subtitle}`}
+        style={
+          activeTab === 'overview'
+            ? undefined
+            : { width: '1px', minWidth: '100%', maxWidth: '100%' }
+        }
         className={
           activeTab === 'overview'
             ? 'hidden'
-            : 'min-h-0 w-full flex-1 border-0 bg-[#F8FAFC]'
+            : 'min-h-0 flex-1 border-0 bg-[#F8FAFC]'
         }
       />
     </div>
