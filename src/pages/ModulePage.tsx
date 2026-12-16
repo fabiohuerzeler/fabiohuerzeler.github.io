@@ -270,7 +270,7 @@ export function ModulePage({ moduleId }: ModulePageProps) {
     const bootTab = savedTab !== 'overview' ? savedTab : firstModeId;
     const savedSub = readSavedSubTab(mod.id, bootTab);
     const subParam = savedSub !== null ? `&sub=${savedSub}` : '';
-    return `${mod.iframeSrc}?tab=${encodeURIComponent(bootTab)}${subParam}&v=14`;
+    return `${mod.iframeSrc}?tab=${encodeURIComponent(bootTab)}${subParam}&v=15`;
   }, [mod.id, mod.iframeSrc, firstModeId, iframeVersion]);
 
   return (

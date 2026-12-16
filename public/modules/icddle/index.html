@@ -2443,7 +2443,14 @@
     if (S.cSub==="lines") rLines(); else if (S.cSub==="cluster") rCluster(); else rF1Into("t3b");
   }
 
+  function restoreWinScroll(y) {
+    if ((window.scrollY || document.documentElement.scrollTop || 0) !== y) {
+      try { window.scrollTo({ top: y, behavior: "instant" }); } catch { window.scrollTo(0, y); }
+    }
+  }
+
   function rLines() {
+    const prevY = window.scrollY || document.documentElement.scrollTop || 0;
     const b=document.getElementById("t3b"), cnt=Object.keys(lg.lnk).length, h=lg.ev?lg.l.filter(x=>lg.lnk[x.id]===x.id).length:0;
     b.innerHTML = `<div class="card">
       ${window.zhawTaskNav({ prevId: "lg-prev", skipId: "lg-skip", shuffleId: "lg-shuf", canPrev: lgIdx > 0, canSkip: true, label: `Runde ${lgIdx + 1}` })}
@@ -2462,6 +2469,7 @@
       </div>
       <div class="bet mt3">${lg.ev?`<strong class="tx-sm" style="color:${h===6?"var(--ok)":"var(--wn)"};">Ergebnis: ${h}/6 richtig!</strong><button id="lnx" class="btn btn-ok">Neue Runde →</button>`:`<span class="tx-xs mut">Alle 6 verbinden und prüfen.</span><button id="lck" ${cnt<6?"disabled":""} class="btn btn-p">✓ Prüfen</button>`}</div>
     </div>`;
+    restoreWinScroll(prevY);
     const lgPrev=document.getElementById("lg-prev"); if (lgPrev) lgPrev.onclick=()=>{ if (lgIdx>0) { lgIdx--; lg=lgHist[lgIdx]; rLines(); } };
     const lgSkip=document.getElementById("lg-skip"); if (lgSkip) lgSkip.onclick=()=>{ if (lgIdx<lgHist.length-1) { lgIdx++; lg=lgHist[lgIdx]; } else { initLg(); } rLines(); };
     const lgShuf=document.getElementById("lg-shuf"); if (lgShuf) lgShuf.onclick=()=>{ initLg(); rLines(); toast("Neue Paare gemischt 🔀"); };
@@ -2500,6 +2508,7 @@
   }
 
   function rCluster() {
+    const prevY = window.scrollY || document.documentElement.scrollTop || 0;
     const b=document.getElementById("t3b"), rem=clg.it.filter(x=>!x.ok);
     const cols=[{k:"A",t:"Cluster A: sonderbar/exzentrisch (3)",bg:"#EEF2FF",bd:"#C7D2FE",c:"#4F46E5"},{k:"B",t:"Cluster B: dramatisch/emotional (4)",bg:"#FDF2F8",bd:"#FBCFE8",c:"#DB2777"},{k:"C",t:"Cluster C: ängstlich/vermeidend (3)",bg:"#ECFDF5",bd:"#A7F3D0",c:"#059669"}];
     b.innerHTML = `<div class="card">
@@ -2510,6 +2519,7 @@
         <div class="bld tx-xs mb2" style="color:${col.c};">${col.t}</div>
         ${clg.it.filter(x=>x.ok&&x.c===col.k).map(h=>`<div style="background:#FFF;border:1px solid var(--bd);padding:6px 9px;border-radius:8px;" class="tx-xs bld">✓ ${h.t}</div>`).join("")}
       </div>`).join("")}</div></div>`;
+    restoreWinScroll(prevY);
     document.getElementById("clr").onclick=()=>{ initCl(); rCluster(); };
     b.querySelectorAll("[data-cc]").forEach(el=>{ el.onclick=()=>{ clg.sel=clg.sel===el.dataset.cc?null:el.dataset.cc; rCluster(); }; el.ondragstart=e=>{ e.dataTransfer.setData("text/plain",el.dataset.cc); clg.sel=el.dataset.cc; }; });
     b.querySelectorAll("[data-cz]").forEach(z=>{ z.ondragover=e=>{ e.preventDefault(); z.classList.add("over"); }; z.ondragleave=()=>z.classList.remove("over"); z.ondrop=e=>{ e.preventDefault(); z.classList.remove("over"); putCl(e.dataTransfer.getData("text/plain"),z.dataset.cz); }; z.onclick=()=>{ if (clg.sel) putCl(clg.sel,z.dataset.cz); }; });
@@ -2541,6 +2551,7 @@
   }
 
   function rDuel() {
+    const prevY = window.scrollY || document.documentElement.scrollTop || 0;
     if (!S.dOrd.length||S.dOrd.length!==DUELS.length) { S.dOrd=shuf(DUELS.map((_,i)=>i)); S.dIdx=0; S.dSc=0; S.dAns=null; saveS(); }
     const b=document.getElementById("t4b");
     if (S.dIdx>=DUELS.length) {
@@ -2567,6 +2578,7 @@
         <div class="g2 mt3">${q.o.map(c=>{ const d=CMAP[c]; return d?`<div style="background:var(--alt);border:1px solid var(--bd);padding:10px;border-radius:9px;"><div class="tx-xs bld">${d.code} · ${d.name}</div><p class="tx-xs mut mt2">${d.summary}</p></div>`:""; }).join("")}</div>
         <div class="row mt3" style="justify-content:flex-end;"><button id="dnx" class="btn btn-p">Nächstes Duell →</button></div>`:""}
     </div>`;
+    restoreWinScroll(prevY);
     const dPrev=document.getElementById("d-prev"); if (dPrev) dPrev.onclick=()=>{ if (S.dIdx>0) { S.dIdx--; S.dAns=null; saveS(); rDuel(); } };
     const dSkip=document.getElementById("d-skip"); if (dSkip) dSkip.onclick=()=>{ if (S.dIdx<DUELS.length-1) { S.dIdx++; S.dAns=null; saveS(); rDuel(); } };
     const doShufDuel=()=>{ const cur=S.dOrd[S.dIdx]; S.dOrd=window.zhawShuffleInPlace?window.zhawShuffleInPlace(S.dOrd.slice(),cur):shuf(DUELS.map((_,i)=>i)); S.dIdx=0; S.dSc=0; S.dAns=null; saveS(); rDuel(); toast("Duelle gemischt 🔀"); };
@@ -2924,7 +2936,7 @@
         const id = row.dataset.labDiag;
         if (labRun.selectedIds.has(id)) labRun.selectedIds.delete(id);
         else labRun.selectedIds.add(id);
-        rT5Lab();
+        rT5LabCases();
       };
     });
   }
@@ -3812,17 +3824,26 @@
   function rT5Lab() {
     const sec = document.getElementById("sec-lab");
     const sub = S.labSub === "free" ? "free" : S.labSub === "full" ? "full" : "cases";
-    sec.innerHTML = `
-      <div class="subtabs">
-        <button id="t5-cases" class="stab ${sub === "cases" ? "act" : ""}">🩺 60 Diagnose-Fälle</button>
-        <button id="t5-free" class="stab ${sub === "free" ? "act" : ""}">🔍 Freie Diagnose (60)</button>
-        <button id="t5-full" class="stab ${sub === "full" ? "act" : ""}">📖 ICD-10 Voll-Diagnostik (F00–F99)</button>
-      </div>
-      <div id="t5-body"></div>
-    `;
-    document.getElementById("t5-cases").onclick = () => { S.labSub = "cases"; saveS(); rT5Lab(); };
-    document.getElementById("t5-free").onclick = () => { S.labSub = "free"; saveS(); rT5Lab(); };
-    document.getElementById("t5-full").onclick = () => { S.labSub = "full"; saveS(); rT5Lab(); };
+    if (!document.getElementById("t5-body")) {
+      sec.innerHTML = `
+        <div class="subtabs">
+          <button id="t5-cases" class="stab ${sub === "cases" ? "act" : ""}">🩺 60 Diagnose-Fälle</button>
+          <button id="t5-free" class="stab ${sub === "free" ? "act" : ""}">🔍 Freie Diagnose (60)</button>
+          <button id="t5-full" class="stab ${sub === "full" ? "act" : ""}">📖 ICD-10 Voll-Diagnostik (F00–F99)</button>
+        </div>
+        <div id="t5-body"></div>
+      `;
+      document.getElementById("t5-cases").onclick = () => { S.labSub = "cases"; saveS(); rT5Lab(); };
+      document.getElementById("t5-free").onclick = () => { S.labSub = "free"; saveS(); rT5Lab(); };
+      document.getElementById("t5-full").onclick = () => { S.labSub = "full"; saveS(); rT5Lab(); };
+    } else {
+      const bCases = document.getElementById("t5-cases");
+      const bFree = document.getElementById("t5-free");
+      const bFull = document.getElementById("t5-full");
+      if (bCases) bCases.className = "stab" + (sub === "cases" ? " act" : "");
+      if (bFree) bFree.className = "stab" + (sub === "free" ? " act" : "");
+      if (bFull) bFull.className = "stab" + (sub === "full" ? " act" : "");
+    }
 
     if (sub === "full") {
       if (typeof window.renderIcd10FullTool === "function") {
@@ -4653,14 +4674,14 @@
 
     document.getElementById("labHintBtn").onclick = () => {
       labRun.showHint = !labRun.showHint;
-      rT5Lab();
+      rT5LabCases();
     };
 
     sec.querySelectorAll("[data-lab-rm]").forEach(btn => {
       btn.onclick = () => {
         if (labRun.checkedStage1) return;
         labRun.selectedIds.delete(btn.dataset.labRm);
-        rT5Lab();
+        rT5LabCases();
       };
     });
 
@@ -4681,7 +4702,7 @@
     };
 
     if (wasSearchFocused && searchInp) {
-      searchInp.focus();
+      searchInp.focus({ preventScroll: true });
       if (selStart !== null) searchInp.setSelectionRange(selStart, selStart);
     }
 
@@ -4710,7 +4731,7 @@
           if (d) labRun.openGroups.add(d.group);
         });
         saveS();
-        rT5Lab();
+        rT5LabCases();
       };
     }
 
@@ -4733,7 +4754,7 @@
           hit(false);
         }
         saveS();
-        rT5Lab();
+        rT5LabCases();
       };
     });
 

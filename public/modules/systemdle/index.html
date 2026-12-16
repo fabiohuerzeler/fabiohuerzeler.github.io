@@ -2482,7 +2482,7 @@
       render();
       const next = document.getElementById(inputId);
       if (next) {
-        next.focus();
+        next.focus({ preventScroll: true });
         if (pos !== null && typeof next.setSelectionRange === "function") {
           next.setSelectionRange(pos, pos);
         }
@@ -2492,6 +2492,18 @@
     function render() {
       const root = document.getElementById("app");
       if (!root) return;
+      const sameTab = root.dataset.renderedTab === S.tab;
+      const prevWinY = sameTab ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
+      const groupScrolls = new Map();
+      if (sameTab) {
+        root.querySelectorAll(".lab-group").forEach(grp => {
+          const hd = grp.querySelector(".lab-group-hd");
+          const bd = grp.querySelector(".lab-group-body");
+          if (hd && bd && bd.scrollTop > 0) {
+            groupScrolls.set(hd.textContent.trim(), bd.scrollTop);
+          }
+        });
+      }
       let html = "";
       if (S.tab === "tab1") html = renderTab1();
       else if (S.tab === "tab2") html = renderTab2();
@@ -2499,6 +2511,22 @@
       else if (S.tab === "tab4") html = renderTab4();
       else html = renderTab5();
       root.innerHTML = html;
+      root.dataset.renderedTab = S.tab;
+      if (sameTab) {
+        if (groupScrolls.size > 0) {
+          root.querySelectorAll(".lab-group").forEach(grp => {
+            const hd = grp.querySelector(".lab-group-hd");
+            const bd = grp.querySelector(".lab-group-body");
+            if (hd && bd) {
+              const key = hd.textContent.trim();
+              if (groupScrolls.has(key)) bd.scrollTop = groupScrolls.get(key);
+            }
+          });
+        }
+        if ((window.scrollY || document.documentElement.scrollTop || 0) !== prevWinY) {
+          try { window.scrollTo({ top: prevWinY, behavior: "instant" }); } catch { window.scrollTo(0, prevWinY); }
+        }
+      }
     }
 
     loadState();

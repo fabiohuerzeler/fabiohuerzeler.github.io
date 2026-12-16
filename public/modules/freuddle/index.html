@@ -3655,6 +3655,7 @@ function initMatchRound() {
 }
 
 function renderMatchBoard() {
+  const prevWinY = window.scrollY || document.documentElement.scrollTop || 0;
   const navEl = document.getElementById('match-nav');
   if (navEl) {
     navEl.innerHTML = window.zhawTaskNav({
@@ -3698,6 +3699,9 @@ function renderMatchBoard() {
     </div>`;
   }).join('');
 
+  if ((window.scrollY || document.documentElement.scrollTop || 0) !== prevWinY) {
+    try { window.scrollTo({ top: prevWinY, behavior: 'instant' }); } catch { window.scrollTo(0, prevWinY); }
+  }
   setTimeout(drawMatchLines, 20);
 }
 
@@ -3841,6 +3845,7 @@ function stepSortDeck(delta) {
 }
 
 function renderSortBoard() {
+  const prevWinY = window.scrollY || document.documentElement.scrollTop || 0;
   const keys = sortDeckKeys;
   const dIdx = keys.indexOf(sortCurrentDeckKey);
   const navEl = document.getElementById('sort-nav');
@@ -3884,6 +3889,10 @@ function renderSortBoard() {
       <div class="sort-bucket-items">${bCards.map(renderCard).join('')}</div>
     </div>`;
   }).join('');
+
+  if ((window.scrollY || document.documentElement.scrollTop || 0) !== prevWinY) {
+    try { window.scrollTo({ top: prevWinY, behavior: 'instant' }); } catch { window.scrollTo(0, prevWinY); }
+  }
 }
 
 function dragSortCard(ev, cid) {
@@ -5237,6 +5246,10 @@ function resetCases() {
 function renderCaseLab() {
   ensureB2State();
   const body = document.getElementById('case-body');
+  const prevWinY = window.scrollY || document.documentElement.scrollTop || 0;
+  const prevSheetEl = body ? body.querySelector('.sheet-box') : null;
+  const prevSheetTop = prevSheetEl ? prevSheetEl.scrollTop : 0;
+  const prevCaseKey = body ? body.dataset.caseRenderedKey : null;
   const total = CASES.length;
   const doneCnt = state.caseDoneIds.length;
   const pct = Math.round((doneCnt / total) * 100);
@@ -5246,6 +5259,7 @@ function renderCaseLab() {
     document.getElementById('case-progress-text').textContent = `Alle ${total} Fälle abgeschlossen!`;
     document.getElementById('case-st1-pill').className = 'stage-pill done';
     document.getElementById('case-st2-pill').className = 'stage-pill done';
+    body.dataset.caseRenderedKey = 'done';
     body.innerHTML = `<div class="feedback-box ok">
       <strong>Glückwunsch!</strong> Du hast alle ${total} klinisch-theoretischen Fälle sequenziell in beiden Stufen bearbeitet.
       <div class="action-row"><button class="btn btn-primary" onclick="resetCases()">Falllabor nochmals von Fall 1 starten</button></div>
@@ -5254,6 +5268,8 @@ function renderCaseLab() {
   }
 
   const cs = CASES[getCaseOrder()[state.caseIdx]];
+  const curCaseKey = String(cs.id);
+  const sameCase = prevCaseKey === curCaseKey;
   const s2Count = cs.stage2.length;
   const s2DoneCount = Object.keys(caseStage2Answered).length;
   const allS2Done = caseStage1Done && s2DoneCount === s2Count;
@@ -5382,13 +5398,21 @@ function renderCaseLab() {
       </div>
     </div>
   `;
+  body.dataset.caseRenderedKey = curCaseKey;
+  if (sameCase) {
+    const nextSheetEl = body.querySelector('.sheet-box');
+    if (nextSheetEl) nextSheetEl.scrollTop = prevSheetTop;
+    if ((window.scrollY || document.documentElement.scrollTop || 0) !== prevWinY) {
+      try { window.scrollTo({ top: prevWinY, behavior: 'instant' }); } catch { window.scrollTo(0, prevWinY); }
+    }
+  }
 }
 
 function updateCaseSearch(val) {
   caseSearchTerm = val;
   renderCaseLab();
   const inp = document.getElementById('case-sheet-search');
-  if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+  if (inp) { inp.focus({ preventScroll: true }); inp.setSelectionRange(val.length, val.length); }
 }
 
 function toggleCaseBlock(bid) {

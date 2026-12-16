@@ -696,28 +696,219 @@
    * 2. DATEN: 22 ABGRENZUNGS-DUELLE (TAB 3)
    ***************************************************************************/
   const DUELS = [
-    { pair:"Gehemmt (15, S) vs. Verlangsamt (16, F)", quote:"«Das Denken fällt mir schwer wie gegen einen zähen Widerstand.» Im Gespräch antwortet sie jedoch völlig flüssig und im normalen Tempo.", opts:[15,16], ans:15, why:"Subjektiv gebremstes Denken bei flüssiger Sprache ist rein «Gehemmt (15, S)», nicht «Verlangsamt (16, F)»." },
-    { pair:"Gehemmt (15, S) vs. Verlangsamt (16, F)", quote:"Nach jeder Frage vergehen mehrere Sekunden, bis der Patient extrem schleppend antwortet. Er selbst gibt an, sein Denken sei «ganz normal».", opts:[15,16], ans:16, why:"Beobachtbar reduziertes Denktempo ist «Verlangsamt (16, F)»." },
-    { pair:"Antriebsgehemmt (81) vs. Antriebsarm (80) vs. Vitalgefühle (62)", quote:"«Ich möchte mich wirklich gerne mit Freunden treffen, aber es kostet mich einfach enorme Überwindung, aufzustehen.»", opts:[81,80,62], ans:81, why:"Intentionalität ist erhalten («möchte gerne»), Umsetzung blockiert → «Antriebsgehemmt (81, S)»." },
-    { pair:"Antriebsgehemmt (81) vs. Antriebsarm (80) vs. Vitalgefühle (62)", quote:"«Ich fühle mich körperlich völlig ausgelaugt, bleischwer und ohne jede Lebenskraft.»", opts:[81,80,62], ans:62, why:"Körpernahes Gefühl von Kraftlosigkeit/Schlappheit → «Störung der Vitalgefühle (62, S)»." },
-    { pair:"Antriebsgehemmt (81) vs. Antriebsarm (80) vs. Vitalgefühle (62)", quote:"Der Patient sitzt reglos auf Station, hat keinerlei Interesse an irgendetwas und ergreift von sich aus keine Initiative mehr.", opts:[81,80,62], ans:80, why:"Mangel an Energie, Interesse und Initiative → «Antriebsarm (80, SF)»." },
-    { pair:"Affektarm (61) vs. Gefühl der Gefühllosigkeit (60) vs. Affektstarr (79)", quote:"«Selbst wenn meine Kinder mich umarmen, spüre ich innerlich überhaupt nichts mehr – nur völlige Leere.»", opts:[61,60,79], ans:60, why:"Subjektiv erlebter Gefühlsverlust → «Gefühl der Gefühllosigkeit (60, S)»." },
-    { pair:"Affektarm (61) vs. Gefühl der Gefühllosigkeit (60) vs. Affektstarr (79)", quote:"Im Gespräch zeigt die Patientin kaum Mimik oder Gestik; ihr sichtbares Gefühlsspektrum ist deutlich vermindert.", opts:[61,60,79], ans:61, why:"Beobachtbar verminderte Anzahl gezeigter Affekte → «Affektarm (61, F)»." },
-    { pair:"Affektarm (61) vs. Gefühl der Gefühllosigkeit (60) vs. Affektstarr (79)", quote:"Trotz humorvoller, trauriger und neutraler Themen bleibt der Gesichtsausdruck unverändert und schwingt emotional nicht mit.", opts:[61,60,79], ans:79, why:"Verminderte Modulations-/Schwingungsfähigkeit trotz Anregung → «Affektstarr (79, F)»." },
-    { pair:"Auffassungsstörungen (9) vs. Vorbeireden (23)", quote:"Auf die Frage nach dem Sprichwort «Der Apfel fällt nicht weit vom Stamm» sagt er wörtlich: «Weil der Baum dort steht.»", opts:[9,23], ans:9, why:"Konkretismus (wörtliches Verstehen von Sprichwörtern) = «Auffassungsstörungen (9, SF)»." },
-    { pair:"Auffassungsstörungen (9) vs. Vorbeireden (23)", quote:"Auf «Wie lange sind Sie schon hier?» wiederholt er korrekt: «Sie fragen, wie lange ich hier bin – gestern war das Wetter sonnig.»", opts:[9,23], ans:23, why:"Frage nachweislich verstanden, Antwort ohne Zusammenhang = «Vorbeireden (23, F)»." },
-    { pair:"Konfabulationen (13) vs. Paramnesien (14)", quote:"Auf die Frage nach gestern erzählt er überzeugt von einem Restaurantbesuch; 10 Minuten später behauptet er ebenso überzeugt, er sei im Kino gewesen.", opts:[13,14], ans:13, why:"Wechselnde erfundene Angaben füllen Erinnerungslücken = «Konfabulationen (13, F)» (setzt 12 voraus)." },
-    { pair:"Örtliche Orientierung (6) vs. Gedächtnisstörungen (12)", quote:"Sie weiss korrekt, dass sie im Spital Zürich ist, findet aber den Weg vom Speisesaal zurück in ihr Zimmer nicht mehr.", opts:[6,12], ans:12, why:"AMDP-Spezialregel: Sich im Raum nicht zurechtfinden (Raumorientierungsstörung) gehört zu «Gedächtnisstörungen (12, SF)»!" },
-    { pair:"Grübeln (20) vs. Zwangsdenken (30) vs. Gedankendrängen (21) vs. Gedankeneingebung (57)", quote:"«Mir schiessen pausenlos so viele verschiedene Gedanken gleichzeitig durch den Kopf, ich kann sie nicht ordnen.»", opts:[20,30,21,57], ans:21, why:"Subjektiver Druck vieler nicht ordbarer Einfälle = «Gedankendrängen (21, S)»." },
-    { pair:"Grübeln (20) vs. Zwangsdenken (30) vs. Gedankendrängen (21) vs. Gedankeneingebung (57)", quote:"«Fremde senden mir per Funk böse Sätze direkt ins Gehirn – das sind gar nicht meine eigenen Gedanken.»", opts:[20,30,21,57], ans:57, why:"Von aussen gemachte Gedanken = «Gedankeneingebung (57, S)» (Ich-Störung)." },
-    { pair:"Wahnstimmung (33) vs. Wahnwahrnehmung (34) vs. Illusionen (47)", quote:"«Etwas Unheimliches liegt in der Luft, alle schauen komisch – ich weiss nicht was, aber bald passiert etwas.»", opts:[33,34,47], ans:33, why:"Diffuse Gespanntheit im Vorfeld ohne festen Inhalt = «Wahnstimmung (33, S)»." },
-    { pair:"Wahnstimmung (33) vs. Wahnwahrnehmung (34) vs. Illusionen (47)", quote:"Er sieht korrekt ein rotes Auto vor dem Haus und weiss sofort unkorrigierbar: «Das ist das Signal für meine Verhaftung.»", opts:[33,34,47], ans:34, why:"Reale Wahrnehmung korrekt erkannt + wahnhafte Eigenbedeutung = «Wahnwahrnehmung (34, S)»." },
-    { pair:"Derealisation (53) vs. Depersonalisation (54)", quote:"«Die ganze Stadt und mein Zimmer wirken wie eine fremde Theaterkulisse, irgendwie gar nicht echt.»", opts:[53,54], ans:53, why:"Umwelt/Realität wirkt fremd = «Derealisation (53, S)»." },
-    { pair:"Innerlich unruhig (69) vs. Motorisch unruhig (83) vs. Antriebsgesteigert (82)", quote:"Sie sitzt äusserlich ganz ruhig da, fühlt sich aber innerlich total angespannt, «wie nach zehn Tassen Kaffee».", opts:[69,83,82], ans:69, why:"Rein subjektive innere Anspannung ohne sichtbare Motorik = «Innerlich unruhig (69, S)»." },
-    { pair:"Parathymie (76) vs. Affektlabil (77) vs. Affektinkontinent (78)", quote:"Schon bei der kleinsten freundlichen Frage schiesst ein heftiger Weinkrampf ein, den der Patient überhaupt nicht bremsen kann.", opts:[76,77,78], ans:78, why:"Überschiessender, nicht beherrschbarer Affekt bei geringstem Anstoss = «Affektinkontinent (78, SF)»." },
-    { pair:"Parathymie (76) vs. Affektlabil (77) vs. Affektinkontinent (78)", quote:"Während der Patient vom plötzlichen Tod seines geliebten Bruders berichtet, lacht er laut und fröhlich auf.", opts:[76,77,78], ans:76, why:"Gefühlsausdruck und berichteter Erlebnisinhalt stimmen nicht überein = «Parathymie (76, F)»." },
-    { pair:"Mangel an Krankheitsgefühl (97) vs. Mangel an Krankheitseinsicht (98)", quote:"«Ich weiss, dass ich Stimmen höre und völlig erschöpft bin, aber ich bin nicht psychisch krank – das sind echte Strahlen!»", opts:[97,98], ans:98, why:"Beschwerden werden nicht als Ausdruck einer psychischen Erkrankung eingeordnet = «Mangel an Krankheitseinsicht (98, S)»." },
-    { pair:"Suizidalität (95) vs. Selbstbeschädigung (96)", quote:"«Wenn der innere Druck zu gross wird, schneide ich mich am Arm – sterben will ich nicht, es geht nur um Spannungsabbau.»", opts:[95,96], ans:96, why:"Absichtliche Selbstverletzung ohne Suizidabsicht = «Selbstbeschädigung (96, SF)»." }
+    {
+      pair:"Gehemmt (15, S) vs. Verlangsamt (16, F)",
+      quote:"«Das Denken fällt mir schwer wie gegen einen zähen Widerstand.» Im Gespräch antwortet sie jedoch völlig flüssig und im normalen Tempo.",
+      opts:[15,16], ans:15,
+      why:"Entscheidend ist die Datenquelle: Sie erlebt ihr Denken subjektiv als gebremst («gegen zähen Widerstand»), spricht aber äusserlich normal schnell → 15. Gehemmt (S).",
+      wrongWhy:{
+        16:"Verlangsamt (F) erfordert ein beobachtbar verzögertes oder schleppendes Sprech-/Denktempo – sie antwortet hier aber völlig flüssig im Normaltempo."
+      }
+    },
+    {
+      pair:"Gehemmt (15, S) vs. Verlangsamt (16, F)",
+      quote:"Nach jeder Frage vergehen mehrere Sekunden, bis der Patient extrem schleppend antwortet. Er selbst gibt an, sein Denken sei «ganz normal».",
+      opts:[15,16], ans:16,
+      why:"Beobachtbar lange Antwortlatenzen und extrem schleppendes Sprechen sind ein Fremdbefund (F) → 16. Verlangsamt (F).",
+      wrongWhy:{
+        15:"Gehemmt (S) setzt ein subjektives Bremsgefühl voraus – der Patient erlebt sein Denken hier aber selbst als «ganz normal»."
+      }
+    },
+    {
+      pair:"Antriebsgehemmt (81) vs. Antriebsarm (80) vs. Vitalgefühle (62)",
+      quote:"«Ich möchte mich wirklich gerne mit Freunden treffen, aber es kostet mich einfach enorme Überwindung, aufzustehen.»",
+      opts:[81,80,62], ans:81,
+      why:"Die Intentionalität ist erhalten («möchte gerne»), nur der Start wird subjektiv als blockiert erlebt («enorme Überwindung») → 81. Antriebsgehemmt (S).",
+      wrongWhy:{
+        80:"Antriebsarm (SF) beschreibt einen generellen Mangel an Energie, Interesse und Initiative – hier ist der Wunsch («möchte gerne») aber klar erhalten.",
+        62:"Störung der Vitalgefühle (S) meint körpernahe Kraftlosigkeit/Schwäche («bleischwer»), nicht eine Startblockade trotz erhaltenem Wunsch."
+      }
+    },
+    {
+      pair:"Antriebsgehemmt (81) vs. Antriebsarm (80) vs. Vitalgefühle (62)",
+      quote:"«Ich fühle mich körperlich völlig ausgelaugt, bleischwer und ohne jede Lebenskraft.»",
+      opts:[81,80,62], ans:62,
+      why:"Im Vordergrund steht das leibnahe, körperlich empfundene Gefühl von Schwäche und fehlender Frische («bleischwer», «ohne Lebenskraft») → 62. Störung der Vitalgefühle (S).",
+      wrongWhy:{
+        81:"Antriebsgehemmt (S) beschreibt eine subjektive Blockade beim Handlungsbeginn trotz Wunsch – hier geht es rein um körperliche Erschöpfung.",
+        80:"Antriebsarm (SF) betrifft fehlende Eigeninitiative und Aktivität, nicht primär das subjektive Körpergefühl fehlender Lebenskraft."
+      }
+    },
+    {
+      pair:"Antriebsgehemmt (81) vs. Antriebsarm (80) vs. Vitalgefühle (62)",
+      quote:"Der Patient sitzt reglos auf Station, hat keinerlei Interesse an irgendetwas und ergreift von sich aus keine Initiative mehr.",
+      opts:[81,80,62], ans:80,
+      why:"Es fehlen gleichzeitig Initiative, Interesse und beobachtbare Aktivität («reglos», «keinerlei Interesse») → 80. Antriebsarm (SF).",
+      wrongWhy:{
+        81:"Antriebsgehemmt (S) setzt erhaltenen Wunsch/Intentionalität bei subjektivem Bremsgefühl voraus – hier besteht gar kein Interesse mehr.",
+        62:"Störung der Vitalgefühle (S) ist ein rein subjektives Körpergefühl (Schlappheit/Schwäche) und kein beobachtbares regloses Verhalten."
+      }
+    },
+    {
+      pair:"Affektarm (61) vs. Gefühl der Gefühllosigkeit (60) vs. Affektstarr (79)",
+      quote:"«Selbst wenn meine Kinder mich umarmen, spüre ich innerlich überhaupt nichts mehr – nur völlige Leere.»",
+      opts:[61,60,79], ans:60,
+      why:"Die Patientin schildert subjektiv den schmerzhaft erlebten Verlust eigener Gefühle («spüre innerlich nichts mehr») → 60. Gefühl der Gefühllosigkeit (S).",
+      wrongWhy:{
+        61:"Affektarm (F) ist ein reiner Fremdbefund über den sichtbaren Gefühlsausdruck (Mimik/Gestik), nicht über das innere Erleben.",
+        79:"Affektstarr (F) beurteilt von aussen fehlendes emotionales Mitschwingen im Gespräch – hier geht es um das subjektive Innenleben (S)."
+      }
+    },
+    {
+      pair:"Affektarm (61) vs. Gefühl der Gefühllosigkeit (60) vs. Affektstarr (79)",
+      quote:"Im Gespräch zeigt die Patientin kaum Mimik oder Gestik; ihr sichtbares Gefühlsspektrum ist deutlich vermindert.",
+      opts:[61,60,79], ans:61,
+      why:"Im Fremdbefund (F) ist die Anzahl bzw. Breite der gezeigten Affekte vermindert («kaum Mimik/Gestik», «vermindertes Gefühlsspektrum») → 61. Affektarm (F).",
+      wrongWhy:{
+        60:"Gefühl der Gefühllosigkeit (S) erfordert eine subjektive Angabe über innere Leere – hier wird nur der äusserlich sichtbare Ausdruck beschrieben.",
+        79:"Affektstarr (F) meint fehlendes Mitschwingen bei Themenwechseln (Verharren in einer Stimmung), nicht bloss eine generell kleine Affektpalette."
+      }
+    },
+    {
+      pair:"Affektarm (61) vs. Gefühl der Gefühllosigkeit (60) vs. Affektstarr (79)",
+      quote:"Trotz humorvoller, trauriger und neutraler Themen bleibt der Gesichtsausdruck unverändert und schwingt emotional nicht mit.",
+      opts:[61,60,79], ans:79,
+      why:"Schlüsselmerkmal ist die fehlende Modulationsfähigkeit: Der Ausdruck passt sich wechselnden Reizen (humorvoll/traurig) nicht an → 79. Affektstarr (F).",
+      wrongWhy:{
+        61:"Affektarm (F) beschreibt eine generell kleine Zahl gezeigter Affekte – hier wird gezielt das fehlende Mitschwingen bei Themenwechseln geprüft.",
+        60:"Gefühl der Gefühllosigkeit (S) ist das subjektive Erleben innerer Leere, nicht der von aussen beobachtete Gesichtsausdruck."
+      }
+    },
+    {
+      pair:"Auffassungsstörungen (9) vs. Vorbeireden (23)",
+      quote:"Auf die Frage nach dem Sprichwort «Der Apfel fällt nicht weit vom Stamm» sagt er wörtlich: «Weil der Baum dort steht.»",
+      opts:[9,23], ans:9,
+      why:"Der übertragene Sinn des Sprichworts wird nicht erfasst, sondern rein wörtlich genommen (Konkretismus) → 9. Auffassungsstörungen (SF).",
+      wrongWhy:{
+        23:"Vorbeireden (F) setzt voraus, dass die Frage klar verstanden wurde, die Antwort aber inhaltlich gar keinen Bezug dazu hat."
+      }
+    },
+    {
+      pair:"Auffassungsstörungen (9) vs. Vorbeireden (23)",
+      quote:"Auf «Wie lange sind Sie schon hier?» wiederholt er korrekt: «Sie fragen, wie lange ich hier bin – gestern war das Wetter sonnig.»",
+      opts:[9,23], ans:23,
+      why:"Die korrekte Wiederholung belegt, dass die Frage verstanden wurde; dennoch weicht die Antwort völlig vom Thema ab → 23. Vorbeireden (F).",
+      wrongWhy:{
+        9:"Bei Auffassungsstörungen (SF) wird der Sinn der Frage nicht richtig erfasst – hier zeigt die exakte Wiederholung aber klares Verständnis."
+      }
+    },
+    {
+      pair:"Konfabulationen (13) vs. Paramnesien (14)",
+      quote:"Auf die Frage nach gestern erzählt er überzeugt von einem Restaurantbesuch; 10 Minuten später behauptet er ebenso überzeugt, er sei im Kino gewesen.",
+      opts:[13,14], ans:13,
+      why:"Eine Erinnerungslücke wird mit wechselnden, frei erfundenen und selbst geglaubten Angaben gefüllt (Restaurant → Kino) → 13. Konfabulationen (F, setzt 12 voraus).",
+      wrongWhy:{
+        14:"Paramnesien (SF) sind Trugwahrnehmungen der Vertrautheit (z. B. Déjà-vu, Jamais-vu, falsches Wiedererkennen), nicht das Füllen von Gedächtnislücken."
+      }
+    },
+    {
+      pair:"Örtliche Orientierung (6) vs. Gedächtnisstörungen (12)",
+      quote:"Sie weiss korrekt, dass sie im Spital Zürich ist, findet aber den Weg vom Speisesaal zurück in ihr Zimmer nicht mehr.",
+      opts:[6,12], ans:12,
+      why:"AMDP-Spezialregel: Die Ortsangabe stimmt («Spital Zürich»), aber das Sich-Zurechtfinden im Raum (Weg zurück ins Zimmer) gehört zu 12. Gedächtnisstörungen (SF).",
+      wrongWhy:{
+        6:"Örtliche Orientierungsstörungen (SF) liegen nur vor, wenn der Patient nicht weiss, wo er sich grundsätzlich befindet (Ort/Institution) – das weiss sie hier korrekt."
+      }
+    },
+    {
+      pair:"Grübeln (20) vs. Zwangsdenken (30) vs. Gedankendrängen (21) vs. Gedankeneingebung (57)",
+      quote:"«Mir schiessen pausenlos so viele verschiedene Gedanken gleichzeitig durch den Kopf, ich kann sie nicht ordnen.»",
+      opts:[20,30,21,57], ans:21,
+      why:"Der subjektive Druck vieler verschiedener, gleichzeitig einschiessender und unordbarer Einfälle kennzeichnet 21. Gedankendrängen (S).",
+      wrongWhy:{
+        20:"Grübeln (S) ist ein anhaltendes, belastendes Kreisen um wenige gleiche Themen – hier schiessen pausenlos viele verschiedene Gedanken ein.",
+        30:"Zwangsdenken (S) besteht aus wiederholten, als sinnlos erlebten Gedanken gegen inneren Widerstand, nicht aus einer unordbaren Gedankenflut.",
+        57:"Bei Gedankeneingebung (S) werden Gedanken als von aussen gemacht erlebt – hier gehören sie eindeutig zur eigenen Person."
+      }
+    },
+    {
+      pair:"Grübeln (20) vs. Zwangsdenken (30) vs. Gedankendrängen (21) vs. Gedankeneingebung (57)",
+      quote:"«Fremde senden mir per Funk böse Sätze direkt ins Gehirn – das sind gar nicht meine eigenen Gedanken.»",
+      opts:[20,30,21,57], ans:57,
+      why:"Die Ich-Grenze ist durchbrochen: Gedanken werden als von aussen gemacht/eingespeist erlebt («nicht meine eigenen») → 57. Gedankeneingebung (S, Ich-Störung).",
+      wrongWhy:{
+        20:"Grübeln (S) bleibt stets als eigenes, selbst gedachtes Kreisen erlebt – ohne Fremdbeeinflussung.",
+        30:"Auch Zwangsdenken (S) wird trotz Aufdringlichkeit klar als eigener Gedanke erkannt, nicht als von aussen gesendet.",
+        21:"Gedankendrängen (S) beschreibt eine Fülle eigener Gedanken unter Druck, ohne Fremdheits- oder Beeinflussungserleben."
+      }
+    },
+    {
+      pair:"Wahnstimmung (33) vs. Wahnwahrnehmung (34) vs. Illusionen (47)",
+      quote:"«Etwas Unheimliches liegt in der Luft, alle schauen komisch – ich weiss nicht was, aber bald passiert etwas.»",
+      opts:[33,34,47], ans:33,
+      why:"Typisches Vorfeld-Erleben: diffuse, unheimliche Gespanntheit und Bedeutungsahnung noch ohne festen Wahninhalt («weiss nicht was») → 33. Wahnstimmung (S).",
+      wrongWhy:{
+        34:"Wahnwahrnehmung (S) knüpft an eine konkrete reale Wahrnehmung sofort eine feste, ausformulierte Wahnbedeutung – hier bleibt noch alles unbestimmt.",
+        47:"Illusionen (S) sind eine verfälschte Wahrnehmung eines realen Objekts (z. B. Mantel als Mensch verkennen), kein diffuses Bedrohungsgefühl."
+      }
+    },
+    {
+      pair:"Wahnstimmung (33) vs. Wahnwahrnehmung (34) vs. Illusionen (47)",
+      quote:"Er sieht korrekt ein rotes Auto vor dem Haus und weiss sofort unkorrigierbar: «Das ist das Signal für meine Verhaftung.»",
+      opts:[33,34,47], ans:34,
+      why:"Zweistufiger Aufbau: reale Wahrnehmung korrekt erkannt («rotes Auto») + sofortige unkorrigierbare wahnhafte Eigenbedeutung («Signal für Verhaftung») → 34. Wahnwahrnehmung (S).",
+      wrongWhy:{
+        33:"Wahnstimmung (S) ist noch diffus und inhaltsleer («irgendwas liegt in der Luft») – hier steht die konkrete Wahnbedeutung sofort fest.",
+        47:"Bei Illusionen (S) wird das reale Objekt selbst falsch wahrgenommen/verkannt – hier erkennt er das rote Auto völlig korrekt."
+      }
+    },
+    {
+      pair:"Derealisation (53) vs. Depersonalisation (54)",
+      quote:"«Die ganze Stadt und mein Zimmer wirken wie eine fremde Theaterkulisse, irgendwie gar nicht echt.»",
+      opts:[53,54], ans:53,
+      why:"Das Entfremdungserleben bezieht sich auf die äussere Umwelt («Stadt», «Zimmer», «Theaterkulisse») → 53. Derealisation (S).",
+      wrongWhy:{
+        54:"Depersonalisation (S) betrifft das eigene Ich bzw. den eigenen Körper (sich selbst fremd oder wie ein Roboter vorkommen), nicht die Umgebung."
+      }
+    },
+    {
+      pair:"Innerlich unruhig (69) vs. Motorisch unruhig (83) vs. Antriebsgesteigert (82)",
+      quote:"Sie sitzt äusserlich ganz ruhig da, fühlt sich aber innerlich total angespannt, «wie nach zehn Tassen Kaffee».",
+      opts:[69,83,82], ans:69,
+      why:"Entscheidend ist innen vs. aussen: starke subjektive Anspannung (S) bei äusserlich ruhiger Haltung → 69. Innerlich unruhig (S).",
+      wrongWhy:{
+        83:"Motorisch unruhig (F) verlangt sichtbare, ungerichtete Bewegungsunruhe (z. B. Nesteln, Umherlaufen) – hier sitzt sie äusserlich ganz ruhig.",
+        82:"Antriebsgesteigert (SF) meint vermehrte zielgerichtete Aktivität und Tatendrang, nicht bloss innerliche Anspannung im Sitzen."
+      }
+    },
+    {
+      pair:"Parathymie (76) vs. Affektlabil (77) vs. Affektinkontinent (78)",
+      quote:"Schon bei der kleinsten freundlichen Frage schiesst ein heftiger Weinkrampf ein, den der Patient überhaupt nicht bremsen kann.",
+      opts:[76,77,78], ans:78,
+      why:"Zwei Schlüsselzeichen: minimaler Anstoss («kleinste Frage») + überschiessender, nicht beherrschbarer Affekt («überhaupt nicht bremsen») → 78. Affektinkontinent (SF).",
+      wrongWhy:{
+        77:"Affektlabil (SF) meint rasche Stimmungswechsel, die aber noch steuerbar bleiben – hier geht die Affektkontrolle völlig verloren.",
+        76:"Parathymie (F) ist ein Widerspruch zwischen Erlebnisinhalt und Gefühlsausdruck (z. B. Lachen bei Trauer), nicht fehlende Bremsfähigkeit."
+      }
+    },
+    {
+      pair:"Parathymie (76) vs. Affektlabil (77) vs. Affektinkontinent (78)",
+      quote:"Während der Patient vom plötzlichen Tod seines geliebten Bruders berichtet, lacht er laut und fröhlich auf.",
+      opts:[76,77,78], ans:76,
+      why:"Der sichtbare Gefühlsausdruck (lautes, fröhliches Lachen) widerspricht dem traurigen Erlebnisinhalt (Tod des Bruders) → 76. Parathymie (F).",
+      wrongWhy:{
+        77:"Affektlabil (SF) beschreibt rasche Stimmungswechsel, die aber zum jeweiligen Reiz passen – hier passt der Affekt inhaltlich nicht.",
+        78:"Affektinkontinent (SF) meint überschiessende, unbremsbare Ausbrüche bei geringem Anlass, nicht einen inhaltlich gegensätzlichen Affekt."
+      }
+    },
+    {
+      pair:"Mangel an Krankheitsgefühl (97) vs. Mangel an Krankheitseinsicht (98)",
+      quote:"«Ich weiss, dass ich Stimmen höre und völlig erschöpft bin, aber ich bin nicht psychisch krank – das sind echte Strahlen!»",
+      opts:[97,98], ans:98,
+      why:"Beschwerden werden zwar wahrgenommen («erschöpft», «Stimmen»), aber die Einordnung als psychische Erkrankung wird abgelehnt → 98. Mangel an Krankheitseinsicht (S).",
+      wrongWhy:{
+        97:"Bei Mangel an Krankheitsgefühl (S) fühlt sich der Patient gar nicht beeinträchtigt – hier spürt er aber deutlich Erschöpfung und Belastung, deutet sie nur nicht als Krankheit."
+      }
+    },
+    {
+      pair:"Suizidalität (95) vs. Selbstbeschädigung (96)",
+      quote:"«Wenn der innere Druck zu gross wird, schneide ich mich am Arm – sterben will ich nicht, es geht nur um Spannungsabbau.»",
+      opts:[95,96], ans:96,
+      why:"Absichtliche körperliche Selbstverletzung («schneide mich») bei ausdrücklich verneinter Tötungsabsicht («sterben will ich nicht») → 96. Selbstbeschädigung (SF).",
+      wrongWhy:{
+        95:"Suizidalität (SF) erfordert Lebensüberdruss, Todeswünsche oder Handlungen mit Suizidabsicht – hier dient das Schneiden rein dem Spannungsabbau."
+      }
+    }
   ];
 
   /***************************************************************************
@@ -2189,7 +2380,14 @@
     if (S.connSub === "lines") renderLines(); else renderSort();
   }
 
+  function restoreWinScroll(y) {
+    if ((window.scrollY || document.documentElement.scrollTop || 0) !== y) {
+      try { window.scrollTo({ top: y, behavior: "instant" }); } catch { window.scrollTo(0, y); }
+    }
+  }
+
   function renderLines() {
+    const prevY = window.scrollY || document.documentElement.scrollTop || 0;
     const body = document.getElementById("t2-body");
     const cnt = Object.keys(linesG.links).length;
     const hits = linesG.evalDone ? linesG.left.filter(l => linesG.links[l.id] === l.id).length : 0;
@@ -2233,6 +2431,7 @@
         </div>
       </div>
     `;
+    restoreWinScroll(prevY);
     const lp = document.getElementById("lines-prev");
     if (lp) lp.onclick = () => { if (linesIdx > 0) { linesIdx--; linesG = linesHist[linesIdx]; renderLines(); } };
     const ls = document.getElementById("lines-skip");
@@ -2280,6 +2479,7 @@
   }
 
   function renderSort() {
+    const prevY = window.scrollY || document.documentElement.scrollTop || 0;
     const body = document.getElementById("t2-body");
     const rem = sortG.cards.filter(c => !c.placed);
     body.innerHTML = `
@@ -2315,6 +2515,7 @@
         </div>
       </div>
     `;
+    restoreWinScroll(prevY);
     const sp = document.getElementById("sort-prev");
     if (sp) sp.onclick = () => { if (sortIdx > 0) { sortIdx--; sortG = sortHist[sortIdx]; renderSort(); } };
     const ss = document.getElementById("sort-skip");
@@ -2383,6 +2584,7 @@
 
   function renderTab3Duel() {
     ensureDuel();
+    const prevY = window.scrollY || document.documentElement.scrollTop || 0;
     const body = document.getElementById("t3-body");
     if (S.duelIdx >= DUELS.length) {
       body.innerHTML = `
@@ -2398,6 +2600,13 @@
     }
 
     const q = DUELS[S.duelOrder[S.duelIdx]], pct = Math.round((S.duelIdx / DUELS.length) * 100);
+    const ansSym = SYM_MAP[q.ans];
+    const chosenSym = S.duelAns !== null ? SYM_MAP[S.duelAns] : null;
+    const isRight = S.duelAns === q.ans;
+    const wrongOpts = q.opts.filter(id => id !== q.ans);
+    const otherWrongOpts = wrongOpts.filter(id => id !== S.duelAns);
+    const chosenWrongReason = !isRight && S.duelAns !== null && q.wrongWhy ? q.wrongWhy[S.duelAns] : "";
+
     body.innerHTML = `
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs max-w-3xl mx-auto">
         ${window.zhawTaskNav({ prevId: "duel-prev", skipId: "duel-skip", shuffleId: "duel-shuf", canPrev: S.duelIdx > 0, canSkip: S.duelIdx < DUELS.length - 1, canShuffle: DUELS.length > 1, label: `${S.duelIdx + 1} / ${DUELS.length}` })}
@@ -2427,14 +2636,56 @@
 
         ${S.duelAns !== null ? `
           <div class="mt-5 space-y-3 animate-fade">
-            <div class="p-4 rounded-xl border ${S.duelAns === q.ans ? "bg-emerald-50 border-emerald-200" : "bg-rose-50 border-rose-200"}">
-              <div class="text-sm font-extrabold mb-1">${S.duelAns === q.ans ? "✅ Korrekt abgegrenzt!" : "❌ Nicht ganz!"}</div>
-              <p class="text-xs sm:text-sm text-slate-800">${q.why}</p>
+            <div class="p-4 rounded-xl border ${isRight ? "bg-emerald-50/90 border-emerald-200" : "bg-rose-50/90 border-rose-200"} space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-sm font-extrabold ${isRight ? "text-emerald-900" : "text-rose-900"}">
+                  ${isRight
+                    ? `✅ Richtig abgegrenzt: ${ansSym.id}. ${ansSym.name} (${ansSym.source})`
+                    : `❌ Nicht ganz — richtig ist ${ansSym.id}. ${ansSym.name} (${ansSym.source})`}
+                </div>
+              </div>
+
+              ${!isRight && chosenSym ? `
+                <div class="p-3 rounded-lg bg-white border border-rose-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                  <span class="font-bold text-rose-700">Warum dein Tipp (${chosenSym.id}. ${chosenSym.name}, ${chosenSym.source}) nicht passt:</span>
+                  <span> ${chosenWrongReason || chosenSym.def}</span>
+                </div>
+              ` : ""}
+
+              <div class="p-3 rounded-lg bg-white border ${isRight ? "border-emerald-200" : "border-emerald-200/90"} text-xs sm:text-sm text-slate-800 leading-relaxed">
+                <span class="font-bold text-emerald-700">Warum ${ansSym.id}. ${ansSym.name} (${ansSym.source}) zutrifft:</span>
+                <span> ${q.why}</span>
+              </div>
+
+              ${(isRight ? wrongOpts : otherWrongOpts).length > 0 ? `
+                <div class="pt-1 space-y-1.5">
+                  <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                    ${isRight
+                      ? (wrongOpts.length === 1 ? "Warum die Alternative nicht passt" : "Warum die Alternativen nicht passen")
+                      : (otherWrongOpts.length === 1 ? "Weitere Option kurz abgegrenzt" : "Weitere Optionen kurz abgegrenzt")}
+                  </div>
+                  ${(isRight ? wrongOpts : otherWrongOpts).map(wid => {
+                    const ws = SYM_MAP[wid];
+                    const reason = q.wrongWhy && q.wrongWhy[wid] ? q.wrongWhy[wid] : ws.def;
+                    return `<div class="text-xs text-slate-700 leading-relaxed"><strong class="text-slate-900">${ws.id}. ${ws.name} (${ws.source}):</strong> ${reason}</div>`;
+                  }).join("")}
+                </div>
+              ` : ""}
             </div>
+
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Gegenüberstellung</div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Gegenüberstellung (AMDP-Definitionen)</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                ${q.opts.map(id => { const s = SYM_MAP[id]; return `<div class="p-3 rounded-lg bg-white border border-slate-200"><div class="flex justify-between mb-1"><strong class="text-xs">${s.id}. ${s.name}</strong>${srcBadge(s.source)}</div><p class="text-[11px] text-slate-600">${s.def}</p></div>`; }).join("")}
+                ${q.opts.map(id => {
+                  const s = SYM_MAP[id];
+                  const isAns = id === q.ans;
+                  return `<div class="p-3 rounded-lg bg-white border ${isAns ? "border-emerald-300" : "border-slate-200"}">
+                    <div class="flex justify-between items-center gap-2 mb-1">
+                      <strong class="text-xs ${isAns ? "text-emerald-800" : "text-slate-900"}">${isAns ? "✓ " : ""}${s.id}. ${s.name}</strong>${srcBadge(s.source)}
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">${s.def}</p>
+                  </div>`;
+                }).join("")}
               </div>
             </div>
             <div class="flex justify-end"><button id="d-nxt" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">Nächstes Duell →</button></div>
@@ -2442,6 +2693,7 @@
         ` : ""}
       </div>
     `;
+    restoreWinScroll(prevY);
     const dp = document.getElementById("duel-prev");
     if (dp) dp.onclick = () => { if (S.duelIdx > 0) { S.duelIdx--; S.duelAns = null; saveS(); renderTab3Duel(); } };
     const ds = document.getElementById("duel-skip");
@@ -2824,15 +3076,24 @@
   function renderTab4() {
     const sec = document.getElementById("sec-vignettes");
     const sub = S.vigSub === "free" ? "free" : "cases";
-    sec.innerHTML = `
-      <div class="flex flex-wrap gap-2">
-        <button id="t4-vig" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${sub === "cases" ? "bg-indigo-600 text-white border-indigo-600 shadow-xs" : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300"}">🩺 Fallvignetten (${VIGNETTES.length})</button>
-        <button id="t4-free" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${sub === "free" ? "bg-indigo-600 text-white border-indigo-600 shadow-xs" : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300"}">📝 Freier Befund</button>
-      </div>
-      <div id="t4-body" class="space-y-5"></div>
-    `;
-    document.getElementById("t4-vig").onclick = () => { S.vigSub = "cases"; saveS(); renderTab4(); };
-    document.getElementById("t4-free").onclick = () => { S.vigSub = "free"; saveS(); renderTab4(); };
+    const activeCls = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-indigo-600 text-white border-indigo-600 shadow-xs";
+    const idleCls = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-white text-slate-600 border-slate-200 hover:border-indigo-300";
+    if (!document.getElementById("t4-body")) {
+      sec.innerHTML = `
+        <div class="flex flex-wrap gap-2">
+          <button id="t4-vig" class="${sub === "cases" ? activeCls : idleCls}">🩺 Fallvignetten (${VIGNETTES.length})</button>
+          <button id="t4-free" class="${sub === "free" ? activeCls : idleCls}">📝 Freier Befund</button>
+        </div>
+        <div id="t4-body" class="space-y-5"></div>
+      `;
+      document.getElementById("t4-vig").onclick = () => { S.vigSub = "cases"; saveS(); renderTab4(); };
+      document.getElementById("t4-free").onclick = () => { S.vigSub = "free"; saveS(); renderTab4(); };
+    } else {
+      const bVig = document.getElementById("t4-vig");
+      const bFree = document.getElementById("t4-free");
+      if (bVig) bVig.className = sub === "cases" ? activeCls : idleCls;
+      if (bFree) bFree.className = sub === "free" ? activeCls : idleCls;
+    }
 
     if (sub === "free") {
       renderTab4Free();
@@ -3536,25 +3797,25 @@
     const vs = document.getElementById("v-search");
     vs.oninput = e => {
       vigRun.search = e.target.value;
-      renderTab4();
+      renderTab4Vignettes();
       const el = document.getElementById("v-search");
-      el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+      el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length);
     };
-    document.getElementById("v-open-all").onclick = () => { vigRun.openDoms = new Set(DOMAINS.map(d => d.id)); renderTab4(); };
-    document.getElementById("v-close-all").onclick = () => { vigRun.openDoms = new Set(); renderTab4(); };
+    document.getElementById("v-open-all").onclick = () => { vigRun.openDoms = new Set(DOMAINS.map(d => d.id)); renderTab4Vignettes(); };
+    document.getElementById("v-close-all").onclick = () => { vigRun.openDoms = new Set(); renderTab4Vignettes(); };
 
     sec.querySelectorAll("[data-vdom]").forEach(b => b.onclick = () => {
       const id = Number(b.dataset.vdom);
       if (vigRun.openDoms.has(id)) vigRun.openDoms.delete(id); else vigRun.openDoms.add(id);
-      renderTab4();
+      renderTab4Vignettes();
     });
     sec.querySelectorAll("[data-vsym]").forEach(b => b.onclick = () => {
       const id = Number(b.dataset.vsym);
       if (vigRun.sel.has(id)) vigRun.sel.delete(id); else vigRun.sel.add(id);
-      renderTab4();
+      renderTab4Vignettes();
     });
     sec.querySelectorAll("[data-vchip-rm]").forEach(b => b.onclick = () => {
-      vigRun.sel.delete(Number(b.dataset.vchipRm)); renderTab4();
+      vigRun.sel.delete(Number(b.dataset.vchipRm)); renderTab4Vignettes();
     });
 
     const ev = document.getElementById("v-eval");
@@ -3571,7 +3832,7 @@
       S.vigTotalPossible += v.correct.length;
       // Bereiche mit übersehenen Symptomen automatisch aufklappen
       v.correct.forEach(id => vigRun.openDoms.add(SYM_MAP[id].domain));
-      saveS(); renderTab4();
+      saveS(); renderTab4Vignettes();
       toast(`Befund geprüft: ${h}/${v.correct.length} Treffer`, h === v.correct.length ? "success" : "info");
     };
 
@@ -3583,7 +3844,7 @@
         S.vigExplHits += 1;
         if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Explorationsfrage", { correctDelta: 1 });
       }
-      saveS(); renderTab4();
+      saveS(); renderTab4Vignettes();
     });
 
     const nc = document.getElementById("v-next-case");
@@ -3740,6 +4001,7 @@
   function resetSfsf() { S.sfsf = { queue: shuffle(SYMPTOMS.map(s => s.id)), idx: 0, hits: 0, errors: [], streak: 0, answered: false, chosen: null }; saveS(); renderSfsf(); }
 
   function renderIcd() {
+    const prevY = window.scrollY || document.documentElement.scrollTop || 0;
     const body = document.getElementById("t5-body"), rem = icdG.items.filter(x => !x.placed);
     const cols = [
       { k:"gut", t:"Gut geeignet ✅ (5)", bg:"#ECFDF5", bd:"#A7F3D0", c:"#059669" },
@@ -3773,6 +4035,7 @@
         </div>
       </div>
     `;
+    restoreWinScroll(prevY);
     document.getElementById("icd-r").onclick = () => { initIcd(); renderIcd(); };
     body.querySelectorAll("[data-ic]").forEach(el => {
       const id = el.dataset.ic;

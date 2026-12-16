@@ -3244,6 +3244,8 @@ function initSort(deckKey) {
 
 function renderSys() {
   const el = document.getElementById("view-sys");
+  const sameSub = el.dataset.sysSub === SYS_SUB;
+  const prevWinY = sameSub ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
   if (!CON_LEFT.length) initConnect(CON_DECK);
   if (!SORT_POOL.length) initSort(SORT_DECK);
 
@@ -3260,6 +3262,10 @@ function renderSys() {
     </div>
     ${content}
   `;
+  el.dataset.sysSub = SYS_SUB;
+  if (sameSub && (window.scrollY || document.documentElement.scrollTop || 0) !== prevWinY) {
+    try { window.scrollTo({ top: prevWinY, behavior: "instant" }); } catch { window.scrollTo(0, prevWinY); }
+  }
   if (SYS_SUB === "connect") setTimeout(drawConnectLines, 20);
 }
 
@@ -3727,6 +3733,11 @@ function renderCases() {
   const el = document.getElementById("view-cases");
   const idx = getActiveCaseIdx();
   const c = getOrderedCase(idx);
+  const curCaseKey = String(c.id);
+  const sameCase = el.dataset.caseRenderedKey === curCaseKey;
+  const prevWinY = sameCase ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
+  const prevTextEl = sameCase ? el.querySelector(".case-text-panel") : null;
+  const prevTextTop = prevTextEl ? prevTextEl.scrollTop : 0;
   const pctSeq = Math.round(((idx + (STATE.caseDone[c.id]?1:0)) / CASES.length) * 100);
   const stage2Done = CASE_CHECKED && c.transfer.every((_, qi) => CASE_STAGE2[qi] !== undefined);
 
@@ -3831,6 +3842,14 @@ function renderCases() {
       </div>
     </div>
   `;
+  el.dataset.caseRenderedKey = curCaseKey;
+  if (sameCase) {
+    const nextTextEl = el.querySelector(".case-text-panel");
+    if (nextTextEl) nextTextEl.scrollTop = prevTextTop;
+    if ((window.scrollY || document.documentElement.scrollTop || 0) !== prevWinY) {
+      try { window.scrollTo({ top: prevWinY, behavior: "instant" }); } catch { window.scrollTo(0, prevWinY); }
+    }
+  }
 }
 
 function toggleCasePick(kid, oi) {
