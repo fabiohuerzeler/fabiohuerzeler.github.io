@@ -8,6 +8,9 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 export { pdfjsLib };
 
+export type SourceOriginType = 'skript' | 'lehrbuch';
+export type SourceRotation = 0 | 90 | 180 | 270;
+
 export interface LocalSourceRecord {
   id: string;
   moduleId: ModuleId;
@@ -18,6 +21,8 @@ export interface LocalSourceRecord {
   addedAt: number;
   keywords: string;
   pagesText: string[];
+  pagesHasGraphic?: boolean[];
+  sourceRole?: SourceOriginType;
   blob: Blob;
 }
 
@@ -30,8 +35,90 @@ export interface SourceSearchHit {
   pageNumber: number; // 1-indexed
   pageCount: number;
   score: number;
+  sourceOrigin: SourceOriginType;
+  isGraphic: boolean;
+  priorityTier: 1 | 2 | 3; // 3 = Skript Grafik, 2 = Skript Text, 1 = Lehrbuch
   matchedTerms: string[];
   excerpt: string;
+}
+
+const ROTATION_STORAGE_KEY = 'psychdle_source_rotations_v1';
+
+function normalizeRotation(deg: number): SourceRotation {
+  const mod = ((Math.round(deg / 90) * 90) % 360 + 360) % 360;
+  if (mod === 90 || mod === 180 || mod === 270) return mod;
+  return 0;
+}
+
+function makeRotationKey(sourceId: string, pageNumber: number): string {
+  return `${sourceId}::p${Math.max(1, Math.floor(pageNumber))}`;
+}
+
+export function loadAllSourceRotations(): Record<string, SourceRotation> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(ROTATION_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const out: Record<string, SourceRotation> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (typeof v === 'number') {
+        const norm = normalizeRotation(v);
+        if (norm !== 0) out[k] = norm;
+      }
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function getPageRotation(sourceId: string, pageNumber: number): SourceRotation {
+  const all = loadAllSourceRotations();
+  return all[makeRotationKey(sourceId, pageNumber)] ?? 0;
+}
+
+export function setPageRotation(
+  sourceId: string,
+  pageNumber: number,
+  rotation: number,
+): SourceRotation {
+  const norm = normalizeRotation(rotation);
+  if (typeof window === 'undefined') return norm;
+  try {
+    const all = loadAllSourceRotations();
+    const key = makeRotationKey(sourceId, pageNumber);
+    if (norm === 0) {
+      delete all[key];
+    } else {
+      all[key] = norm;
+    }
+    window.localStorage.setItem(ROTATION_STORAGE_KEY, JSON.stringify(all));
+  } catch {
+    // Ignore storage quota errors
+  }
+  return norm;
+}
+
+export function clearSourceRotations(sourceId: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const all = loadAllSourceRotations();
+    const prefix = `${sourceId}::`;
+    let changed = false;
+    for (const k of Object.keys(all)) {
+      if (k.startsWith(prefix)) {
+        delete all[k];
+        changed = true;
+      }
+    }
+    if (changed) {
+      window.localStorage.setItem(ROTATION_STORAGE_KEY, JSON.stringify(all));
+    }
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 const DB_NAME = 'psychdle_local_sources_v1';
@@ -118,6 +205,7 @@ export async function saveSourceRecord(record: LocalSourceRecord): Promise<void>
 
 export async function deleteSourceRecord(id: string): Promise<void> {
   const db = await openSourceDb();
+  clearSourceRotations(id);
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
     tx.objectStore(STORE_NAME).delete(id);
@@ -130,6 +218,17 @@ export async function updateSourceKeywordsRecord(id: string, keywords: string): 
   const existing = await getSourceRecord(id);
   if (!existing) return null;
   const updated: LocalSourceRecord = { ...existing, keywords: keywords.trim() };
+  await saveSourceRecord(updated);
+  return stripBlob(updated);
+}
+
+export async function updateSourceRoleRecord(
+  id: string,
+  sourceRole: SourceOriginType,
+): Promise<LocalSourceMeta | null> {
+  const existing = await getSourceRecord(id);
+  if (!existing) return null;
+  const updated: LocalSourceRecord = { ...existing, sourceRole };
   await saveSourceRecord(updated);
   return stripBlob(updated);
 }
@@ -176,17 +275,27 @@ const GERMAN_STOPWORDS = new Set([
 ]);
 
 /**
- * Extract clean PDF text per page using PDF.js.
+ * Extract clean PDF text and embedded-graphic flags per page using PDF.js.
  */
 export async function parsePdfFile(
   file: File,
   onProgress?: (page: number, total: number) => void,
-): Promise<{ pageCount: number; pagesText: string[] }> {
+): Promise<{ pageCount: number; pagesText: string[]; pagesHasGraphic: boolean[] }> {
   const buffer = await file.arrayBuffer();
   const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
   const pdf = await loadingTask.promise;
   const pageCount = pdf.numPages;
   const pagesText: string[] = [];
+  const pagesHasGraphic: boolean[] = [];
+
+  const IMAGE_OPS = new Set<number>(
+    [
+      pdfjsLib.OPS?.paintImageXObject,
+      pdfjsLib.OPS?.paintInlineImageXObject,
+      pdfjsLib.OPS?.paintImageMaskXObject,
+      pdfjsLib.OPS?.paintImageXObjectRepeat,
+    ].filter((op): op is number => typeof op === 'number'),
+  );
 
   try {
     for (let p = 1; p <= pageCount; p++) {
@@ -209,13 +318,34 @@ export async function parsePdfFile(
         if (y !== null) lastY = y;
       }
 
-      pagesText.push(pageStr.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim());
+      const cleanedText = pageStr.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+      pagesText.push(cleanedText);
+
+      // Detect embedded images/diagrams on this page (ignoring pure small header logos via count/context)
+      let hasGraphic = false;
+      try {
+        const opList = await page.getOperatorList();
+        let imgCount = 0;
+        for (let idx = 0; idx < opList.fnArray.length; idx++) {
+          if (IMAGE_OPS.has(opList.fnArray[idx])) {
+            imgCount += 1;
+            if (imgCount >= 2) break;
+          }
+        }
+        // Single tiny ZHAW logo on every slide shouldn't turn text-heavy slides into graphics;
+        // 2+ images OR 1 image on a compact/visual slide (< 85 words) strongly signals a real graphic/diagram.
+        const wordCount = cleanedText.split(/\s+/).filter(Boolean).length;
+        hasGraphic = imgCount >= 2 || (imgCount === 1 && wordCount < 85);
+      } catch {
+        hasGraphic = false;
+      }
+      pagesHasGraphic.push(hasGraphic);
     }
   } finally {
     await loadingTask.destroy();
   }
 
-  return { pageCount, pagesText };
+  return { pageCount, pagesText, pagesHasGraphic };
 }
 
 export interface IncomingSourceFile {
@@ -468,15 +598,18 @@ export async function indexUploadedFile(
 
   let pageCount = 1;
   let pagesText: string[] = [];
+  let pagesHasGraphic: boolean[] = [];
 
   if (isPdf) {
     const parsed = await parsePdfFile(file, onProgress);
     pageCount = parsed.pageCount;
     pagesText = parsed.pagesText;
+    pagesHasGraphic = parsed.pagesHasGraphic;
   } else {
     // For uploaded diagram images, index filename + folder words as searchable text
     const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
     pagesText = [[folderPath, baseName].filter(Boolean).join(' ')];
+    pagesHasGraphic = [true];
     onProgress?.(1, 1);
   }
 
@@ -495,6 +628,7 @@ export async function indexUploadedFile(
     addedAt: Date.now(),
     keywords: cleanKeywords,
     pagesText,
+    pagesHasGraphic,
     blob: file,
   };
 
@@ -568,6 +702,151 @@ function buildExcerpt(rawPageText: string, matchedTerms: string[]): string {
   return `${prefix}${clean.slice(start, end).trim()}${suffix}`;
 }
 
+const EXPLICIT_SKRIPT_PATTERN =
+  /\b(skript|script|vorlesung|vl\d*|folien|slides?|handout|zusammenfassung|summary|zhaw|seminar|kursunterlagen|pruefung|prüfung|mindmap|grafik|abbildung|diagramm|schema|kachel|uebung|übung)\b/i;
+
+const EXPLICIT_LEHRBUCH_PATTERN =
+  /\b(lehrbuch|fachbuch|handbuch|kompendium|manual|buch|book|textbook|reader|auflage|isbn|springer|hogrefe|beltz|kohlhammer|thieme|elsevier|utb|verlag|wittchen|hoyer|comer|myers|zimbardo|gerrig|dilling|mombour|amdp[-\s]*manual|icd[-\s]*10[-\s]*gm|dsm[-\s]*5|margraf|schneider|linden|hautzinger|berking|rief|perrez|baumann|kriz|schlippe|schweitzer)\b/i;
+
+const GRAPHIC_TEXT_CUE_PATTERN =
+  /\b(abbildung|abb\.?\s*\d+|grafik|schaubild|diagramm|schema|übersichtsgrafik|flussdiagramm|kreislauf|teufelskreis|strukturmodell|organigramm|tafel\s*\d+|modell\s+(?:nach|von))\b/i;
+
+const NON_GRAPHIC_INDEX_PAGE_PATTERN =
+  /^\s*(inhaltsverzeichnis|inhalt|gliederung|agenda|literatur|literaturverzeichnis|quellen|quellenverzeichnis|referenzen|bibliografie|abbildungsverzeichnis|videoverzeichnis)\b/i;
+
+/**
+ * Classifies whether a source is course script/slides ('skript') or textbook ('lehrbuch').
+ * Respects an explicit user override (sourceRole) first.
+ */
+export function classifySourceOrigin(src: LocalSourceMeta): SourceOriginType {
+  if (src.sourceRole === 'skript' || src.sourceRole === 'lehrbuch') {
+    return src.sourceRole;
+  }
+
+  const metaText = normalizeForSearch(`${src.name.replace(/\.[^.]+$/, '')} ${src.keywords}`);
+  const hasExplicitSkript = EXPLICIT_SKRIPT_PATTERN.test(metaText);
+  const hasExplicitLehrbuch = EXPLICIT_LEHRBUCH_PATTERN.test(metaText);
+
+  // Explicit Skript/Vorlesung/Folien always wins unless it is clearly a textbook manual
+  if (hasExplicitLehrbuch && !hasExplicitSkript) {
+    return 'lehrbuch';
+  }
+  if (hasExplicitSkript) {
+    return 'skript';
+  }
+
+  // Standalone images are treated as course/script visual diagrams
+  if (!src.mimeType.includes('pdf')) {
+    return 'skript';
+  }
+
+  // Check front-matter pages (1–3) for publisher / ISBN / textbook signals
+  const frontMatter = normalizeForSearch((src.pagesText || []).slice(0, 3).join(' '));
+  const frontHasZhawOrVl = /\b(zhaw|vorlesung|skript|folien|frühlingssemester|herbstsemester|departement\s+angewandte\s+psychologie)\b/i.test(
+    frontMatter,
+  );
+  if (frontHasZhawOrVl) {
+    return 'skript';
+  }
+
+  const frontHasBookSignals =
+    /\b(isbn|auflage|springer[-\s]*verlag|hogrefe|beltz|kohlhammer|thieme|elsevier|lehrbuch|bibliografische\s+information)\b/i.test(
+      frontMatter,
+    );
+  if (frontHasBookSignals && src.pageCount >= 25) {
+    return 'lehrbuch';
+  }
+
+  // Very long PDFs (>= 160 pages) without script cues are typically textbooks
+  if (src.pageCount >= 160) {
+    return 'lehrbuch';
+  }
+
+  return 'skript';
+}
+
+/**
+ * Detects whether a given page is a graphic/diagram page (standalone image, PDF with embedded diagram,
+ * figure-labeled slide, or visual scan page). Cover, TOC, and bibliography pages are never prioritized as graphics.
+ */
+export function isGraphicPage(src: LocalSourceMeta, pageIndex: number): boolean {
+  if (!src.mimeType.includes('pdf')) {
+    return true;
+  }
+
+  const rawPage = (src.pagesText[pageIndex] || '').trim();
+  const normPage = normalizeForSearch(rawPage);
+  const wordCount = normPage ? normPage.split(/\s+/).filter(Boolean).length : 0;
+
+  if (NON_GRAPHIC_INDEX_PAGE_PATTERN.test(normPage)) {
+    return false;
+  }
+
+  // Skip title/cover slide on page 1 unless it explicitly contains a figure/diagram cue
+  if (pageIndex === 0 && src.pageCount > 1 && !GRAPHIC_TEXT_CUE_PATTERN.test(normPage)) {
+    return false;
+  }
+
+  // Pure image/scan slide inside a PDF (0 words)
+  if (wordCount === 0) {
+    return true;
+  }
+
+  // Indexed PDF operator list flagged embedded graphic/image on this page
+  if (src.pagesHasGraphic?.[pageIndex]) {
+    return true;
+  }
+
+  // Explicit figure / diagram cue on page
+  if (GRAPHIC_TEXT_CUE_PATTERN.test(normPage)) {
+    return true;
+  }
+
+  // Sparse non-cover slide (e.g. slide heading + visual graphic/diagram with < 22 words)
+  if (pageIndex > 0 && wordCount > 0 && wordCount <= 22 && !/\b(pause|fragen\?|danke|vielen\s+dank)\b/i.test(normPage)) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Strict priority tier for displaying Originalquellen:
+ *   3 = Grafiken im Skript (highest priority)
+ *   2 = Text/Folien im Skript
+ *   1 = Lehrbuch / Fachbuch
+ */
+export function getSourcePriorityTier(
+  src: LocalSourceMeta,
+  pageIndex = 0,
+): { origin: SourceOriginType; isGraphic: boolean; priorityTier: 1 | 2 | 3; tierLabel: string } {
+  const origin = classifySourceOrigin(src);
+  const isGraphic = isGraphicPage(src, pageIndex);
+  if (origin === 'skript' && isGraphic) {
+    return { origin, isGraphic: true, priorityTier: 3, tierLabel: 'Skript · Grafik' };
+  }
+  if (origin === 'skript') {
+    return { origin, isGraphic: false, priorityTier: 2, tierLabel: 'Skript' };
+  }
+  return { origin, isGraphic, priorityTier: 1, tierLabel: 'Lehrbuch' };
+}
+
+export function sortSourcesByPriority(sources: LocalSourceMeta[]): LocalSourceMeta[] {
+  return [...sources].sort((a, b) => {
+    const aOrigin = classifySourceOrigin(a);
+    const bOrigin = classifySourceOrigin(b);
+    if (aOrigin !== bOrigin) {
+      return aOrigin === 'skript' ? -1 : 1;
+    }
+    const aImg = !a.mimeType.includes('pdf');
+    const bImg = !b.mimeType.includes('pdf');
+    if (aImg !== bImg) {
+      return aImg ? -1 : 1;
+    }
+    return b.addedAt - a.addedAt;
+  });
+}
+
 export function searchModuleSources(
   sources: LocalSourceMeta[],
   query: string,
@@ -579,18 +858,24 @@ export function searchModuleSources(
   const trimmedQuery = query.trim();
   const { codes, phrases, words } = extractQueryUnits(trimmedQuery, suggestedTerms);
 
-  // If no search query at all, return page 1 of each source so user can immediately browse
+  // If no search query at all, return page 1 of each source sorted by Skript-Grafik > Skript > Lehrbuch
   if (!codes.length && !phrases.length && !words.length) {
-    return sources.map((src) => ({
-      sourceId: src.id,
-      sourceName: src.name,
-      mimeType: src.mimeType,
-      pageNumber: 1,
-      pageCount: src.pageCount,
-      score: 1,
-      matchedTerms: [],
-      excerpt: buildExcerpt(src.pagesText[0] || src.keywords || src.name, []),
-    }));
+    return sortSourcesByPriority(sources).map((src) => {
+      const tier = getSourcePriorityTier(src, 0);
+      return {
+        sourceId: src.id,
+        sourceName: src.name,
+        mimeType: src.mimeType,
+        pageNumber: 1,
+        pageCount: src.pageCount,
+        score: 1,
+        sourceOrigin: tier.origin,
+        isGraphic: tier.isGraphic,
+        priorityTier: tier.priorityTier,
+        matchedTerms: [],
+        excerpt: buildExcerpt(src.pagesText[0] || src.keywords || src.name, []),
+      };
+    });
   }
 
   const hits: SourceSearchHit[] = [];
@@ -660,6 +945,7 @@ export function searchModuleSources(
       }
 
       if (score > 0) {
+        const tier = getSourcePriorityTier(src, i);
         const matchedList = Array.from(matched).slice(0, 8);
         hits.push({
           sourceId: src.id,
@@ -668,6 +954,9 @@ export function searchModuleSources(
           pageNumber: i + 1,
           pageCount: src.pageCount,
           score,
+          sourceOrigin: tier.origin,
+          isGraphic: tier.isGraphic,
+          priorityTier: tier.priorityTier,
           matchedTerms: matchedList,
           excerpt: buildExcerpt(rawPage || src.keywords || src.name, matchedList),
         });
@@ -675,7 +964,12 @@ export function searchModuleSources(
     }
   }
 
+  // Strict priority rule:
+  // 1. Skript ALWAYS has precedence over Lehrbuch
+  // 2. Within Skript, graphics/diagrams ALWAYS have precedence over text-only pages
+  // 3. Within the same tier, sort by match relevance score, then page number
   hits.sort((a, b) => {
+    if (b.priorityTier !== a.priorityTier) return b.priorityTier - a.priorityTier;
     if (b.score !== a.score) return b.score - a.score;
     return a.pageNumber - b.pageNumber;
   });

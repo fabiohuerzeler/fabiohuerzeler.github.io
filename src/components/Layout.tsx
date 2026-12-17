@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { BookOpen, ChevronDown, LayoutGrid, MessageSquare, Trophy, User } from 'lucide-react';
+import { BookOpen, ChevronDown, ClipboardList, LayoutGrid, MessageSquare, Trophy, User } from 'lucide-react';
 import { ModuleBarProvider, useModuleBar } from '../context/ModuleBarContext';
 import { usePlatform } from '../context/PlatformContext';
 import {
@@ -16,9 +16,23 @@ import { PseudonymModal } from './PseudonymModal';
 import { SourceViewerPopup } from './SourceViewerPopup';
 import { ToastStack } from './ToastStack';
 
-const NAV_ITEMS = [
+const NAV_ITEMS: Array<{
+  to: string;
+  label: string;
+  mobileLabel?: string;
+  end: boolean;
+  icon: typeof LayoutGrid;
+  isModuleTrigger?: boolean;
+}> = [
   { to: '/', label: 'Hub', end: true, icon: LayoutGrid },
   { to: MODULES[0]?.route ?? '/amdpdle', label: 'Module', end: false, icon: BookOpen, isModuleTrigger: true },
+  {
+    to: '/pruefungsfragen-generator',
+    label: 'Prüfungsfragen-Generator',
+    mobileLabel: 'Generator',
+    end: false,
+    icon: ClipboardList,
+  },
   { to: '/leaderboard', label: 'Rangliste', end: false, icon: Trophy },
   { to: '/feedback', label: 'Feedback', end: false, icon: MessageSquare },
   { to: '/profil', label: 'Profil', end: false, icon: User },
@@ -292,7 +306,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
           {/* Zone 2: Clean single-line text navigation links */}
           <nav
             aria-label="Hauptnavigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
+            className="hidden md:flex items-center gap-4 lg:gap-6 xl:gap-7 text-sm font-medium text-slate-600"
           >
             {NAV_ITEMS.map((item) => {
               if (item.isModuleTrigger) {
@@ -782,7 +796,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
         aria-label="Mobile Navigation"
         className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden"
       >
-        <div className="grid h-14 grid-cols-5 items-center">
+        <div className="grid h-14 grid-cols-6 items-center">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             if (item.isModuleTrigger) {
@@ -792,7 +806,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                   key={item.label}
                   type="button"
                   onClick={handleModuleNavClick}
-                  className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+                  className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
                     active ? 'font-semibold text-[#005A9C]' : 'text-slate-500'
                   }`}
                 >
@@ -806,7 +820,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                   ) : (
                     <Icon className="h-5 w-5" />
                   )}
-                  <span>{item.label}</span>
+                  <span className="truncate">{item.mobileLabel ?? item.label}</span>
                 </button>
               );
             }
@@ -816,15 +830,16 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                 key={item.label}
                 to={item.to}
                 end={item.end}
+                aria-label={item.label}
                 onClick={closeBarImmediate}
                 className={({ isActive }) =>
-                  `flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+                  `flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
                     isActive ? 'font-semibold text-[#005A9C]' : 'text-slate-500'
                   }`
                 }
               >
                 <Icon className="h-5 w-5" />
-                <span>{item.label}</span>
+                <span className="truncate">{item.mobileLabel ?? item.label}</span>
               </NavLink>
             );
           })}

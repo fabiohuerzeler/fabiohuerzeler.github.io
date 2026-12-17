@@ -317,6 +317,152 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "LiveExamTask": {
+      "title": "LiveExamTask",
+      "description": "Private saved or solved live exam question from the Prüfungsfragen Live-Generator, including answer snapshots, solution, and attempt history.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Task identifier matching the Firestore document ID."
+        },
+        "moduleId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "description": "Exam-relevant learning module slug."
+        },
+        "blockId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Original block filter ID used when generating the task."
+        },
+        "resolvedBlockId": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Resolved exam-relevant curriculum block ID."
+        },
+        "resolvedBlockLabel": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Display label of the resolved exam-relevant curriculum block."
+        },
+        "conceptFocus": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Primary exam-relevant concept tested by the question."
+        },
+        "matchedConcept": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Exact matched concept title from the module exam curriculum."
+        },
+        "questionType": {
+          "type": "string",
+          "enum": ["atyp", "kprim", "cloze", "single_tf", "open_explain", "dropdown_match"],
+          "description": "One of the 6 supported live exam question formats."
+        },
+        "promptPreview": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260,
+          "description": "Compact preview of the question prompt or statement."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["saved", "solved_correct", "review"],
+          "description": "Current mastery state of the saved task."
+        },
+        "scoreLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Human-readable latest score label."
+        },
+        "latestScoreRatio": {
+          "type": "number",
+          "description": "Normalized score ratio (0..1) of the most recent attempt."
+        },
+        "attemptCount": {
+          "type": "integer",
+          "description": "Total number of evaluated attempts on this exact task."
+        },
+        "bookmarked": {
+          "type": "boolean",
+          "description": "Whether the learner explicitly bookmarked this task."
+        },
+        "createdAtIso": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "description": "ISO timestamp string when the task was first stored."
+        },
+        "lastAttemptedAtIso": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ISO timestamp string of the most recent evaluation attempt."
+        },
+        "question": {
+          "type": "object",
+          "description": "Complete structured live exam question payload (items, options, solution, explanation)."
+        },
+        "latestAnswer": {
+          "type": "object",
+          "description": "Structured snapshot of the learner's most recent submitted answer."
+        },
+        "attempts": {
+          "type": "array",
+          "description": "Bounded chronological history of attempts (max 20) including answer snapshots and scores."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial task storage."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update or re-solve attempt."
+        }
+      },
+      "required": [
+        "uid",
+        "id",
+        "moduleId",
+        "blockId",
+        "resolvedBlockId",
+        "resolvedBlockLabel",
+        "conceptFocus",
+        "matchedConcept",
+        "questionType",
+        "promptPreview",
+        "status",
+        "scoreLabel",
+        "latestScoreRatio",
+        "attemptCount",
+        "bookmarked",
+        "createdAtIso",
+        "lastAttemptedAtIso",
+        "question",
+        "latestAnswer",
+        "attempts",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -327,6 +473,10 @@
     "/users/{userId}/modules/{moduleId}": {
       "schema": { "$ref": "#/entities/ModuleSave" },
       "description": "Private per-module cross-device state snapshots (amdpdle, icddle, kvtdle, freuddle)."
+    },
+    "/users/{userId}/liveExamTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/LiveExamTask" },
+      "description": "Private saved and solved tasks from the Prüfungsfragen Live-Generator with answer snapshots and attempt history."
     },
     "/leaderboard/{userId}": {
       "schema": { "$ref": "#/entities/LeaderboardEntry" },

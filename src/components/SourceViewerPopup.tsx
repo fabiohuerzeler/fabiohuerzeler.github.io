@@ -10,6 +10,8 @@ import {
   Loader2,
   Maximize2,
   Minimize2,
+  RotateCcw,
+  RotateCw,
   Search,
   Upload,
   X,
@@ -21,11 +23,15 @@ import { MODULES, MODULE_MAP } from '../data/modules';
 import { useSourceViewer } from '../context/SourceViewerContext';
 import { ModuleSourcesPanel } from './ModuleSourcesPanel';
 import {
+  getPageRotation,
   getSourceRecord,
   normalizeForSearch,
   pdfjsLib,
   searchModuleSources,
+  setPageRotation,
+  sortSourcesByPriority,
   type LocalSourceMeta,
+  type SourceRotation,
   type SourceSearchHit,
 } from '../utils/pdfSourceStore';
 
@@ -58,7 +64,10 @@ export function SourceViewerPopup() {
   } = useSourceViewer();
 
   const mod = MODULE_MAP[activeModuleId] ?? MODULES[0];
-  const moduleSources: LocalSourceMeta[] = sourcesByModule[activeModuleId] ?? [];
+  const moduleSources: LocalSourceMeta[] = useMemo(
+    () => sortSourcesByPriority(sourcesByModule[activeModuleId] ?? []),
+    [sourcesByModule, activeModuleId],
+  );
 
   // Search, customizable term selection & navigation state
   const [searchInput, setSearchInput] = useState('');
@@ -69,6 +78,7 @@ export function SourceViewerPopup() {
   const [activeSourceId, setActiveSourceId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [zoom, setZoom] = useState(1.0);
+  const [pageRotation, setPageRotationState] = useState<SourceRotation>(0);
   const [showHitsDrawer, setShowHitsDrawer] = useState(false);
 
   // Rendered content state
@@ -76,7 +86,6 @@ export function SourceViewerPopup() {
   const [renderError, setRenderError] = useState<string | null>(null);
   const [canvasDims, setCanvasDims] = useState<{ width: number; height: number } | null>(null);
   const [highlightBoxes, setHighlightBoxes] = useState<HighlightBox[]>([]);
-  const [imageObjectUrl, setImageObjectUrl] = useState<string | null>(null);
 
   // Floating window position & size state (desktop)
   const [isMaximized, setIsMaximized] = useState(false);
@@ -234,7 +243,31 @@ export function SourceViewerPopup() {
 
   const activeHit = hasActiveSearchCriteria ? (searchHits[selectedHitIdx] ?? null) : null;
 
-  // Cleanup cached PDF document & object URL on unmount
+  // Load persisted rotation whenever active source or page changes
+  useEffect(() => {
+    if (!activeSourceMeta) {
+      setPageRotationState(0);
+      return;
+    }
+    const effectivePage = activeSourceMeta.mimeType.includes('pdf') ? currentPage : 1;
+    setPageRotationState(getPageRotation(activeSourceMeta.id, effectivePage));
+  }, [activeSourceMeta, currentPage]);
+
+  const handleRotate = (delta: -90 | 90) => {
+    if (!activeSourceMeta) return;
+    const effectivePage = activeSourceMeta.mimeType.includes('pdf') ? currentPage : 1;
+    const saved = setPageRotation(activeSourceMeta.id, effectivePage, pageRotation + delta);
+    setPageRotationState(saved);
+  };
+
+  const handleResetRotation = () => {
+    if (!activeSourceMeta) return;
+    const effectivePage = activeSourceMeta.mimeType.includes('pdf') ? currentPage : 1;
+    const saved = setPageRotation(activeSourceMeta.id, effectivePage, 0);
+    setPageRotationState(saved);
+  };
+
+  // Cleanup cached PDF document on unmount
   useEffect(() => {
     return () => {
       if (pdfCacheRef.current) {
@@ -244,15 +277,7 @@ export function SourceViewerPopup() {
     };
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (imageObjectUrl) {
-        URL.revokeObjectURL(imageObjectUrl);
-      }
-    };
-  }, [imageObjectUrl]);
-
-  // Render active PDF page (with crisp Retina DPI + amber highlight boxes) or standalone image
+  // Render active PDF page (with crisp Retina DPI, saved rotation + amber highlight boxes) or standalone rotated image onto canvas
   const renderCurrentPage = useCallback(async () => {
     if (!isOpen || activeView !== 'viewer' || !activeSourceMeta) return;
     const seq = ++renderSeqRef.current;
@@ -268,28 +293,62 @@ export function SourceViewerPopup() {
         return;
       }
 
-      // Standalone diagram image source
+      // Standalone diagram image source rendered crisply on Retina canvas with persistent rotation
       if (!record.mimeType.includes('pdf')) {
         const url = URL.createObjectURL(record.blob);
-        if (seq !== renderSeqRef.current) {
-          URL.revokeObjectURL(url);
-          return;
-        }
-        setImageObjectUrl((prev) => {
-          if (prev) URL.revokeObjectURL(prev);
-          return url;
-        });
-        setCanvasDims(null);
-        setHighlightBoxes([]);
-        setIsRendering(false);
-        return;
-      }
+        try {
+          const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error('Bild konnte nicht geladen werden.'));
+            el.src = url;
+          });
+          if (seq !== renderSeqRef.current) return;
 
-      // Clear any previous image URL
-      setImageObjectUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return null;
-      });
+          const canvas = canvasRef.current;
+          if (!canvas) {
+            setIsRendering(false);
+            return;
+          }
+
+          const isQuarterTurn = pageRotation === 90 || pageRotation === 270;
+          const naturalW = Math.max(1, img.naturalWidth);
+          const naturalH = Math.max(1, img.naturalHeight);
+          const rotatedBaseW = isQuarterTurn ? naturalH : naturalW;
+          const rotatedBaseH = isQuarterTurn ? naturalW : naturalH;
+
+          const stageWidth = Math.max(300, (stageRef.current?.clientWidth ?? 580) - 28);
+          const fitScale = stageWidth / rotatedBaseW;
+          const finalScale = Math.max(0.2, Math.min(3.5, fitScale * zoom));
+          const displayW = Math.max(1, Math.floor(rotatedBaseW * finalScale));
+          const displayH = Math.max(1, Math.floor(rotatedBaseH * finalScale));
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2.25);
+          canvas.width = Math.floor(displayW * dpr);
+          canvas.height = Math.floor(displayH * dpr);
+          canvas.style.width = `${displayW}px`;
+          canvas.style.height = `${displayH}px`;
+          setCanvasDims({ width: displayW, height: displayH });
+          setHighlightBoxes([]);
+
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, displayW, displayH);
+            ctx.save();
+            ctx.translate(displayW / 2, displayH / 2);
+            ctx.rotate((pageRotation * Math.PI) / 180);
+            const drawW = isQuarterTurn ? displayH : displayW;
+            const drawH = isQuarterTurn ? displayW : displayH;
+            ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.restore();
+          }
+          setIsRendering(false);
+          return;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
 
       // Reuse cached PDFDocumentProxy for fast page flipping inside same PDF
       let pdfDoc: PDFDocumentProxy;
@@ -316,10 +375,11 @@ export function SourceViewerPopup() {
       if (seq !== renderSeqRef.current) return;
 
       const stageWidth = Math.max(300, (stageRef.current?.clientWidth ?? 580) - 28);
-      const baseViewport = page.getViewport({ scale: 1 });
+      const totalRotation = (((page.rotate || 0) + pageRotation) % 360 + 360) % 360;
+      const baseViewport = page.getViewport({ scale: 1, rotation: totalRotation });
       const fitScale = stageWidth / baseViewport.width;
       const finalScale = Math.max(0.45, Math.min(3.0, fitScale * zoom));
-      const viewport = page.getViewport({ scale: finalScale });
+      const viewport = page.getViewport({ scale: finalScale, rotation: totalRotation });
 
       const canvas = canvasRef.current;
       if (!canvas) {
@@ -409,7 +469,17 @@ export function SourceViewerPopup() {
         setIsRendering(false);
       }
     }
-  }, [isOpen, activeView, activeSourceMeta, currentPage, zoom, activeHit, activeQuery, selectedTerms]);
+  }, [
+    isOpen,
+    activeView,
+    activeSourceMeta,
+    currentPage,
+    zoom,
+    pageRotation,
+    activeHit,
+    activeQuery,
+    selectedTerms,
+  ]);
 
   useEffect(() => {
     void renderCurrentPage();
@@ -895,6 +965,37 @@ export function SourceViewerPopup() {
                   <div className="flex items-center gap-0.5 border-l border-slate-200 pl-1.5">
                     <button
                       type="button"
+                      onClick={() => handleRotate(-90)}
+                      aria-label="90° nach links drehen"
+                      title="90° nach links drehen (bleibt gespeichert)"
+                      className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRotate(90)}
+                      aria-label="90° nach rechts drehen"
+                      title="90° nach rechts drehen (bleibt gespeichert)"
+                      className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    >
+                      <RotateCw className="h-3.5 w-3.5" />
+                    </button>
+                    {pageRotation !== 0 ? (
+                      <button
+                        type="button"
+                        onClick={handleResetRotation}
+                        title="Gespeicherte Drehung (klicken zum Zurücksetzen auf 0°)"
+                        className="h-7 rounded-md border border-[#005A9C]/30 bg-[#005A9C]/8 px-1.5 font-mono-num text-[11px] font-semibold text-[#005A9C] hover:bg-[#005A9C]/15 cursor-pointer"
+                      >
+                        {pageRotation}°
+                      </button>
+                    ) : null}
+                  </div>
+
+                  <div className="flex items-center gap-0.5 border-l border-slate-200 pl-1.5">
+                    <button
+                      type="button"
                       onClick={() => setZoom((z) => Math.max(0.6, Math.round((z - 0.15) * 100) / 100))}
                       aria-label="Verkleinern"
                       title="Verkleinern"
@@ -929,6 +1030,12 @@ export function SourceViewerPopup() {
                   <div className="flex flex-col gap-1.5">
                     {searchHits.map((hit, idx) => {
                       const active = idx === selectedHitIdx;
+                      const tierBadge =
+                        hit.priorityTier === 3
+                          ? 'Skript · Grafik'
+                          : hit.priorityTier === 2
+                            ? 'Skript'
+                            : 'Lehrbuch';
                       return (
                         <button
                           key={`${hit.sourceId}-${hit.pageNumber}`}
@@ -945,8 +1052,21 @@ export function SourceViewerPopup() {
                         >
                           <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-900">
                             <span className="truncate">{hit.sourceName}</span>
-                            <span className="font-mono-num shrink-0 text-[#005A9C]">
-                              Seite {hit.pageNumber}
+                            <span className="flex shrink-0 items-center gap-1.5">
+                              <span
+                                className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                                  hit.priorityTier === 3
+                                    ? 'bg-[#005A9C]/12 text-[#005A9C]'
+                                    : hit.priorityTier === 2
+                                      ? 'bg-slate-100 text-slate-700'
+                                      : 'bg-amber-50 text-amber-800'
+                                }`}
+                              >
+                                {tierBadge}
+                              </span>
+                              <span className="font-mono-num text-[#005A9C]">
+                                Seite {hit.pageNumber}
+                              </span>
                             </span>
                           </div>
                           <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-600">
@@ -976,57 +1096,45 @@ export function SourceViewerPopup() {
                   </div>
                 ) : null}
 
-                {imageObjectUrl ? (
-                  <div className="flex justify-center">
-                    <img
-                      src={imageObjectUrl}
-                      alt={activeSourceMeta?.name ?? 'Originalgrafik'}
-                      referrerPolicy="no-referrer"
-                      style={{ width: `${Math.round(zoom * 100)}%` }}
-                      className="max-w-none rounded-lg border border-slate-200 bg-white shadow-sm"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex justify-center">
-                    <div
-                      className="relative inline-block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm"
-                      style={
-                        canvasDims
-                          ? { width: canvasDims.width, height: canvasDims.height }
-                          : { minHeight: 320, minWidth: 260 }
-                      }
-                    >
-                      <canvas ref={canvasRef} className="block" />
+                <div className="flex justify-center">
+                  <div
+                    className="relative inline-block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm"
+                    style={
+                      canvasDims
+                        ? { width: canvasDims.width, height: canvasDims.height }
+                        : { minHeight: 320, minWidth: 260 }
+                    }
+                  >
+                    <canvas ref={canvasRef} className="block" />
 
-                      {/* Crisp Highlight Overlays for matched search terms */}
-                      {highlightBoxes.length > 0 ? (
-                        <div className="pointer-events-none absolute inset-0">
-                          {highlightBoxes.map((hb, idx) => (
-                            <div
-                              key={idx}
-                              style={{
-                                left: hb.left,
-                                top: hb.top,
-                                width: hb.width,
-                                height: hb.height,
-                              }}
-                              className="absolute rounded-[3px] bg-amber-300/45 ring-1 ring-amber-500/50"
-                            />
-                          ))}
-                        </div>
-                      ) : null}
+                    {/* Crisp Highlight Overlays for matched search terms */}
+                    {highlightBoxes.length > 0 ? (
+                      <div className="pointer-events-none absolute inset-0">
+                        {highlightBoxes.map((hb, idx) => (
+                          <div
+                            key={idx}
+                            style={{
+                              left: hb.left,
+                              top: hb.top,
+                              width: hb.width,
+                              height: hb.height,
+                            }}
+                            className="absolute rounded-[3px] bg-amber-300/45 ring-1 ring-amber-500/50"
+                          />
+                        ))}
+                      </div>
+                    ) : null}
 
-                      {isRendering ? (
-                        <div className="absolute inset-0 flex items-center justify-center bg-white/75 backdrop-blur-[1px]">
-                          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                            <Loader2 className="h-4 w-4 animate-spin text-[#005A9C]" />
-                            <span>Seite wird geladen…</span>
-                          </div>
+                    {isRendering ? (
+                      <div className="absolute inset-0 flex items-center justify-center bg-white/75 backdrop-blur-[1px]">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                          <Loader2 className="h-4 w-4 animate-spin text-[#005A9C]" />
+                          <span>Seite wird geladen…</span>
                         </div>
-                      ) : null}
-                    </div>
+                      </div>
+                    ) : null}
                   </div>
-                )}
+                </div>
               </div>
             </div>
           )

@@ -3,7 +3,12 @@ import { FileImage, FileText, FolderOpen, Trash2, Upload } from 'lucide-react';
 import { MODULES, MODULE_MAP } from '../data/modules';
 import { useSourceViewer } from '../context/SourceViewerContext';
 import type { ModuleId } from '../types/platform';
-import { collectFilesFromDataTransfer, formatBytes } from '../utils/pdfSourceStore';
+import {
+  classifySourceOrigin,
+  collectFilesFromDataTransfer,
+  formatBytes,
+  sortSourcesByPriority,
+} from '../utils/pdfSourceStore';
 
 interface ModuleSourcesPanelProps {
   moduleId: ModuleId;
@@ -27,10 +32,11 @@ export function ModuleSourcesPanel({
     uploadFiles,
     removeSource,
     updateKeywords,
+    updateSourceRole,
   } = useSourceViewer();
 
   const mod = MODULE_MAP[moduleId] ?? MODULES[0];
-  const moduleSources = sourcesByModule[moduleId] ?? [];
+  const moduleSources = sortSourcesByPriority(sourcesByModule[moduleId] ?? []);
 
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [editingKeywordsId, setEditingKeywordsId] = useState<string | null>(null);
@@ -225,7 +231,9 @@ export function ModuleSourcesPanel({
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-slate-900">{src.name}</p>
+                        <div className="flex items-center gap-1.5">
+                          <p className="truncate text-xs font-semibold text-slate-900">{src.name}</p>
+                        </div>
                         <p className="mt-0.5 font-mono-num text-[11px] text-slate-500">
                           {isPdf
                             ? `${src.pageCount} ${src.pageCount === 1 ? 'Seite' : 'Seiten'}`
@@ -236,6 +244,28 @@ export function ModuleSourcesPanel({
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5">
+                      {(() => {
+                        const origin = classifySourceOrigin(src);
+                        const nextOrigin = origin === 'skript' ? 'lehrbuch' : 'skript';
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => void updateSourceRole(src.id, moduleId, nextOrigin)}
+                            title={
+                              origin === 'skript'
+                                ? 'Als Skript priorisiert (vor Lehrbuch) – klicken zum Umschalten auf Lehrbuch'
+                                : 'Als Lehrbuch eingestuft (nach Skript) – klicken zum Umschalten auf Skript'
+                            }
+                            className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                              origin === 'skript'
+                                ? 'border-[#005A9C]/30 bg-[#005A9C]/8 text-[#005A9C] hover:bg-[#005A9C]/15'
+                                : 'border-slate-200 bg-slate-100 text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                            }`}
+                          >
+                            {origin === 'skript' ? 'Skript' : 'Lehrbuch'}
+                          </button>
+                        );
+                      })()}
                       {onOpenSource ? (
                         <button
                           type="button"

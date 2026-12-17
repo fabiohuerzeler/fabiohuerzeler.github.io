@@ -4,6 +4,7 @@ import { Layout } from './components/Layout';
 import { PlatformProvider } from './context/PlatformContext';
 import { SourceViewerProvider } from './context/SourceViewerContext';
 import { MODULES } from './data/modules';
+import { ExamGeneratorPage } from './pages/ExamGeneratorPage';
 import { FeedbackPage } from './pages/FeedbackPage';
 import { HubPage } from './pages/HubPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
@@ -26,6 +27,7 @@ export function App() {
                     element={<ModulePage moduleId={mod.id} />}
                   />
                 ))}
+                <Route path="/pruefungsfragen-generator" element={<ExamGeneratorPage />} />
                 <Route path="/leaderboard" element={<LeaderboardPage />} />
                 <Route path="/feedback" element={<FeedbackPage />} />
                 <Route path="/profil" element={<ProfilePage />} />

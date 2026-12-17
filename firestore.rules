@@ -226,6 +226,107 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidLiveExamTask(data, userId, taskId) {
+      return data.keys().hasAll([
+          'uid',
+          'id',
+          'moduleId',
+          'blockId',
+          'resolvedBlockId',
+          'resolvedBlockLabel',
+          'conceptFocus',
+          'matchedConcept',
+          'questionType',
+          'promptPreview',
+          'status',
+          'scoreLabel',
+          'latestScoreRatio',
+          'attemptCount',
+          'bookmarked',
+          'createdAtIso',
+          'lastAttemptedAtIso',
+          'question',
+          'latestAnswer',
+          'attempts',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'id',
+          'moduleId',
+          'blockId',
+          'resolvedBlockId',
+          'resolvedBlockLabel',
+          'conceptFocus',
+          'matchedConcept',
+          'questionType',
+          'promptPreview',
+          'status',
+          'scoreLabel',
+          'latestScoreRatio',
+          'attemptCount',
+          'bookmarked',
+          'createdAtIso',
+          'lastAttemptedAtIso',
+          'question',
+          'latestAnswer',
+          'attempts',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidId(data.id)
+        && data.id == taskId
+        && isValidModuleId(data.moduleId)
+        && data.blockId is string
+        && data.blockId.size() >= 1
+        && data.blockId.size() <= 80
+        && data.resolvedBlockId is string
+        && data.resolvedBlockId.size() <= 80
+        && data.resolvedBlockLabel is string
+        && data.resolvedBlockLabel.size() <= 160
+        && data.conceptFocus is string
+        && data.conceptFocus.size() >= 1
+        && data.conceptFocus.size() <= 240
+        && data.matchedConcept is string
+        && data.matchedConcept.size() <= 240
+        && data.questionType is string
+        && data.questionType in ['atyp', 'kprim', 'cloze', 'single_tf', 'open_explain', 'dropdown_match']
+        && data.promptPreview is string
+        && data.promptPreview.size() >= 1
+        && data.promptPreview.size() <= 260
+        && data.status is string
+        && data.status in ['saved', 'solved_correct', 'review']
+        && data.scoreLabel is string
+        && data.scoreLabel.size() >= 1
+        && data.scoreLabel.size() <= 120
+        && data.latestScoreRatio is number
+        && data.latestScoreRatio >= 0
+        && data.latestScoreRatio <= 1
+        && data.attemptCount is int
+        && data.attemptCount >= 0
+        && data.attemptCount <= 200
+        && data.bookmarked is bool
+        && data.createdAtIso is string
+        && data.createdAtIso.size() >= 10
+        && data.createdAtIso.size() <= 40
+        && data.lastAttemptedAtIso is string
+        && data.lastAttemptedAtIso.size() <= 40
+        && data.question is map
+        && data.question.size() >= 4
+        && data.question.size() <= 20
+        && data.latestAnswer is map
+        && data.latestAnswer.size() <= 10
+        && data.attempts is list
+        && data.attempts.size() <= 20
+        && (data.attempts.size() == 0 || data.attempts[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     function isValidLeaderboardEntry(data, userId) {
       return data.keys().hasAll([
           'uid',
@@ -409,6 +510,72 @@ service cloud.firestore {
           && existsAfter(/databases/$(database)/documents/users/$(userId));
 
         allow delete: if false;
+      }
+
+      // Private Saved & Solved Live-Generator Exam Tasks (Master Gate verifies parent user exists)
+      match /liveExamTasks/{taskId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(taskId)
+          && isOwner(userId);
+
+        allow list: if isSignedIn()
+          && isValidId(userId)
+          && isOwner(userId)
+          && resource.data.uid == request.auth.uid;
+
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(taskId)
+          && isOwner(userId)
+          && isValidLiveExamTask(incoming(), userId, taskId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(taskId)
+          && isOwner(userId)
+          && isValidLiveExamTask(incoming(), userId, taskId)
+          && incoming().uid == existing().uid
+          && incoming().id == existing().id
+          && incoming().moduleId == existing().moduleId
+          && incoming().questionType == existing().questionType
+          && incoming().createdAt == existing().createdAt
+          && incoming().createdAtIso == existing().createdAtIso
+          && incoming().updatedAt == request.time
+          && (
+            // Action 1: Toggle bookmark only
+            incoming().diff(existing()).affectedKeys().hasOnly(['bookmarked', 'updatedAt'])
+            ||
+            // Action 2: Record new evaluation / re-solve attempt
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'status',
+                'scoreLabel',
+                'latestScoreRatio',
+                'attemptCount',
+                'bookmarked',
+                'lastAttemptedAtIso',
+                'latestAnswer',
+                'attempts',
+                'resolvedBlockId',
+                'resolvedBlockLabel',
+                'matchedConcept',
+                'updatedAt'
+              ])
+              && incoming().attemptCount >= existing().attemptCount
+            )
+          )
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(taskId)
+          && isOwner(userId)
+          && existing().uid == request.auth.uid
+          && exists(/databases/$(database)/documents/users/$(userId));
       }
     }
 

@@ -6,8 +6,10 @@ import {
   indexUploadedFile,
   listAllSourcesMeta,
   updateSourceKeywordsRecord,
+  updateSourceRoleRecord,
   type IncomingSourceFile,
   type LocalSourceMeta,
+  type SourceOriginType,
 } from '../utils/pdfSourceStore';
 
 export interface SourceLookupRequest {
@@ -62,6 +64,7 @@ interface SourceViewerContextValue {
   ) => Promise<LocalSourceMeta[]>;
   removeSource: (id: string, moduleId: ModuleId) => Promise<void>;
   updateKeywords: (id: string, moduleId: ModuleId, keywords: string) => Promise<void>;
+  updateSourceRole: (id: string, moduleId: ModuleId, role: SourceOriginType) => Promise<void>;
   getModuleSourceCount: (moduleId: ModuleId) => number;
 }
 
@@ -282,6 +285,19 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
     setLookupNonce((n) => n + 1);
   }, []);
 
+  const updateSourceRole = useCallback(
+    async (id: string, moduleId: ModuleId, role: SourceOriginType) => {
+      const updated = await updateSourceRoleRecord(id, role);
+      if (!updated) return;
+      setSourcesByModule((prev) => ({
+        ...prev,
+        [moduleId]: (prev[moduleId] ?? []).map((s) => (s.id === id ? updated : s)),
+      }));
+      setLookupNonce((n) => n + 1);
+    },
+    [],
+  );
+
   const getModuleSourceCount = useCallback(
     (moduleId: ModuleId) => (sourcesByModule[moduleId] ?? []).length,
     [sourcesByModule],
@@ -320,6 +336,7 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       uploadFiles,
       removeSource,
       updateKeywords,
+      updateSourceRole,
       getModuleSourceCount,
     }),
     [
@@ -347,6 +364,7 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       uploadFiles,
       removeSource,
       updateKeywords,
+      updateSourceRole,
       getModuleSourceCount,
     ],
   );

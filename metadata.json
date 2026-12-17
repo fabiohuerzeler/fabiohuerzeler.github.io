@@ -1,5 +1,6 @@
 {
   "name": "Psychdle Hub",
   "description": "Einheitliche ZHAW-Lernplattform für Angewandte Psychologie (AMDPdle, ICDdle, KVTdle, FREUDdle) mit Fortschritt, Gamification und Rangliste.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
