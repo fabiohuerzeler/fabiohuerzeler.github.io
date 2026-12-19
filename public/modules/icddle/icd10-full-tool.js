@@ -146,12 +146,8 @@
         if (parsed.inputMode === "amdp" || parsed.inputMode === "tree") state.inputMode = parsed.inputMode;
         if (Array.isArray(parsed.amdpSelected)) state.amdpSelected = parsed.amdpSelected;
         if (Array.isArray(parsed.amdpMappedIds)) state.amdpMappedIds = parsed.amdpMappedIds;
-        if (Array.isArray(parsed.openAmdpDoms)) state.openAmdpDoms = parsed.openAmdpDoms;
-        if (Array.isArray(parsed.openSecs)) {
-          state.openSecs = parsed.openSecs.filter(function (id) {
-            return typeof id === "string" && id.indexOf("sec_") !== 0;
-          });
-        }
+        state.openAmdpDoms = [];
+        state.openSecs = [];
         if (Array.isArray(parsed.expandedCodes)) state.expandedCodes = parsed.expandedCodes;
         if (typeof parsed.globalSubstance === "string") state.globalSubstance = parsed.globalSubstance;
         if (typeof parsed.showExcluded === "boolean") state.showExcluded = parsed.showExcluded;
@@ -4151,8 +4147,8 @@
         : "Diagnosefrei nach Befund- &amp; Erlebnisbereichen oder direkt per AMDP-Befund (1–140)") +
       "</p></div>" +
       '<div class="row" style="gap:4px;">' +
-      '<button type="button" id="ifd-secs-open" class="btn btn-sm" title="Alle Bereiche öffnen">Alle auf</button>' +
-      '<button type="button" id="ifd-secs-close" class="btn btn-sm" title="Alle Bereiche schliessen">Alle zu</button>' +
+      '<button type="button" id="ifd-secs-open" class="btn btn-sm" title="Alle Bereiche ausklappen">Alles ausklappen</button>' +
+      '<button type="button" id="ifd-secs-close" class="btn btn-sm" title="Alle Bereiche einklappen">Alles einklappen</button>' +
       (hasAnyActive || state.amdpSelected.length > 0
         ? '<button type="button" id="ifd-clear-crit" class="btn btn-sm">↺ Leeren</button>'
         : "") +

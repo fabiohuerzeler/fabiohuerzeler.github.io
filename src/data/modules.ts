@@ -50,7 +50,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Abgrenzung & Freitext',
         description: 'Typische Verwechslungsgefahren trennen und Fachbegriffe im Freitext aktiv abrufen.',
         category: 'ueben',
-        subTabs: ['⚔️ Abgrenzungs-Duell (22 Duelle)', '✍️ Aussage → Symptom (1–100 Freitext)'],
+        subTabs: ['⚔️ Abgrenzungs-Duell (100 Duelle)', '✍️ Aussage → Symptom (1–100 Freitext)'],
       },
       {
         id: 'vignettes',
@@ -125,7 +125,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'DD-Duell & Freitext',
         description: 'Differentialdiagnosen trennscharf abgrenzen und Codes aktiv im Freitext benennen.',
         category: 'ueben',
-        subTabs: ['⚔️ DD-Duell (21 Abgrenzungen)', '✍️ Fallzitat → ICD-10 (Freitext, alle 61)'],
+        subTabs: ['⚔️ DD-Duell (61 Abgrenzungen)', '✍️ Fallzitat → ICD-10 (Freitext, alle 61)'],
       },
       {
         id: 'lab',
@@ -192,7 +192,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Abgrenzung & Freitext',
         description: 'KVT-Konzepte im Direktvergleich abgrenzen und in Beispielsätzen erkennen.',
         category: 'ueben',
-        subTabs: ['1. Abgrenzungs-Duell (16)', '2. Freitext-Konzept-Erkennung (10)'],
+        subTabs: ['1. Abgrenzungs-Duell (36)', '2. Freitext-Konzept-Erkennung (10)'],
       },
       {
         id: 'cases',
@@ -262,7 +262,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Abgrenzung & Freitext',
         description: 'Konflikt- vs. Strukturmodell, Abwehrmechanismen und Fachbegriffe abgrenzen.',
         category: 'ueben',
-        subTabs: ['Abgrenzungs-Duelle (18 Kprim-Fallen)', 'Freitext-Erkennung (30 Begriffe & Autor:innen)'],
+        subTabs: ['Abgrenzungs-Duelle (43 Kprim-Fallen)', 'Freitext-Erkennung (30 Begriffe & Autor:innen)'],
       },
       {
         id: 'tab4',

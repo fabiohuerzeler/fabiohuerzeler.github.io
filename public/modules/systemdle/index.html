@@ -601,15 +601,51 @@
         return filterBar + renderMindmap();
       }
 
+      if (!UI.ovOpenBlocks) UI.ovOpenBlocks = new Set();
+      const forceOpen = Boolean(q || flt !== "all");
+      const blkSections = (D.blocks || []).map(b => {
+        const bItems = filtered.filter(it => it.blockId === b.id);
+        if (!bItems.length) return "";
+        const isOpen = forceOpen || UI.ovOpenBlocks.has(b.id);
+        const sicherCnt = bItems.filter(it => S.statuses[it.id] === "sicher").length;
+        return `
+          <div style="border:1px solid #E2E8F0;border-radius:14px;overflow:hidden;background:#FFFFFF;">
+            <button type="button" onclick="if(!UI.ovOpenBlocks)UI.ovOpenBlocks=new Set();if(UI.ovOpenBlocks.has('${esc(b.id)}'))UI.ovOpenBlocks.delete('${esc(b.id)}');else UI.ovOpenBlocks.add('${esc(b.id)}');render()" style="width:100%;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;border:none;background:${isOpen ? (b.bg || "#F0F7FF") : "#F8FAFC"};">
+              <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <span style="width:10px;height:10px;border-radius:999px;background:${esc(b.color || "#005A9C")};flex-shrink:0;"></span>
+                <span style="font-size:14px;font-weight:800;color:#0F172A;">${esc(b.name || b.short)}</span>
+              </span>
+              <span class="row" style="gap:8px;flex-shrink:0;">
+                <span style="padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:#FFFFFF;color:#334155;border:1px solid #E2E8F0;">${sicherCnt}/${bItems.length} sicher</span>
+                <span style="font-size:12px;font-weight:700;color:#64748B;">${isOpen ? "▲" : "▼"}</span>
+              </span>
+            </button>
+            ${isOpen ? `
+              <div class="grid-2" style="padding:12px;border-top:1px solid #F1F5F9;">
+                ${bItems.map(it => renderHumandleCard(it, false)).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
       return filterBar + `
         <div class="card">
-          <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-            <h3 class="h3" style="margin:0;font-size:15px;">Konzepte (${filtered.length} von ${items.length})</h3>
-            <span class="tx-xs mut">Status wird automatisch gespeichert</span>
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <div>
+              <h3 class="h3" style="margin:0;font-size:15px;">Konzepte (${filtered.length} von ${items.length})</h3>
+              <span class="tx-xs mut">Status wird automatisch gespeichert</span>
+            </div>
+            ${filtered.length ? `
+              <div class="row" style="gap:6px;">
+                <button type="button" class="btn btn-sm" onclick="UI.ovOpenBlocks=new Set((D.blocks||[]).map(b=>b.id));render()">Alles ausklappen</button>
+                <button type="button" class="btn btn-sm" onclick="UI.ovOpenBlocks=new Set();render()">Alles einklappen</button>
+              </div>
+            ` : ""}
           </div>
           ${!filtered.length ? `<p class="mut" style="text-align:center;padding:24px 0;">Keine Treffer für diesen Filter.</p>` : `
-            <div class="grid-2">
-              ${filtered.map(it => renderHumandleCard(it, false)).join("")}
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${blkSections}
             </div>
           `}
         </div>
@@ -1697,7 +1733,7 @@
     function initCaseRun(idx) {
       UI.caseActiveIdx = idx;
       UI.caseSelIds = new Set();
-      UI.caseOpenBlocks = new Set((D.blocks || []).map(b => b.id));
+      UI.caseOpenBlocks = new Set();
       UI.caseSearch = "";
       UI.caseHint = false;
       UI.caseStage1Done = false;
@@ -1871,6 +1907,10 @@
                   }).join("") || `<span class="tx-xs mut">Wähle unten alle im Falltext belegten Konzepte aus.</span>`}
                 </div>
                 <input type="search" id="lab-search" style="width:100%;padding:7px 10px;font-size:13px;margin-bottom:8px;" placeholder="Konzept suchen..." value="${esc(UI.caseSearch)}" oninput="UI.caseSearch=this.value;renderPreserveFocus('lab-search')" />
+                <div class="row" style="justify-content:flex-end;gap:6px;margin-bottom:8px;">
+                  <button type="button" class="btn btn-sm" onclick="UI.caseOpenBlocks=new Set((D.blocks||[]).map(b=>b.id));render()">Alles ausklappen</button>
+                  <button type="button" class="btn btn-sm" onclick="UI.caseOpenBlocks=new Set();render()">Alles einklappen</button>
+                </div>
                 <div class="zhaw-lab-konzept-scroll">
                 ${(D.blocks || []).map(b => {
                   const bItems = (D.items || []).filter(it => it.blockId === b.id && (!q || norm(it.name + " " + it.shortDef).includes(q)));

@@ -1442,27 +1442,86 @@
   ];
 
   const DUELS = [
+    // 1. DEMENZ / NEUROKOGNITIV (3: F00–F03, F00.0, F00.1)
+    { p:"F00–F03 Demenz vs. F10.4 Entzugsdelir vs. F32.1 Depression", q:"Seit 10 Monaten schleichende Abnahme von Gedächtnis, Sprache und Alltagsfähigkeit bei völlig ungetrübtem Bewusstsein – weder akuter Alkoholentzug noch rasche depressive Episode.", o:["F00–F03","F10.4","F32.1"], a:"F00–F03", w:"Dauer > 6 Monate + Abnahme von Gedächtnis & Denken + Alltagsbeeinträchtigung bei klarem Bewusstsein → Allgemeine Demenzkriterien (F00–F03)." },
+    { p:"F00.0 Alzheimer (< 65 J.) vs. F00.1 Alzheimer (> 65 J.)", q:"58-Jähriger mit schleichend begonnener, rasch fortschreitender Demenz seit 10 Monaten bei klarem Bewusstsein, früh Aphasie und Apraxie.", o:["F00.0","F00.1"], a:"F00.0", w:"Beginn < 65 J. mit rascherer Progression und früher Aphasie/Apraxie → F00.0." },
+    { p:"F00.1 Alzheimer (> 65 J.) vs. F00.0 Alzheimer (< 65 J.) vs. F32.1 Spätdepression", q:"81-Jährige vergisst seit 2,5 Jahren langsam zunehmend Namen und Termine, findet den Rückweg aus dem Laden nicht mehr und verharmlost ihre Fehler; klares Bewusstsein.", o:["F00.1","F00.0","F32.1"], a:"F00.1", w:"Schleichender Beginn > 65 J., langsame Progression, Gedächtnisstörung im Vordergrund und Bagatellisieren (statt Herausstellen wie bei Pseudodemenz) → F00.1." },
+
+    // 2. SUBSTANZGEBRAUCHSSTÖRUNGEN (6: F10.0–F10.5)
+    { p:"F10.0 Akute Alkoholintoxikation vs. F10.3 Entzug vs. F10.5 Alkoholpsychose", q:"Eine Stunde nach sechs Gläsern Schnaps lallt der 26-Jährige verwaschen, schwankt ataktisch, riecht stark nach Alkohol und ist leicht benommen; sonst kein chronischer Konsum.", o:["F10.0","F10.3","F10.5"], a:"F10.0", w:"Akuter Rausch direkt nach Konsum mit Dysarthrie, Ataxie, Foetor und leichter Bewusstseinsminderung → Akute Alkoholintoxikation (F10.0)." },
+    { p:"F10.1 Schädlicher Gebrauch vs. F10.2 Abhängigkeit", q:"Exzessives Wochenendtrinken mit Gastritis; kein Craving, kein Entzug, keine Toleranz, kann problemlos pausieren.", o:["F10.1","F10.2"], a:"F10.1", w:"Nachweisbare Gesundheitsschädigung ohne ≥ 3 Abhängigkeitskriterien → F10.1." },
+    { p:"F10.2 Abhängigkeit vs. F10.1 Schädlicher Gebrauch vs. F10.3 Entzug", q:"Seit einem Jahr starkes Craving, gescheiterte Aufhörversuche, deutliche Toleranzsteigerung, morgendliches Zittern und Weiterkonsum trotz Fettleber.", o:["F10.2","F10.1","F10.3"], a:"F10.2", w:"Über ≥ 1 Monat sind deutlich mehr als 3 von 6 Abhängigkeitskriterien erfüllt (Craving, Kontrollverlust, Toleranz, Entzug, Weiterkonsum trotz Schaden) → F10.2." },
+    { p:"F10.3 Entzug ohne Delir vs. F10.4 Entzug mit Delir vs. F10.0 Intoxikation", q:"14 Stunden nach abruptem Alkoholstopp schwitzt er stark, zittert an den Händen, hat Puls 115 und Übelkeit; Bewusstsein und Orientierung sind völlig klar, keine Halluzinationen.", o:["F10.3","F10.4","F10.0"], a:"F10.3", w:"Vegetative Entzugssymptomatik nach Reduktion/Absetzen ohne Desorientiertheit, Halluzinationen oder Krampfanfall → Alkoholentzugssyndrom (F10.3)." },
+    { p:"F10.3 Entzug vs. F10.4 Entzug mit Delir", q:"Zwei Tage nach Alkoholstopp Schwitzen/Zittern PLUS Desorientiertheit, weisse Mäuse und Krampfanfall.", o:["F10.3","F10.4"], a:"F10.4", w:"Vegetativer Entzug + neuropsychiatrische Symptomatik = Delirium tremens (F10.4)." },
+    { p:"F10.5 Psychotische Störung durch Alkohol vs. F10.4 Delir vs. F20.0 Paranoide Schizophrenie", q:"Nach mehrtägigem starkem Alkoholkonsum hört der voll orientierte, bewusstseinsklare Patient lebhafte drohende Stimmen, die nach zwei Wochen Abstinenz wieder komplett abklingen.", o:["F10.5","F10.4","F20.0"], a:"F10.5", w:"Lebhafte Alkoholhalluzinose bei klarem Bewusstsein und intakter Orientierung im direkten zeitlichen Zusammenhang mit Alkoholkonsum (Rückgang ≤ 1 Mon.) → F10.5." },
+
+    // 3. SCHIZOPHRENIE & SCHIZOTYPE STÖRUNG (6: F20, F20.0–F20.3, F21)
+    { p:"F20 Allgemeine Kriterien Schizophrenie vs. F21 Schizotype Störung vs. F10.5 Alkoholpsychose", q:"Seit 6 Wochen bestehen fast ständig kommentierende Stimmen und Gedankenausbreitung (Gruppe 1–4); Drogenscreening und MRT sind unauffällig, keine affektive Episode.", o:["F20","F21","F10.5"], a:"F20", w:"≥ 1 eindeutiges Kernsymptom aus Gruppe 1–4 über ≥ 1 Monat bei Ausschluss organischer/substanzbedingter Ursachen erfüllt die allgemeinen Schizophreniekriterien (F20)." },
+    { p:"F20.0 Paranoide Schizophrenie vs. F20.1 Hebephren vs. F60.0 Paranoide Persönlichkeitsstörung", q:"Seit 3 Monaten dauerhafte unkorrigierbare Überzeugung, von einem Geheimdienst abgehört und bestrahlt zu werden, begleitet von zwei kommentierenden Männerstimmen.", o:["F20.0","F20.1","F60.0"], a:"F20.0", w:"Dauerhafter Verfolgungswahn + akustische Halluzinationen über ≥ 1 Monat kennzeichnen die häufigste Unterform → Paranoide Schizophrenie (F20.0)." },
+    { p:"F20.1 Hebephrene Schizophrenie vs. F20.0 Paranoid vs. F20.2 Kataton", q:"19-Jähriger kichert unpassend, grimassiert, zeigt zielloses Verhalten und nur flüchtige bruchstückhafte Wahngedanken.", o:["F20.0","F20.1","F20.2"], a:"F20.1", w:"Affektive Veränderungen (Kichern, Grimassieren, Manierismen) + flüchtiger Wahn = Hebephrene Schizophrenie (F20.1)." },
+    { p:"F20.2 Katatone Schizophrenie vs. F20.0 Paranoid vs. F20.1 Hebephren", q:"Im Vordergrund stehen psychomotorische Extreme: Wechsel zwischen reglosem Stupor mit wächserner Biegsamkeit und sinnloser Erregung.", o:["F20.0","F20.1","F20.2"], a:"F20.2", w:"Psychomotorische Störungen im Vordergrund = Katatone Schizophrenie (F20.2)." },
+    { p:"F20.3 Undifferenzierte Schizophrenie vs. F20.0 Paranoid vs. F20.2 Kataton", q:"Seit 2 Monaten sind die allgemeinen Schizophreniekriterien klar erfüllt, doch paranoide, hebephrene und katatone Merkmale mischen sich ohne eine dominierende Unterform.", o:["F20.3","F20.0","F20.2"], a:"F20.3", w:"Wenn die F20-Kriterien erfüllt sind, das Bild aber keiner spezifischen Unterform entspricht → Undifferenzierte Schizophrenie (F20.3)." },
+    { p:"F21 Schizotype Störung vs. F20.0 Schizophrenie vs. F60.1 Schizoide Persönlichkeitsstörung", q:"Seit 3 Jahren exzentrisches Verhalten, magisches Denken, flüchtige Illusionen und vage Sprache bei kaltem Affekt – nie volle Schizophreniekriterien.", o:["F21","F20.0","F60.1"], a:"F21", w:"Exzentrik, magisches Denken und ungewöhnliche Wahrnehmungen über ≥ 2 Jahre ohne Erfüllung der F20-Kriterien = Schizotype Störung (F21)." },
+
+    // 4. AFFEKTIVE STÖRUNGEN (17: F30.0–F34.1)
     { p:"F30.0 Hypomanie vs. F30.1 Manie", q:"Seit 5 Tagen nur 4 Std. Schlaf, produktiver als sonst, sehr gesprächig; Arbeit leidet nicht, keine Psychose, erste Episode.", o:["F30.0","F30.1"], a:"F30.0", w:"≥ 4 Tage (unter 1 Wo.), kein schwerer Berufseinbruch, keine Psychose → Hypomanie (F30.0)." },
-    { p:"F30.0 vs. F31.0 Bipolar", q:"Vor 2 Jahren mittelgradige Depression (F32.1). Jetzt seit 5 Tagen auffallend gesprächig, 4 Std. Schlaf, produktiv ohne Einbruch.", o:["F30.0","F31.0","F31.1"], a:"F31.0", w:"Wegen der früheren affektiven Episode (F32.1) wird auf Bipolar ggw. hypomanisch (F31.0) gewechselt!" },
-    { p:"F32.1 Mittelgradig vs. F32.2 Schwer", q:"Seit 3 Wo. gedrückt und antriebslos, freut sich aber noch über Enkelkinder (2 HS) + 4 ZS = 6 Symptome, keine Psychose.", o:["F32.0","F32.1","F32.2"], a:"F32.1", w:"Für schwer (F32.2) müssen ALLE 3 Hauptsymptome (≥ 8 gesamt) erfüllt sein." },
+    { p:"F30.1 Manie ohne Psychose vs. F30.0 Hypomanie vs. F30.2 Manie mit Psychose", q:"Erstmals seit 10 Tagen schlaflos, stark euphorisch, ideenflüchtig und logorrhoisch, gibt tausende Franken aus und ist arbeitsunfähig – kein Wahn, keine Halluzinationen.", o:["F30.1","F30.0","F30.2"], a:"F30.1", w:"Erste Episode ≥ 1 Woche mit schwerer Funktionsstörung, aber ohne psychotische Symptome → Manie ohne psychotische Symptome (F30.1)." },
+    { p:"F30.2 Manie mit Psychose vs. F30.1 Manie ohne Psychose vs. F20.0 Paranoide Schizophrenie", q:"Erstmals seit 2 Wochen extrem euphorisch, schlaflos, enthemmt und unkorrigierbar überzeugt, als göttlicher Messias die Welt zu regieren; keine früheren Episoden.", o:["F30.2","F30.1","F20.0"], a:"F30.2", w:"Erstmalige manische Episode (≥ 1 Woche) plus synthymem Grössenwahn → Manie mit psychotischen Symptomen (F30.2)." },
+    { p:"F30.0 Hypomanie vs. F31.0 Bipolar ggw. hypomanisch vs. F31.1 Bipolar manisch", q:"Vor 2 Jahren mittelgradige Depression (F32.1). Jetzt seit 5 Tagen auffallend gesprächig, 4 Std. Schlaf, produktiv ohne Einbruch.", o:["F30.0","F31.0","F31.1"], a:"F31.0", w:"Wegen der früheren affektiven Episode (F32.1) wird auf Bipolar ggw. hypomanisch (F31.0) gewechselt!" },
+    { p:"F31.1 Bipolar ggw. manisch o. Psychose vs. F30.1 Manie o. Psychose vs. F31.2 Bipolar manisch m. Psychose", q:"Vor 3 Jahren stationär wegen einer depressiven Episode; aktuell seit 12 Tagen stark euphorisch, enthemmt, kaum Schlaf und arbeitsunfähig – ohne Wahn oder Halluzinationen.", o:["F31.1","F30.1","F31.2"], a:"F31.1", w:"Mindestens eine frühere affektive Episode + aktuelle Manie (≥ 1 Woche) ohne Psychose → F31.1." },
+    { p:"F31.2 Bipolar ggw. manisch m. Psychose vs. F30.2 Manie m. Psychose vs. F31.1 Bipolar manisch o. Psychose", q:"Bei bekannter bipolarer Vorgeschichte ist der Patient seit 10 Tagen schlaflos, überaktiv und unkorrigierbar überzeugt, über das Radio Geheimbefehle des Bundesrats zu empfangen.", o:["F31.2","F30.2","F31.1"], a:"F31.2", w:"Frühere affektive Episode + aktuelle Manie mit Wahn/psychotischen Symptomen → F31.2." },
+    { p:"F31.3 Bipolar ggw. leichte/mittelgradige Depression vs. F33.0–F33.3 Rezidivierende Depression vs. F31.4 Bipolar schwer depressiv", q:"Vor 1 Jahr wegen Manie behandelt; aktuell seit 4 Wochen gedrückt und antriebsarm (2 Hauptsymptome) plus 4 Zusatzsymptome = 6 Symptome ohne Psychose.", o:["F31.3","F33.0–F33.3","F31.4"], a:"F31.3", w:"Frühere Manie schliesst F33 aus! 6 depressive Symptome entsprechen einer mittelgradigen Episode im Rahmen einer bipolaren Störung → F31.3." },
+    { p:"F31.4 Bipolar ggw. schwere Depression o. Psychose vs. F31.3 Bipolar leicht/mittel vs. F31.5 Bipolar schwer m. Psychose", q:"Nach früherer hypomanischer Episode bestehen seit 3 Wochen alle 3 Depressions-Hauptsymptome und 5 Zusatzsymptome (8 gesamt) – kein Wahn, keine Halluzinationen.", o:["F31.4","F31.3","F31.5"], a:"F31.4", w:"Bipolare Vorgeschichte + alle 3 Hauptsymptome und ≥ 8 Symptome insgesamt ohne Psychose → F31.4." },
+    { p:"F31.5 Bipolar ggw. schwere Depression m. Psychose vs. F32.3 Schwere Depression m. Psychose vs. F31.4 Bipolar schwer o. Psychose", q:"Vor 2 Jahren eine manische Episode; aktuell seit 3 Wochen tief depressiv (alle 3 Hauptsymptome) mit unkorrigierbarem Verarmungs- und Schuldwahn.", o:["F31.5","F32.3","F31.4"], a:"F31.5", w:"Frühere Manie + aktuelle schwere Depression mit psychotischen Symptomen (Schuld-/Verarmungswahn) → F31.5." },
+    { p:"F31.6 Bipolar ggw. gemischte Episode vs. F31.1 Bipolar manisch vs. F34.0 Zyklothymia", q:"Nach früherer Manie wechseln sich seit 3 Wochen täglich innerhalb weniger Stunden tiefe depressive Verzweiflung und rasende gereizte Überaktivität ab.", o:["F31.6","F31.1","F34.0"], a:"F31.6", w:"Frühere affektive Episode + gleichzeitiges Auftreten oder rascher Wechsel manischer und depressiver Symptome über ≥ 2 Wochen → F31.6." },
+    { p:"F32.0 Leichte Depression vs. F32.1 Mittelgradige Depression vs. F34.1 Dysthymia", q:"Erstmals seit 3 Wochen gedrückt und rasch ermüdbar (2 Hauptsymptome) plus Schlafstörungen und Konzentrationsprobleme (insgesamt 4 Symptome); Alltag gelingt noch knapp.", o:["F32.0","F32.1","F34.1"], a:"F32.0", w:"Erste Episode ≥ 2 Wochen mit 2 Haupt- und 2 Zusatzsymptomen (4–5 Symptome gesamt) → Leichte depressive Episode (F32.0)." },
+    { p:"F32.1 Mittelgradige Depression vs. F32.0 Leicht vs. F32.2 Schwer", q:"Seit 3 Wo. gedrückt und antriebslos, freut sich aber noch über Enkelkinder (2 HS) + 4 ZS = 6 Symptome, keine Psychose; erste Episode.", o:["F32.0","F32.1","F32.2"], a:"F32.1", w:"Für schwer (F32.2) müssen ALLE 3 Hauptsymptome (≥ 8 gesamt) erfüllt sein; 6–7 Symptome entsprechen F32.1 (auch Abgrenzung zur Pseudodemenz bei Spätdepression!)." },
+    { p:"F32.2 Schwere Depression o. Psychose vs. F32.1 Mittelgradig vs. F32.3 Schwer m. Psychose", q:"Erstmals seit 4 Wochen tief deprimiert, völlig freudlos und antriebslos (alle 3 Hauptsymptome) plus 5 Zusatzsymptome (8 gesamt); Realitätsprüfung völlig intakt.", o:["F32.2","F32.1","F32.3"], a:"F32.2", w:"Erste Episode ≥ 2 Wochen mit ALLEN 3 Hauptsymptomen + ≥ 4–5 Zusatzsymptomen ohne Wahn/Halluzinationen → F32.2." },
+    { p:"F32.3 Schwere Depression m. Psychose vs. F32.2 Schwer o. Psychose vs. F31.5 Bipolar schwer m. Psychose", q:"Erstmals seit 3 Wochen schwer depressiv (alle 3 Hauptsymptome + 5 Zusatzsymptome) und unkorrigierbar überzeugt, schuld an allen Naturkatastrophen zu sein; nie manisch gewesen.", o:["F32.3","F32.2","F31.5"], a:"F32.3", w:"Erstmalige schwere depressive Episode mit psychotischen Symptomen (Schuldwahn) ohne bipolare Vorgeschichte → F32.3." },
+    { p:"F33.0–F33.3 Rezidivierende Depression vs. F32.1 Erstmalige Depression vs. F31.3 Bipolar depressiv", q:"Vor 4 Jahren bereits eine depressive Episode (vollständig remittiert), nie eine Manie oder Hypomanie; aktuell seit 5 Wochen erneut 6 depressive Symptome.", o:["F33.0–F33.3","F32.1","F31.3"], a:"F33.0–F33.3", w:"≥ 2 voneinander getrennte depressive Episoden ohne jemals aufgetretene Manie/Hypomanie → Rezidivierende depressive Störung (F33.0–F33.3)." },
+    { p:"F34.0 Zyklothymia vs. F31.0 Bipolar ggw. hypomanisch vs. F34.1 Dysthymia", q:"Seit 4 Jahren schwankt seine Stimmung alle paar Wochen zwischen leicht niedergeschlagen und leicht beschwingt, ohne jemals die Schwelle einer vollen Episode zu erreichen.", o:["F34.0","F31.0","F34.1"], a:"F34.0", w:"Anhaltende Stimmungsinstabilität mit zahlreichen subsyndromalen Hochs und Tiefs unterhalb der Episodenschwelle → Zyklothymia (F34.0)." },
+    { p:"F34.1 Dysthymia vs. F32.0 Leichte Depression vs. F33.0–F33.3 Rezidivierende Depression", q:"Seit über 3 Jahren fühlt sie sich fast durchgehend leicht bedrückt, lustlos und müde, war aber nie so schwer beeinträchtigt wie in einer vollen depressiven Episode.", o:["F34.1","F32.0","F33.0–F33.3"], a:"F34.1", w:"Chronische, mindestens ≥ 2 Jahre anhaltende leicht depressive Verstimmung unterhalb der Episodenschwelle → Dysthymia (F34.1)." },
+
+    // 5. ANGSTSTÖRUNGEN (6: F40.00, F40.01, F40.1, F40.2, F41.0, F41.1)
+    { p:"F40.00 Agoraphobie o. Panik vs. F40.01 Agoraphobie m. Panik vs. F40.2 Spezifische Phobie", q:"Seit Monaten meidet er Menschenmengen, Einkaufszentren und alleinige Bahnfahrten aus Angst, nicht schnell fliehen zu können – spontane Panikattacken hatte er jedoch nie.", o:["F40.00","F40.01","F40.2"], a:"F40.00", w:"Typische Furcht und Vermeidung in ≥ 2 agoraphobischen Situationen (Flucht/Hilfe) OHNE Panikstörung → F40.00." },
     { p:"F40.01 Agoraphobie m. Panik vs. F41.0 Panikstörung", q:"In Zügen, Tunnels und Einkaufszentren Panikattacken («Hier kann ich nicht weg!»); meidet seither ÖV.", o:["F40.01","F41.0"], a:"F40.01", w:"Hierarchieregel: Bei Agoraphobie + Panik hat F40.01 immer Vorrang vor F41.0!" },
     { p:"F40.1 Soziale Phobie vs. F60.6 Ängstliche (vermeidende) Persönlichkeitsstörung", q:"Furcht vor Erröten/Bewertung beim Sprechen in kleinen Gruppen, sonst gutes Selbstwertgefühl und stabile Beziehungen.", o:["F40.1","F60.6"], a:"F40.1", w:"Umschriebene soziale Bewertungsangst ohne tiefgreifendes Minderwertigkeitsmuster seit Jugend → F40.1." },
-    { p:"F42.2 Zwang vs. F60.5 Anankastische Persönlichkeitsstörung", q:"Wissenschaftler erstellt endlos Zeitpläne und delegiert nichts – erlebt dies ich-synton, nicht als unsinnigen Zwang.", o:["F42.2","F60.5"], a:"F60.5", w:"Ich-syntoner Perfektionismus ohne echte, als unsinnig erkannte Zwangsrituale gegen Widerstand → F60.5." },
-    { p:"F45.3 Somatoform vs. F41.0 Panikstörung", q:"Seit Monaten nahezu konstant Herzstolpern und Brustdruck ohne organischen Befund – keine 10-Minuten-Attacken.", o:["F45.3","F41.0"], a:"F45.3", w:"Panikstörung verläuft attackenartig (10–60 Min.), somatoforme Beschwerden (F45.3) eher konstant/persistierend." },
-    { p:"F43.0 Akute Belastung vs. F43.1 PTBS", q:"Wenige Stunden nach einem Brand zunächst wie betäubt, dann ängstlich/unruhig; nach 48 Stunden abgeklungen.", o:["F43.0","F43.1"], a:"F43.0", w:"Beginn Min.–Std., rasches Abklingen (≤ 3 Tage) → Akute Belastungsreaktion (F43.0)." },
-    { p:"F43.2 Anpassung vs. F43.1 PTBS", q:"Drei Wochen nach Kündigung und Trennung überfordert und besorgt in der Alltagsroutine; kein Extremtrauma, keine Flashbacks.", o:["F43.2","F43.1"], a:"F43.2", w:"Einschneidende Lebensveränderung (kein Extremtrauma), Beginn ≤ 1 Mon. → Anpassungsstörung (F43.2)." },
-    { p:"F10.3 Entzug vs. F10.4 Entzug mit Delir", q:"Zwei Tage nach Alkoholstopp Schwitzen/Zittern PLUS Desorientiertheit, weisse Mäuse und Krampfanfall.", o:["F10.3","F10.4"], a:"F10.4", w:"Vegetativer Entzug + neuropsychiatrische Symptomatik = Delirium tremens (F10.4)." },
-    { p:"F10.1 Schädlicher Gebrauch vs. F10.2 Abhängigkeit", q:"Exzessives Wochenendtrinken mit Gastritis; kein Craving, kein Entzug, keine Toleranz, kann problemlos pausieren.", o:["F10.1","F10.2"], a:"F10.1", w:"Nachweisbare Gesundheitsschädigung ohne ≥ 3 Abhängigkeitskriterien → F10.1." },
+    { p:"F40.2 Spezifische Phobie vs. F40.00 Agoraphobie vs. F41.0 Panikstörung", q:"Beim Anblick von Spinnen oder Spritzen erlebt er sofort heftige Angst (bei Blut droht sogar Ohnmacht) und meidet diese Auslöser strikt; in Menschenmengen und im Alltag ist er völlig angstfrei.", o:["F40.2","F40.00","F41.0"], a:"F40.2", w:"Angst streng auf eng umschriebene Objekte/Situationen begrenzt (inkl. Blut-/Spritzenphobie mit Bradykardie/Ohnmacht) → F40.2." },
+    { p:"F41.0 Panikstörung vs. F40.01 Agoraphobie m. Panik vs. F41.1 Generalisierte Angststörung", q:"In den letzten 4 Wochen erlitt sie viermal völlig unerwartet (u. a. auf dem Sofa und im Büro) 15-minütige Attacken mit Herzrasen, Atemnot und Todesangst; sie fährt weiterhin ohne Vermeidung Tram und geht einkaufen.", o:["F41.0","F40.01","F41.1"], a:"F41.0", w:"Wiederholte spontane, nicht situationsgebundene Panikattacken (~1 Monat) mit angstfreien Intervallen und OHNE F40-Phobie → Panikstörung (F41.0)." },
+    { p:"F41.1 Generalisierte Angststörung vs. F41.0 Panikstörung vs. F42.0 Zwangsgedanken", q:"Seit über 8 Monaten leidet er fast täglich unter frei flottierenden Sorgen um Familie, Beruf und Gesundheit, dauerhafter Nackenverspannung, Nervosität und Schwitzen – ohne akute Panikattacken.", o:["F41.1","F41.0","F42.0"], a:"F41.1", w:"Über Monate anhaltende, frei flottierende Angst mit Sorgen, motorischer Spannung und vegetativer Übererregbarkeit → Generalisierte Angststörung (F41.1)." },
+
+    // 6. ZWANGSSTÖRUNGEN (3: F42.0, F42.1, F42.2)
+    { p:"F42.0 Vorwiegend Zwangsgedanken vs. F42.2 Gemischt vs. F41.1 Generalisierte Angststörung", q:"Seit 2 Monaten drängen sich ihr fast täglich eigene, als absurd erkannte aggressive Gedanken auf, gegen die sie vergeblich ankämpft; offene Wasch- oder Kontrollrituale führt sie nicht aus.", o:["F42.0","F42.2","F41.1"], a:"F42.0", w:"Über ≥ 2 Wochen vorwiegend ich-dystone, sich aufdrängende eigene Zwangsgedanken gegen Widerstand ohne begleitende Zwangshandlungen → F42.0." },
+    { p:"F42.1 Vorwiegend Zwangshandlungen vs. F42.2 Gemischt vs. F60.5 Anankastische Persönlichkeitsstörung", q:"Seit Monaten muss er täglich gegen seinen Willen stundenlang Lichtschalter und Türschlösser nach festem Zählritual prüfen; unterlässt er es, steigt unerträgliche Angst auf, eigenständige Zwangsgedanken stehen nicht im Vordergrund.", o:["F42.1","F42.2","F60.5"], a:"F42.1", w:"Stereotype, als unsinnig erkannte Rituale gegen inneren Widerstand über ≥ 2 Wochen als Hauptsymptom → Vorwiegend Zwangshandlungen (F42.1)." },
+    { p:"F42.2 Zwang gemischt vs. F42.0 Nur Gedanken vs. F42.1 Nur Handlungen", q:"Seit einem Jahr quälen sie täglich ich-dystone Kontaminationsgedanken, die sie gegen ihren inneren Widerstand zu mehrstündigen Wasch- und Desinfektionsritualen zwingen.", o:["F42.2","F42.0","F42.1"], a:"F42.2", w:"Gleichzeitiges Ausgeprägtsein von Zwangsgedanken UND Zwangshandlungen über ≥ 2 Wochen (häufigste Form, ~75 %) → F42.2." },
+
+    // 7. BELASTUNGSBEZOGENE STÖRUNGEN (3: F43.0, F43.1, F43.2)
+    { p:"F43.0 Akute Belastungsreaktion vs. F43.1 PTBS", q:"Wenige Stunden nach einem Brand zunächst wie betäubt, dann ängstlich/unruhig; nach 48 Stunden abgeklungen.", o:["F43.0","F43.1"], a:"F43.0", w:"Beginn Min.–Std., rasches Abklingen (≤ 3 Tage) → Akute Belastungsreaktion (F43.0)." },
+    { p:"F43.1 PTBS vs. F43.0 Akute Belastungsreaktion vs. F43.2 Anpassungsstörung", q:"Vier Monate nach einem schweren Gewaltüberfall leidet sie an täglichen Flashbacks und Alpträumen, meidet den Tatort, fühlt sich emotional taub und ist extrem schreckhaft.", o:["F43.1","F43.0","F43.2"], a:"F43.1", w:"Zwingendes Extremtrauma + Latenz Wo.–Mon. + Intrusionen/Flashbacks, Vermeidung/Numbing und Hyperarousal (> 1 Monat) → PTBS (F43.1)." },
+    { p:"F43.2 Anpassungsstörung vs. F43.1 PTBS", q:"Drei Wochen nach Kündigung und Trennung überfordert und besorgt in der Alltagsroutine; kein Extremtrauma, keine Flashbacks.", o:["F43.2","F43.1"], a:"F43.2", w:"Einschneidende Lebensveränderung (kein Extremtrauma), Beginn ≤ 1 Mon. → Anpassungsstörung (F43.2)." },
+
+    // 8. SOMATOFORME STÖRUNGEN (4: F45.0, F45.2, F45.3, F45.4)
+    { p:"F45.0 Somatisierungsstörung vs. F45.3 Autonome Funktionsstörung vs. F45.2 Hypochondrische Störung", q:"Seit über 3 Jahren klagt sie über wechselnde Magen-, Rücken-, Haut- und Kreislaufbeschwerden in mehreren Organsystemen ohne organischen Befund; sie drängt auf weitere Abklärungen, fürchtet aber keine einzelne tödliche Krankheit.", o:["F45.0","F45.3","F45.2"], a:"F45.0", w:"Multiple, wechselnde Beschwerden in verschiedenen Organsystemen (typisch ≥ 2 Jahre) ohne ausreichende organische Erklärung → Somatisierungsstörung (F45.0)." },
+    { p:"F45.2 Hypochondrische Störung vs. F45.0 Somatisierungsstörung vs. F32.3 Schwere Depression m. Psychose", q:"Seit 9 Monaten dreht sich alles um die quälende Befürchtung, wegen gelegentlicher Kopfschmerzen an einem Hirntumor zu leiden; drei unauffällige MRTs beruhigen ihn nur kurz.", o:["F45.2","F45.0","F32.3"], a:"F45.2", w:"Im Vordergrund steht die beharrliche Angst/Überzeugung vor einer schweren Erkrankung (Krankheitsangst, inkl. Dysmorphophobie) statt bunter multipler Symptome → F45.2." },
+    { p:"F45.3 Somatoforme autonome Funktionsstörung vs. F41.0 Panikstörung", q:"Seit Monaten nahezu konstant Herzstolpern und Brustdruck ohne organischen Befund – keine 10-Minuten-Attacken.", o:["F45.3","F41.0"], a:"F45.3", w:"Panikstörung verläuft attackenartig (10–60 Min.), somatoforme autonome Funktionsstörungen (F45.3) sind auf ein vegetativ innerviertes Organsystem begrenzt und eher persistierend." },
+    { p:"F45.4 Anhaltende somatoforme Schmerzstörung vs. F45.0 Somatisierungsstörung vs. F45.3 Autonome Funktionsstörung", q:"Seit einem Jahr besteht nach einem ungelösten beruflichen Konflikt ein einzelner, quälender chronischer Rückenschmerz als dominierendes Symptom ohne ausreichende orthopädische Ursache.", o:["F45.4","F45.0","F45.3"], a:"F45.4", w:"Andauernder, schwerer Schmerz als dominierendes Symptom (typisch ≥ 6 Monate) in Verbindung mit emotionalem Konflikt/Belastung → F45.4." },
+
+    // 9. ESSSTÖRUNGEN (3: F50.00, F50.01, F50.2)
+    { p:"F50.00 Anorexie restriktiv vs. F50.01 Anorexie Purging vs. F50.2 Bulimie", q:"18-Jährige mit BMI 15,6, seit 9 Monaten Amenorrhö und ausgeprägter Körperschemastörung; sie hungert streng und treibt exzessiv Sport, erbricht aber nie und nimmt keine Abführmittel.", o:["F50.00","F50.01","F50.2"], a:"F50.00", w:"Untergewicht (BMI ≤ 17,5), Körperschemastörung und endokrine Störung OHNE aktive Purging-Massnahmen (kein Erbrechen/Laxanzien) → F50.00." },
     { p:"F50.00 Restriktiv vs. F50.01 Purging", q:"BMI 15,2, Amenorrhö, Körperschemastörung + gelegentliche Essanfälle mit Erbrechen und Abführmitteln.", o:["F50.00","F50.01"], a:"F50.01", w:"Anorexie mit aktiven Massnahmen zur Gewichtsabnahme = Purging-Typus (F50.01)." },
     { p:"F50.01 Anorexie vs. F50.2 Bulimie", q:"BMI 21,5 (Normalgewicht), seit 4 Monaten 3×/Woche Essattacken mit Erbrechen und starker Gewichtsfurcht.", o:["F50.01","F50.2"], a:"F50.2", w:"Normalgewicht + ≥ 2 Essattacken/Wo. über 3 Mon. + Gegenmassnahme → Bulimia nervosa (F50.2)." },
+
+    // 10. PERSÖNLICHKEITSSTÖRUNGEN (10: F60, F60.0–F60.7)
+    { p:"F60 Allgemeine Kriterien Persönlichkeitsstörung vs. F43.2 Anpassungsstörung vs. F00–F03 Demenz", q:"Seit der Jugend zeigen sich durchgängig in Beruf, Freundschaften und Partnerschaft starre, unflexible Muster in Affektivität, Impulskontrolle und Beziehungen mit deutlichem Leidensdruck; keine Hirnerkrankung.", o:["F60","F43.2","F00–F03"], a:"F60", w:"Abweichung in > 1 Bereich, situationsübergreifend unflexibel, stabil ab später Kindheit/Adoleszenz mit Leidensdruck/sozialen Nachteilen ohne Hirnerkrankung → F60." },
+    { p:"F60.0 Paranoide Persönlichkeitsstörung vs. F20.0 Paranoide Schizophrenie vs. F21 Schizotype Störung", q:"Seit der Jugend extrem misstrauisch, nachtragend und kränkbar; führt jahrelange Prozesse gegen Nachbarn und kontrolliert eifersüchtig die Partnerin, aber ohne Stimmenhören oder bizarren Wahn.", o:["F60.0","F20.0","F21"], a:"F60.0", w:"Durchgängiges Cluster-A-Misstrauen, Nachtragendsein und streitsüchtiges Beharren auf Rechten ohne floride Schizophreniekriterien → F60.0." },
     { p:"F60.6 Ängstliche (vermeidende) vs. F60.1 Schizoide Persönlichkeitsstörung", q:"Meidet soziale Runden nicht aus Kritikangst, sondern weil ihm andere Menschen völlig egal sind («wie Luft»).", o:["F60.6","F60.1"], a:"F60.1", w:"Emotionale Kühle und fehlender Wunsch nach Nähe = Schizoide Persönlichkeitsstörung (F60.1)." },
-    { p:"F60.6 Ängstliche (vermeidende) vs. F60.7 Abhängige Persönlichkeitsstörung", q:"Ihr Mann entschied jahrzehntelang alles; nach seinem Tod erlebt sie sich völlig hilflos und entscheidungsunfähig.", o:["F60.6","F60.7"], a:"F60.7", w:"Hilfloses Selbstbild, Unterordnung und Delegieren aller Entscheidungen = Abhängige Persönlichkeitsstörung (F60.7)." },
+    { p:"F60.2 Dissoziale Persönlichkeitsstörung vs. F60.30 Impulsiver Typ vs. F60.0 Paranoide Persönlichkeitsstörung", q:"Seit der Jugend wiederholte Betrugsdelikte und kaltblütige Manipulation anderer Menschen bei völligem Mangel an Mitgefühl und Schuldbewusstsein («Wer sich täuschen lässt, ist selbst schuld»).", o:["F60.2","F60.30","F60.0"], a:"F60.2", w:"Fehlendes Mitgefühl, fehlendes Schuldbewusstsein/Reue und anhaltende Normverstösse/Manipulation kennzeichnen die Dissoziale Persönlichkeitsstörung (F60.2)." },
+    { p:"F60.30 Impulsiver Typ vs. F60.31 Borderline-Typ vs. F60.2 Dissoziale Persönlichkeitsstörung", q:"Schon bei minimaler Kritik explodiert er in heftigen Wutausbrüchen, kündigt impulsiv ohne Konsequenzprüfung und streitet rasch – Identitätsstörung, chronische Leere und Selbstverletzung fehlen jedoch.", o:["F60.30","F60.31","F60.2"], a:"F60.30", w:"Impulsives Handeln ohne Konsequenzprüfung und Wutausbrüche bei Kritik OHNE die spezifischen Borderline-Merkmale → F60.30." },
     { p:"F60.30 Impulsiv vs. F60.31 Borderline", q:"Neben Impulsivität bestehen chronische innere Leere, Selbstverletzung zum Spannungsabbau, Identitätsstörung und Verlassensangst.", o:["F60.30","F60.31"], a:"F60.31", w:"Identitätsstörung, chronische Leere, Selbstverletzung und Verlassensangst definieren F60.31." },
-    { p:"F20.0 Paranoid vs. F20.1 Hebephren vs. F20.2 Kataton", q:"Im Vordergrund stehen psychomotorische Extreme: Wechsel zwischen reglosem Stupor mit wächserner Biegsamkeit und sinnloser Erregung.", o:["F20.0","F20.1","F20.2"], a:"F20.2", w:"Psychomotorische Störungen im Vordergrund = Katatone Schizophrenie (F20.2)." },
-    { p:"F20 Schizophrenie vs. F20.1 Hebephren", q:"19-Jähriger kichert unpassend, grimassiert, zeigt zielloses Verhalten und nur flüchtige bruchstückhafte Wahngedanken.", o:["F20.0","F20.1","F20.2"], a:"F20.1", w:"Affektive Veränderungen (Kichern, Grimassieren, Manierismen) + flüchtiger Wahn = Hebephrene Schizophrenie (F20.1)." },
-    { p:"F00–F03 Demenz vs. F32.1 Spätdepression (Pseudodemenz)", q:"Schneller Beginn vor 4 Wochen; «Weiss-nicht»-Antworten, stellt Defizite heraus, Tagesschwankungen, Orientierung & Uhren-Test unauffällig.", o:["F00–F03","F32.1"], a:"F32.1", w:"Rascher Beginn, «Weiss-nicht»-Antworten & intakte Orientierung = Spätdepression (Pseudodemenz)!" },
-    { p:"F00.0 Alzheimer (< 65 J.) vs. F00.1 Alzheimer (> 65 J.)", q:"58-Jähriger mit schleichend begonnener, rasch fortschreitender Demenz seit 10 Monaten bei klarem Bewusstsein, früh Aphasie und Apraxie.", o:["F00.0","F00.1"], a:"F00.0", w:"Beginn < 65 J. mit rascherer Progression und früher Aphasie/Apraxie → F00.0." },
-    { p:"F21 Schizotype Störung vs. F20.0 Schizophrenie vs. F60.1 Schizoide Persönlichkeitsstörung", q:"Seit 3 Jahren exzentrisches Verhalten, magisches Denken, flüchtige Illusionen und vage Sprache bei kaltem Affekt – nie volle Schizophreniekriterien.", o:["F21","F20.0","F60.1"], a:"F21", w:"Exzentrik, magisches Denken und ungewöhnliche Wahrnehmungen über ≥ 2 Jahre ohne Erfüllung der F20-Kriterien = Schizotype Störung (F21)." }
+    { p:"F60.4 Histrionische Persönlichkeitsstörung vs. F60.31 Borderline vs. F30.1 Manie", q:"Seit der Jugend durchgehend dramatische Selbstinszenierung, suchtartiges Bedürfnis nach Mittelpunkt und Aufmerksamkeit, unangemessen verführerisches Auftreten und rasch wechselnde, oberflächliche Affekte.", o:["F60.4","F60.31","F30.1"], a:"F60.4", w:"Überdauerndes Cluster-B-Muster aus Dramatisierung, Aufmerksamkeitssuche, Verführung und oberflächlicher Affektivität → Histrionische Persönlichkeitsstörung (F60.4)." },
+    { p:"F42.2 Zwang vs. F60.5 Anankastische Persönlichkeitsstörung", q:"Wissenschaftler erstellt endlos Zeitpläne und delegiert nichts – erlebt dies ich-synton, nicht als unsinnigen Zwang.", o:["F42.2","F60.5"], a:"F60.5", w:"Ich-syntoner Perfektionismus ohne echte, als unsinnig erkannte Zwangsrituale gegen Widerstand → F60.5." },
+    { p:"F60.6 Ängstliche (vermeidende) Persönlichkeitsstörung vs. F40.1 Soziale Phobie vs. F60.1 Schizoide Persönlichkeitsstörung", q:"Seit der Jugend tiefes Minderwertigkeitsgefühl und dauerhafte Anspannung; sehnt sich stark nach engen Beziehungen, zieht sich aber aus extremer Angst vor Ablehnung und Kritik fast völlig zurück.", o:["F60.6","F40.1","F60.1"], a:"F60.6", w:"Lebenslanges Minderwertigkeitsgefühl und umfassendes soziales Vermeiden TROTZ starker Sehnsucht nach Nähe (im Gegensatz zu F60.1 und breiter als F40.1) → F60.6." },
+    { p:"F60.6 Ängstliche (vermeidende) vs. F60.7 Abhängige Persönlichkeitsstörung", q:"Ihr Mann entschied jahrzehntelang alles; nach seinem Tod erlebt sie sich völlig hilflos und entscheidungsunfähig.", o:["F60.6","F60.7"], a:"F60.7", w:"Hilfloses Selbstbild, Unterordnung und Delegieren aller Entscheidungen = Abhängige Persönlichkeitsstörung (F60.7)." }
   ];
 
 
@@ -1998,24 +2057,72 @@
           </svg>
         </div>
         <div id="icd-mm-below">${renderIcdRadBelowHtml()}</div>
-      ` : `
+      ` : (() => {
+        const ovOpen = window.__icdOvOpenGroups || (window.__icdOvOpenGroups = new Set());
+        const forceOpen = Boolean(q || S.mmS !== "all");
+        const sortedGroups = [...GROUPS].sort((a, b) => labCompareCodes(a.code, b.code));
+        const grpSections = sortedGroups.map(g => {
+          const items = filtered.filter(d => d.groupId === g.id);
+          if (!items.length) return "";
+          const isOpen = forceOpen || ovOpen.has(g.id);
+          const sicherCnt = items.filter(d => S.st[d.id] === "sicher").length;
+          return `
+            <div style="border:1px solid #E2E8F0;border-radius:14px;overflow:hidden;background:#FFFFFF;">
+              <button type="button" data-icdovgrp="${g.id}" style="width:100%;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;border:none;background:${isOpen ? g.bg : "#F8FAFC"};">
+                <span style="display:flex;align-items:center;gap:9px;min-width:0;">
+                  <span style="width:10px;height:10px;border-radius:999px;background:${g.color};flex-shrink:0;"></span>
+                  <span class="bld" style="font-size:0.88rem;color:#0F172A;">${icdEsc(g.code)} · ${icdEsc(g.name)}</span>
+                </span>
+                <span class="row" style="gap:8px;flex-shrink:0;">
+                  <span style="padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:700;background:#FFFFFF;color:#334155;border:1px solid #E2E8F0;">${sicherCnt}/${items.length} sicher</span>
+                  <span style="font-size:0.75rem;font-weight:700;color:#64748B;">${isOpen ? "▲" : "▼"}</span>
+                </span>
+              </button>
+              ${isOpen ? `
+                <div style="padding:12px;border-top:1px solid #F1F5F9;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 320px),1fr));gap:12px;">
+                  ${items.map(renderIcdCard).join("")}
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+        return `
         <div class="card">
-          <div class="bet mb3">
-            <h3 class="bld" style="font-size:0.94rem;color:#0F172A;">ICD-10 Einträge (${filtered.length} von ${ITEMS.length}) · nach Code sortiert</h3>
-            <span class="tx-xs mut">Status wird automatisch gespeichert</span>
+          <div class="bet mb3" style="flex-wrap:wrap;gap:8px;">
+            <div>
+              <h3 class="bld" style="font-size:0.94rem;color:#0F172A;">ICD-10 Einträge (${filtered.length} von ${ITEMS.length}) · nach Code sortiert</h3>
+              <span class="tx-xs mut">Status wird automatisch gespeichert</span>
+            </div>
+            ${filtered.length ? `
+              <div class="row" style="gap:6px;">
+                <button type="button" id="icd-ov-open-all" class="btn btn-sm">Alles ausklappen</button>
+                <button type="button" id="icd-ov-close-all" class="btn btn-sm">Alles einklappen</button>
+              </div>
+            ` : ""}
           </div>
           ${!filtered.length ? `<p class="tx-sm mut" style="text-align:center;padding:24px;">Keine Treffer für diesen Filter.</p>` : `
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 320px),1fr));gap:12px;">
-              ${filtered.map(renderIcdCard).join("")}
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${grpSections}
             </div>
           `}
         </div>
-      `}`;
+      `;
+      })()}`;
 
     const mq = document.getElementById("mq");
     mq.oninput = e => { S.mmQ=e.target.value; rT1Ov(); const x=document.getElementById("mq"); x.focus(); x.setSelectionRange(x.value.length,x.value.length); };
     b.querySelectorAll("[data-msf]").forEach(x => x.onclick = () => { S.mmS=x.dataset.msf; rT1Ov(); });
     document.getElementById("mlay").onclick = () => { S.mmLay=S.mmLay==="rad"?"list":"rad"; saveS(); rT1Ov(); };
+    const ovOpenAll = document.getElementById("icd-ov-open-all");
+    if (ovOpenAll) ovOpenAll.onclick = () => { window.__icdOvOpenGroups = new Set(GROUPS.map(g => g.id)); rT1Ov(); };
+    const ovCloseAll = document.getElementById("icd-ov-close-all");
+    if (ovCloseAll) ovCloseAll.onclick = () => { window.__icdOvOpenGroups = new Set(); rT1Ov(); };
+    b.querySelectorAll("[data-icdovgrp]").forEach(btn => btn.onclick = () => {
+      const gid = btn.dataset.icdovgrp;
+      const ovOpen = window.__icdOvOpenGroups || (window.__icdOvOpenGroups = new Set());
+      if (ovOpen.has(gid)) ovOpen.delete(gid); else ovOpen.add(gid);
+      rT1Ov();
+    });
   }
 
   function mkCkQ(blk) { return shuf(ITEMS.filter(d => blk==="all"||String(d.block)===blk).map(d => d.id)); }
@@ -2610,7 +2717,7 @@
   }
 
   // =========================================================================
-  // TAB 4: DD-DUELL (20) & FALLZITAT -> ICD-10 FREITEXT (ALLE 60)
+  // TAB 4: DD-DUELL (61) & FALLZITAT -> ICD-10 FREITEXT (ALLE 61)
   // =========================================================================
   function rT4Duel() {
     const sec=document.getElementById("sec-duel");
@@ -3603,7 +3710,7 @@
       title: "",
       notes: "",
       criteria: {}, // { [critId]: 'yes' | 'no' }
-      openSecs: ["time", "course", "psychosis", "exclusion", "sym_aff"],
+      openSecs: [],
       critSearch: "",
       diagSearch: "",
       lockedCodes: [], // committed diagnosis codes (1 or multiple)
@@ -3624,7 +3731,7 @@
         ...p,
         activeCaseId: p && p.activeCaseId ? String(p.activeCaseId) : null,
         criteria: p && typeof p.criteria === "object" && p.criteria ? p.criteria : {},
-        openSecs: Array.isArray(p && p.openSecs) ? p.openSecs : defaultFreeIcd().openSecs,
+        openSecs: [],
         lockedCodes: Array.isArray(p && p.lockedCodes) ? p.lockedCodes : [],
         whoEntries: p && typeof p.whoEntries === "object" && p.whoEntries ? p.whoEntries : {}
       };
@@ -4330,8 +4437,8 @@
 
           <div class="row mb2" style="gap:6px;">
             <input id="fd-csearch" type="text" value="${labEsc(freeIcd.critSearch)}" placeholder="🔍 Kriterium oder Symptom suchen (z. B. 2 Wochen, Wahn, Panik, Trauma)..." style="flex:1 1 160px;min-width:0;" />
-            <button type="button" id="fd-c-open" class="btn btn-sm">Alle auf</button>
-            <button type="button" id="fd-c-close" class="btn btn-sm">Alle zu</button>
+            <button type="button" id="fd-c-open" class="btn btn-sm">Alles ausklappen</button>
+            <button type="button" id="fd-c-close" class="btn btn-sm">Alles einklappen</button>
           </div>
 
           ${(yesIds.length > 0 || noIds.length > 0) ? `
@@ -4727,6 +4834,11 @@
             placeholder="Code oder Diagnose suchen (z. B. F31.3, Manie, PTBS)..."
           />
 
+          <div class="row" style="gap:6px;justify-content:flex-end;margin-bottom:6px;">
+            <button type="button" id="labOpenAll" class="btn btn-sm">Alles ausklappen</button>
+            <button type="button" id="labCloseAll" class="btn btn-sm">Alles einklappen</button>
+          </div>
+
           <div id="labDiagList" class="lab-diag-list">
             ${labRenderDiagnosisList(c)}
           </div>
@@ -4797,6 +4909,23 @@
       diagListEl.innerHTML = labRenderDiagnosisList(c);
       labBindDiagListEvents(diagListEl, c);
     };
+
+    const labOpenAllBtn = document.getElementById("labOpenAll");
+    if (labOpenAllBtn) {
+      labOpenAllBtn.onclick = () => {
+        labRun.openGroups = new Set(LAB_GROUPS.map(g => g.id));
+        diagListEl.innerHTML = labRenderDiagnosisList(c);
+        labBindDiagListEvents(diagListEl, c);
+      };
+    }
+    const labCloseAllBtn = document.getElementById("labCloseAll");
+    if (labCloseAllBtn) {
+      labCloseAllBtn.onclick = () => {
+        labRun.openGroups = new Set();
+        diagListEl.innerHTML = labRenderDiagnosisList(c);
+        labBindDiagListEvents(diagListEl, c);
+      };
+    }
 
     if (wasSearchFocused && searchInp) {
       searchInp.focus({ preventScroll: true });

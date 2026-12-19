@@ -28,7 +28,8 @@ interface ExamTopicOverviewProps {
   expandedBlockIds: string[];
   isGenerating?: boolean;
   onToggleExpandBlock: (blockId: string) => void;
-  onToggleExpandAll: () => void;
+  onExpandAll: () => void;
+  onCollapseAll: () => void;
   onSelectBlock: (blockId: string) => void;
   onToggleConcept: (concept: string, blockId: string) => void;
   onDirectPractice: (blockId: string, concept?: string) => void;
@@ -93,7 +94,8 @@ export function ExamTopicOverview({
   expandedBlockIds,
   isGenerating = false,
   onToggleExpandBlock,
-  onToggleExpandAll,
+  onExpandAll,
+  onCollapseAll,
   onSelectBlock,
   onToggleConcept,
   onDirectPractice,
@@ -313,15 +315,22 @@ export function ExamTopicOverview({
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={onToggleExpandAll}
-            className="font-semibold text-[#005A9C] hover:underline whitespace-nowrap cursor-pointer"
-          >
-            {expandedBlockIds.length === curriculum.blocks.length
-              ? 'Alle zuklappen'
-              : 'Alle aufklappen'}
-          </button>
+          <div className="inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onExpandAll}
+              className="inline-flex min-h-[34px] items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+            >
+              Alles ausklappen
+            </button>
+            <button
+              type="button"
+              onClick={onCollapseAll}
+              className="inline-flex min-h-[34px] items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+            >
+              Alles einklappen
+            </button>
+          </div>
         </div>
       </div>
 

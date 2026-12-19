@@ -693,9 +693,153 @@
   const DOM_MAP = Object.fromEntries(DOMAINS.map(d => [d.id, d]));
 
   /***************************************************************************
-   * 2. DATEN: 22 ABGRENZUNGS-DUELLE (TAB 3)
+   * 2. DATEN: 100 ABGRENZUNGS-DUELLE (TAB 3 — JE 1 DUELL PRO AMDP-SYMPTOM 1–100)
    ***************************************************************************/
   const DUELS = [
+    // BEREICH 1: Bewusstseinsstörungen (1–4)
+    {
+      pair:"Bewusstseinsverminderung (1, F) vs. Bewusstseinstrübung (2, F) vs. Mutistisch (87, F)",
+      quote:"Während des Gesprächs fallen dem Patienten wiederholt die Augen zu; er nickt kurz weg und öffnet die Augen erst wieder auf laute direkte Ansprache.",
+      opts:[1,2,87], ans:1,
+      why:"Im Vordergrund steht die quantitative Herabsetzung der Wachheit/Vigilanz (Schläfrigkeit, Weckbarkeit erst auf laute Ansprache) → 1. Bewusstseinsverminderung (F).",
+      wrongWhy:{
+        2:"Bewusstseinstrübung (F) beschreibt eine qualitative Unklarheit/Verwirrtheit bei erhaltener Wachheit, nicht das wiederholte Wegnicken.",
+        87:"Mutistisch (F) setzt ausdrücklich einen hellwachen Patienten voraus, der trotz Wachheit nicht spricht."
+      }
+    },
+    {
+      pair:"Bewusstseinstrübung (2, F) vs. Bewusstseinsverminderung (1, F) vs. Inkohärent/zerfahren (25, F)",
+      quote:"Die Patientin ist äusserlich wach und blickt umher, wirkt jedoch völlig verworren, greift planlos nach Gegenständen und kann die Umgebung nicht mehr sinnvoll einordnen.",
+      opts:[2,1,25], ans:2,
+      why:"Bei erhaltener Wachheit ist die qualitative Klarheit des Bewusstseins aufgehoben (Verworrenheit, fehlende Einordnung der Umgebung) → 2. Bewusstseinstrübung (F).",
+      wrongWhy:{
+        1:"Bewusstseinsverminderung (F) meint eine quantitative Abnahme der Wachheit (Somnolenz bis Koma) – hier ist die Patientin aber wach.",
+        25:"Inkohärent/zerfahren (F) beschreibt den Zerfall der Sprach- und Denklogik bei ausdrücklich klarem Bewusstsein."
+      }
+    },
+    {
+      pair:"Bewusstseinseinengung (3, SF) vs. Eingeengt (18, F) vs. Konzentrationsstörungen (10, SF)",
+      quote:"Nach dem Verkehrsunfall sitzt der Patient wie in einem Tunnel erstarrt auf der Bank, ist völlig auf ein einziges Bild fixiert und reagiert kaum auf lautes Ansprechen von der Seite.",
+      opts:[3,18,10], ans:3,
+      why:"Das gesamte Erleben und Verhalten ist tunnelartig verengt mit deutlich herabgesetzter Ansprechbarkeit auf Aussenreize → 3. Bewusstseinseinengung (SF).",
+      wrongWhy:{
+        18:"Eingeengt (F) betrifft nur die thematische Fixierung im Gesprächsdenken bei völlig normaler Ansprechbarkeit auf Aussenreize.",
+        10:"Konzentrationsstörungen (SF) zeigen sich durch Ablenkbarkeit und fehlende Ausdauer, nicht durch tunnelartige Erstarrung."
+      }
+    },
+    {
+      pair:"Bewusstseinsverschiebung (4, S) vs. Derealisation (53, S) vs. Euphorisch (66, SF)",
+      quote:"«Heute wirkt der ganze Raum seltsam überklar und hell – jede Kontur ist gestochen scharf und die Farben leuchten viel intensiver als normalerweise.»",
+      opts:[4,53,66], ans:4,
+      why:"Subjektiv wird eine veränderte, gesteigerte Wachheits- und Wahrnehmungsintensität («überklar», «Farben intensiver») erlebt → 4. Bewusstseinsverschiebung (S).",
+      wrongWhy:{
+        53:"Bei Derealisation (S) wirkt die Umwelt unwirklich, fremd oder kulissenhaft – nicht überklar und intensiviert.",
+        66:"Euphorisch (SF) beschreibt eine übersteigerte Heiterkeit/Stimmungshebung, nicht eine veränderte Helligkeit oder Schärfe des Erlebens."
+      }
+    },
+
+    // BEREICH 2: Orientierungsstörungen (5–8)
+    {
+      pair:"Zeitliche Orientierungsstörung (5, S) vs. Gedächtnisstörungen (12, SF) vs. Bewusstseinstrübung (2, F)",
+      quote:"Im völlig klaren Gespräch weiss die Patientin weder den aktuellen Wochentag noch den Monat und schätzt das Jahr irrtümlich auf «2018».",
+      opts:[5,12,2], ans:5,
+      why:"Aktuelle kalendarische Grunddaten (Wochentag, Monat, Jahr) werden bei klarem Bewusstsein nicht gewusst → 5. Zeitliche Orientierungsstörung (S).",
+      wrongWhy:{
+        12:"Gedächtnisstörungen (SF) umfassen Abruflücken (> 10 Min.) und historische Zeitgitterstörungen, nicht das Nichtwissen des aktuellen Datums.",
+        2:"Bewusstseinstrübung (F) zeigt eine allgemeine qualitative Verwirrtheit – hier führt die Patientin aber ein völlig klares Gespräch."
+      }
+    },
+    {
+      pair:"Örtliche Orientierungsstörung (6, S) vs. Gedächtnisstörungen (12, SF) vs. Situative Orientierungsstörung (7, S)",
+      quote:"Auf die Frage, wo er sich gerade befindet, schaut der Patient ratlos aus dem Fenster und antwortet: «Ich habe keine Ahnung, in welcher Stadt oder in was für einem Gebäude ich hier bin.»",
+      opts:[6,12,7], ans:6,
+      why:"Der grundsätzliche gegenwärtige Aufenthaltsort (Stadt, Gebäude/Institution) ist unbekannt → 6. Örtliche Orientierungsstörung (S).",
+      wrongWhy:{
+        12:"Gedächtnisstörungen (SF) greifen bei Raumorientierungsstörungen (den Weg innerhalb eines bekannten Gebäudes nicht finden), nicht wenn Ort/Stadt völlig unbekannt sind.",
+        7:"Situative Orientierungsstörung (S) betrifft das Verkennen von Anlass und Rollen trotz korrektem Wissen um den Aufenthaltsort."
+      }
+    },
+    {
+      pair:"Situative Orientierungsstörung (7, S) vs. Örtliche Orientierungsstörung (6, S) vs. Wahnwahrnehmung (34, S)",
+      quote:"Der Patient weiss korrekt, dass er im Kantonsspital ist, hält das psychiatrische Aufnahmegespräch jedoch für eine polizeiliche Zeugeneinvernahme und spricht die Psychologin als Kommissarin an.",
+      opts:[7,6,34], ans:7,
+      why:"Der Aufenthaltsort ist bekannt, aber der aktuelle Sinnzusammenhang des Geschehens und die Rolle der Gesprächspartnerin werden verkannt → 7. Situative Orientierungsstörung (S).",
+      wrongWhy:{
+        6:"Örtliche Orientierungsstörung (S) liegt nicht vor, da er seinen Aufenthaltsort («Kantonsspital») korrekt angeben kann.",
+        34:"Wahnwahrnehmung (S) verlangt eine unkorrigierbare wahnhafte Bedeutungszuschreibung mit Wahngewissheit, nicht eine orientierungsbedingte Rollenverkennung."
+      }
+    },
+    {
+      pair:"Orientierungsstörung über die eigene Person (8, S) vs. Depersonalisation (54, S) vs. Gedächtnisstörungen (12, SF)",
+      quote:"Im Gespräch kann die Patientin weder ihr eigenes Geburtsdatum noch ihr Alter oder ihren Familienstand nennen und fragt unsicher, wie alt sie eigentlich sei.",
+      opts:[8,54,12], ans:8,
+      why:"Zentrale autobiografische Kernfakten zur eigenen Identität (Geburtsdatum, Alter, Familienstand) werden nicht gewusst → 8. Orientierungsstörung über die eigene Person (S).",
+      wrongWhy:{
+        54:"Bei Depersonalisation (S) wirkt die eigene Person fremd oder unwirklich, aber autobiografische Fakten wie Name und Geburtsdatum sind vollständig bekannt.",
+        12:"Gedächtnisstörungen (SF) betreffen allgemeine Langzeit-Abruflücken; fehlende biografische Grunddaten zur eigenen Person fallen im AMDP spezifisch unter #8."
+      }
+    },
+
+    // BEREICH 3: Aufmerksamkeits- und Gedächtnisstörungen (9–14)
+    {
+      pair:"Auffassungsstörungen (9, SF) vs. Vorbeireden (23, F)",
+      quote:"Auf die Frage nach dem Sprichwort «Der Apfel fällt nicht weit vom Stamm» sagt er wörtlich: «Weil der Baum dort steht.»",
+      opts:[9,23], ans:9,
+      why:"Der übertragene Sinn des Sprichworts wird nicht erfasst, sondern rein wörtlich genommen (Konkretismus) → 9. Auffassungsstörungen (SF).",
+      wrongWhy:{
+        23:"Vorbeireden (F) setzt voraus, dass die Frage klar verstanden wurde, die Antwort aber inhaltlich gar keinen Bezug dazu hat."
+      }
+    },
+    {
+      pair:"Konzentrationsstörungen (10, SF) vs. Merkfähigkeitsstörungen (11, SF) vs. Auffassungsstörungen (9, SF)",
+      quote:"«Ich schweife beim Lesen schon nach drei Zeilen gedanklich ab und muss im Gespräch dauernd nachfragen, was Sie gerade gefragt haben; beim Rückwärtszählen verliere ich sofort den Faden.»",
+      opts:[10,11,9], ans:10,
+      why:"Die Fähigkeit, die Aufmerksamkeit ausdauernd auf ein Thema gerichtet zu halten, ist gestört (Abschweifen, Nachfragen zur gestellten Frage = wörtliches AMDP-Beispiel!) → 10. Konzentrationsstörungen (SF).",
+      wrongWhy:{
+        11:"Merkfähigkeitsstörungen (SF) betreffen das Behalten neuer Informationen über ca. 10 Minuten, nicht das sofortige gedankliche Abschweifen.",
+        9:"Auffassungsstörungen (SF) meinen Schwierigkeiten, den Sinn von Aussagen zu verstehen – nicht mangelnde Aufmerksamkeitsausdauer."
+      }
+    },
+    {
+      pair:"Merkfähigkeitsstörungen (11, SF) vs. Gedächtnisstörungen (12, SF) vs. Konzentrationsstörungen (10, SF)",
+      quote:"Der Patient spricht aufmerksam mit und wiederholt drei neue Begriffe («19, Bern, Schlüssel») unmittelbar fehlerfrei; nach genau 7 Minuten erinnert er jedoch keinen einzigen mehr.",
+      opts:[11,12,10], ans:11,
+      why:"Die unmittelbare Aufnahme gelingt, aber das Behalten neuer Informationen innerhalb der Kurzzeitspanne von bis zu ca. 10 Minuten (7 Min.) ist beeinträchtigt → 11. Merkfähigkeitsstörungen (SF).",
+      wrongWhy:{
+        12:"Gedächtnisstörungen (SF) betreffen erst das Speichern und Abrufen von Inhalten über mehr als 10 Minuten hinweg.",
+        10:"Konzentrationsstörungen (SF) sind hier nicht das Kernproblem, da er aufmerksam zuhört und die Wörter unmittelbar korrekt wiedergibt."
+      }
+    },
+    {
+      pair:"Örtliche Orientierungsstörung (6, S) vs. Gedächtnisstörungen (12, SF)",
+      quote:"Sie weiss korrekt, dass sie im Spital Zürich ist, findet aber den Weg vom Speisesaal zurück in ihr Zimmer nicht mehr.",
+      opts:[6,12], ans:12,
+      why:"AMDP-Spezialregel: Die Ortsangabe stimmt («Spital Zürich»), aber das Sich-Zurechtfinden im Raum (Weg zurück ins Zimmer) gehört zu 12. Gedächtnisstörungen (SF).",
+      wrongWhy:{
+        6:"Örtliche Orientierungsstörung (S) liegt nur vor, wenn der Patient nicht weiss, wo er sich grundsätzlich befindet (Ort/Institution) – das weiss sie hier korrekt."
+      }
+    },
+    {
+      pair:"Konfabulationen (13, F) vs. Paramnesien (14, S)",
+      quote:"Auf die Frage nach gestern erzählt er überzeugt von einem Restaurantbesuch; 10 Minuten später behauptet er ebenso überzeugt, er sei im Kino gewesen.",
+      opts:[13,14], ans:13,
+      why:"Eine Erinnerungslücke wird mit wechselnden, frei erfundenen und selbst geglaubten Angaben gefüllt (Restaurant → Kino) → 13. Konfabulationen (F, setzt 12 voraus).",
+      wrongWhy:{
+        14:"Paramnesien (S) sind qualitative Erinnerungstäuschungen (z. B. Déjà-vu, Jamais-vu, Flashbacks), nicht das wechselhafte Ausfüllen von Gedächtnislücken."
+      }
+    },
+    {
+      pair:"Paramnesien (14, S) vs. Konfabulationen (13, F) vs. Optische Halluzinationen (50, S)",
+      quote:"«Immer wieder überfallen mich tagsüber blitzartig bildhafte Erinnerungsfetzen meines Unfalls, und gerade hatte ich das unheimliche Gefühl, exakt dieses Gespräch schon einmal erlebt zu haben.»",
+      opts:[14,13,50], ans:14,
+      why:"AMDP-Manual (11. Aufl.): Sowohl Déjà-vu-Erlebnisse als auch plötzlich einschiessende Trauma-Flashbacks/Intrusionen zählen zu 14. Paramnesien (S).",
+      wrongWhy:{
+        13:"Konfabulationen (F) sind fremdbeobachtete, wechselnde Fantasieangaben zum Ausfüllen bestehender Gedächtnislücken (#12).",
+        50:"Optische Halluzinationen (S) sind reale Trugwahrnehmungen ohne Erinnerungsbezug – bildhafte Trauma-Flashbacks werden im AMDP unter #14 codiert."
+      }
+    },
+
+    // BEREICH 4: Formale Denkstörungen (15–26)
     {
       pair:"Gehemmt (15, S) vs. Verlangsamt (16, F)",
       quote:"«Das Denken fällt mir schwer wie gegen einen zähen Widerstand.» Im Gespräch antwortet sie jedoch völlig flüssig und im normalen Tempo.",
@@ -715,103 +859,47 @@
       }
     },
     {
-      pair:"Antriebsgehemmt (81) vs. Antriebsarm (80) vs. Vitalgefühle (62)",
-      quote:"«Ich möchte mich wirklich gerne mit Freunden treffen, aber es kostet mich einfach enorme Überwindung, aufzustehen.»",
-      opts:[81,80,62], ans:81,
-      why:"Die Intentionalität ist erhalten («möchte gerne»), nur der Start wird subjektiv als blockiert erlebt («enorme Überwindung») → 81. Antriebsgehemmt (S).",
+      pair:"Umständlich (17, F) vs. Ideenflüchtig (22, F) vs. Logorrhoisch (88, F)",
+      quote:"Auf die Frage nach dem Auslöser ihrer Krise schildert sie in ruhigem Tempo zehn Minuten lang das Wetter, die Buslinie und die Jackenfarbe des Nachbarn – beantwortet die Frage am Schluss aber doch vollständig.",
+      opts:[17,22,88], ans:17,
+      why:"Nebensächliches wird nicht vom Wesentlichen getrennt, doch der rote Faden bleibt gewahrt und das Ziel wird erreicht → 17. Umständlich (F).",
       wrongWhy:{
-        80:"Antriebsarm (SF) beschreibt einen generellen Mangel an Energie, Interesse und Initiative – hier ist der Wunsch («möchte gerne») aber klar erhalten.",
-        62:"Störung der Vitalgefühle (S) meint körpernahe Kraftlosigkeit/Schwäche («bleischwer»), nicht eine Startblockade trotz erhaltenem Wunsch."
+        22:"Bei Ideenflüchtig (F) geht die Zielvorstellung durch sprunghafte Assoziationen völlig verloren – hier wird die Frage am Ende beantwortet.",
+        88:"Logorrhoisch (F) beschreibt rein den gesteigerten, schwer unterbrechbaren Rededrang – hier spricht sie in ruhigem Tempo."
       }
     },
     {
-      pair:"Antriebsgehemmt (81) vs. Antriebsarm (80) vs. Vitalgefühle (62)",
-      quote:"«Ich fühle mich körperlich völlig ausgelaugt, bleischwer und ohne jede Lebenskraft.»",
-      opts:[81,80,62], ans:62,
-      why:"Im Vordergrund steht das leibnahe, körperlich empfundene Gefühl von Schwäche und fehlender Frische («bleischwer», «ohne Lebenskraft») → 62. Störung der Vitalgefühle (S).",
+      pair:"Eingeengt (18, F) vs. Perseverierend (19, F) vs. Grübeln (20, S)",
+      quote:"Ob die Therapeutin nach Schlaf, Appetit oder Hobbys fragt – der Patient lenkt jedes Gesprächsangebot sofort wieder auf den Erbkonflikt mit seinem Bruder zurück.",
+      opts:[18,19,20], ans:18,
+      why:"Im beobachtbaren Gesprächsverlauf ist der inhaltliche Denkumfang auf ein einziges Thema verhaftet → 18. Eingeengt (F).",
       wrongWhy:{
-        81:"Antriebsgehemmt (S) beschreibt eine subjektive Blockade beim Handlungsbeginn trotz Wunsch – hier geht es rein um körperliche Erschöpfung.",
-        80:"Antriebsarm (SF) betrifft fehlende Eigeninitiative und Aktivität, nicht primär das subjektive Körpergefühl fehlender Lebenskraft."
+        19:"Perseverierend (F) meint sinnloses Haftenbleiben an einzelnen zuvor gebrauchten Wörtern oder Angaben, nicht das inhaltliche Zurücklenken auf ein Thema.",
+        20:"Grübeln (S) ist das rein subjektiv berichtete, ergebnislose innere Gedankenkreisen – hier wird die beobachtbare Themenfixierung im Gespräch beschrieben."
       }
     },
     {
-      pair:"Antriebsgehemmt (81) vs. Antriebsarm (80) vs. Vitalgefühle (62)",
-      quote:"Der Patient sitzt reglos auf Station, hat keinerlei Interesse an irgendetwas und ergreift von sich aus keine Initiative mehr.",
-      opts:[81,80,62], ans:80,
-      why:"Es fehlen gleichzeitig Initiative, Interesse und beobachtbare Aktivität («reglos», «keinerlei Interesse») → 80. Antriebsarm (SF).",
+      pair:"Perseverierend (19, F) vs. Eingeengt (18, F) vs. Parakinesen (84, F)",
+      quote:"Nachdem der Patient seinen Beruf («Bäcker») genannt hat, antwortet er auf die nächsten Fragen nach Wohnort, Alter und Beschwerden sinnlos immer wieder mit dem Wort «Bäcker».",
+      opts:[19,18,84], ans:19,
+      why:"Sinnloses Haftenbleiben an einer zuvor gebrauchten sprachlichen Angabe, die auf neue, unpassende Fragen wiederholt wird → 19. Perseverierend (F).",
       wrongWhy:{
-        81:"Antriebsgehemmt (S) setzt erhaltenen Wunsch/Intentionalität bei subjektivem Bremsgefühl voraus – hier besteht gar kein Interesse mehr.",
-        62:"Störung der Vitalgefühle (S) ist ein rein subjektives Körpergefühl (Schlappheit/Schwäche) und kein beobachtbares regloses Verhalten."
+        18:"Eingeengt (F) bezeichnet das inhaltlich sinnhafte Kreisen um ein Lebensthema, nicht das sinnlose Wiederholen eines einzelnen Wortes.",
+        84:"Parakinesen (F) umfassen qualitativ abnorme motorische/sprachliche Muster wie Echolalie (Nachsprechen fremder Worte), nicht das Haften an eigenen vorherigen Antworten."
       }
     },
     {
-      pair:"Affektarm (61) vs. Gefühl der Gefühllosigkeit (60) vs. Affektstarr (79)",
-      quote:"«Selbst wenn meine Kinder mich umarmen, spüre ich innerlich überhaupt nichts mehr – nur völlige Leere.»",
-      opts:[61,60,79], ans:60,
-      why:"Die Patientin schildert subjektiv den schmerzhaft erlebten Verlust eigener Gefühle («spüre innerlich nichts mehr») → 60. Gefühl der Gefühllosigkeit (S).",
+      pair:"Grübeln (20, S) vs. Zwangsdenken (30, S) vs. Eingeengt (18, F)",
+      quote:"«Ich liege nachts stundenlang wach und wälze immer wieder dieselben Sorgen um meine berufliche Zukunft hin und her, ohne irgendeine Lösung zu finden – unsinnig finde ich die Sorgen aber nicht.»",
+      opts:[20,30,18], ans:20,
+      why:"Subjektiv erlebtes, anhaltendes und ergebnisloses Gedankenkreisen um reale, als nachvollziehbar erlebte Sorgen → 20. Grübeln (S).",
       wrongWhy:{
-        61:"Affektarm (F) ist ein reiner Fremdbefund über den sichtbaren Gefühlsausdruck (Mimik/Gestik), nicht über das innere Erleben.",
-        79:"Affektstarr (F) beurteilt von aussen fehlendes emotionales Mitschwingen im Gespräch – hier geht es um das subjektive Innenleben (S)."
+        30:"Zwangsdenken (S) wird als unsinnig/ich-dyston erlebt und löst aktiven inneren Widerstand aus – hier hält er die Sorgen ausdrücklich nicht für unsinnig.",
+        18:"Eingeengt (F) ist ein Fremdbefund über die beobachtbare Themenverengung im Gespräch, nicht der Selbstbericht über nächtliches Sorgenkreisen."
       }
     },
     {
-      pair:"Affektarm (61) vs. Gefühl der Gefühllosigkeit (60) vs. Affektstarr (79)",
-      quote:"Im Gespräch zeigt die Patientin kaum Mimik oder Gestik; ihr sichtbares Gefühlsspektrum ist deutlich vermindert.",
-      opts:[61,60,79], ans:61,
-      why:"Im Fremdbefund (F) ist die Anzahl bzw. Breite der gezeigten Affekte vermindert («kaum Mimik/Gestik», «vermindertes Gefühlsspektrum») → 61. Affektarm (F).",
-      wrongWhy:{
-        60:"Gefühl der Gefühllosigkeit (S) erfordert eine subjektive Angabe über innere Leere – hier wird nur der äusserlich sichtbare Ausdruck beschrieben.",
-        79:"Affektstarr (F) meint fehlendes Mitschwingen bei Themenwechseln (Verharren in einer Stimmung), nicht bloss eine generell kleine Affektpalette."
-      }
-    },
-    {
-      pair:"Affektarm (61) vs. Gefühl der Gefühllosigkeit (60) vs. Affektstarr (79)",
-      quote:"Trotz humorvoller, trauriger und neutraler Themen bleibt der Gesichtsausdruck unverändert und schwingt emotional nicht mit.",
-      opts:[61,60,79], ans:79,
-      why:"Schlüsselmerkmal ist die fehlende Modulationsfähigkeit: Der Ausdruck passt sich wechselnden Reizen (humorvoll/traurig) nicht an → 79. Affektstarr (F).",
-      wrongWhy:{
-        61:"Affektarm (F) beschreibt eine generell kleine Zahl gezeigter Affekte – hier wird gezielt das fehlende Mitschwingen bei Themenwechseln geprüft.",
-        60:"Gefühl der Gefühllosigkeit (S) ist das subjektive Erleben innerer Leere, nicht der von aussen beobachtete Gesichtsausdruck."
-      }
-    },
-    {
-      pair:"Auffassungsstörungen (9) vs. Vorbeireden (23)",
-      quote:"Auf die Frage nach dem Sprichwort «Der Apfel fällt nicht weit vom Stamm» sagt er wörtlich: «Weil der Baum dort steht.»",
-      opts:[9,23], ans:9,
-      why:"Der übertragene Sinn des Sprichworts wird nicht erfasst, sondern rein wörtlich genommen (Konkretismus) → 9. Auffassungsstörungen (SF).",
-      wrongWhy:{
-        23:"Vorbeireden (F) setzt voraus, dass die Frage klar verstanden wurde, die Antwort aber inhaltlich gar keinen Bezug dazu hat."
-      }
-    },
-    {
-      pair:"Auffassungsstörungen (9) vs. Vorbeireden (23)",
-      quote:"Auf «Wie lange sind Sie schon hier?» wiederholt er korrekt: «Sie fragen, wie lange ich hier bin – gestern war das Wetter sonnig.»",
-      opts:[9,23], ans:23,
-      why:"Die korrekte Wiederholung belegt, dass die Frage verstanden wurde; dennoch weicht die Antwort völlig vom Thema ab → 23. Vorbeireden (F).",
-      wrongWhy:{
-        9:"Bei Auffassungsstörungen (SF) wird der Sinn der Frage nicht richtig erfasst – hier zeigt die exakte Wiederholung aber klares Verständnis."
-      }
-    },
-    {
-      pair:"Konfabulationen (13) vs. Paramnesien (14)",
-      quote:"Auf die Frage nach gestern erzählt er überzeugt von einem Restaurantbesuch; 10 Minuten später behauptet er ebenso überzeugt, er sei im Kino gewesen.",
-      opts:[13,14], ans:13,
-      why:"Eine Erinnerungslücke wird mit wechselnden, frei erfundenen und selbst geglaubten Angaben gefüllt (Restaurant → Kino) → 13. Konfabulationen (F, setzt 12 voraus).",
-      wrongWhy:{
-        14:"Paramnesien (SF) sind Trugwahrnehmungen der Vertrautheit (z. B. Déjà-vu, Jamais-vu, falsches Wiedererkennen), nicht das Füllen von Gedächtnislücken."
-      }
-    },
-    {
-      pair:"Örtliche Orientierung (6) vs. Gedächtnisstörungen (12)",
-      quote:"Sie weiss korrekt, dass sie im Spital Zürich ist, findet aber den Weg vom Speisesaal zurück in ihr Zimmer nicht mehr.",
-      opts:[6,12], ans:12,
-      why:"AMDP-Spezialregel: Die Ortsangabe stimmt («Spital Zürich»), aber das Sich-Zurechtfinden im Raum (Weg zurück ins Zimmer) gehört zu 12. Gedächtnisstörungen (SF).",
-      wrongWhy:{
-        6:"Örtliche Orientierungsstörungen (SF) liegen nur vor, wenn der Patient nicht weiss, wo er sich grundsätzlich befindet (Ort/Institution) – das weiss sie hier korrekt."
-      }
-    },
-    {
-      pair:"Grübeln (20) vs. Zwangsdenken (30) vs. Gedankendrängen (21) vs. Gedankeneingebung (57)",
+      pair:"Grübeln (20, S) vs. Zwangsdenken (30, S) vs. Gedankendrängen (21, S) vs. Gedankeneingebung (57, S)",
       quote:"«Mir schiessen pausenlos so viele verschiedene Gedanken gleichzeitig durch den Kopf, ich kann sie nicht ordnen.»",
       opts:[20,30,21,57], ans:21,
       why:"Der subjektive Druck vieler verschiedener, gleichzeitig einschiessender und unordbarer Einfälle kennzeichnet 21. Gedankendrängen (S).",
@@ -822,7 +910,365 @@
       }
     },
     {
-      pair:"Grübeln (20) vs. Zwangsdenken (30) vs. Gedankendrängen (21) vs. Gedankeneingebung (57)",
+      pair:"Ideenflüchtig (22, F) vs. Gedankendrängen (21, S) vs. Umständlich (17, F) vs. Inkohärent/zerfahren (25, F)",
+      quote:"Nach dem Befinden gefragt, beginnt er über seinen Schlaf, springt über das Wort «Kissen» auf Gänsefedern, dann auf Flugzeuge, dann auf Urlaub in Rom und verliert die Ausgangsfrage komplett.",
+      opts:[22,21,17,25], ans:22,
+      why:"Im Gespräch beobachtbare Vermehrung von Einfällen mit noch nachvollziehbaren, aber sprunghaften Assoziationen und Verlust der Zielvorstellung → 22. Ideenflüchtig (F).",
+      wrongWhy:{
+        21:"Gedankendrängen (S) ist rein subjektiv im Selbstbericht erfasst – hier wird der von aussen beobachtbare sprunghafte Gedankengang beschrieben.",
+        17:"Bei Umständlich (F) bleibt der rote Faden gewahrt und die Ausgangsfrage wird schliesslich doch beantwortet.",
+        25:"Inkohärent/zerfahren (F) weist keine nachvollziehbaren assoziativen Übergänge mehr auf, sondern zerfällt in unverständliche Satzbruchstücke."
+      }
+    },
+    {
+      pair:"Auffassungsstörungen (9, SF) vs. Vorbeireden (23, F)",
+      quote:"Auf «Wie lange sind Sie schon hier?» wiederholt er korrekt: «Sie fragen, wie lange ich hier bin – gestern war das Wetter sonnig.»",
+      opts:[9,23], ans:23,
+      why:"Die korrekte Wiederholung belegt, dass die Frage verstanden wurde; dennoch weicht die Antwort völlig vom Thema ab → 23. Vorbeireden (F).",
+      wrongWhy:{
+        9:"Bei Auffassungsstörungen (SF) wird der Sinn der Frage nicht richtig erfasst – hier zeigt die exakte Wiederholung aber klares Verständnis."
+      }
+    },
+    {
+      pair:"Gesperrt/Gedankenabreissen (24, SF) vs. Gedankenentzug (56, S) vs. Verlangsamt (16, F)",
+      quote:"Mitten in einem flüssigen Satz verstummt die Patientin abrupt, blickt kurz leer und erklärt: «Plötzlich war der Faden komplett weg – wie abgerissen, ohne dass irgendjemand von aussen etwas gemacht hätte.»",
+      opts:[24,56,16], ans:24,
+      why:"Plötzlicher, abrupter Abbruch eines flüssigen Gedankenganges ohne erkennbaren Anlass und ausdrücklich ohne Fremdeinwirkung → 24. Gesperrt/Gedankenabreissen (SF).",
+      wrongWhy:{
+        56:"Gedankenentzug (S) liegt nur vor, wenn das Verschwinden der Gedanken als aktives Wegnehmen durch eine fremde Macht von aussen erlebt wird.",
+        16:"Verlangsamt (F) bezeichnet ein durchgehend schleppendes Tempo, nicht einen abrupten Abriss mitten im flüssigen Satz."
+      }
+    },
+    {
+      pair:"Inkohärent/zerfahren (25, F) vs. Ideenflüchtig (22, F) vs. Neologismen (26, F)",
+      quote:"Bei klarem Bewusstsein spricht der Patient mit ganz normalen deutschen Wörtern, aber ohne jeden Sinnzusammenhang: «Der blaue Vertrag schwimmt im Fensterbrett, weil sieben Stühle morgen verheiratet kochen.»",
+      opts:[25,22,26], ans:25,
+      why:"Bei klarem Bewusstsein zerfällt der logische Zusammenhang der Sätze vollständig bis zur Unverständlichkeit, ohne dass Wortneubildungen nötig sind → 25. Inkohärent/zerfahren (F).",
+      wrongWhy:{
+        22:"Bei Ideenflüchtig (F) bleiben die einzelnen Sprünge über lockere Assoziationen noch nachvollziehbar – hier fehlt jeder verständliche Zusammenhang.",
+        26:"Neologismen (F) meint einzelne neu erfundene oder privat umgedeutete Wörter – hier werden ausschliesslich reguläre Wörter sinnlos verknüpft."
+      }
+    },
+    {
+      pair:"Neologismen (26, F) vs. Inkohärent/zerfahren (25, F) vs. Manieriert/bizarr (85, F)",
+      quote:"Im sonst grammatikalisch zusammenhängenden Gespräch beklagt der Patient ernsthaft eine «Nervenkronen-Rückstrahlung», ein selbst geschaffenes Wort mit rein privater Bedeutung.",
+      opts:[26,25,85], ans:26,
+      why:"Die eigenwillige Wortneubildung («Nervenkronen-Rückstrahlung») mit unverständlicher Privatbedeutung kennzeichnet 26. Neologismen (F).",
+      wrongWhy:{
+        25:"Inkohärent/zerfahren (F) beschreibt den Zerfall des gesamten Satz- und Sinnzusammenhangs – hier bleibt der Satzbau intakt.",
+        85:"Manieriert/bizarr (F) zeigt sich in gekünstelter, verschrobener Ausdrucksweise mit regulären Wörtern, nicht in eigenständigen Wortneuschöpfungen."
+      }
+    },
+
+    // BEREICH 5: Befürchtungen und Zwänge (27–32)
+    {
+      pair:"Misstrauen (27, SF) vs. Beziehungswahn (39, S) vs. Verfolgungswahn (40, S)",
+      quote:"«Wenn Kollegen tuscheln, habe ich sofort das ungute Gefühl, sie wollten mich ausstechen – aber wenn ich ruhig nachdenke, kann es gut sein, dass sie über etwas ganz anderes reden.»",
+      opts:[27,39,40], ans:27,
+      why:"Ängstlich-argwöhnisches Beziehen fremden Verhaltens auf sich selbst, bei dem Realitätsprüfung und Korrigierbarkeit aber erhalten bleiben → 27. Misstrauen (SF).",
+      wrongWhy:{
+        39:"Beziehungswahn (S) setzt unkorrigierbare Wahngewissheit voraus – hier kann der Patient seine Vermutung selbst relativieren.",
+        40:"Beeinträchtigungs- und Verfolgungswahn (S) verlangt die unerschütterliche Gewissheit gezielter Feindseligkeiten ohne Einsicht in die Möglichkeit eines Irrtums."
+      }
+    },
+    {
+      pair:"Hypochondrie (28, S) vs. Hypochondrischer Wahn (44, S) vs. Phobien (29, S)",
+      quote:"«Seit Monaten fürchte ich bei jedem Herzstolpern, schwer herzkrank zu sein, und suche ständig neue Ärzte auf – nach einem guten EKG bin ich zwar kurz beruhigt, doch bald kehrt die Angst zurück.»",
+      opts:[28,44,29], ans:28,
+      why:"Ängstlich übersteigerte Krankheitsbefürchtung, die durch medizinische Befunde zumindest vorübergehend korrigierbar bleibt (inkl. Krankheitsphobien) → 28. Hypochondrie (S).",
+      wrongWhy:{
+        44:"Hypochondrischer Wahn (S) ist durch keinerlei normale Befunde erschütterbar – hier lässt sich der Patient nach einem guten EKG zumindest kurz beruhigen.",
+        29:"AMDP-Spezialregel: Ängste vor Krankheiten (Krankheitsphobien) werden ausdrücklich unter 28. Hypochondrie und NICHT unter 29. Phobien codiert."
+      }
+    },
+    {
+      pair:"Phobien (29, S) vs. Ängstlich (65, SF) vs. Hypochondrie (28, S)",
+      quote:"«Im Alltag bin ich völlig entspannt, doch sobald ich eine hohe Brücke oder einen engen Lift sehe, bekomme ich heftige Angst und nehme sofort einen grossen Umweg, obwohl ich weiss, dass es übertrieben ist.»",
+      opts:[29,65,28], ans:29,
+      why:"Objekt-/situationsgebundene, als übertrieben erkannte Angst mit Vermeidung bei entspannter Grundstimmung → 29. Phobien (S; AMDP-Regel: dann nicht zusätzlich #65!).",
+      wrongWhy:{
+        65:"Ängstlich (SF) erfordert eine allgemeine ängstliche Grundstimmung – bei einer reinen situationsgebundenen Phobie wird #65 im AMDP nicht zusätzlich vergeben.",
+        28:"Hypochondrie (S) bezieht sich spezifisch auf die Befürchtung, körperlich krank zu sein oder zu werden."
+      }
+    },
+    {
+      pair:"Zwangsdenken (30, S) vs. Grübeln (20, S) vs. Zwangsimpulse (31, S) vs. Gedankeneingebung (57, S)",
+      quote:"«Mir drängt sich immer wieder mein eigener, völlig absurder Gedanke auf, die Wohnungstür stehe offen; ich erkenne ihn als unsinnig und wehre mich heftig dagegen, doch er lässt mich nicht los.»",
+      opts:[30,20,31,57], ans:30,
+      why:"Repetitiver, als eigen und zugleich unsinnig erkannter Gedanke gegen aktiven inneren Widerstand → 30. Zwangsdenken (S).",
+      wrongWhy:{
+        20:"Grübeln (S) kreist meist ich-synton um belastende Sorgen ohne das Erleben von Unsinnigkeit und innerem Widerstand.",
+        31:"Zwangsimpulse (S) betreffen einen konkreten inneren Drang, eine bestimmte Handlung auszuführen – hier handelt es sich rein um einen wiederkehrenden Gedanken.",
+        57:"Bei Gedankeneingebung (S) werden Gedanken als von aussen gemacht erlebt – hier erkennt sie ihn klar als eigenen Gedanken."
+      }
+    },
+    {
+      pair:"Zwangsimpulse (31, S) vs. Zwangsdenken (30, S) vs. Zwangshandlungen (32, S)",
+      quote:"«Sobald ich ein Küchenmesser sehe, überfällt mich gegen meinen Willen der quälende eigene Drang, zuzustechen; ich tue es natürlich nie und wehre mich verzweifelt gegen diesen Impuls.»",
+      opts:[31,30,32], ans:31,
+      why:"Sich gegen inneren Widerstand aufdrängender eigener Handlungsdrang, der nicht in die Tat umgesetzt wird → 31. Zwangsimpulse (S).",
+      wrongWhy:{
+        30:"Zwangsdenken (S) umfasst blosse Gedankeninhalte/Vorstellungen ohne konkreten motorischen Handlungsdrang.",
+        32:"Zwangshandlungen (S) setzen voraus, dass eine Handlung oder ein Ritual tatsächlich ausgeführt wird – hier bleibt es beim abgewehrten Impuls."
+      }
+    },
+    {
+      pair:"Zwangshandlungen (32, S) vs. Zwangsimpulse (31, S) vs. Parakinesen (84, F)",
+      quote:"«Ich weiss genau, dass es sinnlos ist, aber ich muss vor dem Zubettgehen den Wasserhahn genau achtmal prüfen und jedes Mal nachzählen, sonst halte ich die innere Unruhe nicht aus.»",
+      opts:[32,31,84], ans:32,
+      why:"Tatsächlich ausgeführte, ritualisierte Tätigkeit, die als unsinnig erkannt und gegen inneren Widerstand wiederholt wird → 32. Zwangshandlungen (S).",
+      wrongWhy:{
+        31:"Zwangsimpulse (S) bleiben beim inneren Handlungsdrang ohne tatsächliche Ausführung.",
+        84:"Parakinesen (F) sind fremdbeobachtete motorische Stereotypien/Tics ohne subjektives Unsinnigkeitserleben und ohne inneren Widerstand."
+      }
+    },
+
+    // BEREICH 6: Wahn (33–46)
+    {
+      pair:"Wahnstimmung (33, S) vs. Wahnwahrnehmung (34, S) vs. Illusionen (47, S)",
+      quote:"«Etwas Unheimliches liegt in der Luft, alle schauen komisch – ich weiss nicht was, aber bald passiert etwas.»",
+      opts:[33,34,47], ans:33,
+      why:"Typisches Vorfeld-Erleben: diffuse, unheimliche Gespanntheit und Bedeutungsahnung noch ohne festen Wahninhalt («weiss nicht was») → 33. Wahnstimmung (S).",
+      wrongWhy:{
+        34:"Wahnwahrnehmung (S) knüpft an eine konkrete reale Wahrnehmung sofort eine feste, ausformulierte Wahnbedeutung – hier bleibt noch alles unbestimmt.",
+        47:"Illusionen (S) sind eine verfälschte Wahrnehmung eines realen Objekts (z. B. Mantel als Mensch verkennen), kein diffuses Bedrohungsgefühl."
+      }
+    },
+    {
+      pair:"Wahnstimmung (33, S) vs. Wahnwahrnehmung (34, S) vs. Illusionen (47, S)",
+      quote:"Er sieht korrekt ein rotes Auto vor dem Haus und weiss sofort unkorrigierbar: «Das ist das Signal für meine Verhaftung.»",
+      opts:[33,34,47], ans:34,
+      why:"Zweistufiger Aufbau: reale Wahrnehmung korrekt erkannt («rotes Auto») + sofortige unkorrigierbare wahnhafte Eigenbedeutung («Signal für Verhaftung») → 34. Wahnwahrnehmung (S).",
+      wrongWhy:{
+        33:"Wahnstimmung (S) ist noch diffus und inhaltsleer («irgendwas liegt in der Luft») – hier steht die konkrete Wahnbedeutung sofort fest.",
+        47:"Bei Illusionen (S) wird das reale Objekt selbst falsch wahrgenommen/verkannt – hier erkennt er das rote Auto völlig korrekt."
+      }
+    },
+    {
+      pair:"Wahneinfall (35, S) vs. Wahnwahrnehmung (34, S) vs. Wahngedanken (36, S)",
+      quote:"Beim stillen Sitzen im dunklen Schlafzimmer schiesst ihm ohne jeden äusseren Auslöser urplötzlich die unerschütterliche Gewissheit in den Kopf, er sei der rechtmässige Erbe der Schweizer Nationalbank.",
+      opts:[35,34,36], ans:35,
+      why:"Eine neue wahnhafte Überzeugung tritt spontan und ohne vorausgehenden äusseren Wahrnehmungsanlass auf → 35. Wahneinfall (S).",
+      wrongWhy:{
+        34:"Wahnwahrnehmung (S) benötigt zwingend eine reale Sinneswahrnehmung, der eine wahnhafte Sonderbedeutung zugeschrieben wird.",
+        36:"Wahngedanken (S) bezeichnen bereits über längere Zeit überdauernde, verfestigte Wahnüberzeugungen, nicht das akute spontane Neuauftreten."
+      }
+    },
+    {
+      pair:"Wahngedanken (36, S) vs. Wahneinfall (35, S) vs. Systematisierter Wahn (37, S)",
+      quote:"Bereits seit acht Monaten hält die Patientin unverrückbar an der einzelnen Überzeugung fest, ihr Nachbar wolle ihr schaden, ohne diese Idee weiter zu einem grösseren Komplott auszubauen.",
+      opts:[36,35,37], ans:36,
+      why:"Eine über längere Zeit überdauernde, innerlich verfestigte einzelne Wahnüberzeugung ohne systematisches Gebäude → 36. Wahngedanken (S).",
+      wrongWhy:{
+        35:"Wahneinfall (S) erfasst das plötzliche, spontane Neuauftreten einer Wahnidee, nicht das monatelange Überdauern.",
+        37:"Systematisierter Wahn (S) liegt erst vor, wenn mehrere Wahnelemente logisch/paralogisch zu einem geschlossenen Wahngebäude verknüpft werden."
+      }
+    },
+    {
+      pair:"Systematisierter Wahn (37, S) vs. Wahngedanken (36, S) vs. Wahndynamik (38, SF)",
+      quote:"Über Jahre hat der Patient eine lückenlose Akte erstellt, in der er Geheimdienste, Hausärzte, Stromzähler und Nachbarn streng logisch zu einem einzigen globalen Überwachungsnetz verknüpft.",
+      opts:[37,36,38], ans:37,
+      why:"Einzelne Wahnelemente sind detailreich und (para-)logisch zu einem in sich geschlossenen Wahngebäude verbunden → 37. Systematisierter Wahn (S).",
+      wrongWhy:{
+        36:"Wahngedanken (S) bezeichnen schlicht überdauernde Wahnüberzeugungen ohne deren systematische Verknüpfung zu einem Gesamtgebäude.",
+        38:"Wahndynamik (SF) bewertet das Ausmass der emotionalen Erregung rund um den Wahn, nicht die logische Ausgestaltung."
+      }
+    },
+    {
+      pair:"Wahndynamik (38, SF) vs. Systematisierter Wahn (37, S) vs. Ängstlich (65, SF)",
+      quote:"Sobald das Gespräch auf seine angeblichen Verfolger kommt, bebt der Patient vor Wut und Panik, springt mit Tränen in den Augen auf und ist völlig von diesem Affekt getrieben.",
+      opts:[38,37,65], ans:38,
+      why:"Bewertet wird gezielt die enorme affektive Beteiligung und Antriebskraft im direkten Zusammenhang mit dem Wahn → 38. Wahndynamik (SF, einziges SF-Wahnmerkmal!).",
+      wrongWhy:{
+        37:"Systematisierter Wahn (S) beschreibt die gedankliche Verknüpfung zu einem Wahngebäude, nicht die emotionale Wucht.",
+        65:"Ängstlich (SF) meint eine allgemeine ängstliche Grundstimmung – hier geht es spezifisch um das Ausmass der wahngebundenen Affektivität."
+      }
+    },
+    {
+      pair:"Beziehungswahn (39, S) vs. Verfolgungswahn (40, S) vs. Misstrauen (27, SF)",
+      quote:"«Wenn im Radio ein Lied gespielt wird oder jemand auf der Strasse hustet, weiss ich mit absoluter Sicherheit: Das sind persönliche geheime Botschaften direkt an mich – böse meint es niemand.»",
+      opts:[39,40,27], ans:39,
+      why:"Unkorrigierbares Beziehen alltäglicher neutraler Ereignisse auf die eigene Person ohne feindselige Verfolgungsabsicht → 39. Beziehungswahn (S).",
+      wrongWhy:{
+        40:"Beeinträchtigungs- und Verfolgungswahn (S) setzt das Erleben gezielter Feindseligkeit oder Schädigung voraus – hier wird ausdrücklich keine böse Absicht erlebt.",
+        27:"Misstrauen (SF) bleibt grundsätzlich korrigierbar und besitzt noch keine unerschütterliche Wahngewissheit."
+      }
+    },
+    {
+      pair:"Beeinträchtigungs- und Verfolgungswahn (40, S) vs. Beziehungswahn (39, S) vs. Misstrauen (27, SF)",
+      quote:"«Eine kriminelle Organisation hat meine Wohnung verwanzt, vergiftet mein Leitungswasser und will mich gezielt vernichten – da gibt es für mich nicht den geringsten Zweifel.»",
+      opts:[40,39,27], ans:40,
+      why:"Unkorrigierbare Wahngewissheit, gezielt Ziel von Feindseligkeiten, Überwachung und Schädigung zu sein → 40. Beeinträchtigungs- und Verfolgungswahn (S).",
+      wrongWhy:{
+        39:"Beziehungswahn (S) umfasst allgemein auf sich bezogene Signale/Ereignisse, noch ohne die spezifische feindselige Verfolgungs- und Schädigungsgewissheit.",
+        27:"Misstrauen (SF) ist ein noch erschütterbarer Argwohn ohne feste Wahngewissheit."
+      }
+    },
+    {
+      pair:"Eifersuchtswahn (41, S) vs. Beeinträchtigungs- und Verfolgungswahn (40, S) vs. Misstrauen (27, SF)",
+      quote:"Obwohl seine Ehefrau den ganzen Tag nachweislich im Spital war, ist er unkorrigierbar überzeugt, sie habe sich heimlich mit drei Liebhabern getroffen, und akzeptiert keinen Gegenbeweis.",
+      opts:[41,40,27], ans:41,
+      why:"Unerschütterliche, allen Gegenbeweisen trotzende Wahnüberzeugung der Untreue des Partners → 41. Eifersuchtswahn (S).",
+      wrongWhy:{
+        40:"Beeinträchtigungs- und Verfolgungswahn (S) bezieht sich auf allgemeine Feindseligkeiten/Intrigen, nicht spezifisch auf wahnhafte Partneruntreue.",
+        27:"Misstrauen (SF) bleibt im Gegensatz zum Wahn grundsätzlich der Realitätsprüfung zugänglich."
+      }
+    },
+    {
+      pair:"Schuldwahn (42, S) vs. Schuldgefühle (73, S) vs. Insuffizienzgefühle (71, S)",
+      quote:"«Ich bin unumstösslich schuld am Hungertod Tausender Menschen weltweit – alle Beweise, dass ich damit nichts zu tun habe, sind bedeutungslos, ich verdiene die ewige Strafe.»",
+      opts:[42,73,71], ans:42,
+      why:"Unkorrigierbare, realitätsferne Wahngewissheit unverzeihlicher Schuld trotz klarer Gegenbeweise → 42. Schuldwahn (S).",
+      wrongWhy:{
+        73:"Schuldgefühle (S) sind belastende Selbstvorwürfe, bleiben aber ohne unkorrigierbare Wahngewissheit.",
+        71:"Insuffizienzgefühle (S) betreffen das verminderte Vertrauen in die eigene Leistungsfähigkeit, keine wahnhafte moralische Schuld."
+      }
+    },
+    {
+      pair:"Verarmungswahn (43, S) vs. Verarmungsgefühle (74, S) vs. Schuldwahn (42, S)",
+      quote:"Selbst als ihm der aktuelle Kontoauszug mit hohem Guthaben vorgelegt wird, besteht er unkorrigierbar darauf, sämtliche Zahlen seien gefälscht und er werde morgen obdachlos verhungern.",
+      opts:[43,74,42], ans:43,
+      why:"Durch objektive Gegenbeweise nicht erschütterbare Gewissheit des unmittelbaren finanziellen Ruins → 43. Verarmungswahn (S).",
+      wrongWhy:{
+        74:"Verarmungsgefühle (S) bezeichnen eine quälende Existenzangst, bei der rationale Gegenbeweise aber grundsätzlich noch anerkannt werden können.",
+        42:"Schuldwahn (S) hat moralische Verfehlungen und Sünden zum Inhalt, nicht den finanziellen Ruin."
+      }
+    },
+    {
+      pair:"Hypochondrischer Wahn (44, S) vs. Hypochondrie (28, S) vs. Körperhalluzinationen (51, S)",
+      quote:"Nach drei unauffälligen MRT- und Laboruntersuchungen bleibt er unkorrigierbar überzeugt: «Meine Lunge ist bereits vollständig verwest, die Ärzte wollen mich nur täuschen.»",
+      opts:[44,28,51], ans:44,
+      why:"Unkorrigierbare Wahngewissheit einer schweren körperlichen Zerstörung trotz eindeutiger Gegenbeweise → 44. Hypochondrischer Wahn (S).",
+      wrongWhy:{
+        28:"Hypochondrie (S) ist eine ängstliche Krankheitsbefürchtung ohne unkorrigierbare Wahngewissheit.",
+        51:"Körperhalluzinationen (S) sind abnorme taktile/leibliche Sinnestäuschungen ohne zwingende wahnhafte Krankheitsüberzeugung."
+      }
+    },
+    {
+      pair:"Grössenwahn (45, S) vs. Gesteigertes Selbstwertgefühl (72, S) vs. Euphorisch (66, SF)",
+      quote:"«Ich besitze übermenschliche Heilkräfte und wurde gestern persönlich auserwählt, ab nächster Woche als unsterblicher Herrscher alle Staaten der Erde zu regieren.»",
+      opts:[45,72,66], ans:45,
+      why:"Realitätsferne, unkorrigierbare wahnhafte Selbstüberhöhung mit Allmachts- und Auserwählungsgewissheit → 45. Grössenwahn (S).",
+      wrongWhy:{
+        72:"Gesteigertes Selbstwertgefühl (S) beschreibt eine überhöhte Selbsteinschätzung (z. B. «klüger als Kollegen») ohne Wahncharakter.",
+        66:"Euphorisch (SF) erfasst die gehobene Stimmungsqualität, nicht eine wahnhafte Überzeugung überragender Macht."
+      }
+    },
+    {
+      pair:"Andere Wahninhalte (46, S) vs. Beziehungswahn (39, S) vs. Grössenwahn (45, S)",
+      quote:"Trotz klarem Kontaktverbot ist die Patientin unkorrigierbar überzeugt, ein weltberühmter Schauspieler sei heimlich unsterblich in sie verliebt und habe bereits heimlich die Hochzeit vorbereitet.",
+      opts:[46,39,45], ans:46,
+      why:"Liebeswahn (ebenso wie nihilistischer oder bizarrer Wahn) gehört nicht zu #39–#45 und wird gezielt unter 46. Andere Wahninhalte (S) codiert.",
+      wrongWhy:{
+        39:"Beziehungswahn (S) meint das Beziehen alltäglicher Ereignisse auf sich selbst, deckt aber das spezifische Thema des Liebeswahns nicht ab.",
+        45:"Grössenwahn (S) betrifft übersteigerte Macht, Reichtum oder Mission, nicht primär die wahnhafte Gewissheit einer heimlichen Liebe."
+      }
+    },
+
+    // BEREICH 7: Sinnestäuschungen (47–52)
+    {
+      pair:"Illusionen (47, S) vs. Optische Halluzinationen (50, S) vs. Wahnwahrnehmung (34, S)",
+      quote:"In der Dämmerung sieht der Patient den real am Garderobenständer hängenden langen Mantel und nimmt ihn verängstigt als bedrohlich dastehenden Einbrecher wahr.",
+      opts:[47,50,34], ans:47,
+      why:"Ein tatsächlich real vorhandener äusserer Reiz (Mantel am Haken) wird sinnlich verfälscht bzw. verkannt → 47. Illusionen (S).",
+      wrongWhy:{
+        50:"Optische Halluzinationen (S) treten völlig ohne entsprechenden realen Aussenreiz auf – hier existiert der Mantel real.",
+        34:"Bei Wahnwahrnehmung (S) wird der Gegenstand korrekt als Mantel erkannt, aber wahnhaft umgedeutet – hier wird er sinnlich als Mensch verkannt."
+      }
+    },
+    {
+      pair:"Stimmenhören (48, S) vs. Andere akustische Halluzinationen (49, S) vs. Gedankeneingebung (57, S)",
+      quote:"«Obwohl ich ganz allein in der Wohnung bin, höre ich mit meinen Ohren deutlich eine laute Frauenstimme, die jeden meiner Handgriffe abfällig kommentiert.»",
+      opts:[48,49,57], ans:48,
+      why:"Akustische Wahrnehmung artikulierter menschlicher Sprache (Phoneme) ohne reale externe Schallquelle → 48. Stimmenhören (S).",
+      wrongWhy:{
+        49:"Andere akustische Halluzinationen (S) betreffen unartikulierte Geräusche/Laute (Akoasmen wie Klopfen oder Zischen), keine verständlichen Stimmen.",
+        57:"Gedankeneingebung (S) betrifft fremdgemachte Gedanken im Kopf, keine mit den Ohren gehörten Stimmen."
+      }
+    },
+    {
+      pair:"Andere akustische Halluzinationen (49, S) vs. Stimmenhören (48, S) vs. Illusionen (47, S)",
+      quote:"In einem absolut stillen Raum schreckt die Patientin zusammen: «Hören Sie nicht dieses laute Hämmern, Pfeifen und Metallklirren? Worte sind es keine, nur unheimliche Geräusche.»",
+      opts:[49,48,47], ans:49,
+      why:"Wahrnehmung unartikulierter Geräusche/Laute (Akoasmen) ohne reale Schallquelle → 49. Andere akustische Halluzinationen (S).",
+      wrongWhy:{
+        48:"Stimmenhören (S) erfordert artikulierte menschliche Sprache (Worte/Sätze), die hier ausdrücklich verneint wird.",
+        47:"Illusionen (S) setzen eine real vorhandene Geräuschquelle voraus, die falsch gedeutet wird – hier ist der Raum völlig still."
+      }
+    },
+    {
+      pair:"Optische Halluzinationen (50, S) vs. Illusionen (47, S) vs. Paramnesien (14, S)",
+      quote:"Bei hellem Tageslicht blickt der Patient auf die vollkommen leere weisse Klinikwand und ruft entsetzt: «Dort krabbeln Hunderte kleine schwarze Spinnen direkt auf uns zu!»",
+      opts:[50,47,14], ans:50,
+      why:"Klare visuelle Wahrnehmung von Objekten (Spinnen) ohne jede reale externe Reizquelle auf der leeren Wand → 50. Optische Halluzinationen (S).",
+      wrongWhy:{
+        47:"Illusionen (S) sind Verkennungen eines real vorhandenen Gegenstands – hier ist die Wand jedoch völlig leer.",
+        14:"Paramnesien (S) umfassen bildhafte Erinnerungs-Flashbacks vergangener Erlebnisse, keine neuen Trugwahrnehmungen im Raum."
+      }
+    },
+    {
+      pair:"Körperhalluzinationen (51, S) vs. Andere Fremdbeeinflussungserlebnisse (58, S) vs. Hypochondrischer Wahn (44, S)",
+      quote:"«Ich spüre ganz real, wie eiskaltes Wasser durch meine Schädeldecke rieselt und kleine Käfer unter meiner Haut entlangkriechen – aber ich glaube nicht, dass jemand mich von aussen steuert.»",
+      opts:[51,58,44], ans:51,
+      why:"Abnorme taktile Wahrnehmungen bzw. leibliche Sensationen (Coenästhesien) ohne reale Reizquelle und ohne Fremdsteuerungserleben → 51. Körperhalluzinationen (S).",
+      wrongWhy:{
+        58:"Andere Fremdbeeinflussungserlebnisse (S) verlangen das Erleben, dass Körperfunktionen oder Gefühle aktiv von aussen gemacht/gesteuert werden.",
+        44:"Hypochondrischer Wahn (S) meint die unkorrigierbare Krankheitsüberzeugung, nicht primär abnorme taktile Sinnestäuschungen."
+      }
+    },
+    {
+      pair:"Geruchs- und Geschmackshalluzinationen (52, S) vs. Beeinträchtigungs- und Verfolgungswahn (40, S) vs. Illusionen (47, S)",
+      quote:"«In diesem frisch gelüfteten Zimmer riecht es unerträglich nach faulem Gas und mein normales Leitungswasser schmeckt intensiv nach verbranntem Gummi, obwohl niemand sonst etwas merkt.»",
+      opts:[52,40,47], ans:52,
+      why:"Olfaktorische und gustatorische Sinnestäuschungen ohne entsprechende äussere Reizquelle → 52. Geruchs- und Geschmackshalluzinationen (S).",
+      wrongWhy:{
+        40:"Verfolgungswahn (S) betrifft die wahnhafte Überzeugung einer feindseligen Absicht (z. B. Vergiftung), beschreibt aber nicht selbst die Sinnestäuschung.",
+        47:"Illusionen (S) setzen einen realen Geruchs-/Geschmacksreiz voraus, der verfälscht wird – hier ist der Raum frisch gelüftet ohne Geruchsquelle."
+      }
+    },
+
+    // BEREICH 8: Ich-Störungen (53–58)
+    {
+      pair:"Derealisation (53, S) vs. Depersonalisation (54, S)",
+      quote:"«Die ganze Stadt und mein Zimmer wirken wie eine fremde Theaterkulisse, irgendwie gar nicht echt.»",
+      opts:[53,54], ans:53,
+      why:"Das Entfremdungserleben bezieht sich auf die äussere Umwelt («Stadt», «Zimmer», «Theaterkulisse») → 53. Derealisation (S).",
+      wrongWhy:{
+        54:"Depersonalisation (S) betrifft das eigene Ich bzw. den eigenen Körper (sich selbst fremd oder wie ein Roboter vorkommen), nicht die Umgebung."
+      }
+    },
+    {
+      pair:"Depersonalisation (54, S) vs. Derealisation (53, S) vs. Orientierungsstörung über die eigene Person (8, S)",
+      quote:"«Ich weiss genau, wie ich heisse und wer ich bin, aber meine eigenen Hände und mein Spiegelbild kommen mir völlig fremd und mechanisch vor, als wäre ich nicht richtig in meinem Körper.»",
+      opts:[54,53,8], ans:54,
+      why:"Die eigene Person bzw. der eigene Körper wird bei erhaltenem Identitätswissen als fremd und unwirklich erlebt → 54. Depersonalisation (S).",
+      wrongWhy:{
+        53:"Derealisation (S) betrifft das Unwirklichkeits- oder Fremdheitsgefühl der äusseren Umgebung oder Zeit, nicht des eigenen Körpers.",
+        8:"Orientierungsstörung über die eigene Person (S) liegt nur vor, wenn autobiografische Fakten (Name, Alter) nicht mehr gewusst werden."
+      }
+    },
+    {
+      pair:"Gedankenausbreitung (55, S) vs. Gedankenentzug (56, S) vs. Beziehungswahn (39, S)",
+      quote:"«Meine Gedanken bleiben nicht in meinem Kopf – sie strahlen wie über einen Lautsprecher nach aussen, sodass jeder im Tram unmittelbar mitliest, was ich gerade denke.»",
+      opts:[55,56,39], ans:55,
+      why:"Die Ich-Grenze ist durchlässig: Eigene Gedanken breiten sich nach aussen aus und sind für andere direkt mitlesbar → 55. Gedankenausbreitung (S).",
+      wrongWhy:{
+        56:"Gedankenentzug (S) bedeutet, dass eigene Gedanken von einer fremden Macht aus dem Kopf weggenommen/abgezogen werden.",
+        39:"Beziehungswahn (S) bezieht äussere Ereignisse auf sich, ohne dass die eigenen Gedanken selbst die Körpergrenze verlassen."
+      }
+    },
+    {
+      pair:"Gedankenentzug (56, S) vs. Gesperrt/Gedankenabreissen (24, SF) vs. Gedankenausbreitung (55, S)",
+      quote:"«Immer wenn ich einen klaren Gedanken fassen will, zieht mir eine fremde Kraft ihn gezielt aus dem Kopf heraus, sodass er mir gestohlen wird.»",
+      opts:[56,24,55], ans:56,
+      why:"Das Verschwinden der Gedanken wird eindeutig als aktives Wegnehmen durch eine fremde Macht von aussen erlebt → 56. Gedankenentzug (S).",
+      wrongWhy:{
+        24:"Gesperrt/Gedankenabreissen (SF) beschreibt den plötzlichen Abbruch des Gedankenganges OHNE das Erleben einer fremden Wegnahme von aussen.",
+        55:"Gedankenausbreitung (S) meint das Mithören/Mitlesen der eigenen Gedanken durch andere, nicht deren Wegnahme."
+      }
+    },
+    {
+      pair:"Grübeln (20, S) vs. Zwangsdenken (30, S) vs. Gedankendrängen (21, S) vs. Gedankeneingebung (57, S)",
       quote:"«Fremde senden mir per Funk böse Sätze direkt ins Gehirn – das sind gar nicht meine eigenen Gedanken.»",
       opts:[20,30,21,57], ans:57,
       why:"Die Ich-Grenze ist durchbrochen: Gedanken werden als von aussen gemacht/eingespeist erlebt («nicht meine eigenen») → 57. Gedankeneingebung (S, Ich-Störung).",
@@ -833,56 +1279,189 @@
       }
     },
     {
-      pair:"Wahnstimmung (33) vs. Wahnwahrnehmung (34) vs. Illusionen (47)",
-      quote:"«Etwas Unheimliches liegt in der Luft, alle schauen komisch – ich weiss nicht was, aber bald passiert etwas.»",
-      opts:[33,34,47], ans:33,
-      why:"Typisches Vorfeld-Erleben: diffuse, unheimliche Gespanntheit und Bedeutungsahnung noch ohne festen Wahninhalt («weiss nicht was») → 33. Wahnstimmung (S).",
+      pair:"Andere Fremdbeeinflussungserlebnisse (58, S) vs. Gedankeneingebung (57, S) vs. Körperhalluzinationen (51, S)",
+      quote:"«Meine Beine laufen gar nicht aus eigenem Willen – jemand steuert meine Bewegungen ferngesteuert von aussen und schaltet mir künstliche Wutgefühle auf.»",
+      opts:[58,57,51], ans:58,
+      why:"Nicht Gedanken, sondern Bewegungen, Wille und Gefühle werden als von aussen gemacht bzw. ferngesteuert erlebt → 58. Andere Fremdbeeinflussungserlebnisse (S).",
       wrongWhy:{
-        34:"Wahnwahrnehmung (S) knüpft an eine konkrete reale Wahrnehmung sofort eine feste, ausformulierte Wahnbedeutung – hier bleibt noch alles unbestimmt.",
-        47:"Illusionen (S) sind eine verfälschte Wahrnehmung eines realen Objekts (z. B. Mantel als Mensch verkennen), kein diffuses Bedrohungsgefühl."
+        57:"Gedankeneingebung (S) erfasst ausschliesslich von aussen eingespeiste Gedanken, nicht fremdgesteuerte Gefühle oder Bewegungen.",
+        51:"Körperhalluzinationen (S) beschreiben abnorme Leibsensationen ohne das Erleben fremder Willens- oder Bewegungssteuerung."
+      }
+    },
+
+    // BEREICH 9: Störungen der Affektivität (59–79)
+    {
+      pair:"Ratlos (59, F) vs. Situative Orientierungsstörung (7, S) vs. Bewusstseinstrübung (2, F)",
+      quote:"Bei wachem, klarem Bewusstsein blickt der Patient mit auffallend staunend-hilflosem Gesichtsausdruck umher, wirkt affektiv völlig überfordert und kann die Situation um sich herum emotional nicht mehr greifen.",
+      opts:[59,7,2], ans:59,
+      why:"Im Vordergrund steht der von aussen beobachtbare, staunig-hilflose Affektausdruck bei nicht mehr recht erfasster Gesamtsituation → 59. Ratlos (F).",
+      wrongWhy:{
+        7:"Situative Orientierungsstörung (S) wird über erfragte Angaben zur aktuellen Situation/Rolle (Selbstbericht) erfasst, nicht über den beobachteten Affekt.",
+        2:"Bewusstseinstrübung (F) zeigt eine allgemeine qualitative Bewusstseinsunklarheit – hier ist der Patient aber bewusstseinsklar."
       }
     },
     {
-      pair:"Wahnstimmung (33) vs. Wahnwahrnehmung (34) vs. Illusionen (47)",
-      quote:"Er sieht korrekt ein rotes Auto vor dem Haus und weiss sofort unkorrigierbar: «Das ist das Signal für meine Verhaftung.»",
-      opts:[33,34,47], ans:34,
-      why:"Zweistufiger Aufbau: reale Wahrnehmung korrekt erkannt («rotes Auto») + sofortige unkorrigierbare wahnhafte Eigenbedeutung («Signal für Verhaftung») → 34. Wahnwahrnehmung (S).",
+      pair:"Affektarm (61, F) vs. Gefühl der Gefühllosigkeit (60, S) vs. Affektstarr (79, F)",
+      quote:"«Selbst wenn meine Kinder mich umarmen, spüre ich innerlich überhaupt nichts mehr – nur völlige Leere.»",
+      opts:[61,60,79], ans:60,
+      why:"Die Patientin schildert subjektiv den schmerzhaft erlebten Verlust eigener Gefühle («spüre innerlich nichts mehr») → 60. Gefühl der Gefühllosigkeit (S).",
       wrongWhy:{
-        33:"Wahnstimmung (S) ist noch diffus und inhaltsleer («irgendwas liegt in der Luft») – hier steht die konkrete Wahnbedeutung sofort fest.",
-        47:"Bei Illusionen (S) wird das reale Objekt selbst falsch wahrgenommen/verkannt – hier erkennt er das rote Auto völlig korrekt."
+        61:"Affektarm (F) ist ein reiner Fremdbefund über den sichtbaren Gefühlsausdruck (Mimik/Gestik), nicht über das innere Erleben.",
+        79:"Affektstarr (F) beurteilt von aussen fehlendes emotionales Mitschwingen im Gespräch – hier geht es um das subjektive Innenleben (S)."
       }
     },
     {
-      pair:"Derealisation (53) vs. Depersonalisation (54)",
-      quote:"«Die ganze Stadt und mein Zimmer wirken wie eine fremde Theaterkulisse, irgendwie gar nicht echt.»",
-      opts:[53,54], ans:53,
-      why:"Das Entfremdungserleben bezieht sich auf die äussere Umwelt («Stadt», «Zimmer», «Theaterkulisse») → 53. Derealisation (S).",
+      pair:"Affektarm (61, F) vs. Gefühl der Gefühllosigkeit (60, S) vs. Affektstarr (79, F)",
+      quote:"Im Gespräch zeigt die Patientin kaum Mimik oder Gestik; ihr sichtbares Gefühlsspektrum ist deutlich vermindert.",
+      opts:[61,60,79], ans:61,
+      why:"Im Fremdbefund (F) ist die Anzahl bzw. Breite der gezeigten Affekte vermindert («kaum Mimik/Gestik», «vermindertes Gefühlsspektrum») → 61. Affektarm (F).",
       wrongWhy:{
-        54:"Depersonalisation (S) betrifft das eigene Ich bzw. den eigenen Körper (sich selbst fremd oder wie ein Roboter vorkommen), nicht die Umgebung."
+        60:"Gefühl der Gefühllosigkeit (S) erfordert eine subjektive Angabe über innere Leere – hier wird nur der äusserlich sichtbare Ausdruck beschrieben.",
+        79:"Affektstarr (F) meint fehlendes Mitschwingen bei Themenwechseln (Verharren in einer Stimmung), nicht bloss eine generell kleine Affektpalette."
       }
     },
     {
-      pair:"Innerlich unruhig (69) vs. Motorisch unruhig (83) vs. Antriebsgesteigert (82)",
+      pair:"Antriebsgehemmt (81, S) vs. Antriebsarm (80, SF) vs. Störung der Vitalgefühle (62, S)",
+      quote:"«Ich fühle mich körperlich völlig ausgelaugt, bleischwer und ohne jede Lebenskraft.»",
+      opts:[81,80,62], ans:62,
+      why:"Im Vordergrund steht das leibnahe, körperlich empfundene Gefühl von Schwäche und fehlender Frische («bleischwer», «ohne Lebenskraft») → 62. Störung der Vitalgefühle (S).",
+      wrongWhy:{
+        81:"Antriebsgehemmt (S) beschreibt eine subjektive Blockade beim Handlungsbeginn trotz Wunsch – hier geht es rein um körperliche Erschöpfung.",
+        80:"Antriebsarm (SF) betrifft fehlende Eigeninitiative und Aktivität, nicht primär das subjektive Körpergefühl fehlender Lebenskraft."
+      }
+    },
+    {
+      pair:"Deprimiert (63, SF) vs. Hoffnungslos (64, S) vs. Dysphorisch (67, SF)",
+      quote:"«Meine Stimmung ist seit Wochen tief traurig und niedergeschlagen, ich könnte ständig weinen» – auch im Gespräch wirkt der Patient sichtlich bedrückt, ohne gereizt oder perspektivlos zu sein.",
+      opts:[63,64,67], ans:63,
+      why:"Negativ getönte, traurig-niedergeschlagene Grundstimmung im Selbst- und Fremdbefund → 63. Deprimiert (SF).",
+      wrongWhy:{
+        64:"Hoffnungslos (S) bezieht sich spezifisch auf eine pessimistische Zukunftserwartung ohne Glauben an Besserung.",
+        67:"Dysphorisch (SF) ist eine missmutig-nörgelnde, übellaunige Verstimmtheit – nicht reine Traurigkeit."
+      }
+    },
+    {
+      pair:"Hoffnungslos (64, S) vs. Deprimiert (63, SF) vs. Suizidalität (95, SF)",
+      quote:"«Ich will mir nichts antun, aber ich sehe einfach gar keine Perspektive mehr – ich bin sicher, dass sich mein Leben nie wieder zum Guten wenden wird.»",
+      opts:[64,63,95], ans:64,
+      why:"Im Kern steht die rein pessimistische Zukunftserwartung ohne Glauben an Besserung – bei klar verneinter Suizidalität → 64. Hoffnungslos (S).",
+      wrongWhy:{
+        63:"Deprimiert (SF) erfasst die allgemeine traurige Grundstimmung, nicht spezifisch die verlorene Zukunftsperspektive.",
+        95:"Suizidalität (SF) erfordert Lebensüberdruss, Todeswünsche oder Suizidpläne – hier wird ausdrücklich verneint, sich etwas anzutun."
+      }
+    },
+    {
+      pair:"Ängstlich (65, SF) vs. Phobien (29, S) vs. Innerlich unruhig (69, S)",
+      quote:"Ohne bestimmten Auslöser berichtet die Patientin über eine anhaltende, schwer fassbare Furcht im Alltag; auch im Gespräch wirkt sie durchgehend angespannt und verängstigt.",
+      opts:[65,29,69], ans:65,
+      why:"Es liegt eine allgemeine, nicht objektgebundene ängstliche Grundstimmung vor → 65. Ängstlich (SF).",
+      wrongWhy:{
+        29:"Phobien (S) sind streng an bestimmte Objekte oder Situationen gebunden (z. B. Lift, Spinnen) und gehen mit Vermeidung einher.",
+        69:"Innerlich unruhig (S) beschreibt subjektive Nervosität und Getriebenheit ohne spezifische Angstqualität."
+      }
+    },
+    {
+      pair:"Euphorisch (66, SF) vs. Gesteigertes Selbstwertgefühl (72, S) vs. Antriebsgesteigert (82, SF)",
+      quote:"Der Patient strahlt über das ganze Gesicht, lacht überschwänglich und schildert ein ungewohntes, übersteigertes Wohlgefühl sowie eine grenzenlose, unrealistische Heiterkeit.",
+      opts:[66,72,82], ans:66,
+      why:"Im Vordergrund steht die gehobene Stimmungsqualität (übersteigertes Wohlbefinden, ungewohnte Heiterkeit) → 66. Euphorisch (SF).",
+      wrongWhy:{
+        72:"Gesteigertes Selbstwertgefühl (S) betrifft die positive Überhöhung der eigenen Person/Klugheit, nicht primär die heitere Stimmung.",
+        82:"Antriebsgesteigert (SF) beschreibt vermehrte zielgerichtete Aktivität und Tatendrang, nicht die Stimmungsqualität."
+      }
+    },
+    {
+      pair:"Dysphorisch (67, SF) vs. Gereizt (68, SF) vs. Deprimiert (63, SF)",
+      quote:"Ohne akuten Streit wirkt der Patient durchgehend missmutig, übellaunig und nörgelnd; an jeder Kleinigkeit auf Station hat er mürrisch etwas auszusetzen.",
+      opts:[67,68,63], ans:67,
+      why:"Anhaltende missmutige, übellaunig-mürrische und nörgelnde Grundverstimmung → 67. Dysphorisch (SF).",
+      wrongWhy:{
+        68:"Gereizt (SF) bezeichnet eine unangemessen rasche, heftige Ärger- oder Aggressionsreaktion («Knistern») auf geringe Anlässe.",
+        63:"Deprimiert (SF) meint Traurigkeit und Niedergeschlagenheit ohne den typischen mürrisch-nörgelnden Missmut."
+      }
+    },
+    {
+      pair:"Gereizt (68, SF) vs. Dysphorisch (67, SF) vs. Aggressivität (94, SF)",
+      quote:"Schon bei einer höflichen Nachfrage nach dem Medikamentenplan schiesst ihr sofort Ärger ins Gesicht, ihre Stimme wird scharf und die Atmosphäre im Raum «knistert» spürbar – tätlich oder beleidigend wird sie aber nicht.",
+      opts:[68,67,94], ans:68,
+      why:"Unangemessen rasch aufflammende affektive Ärgerreaktion («Knistern») ohne manifestes feindseliges Angriffsverhalten → 68. Gereizt (SF).",
+      wrongWhy:{
+        67:"Dysphorisch (SF) ist eine eher gleichmässig mürrische, nörgelnde Grundstimmung ohne rasch aufflammende Ärgerreaktion.",
+        94:"Aggressivität (SF) erfordert manifestes verbales (Beschimpfen, Drohen) oder körperliches Angriffsverhalten gegen Personen oder Sachen."
+      }
+    },
+    {
+      pair:"Innerlich unruhig (69, S) vs. Motorisch unruhig (83, SF) vs. Antriebsgesteigert (82, SF)",
       quote:"Sie sitzt äusserlich ganz ruhig da, fühlt sich aber innerlich total angespannt, «wie nach zehn Tassen Kaffee».",
       opts:[69,83,82], ans:69,
       why:"Entscheidend ist innen vs. aussen: starke subjektive Anspannung (S) bei äusserlich ruhiger Haltung → 69. Innerlich unruhig (S).",
       wrongWhy:{
-        83:"Motorisch unruhig (F) verlangt sichtbare, ungerichtete Bewegungsunruhe (z. B. Nesteln, Umherlaufen) – hier sitzt sie äusserlich ganz ruhig.",
+        83:"Motorisch unruhig (SF) verlangt sichtbare, ungerichtete Bewegungsunruhe (z. B. Nesteln, Umherlaufen) – hier sitzt sie äusserlich ganz ruhig.",
         82:"Antriebsgesteigert (SF) meint vermehrte zielgerichtete Aktivität und Tatendrang, nicht bloss innerliche Anspannung im Sitzen."
       }
     },
     {
-      pair:"Parathymie (76) vs. Affektlabil (77) vs. Affektinkontinent (78)",
-      quote:"Schon bei der kleinsten freundlichen Frage schiesst ein heftiger Weinkrampf ein, den der Patient überhaupt nicht bremsen kann.",
-      opts:[76,77,78], ans:78,
-      why:"Zwei Schlüsselzeichen: minimaler Anstoss («kleinste Frage») + überschiessender, nicht beherrschbarer Affekt («überhaupt nicht bremsen») → 78. Affektinkontinent (SF).",
+      pair:"Klagsam/jammerig (70, F) vs. Theatralisch (86, F) vs. Deprimiert (63, SF)",
+      quote:"Mit lautem Stöhnen, Seufzen und unablässigem Wehklagen trägt der Patient sein Leiden übermässig ausdrucksstark und jammernd vor.",
+      opts:[70,86,63], ans:70,
+      why:"Übermässig ausdrucksstark vorgetragener Schmerz und Kummer (Wehklagen, Stöhnen, Jammern) → 70. Klagsam/jammerig (F).",
       wrongWhy:{
-        77:"Affektlabil (SF) meint rasche Stimmungswechsel, die aber noch steuerbar bleiben – hier geht die Affektkontrolle völlig verloren.",
-        76:"Parathymie (F) ist ein Widerspruch zwischen Erlebnisinhalt und Gefühlsausdruck (z. B. Lachen bei Trauer), nicht fehlende Bremsfähigkeit."
+        86:"Theatralisch (F) beschreibt ein allgemein bühnenreif-dramatisierendes, effektvolles Auftreten ohne primäres Wehklagen.",
+        63:"Deprimiert (SF) erfasst die gedrückte Stimmung selbst, nicht den übertrieben jammernden, stöhnenden Ausdrucksstil."
       }
     },
     {
-      pair:"Parathymie (76) vs. Affektlabil (77) vs. Affektinkontinent (78)",
+      pair:"Insuffizienzgefühle (71, S) vs. Schuldgefühle (73, S) vs. Hoffnungslos (64, S)",
+      quote:"«Ich bekomme gar nichts mehr auf die Reihe, bin fachlich völlig unfähig und allen anderen Menschen hoffnungslos unterlegen – moralisch habe ich mir aber nichts vorzuwerfen.»",
+      opts:[71,73,64], ans:71,
+      why:"Vermindertes Vertrauen in die eigene Leistungsfähigkeit und den eigenen Wert (Minderwertigkeits- und Unfähigkeitsgefühl) → 71. Insuffizienzgefühle (S).",
+      wrongWhy:{
+        73:"Schuldgefühle (S) beziehen sich auf moralische Selbstvorwürfe wegen als falsch erlebter Handlungen – hier explizit verneint.",
+        64:"Hoffnungslos (S) meint eine pessimistische Sicht auf die Zukunft, nicht primär die Abwertung der eigenen Fähigkeiten."
+      }
+    },
+    {
+      pair:"Gesteigertes Selbstwertgefühl (72, S) vs. Grössenwahn (45, S) vs. Euphorisch (66, SF)",
+      quote:"«Ich merke gerade, dass ich deutlich klüger, kreativer und leistungsfähiger bin als alle anderen in meiner Abteilung – klar bin ich ein normaler Mensch, aber einfach auf einem höheren Niveau.»",
+      opts:[72,45,66], ans:72,
+      why:"Subjektiv erlebtes Gefühl gesteigerter Klugheit, Kraft und Überlegenheit noch ohne unkorrigierbare wahnhafte Realitätsverkennung → 72. Gesteigertes Selbstwertgefühl (S).",
+      wrongWhy:{
+        45:"Grössenwahn (S) liegt erst bei unkorrigierbarer, realitätsferner Wahngewissheit (z. B. Allmacht, Auserwählung) vor.",
+        66:"Euphorisch (SF) betrifft die übersteigerte Heiterkeit der Stimmung, nicht die Bewertung der eigenen Leistungsfähigkeit."
+      }
+    },
+    {
+      pair:"Schuldgefühle (73, S) vs. Schuldwahn (42, S) vs. Insuffizienzgefühle (71, S)",
+      quote:"«Ich mache mir quälende Vorwürfe, dass ich vor Jahren zu wenig Zeit für meinen Vater hatte – rational weiss ich zwar, dass ich damals viel arbeiten musste, aber das schlechte Gewissen drückt schwer.»",
+      opts:[73,42,71], ans:73,
+      why:"Subjektiv belastende moralische Selbstvorwürfe bei erhaltener Realitätsprüfung (kein Wahncharakter) → 73. Schuldgefühle (S).",
+      wrongWhy:{
+        42:"Schuldwahn (S) ist unkorrigierbar und jeder rationalen Relativierung unzugänglich – hier kann sie ihre Lage noch realistisch einordnen.",
+        71:"Insuffizienzgefühle (S) meinen Unfähigkeits- und Minderwertigkeitsgefühle, nicht moralische Selbstvorwürfe."
+      }
+    },
+    {
+      pair:"Verarmungsgefühle (74, S) vs. Verarmungswahn (43, S) vs. Ängstlich (65, SF)",
+      quote:"«Mich quält ständig das bedrückende Gefühl, mein Geld werde bald nicht mehr für Miete und Essen reichen – wenn ich auf meinen Kontoauszug schaue, sehe ich zwar, dass es eigentlich noch reicht, aber die Sorge bleibt.»",
+      opts:[74,43,65], ans:74,
+      why:"Leidend erlebtes Gefühl mangelnder materieller Mittel bei grundsätzlich erhaltener Einsicht in den realen Kontostand → 74. Verarmungsgefühle (S).",
+      wrongWhy:{
+        43:"Verarmungswahn (S) hält selbst angesichts objektiver Kontoauszüge unkorrigierbar am angeblichen Totalruin fest.",
+        65:"Ängstlich (SF) erfasst allgemeine Ängstlichkeit, während spezifische materielle Existenzsorgen unter #74 fallen."
+      }
+    },
+    {
+      pair:"Ambivalent (75, SF) vs. Affektlabil (77, SF) vs. Ratlos (59, F)",
+      quote:"«Ich liebe meine Schwester im exakt selben Augenblick abgöttisch und hasse sie zutiefst – ich will sie gleichzeitig umarmen und aus dem Raum schicken.»",
+      opts:[75,77,59], ans:75,
+      why:"Gleichzeitige Koexistenz gegensätzlicher Gefühle (Ambivalenz) und Handlungsimpulse (Ambitendenz) im selben Moment → 75. Ambivalent (SF).",
+      wrongWhy:{
+        77:"Affektlabil (SF) beschreibt ein rasches Nacheinander verschiedener Stimmungen, nicht deren gleichzeitiges Nebeneinander.",
+        59:"Ratlos (F) bezeichnet einen beobachtbar staunig-hilflosen Affekt bei nicht erfasster Situation."
+      }
+    },
+    {
+      pair:"Parathymie (76, F) vs. Affektlabil (77, SF) vs. Affektinkontinent (78, SF)",
       quote:"Während der Patient vom plötzlichen Tod seines geliebten Bruders berichtet, lacht er laut und fröhlich auf.",
       opts:[76,77,78], ans:76,
       why:"Der sichtbare Gefühlsausdruck (lautes, fröhliches Lachen) widerspricht dem traurigen Erlebnisinhalt (Tod des Bruders) → 76. Parathymie (F).",
@@ -892,7 +1471,222 @@
       }
     },
     {
-      pair:"Mangel an Krankheitsgefühl (97) vs. Mangel an Krankheitseinsicht (98)",
+      pair:"Affektlabil (77, SF) vs. Affektinkontinent (78, SF) vs. Ambivalent (75, SF)",
+      quote:"Innerhalb von zehn Minuten wechselt die Patientin mehrfach rasch von gelöster Heiterkeit zu trauriger Niedergeschlagenheit und kurz darauf zu gereiztem Ärger, bleibt dabei aber noch ansprechbar und steuerbar.",
+      opts:[77,78,75], ans:77,
+      why:"Schneller, häufiger Wechsel verschiedener, jeweils situationsbezogener Affekte nacheinander bei noch erhaltener Beherrschbarkeit → 77. Affektlabil (SF).",
+      wrongWhy:{
+        78:"Affektinkontinent (SF) liegt vor, wenn ein Affekt schon bei minimalem Anstoss überschiessend ausbricht und gar nicht mehr gebremst werden kann.",
+        75:"Ambivalent (SF) bedeutet das gleichzeitige Nebeneinander gegensätzlicher Gefühle, nicht deren rascher zeitlicher Wechsel."
+      }
+    },
+    {
+      pair:"Parathymie (76, F) vs. Affektlabil (77, SF) vs. Affektinkontinent (78, SF)",
+      quote:"Schon bei der kleinsten freundlichen Frage schiesst ein heftiger Weinkrampf ein, den der Patient überhaupt nicht bremsen kann.",
+      opts:[76,77,78], ans:78,
+      why:"Zwei Schlüsselzeichen: minimaler Anstoss («kleinste Frage») + überschiessender, nicht beherrschbarer Affekt («überhaupt nicht bremsen») → 78. Affektinkontinent (SF).",
+      wrongWhy:{
+        77:"Affektlabil (SF) meint rasche Stimmungswechsel, die aber noch steuerbar bleiben – hier geht die Affektkontrolle völlig verloren.",
+        76:"Parathymie (F) ist ein Widerspruch zwischen Erlebnisinhalt und Gefühlsausdruck (z. B. Lachen bei Trauer), nicht fehlende Bremsfähigkeit."
+      }
+    },
+    {
+      pair:"Affektarm (61, F) vs. Gefühl der Gefühllosigkeit (60, S) vs. Affektstarr (79, F)",
+      quote:"Trotz humorvoller, trauriger und neutraler Themen bleibt der Gesichtsausdruck unverändert und schwingt emotional nicht mit.",
+      opts:[61,60,79], ans:79,
+      why:"Schlüsselmerkmal ist die fehlende Modulationsfähigkeit: Der Ausdruck passt sich wechselnden Reizen (humorvoll/traurig) nicht an → 79. Affektstarr (F).",
+      wrongWhy:{
+        61:"Affektarm (F) beschreibt eine generell kleine Zahl gezeigter Affekte – hier wird gezielt das fehlende Mitschwingen bei Themenwechseln geprüft.",
+        60:"Gefühl der Gefühllosigkeit (S) ist das subjektive Erleben innerer Leere, nicht der von aussen beobachtete Gesichtsausdruck."
+      }
+    },
+
+    // BEREICH 10: Antriebs- und psychomotorische Störungen (80–88)
+    {
+      pair:"Antriebsgehemmt (81, S) vs. Antriebsarm (80, SF) vs. Störung der Vitalgefühle (62, S)",
+      quote:"Der Patient sitzt reglos auf Station, hat keinerlei Interesse an irgendetwas und ergreift von sich aus keine Initiative mehr.",
+      opts:[81,80,62], ans:80,
+      why:"Es fehlen gleichzeitig Initiative, Interesse und beobachtbare Aktivität («reglos», «keinerlei Interesse») → 80. Antriebsarm (SF).",
+      wrongWhy:{
+        81:"Antriebsgehemmt (S) setzt erhaltenen Wunsch/Intentionalität bei subjektivem Bremsgefühl voraus – hier besteht gar kein Interesse mehr.",
+        62:"Störung der Vitalgefühle (S) ist ein rein subjektives Körpergefühl (Schlappheit/Schwäche) und kein beobachtbares regloses Verhalten."
+      }
+    },
+    {
+      pair:"Antriebsgehemmt (81, S) vs. Antriebsarm (80, SF) vs. Störung der Vitalgefühle (62, S)",
+      quote:"«Ich möchte mich wirklich gerne mit Freunden treffen, aber es kostet mich einfach enorme Überwindung, aufzustehen.»",
+      opts:[81,80,62], ans:81,
+      why:"Die Intentionalität ist erhalten («möchte gerne»), nur der Start wird subjektiv als blockiert erlebt («enorme Überwindung») → 81. Antriebsgehemmt (S).",
+      wrongWhy:{
+        80:"Antriebsarm (SF) beschreibt einen generellen Mangel an Energie, Interesse und Initiative – hier ist der Wunsch («möchte gerne») aber klar erhalten.",
+        62:"Störung der Vitalgefühle (S) meint körpernahe Kraftlosigkeit/Schwäche («bleischwer»), nicht eine Startblockade trotz erhaltenem Wunsch."
+      }
+    },
+    {
+      pair:"Antriebsgesteigert (82, SF) vs. Motorisch unruhig (83, SF) vs. Soziale Umtriebigkeit (93, SF)",
+      quote:"Seit drei Tagen schläft die Patientin kaum noch, entrümpelt voller Tatendrang den gesamten Keller, schreibt ein Buchkonzept und startet gleichzeitig vier handwerkliche Projekte.",
+      opts:[82,83,93], ans:82,
+      why:"Deutliche Zunahme an Energie, Initiative und zielgerichteter Tätigkeit (Projekte starten, entrümpeln) → 82. Antriebsgesteigert (SF).",
+      wrongWhy:{
+        83:"Motorisch unruhig (SF) bezeichnet ungerichtete, ziellose Bewegungsunruhe (Wippen, Händeringen), keine zielgerichteten Projekte.",
+        93:"Soziale Umtriebigkeit (SF) bezieht sich spezifisch auf vermehrte, oft oberflächliche Kontakte zu anderen Menschen."
+      }
+    },
+    {
+      pair:"Motorisch unruhig (83, SF) vs. Innerlich unruhig (69, S) vs. Antriebsgesteigert (82, SF)",
+      quote:"Während des gesamten Gesprächs rutscht der Patient unruhig auf dem Stuhl hin und her, wippt heftig mit den Füssen, ringt die Hände und steht mehrfach völlig ziellos auf.",
+      opts:[83,69,82], ans:83,
+      why:"Sichtbare, gesteigerte und ungerichtete Bewegungsunruhe ohne zielgerichtete Handlungsabsicht → 83. Motorisch unruhig (SF).",
+      wrongWhy:{
+        69:"Innerlich unruhig (S) beschreibt rein die subjektiv empfundene innere Anspannung ohne sichtbare motorische Bewegung.",
+        82:"Antriebsgesteigert (SF) äussert sich in vermehrter zielgerichteter Aktivität, nicht in ziellosem Wippen und Aufstehen."
+      }
+    },
+    {
+      pair:"Parakinesen (84, F) vs. Manieriert/bizarr (85, F) vs. Motorisch unruhig (83, SF)",
+      quote:"Der Patient verharrt minutenlang starr mit erhobenem Arm in einer unbequemen Haltung (Katalepsie) und ahmt jede Handbewegung der Untersucherin automatisch nach (Echopraxie).",
+      opts:[84,85,83], ans:84,
+      why:"Qualitativ abnorme komplexe Bewegungsmuster wie Katalepsie, Echopraxie, Echolalie, Stereotypien oder Tics gehören zu 84. Parakinesen (F).",
+      wrongWhy:{
+        85:"Manieriert/bizarr (F) beschreibt ein gekünstelt-verschrobenes, gestelztes Ausdrucksverhalten, keine katatonen Phänomene wie Katalepsie/Echopraxie.",
+        83:"Motorisch unruhig (SF) meint quantitativ gesteigerte normale Bewegungen, keine qualitativ abnormen Bewegungsmuster."
+      }
+    },
+    {
+      pair:"Manieriert/bizarr (85, F) vs. Theatralisch (86, F) vs. Parakinesen (84, F)",
+      quote:"Der Patient grüsst mit einer seltsam verschnörkelten, gekünstelten Handdrehung und spricht in gestelzter, verschrobener Ausdrucksweise, ohne dramatisch Aufmerksamkeit zu suchen.",
+      opts:[85,86,84], ans:85,
+      why:"Verstiegene, gekünstelte und verschrobene Gestik, Mimik oder Sprache ohne publikumswirksame Dramatisierung → 85. Manieriert/bizarr (F).",
+      wrongWhy:{
+        86:"Theatralisch (F) bezeichnet ein bühnenreifes, übertrieben darstellerisches und auf Wirkung bedachtes Verhalten.",
+        84:"Parakinesen (F) erfassen qualitativ abnorme motorische Automatismen wie Stereotypien, Tics, Echolalie oder Katalepsie."
+      }
+    },
+    {
+      pair:"Theatralisch (86, F) vs. Manieriert/bizarr (85, F) vs. Klagsam/jammerig (70, F)",
+      quote:"Wie auf einer Theaterbühne wirft die Patientin effektvoll den Kopf zurück, gestikuliert ausladend in Richtung der anwesenden Zuhörer und inszeniert ihre Schilderung dramatisch überhöht.",
+      opts:[86,85,70], ans:86,
+      why:"Übertrieben darstellerisches, bühnenreifes Ausdrucksverhalten (inkl. Aggravation) → 86. Theatralisch (F).",
+      wrongWhy:{
+        85:"Manieriert/bizarr (F) wirkt verschroben-gekünstelt und skurril, nicht publikumswirksam und bühnenhaft.",
+        70:"Klagsam/jammerig (F) fokussiert spezifisch auf übermässiges Wehklagen, Stöhnen und Jammern über Kummer/Schmerz."
+      }
+    },
+    {
+      pair:"Mutistisch (87, F) vs. Bewusstseinsverminderung (1, F) vs. Verlangsamt (16, F)",
+      quote:"Die Patientin sitzt hellwach am Tisch, verfolgt jede Bewegung im Raum mit klarem Blickkontakt, gibt aber trotz wiederholter Ansprache kein einziges Wort von sich.",
+      opts:[87,1,16], ans:87,
+      why:"Ausgeprägte Wortkargheit bis völliges Nichtsprechen bei ausdrücklich wachem Patienten → 87. Mutistisch (F).",
+      wrongWhy:{
+        1:"Bewusstseinsverminderung (F) liegt vor, wenn der Patient schläfrig/benommen ist – hier ist sie hellwach mit klarem Blickkontakt.",
+        16:"Verlangsamt (F) bedeutet schleppendes, verzögertes Sprechen – hier erfolgt überhaupt keine sprachliche Äusserung."
+      }
+    },
+    {
+      pair:"Logorrhoisch (88, F) vs. Ideenflüchtig (22, F) vs. Umständlich (17, F)",
+      quote:"Der Patient spricht mit extremem Rededrang wie ein Wasserfall ohne Punkt und Komma, lässt die Untersucherin kaum zu Wort kommen, bleibt dabei aber inhaltlich beim Thema und beantwortet die Frage.",
+      opts:[88,22,17], ans:88,
+      why:"Reine Zunahme des kaum unterbrechbaren Redeflusses bei erhaltenem inhaltlichem Bezug → 88. Logorrhoisch (F).",
+      wrongWhy:{
+        22:"Ideenflüchtig (F) erfordert sprunghafte assoziative Themenwechsel mit Verlust der Zielvorstellung – hier bleibt er beim Thema.",
+        17:"Umständlich (F) verliert sich in nebensächlichen Details, auch bei normalem, leicht unterbrechbarem Sprechtempo."
+      }
+    },
+
+    // BEREICH 11: Circadiane Besonderheiten (89–91)
+    {
+      pair:"Morgens schlechter (89, SF) vs. Abends schlechter (90, SF) vs. Abends besser (91, SF)",
+      quote:"«Jeden Morgen direkt nach dem Aufwachen ist meine Verzweiflung und Schwere regelhaft am allerschlimmsten; mittags lässt es dann ein Stück nach, abends bleibt es aber gleich gedrückt wie mittags.»",
+      opts:[89,90,91], ans:89,
+      why:"Regelhafte tageszeitliche Akzentuierung der Beschwerden am Morgen (Morgentief) ohne spezifische abendliche Besserung → 89. Morgens schlechter (SF).",
+      wrongWhy:{
+        90:"Abends schlechter (SF) beschreibt eine regelhafte Verschlechterung am Abend (Abendtief).",
+        91:"Abends besser (SF) verlangt eine ausgeprägte regelhafte Aufhellung/Besserung gezielt in den Abendstunden – hier bleibt der Zustand ab mittags gleich."
+      }
+    },
+    {
+      pair:"Abends schlechter (90, SF) vs. Morgens schlechter (89, SF) vs. Abends besser (91, SF)",
+      quote:"«Tagsüber komme ich ganz ordentlich zurecht, aber jeden Abend ab etwa 18 Uhr verschlechtern sich meine Stimmung und Unruhe regelhaft ganz deutlich.»",
+      opts:[90,89,91], ans:90,
+      why:"Regelhafte Akzentuierung der Symptomatik in den Abendstunden (Abendtief) → 90. Abends schlechter (SF).",
+      wrongWhy:{
+        89:"Morgens schlechter (SF) meint ein regelhaftes Morgentief direkt nach dem Aufwachen.",
+        91:"Abends besser (SF) ist das exakte Gegenteil (abendliche Aufhellung) und schliesst #90 aus."
+      }
+    },
+    {
+      pair:"Abends besser (91, SF) vs. Morgens schlechter (89, SF) vs. Abends schlechter (90, SF)",
+      quote:"«Morgens und nachmittags ist es ähnlich schwer, aber jeden Tag gegen 19 Uhr lichtet sich der dunkle Schleier spürbar und abends geht es mir regelhaft viel besser.»",
+      opts:[91,89,90], ans:91,
+      why:"Regelhafte deutliche Besserung bzw. Aufhellung der Symptomatik in den Abendstunden → 91. Abends besser (SF).",
+      wrongWhy:{
+        89:"Morgens schlechter (SF) beschreibt ein isoliertes Morgentief – hier sind Morgen und Nachmittag ähnlich belastet, entscheidend ist die abendliche Aufhellung.",
+        90:"Abends schlechter (SF) bezeichnet eine abendliche Verschlechterung und ist hier klar ausgeschlossen."
+      }
+    },
+
+    // BEREICH 12: Andere Störungen (92–100)
+    {
+      pair:"Sozialer Rückzug (92, SF) vs. Antriebsarm (80, SF) vs. Phobien (29, S)",
+      quote:"«Zuhause lese und koche ich noch für mich, aber ich habe seit Wochen aktiv alle Treffen abgesagt, gehe nicht mehr ans Telefon und möchte einfach mit niemandem mehr Kontakt haben.»",
+      opts:[92,80,29], ans:92,
+      why:"Vom Patienten aktiv ausgehender Rückzug aus sozialen Kontakten, obwohl er für sich selbst noch tätig bleibt → 92. Sozialer Rückzug (SF).",
+      wrongWhy:{
+        80:"Antriebsarm (SF) zeigt einen generellen Mangel an Energie und Initiative in allen Lebensbereichen – hier kocht und liest er noch aktiv.",
+        29:"Phobien (S) sind an spezifische angstauslösende Objekte/Situationen gebunden, nicht ein allgemeiner Rückzug von Bezugspersonen."
+      }
+    },
+    {
+      pair:"Soziale Umtriebigkeit (93, SF) vs. Antriebsgesteigert (82, SF) vs. Logorrhoisch (88, F)",
+      quote:"Auf der Station knüpft er innerhalb einer Stunde Dutzende oberflächliche Kontakte, umarmt fremde Besucher im Flur, lädt alle spontan zum Abendessen ein und verteilt überall seine Handynummer.",
+      opts:[93,82,88], ans:93,
+      why:"Deutliche Zunahme oft oberflächlicher, wechselhafter und teils distanzlos-aufdringlicher Sozialkontakte → 93. Soziale Umtriebigkeit (SF).",
+      wrongWhy:{
+        82:"Antriebsgesteigert (SF) betrifft allgemein vermehrte zielgerichtete Aktivität (auch allein), nicht spezifisch distanzlose Kontaktaufnahmen.",
+        88:"Logorrhoisch (F) bewertet rein den verstärkten, schwer unterbrechbaren Redefluss."
+      }
+    },
+    {
+      pair:"Aggressivität (94, SF) vs. Gereizt (68, SF) vs. Selbstbeschädigung (96, SF)",
+      quote:"Im Stationszimmer beschimpft der Patient die Pflegefachperson lautstark drohend, schlägt mit voller Wucht gegen die Tür und schleudert einen Stuhl gegen die Wand.",
+      opts:[94,68,96], ans:94,
+      why:"Manifestes feindseliges, angriffslustiges Verhalten – sowohl verbal (Drohen/Beschimpfen) als auch körperlich gegen Sachen → 94. Aggressivität (SF).",
+      wrongWhy:{
+        68:"Gereizt (SF) erfasst nur die rasch aufflammende innere/affektive Ärgerreaktion, bevor es zu offen feindseligem Angriffsverhalten kommt.",
+        96:"Selbstbeschädigung (SF) ist absichtlich gegen den eigenen Körper gerichtet, nicht gegen andere Personen oder Gegenstände."
+      }
+    },
+    {
+      pair:"Suizidalität (95, SF) vs. Selbstbeschädigung (96, SF) vs. Hoffnungslos (64, S)",
+      quote:"«Ich halte das nicht mehr aus und wünsche mir jeden Abend, am nächsten Morgen nicht mehr aufzuwachen; gestern habe ich bereits überlegt, wie ich mein Leben beenden könnte.»",
+      opts:[95,96,64], ans:95,
+      why:"Lebensüberdruss, expliziter Todeswunsch und Gedanken/Pläne, das eigene Leben zu beenden → 95. Suizidalität (SF).",
+      wrongWhy:{
+        96:"Selbstbeschädigung (SF) bezeichnet absichtliche körperliche Selbstverletzung ausdrücklich OHNE Suizidabsicht (z. B. zur Spannungsregulation).",
+        64:"Hoffnungslos (S) meint fehlende Zukunftsperspektive allein – sobald Lebensüberdruss oder Todeswünsche hinzukommen, liegt #95 vor."
+      }
+    },
+    {
+      pair:"Suizidalität (95, SF) vs. Selbstbeschädigung (96, SF)",
+      quote:"«Wenn der innere Druck zu gross wird, schneide ich mich am Arm – sterben will ich nicht, es geht nur um Spannungsabbau.»",
+      opts:[95,96], ans:96,
+      why:"Absichtliche körperliche Selbstverletzung («schneide mich») bei ausdrücklich verneinter Tötungsabsicht («sterben will ich nicht») → 96. Selbstbeschädigung (SF).",
+      wrongWhy:{
+        95:"Suizidalität (SF) erfordert Lebensüberdruss, Todeswünsche oder Handlungen mit Suizidabsicht – hier dient das Schneiden rein dem Spannungsabbau."
+      }
+    },
+    {
+      pair:"Mangel an Krankheitsgefühl (97, S) vs. Mangel an Krankheitseinsicht (98, S) vs. Ablehnung der Behandlung (99, SF)",
+      quote:"Trotz schwerer manischer Episode mit tagelangem Schlafmangel strahlt er: «Ich fühle mich absolut kerngesund und so fit wie noch nie – mir fehlt überhaupt nichts!»",
+      opts:[97,98,99], ans:97,
+      why:"Der Patient fühlt sich subjektiv gar nicht beeinträchtigt oder krank («mir fehlt überhaupt nichts») → 97. Mangel an Krankheitsgefühl (S).",
+      wrongWhy:{
+        98:"Bei Mangel an Krankheitseinsicht (S) können Beschwerden durchaus gespürt werden, sie werden jedoch nicht als psychische Krankheit eingeordnet.",
+        99:"Ablehnung der Behandlung (SF) beschreibt das tatsächliche Verweigern von Therapie/Medikation – hier wird nur das subjektive Befinden beschrieben."
+      }
+    },
+    {
+      pair:"Mangel an Krankheitsgefühl (97, S) vs. Mangel an Krankheitseinsicht (98, S)",
       quote:"«Ich weiss, dass ich Stimmen höre und völlig erschöpft bin, aber ich bin nicht psychisch krank – das sind echte Strahlen!»",
       opts:[97,98], ans:98,
       why:"Beschwerden werden zwar wahrgenommen («erschöpft», «Stimmen»), aber die Einordnung als psychische Erkrankung wird abgelehnt → 98. Mangel an Krankheitseinsicht (S).",
@@ -901,12 +1695,23 @@
       }
     },
     {
-      pair:"Suizidalität (95) vs. Selbstbeschädigung (96)",
-      quote:"«Wenn der innere Druck zu gross wird, schneide ich mich am Arm – sterben will ich nicht, es geht nur um Spannungsabbau.»",
-      opts:[95,96], ans:96,
-      why:"Absichtliche körperliche Selbstverletzung («schneide mich») bei ausdrücklich verneinter Tötungsabsicht («sterben will ich nicht») → 96. Selbstbeschädigung (SF).",
+      pair:"Ablehnung der Behandlung (99, SF) vs. Mangel an Krankheitseinsicht (98, S) vs. Mangel an Krankheitsgefühl (97, S)",
+      quote:"«Mir ist völlig klar, dass ich eine schwere Depression habe und mich sehr krank fühle – trotzdem nehme ich keine Medikamente, komme zu keinem Gespräch und breche die Therapie sofort ab.»",
+      opts:[99,98,97], ans:99,
+      why:"Krankheitsgefühl und Krankheitseinsicht sind vorhanden, dennoch verweigert die Patientin aktiv die Kooperation und Therapie → 99. Ablehnung der Behandlung (SF).",
       wrongWhy:{
-        95:"Suizidalität (SF) erfordert Lebensüberdruss, Todeswünsche oder Handlungen mit Suizidabsicht – hier dient das Schneiden rein dem Spannungsabbau."
+        98:"Mangel an Krankheitseinsicht (S) liegt nicht vor, da sie ihre schwere Depression ausdrücklich als psychische Erkrankung anerkennt.",
+        97:"Mangel an Krankheitsgefühl (S) scheidet aus, weil sie ausdrücklich sagt, sich sehr krank zu fühlen."
+      }
+    },
+    {
+      pair:"Pflegebedürftigkeit (100, SF) vs. Antriebsarm (80, SF) vs. Sozialer Rückzug (92, SF)",
+      quote:"Aufgrund seiner schweren psychiatrischen Erkrankung kann sich der Patient morgens nicht mehr selbstständig waschen, nicht allein anziehen und benötigt aktive Unterstützung bei jeder Mahlzeit.",
+      opts:[100,80,92], ans:100,
+      why:"Bei basalen Aktivitäten des täglichen Lebens (Körperhygiene, Ankleiden, Essen) besteht Angewiesenheit auf fremde Hilfe → 100. Pflegebedürftigkeit (SF).",
+      wrongWhy:{
+        80:"Antriebsarm (SF) beschreibt fehlende Initiative/Energie, impliziert aber nicht automatisch die Unfähigkeit zur basalen Selbstversorgung.",
+        92:"Sozialer Rückzug (SF) meint das Meiden von Kontakten, nicht die Hilfsbedürftigkeit bei Körperpflege und Nahrungsaufnahme."
       }
     }
   ];
@@ -2006,17 +2811,55 @@
           </svg>
         </div>
         <div id="amdp-mm-below" class="space-y-4">${renderAmdpRadBelowHtml()}</div>
-      ` : `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-extrabold text-slate-800">Symptome (${filtered.length} von 100)</h3>
-            <span class="text-xs text-slate-400">Status wird automatisch gespeichert</span>
+      ` : (() => {
+        const ovOpen = window.__amdpOvOpenDoms || (window.__amdpOvOpenDoms = new Set());
+        const forceOpen = Boolean(q || flt !== "alle");
+        const domSections = DOMAINS.map(d => {
+          const items = filtered.filter(s => s.domain === d.id);
+          if (items.length === 0) return "";
+          const isOpen = forceOpen || ovOpen.has(d.id);
+          const sicherCnt = items.filter(s => S.symStatus[s.id] === "sicher").length;
+          return `
+            <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
+              <button type="button" data-ovdom="${d.id}" class="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-50 transition" style="background:${isOpen ? d.bg : "#F8FAFC"};">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-3 h-3 rounded-full shrink-0" style="background:${d.color};"></span>
+                  <span class="text-sm font-extrabold text-slate-900 truncate">${d.id}. ${d.name}</span>
+                  <span class="text-xs font-semibold text-slate-500 shrink-0">(${d.range})</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/90 text-slate-700 border border-slate-200">${sicherCnt}/${items.length} sicher</span>
+                  <span class="text-xs font-bold text-slate-400">${isOpen ? "▲" : "▼"}</span>
+                </div>
+              </button>
+              ${isOpen ? `
+                <div class="p-3.5 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3">
+                  ${items.map(renderSymCard).join("")}
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+        return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-800">Symptome (${filtered.length} von 100)</h3>
+              <span class="text-xs text-slate-400">Status wird automatisch gespeichert</span>
+            </div>
+            ${filtered.length > 0 ? `
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="mm-ov-open-all" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Alles ausklappen</button>
+                <button type="button" id="mm-ov-close-all" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Alles einklappen</button>
+              </div>
+            ` : ""}
           </div>
           ${filtered.length === 0 ? `<p class="text-sm text-slate-400 py-6 text-center">Keine Treffer für diesen Filter.</p>` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${filtered.map(renderSymCard).join("")}</div>
+            <div class="space-y-2.5">${domSections}</div>
           `}
         </div>
-      `}
+      `;
+      })()}
     `;
 
     const inp = document.getElementById("mm-search");
@@ -2028,6 +2871,16 @@
     };
     body.querySelectorAll("[data-mmf]").forEach(b => b.onclick = () => { S.mmFilter = b.dataset.mmf; renderTab1Overview(); });
     document.getElementById("mm-layout-btn").onclick = () => { S.mmLayout = S.mmLayout === "radial" ? "grid" : "radial"; saveS(); renderTab1Overview(); };
+    const ovOpenBtn = document.getElementById("mm-ov-open-all");
+    if (ovOpenBtn) ovOpenBtn.onclick = () => { window.__amdpOvOpenDoms = new Set(DOMAINS.map(d => d.id)); renderTab1Overview(); };
+    const ovCloseBtn = document.getElementById("mm-ov-close-all");
+    if (ovCloseBtn) ovCloseBtn.onclick = () => { window.__amdpOvOpenDoms = new Set(); renderTab1Overview(); };
+    body.querySelectorAll("[data-ovdom]").forEach(b => b.onclick = () => {
+      const id = Number(b.dataset.ovdom);
+      const ovOpen = window.__amdpOvOpenDoms || (window.__amdpOvOpenDoms = new Set());
+      if (ovOpen.has(id)) ovOpen.delete(id); else ovOpen.add(id);
+      renderTab1Overview();
+    });
     body.querySelectorAll("[data-stid]").forEach(b => b.onclick = () => {
       const id = Number(b.dataset.stid), val = b.dataset.stval;
       setSymStatus(id, S.symStatus[id] === val ? "offen" : val);
@@ -2584,7 +3437,7 @@
   }
 
   /***************************************************************************
-   * 10. TAB 3: ABGRENZUNG & FREITEXT (22 DUELLE + AUSSAGE -> SYMPTOM 1–100)
+   * 10. TAB 3: ABGRENZUNG & FREITEXT (100 DUELLE + AUSSAGE -> SYMPTOM 1–100)
    ***************************************************************************/
   function ensureDuel() {
     if (!S.duelOrder || S.duelOrder.length !== DUELS.length) {
@@ -2601,7 +3454,7 @@
     const sec = document.getElementById("sec-duel");
     sec.innerHTML = `
       <div class="flex flex-wrap gap-2">
-        <button id="t3-d" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${S.duelSub === "duel" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200"}">⚔️ Abgrenzungs-Duell (22 Duelle)</button>
+        <button id="t3-d" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${S.duelSub === "duel" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200"}">⚔️ Abgrenzungs-Duell (${DUELS.length} Duelle)</button>
         <button id="t3-f" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${S.duelSub === "freetext" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200"}">✍️ Aussage → Symptom (1–100 Freitext)</button>
       </div>
       <div id="t3-body"></div>
@@ -2619,7 +3472,7 @@
       body.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center max-w-lg mx-auto shadow-xs animate-fade">
           <div class="text-4xl mb-2">🏆</div>
-          <h3 class="text-xl font-extrabold text-slate-900">Alle 22 Duelle abgeschlossen!</h3>
+          <h3 class="text-xl font-extrabold text-slate-900">Alle ${DUELS.length} Duelle abgeschlossen!</h3>
           <p class="text-sm text-slate-600 mt-2 mb-5">Treffer: <strong>${S.duelScore} / ${DUELS.length}</strong></p>
           <button id="d-rst" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">↻ Neu mischen &amp; starten</button>
         </div>
@@ -2894,7 +3747,7 @@
     sel: new Set(),
     checked: false,
     explAns: {}, // { 0: optIdx, 1: optIdx }
-    openDoms: new Set([4, 9]), // Standardmässig 2 Bereiche offen, alle auf-/zuklappbar
+    openDoms: new Set(), // Standardmässig alle Bereiche eingeklappt
     search: ""
   };
 
@@ -2918,7 +3771,7 @@
       explNotes: "",
       selected: {}, // { [symId]: { sev: 0|1|2|3, note: "" } }
       unauff: [],   // domain ids marked explicitly as o. B.
-      openDoms: [1, 2, 3, 4, 9],
+      openDoms: [],
       search: "",
       onlySelected: false,
       infoOpenId: null,
@@ -2937,7 +3790,7 @@
         activeCaseId: parsed && parsed.activeCaseId ? String(parsed.activeCaseId) : null,
         selected: parsed && typeof parsed.selected === "object" && parsed.selected ? parsed.selected : {},
         unauff: Array.isArray(parsed && parsed.unauff) ? parsed.unauff : [],
-        openDoms: Array.isArray(parsed && parsed.openDoms) ? parsed.openDoms : [1, 2, 3, 4, 9]
+        openDoms: []
       };
     } catch (e) {
       return defaultFreeAmdp();
@@ -3031,10 +3884,9 @@
       explNotes: found.explNotes || "",
       selected: JSON.parse(JSON.stringify(found.selected || {})),
       unauff: Array.isArray(found.unauff) ? [...found.unauff] : [],
-      openDoms: DOMAINS.map(d => d.id).filter(did => Object.keys(found.selected || {}).some(sid => SYM_MAP[Number(sid)] && SYM_MAP[Number(sid)].domain === did)),
+      openDoms: [],
       showSaved: true
     };
-    if (freeAmdp.openDoms.length === 0) freeAmdp.openDoms = [1, 2, 3, 4, 9];
     saveFreeAmdp();
     renderTab4Free();
     toast(`Fall «${found.title}» geladen 📂`, "info");
@@ -3278,8 +4130,8 @@
             <button id="fa-only-sel" class="px-3 py-2 rounded-xl text-xs font-bold border transition ${freeAmdp.onlySelected ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300"}">
               ${freeAmdp.onlySelected ? `✓ Nur gewählte (${selIds.length})` : `Nur gewählte (${selIds.length})`}
             </button>
-            <button id="fa-open-all" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Alle öffnen</button>
-            <button id="fa-close-all" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Alle schliessen</button>
+            <button id="fa-open-all" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Alles ausklappen</button>
+            <button id="fa-close-all" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Alles einklappen</button>
           </div>
 
           <div id="fa-dom-scroll" class="space-y-2.5">
@@ -3679,8 +4531,8 @@
             <input id="v-search" type="text" value="${vigRun.search.replace(/"/g, "&quot;")}" placeholder="🔍 In allen 100 AMDP-Merkmalen suchen (z. B. Grübeln, 61, Wahn)..."
               class="flex-1 min-w-[220px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
             <div class="flex gap-1.5">
-              <button id="v-open-all" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100">Alle aufklappen</button>
-              <button id="v-close-all" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100">Alle zuklappen</button>
+              <button id="v-open-all" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100">Alles ausklappen</button>
+              <button id="v-close-all" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100">Alles einklappen</button>
             </div>
           </div>
 
@@ -3812,7 +4664,7 @@
     if (vp) vp.onclick = () => {
       if (S.vigIdx > 0) {
         S.vigIdx -= 1; saveS();
-        vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set([4, 9]), search: "" };
+        vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set(), search: "" };
         renderTab4();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -3821,7 +4673,7 @@
     if (vsk) vsk.onclick = () => {
       if (S.vigIdx < totalCases - 1) {
         S.vigIdx += 1; saveS();
-        vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set([4, 9]), search: "" };
+        vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set(), search: "" };
         renderTab4();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -3831,7 +4683,7 @@
       const cur = S.vigOrder[S.vigIdx];
       S.vigOrder = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(S.vigOrder.slice(), cur) : shuffle(S.vigOrder);
       S.vigIdx = 0; saveS();
-      vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set([4, 9]), search: "" };
+      vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set(), search: "" };
       renderTab4(); toast("Fälle gemischt 🔀");
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -3915,7 +4767,7 @@
         if (window.psychdleAwardXp) window.psychdleAwardXp(45, "Fallvignette abgeschlossen", { casesDelta: 1 });
       }
       S.vigIdx += 1; saveS();
-      vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set([4, 9]), search: "" };
+      vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set(), search: "" };
       renderTab4();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -3926,7 +4778,7 @@
     xpGuard.resetScope("vigQ");
     S.vigIdx = 0; S.vigDoneIds = []; S.vigTotalHits = 0; S.vigTotalPossible = 0; S.vigExplHits = 0; S.vigExplTotal = 0;
     saveS();
-    vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set([4, 9]), search: "" };
+    vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set(), search: "" };
     renderTab4(); toast("Alle 20 Fälle zurückgesetzt");
   }
 

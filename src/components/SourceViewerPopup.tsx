@@ -18,7 +18,11 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist/types/src/display/api';
+import type {
+  PDFDocumentLoadingTask,
+  PDFDocumentProxy,
+  RenderTask,
+} from 'pdfjs-dist/types/src/display/api';
 import { MODULES, MODULE_MAP } from '../data/modules';
 import { useSourceViewer } from '../context/SourceViewerContext';
 import { ModuleSourcesPanel } from './ModuleSourcesPanel';
@@ -242,6 +246,8 @@ export function SourceViewerPopup() {
     loadingTask: PDFDocumentLoadingTask;
   } | null>(null);
   const renderSeqRef = useRef(0);
+  const renderTaskRef = useRef<RenderTask | null>(null);
+  const renderPromiseRef = useRef<Promise<unknown> | null>(null);
 
   // Track desktop vs mobile breakpoint cleanly without permanently shrinking box below usable size
   useEffect(() => {
@@ -378,12 +384,13 @@ export function SourceViewerPopup() {
     [moduleSources, activeSourceId],
   );
 
-  const isPdfFullscreen = isMaximized && activeView === 'viewer' && moduleSources.length > 0;
+  const hasModuleSources = moduleSources.length > 0;
+  const isPdfFullscreen = isMaximized && activeView === 'viewer' && hasModuleSources;
   const [stageSizeTick, setStageSizeTick] = useState(0);
 
   // Re-render PDF/image crisply whenever the stage dimensions change (e.g. toggling fullscreen or resizing)
   useEffect(() => {
-    if (!isOpen || activeView !== 'viewer') return;
+    if (!isOpen || activeView !== 'viewer' || !hasModuleSources) return;
     const el = stageRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     let lastW = el.clientWidth;
@@ -405,7 +412,7 @@ export function SourceViewerPopup() {
       observer.disconnect();
       if (timer !== null) window.clearTimeout(timer);
     };
-  }, [isOpen, activeView, isPdfFullscreen]);
+  }, [isOpen, activeView, hasModuleSources, isPdfFullscreen]);
 
   const activeHit = hasActiveSearchCriteria ? (searchHits[selectedHitIdx] ?? null) : null;
 
@@ -433,9 +440,19 @@ export function SourceViewerPopup() {
     setPageRotationState(saved);
   };
 
-  // Cleanup cached PDF document on unmount
+  // Cleanup active render task & cached PDF document on unmount
   useEffect(() => {
     return () => {
+      renderSeqRef.current += 1;
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {
+          // Ignore if already settled
+        }
+        renderTaskRef.current = null;
+      }
+      renderPromiseRef.current = null;
       if (pdfCacheRef.current) {
         void pdfCacheRef.current.loadingTask.destroy();
         pdfCacheRef.current = null;
@@ -443,10 +460,50 @@ export function SourceViewerPopup() {
     };
   }, []);
 
+  // Wait until any in-flight PDF.js canvas render finishes or cancels cleanly before touching the canvas
+  const waitForCanvasLock = useCallback(async (seq: number): Promise<boolean> => {
+    while (renderPromiseRef.current) {
+      const prevTask = renderTaskRef.current;
+      const prevPromise = renderPromiseRef.current;
+      if (prevTask) {
+        try {
+          prevTask.cancel();
+        } catch {
+          // Ignore if already finished/cancelled
+        }
+      }
+      try {
+        await prevPromise;
+      } catch {
+        // Expected RenderingCancelledException or aborted render
+      }
+      if (renderTaskRef.current === prevTask) {
+        renderTaskRef.current = null;
+      }
+      if (renderPromiseRef.current === prevPromise) {
+        renderPromiseRef.current = null;
+      }
+      if (seq !== renderSeqRef.current) {
+        return false;
+      }
+    }
+    return seq === renderSeqRef.current;
+  }, []);
+
   // Render active PDF page (with crisp Retina DPI, saved rotation + amber highlight boxes) or standalone rotated image onto canvas
   const renderCurrentPage = useCallback(async () => {
     if (!isOpen || activeView !== 'viewer' || !activeSourceMeta) return;
     const seq = ++renderSeqRef.current;
+
+    // Immediately signal cancellation of any running PDF.js render task
+    if (renderTaskRef.current) {
+      try {
+        renderTaskRef.current.cancel();
+      } catch {
+        // Ignore if already finished/cancelled
+      }
+    }
+
     setIsRendering(true);
     setRenderError(null);
 
@@ -470,6 +527,9 @@ export function SourceViewerPopup() {
             el.src = url;
           });
           if (seq !== renderSeqRef.current) return;
+
+          // Ensure no lingering PDF.js render owns the shared canvas before drawing the image
+          if (!(await waitForCanvasLock(seq))) return;
 
           const canvas = canvasRef.current;
           if (!canvas) {
@@ -529,6 +589,8 @@ export function SourceViewerPopup() {
         pdfDoc = pdfCacheRef.current.doc;
       } else {
         if (pdfCacheRef.current) {
+          // Ensure active render on previous PDF settles before destroying its document
+          if (!(await waitForCanvasLock(seq))) return;
           void pdfCacheRef.current.loadingTask.destroy();
           pdfCacheRef.current = null;
         }
@@ -546,6 +608,9 @@ export function SourceViewerPopup() {
       const clampedPage = Math.max(1, Math.min(currentPage, pdfDoc.numPages));
       const page = await pdfDoc.getPage(clampedPage);
       if (seq !== renderSeqRef.current) return;
+
+      // Guarantee exclusive canvas ownership: wait for any prior PDF.js render() to cancel/finish
+      if (!(await waitForCanvasLock(seq))) return;
 
       const stagePad = isPdfFullscreen ? 16 : 28;
       const stageWidth = Math.max(300, (stageRef.current?.clientWidth ?? 580) - stagePad);
@@ -582,7 +647,20 @@ export function SourceViewerPopup() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, viewport.width, viewport.height);
 
-      await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+      const renderTask = page.render({ canvasContext: ctx, viewport, canvas });
+      renderTaskRef.current = renderTask;
+      renderPromiseRef.current = renderTask.promise;
+
+      try {
+        await renderTask.promise;
+      } finally {
+        if (renderTaskRef.current === renderTask) {
+          renderTaskRef.current = null;
+        }
+        if (renderPromiseRef.current === renderTask.promise) {
+          renderPromiseRef.current = null;
+        }
+      }
       if (seq !== renderSeqRef.current) return;
 
       // Compute exact highlight boxes on this rendered PDF page for matched / selected terms
@@ -639,11 +717,27 @@ export function SourceViewerPopup() {
         setHighlightBoxes([]);
       }
     } catch (err) {
-      if (seq === renderSeqRef.current) {
-        setRenderError(
-          err instanceof Error ? err.message : 'PDF-Seite konnte nicht gerendert werden.',
-        );
+      const errName = (err as { name?: string } | null)?.name ?? '';
+      const errMsg = err instanceof Error ? err.message : String(err ?? '');
+      if (
+        seq !== renderSeqRef.current ||
+        errName === 'RenderingCancelledException' ||
+        /RenderingCancelled|cancelled/i.test(errMsg)
+      ) {
+        return;
       }
+      if (/same canvas during multiple render/i.test(errMsg)) {
+        // Recover silently on next animation frame if an external canvas lock raced
+        window.requestAnimationFrame(() => {
+          if (seq === renderSeqRef.current) {
+            setStageSizeTick((t) => t + 1);
+          }
+        });
+        return;
+      }
+      setRenderError(
+        err instanceof Error ? err.message : 'PDF-Seite konnte nicht gerendert werden.',
+      );
     } finally {
       if (seq === renderSeqRef.current) {
         setIsRendering(false);
@@ -660,11 +754,21 @@ export function SourceViewerPopup() {
     activeQuery,
     selectedTerms,
     isPdfFullscreen,
+    waitForCanvasLock,
   ]);
 
   useEffect(() => {
     void renderCurrentPage();
-  }, [renderCurrentPage, box.w, isMaximized, stageSizeTick]);
+    return () => {
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {
+          // Ignore if already settled
+        }
+      }
+    };
+  }, [renderCurrentPage, isMaximized, stageSizeTick]);
 
   // Pointer drag & resize handlers
   const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {

@@ -1077,13 +1077,8 @@ export function ExamLiveGeneratorPanel({
         expandedBlockIds={expandedBlockIds}
         isGenerating={false}
         onToggleExpandBlock={toggleOverviewBlock}
-        onToggleExpandAll={() =>
-          setExpandedBlockIds((prev) =>
-            prev.length === curriculum.blocks.length
-              ? []
-              : curriculum.blocks.map((b) => b.id),
-          )
-        }
+        onExpandAll={() => setExpandedBlockIds(curriculum.blocks.map((b) => b.id))}
+        onCollapseAll={() => setExpandedBlockIds([])}
         onSelectBlock={handleSelectBlock}
         onToggleConcept={(concept, blockId) => toggleConceptSelection(concept, blockId)}
         onDirectPractice={handleDirectPracticeFromOverview}

@@ -1392,7 +1392,7 @@ button:disabled {
       <div class="goal-items">
         <div class="goal-item">
           <div>
-            <div class="goal-item-title">Abgrenzungs-Duelle (18 Verwechslungspaare) <span class="badge-build badge-ready">Aktiv</span></div>
+            <div class="goal-item-title">Abgrenzungs-Duelle (43 Verwechslungspaare) <span class="badge-build badge-ready">Aktiv</span></div>
             <p>Heikle Gegensatzpaare (z. B. Konflikt vs. Struktur, Charcot vs. Breuer/Freud) an Szenarien unterscheiden – mit Trennkriterien erst nach deiner Antwort.</p>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -1614,7 +1614,7 @@ button:disabled {
     <!-- ==================== TAB 3 ==================== -->
     <div id="tab3" class="hidden">
       <div class="subtab-bar">
-        <button class="subtab-btn active" id="sub-duel" onclick="switchSub('tab3','duel')">Abgrenzungs-Duelle (18 Kprim-Fallen)</button>
+        <button class="subtab-btn active" id="sub-duel" onclick="switchSub('tab3','duel')">Abgrenzungs-Duelle (43 Kprim-Fallen)</button>
         <button class="subtab-btn" id="sub-freetext" onclick="switchSub('tab3','freetext')">Freitext-Erkennung (30 Begriffe &amp; Autor:innen)</button>
       </div>
 
@@ -1624,11 +1624,11 @@ button:disabled {
           <div class="panel-header">
             <div>
               <h3>Abgrenzungs-Duelle (Typische Verwechslungspaare)</h3>
-              <div style="font-size:0.84rem;color:var(--text-muted);" id="duel-progress-text">Duell 1 von 18</div>
+              <div style="font-size:0.84rem;color:var(--text-muted);" id="duel-progress-text">Duell 1 von 43</div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
               <select id="duel-mode" onchange="changeDuelMode()">
-                <option value="all">Alle 18 Duelle</option>
+                <option value="all">Alle 43 Duelle</option>
                 <option value="wrong">Nur Fehler wiederholen</option>
               </select>
               <button class="btn btn-danger btn-sm" onclick="resetDuels()">Reset</button>
@@ -2883,19 +2883,56 @@ function renderOverview() {
         <svg id="mindmap-svg" data-zhaw-mindmap="1" viewBox="0 0 1120 680" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;margin:0 auto;" onmouseleave="freudMmHoverClearNow()" onclick="if(event.target===this)freudMmReset()"></svg>
       </div>
       <div id="mindmap-detail" style="display:none;margin-top:14px;"></div>
-    ` : `
+    ` : (() => {
+      const ovOpen = window.__freudOvOpenBlocks || (window.__freudOvOpenBlocks = new Set());
+      const forceOpen = Boolean(q || flt !== 'alle');
+      const blkSections = BLOCKS.map(b => {
+        const items = filtered.filter(c => c.block === b.id);
+        if (items.length === 0) return '';
+        const isOpen = forceOpen || ovOpen.has(b.id);
+        const sicherCnt = items.filter(c => state.statuses[c.id] === 'sicher').length;
+        return `
+          <div style="border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;background:#ffffff;">
+            <button type="button" data-fovblk="${b.id}" style="width:100%;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;border:none;background:${isOpen ? '#f0f7ff' : '#f8fafc'};">
+              <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <span class="b-tag b${b.id}-bg">B${b.id}</span>
+                <span style="font-size:0.88rem;font-weight:800;color:#0f172a;">${esc(b.name || b.short)}</span>
+              </span>
+              <span style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <span style="padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:700;background:#ffffff;color:#334155;border:1px solid #e2e8f0;">${sicherCnt}/${items.length} sicher</span>
+                <span style="font-size:0.75rem;font-weight:700;color:#64748b;">${isOpen ? '▲' : '▼'}</span>
+              </span>
+            </button>
+            ${isOpen ? `
+              <div style="padding:12px;border-top:1px solid #f1f5f9;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 320px),1fr));gap:12px;">
+                ${items.map(c => renderFreudCard(c, false)).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+      return `
       <div class="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-          <h3 style="margin:0;font-size:0.95rem;color:#0f172a;">Konzepte (${filtered.length} von ${CONCEPTS.length})</h3>
-          <span style="font-size:0.78rem;color:#94a3b8;">Status wird automatisch gespeichert</span>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;font-size:0.95rem;color:#0f172a;">Konzepte (${filtered.length} von ${CONCEPTS.length})</h3>
+            <span style="font-size:0.78rem;color:#94a3b8;">Status wird automatisch gespeichert</span>
+          </div>
+          ${filtered.length > 0 ? `
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="fov-open-all" class="btn btn-sm">Alles ausklappen</button>
+              <button type="button" id="fov-close-all" class="btn btn-sm">Alles einklappen</button>
+            </div>
+          ` : ''}
         </div>
         ${filtered.length === 0 ? `<p style="text-align:center;color:#94a3b8;padding:24px 0;font-size:0.88rem;">Keine Treffer für diesen Filter.</p>` : `
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 320px),1fr));gap:12px;">
-            ${filtered.map(c => renderFreudCard(c, false)).join('')}
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${blkSections}
           </div>
         `}
       </div>
-    `}
+    `;
+    })()}
   `;
 
   const inp = document.getElementById('ov-search');
@@ -2916,6 +2953,22 @@ function renderOverview() {
     freudOvLayout = freudOvLayout === 'radial' ? 'grid' : 'radial';
     renderOverview();
   };
+  const fovOpen = document.getElementById('fov-open-all');
+  if (fovOpen) fovOpen.onclick = () => {
+    window.__freudOvOpenBlocks = new Set(BLOCKS.map(b => b.id));
+    renderOverview();
+  };
+  const fovClose = document.getElementById('fov-close-all');
+  if (fovClose) fovClose.onclick = () => {
+    window.__freudOvOpenBlocks = new Set();
+    renderOverview();
+  };
+  wrap.querySelectorAll('[data-fovblk]').forEach(btn => btn.onclick = () => {
+    const bid = Number(btn.dataset.fovblk);
+    const ovOpen = window.__freudOvOpenBlocks || (window.__freudOvOpenBlocks = new Set());
+    if (ovOpen.has(bid)) ovOpen.delete(bid); else ovOpen.add(bid);
+    renderOverview();
+  });
 
   if (showRadial) {
     renderMindmap();
@@ -4244,7 +4297,7 @@ function nextMatrix(lvl) {
 }
 
 
-// ==================== TAB 3A: ABGRENZUNGS-DUELLE (18 PAARE) ====================
+// ==================== TAB 3A: ABGRENZUNGS-DUELLE (43 PAARE) ====================
 const DUELS = [
   {
     id: 'd1', block: 1, pairTitle: 'Charcot (1886) vs. Breuer & Freud (1893/1895)',
@@ -4470,6 +4523,308 @@ const DUELS = [
       { k: 'Affektspiegelung', a: '1. Lebensjahr: markiertes, spielerisches Spiegeln (Ammensprache)', b: 'Basis für Bewusstwerdung von Affekten' },
       { k: 'Mentalisierung', a: 'Ab ca. 1,5 Jahren: Verhalten durch mentale Zustände verstehen', b: 'Mentales Weltbild' },
       { k: 'Metakognition', a: 'Ab ca. 4 Jahren: Denken über das Denken; Gedanken = subjektive Repräsentationen', b: 'Repräsentationales Weltbild (reflektierender Modus)' }
+    ]
+  },
+  {
+    id: 'd19', block: 1, pairTitle: 'Psychodynamisches Symptomverständnis vs. Rein mechanische Fehlfunktion',
+    scenario: 'Eine Patientin entwickelt vor wichtigen beruflichen Auftritten plötzliche Stimmlosigkeit ohne organischen Befund. Die Therapeutin betrachtet das Symptom nicht als blossen technischen Defekt, sondern als kreativen, wenn auch suboptimalen Kompromiss- und Lösungsversuch eines unbewussten inneren Konflikts.',
+    options: ['Psychodynamisches Symptomverständnis', 'Rein mechanische Fehlfunktion'],
+    answer: 'Psychodynamisches Symptomverständnis',
+    hint: 'Wie begreifen psychodynamische Ansätze ein psychisches Symptom trotz seines Leidensdrucks?',
+    explanation: 'Im psychodynamischen Grundmodell ist das Symptom keine sinnlose Fehlfunktion, sondern ein kreativer, aber suboptimaler Kompromiss- bzw. Lösungsversuch eines unbewussten Konflikts.',
+    compare: [
+      { k: 'Bedeutung des Symptoms', a: 'Sinnvoller, kreativer aber suboptimaler Kompromiss-/Lösungsversuch', b: 'Sinnlose Störung oder rein organisch-mechanischer Defekt' },
+      { k: 'Therapeutischer Zugang', a: 'Gemeinsames Erforschen, Bewusstwerden und Verstehen unbewusster Prozesse', b: 'Reines Wegtrainieren oder isolierte Beseitigung ohne Bedeutungsfrage' }
+    ]
+  },
+  {
+    id: 'd20', block: 1, pairTitle: 'Kausaldeterministische Neurophysiologie vs. Dynamische Metapsychologie',
+    scenario: 'Da das Unbewusste naturwissenschaftlich nicht direkt von aussen messbar ist, arbeitet die Therapeutin nicht nach einem simplen «Ursache X erzeugt Symptom Y»-Schema, sondern erschliesst über Introspektion, gemeinsame Selbstreflexion und Deutung das komplexe Zusammenspiel psychischer Kräfte.',
+    options: ['Kausaldeterministische Neurophysiologie', 'Dynamische Metapsychologie'],
+    answer: 'Dynamische Metapsychologie',
+    hint: 'Freud entwickelte sich vom mechanistischen Neurophysiologen hin zu einer Theorie über das «Dahinter».',
+    explanation: 'Die Metapsychologie («Theorie des Dahinter») löst die mechanistische Black-Box-Kausalität ab und erschliesst das nicht direkt beobachtbare Unbewusste durch Introspektion, Selbstreflexion und Deutung.',
+    compare: [
+      { k: 'Erklärungslogik', a: 'Lineares Ursache-Wirkung-Schema (mechanistische Black Box)', b: 'Komplexes Kräftespiel aus Instanzen, Entwicklung und Konflikten' },
+      { k: 'Erkenntnismethode', a: 'Objektive naturwissenschaftliche Messung äusserer Grössen', b: 'Introspektion, gemeinsame Selbstreflexion, Interpretation & Deutung' }
+    ]
+  },
+  {
+    id: 'd21', block: 1, pairTitle: 'Entwurf einer Psychologie (1885) vs. Traumdeutung / Metapsychologie (1900)',
+    scenario: 'In einem frühen, erst posthum berühmt gewordenen Manuskript versucht Freud noch, seelisches Erleben und körperliche Prozesse ganzheitlich über quantitative Änderungen in einem neuronalen Netzwerk zu erklären – ohne daraus bereits eine klinische Technik abzuleiten.',
+    options: ['Entwurf einer Psychologie (1885)', 'Traumdeutung / Metapsychologie (1900)'],
+    answer: 'Entwurf einer Psychologie (1885)',
+    hint: 'Welches frühe Werk dachte noch strikt neurophysiologisch-neuronal und wirkt heute in den Neurowissenschaften überraschend aktuell?',
+    explanation: 'Im «Entwurf einer Psychologie» (1885) modellierte Freud Psyche und Körper noch als Funktionen eines neuronalen Systems (quantitative Änderungen). Später gab er diesen Ansatz für die eigenständige Metapsychologie (ab 1900) auf.',
+    compare: [
+      { k: 'Grundmodell', a: 'Neuronales System mit quantitativen Erregungsänderungen', b: 'Psychischer Apparat (Bw/Vbw/Ubw), Wunsch, Zensur & Traumarbeit' },
+      { k: 'Klinische Technik', a: 'Rein theoretischer Entwurf ohne eigene Behandlungstechnik', b: 'Freie Assoziation & Traumdeutung als «via regia» zum Unbewussten' }
+    ]
+  },
+  {
+    id: 'd22', block: 1, pairTitle: 'Konversion (Breuer & Freud) vs. Zwei Ebenen des Denkens (Charcot)',
+    scenario: 'Nach einem erschütternden Erlebnis wird die schmerzhafte Erinnerung aus dem Bewusstsein verdrängt; die zugehörige psychische Erregungssumme verschwindet jedoch gemäss dem Energieerhaltungssatz nicht, sondern wird in eine körperliche Lähmung umgesetzt.',
+    options: ['Konversion (Breuer & Freud, 1895)', 'Zwei parallele Ebenen des Denkens (Charcot, 1886)'],
+    answer: 'Konversion (Breuer & Freud, 1895)',
+    hint: 'Welcher Begriff bezeichnet ausdrücklich die Umwandlung einer psychischen Erregungssumme in ein körperliches Symptom?',
+    explanation: 'Konversion (Breuer & Freud 1895) bezeichnet die Umwandlung einer vom Bewusstsein abgetrennten psychischen Erregungssumme ins Somatische (Energieerhaltungssatz). Charcot beschrieb hingegen zwei gleichzeitig ablaufende psychische Ebenen unter Hypnose.',
+    compare: [
+      { k: 'Kernmechanismus', a: 'Umsetzung abgetrennter psychischer Erregung ins Somatische (Energieerhaltung)', b: 'Zwei parallele, gleichzeitig stattfindende Ebenen psychischer Prozesse' },
+      { k: 'Historischer Beitrag', a: 'Erstes psychologisches Krankheitsmodell (Studien über Hysterie)', b: 'Experimenteller Nachweis psychischer Bedingtheit von Hysterie (Salpêtrière)' }
+    ]
+  },
+  {
+    id: 'd23', block: 2, pairTitle: 'Traumdeutung damals (1900) vs. Traumdeutung heute (modern)',
+    scenario: 'In einer zeitgenössischen psychodynamischen Sitzung sucht die Therapeutin im Traum der Patientin nicht primär nach einem streng verborgenen frühkindlichen Triebwunsch, sondern nutzt die Traumbilder als Metaphern für aktuelles Konflikterleben, Selbstbezug, Probehandeln und die laufende Übertragungsbeziehung.',
+    options: ['Klassische Traumdeutung (Freud 1900)', 'Moderne psychodynamische Traumdeutung (heute)'],
+    answer: 'Moderne psychodynamische Traumdeutung (heute)',
+    hint: 'Damals stand die Aufdeckung verdrängter infantiler Wünsche im Zentrum – worauf blickt man heute?',
+    explanation: 'Während Freud (1900) vor allem verdrängte kindliche Triebwünsche hinter der Traumarbeit aufdeckte, betrachtet die moderne Psychodynamik Träume breiter: aktuelles Konflikterleben, Selbstbezug, Probehandeln, Metaphern und Übertragung-Gegenübertragung.',
+    compare: [
+      { k: 'Zentraler Fokus', a: 'Aufdecken verdrängter infantiler Triebwünsche durch Decodierung', b: 'Aktuelles Konflikterleben, Selbstbezug, Probehandeln & Metaphern' },
+      { k: 'Beziehungsaspekt', a: 'Primär intrapsychische Wunscherfüllung («Hüter des Schlafs»)', b: 'Starker Einbezug von Übertragung und Gegenübertragung' }
+    ]
+  },
+  {
+    id: 'd24', block: 2, pairTitle: 'Präödipale Mutter-Kind-Dyade vs. Ödipale Triade & Über-Ich-Bildung',
+    scenario: 'Ein vierjähriger Junge erlebt erstmals schmerzhaft, dass zwischen Mutter und Vater eine eigenständige Paarbeziehung besteht. Durch Eifersucht, Rivalität und schliessliche Verinnerlichung der familiären Grenzen und Verbote entsteht sein inneres Gewissen und die Grundlage für eine spätere Partnerwahl in der eigenen Generation.',
+    options: ['Präödipale Mutter-Kind-Dyade', 'Ödipale Triade & Über-Ich-Bildung'],
+    answer: 'Ödipale Triade & Über-Ich-Bildung',
+    hint: 'Welche Entwicklungsaufgabe (ca. 3.–5. Lebensjahr) führt aus der Zweier- in die Dreierbeziehung?',
+    explanation: 'Der Ödipuskomplex (ca. 3.–5. Lebensjahr) beschreibt das Herauswachsen aus der Mutter-Kind-Dyade in die Triade: Durch die Bewältigung von Begehren, Eifersucht und Strafangst werden Verbote zum Über-Ich verinnerlicht.',
+    compare: [
+      { k: 'Beziehungsstruktur', a: 'Zweierbeziehung (frühe Versorgung, Bindung und Regulation)', b: 'Dreierbeziehung (Mutter – Vater – Kind; Generationengrenze)' },
+      { k: 'Strukturelles Ergebnis', a: 'Basales Vertrauen und frühe Selbst-Objekt-Erfahrungen', b: 'Verinnerlichung von Verboten (Über-Ich) und Ablösung zur eigenen Generation' }
+    ]
+  },
+  {
+    id: 'd25', block: 2, pairTitle: 'Orale vs. Anale vs. Phallische Phase (Fixierungsthemen 1905)',
+    scenario: 'Ein Patient leidet unter ausgeprägten Kontroll- und Ordnungszwängen sowie intensiver Angst, die Selbstkontrolle zu verlieren oder Regeln zu verletzen. Welche psychosexuelle Phase ordnete Freud (1905) klassisch diesen Themen (Kontrolle, Ordnung, Autonomie/Zwang) zu?',
+    options: ['Orale Phase (bis ca. 12 Monate)', 'Anale Phase (ca. 2. Lebensjahr)', 'Phallische Phase (ca. 3.–5. Lebensjahr)'],
+    answer: 'Anale Phase (ca. 2. Lebensjahr)',
+    hint: 'Oral = Versorgung/Sucht; Anal = Kontrolle/Ordnung/Zwang; Phallisch = Strafangst/Schuld/Autorität.',
+    explanation: 'In Freuds psychosexuellem Phasenmodell (1905) stehen in der analen Phase (ca. 2. Lebensjahr) Kontrolle, Autonomie, Ordnung und klassisch vermutete Zwangs-Fixierungen im Vordergrund.',
+    compare: [
+      { k: 'Orale Phase', a: 'Bis ca. 12 Mte: Mund; Versorgung, Abhängigkeit, Sucht/Essen', b: 'Früheste Beziehungserfahrung' },
+      { k: 'Anale Phase', a: 'Ca. 2. Lj.: Kontrolle, Autonomie, Ordnung, Zwang', b: 'Hergeben vs. Festhalten' },
+      { k: 'Phallische Phase', a: 'Ca. 3.–5. Lj.: Geschlechtsmerkmale, Strafangst, Schuld, Autorität', b: 'Ödipale Konstellation' }
+    ]
+  },
+  {
+    id: 'd26', block: 3, pairTitle: 'Vorbewusstes (Vbw) vs. Dynamisch Unbewusstes (Ubw)',
+    scenario: 'Eine Analytikerin formuliert eine Deutung ganz bewusst nicht zu tief verborgenen, völlig unzugänglichen Inhalten, sondern zu Zusammenhängen, die aktuell zwar nicht im Fokus stehen, für die Patientin aber mit etwas Aufmerksamkeit erreichbar und integrierbar sind.',
+    options: ['Vorbewusstes (Vbw)', 'Dynamisch Unbewusstes (Ubw)'],
+    answer: 'Vorbewusstes (Vbw)',
+    hint: 'Auf welche Region des topischen Modells zielen wirksame Deutungen, damit sie nicht überwältigen?',
+    explanation: 'Das Vorbewusste (Vbw) enthält Inhalte, die gerade nicht bewusst, aber bewusstseinsfähig sind. Deutungen zielen meist auf bewusstseinsnahe vorbewusste Inhalte, damit die Patientin sie integrieren kann.',
+    compare: [
+      { k: 'Zugänglichkeit', a: 'Aktuell nicht bewusst, aber prinzipiell bewusstseinsfähig', b: 'Durch Verdrängung aktiv vom Bewusstsein ferngehalten' },
+      { k: 'Bedeutung für Deutung', a: 'Zielbereich wirksamer, nicht überwältigender Deutungen', b: 'Wirkt indirekt über Symptome, Träume und Übertragung' }
+    ]
+  },
+  {
+    id: 'd27', block: 3, pairTitle: 'Affekt als reine Erregungssumme (1895) vs. Affekt als Signal & Information (ab 1900)',
+    scenario: 'Noch bevor ein konflikthafter Impuls dem Patienten überhaupt bewusst wird, meldet sich eine leise innere Unruhe. Das Ich registriert diese Spannung als wichtiges Warnsignal («Signalangst») und aktiviert daraufhin eine Abwehr- oder Bewältigungsreaktion.',
+    options: ['Affekt als reine Erregungssumme (1895)', 'Affekt als Signal & Information (ab 1900/1923)'],
+    answer: 'Affekt als Signal & Information (ab 1900/1923)',
+    hint: 'Wie veränderte sich das Verständnis von Affekten vom kathartischen Modell zum späteren Regulierungs- und Strukturmodell?',
+    explanation: 'Ab 1900/1923 gelten Affekte nicht mehr bloss als abzuführende Energiemenge (1895), sondern als Information und Signal über intrapsychische Prozesse (z. B. Signalangst, die Abwehr oder Coping anstösst).',
+    compare: [
+      { k: 'Funktion des Affekts', a: 'Quantitative Erregungssumme, die abreagiert werden muss', b: 'Information/Signal (z. B. Signalangst) über Konfliktspannung' },
+      { k: 'Klinische Konsequenz', a: 'Kathartische Entladung im Zentrum (Abreaktion)', b: 'Erlebte und unbewusste Affekte als Wegweiser zu Konflikten nutzen' }
+    ]
+  },
+  {
+    id: 'd28', block: 3, pairTitle: 'Wiederholungszwang vs. Konfliktdeutung (4-Schritte-Modell)',
+    scenario: 'Ein Mann gerät bereits zum vierten Mal an beruflich dominante Vorgesetzte und reagiert jedes Mal mit demselben kindlichen Rückzug und stummer Wut – eine unbewusste Tendenz, einen ungelösten frühen Konflikt immer wieder neu aufzusuchen, in der geheimen Hoffnung, ihn diesmal besser zu lösen.',
+    options: ['Wiederholungszwang', 'Konfliktdeutung (4-Schritte-Modell)'],
+    answer: 'Wiederholungszwang',
+    hint: 'Ist hier das unbewusste Wiederaufsuchen alter Konflikte oder die therapeutische Technik zu deren Auflösung beschrieben?',
+    explanation: 'Der Wiederholungszwang ist die unbewusste Tendenz, schlecht gelöste Konflikte erneut aufzusuchen, um sie besser zu lösen. Die Konfliktdeutung (4 Schritte) ist dagegen die therapeutische Intervention, um diesen Anachronismus bewusst zu machen.',
+    compare: [
+      { k: 'Ebene', a: 'Psychodynamisches Phänomen / Muster beim Patienten', b: 'Therapeutische Intervention in 4 Schritten' },
+      { k: 'Ziel / Wirkung', a: 'Unbewusstes Reinszenieren alter, veralteter Konfliktlösungen', b: 'Erleben → Widersprüche → Subjektivität → Anachronismus → neue Ich-Lösung' }
+    ]
+  },
+  {
+    id: 'd29', block: 4, pairTitle: 'Klassische Psychoanalyse (Couch) vs. Psychoanalytische Psychotherapie (Sitzen)',
+    scenario: 'Das Behandlungssetting umfasst 3 bis 4 Sitzungen pro Woche im Liegen ohne direkten Blickkontakt. So kann die Patientin «bei sich, aber nicht allein» sein und sich tief in freie Assoziationen vertiefen – ein Setting, das allerdings eine sorgfältige Indikationsstellung voraussetzt.',
+    options: ['Klassische Psychoanalyse (Couch, 3–4×/Woche)', 'Psychoanalytische Psychotherapie (Sitzen, 1–2×/Woche)'],
+    answer: 'Klassische Psychoanalyse (Couch, 3–4×/Woche)',
+    hint: 'Achte auf Frequenz (3–4×/Woche), Couch und das Prinzip «bei sich, nicht allein».',
+    explanation: 'Die klassische Psychoanalyse findet hochfrequent (3–4×/Woche) auf der Couch statt («bei sich, nicht allein», ohne direkten Blickkontakt). Die psychoanalytische Psychotherapie arbeitet meist 1–2×/Woche im Sitzen.',
+    compare: [
+      { k: 'Setting & Frequenz', a: '3–4×/Woche im Liegen auf der Couch (historisch aus Hypnose)', b: 'Meist 1–2×/Woche im Sitzen mit Blickkontakt' },
+      { k: 'Indikation', a: 'Fördert tiefe Regression/Assoziation; nicht für jede Störung passend', b: 'Stabilisiert Realitätsbezug und interaktive Arbeit (z. B. bei Strukturdefiziten)' }
+    ]
+  },
+  {
+    id: 'd30', block: 4, pairTitle: 'Abstinenzregel früher (Patient) vs. Abstinenzregel heute (Analytiker:in)',
+    scenario: 'Eine Therapeutin bemerkt, dass sie sich über die Bewunderung ihres Patienten geschmeichelt fühlt und versucht ist, als «Supertherapeutin» besonders kluge Ratschläge zu geben. Sie stoppt diesen Impuls, weil die Abstinenzregel ihr auch subtile eigene narzisstische Bedürfnisbefriedigung untersagt.',
+    options: ['Ursprüngliche Abstinenzregel (Verzicht des Patienten)', 'Heutige zentrale Abstinenzregel (Verzicht der Analytiker:in)'],
+    answer: 'Heutige zentrale Abstinenzregel (Verzicht der Analytiker:in)',
+    hint: 'Wer steht in der heutigen zentralen Bedeutung der Abstinenzregel in der Pflicht?',
+    explanation: 'Während Abstinenz ursprünglich den Verzicht des Patienten auf agierende Ersatzbefriedigungen meinte, steht heute zentral die Verpflichtung der Analytiker:in zu Neutralität und vollständigem Verzicht auf eigene – auch subtile narzisstische – Bedürfnisbefriedigung.',
+    compare: [
+      { k: 'Adressat:in', a: 'Patient:in (Verzicht auf agierende Ersatzbefriedigungen)', b: 'Analytiker:in (Neutralität, kein Ausagieren, keine narzisstische Gratifikation)' },
+      { k: 'Haltung', a: 'Historische Betonung von Triebversagung im Prozess', b: 'Empathisch, wertungsfrei, «eingeladener Gast», der Wünsche verstehen hilft' }
+    ]
+  },
+  {
+    id: 'd31', block: 4, pairTitle: 'Klassische Übertragung (Projektion) vs. Neuere Übertragungskonzepte (Enactment)',
+    scenario: 'Statt Übertragung nur als einseitige «falsche Verknüpfung» im Kopf des Patienten zu betrachten, beschreibt die moderne Psychoanalyse, wie der Patient den Therapeuten über subtile unbewusste Rollenangebote (Sandler) in einen gemeinsamen unbewussten Handlungsdialog (Klüwer) bzw. ein Enactment verwickelt.',
+    options: ['Klassische Übertragung (einseitige Projektion)', 'Neuere Übertragungskonzepte (Handlungsdialog / Enactment)'],
+    answer: 'Neuere Übertragungskonzepte (Handlungsdialog / Enactment)',
+    hint: 'Sandler (1976), Klüwer (1983) und Fingert Chused (1991) stehen für das interaktive Verständnis.',
+    explanation: 'Neuere Konzepte verstehen Übertragung nicht mehr nur als einseitige Projektion («falsche Verknüpfung»), sondern als interaktive Reinszenierung: unbewusste Rollenangebote (Sandler), Handlungsdialog (Klüwer) und Enactment (Fingert Chused).',
+    compare: [
+      { k: 'Verständnis', a: 'Einseitige Projektion / «falsche Verknüpfung» auf neutrale Leinwand', b: 'Interaktive Reinszenierung zwischen zwei beteiligten Personen' },
+      { k: 'Schlüsselbegriffe', a: 'Freud: anfangs Störung, später «via regia»', b: 'Rollenangebot (Sandler), Handlungsdialog (Klüwer), Enactment (Chused)' }
+    ]
+  },
+  {
+    id: 'd32', block: 4, pairTitle: 'Eigene Übertragung der Therapeutin vs. Diagnostische Gegenübertragung',
+    scenario: 'Eine Therapeutin reagiert auf männliche Patienten mit Autoritätsanspruch generell gereizt – unabhängig vom einzelnen Patienten –, weil sie ungelöste Konflikte mit ihrem eigenen strengen Vater mitbringt. Genau solche Anteile müssen in der Lehranalyse von patientenbezogenen Rollenangeboten getrennt werden.',
+    options: ['Eigene Übertragungsanteile der Therapeutin', 'Diagnostische Gegenübertragung (Rollenangebot)'],
+    answer: 'Eigene Übertragungsanteile der Therapeutin',
+    hint: 'Tritt die Reaktion situationsübergreifend aus der eigenen Biographie der Therapeutin auf oder spezifisch durch das Rollenangebot dieses Patienten?',
+    explanation: 'Persönliche, ungelöste Konflikte der Therapeutin sind ihre eigenen Übertragungsanteile («blinde Flecken») und müssen durch Lehranalyse und Supervision von der diagnostisch nutzbaren Gegenübertragung (Antwort auf das Rollenangebot des Patienten) unterschieden werden.',
+    compare: [
+      { k: 'Ursprung', a: 'Eigene ungelöste biographische Konflikte der Therapeutin', b: 'Spezifische Resonanz auf unbewusste Rollenangebote des Patienten' },
+      { k: 'Umgang', a: 'In eigener Lehranalyse/Supervision bearbeiten (nicht dem Patienten zuschreiben)', b: 'Reflektieren und gezielt als Erkenntnisinstrument für den Patienten nutzen' }
+    ]
+  },
+  {
+    id: 'd33', block: 5, pairTitle: 'Klassische Triebtheorie vs. Ich-Psychologie (ab 1936)',
+    scenario: 'Statt das seelische Geschehen fast ausschliesslich aus verdrängten Triebwünschen zu erklären, rückt diese Strömung die gesunde Ich-Entwicklung, die aktive Anpassungsleistung an die Umwelt, Realitätsbezug und Frustrationstoleranz ins Zentrum – und führt auch zu direkter Kinderbeobachtung (Mahler, Spitz).',
+    options: ['Klassische Triebtheorie', 'Ich-Psychologie (ab 1936)'],
+    answer: 'Ich-Psychologie (ab 1936)',
+    hint: 'Welche Strömung erweiterte die Triebtheorie um gesunde Ich-Funktionen und Anpassung an die Umwelt?',
+    explanation: 'Die Ich-Psychologie (ab 1936: Anna Freud, Heinz Hartmann; später Mahler, Spitz) erweitert die Triebtheorie um die gesunde Ich-Entwicklung, Ich-Funktionen (Realitätsbezug, Frustrationstoleranz) und Umweltanpassung.',
+    compare: [
+      { k: 'Fokus', a: 'Triebwünsche, Libidoentwicklung, Verdrängung und Es-Konflikte', b: 'Gesunde Ich-Entwicklung, Ich-Stärke, Anpassung und Abwehrsystematik' },
+      { k: 'Forschungsmethode', a: 'Rekonstruktion aus Analysen erwachsener Patient:innen', b: 'Zusätzlich direkte Kinderbeobachtung (Mahler, Spitz)' }
+    ]
+  },
+  {
+    id: 'd34', block: 5, pairTitle: 'Abwehr Ebene 1 (früh) vs. Ebene 2 (mittel) vs. Ebene 3 (reif)',
+    scenario: 'Ein Patient in einer schweren Krise verzerrt die äussere Realität selbst, um unerträgliche Spannung abzuwehren (realitätsverändernde Abwehr), was diagnostisch auf ein niedriges Strukturniveau (z. B. Psychose oder schwere Borderline-Persönlichkeitsstörung) hinweist.',
+    options: ['Ebene 1: Früh / realitätsverändernd (niedriges Strukturniveau)', 'Ebene 2: Beziehungsverändernd (mittleres Strukturniveau)', 'Ebene 3: Reif / internal (höheres Strukturniveau)'],
+    answer: 'Ebene 1: Früh / realitätsverändernd (niedriges Strukturniveau)',
+    hint: 'Ebene 1 = realitätsverändernd (niedrig); Ebene 2 = beziehungsverändernd (mittel); Ebene 3 = internal/reif (hoch).',
+    explanation: 'In der 3-Ebenen-Systematik der Abwehr (TAB4/MS 6) entspricht Ebene 1 der frühen, realitätsverändernden Abwehr auf niedrigem Strukturniveau (Wahn/Psychose, schwere Borderline-Persönlichkeitsstörung).',
+    compare: [
+      { k: 'Ebene 1 (früh)', a: 'Realitätsverändernd → niedriges Strukturniveau', b: 'Wahn/Psychose, schwere Borderline-Persönlichkeitsstörung' },
+      { k: 'Ebene 2 (mittel)', a: 'Beziehungsverändernd → mittleres Strukturniveau', b: 'Borderline- / narzisstische Persönlichkeitsstörung' },
+      { k: 'Ebene 3 (reif)', a: 'Internal / intrapsychisch → höheres Strukturniveau', b: 'Neurotische Konfliktpathologie' }
+    ]
+  },
+  {
+    id: 'd35', block: 5, pairTitle: 'Normale, kreative Abwehr (Anna Freud) vs. Anachronistische, pathologische Abwehr',
+    scenario: 'Ein siebenjähriges Kind verarbeitet eine beängstigende Zahnarztbehandlung spielerisch und schützt sich durch altersgemässe Abwehrmechanismen vor Überforderung. Wie bewertet Anna Freud (1936) solche Abwehrmechanismen grundsätzlich?',
+    options: ['Normale, kreative Schutzleistung des sich entwickelnden Ich', 'Grundsätzlich pathologisches Symptom einer Neurose'],
+    answer: 'Normale, kreative Schutzleistung des sich entwickelnden Ich',
+    hint: 'Sind Abwehrmechanismen laut Anna Freud (1936) per se krankhaft oder zunächst normale Schutzleistungen?',
+    explanation: 'Anna Freud (1936) würdigte Abwehrmechanismen ausdrücklich als kreative, normale Schutzleistungen des sich entwickelnden Ich. Problematisch werden sie erst, wenn sie anachronistisch starr bleiben und bewusste Lösungen verhindern.',
+    compare: [
+      { k: 'Bewertung', a: 'Altersgemässe, kreative und notwendige Schutzfunktion des Ich', b: 'Starr, veraltet (anachronistisch), behindert Entwicklung & Realitätslösung' },
+      { k: 'Diagnostik', a: 'Zeichen gelingender Spannungsregulation im Alltag', b: 'Erzeugt Leidensdruck und weist auf Konflikt oder Strukturdefizit hin' }
+    ]
+  },
+  {
+    id: 'd36', block: 5, pairTitle: 'One-Mind-Psychology (Freud) vs. Objektbeziehungstheorie (Grossbritannien)',
+    scenario: 'Nach dem 2. Weltkrieg zeigen britische Analytiker:innen aus der Arbeit mit evakuierten und deprivierten Kindern, dass Bezugspersonen nicht nur austauschbare Zielscheiben innerer Triebe sind, sondern real reagierende Interaktionspartner, deren Spuren sich als innere Selbst-Objekt-Repräsentanzen niederschlagen.',
+    options: ['One-Mind-Psychology (klassische Triebtheorie)', 'Objektbeziehungstheorie (Selbst-Objekt-Repräsentanzen)'],
+    answer: 'Objektbeziehungstheorie (Selbst-Objekt-Repräsentanzen)',
+    hint: 'Welche Strömung erweiterte Freuds «One-Mind-Psychology» (Balint) um reale Interaktionspartner und innere Repräsentanzen?',
+    explanation: 'Die britische Objektbeziehungstheorie (nach dem 2. WK) erweitert Freuds «One-Mind-Psychology» (Balint): Das Objekt ist ein real reagierender Interaktionspartner; frühe Beziehungserfahrungen formen innere Selbst-Objekt-Repräsentanzen und Beziehungschoreographien.',
+    compare: [
+      { k: 'Rolle des Objekts', a: 'Primär Ziel der Triebabfuhr innerhalb eines einzelnen psychischen Apparats', b: 'Real reagierender Interaktionspartner; Motive auch Sicherheit & Beziehung' },
+      { k: 'Übertragungsverständnis', a: 'Projektion innerer Triebphantasien', b: 'Reexternalisierung innerer Selbst-Objekt-Repräsentanzen («Beziehungschoreographien»)' }
+    ]
+  },
+  {
+    id: 'd37', block: 5, pairTitle: 'Erwachsenenanalyse (Freie Assoziation) vs. Kinderanalyse nach Melanie Klein',
+    scenario: 'Ein fünfjähriges Kind kann nicht still liegen und frei assoziieren. Die Analytikerin stellt daher ausgewählte Spielsachen und Zeichenmaterial bereit und versteht das freie Spielen und Zeichnen des Kindes als vollwertigen Zugang zu seinen unbewussten Beziehungserfahrungen und Triebkonflikten.',
+    options: ['Klassische Erwachsenenanalyse (Freie Assoziation)', 'Kinderanalyse nach Melanie Klein (Spiel & Zeichnen)'],
+    answer: 'Kinderanalyse nach Melanie Klein (Spiel & Zeichnen)',
+    hint: 'Welche Pionierin übertrug die Psychoanalyse auf Kinder, indem sie Spielen und Zeichnen anstelle der freien Assoziation nutzte?',
+    explanation: 'Melanie Klein (Wien → London) war Pionierin der Kinderanalyse und entwickelte das Spielen und Zeichnen als therapeutische Technik anstelle der verbalen freien Assoziation – bei gleichzeitiger Treue zur Triebtheorie.',
+    compare: [
+      { k: 'Ausdrucksmedium', a: 'Verbale freie Assoziation (Grundregel im Liegen/Sitzen)', b: 'Freies Spielen und Zeichnen als kindliches Pendant zur Assoziation' },
+      { k: 'Theoretische Einordnung', a: 'Freud (klassisches Setting für Erwachsene)', b: 'Melanie Klein (frühe Beziehungen + bleibt Triebtheoretikerin)' }
+    ]
+  },
+  {
+    id: 'd38', block: 5, pairTitle: 'Good enough mother («Wachsen in Lücken») vs. Überfordernde Lücke («Falsches Selbst»)',
+    scenario: 'Eine Mutter passt sich anfangs fast vollständig an ihr Neugeborenes an und lässt erst nach und nach kleine, verkraftbare Frustrationen zu, innerhalb eines sicheren «Holding environment». Genau diese dosierten Lücken ermöglichen dem Kind kreative Entwicklungsschritte hin zu einem authentischen Selbst.',
+    options: ['Good enough mother («Wachsen in Lücken»)', 'Überfordernde Lücke («Falsches Selbst»)'],
+    answer: 'Good enough mother («Wachsen in Lücken»)',
+    hint: 'Führt eine kleine, dosierte Lücke im sicheren Holding zu Wachstum oder zu einem zerbrechlichen «Falschen Selbst»?',
+    explanation: 'Nach D. W. Winnicott ermöglicht die «Good enough mother» durch graduelle, verkraftbare Lücken im sicheren «Holding environment» echtes Wachstum («Wachsen in Lücken»). Erst eine zu grosse, überfordernde Lücke (z. B. depressive Mutter) erzwingt ein zerbrechliches «Falsches Selbst».',
+    compare: [
+      { k: 'Grösse der Lücke', a: 'Anfangs volle Anpassung, dann graduelle, verkraftbare Lücken', b: 'Zu grosse, anhaltende Überforderung (z. B. schwer depressive Bezugsperson)' },
+      { k: 'Entwicklungsfolge', a: 'Kreatives Wachstum und authentisches Selbst im «Holding environment»', b: 'Not-Anpassung an die Umwelt → zerbrechliches «Falsches Selbst»' }
+    ]
+  },
+  {
+    id: 'd39', block: 6, pairTitle: 'Gesunder Narzissmus vs. Pathologischer Narzissmus (Heinz Kohut)',
+    scenario: 'Ein Patient wirkt nach aussen hin überheblich und beansprucht ständige Bewunderung. Dahinter verbirgt sich jedoch kein starkes Selbstvertrauen, sondern ein äusserst brüchiges, schwaches Selbst, das nur über vorgetäuschte Grandiosität mühsam stabilisiert wird und bei Kränkung in Depression abzustürzen droht.',
+    options: ['Gesunder Narzissmus (Kohut)', 'Pathologischer Narzissmus (Kohut)'],
+    answer: 'Pathologischer Narzissmus (Kohut)',
+    hint: 'Unterscheide bei Kohut ein starkes, lebensfähiges Selbst von einem schwachen Selbst hinter vorgetäuschter Grandiosität.',
+    explanation: 'Heinz Kohut unterscheidet gesunden Narzissmus (stabiles, lebensfähiges Selbst mit sicherem Selbstwert) vom pathologischen Narzissmus: ein schwaches Selbst, das kompensatorisch über Grandiosität stabilisiert wird und bei Scheitern in Depression fällt.',
+    compare: [
+      { k: 'Zustand des Selbst', a: 'Starkes, kohärentes, lebensfähiges Selbst', b: 'Schwaches, verletzliches Selbst mit kompensatorischer Grandiosität' },
+      { k: 'Reaktion auf Kränkung', a: 'Enttäuschung regulierbar ohne Selbstverlust', b: 'Massive Kränkbarkeit, Wut oder Absturz in Depression' }
+    ]
+  },
+  {
+    id: 'd40', block: 6, pairTitle: 'Selbstkohärenz vs. Fragmentierung des Selbst (Kohut)',
+    scenario: 'Nach einer kleinen fachlichen Rückmeldung kippt das Selbstbild einer Patientin binnen Sekunden von «Ich bin absolut genial» zu «Ich bin eine komplette Niete und falle innerlich auseinander». Sie ist existenziell darauf angewiesen, dass ein bewunderndes «Selbstobjekt» («Fan») sie wieder zusammensetzt.',
+    options: ['Selbstkohärenz (integrierte Selbstvorstellung)', 'Fragmentierung des Selbst (Kohut)'],
+    answer: 'Fragmentierung des Selbst (Kohut)',
+    hint: 'Welcher Kohut-Begriff beschreibt das Auseinanderfallen zwischen «super» und «Niete» bei mangelnder Stabilität?',
+    explanation: 'Kohut bezeichnet den Verlust einer stabilen, integrierten Selbstvorstellung – mit extremen Kippmomenten zwischen «super» und «Niete» sowie fataler Abhängigkeit von Selbstobjekten – als Fragmentierung (Gegenpol: Selbstkohärenz).',
+    compare: [
+      { k: 'Selbsterleben', a: 'Integrierte, stabile Selbstvorstellung trotz Fehlern/Kritik', b: 'Zerfall/Kippen zwischen Extremen («super» – «Niete»), innere Leere' },
+      { k: 'Abhängigkeit von aussen', a: 'Innere Selbstregulierung weitgehend eigenständig tragfähig', b: 'Fatale Abhängigkeit von bestätigenden Selbstobjekten («Fans»)' }
+    ]
+  },
+  {
+    id: 'd41', block: 6, pairTitle: 'Klassische Konfliktdeutung vs. Empathische Begleitung bei Selbstobjekt-Krisen (Kohut)',
+    scenario: 'Die Analytikerin hat aus Versehen eine Sitzung verpasst; der narzisstisch verletzliche Patient reagiert mit tiefem Rückzug und Wut. Statt sofort seinen Widerstand oder unbewussten Konflikt zu deuten, nimmt sie seine Kränkung zunächst empathisch ernst und begleitet ihn durch diese dosierte Frustration.',
+    options: ['Klassische Konfliktdeutung', 'Empathische Begleitung bei Selbstobjekt-Krisen (Kohut)'],
+    answer: 'Empathische Begleitung bei Selbstobjekt-Krisen (Kohut)',
+    hint: 'Wie empfiehlt Kohut den Umgang mit Krisen, wenn die Analytikerin als Selbstobjekt «versagt»?',
+    explanation: 'In Kohuts Selbstpsychologie führt bei Selbstobjekt-Krisen (z. B. vergessene Stunde) nicht vorschnelles Deuten, sondern empathische, vorerst nicht-deutende Begleitung weiter: Dosierte Frustration im sicheren Rahmen ermöglicht Verinnerlichung und Nachentwicklung.',
+    compare: [
+      { k: 'Intervention in der Krise', a: 'Bewusstmachen unbewusster Widersprüche und Konfliktdeutung', b: 'Empathisches Ernstnehmen und Begleiten statt vorschneller Deutung' },
+      { k: 'Wirkmechanismus', a: 'Einsicht und neue erwachsene Konfliktlösung bei stabilem Ich', b: 'Dosierte Frustration → Verinnerlichung und Nachentwicklung von Struktur' }
+    ]
+  },
+  {
+    id: 'd42', block: 6, pairTitle: 'Rein rekonstruktive Säuglingsannahmen vs. Empirische Säuglingsforschung (Stern / Fonagy)',
+    scenario: 'Statt frühe Kindheitszustände bloss rückblickend aus Erwachsenenanalysen zu erschliessen, zeigen experimentelle Verfahren wie das Still-face-Experiment, dass bereits der junge Säugling ein hochaktiver Interaktionspartner ist und Affektregulierung von Anfang an interaktiv stattfindet.',
+    options: ['Rein rekonstruktive Säuglingsannahmen', 'Empirische Säuglingsforschung (Stern 1985 / Fonagy et al. 2002)'],
+    answer: 'Empirische Säuglingsforschung (Stern 1985 / Fonagy et al. 2002)',
+    hint: 'Wer verband experimentelle Säuglings- und Interaktionsforschung (z. B. Still-face-Experiment) direkt mit psychodynamischen Modellen?',
+    explanation: 'Daniel Stern (1985) und später Fonagy, Gergely, Jurist & Target (2002) schlugen die empirische Brücke: Experimentelle Befunde (wie das Still-face-Experiment) belegen den aktiven Säugling und die frühe interaktive Affektregulierung.',
+    compare: [
+      { k: 'Wissensquelle', a: 'Rückschlüsse aus retrospektiven Analysen erwachsener Patient:innen', b: 'Experimentelle Säuglings- & Interaktionsforschung (z. B. Still-face)' },
+      { k: 'Bild vom Säugling', a: 'Eher passiv, autistisch/narzisstisch in sich gekehrt gedacht', b: 'Von Beginn an aktiver Interaktionspartner in wechselseitiger Affektregulierung' }
+    ]
+  },
+  {
+    id: 'd43', block: 6, pairTitle: 'Unmarkierte Spiegelung vs. Markierte Affektspiegelung (Fonagy et al.)',
+    scenario: 'Ein Baby erschrickt heftig und weint. Der Vater reagiert mit beruhigender, leicht übertriebener «Als-Ob»-Mimik und Ammensprache («Ooooh, da bist du aber erschrocken!»), sodass das Kind klar merkt: Der Vater erkennt meine Angst, ist aber selbst nicht panisch überwältigt.',
+    options: ['Unmarkierte Spiegelung (Eltern wirken selbst überwältigt)', 'Markierte Affektspiegelung («Als-Ob» / soziales Biofeedback)'],
+    answer: 'Markierte Affektspiegelung («Als-Ob» / soziales Biofeedback)',
+    hint: 'Welche Form der Spiegelung signalisiert dem Säugling: «Das ist dein Affekt, nicht mein realer»?',
+    explanation: 'Bei der markierten Affektspiegelung (Fonagy et al.) spiegeln Eltern den kindlichen Zustand kongruent, aber spielerisch-übertrieben («Als-Ob» / Ammensprache). So lernt der Säugling, den Affekt als eigenen zu erkennen und zu regulieren – statt durch unmarkierte, reale Elternangst zusätzlich eskaliert zu werden.',
+    compare: [
+      { k: 'Ausdruck der Eltern', a: 'Real ängstlich/überwältigt ohne «Als-Ob»-Signal → Affekt eskaliert', b: 'Kongruent + markiert (leicht übertrieben, Ammensprache) → Beruhigung' },
+      { k: 'Folge für Entwicklung', a: 'Verzerrte sekundäre Repräsentanzen, erschwerte Affektregulierung', b: 'Soziales Biofeedback: Basis für Symbolisierung, Beruhigung & Mentalisierung' }
     ]
   }
 ];
@@ -4950,10 +5305,19 @@ function buildDuelQueue(mode) {
 
 function ensureDuelQueue() {
   ensureB2State();
-  if (state.duelQueue.length === 0 && state.duelMode === 'all') {
-    state.duelQueue = buildDuelQueue('all');
-    state.duelIdx = 0;
-    saveState();
+  const validIds = new Set(DUELS.map(d => d.id));
+  state.duelQueue = (state.duelQueue || []).filter(id => validIds.has(id));
+  if (state.duelMode === 'all') {
+    if (state.duelQueue.length === 0) {
+      state.duelQueue = buildDuelQueue('all');
+      state.duelIdx = 0;
+      saveState();
+    } else if (state.duelQueue.length < DUELS.length) {
+      const existing = new Set(state.duelQueue);
+      const missing = shuffle(DUELS.map(d => d.id).filter(id => !existing.has(id)));
+      state.duelQueue = state.duelQueue.concat(missing);
+      saveState();
+    }
   }
 }
 
@@ -4984,7 +5348,7 @@ function renderDuel() {
 
   if (state.duelMode === 'wrong' && state.duelQueue.length === 0) {
     document.getElementById('duel-progress-text').textContent = 'Keine offenen Fehler vorhanden';
-    body.innerHTML = `<div class="feedback-box ok"><strong>Perfekt!</strong> Derzeit sind keine Fehler zur Wiederholung offen. Wechsle oben auf «Alle 18 Duelle», um eine neue Runde zu starten.</div>`;
+    body.innerHTML = `<div class="feedback-box ok"><strong>Perfekt!</strong> Derzeit sind keine Fehler zur Wiederholung offen. Wechsle oben auf «Alle ${DUELS.length} Duelle», um eine neue Runde zu starten.</div>`;
     return;
   }
 
@@ -4994,7 +5358,7 @@ function renderDuel() {
       <strong>Duell-Runde abgeschlossen!</strong> Gelöste Duelle insgesamt: ${state.duelSolvedIds.length} / ${DUELS.length}. Offene Fehler: ${state.duelWrongIds.length}.
       <div class="action-row">
         ${state.duelWrongIds.length > 0 ? `<button class="btn btn-primary" onclick="startDuelWrongMode()">Nur Fehler wiederholen (${state.duelWrongIds.length})</button>` : ''}
-        <button class="btn btn-secondary" onclick="restartDuelAll()">Alle 18 neu mischen</button>
+        <button class="btn btn-secondary" onclick="restartDuelAll()">Alle ${DUELS.length} neu mischen</button>
       </div>
     </div>`;
     return;
@@ -5003,6 +5367,7 @@ function renderDuel() {
   const did = state.duelQueue[state.duelIdx];
   const d = DUELS.find(x => x.id === did);
   const b = BLOCKS.find(x => x.id === d.block);
+  const optOrder = shuffle(d.options.map((_, i) => i));
   document.getElementById('duel-progress-text').textContent = `Duell ${state.duelIdx + 1} von ${state.duelQueue.length} · ${state.duelSolvedIds.length}/${DUELS.length} gemeistert`;
 
   body.innerHTML = `
@@ -5015,7 +5380,7 @@ function renderDuel() {
       <div style="font-size:1.02rem;font-weight:700;margin-top:8px;color:var(--text);">${esc(d.scenario)}</div>
     </div>
     <div class="option-grid">
-      ${d.options.map((opt, oi) => `<button class="opt-btn" id="duel-opt-${oi}" onclick="answerDuel('${d.id}',${oi})">${esc(opt)}</button>`).join('')}
+      ${optOrder.map((origIdx) => `<button class="opt-btn" id="duel-opt-${origIdx}" onclick="answerDuel('${d.id}',${origIdx})">${esc(d.options[origIdx])}</button>`).join('')}
     </div>
     <div class="action-row">
       <button class="btn btn-hint" onclick="document.getElementById('duel-hint').classList.remove('hidden')">Hinweis einblenden</button>
@@ -5280,7 +5645,7 @@ function restartFTAll() {
 let caseSelectedIds = new Set();
 let caseStage1Done = false;
 let caseStage2Answered = {}; // qIdx -> chosenOptIdx
-let caseOpenBlocks = new Set([1, 2, 3, 4, 5, 6]);
+let caseOpenBlocks = new Set();
 let caseSearchTerm = '';
 
 let caseOrder = null;
@@ -5301,6 +5666,8 @@ function resetCases() {
   caseSelectedIds = new Set();
   caseStage1Done = false;
   caseStage2Answered = {};
+  caseOpenBlocks = new Set();
+  caseSearchTerm = '';
   saveState();
   renderCaseLab();
 }
@@ -5455,7 +5822,11 @@ function renderCaseLab() {
           <strong style="font-size:0.9rem;color:var(--primary);">Konzeptbogen (alle 43 Konzepte)</strong>
           <span class="stat-pill" style="font-size:0.76rem;">${caseSelectedIds.size} ausgewählt</span>
         </div>
-        <input type="text" id="case-sheet-search" value="${esc(caseSearchTerm)}" placeholder="Konzepte filtern..." style="width:100%;padding:7px 10px;margin-bottom:10px;font-size:0.86rem;" oninput="updateCaseSearch(this.value)">
+        <input type="text" id="case-sheet-search" value="${esc(caseSearchTerm)}" placeholder="Konzepte filtern..." style="width:100%;padding:7px 10px;margin-bottom:8px;font-size:0.86rem;" oninput="updateCaseSearch(this.value)">
+        <div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px;">
+          <button type="button" class="btn btn-sm" onclick="expandAllCaseBlocks()">Alles ausklappen</button>
+          <button type="button" class="btn btn-sm" onclick="collapseAllCaseBlocks()">Alles einklappen</button>
+        </div>
         <div class="sheet-groups-scroll">
           ${sheetGroupsHtml || '<div style="font-size:0.85rem;color:var(--text-light);">Keine passenden Konzepte gefunden.</div>'}
         </div>
@@ -5482,6 +5853,16 @@ function updateCaseSearch(val) {
 function toggleCaseBlock(bid) {
   if (caseOpenBlocks.has(bid)) caseOpenBlocks.delete(bid);
   else caseOpenBlocks.add(bid);
+  renderCaseLab();
+}
+
+function expandAllCaseBlocks() {
+  caseOpenBlocks = new Set(BLOCKS.map(b => b.id));
+  renderCaseLab();
+}
+
+function collapseAllCaseBlocks() {
+  caseOpenBlocks = new Set();
   renderCaseLab();
 }
 
@@ -5532,6 +5913,7 @@ function nextCase() {
   caseSelectedIds = new Set();
   caseStage1Done = false;
   caseStage2Answered = {};
+  caseOpenBlocks = new Set();
   caseSearchTerm = '';
   saveState();
   renderCaseLab();
@@ -7236,6 +7618,7 @@ function prevCase() {
     caseSelectedIds = new Set();
     caseStage1Done = false;
     caseStage2Answered = {};
+    caseOpenBlocks = new Set();
     caseSearchTerm = '';
     saveState();
     renderCaseLab();
@@ -7247,6 +7630,7 @@ function skipCase() {
     caseSelectedIds = new Set();
     caseStage1Done = false;
     caseStage2Answered = {};
+    caseOpenBlocks = new Set();
     caseSearchTerm = '';
     saveState();
     renderCaseLab();
@@ -7261,6 +7645,7 @@ function shuffleCases() {
   caseSelectedIds = new Set();
   caseStage1Done = false;
   caseStage2Answered = {};
+  caseOpenBlocks = new Set();
   caseSearchTerm = '';
   saveState();
   renderCaseLab();
