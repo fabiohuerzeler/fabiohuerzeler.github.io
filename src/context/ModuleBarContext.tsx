@@ -26,6 +26,7 @@ interface ModuleBarContextValue {
   closeBarImmediate: () => void;
   handleTriggerClick: () => void;
   registerHeaderEl: (el: HTMLElement | null) => void;
+  setTourLock: (locked: boolean) => void;
   activeModuleTabs: ActiveModuleTabsState | null;
   setActiveModuleTabs: (state: ActiveModuleTabsState | null) => void;
 }
@@ -41,6 +42,7 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
   const isPointerInsideRef = useRef<boolean>(false);
   const lastInteractionAtRef = useRef<number>(0);
   const headerElRef = useRef<HTMLElement | null>(null);
+  const tourLockedRef = useRef<boolean>(false);
 
   const isOpen = openMode !== 'closed';
 
@@ -93,15 +95,29 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
 
   const HOVER_CLOSE_DELAY_MS = 1500;
 
+  const setTourLock = useCallback(
+    (locked: boolean) => {
+      tourLockedRef.current = locked;
+      if (locked) {
+        clearCloseTimer();
+      }
+    },
+    [clearCloseTimer],
+  );
+
   const scheduleClose = useCallback(
     (delayMs = HOVER_CLOSE_DELAY_MS) => {
+      if (tourLockedRef.current) {
+        clearCloseTimer();
+        return;
+      }
       clearCloseTimer();
       isPointerInsideRef.current = false;
       if (openModeRef.current === 'closed') {
         return;
       }
       closeTimerRef.current = window.setTimeout(() => {
-        if (openModeRef.current !== 'closed' && !isPointerInsideRef.current) {
+        if (!tourLockedRef.current && openModeRef.current !== 'closed' && !isPointerInsideRef.current) {
           setModeSync('closed');
         }
         closeTimerRef.current = null;
@@ -157,6 +173,7 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
       typeof window !== 'undefined' && window.innerWidth < 768;
 
     const onPointerDown = (e: PointerEvent) => {
+      if (tourLockedRef.current) return;
       const target = e.target as Node | null;
       if (!target) return;
       if (isInsideInteractiveHeader(target)) {
@@ -179,6 +196,7 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
     };
 
     const onWheel = (e: WheelEvent) => {
+      if (tourLockedRef.current) return;
       // On mobile (< 768px), the bottom sheet is closed only by dragging down, tapping outside, or toggling Module
       if (isMobileViewport()) return;
       const target = e.target as Node | null;
@@ -196,6 +214,7 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
     };
 
     const onScroll = (e: Event) => {
+      if (tourLockedRef.current) return;
       // On mobile (< 768px), never collapse from background layout/iframe scroll while selecting items in the sheet
       if (isMobileViewport()) return;
       // Ignore synthetic programmatic scroll right after clicking a tab inside the dropdown
@@ -212,6 +231,7 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (tourLockedRef.current) return;
       if (
         isMobileViewport() ||
         typeof window === 'undefined' ||
@@ -232,6 +252,7 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
     };
 
     const onBlur = () => {
+      if (tourLockedRef.current) return;
       // On mobile (< 768px), iframe focus changes when selecting a module/tab must never collapse the bottom sheet
       if (isMobileViewport()) return;
       // Ignore synthetic blur caused by an iframe game auto-focusing an input right after clicking a tab
@@ -244,6 +265,7 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
     };
 
     const onMessage = (e: MessageEvent) => {
+      if (tourLockedRef.current) return;
       if (e.origin !== window.location.origin) return;
       const data = e.data;
       if (!data || typeof data !== 'object' || data.type !== 'PSYCHDLE_IFRAME_POINTER') return;
@@ -301,6 +323,7 @@ export function ModuleBarProvider({ children }: { children: React.ReactNode }) {
         closeBarImmediate,
         handleTriggerClick,
         registerHeaderEl,
+        setTourLock,
         activeModuleTabs,
         setActiveModuleTabs,
       }}

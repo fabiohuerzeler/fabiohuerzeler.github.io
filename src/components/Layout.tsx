@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { BookOpen, ChevronDown, ClipboardList, LayoutGrid, MessageSquare, Trophy, User } from 'lucide-react';
+import { GuidedTourProvider } from '../context/GuidedTourContext';
 import { ModuleBarProvider, useModuleBar } from '../context/ModuleBarContext';
 import { usePlatform } from '../context/PlatformContext';
 import {
@@ -11,6 +12,7 @@ import {
 } from '../data/modules';
 import { AuthModal } from './AuthModal';
 import { BadgeUnlockModal } from './BadgeUnlockModal';
+import { GuidedTourOverlay } from './GuidedTourOverlay';
 import { LevelUpModal } from './LevelUpModal';
 import { PseudonymModal } from './PseudonymModal';
 import { SourceViewerPopup } from './SourceViewerPopup';
@@ -315,6 +317,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                   <button
                     key={item.label}
                     type="button"
+                    data-tour="nav-module-trigger"
                     aria-expanded={isOpen}
                     aria-haspopup="true"
                     onMouseEnter={() => {
@@ -368,6 +371,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
             {profile.isGuest ? (
               <button
                 type="button"
+                data-tour="nav-auth-btn"
                 onClick={() => {
                   closeBarImmediate();
                   setAuthModalOpen(true);
@@ -379,6 +383,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
             ) : (
               <Link
                 to="/profil"
+                data-tour="nav-auth-btn"
                 onClick={closeBarImmediate}
                 className="flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-300 hover:bg-slate-100 whitespace-nowrap shrink-0"
               >
@@ -432,6 +437,8 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                       <button
                         key={m.id}
                         type="button"
+                        data-tour-dropdown-mod={m.id}
+                        data-tour-label={m.shortTitle}
                         onClick={() => {
                           markInsideInteraction();
                           openBar(false);
@@ -521,6 +528,8 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                       <button
                         key={`${activeModule.id}-${mode.id}`}
                         type="button"
+                        data-tour-dropdown-mode={mode.id}
+                        data-tour-label={mode.label}
                         onClick={() => handleDesktopSelectMode(mode.id)}
                         className={`relative inline-flex min-h-[42px] items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:text-[13px] cursor-pointer ${
                           isModeActive
@@ -552,6 +561,8 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                       key={`${activeModule.id}-${activeModeId}-${sub.index}-${sub.label}`}
                       type="button"
                       role="tab"
+                      data-tour-dropdown-sub={sub.label}
+                      data-tour-label={sub.label}
                       aria-selected={sub.active}
                       onClick={() => handleDesktopSelectSubTab(activeModeId, sub.index)}
                       className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
@@ -643,6 +654,8 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                     key={`mobile-${syncedTabs.activeTab}-${sub.index}-${sub.label}`}
                     type="button"
                     role="tab"
+                    data-tour-dropdown-sub={sub.label}
+                    data-tour-label={sub.label}
                     aria-selected={sub.active}
                     onClick={() => {
                       markInsideInteraction();
@@ -700,6 +713,8 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                     <button
                       key={`mobile-mode-${mode.id}`}
                       type="button"
+                      data-tour-dropdown-mode={mode.id}
+                      data-tour-label={mode.label}
                       onClick={() => {
                         markInsideInteraction();
                         syncedTabs?.onSelectTab(mode.id);
@@ -750,6 +765,8 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                   <button
                     key={`mobile-mod-${m.id}`}
                     type="button"
+                    data-tour-dropdown-mod={m.id}
+                    data-tour-label={m.shortTitle}
                     onClick={() => {
                       markInsideInteraction();
                       openBar(false);
@@ -805,6 +822,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                 <button
                   key={item.label}
                   type="button"
+                  data-tour="nav-module-trigger-mobile"
                   onClick={handleModuleNavClick}
                   className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
                     active ? 'font-semibold text-[#005A9C]' : 'text-slate-500'
@@ -851,6 +869,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       <LevelUpModal />
       <BadgeUnlockModal />
       <SourceViewerPopup />
+      <GuidedTourOverlay />
       <ToastStack />
     </div>
   );
@@ -859,7 +878,9 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <ModuleBarProvider>
-      <LayoutShell>{children}</LayoutShell>
+      <GuidedTourProvider>
+        <LayoutShell>{children}</LayoutShell>
+      </GuidedTourProvider>
     </ModuleBarProvider>
   );
 }

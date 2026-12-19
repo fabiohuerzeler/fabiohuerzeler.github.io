@@ -45,6 +45,7 @@ export function LeaderboardPage() {
           <div className="inline-flex rounded-xl bg-slate-100 p-1">
             <button
               type="button"
+              data-tour="leaderboard-scope-all"
               onClick={() => setScope('all')}
               className={`min-h-[38px] rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                 scope === 'all'
@@ -56,6 +57,7 @@ export function LeaderboardPage() {
             </button>
             <button
               type="button"
+              data-tour="leaderboard-scope-week"
               onClick={() => setScope('week')}
               className={`min-h-[38px] rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                 scope === 'week'
@@ -86,6 +88,7 @@ export function LeaderboardPage() {
         <div className="space-y-4 xl:order-2 xl:col-span-4 xl:sticky xl:top-20">
           <section
             aria-label="Deine Platzierung"
+            data-tour="leaderboard-standing"
             className="rounded-2xl border border-[#005A9C]/25 bg-[#EBF4FB]/60 p-5"
           >
             <div className="flex items-center gap-3.5">
@@ -131,7 +134,10 @@ export function LeaderboardPage() {
         </div>
 
         {/* Leaderboard Table or Guest Gate */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white xl:order-1 xl:col-span-8">
+        <section
+          data-tour="leaderboard-table"
+          className="overflow-hidden rounded-2xl border border-slate-200 bg-white xl:order-1 xl:col-span-8"
+        >
           {profile.isGuest ? (
             <div className="p-8 text-center">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-[#005A9C]">

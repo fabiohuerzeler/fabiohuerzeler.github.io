@@ -314,7 +314,10 @@ export function FeedbackPage() {
 
       <div className="mt-5 grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
       {/* Main Feedback Form Card */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 xl:col-span-7">
+      <section
+        data-tour="feedback-form"
+        className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 xl:col-span-7"
+      >
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Category Selection */}
           <div>
@@ -329,6 +332,7 @@ export function FeedbackPage() {
                   <button
                     key={cat.id}
                     type="button"
+                    data-tour-feedback-cat={cat.label}
                     onClick={() => setCategory(cat.id)}
                     aria-pressed={active}
                     className={`flex min-h-[44px] flex-col items-start rounded-xl border p-3.5 text-left transition-colors ${
@@ -365,6 +369,7 @@ export function FeedbackPage() {
               </label>
               <select
                 id="feedback-module"
+                data-tour="feedback-module"
                 value={moduleId}
                 onChange={(e) => setModuleId(e.target.value)}
                 className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:border-[#005A9C] focus:outline-none focus:ring-2 focus:ring-[#005A9C]/20"

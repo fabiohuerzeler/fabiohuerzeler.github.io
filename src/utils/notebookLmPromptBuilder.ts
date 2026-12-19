@@ -1,7 +1,6 @@
 import {
   EXAM_DIFFICULTY_LEVELS,
   EXAM_QUESTION_TYPES,
-  EXCLUDED_CONTENT_RULES,
   type ExamDifficulty,
   type ExamQuestionTypeId,
   type ModuleExamCurriculum,
@@ -55,7 +54,9 @@ interface CandidateConcept {
   generatedCount: number;
 }
 
-const SESSION_STORAGE_KEY = 'psychdle_notebooklm_sessions_v1';
+export const NOTEBOOKLM_PROMPT_CHAR_LIMIT = 4200;
+
+const SESSION_STORAGE_KEY = 'psychdle_notebooklm_sessions_v4';
 
 /** Deterministic seeded PRNG (Mulberry32) so shuffles are clean and reproducible. */
 function mulberry32(seed: number): () => number {
@@ -217,62 +218,35 @@ export function buildPlannedQuestions(input: BuildNotebookLmPromptInput): Planne
   return planned;
 }
 
-const QUESTION_TYPE_STRICT_RULES: Record<ExamQuestionTypeId, string[]> = {
-  atyp: [
-    'A-Typ (5 Optionen, 1 richtig):',
-    '  - Format: Stelle eine präzise Frage (entweder A+ «Welche Aussage trifft am ehesten zu?» oder A- «Welche Aussage trifft NICHT zu?» — markiere A+ oder A- klar im Titel) mit EXAKT 5 Antwortoptionen (A, B, C, D, E).',
-    '  - Genau 1 Option ist eindeutig richtig, die anderen 4 sind fachlich plausible Distraktoren ähnlicher Länge.',
-  ],
-  kprim: [
-    'Kprim (4 Aussagen, je R/F):',
-    '  - Format: Gib einen kurzen, klaren Fragenstamm vor und darunter EXAKT 4 unabhängige Aussagen (1, 2, 3, 4). Ich bewerte jede Aussage einzeln mit R (Richtig) oder F (Falsch).',
-    '  - Mische wahre und falsche Aussagen realistisch (nicht immer alle gleich). Keine doppelten Verneinungen oder Wortspielereien.',
-  ],
-  cloze: [
-    'Lückentext (3–4 Lücken):',
-    '  - Format: Schreibe einen präzisen, zusammenhängenden Fachtext (2–4 Sätze) mit EXAKT 3 oder 4 nummerierten Lücken [1], [2], [3] (und ggf. [4]) für zentrale prüfungsrelevante Fachbegriffe.',
-    '  - Gib darunter eine durchmischte Wortbank mit den gesuchten Begriffen plus 2 fachlich nahen Distraktoren an.',
-  ],
-  single_tf: [
-    'Einzel-Richtig/Falsch:',
-    '  - Format: Formuliere GENAU 1 präzise, prüfbare Fachaussage. Ich antworte mit Richtig oder Falsch (optional mit kurzer Begründung).',
-    '  - Variiere über die Session hinweg zwischen wahren und subtil falschen Aussagen (z. B. vertauschte Abgrenzung, falsche Bedingung oder Kriterium).',
-  ],
-  open_explain: [
-    'Offene Erklärung (Freitext):',
-    '  - Format: Stelle eine konkrete Verständnis-, Abgrenzungs- oder Fallanwendungsfrage, die ich in 3–5 Sätzen frei beantworte.',
-    '  - Prüfe meine Antwort anschliessend streng gegen 3–4 fachliche Kernpunkte aus dem Skript und zeige die Musterlösung erst NACH meiner Antwort.',
-  ],
-  dropdown_match: [
-    'Zuordnung / Dropdown (4 Paare):',
-    '  - Format: Liste EXAKT 4 nummerierte kurze Fälle, Beispiele oder Definitionen (1–4) auf und gib darunter eine Auswahl-Liste aus 5–6 Fachbegriffen (A–F, inkl. 1–2 Distraktoren) an, die ich zuordnen muss.',
-    '  - Jede Zeile hat genau eine eindeutig beste Zuordnung aus der Auswahl-Liste.',
-  ],
+const QUESTION_TYPE_COMPACT_RULES: Record<ExamQuestionTypeId, string> = {
+  atyp:
+    '- A-Typ (1 Karte): Single-Choice mit exakt 5 Optionen (A–E), 1 richtig; klar A+ («trifft zu») oder A− («trifft NICHT zu»); plausible Distraktoren.',
+  kprim:
+    '- Kprim (1 Mehrfachauswahl-Karte · fester Stamm + 4 Satzendungen): Nutze das native Mehrfachauswahl-Layout (mehrere richtige Optionen ankreuzbar!). Oben steht ein fester, offener Satzstamm mit «Kreuze alle richtigen Aussagen an: [Stamm, z. B. Bei einer Psychose …]». Die EXAKT 4 Antwortmöglichkeiten sind 4 Satzendungen, die den Stamm grammatikalisch fortsetzen («… [Endung 1]» bis «… [Endung 4]»). Mische richtige und falsche Endungen realistisch (z. B. 1–3 richtige; keine Doppelverneinungen).',
+  cloze:
+    '- Lückentext (1 Karte): EXAKT 1 Lücke («_____») pro Karte (NIEMALS 2+ Lücken!). 1–2 Fachtext-Sätze als 1-Lücken-Karte oder Single-Choice (4–5 Fachbegriffe).',
+  single_tf:
+    '- Einzel-R/F (1 Karte): Single-Choice mit EXAKT 2 Optionen («Richtig» / «Falsch», keine 3.–5. Option!). 1 präzise Fachaussage + richtig oder falsch.',
+  open_explain:
+    '- Offene Frage (1 Karte): Native Freitextfrage (3–5 Sätze Antwort) mit 3–4 klaren Kernpunkten aus dem Skript in der Lösung.',
 };
 
-function getDifficultyDirectiveLines(difficulty: ExamDifficulty): string[] {
+const QUESTION_TYPE_PLAN_TAG: Record<ExamQuestionTypeId, string> = {
+  atyp: 'A-Typ',
+  kprim: 'Kprim (Mehrfach)',
+  cloze: 'Lücke 1×',
+  single_tf: 'Einzel-R/F',
+  open_explain: 'Offen',
+};
+
+function getCompactDifficultyDirective(difficulty: ExamDifficulty): string {
   if (difficulty === 'leicht') {
-    return [
-      'STUFE: LEICHT (Grundlagen & direkte Einordnung)',
-      '- Fokus auf zentrale Definitionen, Kernmerkmale und klare Zuordnungen aus dem Skript.',
-      '- Eindeutige, verständliche Formulierungen ohne übermässige Ablenkungsmanöver; trotzdem fachlich präzise.',
-    ];
+    return 'NIVEAU LEICHT: Zentrale Definitionen, Kernmerkmale & klare Zuordnungen aus dem Skript; präzise und eindeutig.';
   }
   if (difficulty === 'mittel') {
-    return [
-      'STUFE: MITTEL (Anwendung, Transfer & Abgrenzung)',
-      '- Verwende kurze, realistische Fallvignetten oder Anwendungssituationen statt reiner auswendig gelernter Lehrbuch-Definitionen.',
-      '- Prüfe gezielt die Abgrenzung zu fachlich eng verwandten Konzepten und vermeide offensichtliche Signalwörter, die die Lösung direkt verraten.',
-      '- Alle Distraktoren müssen auf den ersten Blick fachlich plausibel sein.',
-    ];
+    return 'NIVEAU MITTEL: Kurze Fallvignetten & Transfer statt blosser Definitionen; Abgrenzung verwandter Konzepte; plausible Distraktoren ohne verräterische Signalwörter.';
   }
-  return [
-    'STUFE: SCHWER (ZHAW-Prüfungsniveau — Differenzialdiagnostik & Fallstricke)',
-    '- Baue anspruchsvolle Fallvignetten, differenzialdiagnostische Grenzfälle oder kombinierte Kriterienprüfungen, die echtes Verständnis statt blossem Wiedererkennen erzwingen.',
-    '- VERBOTEN: Keine Signalwörter oder wörtlichen Definitionshinweise im Fragetext, welche die Lösung verschenken.',
-    '- Bei A-Typ/Zuordnung müssen alle Distraktoren aus demselben engen Themenfeld stammen und auf den ersten Blick extrem plausibel klingen.',
-    '- Bei Kprim und Einzel-R/F müssen falsche Aussagen auf subtilen, prüfungstypischen Verwechslungen (z. B. falsche Abgrenzung, falsches Kriterium, vertauschte Ursache/Wirkung) beruhen.',
-  ];
+  return 'NIVEAU SCHWER (Prüfungsniveau): Anspruchsvolle Fallvignetten, Differenzialdiagnostik & subtile Verwechslungen; KEINE verräterischen Signalwörter; extrem plausible Distraktoren aus demselben Feld.';
 }
 
 export function formatNotebookLmPrompt(params: {
@@ -289,54 +263,24 @@ export function formatNotebookLmPrompt(params: {
     EXAM_DIFFICULTY_LEVELS.find((d) => d.id === difficulty) ?? EXAM_DIFFICULTY_LEVELS[1];
 
   const lines: string[] = [
-    `=== ZWINGENDES PRÜFUNGS-MANDAT (NICHT ABWEICHEN / KEIN FREESTYLING) ===`,
-    `Du bist ab sofort eine strenge ZHAW-Prüfungssimulation für das Modul «${curriculum.moduleTitle}» (${curriculum.courseCode}).`,
-    `Befolge JEDE nachfolgende Anweisung wörtlich und vollständig. Du darfst weder Themen erfinden, noch Fragetypen ändern, noch die Reihenfolge umstellen, noch mehrere Fragen auf einmal ausgeben.`,
+    `ZHAW-PRÜFUNGSSIMULATION (STRENG OHNE FREESTYLING): «${curriculum.moduleTitle}» (${curriculum.courseCode}) | ${blockLabel} | Stufe: ${diffSpec.label} | ${total} ${total === 1 ? 'Frage' : 'Fragen'}.`,
+    `QUELLEN & VERBOTE: Nur hochgeladene Quellen nutzen (Skript, Grafiken & Tabellen VOR Lehrbuch). VERBOTEN: Literaturhinweise/Autoren/Jahreszahlen, Orga/Prüfungsdaten, Meta-Folien, Nebendetails ohne Fachwert. Sprache: Schweizer Deutsch (IMMER «ss» statt «ß»).`,
+    `NOTEBOOKLM-LAYOUT: Nutze NUR native Widgets (Single-Choice, Mehrfachauswahl, Offene Frage, 1-Lücken-Text). KEINE Tabellen, KEINE Mehrfach-Lücken! Halte Reihenfolge & Formate wörtlich ein.`,
+    getCompactDifficultyDirective(difficulty),
     ``,
-    `1. STOFF- & QUELLENBINDUNG (STRENG VERBINDLICH)`,
-    `- Umfang dieser Session: ${curriculum.moduleTitle} · ${blockLabel} (${total} ${total === 1 ? 'Frage' : 'Fragen'}, Stufe: ${diffSpec.label}).`,
-    `- Prüfungsrelevanter Rahmen: ${curriculum.examRelevanceSummary}`,
-    `- Quellen-Priorität: Stütze jede Frage, Lösung und Begründung ZWINGEND auf die hochgeladenen Quellen dieses Notebooks. Priorisiere dabei das Vorlesungsskript — insbesondere Abbildungen, Grafiken, Tabellen und Definitionen im Skript — IMMER vor reinen Lehrbuchtexten.`,
-    `- STRIKT AUSGESCHLOSSEN (VERBOTEN — stelle NIEMALS Fragen zu folgenden Inhalten):`,
-    ...EXCLUDED_CONTENT_RULES.map((rule) => `  • ${rule}`),
-    `- Sprache: Schreibe durchgehend in Schweizer Orthografie (IMMER «ss» statt «ß», z. B. «Grössenwahn», «Schliessung», «muss», «heisst», «ausschliesslich»).`,
+    `FORMATE:`,
+    ...uniqueTypes.map((tId) => QUESTION_TYPE_COMPACT_RULES[tId]),
     ``,
-    `2. SCHWIERIGKEITSGRAD (VERBINDLICH)`,
-    ...getDifficultyDirectiveLines(difficulty),
+    `FEEDBACK: Lösung nie im Fragetext verraten; kurze Quellen-Begründung pro Karte (warum richtig/falsch). Bei Chat-Modus immer 1 Frage pro Nachricht. Starte direkt mit Frage 1.`,
     ``,
-    `3. INTERAKTIVER ABLAUF (STRENG SCHRITT FÜR SCHRITT)`,
-    `- Stelle IMMER GENAU EINE Frage pro Nachricht. Liste NIEMALS zwei oder mehr Fragen gleichzeitig auf.`,
-    `- Beginne SOFORT mit Frage 1 — ohne einleitende Zusammenfassung, ohne Regelbestätigung und ohne Smalltalk.`,
-    `- Verrate NIEMALS die Lösung oder Lösungshinweise vor meiner Antwort.`,
-    `- Nachdem ich geantwortet habe, gehe in EXAKT dieser Reihenfolge vor:`,
-    `  (a) Bewerte meine Antwort streng (Richtig / Teilweise / Falsch).`,
-    `  (b) Begründe knapp und präzise anhand der Quellen, warum die richtige Antwort stimmt und weshalb falsche Optionen/Aussagen falsch sind (nenne wenn möglich die Skriptstelle oder Grafik).`,
-    `  (c) Stelle in derselben Nachricht unmittelbar die NÄCHSTE Frage exakt gemäss Schritt-für-Schritt-Plan.`,
-    `- Nach der Auswertung der letzten Frage (Frage ${total}) gib eine knappe Übersicht, welche Konzepte bereits sitzen und wo noch Lücken bestehen.`,
-    ``,
-    `4. VERBINDLICHE FRAGETYP-REGELN FÜR DIESE SESSION`,
+    `AUFGABENPLAN (exakte Reihenfolge):`,
   ];
-
-  for (const tId of uniqueTypes) {
-    lines.push(...QUESTION_TYPE_STRICT_RULES[tId]);
-  }
-
-  lines.push(
-    ``,
-    `5. SCHRITT-FÜR-SCHRITT FRAGENPLAN (EXAKT IN DIESER REIHENFOLGE ABARBEITEN)`,
-    `Halte dich bei JEDER einzelnen Frage zwingend an den vorgegebenen Fragetyp, Themenblock und das exakte Konzept. Überspringe keine Frage und weiche nicht vom Thema ab:`,
-  );
 
   for (const q of questions) {
     lines.push(
-      `Frage ${q.index}: [${q.questionTypeLabel}] | Block: ${q.blockCode} (${q.blockTitle}) | Konzept: ${q.concept}`,
+      `${q.index}. [${QUESTION_TYPE_PLAN_TAG[q.questionType]}] ${q.blockCode}: ${q.concept}`,
     );
   }
-
-  lines.push(
-    ``,
-    `Bestätige diese Instruktionen NICHT separat. Starte jetzt sofort mit Frage 1.`,
-  );
 
   return lines.join('\n');
 }

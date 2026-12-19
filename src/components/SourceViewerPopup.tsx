@@ -42,8 +42,138 @@ interface HighlightBox {
   height: number;
 }
 
-const MIN_WIDTH = 420;
-const MIN_HEIGHT = 380;
+const MIN_WIDTH = 440;
+const MIN_HEIGHT = 360;
+
+interface FloatingBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Computes a sensible uniform default size & position (used when the screen is mostly full,
+ * e.g. Falllabor, Mindmap, or dense grids) or adapts cleanly into empty space below/beside
+ * the currently visible game content.
+ */
+function computeSmartDefaultBox(): FloatingBox {
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1440;
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
+  const margin = 16;
+
+  const headerRect =
+    typeof document !== 'undefined'
+      ? document.querySelector('header')?.getBoundingClientRect()
+      : null;
+  const headerBottom = headerRect
+    ? Math.max(48, Math.min(84, Math.ceil(headerRect.bottom)))
+    : 56;
+
+  const usableH = Math.max(320, vh - headerBottom - margin * 2);
+
+  // Generous uniform fallback size when the whole screen is actively used (e.g. Falllabor)
+  const uniformW = Math.min(820, Math.max(Math.min(560, vw - margin * 2), Math.round(vw * 0.54)));
+  const uniformH = Math.min(820, Math.max(Math.min(540, usableH), Math.round(usableH * 0.88)));
+  const uniformBox: FloatingBox = {
+    x: Math.max(margin, vw - uniformW - margin),
+    y: Math.max(headerBottom + 10, headerBottom + Math.round((vh - headerBottom - uniformH) / 2)),
+    w: Math.min(uniformW, Math.max(320, vw - margin * 2)),
+    h: Math.min(uniformH, Math.max(300, vh - headerBottom - margin * 2)),
+  };
+
+  if (typeof document === 'undefined' || vw < 768) {
+    return uniformBox;
+  }
+
+  // Measure actually occupied visible content inside the active same-origin module iframe (or <main>)
+  let contentLeft = vw;
+  let contentRight = 0;
+  let contentBottom = 0;
+  let foundVisibleContent = false;
+
+  const CONTENT_SELECTOR =
+    'h1, h2, h3, h4, p, button, input, textarea, select, table, canvas, svg, img, li, a, label, [role="button"], [role="radiogroup"], [role="tablist"]';
+
+  try {
+    const iframe = document.querySelector<HTMLIFrameElement>('main iframe');
+    const iframeRect = iframe?.getBoundingClientRect();
+    const isIframeVisible =
+      Boolean(iframe && iframe.offsetParent !== null && iframeRect && iframeRect.width > 120 && iframeRect.height > 120);
+
+    if (isIframeVisible && iframe && iframeRect && iframe.contentDocument?.body) {
+      const idoc = iframe.contentDocument;
+      const win = idoc.defaultView;
+      const nodes = idoc.body.querySelectorAll<HTMLElement>(CONTENT_SELECTOR);
+      for (let i = 0; i < nodes.length; i++) {
+        const el = nodes[i];
+        const r = el.getBoundingClientRect();
+        if (r.width < 6 || r.height < 6) continue;
+        if (r.bottom <= 2 || r.top >= iframeRect.height - 2) continue;
+        if (win) {
+          const cs = win.getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) {
+            continue;
+          }
+        }
+        const absLeft = iframeRect.left + r.left;
+        const absRight = iframeRect.left + r.right;
+        const absBottom = iframeRect.top + r.bottom;
+        if (absBottom > contentBottom) contentBottom = absBottom;
+        if (absLeft < contentLeft) contentLeft = absLeft;
+        if (absRight > contentRight) contentRight = absRight;
+        foundVisibleContent = true;
+      }
+    }
+  } catch {
+    // Ignore cross-frame access issues and fall back cleanly to uniform size
+  }
+
+  if (!foundVisibleContent || contentBottom < headerBottom + 60) {
+    return uniformBox;
+  }
+
+  // Add breathing room below card border/padding
+  const occupiedBottom = Math.min(vh, Math.ceil(contentBottom + 24));
+  const emptyBelow = vh - occupiedBottom - margin;
+
+  // Priority 1: Generous empty area underneath the active game card (e.g. Duell, Quiz, Sprint)
+  if (emptyBelow >= 340) {
+    const spanW = Math.max(0, contentRight - contentLeft);
+    const targetW =
+      spanW >= 640
+        ? Math.min(vw - margin * 2, Math.round(spanW + 32))
+        : Math.min(vw - margin * 2, Math.max(760, Math.round(vw * 0.84)));
+    const targetX =
+      spanW >= 640
+        ? Math.max(margin, Math.min(vw - targetW - margin, Math.round(contentLeft - 16)))
+        : Math.max(margin, Math.round((vw - targetW) / 2));
+
+    return {
+      x: targetX,
+      y: occupiedBottom,
+      w: targetW,
+      h: Math.max(MIN_HEIGHT, Math.min(vh - occupiedBottom - margin, emptyBelow)),
+    };
+  }
+
+  // Priority 2: Generous empty column to the right of the active game card
+  const occupiedRight = Math.min(vw, Math.ceil(contentRight + 24));
+  const emptyRight = vw - occupiedRight - margin;
+  if (emptyRight >= 480) {
+    const targetW = Math.min(860, emptyRight);
+    const targetH = Math.max(MIN_HEIGHT, vh - headerBottom - margin * 2);
+    return {
+      x: Math.max(margin, vw - targetW - margin),
+      y: headerBottom + margin,
+      w: targetW,
+      h: targetH,
+    };
+  }
+
+  // Fallback: Screen is actively filled (e.g. Falllabor, Mindmap) -> generous uniform size
+  return uniformBox;
+}
 
 export function SourceViewerPopup() {
   const navigate = useNavigate();
@@ -92,18 +222,7 @@ export function SourceViewerPopup() {
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
   );
-  const [box, setBox] = useState(() => {
-    const vw = typeof window !== 'undefined' ? window.innerWidth : 1440;
-    const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
-    const w = Math.min(700, Math.max(460, Math.round(vw * 0.5)));
-    const h = Math.min(780, Math.max(480, Math.round(vh * 0.82)));
-    return {
-      x: Math.max(16, vw - w - 24),
-      y: Math.max(64, Math.round((vh - h) / 2)),
-      w,
-      h,
-    };
-  });
+  const [box, setBox] = useState<FloatingBox>(() => computeSmartDefaultBox());
   const [interactionMode, setInteractionMode] = useState<'none' | 'drag' | 'resize'>('none');
   const dragOriginRef = useRef<{
     pointerX: number;
@@ -124,15 +243,19 @@ export function SourceViewerPopup() {
   } | null>(null);
   const renderSeqRef = useRef(0);
 
-  // Track desktop vs mobile breakpoint cleanly
+  // Track desktop vs mobile breakpoint cleanly without permanently shrinking box below usable size
   useEffect(() => {
     const onResize = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      setIsDesktop(vw >= 768);
+      const nowDesktop = vw >= 768;
+      setIsDesktop(nowDesktop);
+      if (!nowDesktop) return;
       setBox((prev) => {
-        const w = Math.min(prev.w, vw - 24);
-        const h = Math.min(prev.h, vh - 24);
+        const maxW = Math.max(320, vw - 24);
+        const maxH = Math.max(300, vh - 24);
+        const w = Math.min(maxW, Math.max(Math.min(MIN_WIDTH, maxW), prev.w));
+        const h = Math.min(maxH, Math.max(Math.min(MIN_HEIGHT, maxH), prev.h));
         const x = Math.min(Math.max(12, prev.x), Math.max(12, vw - w - 12));
         const y = Math.min(Math.max(12, prev.y), Math.max(12, vh - h - 12));
         return { x, y, w, h };
@@ -142,17 +265,31 @@ export function SourceViewerPopup() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Close on Escape
+  // Always open as smartly sized compact window adapting to empty screen space (or uniform size if full)
+  const prevOpenRef = useRef(false);
+  useEffect(() => {
+    if (isOpen && !prevOpenRef.current) {
+      setIsMaximized(false);
+      setBox(computeSmartDefaultBox());
+    }
+    prevOpenRef.current = isOpen;
+  }, [isOpen]);
+
+  // Exit PDF fullscreen first on Escape; close popup on Escape when in small window
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        closePopup();
+        if (isMaximized) {
+          setIsMaximized(false);
+        } else {
+          closePopup();
+        }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, closePopup]);
+  }, [isOpen, isMaximized, closePopup]);
 
   // Sync incoming lookup query & detected terms from game trigger
   useEffect(() => {
@@ -241,6 +378,35 @@ export function SourceViewerPopup() {
     [moduleSources, activeSourceId],
   );
 
+  const isPdfFullscreen = isMaximized && activeView === 'viewer' && moduleSources.length > 0;
+  const [stageSizeTick, setStageSizeTick] = useState(0);
+
+  // Re-render PDF/image crisply whenever the stage dimensions change (e.g. toggling fullscreen or resizing)
+  useEffect(() => {
+    if (!isOpen || activeView !== 'viewer') return;
+    const el = stageRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let lastW = el.clientWidth;
+    let lastH = el.clientHeight;
+    let timer: number | null = null;
+    const observer = new ResizeObserver(() => {
+      const nextW = el.clientWidth;
+      const nextH = el.clientHeight;
+      if (Math.abs(nextW - lastW) <= 6 && Math.abs(nextH - lastH) <= 6) return;
+      lastW = nextW;
+      lastH = nextH;
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        setStageSizeTick((t) => t + 1);
+      }, 60);
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (timer !== null) window.clearTimeout(timer);
+    };
+  }, [isOpen, activeView, isPdfFullscreen]);
+
   const activeHit = hasActiveSearchCriteria ? (searchHits[selectedHitIdx] ?? null) : null;
 
   // Load persisted rotation whenever active source or page changes
@@ -317,8 +483,15 @@ export function SourceViewerPopup() {
           const rotatedBaseW = isQuarterTurn ? naturalH : naturalW;
           const rotatedBaseH = isQuarterTurn ? naturalW : naturalH;
 
-          const stageWidth = Math.max(300, (stageRef.current?.clientWidth ?? 580) - 28);
-          const fitScale = stageWidth / rotatedBaseW;
+          const stagePad = isPdfFullscreen ? 16 : 28;
+          const stageWidth = Math.max(300, (stageRef.current?.clientWidth ?? 580) - stagePad);
+          const stageHeight = Math.max(260, (stageRef.current?.clientHeight ?? 580) - stagePad);
+          const isLandscape = rotatedBaseW > rotatedBaseH;
+          const fitScale = isPdfFullscreen
+            ? isLandscape
+              ? Math.min(stageWidth / rotatedBaseW, stageHeight / rotatedBaseH)
+              : Math.min(stageWidth, 1280) / rotatedBaseW
+            : Math.min(stageWidth, 1080) / rotatedBaseW;
           const finalScale = Math.max(0.2, Math.min(3.5, fitScale * zoom));
           const displayW = Math.max(1, Math.floor(rotatedBaseW * finalScale));
           const displayH = Math.max(1, Math.floor(rotatedBaseH * finalScale));
@@ -374,11 +547,18 @@ export function SourceViewerPopup() {
       const page = await pdfDoc.getPage(clampedPage);
       if (seq !== renderSeqRef.current) return;
 
-      const stageWidth = Math.max(300, (stageRef.current?.clientWidth ?? 580) - 28);
+      const stagePad = isPdfFullscreen ? 16 : 28;
+      const stageWidth = Math.max(300, (stageRef.current?.clientWidth ?? 580) - stagePad);
+      const stageHeight = Math.max(260, (stageRef.current?.clientHeight ?? 580) - stagePad);
       const totalRotation = (((page.rotate || 0) + pageRotation) % 360 + 360) % 360;
       const baseViewport = page.getViewport({ scale: 1, rotation: totalRotation });
-      const fitScale = stageWidth / baseViewport.width;
-      const finalScale = Math.max(0.45, Math.min(3.0, fitScale * zoom));
+      const isLandscape = baseViewport.width > baseViewport.height;
+      const fitScale = isPdfFullscreen
+        ? isLandscape
+          ? Math.min(stageWidth / baseViewport.width, stageHeight / baseViewport.height)
+          : Math.min(stageWidth, 1280) / baseViewport.width
+        : Math.min(stageWidth, 1080) / baseViewport.width;
+      const finalScale = Math.max(0.45, Math.min(3.2, fitScale * zoom));
       const viewport = page.getViewport({ scale: finalScale, rotation: totalRotation });
 
       const canvas = canvasRef.current;
@@ -479,11 +659,12 @@ export function SourceViewerPopup() {
     activeHit,
     activeQuery,
     selectedTerms,
+    isPdfFullscreen,
   ]);
 
   useEffect(() => {
     void renderCurrentPage();
-  }, [renderCurrentPage, box.w, isMaximized]);
+  }, [renderCurrentPage, box.w, isMaximized, stageSizeTick]);
 
   // Pointer drag & resize handlers
   const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -600,10 +781,10 @@ export function SourceViewerPopup() {
     activeSourceMeta &&
     !(activeSourceMeta.pagesText[currentPage - 1] || '').trim();
 
-  const windowStyle: React.CSSProperties = !isDesktop
-    ? { inset: '8px 8px 64px 8px' }
-    : isMaximized
-      ? { top: 16, left: 16, right: 16, bottom: 16 }
+  const windowStyle: React.CSSProperties = isMaximized
+    ? { inset: 0 }
+    : !isDesktop
+      ? { inset: '8px 8px 64px 8px' }
       : { left: box.x, top: box.y, width: box.w, height: box.h };
 
   return (
@@ -618,8 +799,8 @@ export function SourceViewerPopup() {
         />
       ) : null}
 
-      {/* Mobile backdrop */}
-      {!isDesktop ? (
+      {/* Mobile backdrop (only in compact mode) */}
+      {!isDesktop && !isMaximized ? (
         <div
           aria-hidden="true"
           onClick={closePopup}
@@ -631,9 +812,14 @@ export function SourceViewerPopup() {
         role="dialog"
         aria-label={`Originalquellen – ${mod.title}`}
         style={windowStyle}
-        className="fixed z-[60] flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.22)]"
+        className={`fixed flex flex-col overflow-hidden bg-white ${
+          isMaximized
+            ? 'z-[80] rounded-none border-0 shadow-none'
+            : 'z-[60] rounded-2xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.22)]'
+        }`}
       >
-        {/* Draggable Top Bar */}
+        {/* Draggable Top Bar (hidden in pure PDF fullscreen so only the PDF fills the screen) */}
+        {!isPdfFullscreen ? (
         <div
           onPointerDown={startDrag}
           className={`flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/95 px-3.5 py-2.5 select-none ${
@@ -691,17 +877,15 @@ export function SourceViewerPopup() {
               </button>
             </div>
 
-            {isDesktop ? (
-              <button
-                type="button"
-                onClick={() => setIsMaximized((v) => !v)}
-                aria-label={isMaximized ? 'Normale Fenstergrösse' : 'Fenster vergrössern'}
-                title={isMaximized ? 'Normale Fenstergrösse' : 'Vergrössern'}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 cursor-pointer"
-              >
-                {isMaximized ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-              </button>
-            ) : null}
+            <button
+              type="button"
+              onClick={() => setIsMaximized((v) => !v)}
+              aria-label={isMaximized ? 'Zurück zur kleinen Ansicht' : 'PDF im Vollbild öffnen'}
+              title={isMaximized ? 'Zurück zur kleinen Ansicht' : 'PDF im Vollbild öffnen'}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 cursor-pointer"
+            >
+              {isMaximized ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
 
             <button
               type="button"
@@ -714,6 +898,7 @@ export function SourceViewerPopup() {
             </button>
           </div>
         </div>
+        ) : null}
 
         {/* BODY: VIEWER MODE */}
         {activeView === 'viewer' ? (
@@ -764,10 +949,24 @@ export function SourceViewerPopup() {
               </div>
             </div>
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col">
-              {/* Search Box & Interactive Selectable Concept Chips */}
-              <div className="shrink-0 border-b border-slate-200 bg-white px-3.5 py-2.5">
-                <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
+            <div className="relative flex min-h-0 flex-1 flex-col">
+              {/* Search Box & Interactive Selectable Concept Chips (only in compact window) */}
+              {!isPdfFullscreen ? (
+              <div
+                className={`shrink-0 border-b border-slate-200 bg-white px-3.5 py-2 ${
+                  isDesktop && box.w >= 860 && availableTerms.length > 0
+                    ? 'flex items-start gap-3'
+                    : ''
+                }`}
+              >
+                <form
+                  onSubmit={handleSearchSubmit}
+                  className={`flex items-center gap-2 ${
+                    isDesktop && box.w >= 860 && availableTerms.length > 0
+                      ? 'w-[340px] shrink-0 pt-0.5'
+                      : ''
+                  }`}
+                >
                   <div className="relative flex-1">
                     <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                     <input
@@ -801,8 +1000,12 @@ export function SourceViewerPopup() {
 
                 {/* Selectable Concept Chips: choose exactly which terms from the current game to search */}
                 {availableTerms.length > 0 ? (
-                  <div className="mt-2.5 rounded-xl border border-slate-200 bg-slate-50/80 px-2.5 py-2">
-                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <div
+                    className={`rounded-xl border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 ${
+                      isDesktop && box.w >= 860 ? 'min-w-0 flex-1' : 'mt-2'
+                    }`}
+                  >
+                    <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                       <span className="font-semibold text-slate-700">
                         Begriffe aus dieser Aufgabe auswählen{' '}
                         <span className="font-mono-num font-medium text-slate-500">
@@ -865,8 +1068,10 @@ export function SourceViewerPopup() {
                   </div>
                 ) : null}
               </div>
+              ) : null}
 
-              {/* Compact Source + Hit + Page + Zoom Toolbar */}
+              {/* Compact Source + Hit + Page + Zoom Toolbar (only in compact window) */}
+              {!isPdfFullscreen ? (
               <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/90 px-3.5 py-2 text-xs">
                 {/* File Selector & Hit Stepper */}
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -1023,9 +1228,10 @@ export function SourceViewerPopup() {
                   </div>
                 </div>
               </div>
+              ) : null}
 
-              {/* Optional Collapsible Hits List Strip */}
-              {showHitsDrawer && hasActiveSearchCriteria && searchHits.length > 0 ? (
+              {/* Optional Collapsible Hits List Strip (only in compact window) */}
+              {!isPdfFullscreen && showHitsDrawer && hasActiveSearchCriteria && searchHits.length > 0 ? (
                 <div className="max-h-40 shrink-0 overflow-y-auto border-b border-slate-200 bg-slate-50 px-3 py-2">
                   <div className="flex flex-col gap-1.5">
                     {searchHits.map((hit, idx) => {
@@ -1079,32 +1285,164 @@ export function SourceViewerPopup() {
                 </div>
               ) : null}
 
+              {/* Floating Top-Right & Bottom-Center Minimal Controls in Pure PDF Fullscreen */}
+              {isPdfFullscreen ? (
+                <>
+                  <div className="fixed top-3 right-3 z-20 flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/92 p-1 shadow-lg backdrop-blur-md">
+                    <button
+                      type="button"
+                      onClick={() => setIsMaximized(false)}
+                      aria-label="Zurück zur kleinen Ansicht (Suche & Begriffe)"
+                      title="Zurück zur kleinen Ansicht (Esc)"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#005A9C] cursor-pointer"
+                    >
+                      <Minimize2 className="h-3.5 w-3.5" />
+                      <span>Verkleinern</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={closePopup}
+                      aria-label="Popup schliessen"
+                      title="Schliessen"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <div className="fixed bottom-3 left-1/2 z-20 flex max-w-[calc(100vw-24px)] -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/92 px-2.5 py-1.5 text-xs shadow-lg backdrop-blur-md">
+                    {hasActiveSearchCriteria && searchHits.length > 0 ? (
+                      <div className="flex items-center gap-1 border-r border-slate-200 pr-2">
+                        <button
+                          type="button"
+                          disabled={selectedHitIdx <= 0}
+                          onClick={() => jumpToHit(selectedHitIdx - 1)}
+                          aria-label="Vorheriger Treffer"
+                          className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                        >
+                          <ChevronLeft className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="px-1 font-mono-num text-[11px] font-semibold text-amber-900 whitespace-nowrap">
+                          Treffer {selectedHitIdx + 1}/{searchHits.length}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={selectedHitIdx >= searchHits.length - 1}
+                          onClick={() => jumpToHit(selectedHitIdx + 1)}
+                          aria-label="Nächster Treffer"
+                          className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                        >
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ) : null}
+
+                    {isPdfActive ? (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={currentPage <= 1}
+                          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                          aria-label="Vorherige Seite"
+                          className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                        >
+                          <ChevronLeft className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="min-w-[60px] text-center font-mono-num text-[11px] font-semibold text-slate-700">
+                          S. {currentPage}/{pageCount}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={currentPage >= pageCount}
+                          onClick={() => setCurrentPage((p) => Math.min(pageCount, p + 1))}
+                          aria-label="Nächste Seite"
+                          className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                        >
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ) : null}
+
+                    <div className="flex items-center gap-0.5 border-l border-slate-200 pl-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleRotate(-90)}
+                        aria-label="90° nach links drehen"
+                        title="90° nach links drehen"
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRotate(90)}
+                        aria-label="90° nach rechts drehen"
+                        title="90° nach rechts drehen"
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer"
+                      >
+                        <RotateCw className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-0.5 border-l border-slate-200 pl-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setZoom((z) => Math.max(0.6, Math.round((z - 0.15) * 100) / 100))}
+                        aria-label="Verkleinern"
+                        title="Verkleinern"
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer"
+                      >
+                        <ZoomOut className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setZoom(1.0)}
+                        title="Auf Vollbild zurücksetzen"
+                        className="h-7 min-w-[42px] rounded-md px-1 font-mono-num text-[11px] font-semibold text-slate-700 hover:bg-slate-200/70 cursor-pointer"
+                      >
+                        {Math.round(zoom * 100)}%
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setZoom((z) => Math.min(2.4, Math.round((z + 0.15) * 100) / 100))}
+                        aria-label="Vergrössern"
+                        title="Vergrössern"
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer"
+                      >
+                        <ZoomIn className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </>
+              ) : null}
+
               {/* Main Rendered PDF / Original Diagram Stage */}
               <div
                 ref={stageRef}
-                className="relative flex-1 overflow-auto bg-slate-100/90 p-3.5"
+                className={`relative flex-1 overflow-auto bg-slate-100/90 ${
+                  isPdfFullscreen ? 'p-2 pb-16' : 'p-3.5'
+                }`}
               >
-                {currentPageHasNoText ? (
+                {!isPdfFullscreen && currentPageHasNoText ? (
                   <div className="mb-2.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] text-slate-600">
                     Hinweis: Diese Seite enthält keinen maschinenlesbaren Text (z. B. reine Grafik oder Scan) – sie wird aber vollständig als Originalbild angezeigt.
                   </div>
                 ) : null}
 
                 {renderError ? (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
+                  <div className="mx-auto max-w-lg rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
                     {renderError}
                   </div>
                 ) : null}
 
-                <div className="flex justify-center">
-                  <div
-                    className="relative inline-block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm"
-                    style={
-                      canvasDims
-                        ? { width: canvasDims.width, height: canvasDims.height }
-                        : { minHeight: 320, minWidth: 260 }
-                    }
-                  >
+                <div
+                  className="relative mx-auto overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm"
+                  style={
+                    canvasDims
+                      ? { width: canvasDims.width, height: canvasDims.height }
+                      : { minHeight: 320, minWidth: 260 }
+                  }
+                >
                     <canvas ref={canvasRef} className="block" />
 
                     {/* Crisp Highlight Overlays for matched search terms */}
@@ -1133,7 +1471,6 @@ export function SourceViewerPopup() {
                         </div>
                       </div>
                     ) : null}
-                  </div>
                 </div>
               </div>
             </div>

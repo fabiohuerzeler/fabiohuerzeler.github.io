@@ -466,7 +466,10 @@ service cloud.firestore {
           )
         );
 
-      allow delete: if false;
+      allow delete: if isSignedIn()
+        && isValidId(userId)
+        && isOwner(userId)
+        && existing().uid == request.auth.uid;
 
       // Private Per-Module Cross-Device Saves (Master Gate verifies parent user exists)
       match /modules/{moduleId} {
@@ -509,7 +512,12 @@ service cloud.firestore {
           ])
           && existsAfter(/databases/$(database)/documents/users/$(userId));
 
-        allow delete: if false;
+        allow delete: if isSignedIn()
+          && isValidId(userId)
+          && isValidModuleId(moduleId)
+          && isOwner(userId)
+          && existing().uid == request.auth.uid
+          && exists(/databases/$(database)/documents/users/$(userId));
       }
 
       // Private Saved & Solved Live-Generator Exam Tasks (Master Gate verifies parent user exists)
@@ -636,7 +644,10 @@ service cloud.firestore {
           )
         );
 
-      allow delete: if false;
+      allow delete: if isSignedIn()
+        && isValidId(userId)
+        && isOwner(userId)
+        && existing().uid == request.auth.uid;
     }
 
     // Contact & Feedback Reports (Submitter sees own entries; verified admin reviews & resolves)

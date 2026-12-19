@@ -32,6 +32,7 @@ import {
   type TopicMasteryStore,
 } from '../utils/examTopicStats';
 import {
+  NOTEBOOKLM_PROMPT_CHAR_LIMIT,
   createNotebookLmSession,
   loadSavedNotebookLmSessions,
   persistNotebookLmSession,
@@ -677,9 +678,10 @@ export function ExamLiveGeneratorPanel({
           </div>
         </section>
 
-        {/* Section 2: 6 Fragetypen (Mehrfachauswahl + Rotation) & NotebookLM Prompt */}
+        {/* Section 2: 5 Fragetypen (Mehrfachauswahl + Rotation) & NotebookLM Prompt */}
         <section
           ref={generatorStageRef}
+          data-tour="generator-stage"
           aria-label="NotebookLM Prompt-Generator"
           className="scroll-mt-16 rounded-2xl border border-slate-200 bg-white p-5 xl:col-span-7"
         >
@@ -697,7 +699,7 @@ export function ExamLiveGeneratorPanel({
                   onClick={selectAllQuestionTypes}
                   className="font-semibold text-[#005A9C] hover:underline cursor-pointer"
                 >
-                  Alle 6 wählen
+                  Alle {EXAM_QUESTION_TYPES.length} wählen
                 </button>
               ) : null}
               {selectedQuestionTypes.length > 0 ? (
@@ -714,6 +716,7 @@ export function ExamLiveGeneratorPanel({
 
           <div
             role="group"
+            data-tour="generator-types"
             aria-label="Fragetypen auswählen (Mehrfachauswahl für Rotation möglich)"
             className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3"
           >
@@ -724,6 +727,7 @@ export function ExamLiveGeneratorPanel({
                 <button
                   key={spec.id}
                   type="button"
+                  data-tour-qtype={spec.shortLabel}
                   aria-pressed={isSelected}
                   onClick={() => toggleQuestionType(spec.id)}
                   className={`flex min-h-[78px] flex-col justify-between rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
@@ -788,6 +792,7 @@ export function ExamLiveGeneratorPanel({
                       key={lvl.id}
                       type="button"
                       role="radio"
+                      data-tour-difficulty={lvl.label}
                       aria-checked={isActive}
                       onClick={() => setDifficulty(lvl.id)}
                       className={`min-h-[32px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
@@ -862,6 +867,7 @@ export function ExamLiveGeneratorPanel({
 
             <button
               type="button"
+              data-tour="generator-build-btn"
               disabled={selectedQuestionTypes.length === 0}
               onClick={() => buildAndActivatePrompt({ autoCopy: true, recordNow: true })}
               className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-[#005A9C] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#004377] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 whitespace-nowrap cursor-pointer"
@@ -893,7 +899,7 @@ export function ExamLiveGeneratorPanel({
                     onClick={selectAllQuestionTypes}
                     className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg border border-[#005A9C]/30 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#005A9C] transition-colors hover:bg-[#005A9C]/5 whitespace-nowrap cursor-pointer"
                   >
-                    Alle 6 Fragetypen wählen
+                    Alle {EXAM_QUESTION_TYPES.length} Fragetypen wählen
                   </button>
                 </div>
               </div>
@@ -1001,9 +1007,21 @@ export function ExamLiveGeneratorPanel({
                   {/* Ready-to-Copy Strict Prompt Box */}
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-slate-800">
-                        Zwingender Prompt für NotebookLM
-                      </p>
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <p className="text-xs font-semibold text-slate-800">
+                          Zwingender Prompt für NotebookLM
+                        </p>
+                        <span
+                          className={`font-mono-num text-[11px] font-medium ${
+                            activeSession.promptText.length > NOTEBOOKLM_PROMPT_CHAR_LIMIT
+                              ? 'text-amber-700'
+                              : 'text-slate-500'
+                          }`}
+                        >
+                          {activeSession.promptText.length.toLocaleString('de-CH')} /{' '}
+                          {NOTEBOOKLM_PROMPT_CHAR_LIMIT.toLocaleString('de-CH')} Zeichen
+                        </span>
+                      </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"

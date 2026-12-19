@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Award, Cloud, Flame, TrendingUp } from 'lucide-react';
+import { ArrowRight, Award, Cloud, Compass, Flame, TrendingUp } from 'lucide-react';
 import { BADGES, MODULES, createEmptyModuleProgress } from '../data/modules';
+import { useGuidedTour } from '../context/GuidedTourContext';
 import { usePlatform } from '../context/PlatformContext';
 import { computeLevelProgress, computeOverallProgress } from '../utils/gamification';
 
 export function HubPage() {
   const { profile, setAuthModalOpen } = usePlatform();
+  const { startTour } = useGuidedTour();
   const overall = computeOverallProgress(profile.modules);
   const levelInfo = computeLevelProgress(profile.xp);
 
@@ -25,18 +27,29 @@ export function HubPage() {
           </p>
         </div>
 
-        {profile.isGuest ? (
-          <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            data-tour="start-tour-btn"
+            onClick={startTour}
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#005A9C] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#004377] whitespace-nowrap cursor-pointer"
+          >
+            <Compass className="h-4 w-4" />
+            <span>Rundgang starten</span>
+          </button>
+
+          {profile.isGuest ? (
             <button
               type="button"
+              data-tour="hub-save-progress"
               onClick={() => setAuthModalOpen(true)}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-[#005A9C] hover:text-[#005A9C]"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-[#005A9C] hover:text-[#005A9C] whitespace-nowrap cursor-pointer"
             >
               <Cloud className="h-4 w-4 text-[#005A9C]" />
               <span>Fortschritt sichern</span>
             </button>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </section>
 
       {/* 4-Column KPI Strip (Tabular Numerals, Zero-Pill Discipline) */}
@@ -138,7 +151,7 @@ export function HubPage() {
       </section>
 
       {/* Module Cards Grid (3 Columns on Desktop so all 6 modules sit cleanly in 2 rows) */}
-      <section aria-label="Lernmodule" className="mt-6">
+      <section aria-label="Lernmodule" data-tour="hub-modules" className="mt-6">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-base font-bold text-slate-900 sm:text-lg">Lernmodule</h2>
           <p className="text-xs text-slate-500">
@@ -147,7 +160,7 @@ export function HubPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {MODULES.map((mod) => {
+          {MODULES.map((mod, modIdx) => {
             const prog = profile.modules[mod.id] ?? createEmptyModuleProgress(mod.id);
             const hasStarted = prog.progressPct > 0 || prog.masteredCount > 0 || prog.correctCount > 0;
 
@@ -155,6 +168,8 @@ export function HubPage() {
               <Link
                 key={mod.id}
                 to={mod.route}
+                data-tour={modIdx === 0 ? 'hub-first-module' : undefined}
+                data-tour-module-card={mod.title}
                 className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-150 hover:border-slate-300 hover:shadow-md"
               >
                 {/* Clean 3px top module identity stripe */}

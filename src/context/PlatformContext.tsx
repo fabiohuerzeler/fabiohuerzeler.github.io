@@ -1,7 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  EmailAuthProvider,
   createUserWithEmailAndPassword,
+  deleteUser,
   onAuthStateChanged,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -85,6 +89,9 @@ export interface PlatformContextValue {
     displayName: string,
   ) => Promise<{ ok: boolean; error?: string }>;
   signOutUser: () => Promise<void>;
+  deleteAccount: (
+    passwordForReauth?: string,
+  ) => Promise<{ ok: boolean; requiresPasswordReauth?: boolean; error?: string }>;
   leaderboardAllTime: LeaderboardEntry[];
   leaderboardWeekly: LeaderboardEntry[];
   myAllTimeRank: number | null;
@@ -1094,6 +1101,158 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     });
   }, [flushCloudSync, pushToast]);
 
+  const deleteAccount = useCallback(
+    async (
+      passwordForReauth?: string,
+    ): Promise<{ ok: boolean; requiresPasswordReauth?: boolean; error?: string }> => {
+      const user = auth.currentUser;
+      if (!user) {
+        return { ok: false, error: 'Du bist aktuell nicht angemeldet.' };
+      }
+
+      if (syncTimerRef.current !== null) {
+        window.clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
+
+      const uid = user.uid;
+      const hasPasswordProvider = user.providerData.some((p) => p.providerId === 'password');
+      const hasGoogleProvider = user.providerData.some((p) => p.providerId === 'google.com');
+      const lastSignInMs = user.metadata.lastSignInTime ? Date.parse(user.metadata.lastSignInTime) : 0;
+      const isStaleSession = !lastSignInMs || Date.now() - lastSignInMs > 4 * 60 * 1000;
+
+      // Ensure fresh authentication BEFORE removing Firestore documents so a cancelled re-auth never leaves partial state
+      try {
+        if (passwordForReauth && user.email && hasPasswordProvider) {
+          const cred = EmailAuthProvider.credential(user.email, passwordForReauth);
+          await reauthenticateWithCredential(user, cred);
+        } else if (isStaleSession) {
+          if (hasGoogleProvider) {
+            await reauthenticateWithPopup(user, googleProvider);
+          } else if (hasPasswordProvider) {
+            return {
+              ok: false,
+              requiresPasswordReauth: true,
+              error: 'Zur Sicherheit braucht es kurz dein Passwort, bevor der Account gelöscht wird.',
+            };
+          }
+        }
+      } catch (error) {
+        const code = (error as { code?: string })?.code || '';
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          return { ok: false, error: 'Bestätigung über Google wurde abgebrochen.' };
+        }
+        return {
+          ok: false,
+          requiresPasswordReauth: hasPasswordProvider && !hasGoogleProvider,
+          error: mapAuthError(error),
+        };
+      }
+
+      // 1. Delete subcollection documents while parent users/{uid} document still exists
+      try {
+        const [modulesSnap, tasksSnap] = await Promise.all([
+          getDocs(query(collection(db, 'users', uid, 'modules'), where('uid', '==', uid))).catch(
+            () => null,
+          ),
+          getDocs(query(collection(db, 'users', uid, 'liveExamTasks'), where('uid', '==', uid))).catch(
+            () => null,
+          ),
+        ]);
+
+        const subDocs = [
+          ...(modulesSnap ? modulesSnap.docs : []),
+          ...(tasksSnap ? tasksSnap.docs : []),
+        ];
+
+        for (let i = 0; i < subDocs.length; i += 400) {
+          const batch = writeBatch(db);
+          for (const d of subDocs.slice(i, i + 400)) {
+            batch.delete(d.ref);
+          }
+          await batch.commit();
+        }
+
+        // 2. Delete leaderboard projection & user root document
+        const [userSnap, lbSnap] = await Promise.all([
+          getDoc(doc(db, 'users', uid)).catch(() => null),
+          getDoc(doc(db, 'leaderboard', uid)).catch(() => null),
+        ]);
+
+        if (userSnap?.exists() || lbSnap?.exists()) {
+          const rootBatch = writeBatch(db);
+          if (lbSnap?.exists()) {
+            rootBatch.delete(doc(db, 'leaderboard', uid));
+          }
+          if (userSnap?.exists()) {
+            rootBatch.delete(doc(db, 'users', uid));
+          }
+          await rootBatch.commit();
+        }
+      } catch (error) {
+        try {
+          handleFirestoreError(error, OperationType.DELETE, `users/${uid}`);
+        } catch {
+          // Structured error logged
+        }
+        return {
+          ok: false,
+          error: 'Cloud-Daten konnten nicht gelöscht werden. Bitte versuche es erneut.',
+        };
+      }
+
+      // 3. Delete Firebase Auth account
+      try {
+        await deleteUser(user);
+      } catch (error) {
+        const code = (error as { code?: string })?.code || '';
+        if (code === 'auth/requires-recent-login') {
+          if (hasGoogleProvider) {
+            try {
+              await reauthenticateWithPopup(user, googleProvider);
+              await deleteUser(user);
+            } catch (reauthErr) {
+              return { ok: false, error: mapAuthError(reauthErr) };
+            }
+          } else {
+            return {
+              ok: false,
+              requiresPasswordReauth: true,
+              error: 'Bitte gib zur Bestätigung kurz dein Passwort ein.',
+            };
+          }
+        } else {
+          return { ok: false, error: mapAuthError(error) };
+        }
+      }
+
+      // 4. Reset local platform profile state cleanly back to guest mode
+      cloudSnapshotRef.current = null;
+      dirtyModulesRef.current.clear();
+      try {
+        window.localStorage.removeItem(PROFILE_STORAGE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+      const cleanGuest = buildInitialGuestProfile();
+      setProfile(cleanGuest);
+      profileRef.current = cleanGuest;
+      setSyncStatus('local');
+      setLeaderboardAllTime([]);
+      setLeaderboardWeekly([]);
+      setMyAllTimeRank(null);
+      setMyWeeklyRank(null);
+
+      pushToast({
+        title: 'Account dauerhaft gelöscht',
+        detail: 'Dein Konto und alle Cloud-Daten wurden vollständig entfernt.',
+        tone: 'success',
+      });
+      return { ok: true };
+    },
+    [pushToast],
+  );
+
   const refreshLeaderboard = useCallback(async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
@@ -1279,6 +1438,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       signInWithEmail,
       registerWithEmail,
       signOutUser,
+      deleteAccount,
       leaderboardAllTime,
       leaderboardWeekly,
       myAllTimeRank,
@@ -1308,6 +1468,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       signInWithEmail,
       registerWithEmail,
       signOutUser,
+      deleteAccount,
       leaderboardAllTime,
       leaderboardWeekly,
       myAllTimeRank,

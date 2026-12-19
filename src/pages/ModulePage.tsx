@@ -319,6 +319,7 @@ export function ModulePage({ moduleId }: ModulePageProps) {
             <button
               type="button"
               role="tab"
+              data-tour="module-modes-tab"
               aria-selected={overviewSection === 'modes'}
               onClick={() => setOverviewSection('modes')}
               className={`relative inline-flex min-h-[42px] items-center gap-2 px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
@@ -333,6 +334,7 @@ export function ModulePage({ moduleId }: ModulePageProps) {
             <button
               type="button"
               role="tab"
+              data-tour="module-sources-tab"
               aria-selected={overviewSection === 'sources'}
               onClick={() => setOverviewSection('sources')}
               className={`relative inline-flex min-h-[42px] items-center gap-2 px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
@@ -350,7 +352,11 @@ export function ModulePage({ moduleId }: ModulePageProps) {
           </div>
 
           {overviewSection === 'sources' ? (
-            <section aria-label="Originalquellen hochladen" className="mt-5 max-w-4xl">
+            <section
+              aria-label="Originalquellen hochladen"
+              data-tour="module-sources-panel"
+              className="mt-5 max-w-4xl"
+            >
               <ModuleSourcesPanel
                 moduleId={mod.id}
                 onOpenSource={(sourceId) => openSourcePreview(mod.id, sourceId)}

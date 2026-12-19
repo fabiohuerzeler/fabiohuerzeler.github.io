@@ -5,8 +5,7 @@ export type ExamQuestionTypeId =
   | 'kprim'
   | 'cloze'
   | 'single_tf'
-  | 'open_explain'
-  | 'dropdown_match';
+  | 'open_explain';
 
 export type ExamDifficulty = 'leicht' | 'mittel' | 'schwer';
 
@@ -154,32 +153,12 @@ export interface LiveOpenExplainQuestion {
   sourceHint: string;
 }
 
-export interface LiveDropdownMatchQuestion {
-  id: string;
-  moduleId: ModuleId;
-  blockId: string;
-  matchedBlockId?: string;
-  matchedConcept?: string;
-  difficulty?: ExamDifficulty;
-  questionType: 'dropdown_match';
-  conceptFocus: string;
-  prompt: string;
-  options: string[];
-  rows: Array<{
-    statement: string;
-    correctOption: string;
-    explanation: string;
-  }>;
-  sourceHint: string;
-}
-
 export type LiveExamQuestion =
   | LiveAtypQuestion
   | LiveKprimQuestion
   | LiveClozeQuestion
   | LiveSingleTfQuestion
-  | LiveOpenExplainQuestion
-  | LiveDropdownMatchQuestion;
+  | LiveOpenExplainQuestion;
 
 export interface OpenEvalFeedback {
   scorePct: number;
@@ -214,10 +193,6 @@ export type UserAnswerSnapshot =
       kind: 'open_explain';
       text: string;
       feedback: OpenEvalFeedback;
-    }
-  | {
-      kind: 'dropdown_match';
-      choices: Record<string, string>;
     };
 
 export interface SavedTaskAttempt {
@@ -277,82 +252,66 @@ export const EXAM_QUESTION_TYPES: ExamQuestionTypeSpec[] = [
   {
     id: 'kprim',
     order: '02',
-    label: 'Kprim (4 Aussagen, je Richtig/Falsch)',
-    shortLabel: 'Kprim (4 R/F)',
-    examFormat: '4 Aussagen · Richtig / Falsch',
-    scoringHint: '4/4 = 1 Pkt. · 3/4 = 0.5 Pkt. · ≤2/4 = 0 Pkt.',
+    label: 'Kprim (Mehrfachauswahl · 4 Endungen)',
+    shortLabel: 'Kprim (Mehrfachauswahl)',
+    examFormat: 'Mehrfachauswahl · 4 Endungen',
+    scoringHint: 'Alle richtigen Endungen ankreuzen',
     summary:
-      'Vier einzelne fachliche Aussagen zu einem Thema werden unabhängig als «Richtig» oder «Falsch» bewertet – nach dem ZHAW-Kprim-Bewertungsschlüssel.',
+      'Ein fester Satzstamm oben («Kreuze alle richtigen Aussagen an: …») und vier Satzendungen als Mehrfachauswahl – alle zutreffenden Aussagen werden angekreuzt.',
     structureOutline: [
-      'Gemeinsamer Themenkontext aus dem gewählten Prüfungsblock',
-      '4 nummerierte Einzelaussagen mit je Richtig/Falsch-Wahl',
-      'Auswertung nach ZHAW-Schema inkl. Erklärung pro Aussage',
+      'Fester, offener Satzstamm oben («Kreuze alle richtigen Aussagen an: Bei …»)',
+      '4 Satzendungen («… …») als native Mehrfachauswahl-Optionen',
+      'Realistische Mischung aus richtigen und falschen Endungen',
     ],
-    prefetchNote: 'Live-Einzelfrage · nächste Aufgabe wird im Hintergrund vorgeladen',
+    prefetchNote: 'Als native Mehrfachauswahl-Karte mit festem Stamm für NotebookLM',
   },
   {
     id: 'cloze',
     order: '03',
-    label: 'Lückentext (mehrere Lücken)',
-    shortLabel: 'Lückentext',
-    examFormat: '3–5 Lücken · Text / Wortbank',
-    scoringHint: 'Auswertung pro Lücke inkl. Synonyme',
+    label: 'Lückentext (1 Lücke pro Karte)',
+    shortLabel: 'Lückentext (1 Lücke)',
+    examFormat: '1 Lücke · präziser Fachbegriff',
+    scoringHint: '1 zentrale Begriffs-Lücke pro Karte',
     summary:
-      'Ein zusammenhängender fachlicher Text mit mehreren Lücken zum freien Ausfüllen oder direkten Zuordnen aus der gemischten Wortbank.',
+      'Ein kurzer, prüfungsnaher Fachtext mit genau einer zentralen Begriffs-Lücke – exakt passend für NotebookLMs natives Lückentext-Format.',
     structureOutline: [
-      'Prüfungsnaher Fachtext mit mehreren gezielten Begriffs-Lücken',
-      'Wahlweise direkt eintippen oder per Klick aus der Wortbank zuordnen',
-      'Begriffsgenaue Auswertung je Lücke mit Erklärung',
+      '1–3 prüfungsrelevante Sätze mit exakt 1 Lücke (_____)',
+      'Gesuchter Fachbegriff stammt eindeutig aus dem Skript',
+      'Keine Mehrfach-Lücken pro Karte',
     ],
-    prefetchNote: 'Live-Einzelfrage · nächste Aufgabe wird im Hintergrund vorgeladen',
+    prefetchNote: 'Exakt 1 Lücke pro Karte für NotebookLM',
   },
   {
     id: 'single_tf',
     order: '04',
-    label: 'Einzel-Aussage Richtig/Falsch',
+    label: 'Einzel-R/F (2 Optionen: Richtig / Falsch)',
     shortLabel: 'Einzel-R/F',
-    examFormat: '1 Aussage · Richtig / Falsch',
-    scoringHint: 'Direkte Einschätzung + Erklärung',
+    examFormat: '1 Karte · Richtig / Falsch',
+    scoringHint: 'Single-Choice mit 2 Optionen',
     summary:
-      'Eine präzise fachliche Aussage wird direkt als «Richtig» oder «Falsch» eingeschätzt – mit unmittelbarer fachlicher Erklärung danach.',
+      'Eine präzise fachliche Aussage als Single-Choice-Karte mit exakt zwei klickbaren Optionen («Richtig» / «Falsch») und unmittelbarer Begründung.',
     structureOutline: [
-      'Eine fokussierte, prüfungsrelevante Einzelaussage (50/50 balanciert)',
-      'Schnelle Entscheidung: Richtig oder Falsch',
+      '1 fokussierte, prüfungsrelevante Fachaussage',
+      'Exakt 2 Antwortoptionen: «Richtig» oder «Falsch»',
       'Prägnante Erklärung inkl. Korrektur bei falscher Aussage',
     ],
-    prefetchNote: 'Live-Einzelfrage · nächste Aufgabe wird im Hintergrund vorgeladen',
+    prefetchNote: 'Als 2-Optionen-Single-Choice-Karte für NotebookLM',
   },
   {
     id: 'open_explain',
     order: '05',
-    label: 'Offene Erklärfrage',
+    label: 'Offene Erklärfrage (Freitext)',
     shortLabel: 'Offene Frage',
-    examFormat: 'Freitext + strukturiertes Feedback',
-    scoringHint: 'Feedback: was sitzt · was fehlt noch',
+    examFormat: 'Freitext + Kernpunkte',
+    scoringHint: 'Musterlösung mit 3–4 Kernpunkten',
     summary:
-      'Eine offene Frage zum freien Erklären eines Konzepts oder Zusammenhangs mit anschliessendem strukturiertem Feedback (was sitzt, was fehlt noch, Musterlösung).',
+      'Eine offene Frage zum freien Erklären oder Abgrenzen eines Konzepts in 3–5 Sätzen mit anschliessendem Abgleich gegen die Skript-Kernpunkte.',
     structureOutline: [
-      'Prüfungsnahe Erklär- oder Abgrenzungsfrage mit optionalem Fokushinweis',
-      'Freitextfeld für deine eigene Erklärung',
-      'Strukturierte Rückmeldung (was sitzt, was fehlt noch) & Musterlösung',
+      'Prüfungsnahe Erklär-, Abgrenzungs- oder Fallanwendungsfrage',
+      'Freitextantwort in 3–5 Sätzen',
+      'Auswertung gegen 3–4 fachliche Kernpunkte & Musterlösung',
     ],
-    prefetchNote: 'Live-Einzelfrage · strukturiertes KI-Feedback nach dem Absenden',
-  },
-  {
-    id: 'dropdown_match',
-    order: '06',
-    label: 'Dropdown-Zuordnung (5–8 Aussagen)',
-    shortLabel: 'Dropdown (5–8)',
-    examFormat: '5–8 Aussagen × Dropdown-Menü',
-    scoringHint: 'Einzelauswertung pro Zeile',
-    summary:
-      'Fünf bis acht Aussagen untereinander mit je einem Dropdown-Menü zur Zuordnung – analog zu deinen AMDP- und ICD-Apps.',
-    structureOutline: [
-      '5–8 eigenständige Aussagen oder Beispiele untereinander',
-      'Pro Aussage ein Dropdown-Menü mit gemischten Zieloptionen',
-      'Zeilenweise Auswertung mit kurzer Begründung pro Zuordnung',
-    ],
-    prefetchNote: 'Live-Einzelfrage · nächste Aufgabe wird im Hintergrund vorgeladen',
+    prefetchNote: 'Natives Freitext-Format in NotebookLM',
   },
 ];
 

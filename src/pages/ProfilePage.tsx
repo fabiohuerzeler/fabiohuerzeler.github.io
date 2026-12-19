@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Download, LogOut, Upload } from 'lucide-react';
+import { AlertTriangle, Check, Download, LogOut, Trash2, Upload } from 'lucide-react';
 import { BadgeIcon, TIER_STYLES } from '../components/BadgeIcon';
 import {
   BADGES,
@@ -19,6 +19,7 @@ export function ProfilePage() {
     updateDisplayName,
     setAuthModalOpen,
     signOutUser,
+    deleteAccount,
     exportBackupJson,
     importBackupJson,
   } = usePlatform();
@@ -26,6 +27,11 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [needsDeletePassword, setNeedsDeletePassword] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -69,6 +75,34 @@ export function ProfilePage() {
     } finally {
       e.target.value = '';
     }
+  };
+
+  const handleConfirmDeleteAccount = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setDeleteError(null);
+    setDeletingAccount(true);
+    const res = await deleteAccount(needsDeletePassword ? deletePassword : undefined);
+    setDeletingAccount(false);
+    if (res.ok) {
+      setConfirmDeleteOpen(false);
+      setDeletePassword('');
+      setNeedsDeletePassword(false);
+      setDeleteError(null);
+      return;
+    }
+    if (res.requiresPasswordReauth) {
+      setNeedsDeletePassword(true);
+    }
+    if (res.error) {
+      setDeleteError(res.error);
+    }
+  };
+
+  const resetDeleteDialog = () => {
+    setConfirmDeleteOpen(false);
+    setDeletePassword('');
+    setNeedsDeletePassword(false);
+    setDeleteError(null);
   };
 
   return (
@@ -430,6 +464,7 @@ export function ProfilePage() {
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <button
             type="button"
+            data-tour="profile-backup-btn"
             onClick={handleExport}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
           >
@@ -452,6 +487,113 @@ export function ProfilePage() {
             className="hidden"
           />
         </div>
+      </section>
+
+      {/* Self-Service Account Deletion & Privacy Control */}
+      <section
+        data-tour="profile-delete-account"
+        className={`mt-6 rounded-2xl border bg-white p-5 ${
+          profile.isGuest ? 'border-slate-200' : 'border-rose-200/90'
+        }`}
+      >
+        {profile.isGuest ? (
+          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">Account &amp; Datenschutz</h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                Du nutzt die App aktuell ohne Account im Gast-Modus – es werden keine persönlichen Daten auf einem Server gespeichert und keine E-Mails verschickt. Falls du später einen Account erstellst, kannst du ihn genau hier jederzeit mit einem Klick vollständig löschen.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">Account &amp; Cloud-Daten löschen</h2>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Du kannst dein Konto jederzeit dauerhaft löschen. Dein Profil, dein Ranglisten-Eintrag, deine Cloud-Spielstände und deine Anmeldedaten werden sofort entfernt. Lokal im Browser gespeicherte PDFs bleiben auf deinem Gerät unberührt.
+                </p>
+              </div>
+              {!confirmDeleteOpen ? (
+                <button
+                  type="button"
+                  data-tour="profile-delete-btn"
+                  onClick={() => {
+                    setConfirmDeleteOpen(true);
+                    setDeleteError(null);
+                  }}
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-800 transition-colors hover:bg-rose-100 whitespace-nowrap cursor-pointer"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  <span>Account löschen</span>
+                </button>
+              ) : null}
+            </div>
+
+            {confirmDeleteOpen ? (
+              <form
+                onSubmit={(e) => void handleConfirmDeleteAccount(e)}
+                className="mt-4 rounded-xl border border-rose-200 bg-rose-50/70 p-4"
+              >
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-rose-900">
+                      Account wirklich dauerhaft löschen?
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-rose-800">
+                      Diese Aktion kann nicht rückgängig gemacht werden. Falls du deinen Lernstand vorher lokal sichern möchtest, nutze oben zuerst «Backup exportieren».
+                    </p>
+                  </div>
+                </div>
+
+                {needsDeletePassword ? (
+                  <div className="mt-3">
+                    <label
+                      htmlFor="delete-account-password"
+                      className="block text-xs font-semibold text-slate-800"
+                    >
+                      Passwort zur Bestätigung
+                    </label>
+                    <input
+                      id="delete-account-password"
+                      type="password"
+                      required
+                      autoComplete="current-password"
+                      value={deletePassword}
+                      onChange={(e) => setDeletePassword(e.target.value)}
+                      placeholder="Dein aktuelles Passwort"
+                      className="mt-1.5 min-h-[42px] w-full max-w-sm rounded-xl border border-rose-300 bg-white px-3.5 text-sm text-slate-900 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                    />
+                  </div>
+                ) : null}
+
+                {deleteError ? (
+                  <p className="mt-2.5 text-xs font-medium text-rose-700">{deleteError}</p>
+                ) : null}
+
+                <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="submit"
+                    disabled={deletingAccount || (needsDeletePassword && deletePassword.length < 1)}
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-rose-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-800 disabled:opacity-50 whitespace-nowrap cursor-pointer"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    <span>{deletingAccount ? 'Wird gelöscht …' : 'Endgültig löschen'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deletingAccount}
+                    onClick={resetDeleteDialog}
+                    className="inline-flex min-h-[42px] items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 whitespace-nowrap cursor-pointer"
+                  >
+                    Abbrechen
+                  </button>
+                </div>
+              </form>
+            ) : null}
+          </div>
+        )}
       </section>
     </div>
   );
