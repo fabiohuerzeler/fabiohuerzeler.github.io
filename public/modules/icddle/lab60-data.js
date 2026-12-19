@@ -1,4 +1,4 @@
-/* Auto-generated from KP1 ZHAW ICDdle Diagnose-Labor 60 Fälle */
+/* Auto-generated from KP1 ZHAW ICDdle Diagnose-Labor 61 Fälle */
 window.ICDDLE_LAB60 = {
   "GROUPS": [
     {
@@ -51,7 +51,7 @@ window.ICDDLE_LAB60 = {
     },
     {
       "id": "sch",
-      "name": "Schizophrenie (F20)",
+      "name": "Schizophrenie & Schizotype Störung (F20–F21)",
       "block": "Block 4",
       "color": "#059669"
     },
@@ -459,6 +459,13 @@ window.ICDDLE_LAB60 = {
       "id": "F20.3",
       "code": "F20.3",
       "name": "Undifferenzierte Schizophrenie",
+      "group": "sch",
+      "level": "erscheinungsbild"
+    },
+    {
+      "id": "F21",
+      "code": "F21",
+      "name": "Schizotype Störung",
       "group": "sch",
       "level": "erscheinungsbild"
     },
@@ -4419,6 +4426,53 @@ window.ICDDLE_LAB60 = {
           ],
           "correct": 1,
           "expl": "Bei Demenz überwiegen annähernd richtige Antworten, Betroffene versuchen Defizite zu verbergen, arbeiten meist gut mit und zeigen gestörte Orientierung sowie Visuokonstruktion (Uhren-Test) – bei Spätdepression dagegen «Weiss-nicht»-Antworten, Klagen über Defizite und intakte Orientierung/Visuokonstruktion."
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "targetIds": [
+        "F21"
+      ],
+      "block": "Block 4 · Schizophrenie & Schizotype Störung",
+      "title": "Herr M. (29) – «Seit drei Jahren exzentrisch, magisches Denken und flüchtige Illusionen ohne Vollbild einer Schizophrenie»",
+      "level": "erscheinungsbild",
+      "criteriaKey": null,
+      "metCriteria": [],
+      "vignette": "Herr M., 29 Jahre, lebt zurückgezogen ohne enge Freundschaften und fällt seinem Umfeld seit über drei Jahren durch ein konstant exzentrisches Erscheinungsbild und eigenartiges Verhalten auf. Im Gespräch wirkt sein Affekt auffallend kalt, unnahbar und teils inadäquat; seine Sprache ist vage, metaphorisch und umständlich, ohne jedoch völlig zerfahren zu sein. Er berichtet von ausgeprägtem magischem Denken und Aberglauben (er sei überzeugt, mit bestimmten Zahlenkombinationen und Ritualen das Wetter und Gedanken von Passantinnen und Passanten subtil beeinflussen zu können) sowie von wiederkehrenden ungewöhnlichen Wahrnehmungserlebnissen wie Körperillusionen und flüchtigen, schattenhaften Erscheinungen im Augenwinkel. Hinzu kommen anhaltendes Misstrauen und Beziehungsideen, dass Fremde im Tram über ihn tuscheln. Eindeutige schizophrene Kernsymptome wie anhaltende kommentierende Stimmen, fixierter bizarrer Wahn oder Ich-Störungen über einen Monat sind jedoch zu keinem Zeitpunkt aufgetreten.",
+      "evidence": [
+        "seit über drei Jahren durch ein konstant exzentrisches Erscheinungsbild und eigenartiges Verhalten",
+        "Affekt auffallend kalt, unnahbar und teils inadäquat",
+        "Sprache ist vage, metaphorisch und umständlich, ohne jedoch völlig zerfahren zu sein",
+        "ausgeprägtem magischem Denken und Aberglauben",
+        "ungewöhnlichen Wahrnehmungserlebnissen wie Körperillusionen und flüchtigen, schattenhaften Erscheinungen",
+        "anhaltendes Misstrauen und Beziehungsideen",
+        "Eindeutige schizophrene Kernsymptome wie anhaltende kommentierende Stimmen, fixierter bizarrer Wahn oder Ich-Störungen über einen Monat sind jedoch zu keinem Zeitpunkt aufgetreten"
+      ],
+      "hint": "Über mindestens 2 Jahre anhaltende Exzentrik, magisches Denken, ungewöhnliche Wahrnehmungen, vage Sprache und kalter Affekt – aber nie volle Kriterien einer Schizophrenie (F20).",
+      "summaryNote": "Typisches klinisches Erscheinungsbild der Schizotypen Störung (F21): mindestens 2 Jahre (kontinuierlich oder episodisch) exzentrisches Verhalten sowie Anomalien des Denkens (magisches Denken, Beziehungsideen, vage/metaphorische Sprache), der Wahrnehmung (Illusionen, Depersonalisation) und der Stimmung (kalter/inadäquater Affekt), ohne dass jemals die Kriterien einer Schizophrenie (F20) erfüllt sind.",
+      "deepening": [
+        {
+          "q": "Wie unterscheidet sich die klassifikatorische Einordnung der Schizotypen Störung zwischen ICD-10 (und ICD-11) einerseits und dem DSM-5 andererseits?",
+          "options": [
+            "In ICD-10 (F21) und ICD-11 (6A22) steht sie im Schizophrenie-Spektrum (F2), im DSM-5 dagegen als schizotypische Persönlichkeitsstörung in Cluster A.",
+            "In der ICD-10 steht sie unter F60.8 bei den Persönlichkeitsstörungen, im DSM-5 dagegen bei den Angststörungen.",
+            "In beiden Systemen ist sie eine Unterform der paranoiden Schizophrenie (F20.0).",
+            "Sie existiert ausschliesslich im DSM-5 und wurde in der ICD-10 nicht aufgenommen."
+          ],
+          "correct": 0,
+          "expl": "In der ICD-10 (F21) und ICD-11 (6A22) wird die Schizotype Störung aufgrund genetischer und phänomenologischer Nähe im Schizophrenie-Spektrum eingeordnet; im DSM-5 zählt sie als schizotypische Persönlichkeitsstörung zu Cluster A («sonderbar, exzentrisch»)."
+        },
+        {
+          "q": "Welches zentrale Kriterium grenzt die Schizotype Störung (F21) sowohl von der Schizophrenie (F20) als auch von der Schizoiden Persönlichkeitsstörung (F60.1) ab?",
+          "options": [
+            "Gegenüber F20 fehlen eindeutige schizophrene Kernsymptome über ≥ 1 Monat; gegenüber F60.1 liegen zusätzlich magisches Denken, Exzentrik und ungewöhnliche Wahrnehmungen vor.",
+            "F21 dauert höchstens 2 Wochen und bildet sich danach stets vollständig zurück.",
+            "F21 tritt ausschliesslich im höheren Lebensalter (> 65 Jahre) gemeinsam mit Gedächtnisabbau auf.",
+            "Bei F21 stehen ausschliesslich schwere Depressionen und Panikattacken im Vordergrund."
+          ],
+          "correct": 0,
+          "expl": "Bei F21 werden niemals die vollen Kriterien einer Schizophrenie (F20) erfüllt; von der Schizoiden Persönlichkeitsstörung (F60.1) unterscheidet sich F21 durch kognitive und wahrnehmungsbezogene Verzerrungen (magisches Denken, Illusionen, Beziehungsideen, exzentrische Sprache) über ≥ 2 Jahre."
         }
       ]
     }
