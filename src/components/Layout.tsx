@@ -77,7 +77,19 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
   }, [location.pathname, closeBarImmediate]);
 
   const handleModuleNavClick = () => {
-    // Always open/pin (or toggle closed if already pinned) when clicking «Module» — never snap shut on first click
+    if (!isModuleRoute) {
+      let targetRoute = MODULES[0]?.route ?? '/amdpdle';
+      try {
+        const saved = localStorage.getItem('psychdle_last_module_route_v1');
+        if (saved && MODULE_PATHS.includes(saved)) {
+          targetRoute = saved;
+        }
+      } catch {}
+      closeBarImmediate();
+      navigate(targetRoute);
+      return;
+    }
+    // Already inside a module: open/pin (or toggle closed if already pinned) the switcher dropdown/sheet
     handleTriggerClick();
   };
 
@@ -260,7 +272,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
             : 'sticky top-0'
         }`}
       >
-        <div className="mx-auto flex h-13 w-full max-w-[1920px] items-center justify-between gap-4 px-4 sm:gap-8 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-13 w-full items-center justify-between gap-4 px-4 sm:gap-8 sm:px-6 lg:px-8">
           {/* Zone 1: Contextual Brand Lockup (Active Module Emoji + Title -> Module Overview; Psychdle Psi-Tile -> Hub) */}
           {activeModule ? (
             <button
@@ -402,10 +414,10 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
           }}
           onPointerDown={() => markInsideInteraction()}
           aria-hidden={!isOpen}
-          className={`hidden md:grid md:absolute md:inset-x-0 md:top-full md:z-40 transition-[grid-template-rows,opacity,visibility] duration-200 ease-out ${
+          className={`hidden md:grid md:absolute md:inset-x-0 md:top-full md:z-40 ${
             isOpen
-              ? 'grid-rows-[1fr] opacity-100 visible'
-              : 'grid-rows-[0fr] opacity-0 invisible pointer-events-none'
+              ? 'grid-rows-[1fr] opacity-100 visible transition-[grid-template-rows,opacity,visibility] duration-150 ease-out'
+              : 'grid-rows-[0fr] opacity-0 invisible pointer-events-none transition-none'
           }`}
         >
           <div
@@ -415,7 +427,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
           >
             <div>
             {/* Row 1: Balanced 3-Zone Bar (Subtle subtitle/spacer left · All 6 Modules centered directly under «Module» · Progress/XP right) */}
-            <div className="mx-auto flex w-full max-w-[1920px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 lg:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:gap-4">
+            <div className="mx-auto flex w-full flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 lg:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:gap-4">
               <div className="hidden min-w-0 items-center gap-2 xl:flex xl:justify-self-start">
                 {activeModule ? (
                   <span className="hidden text-xs font-medium text-slate-500 2xl:inline truncate">
@@ -494,7 +506,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
           {/* Row 2: Training Tabs for the Active Module (click-only selection) */}
           {activeModule ? (
             <div className="border-t border-slate-100">
-              <div className="mx-auto w-full max-w-[1920px] overflow-x-auto px-4 py-1 sm:px-6 lg:px-8">
+              <div className="mx-auto w-full overflow-x-auto px-4 py-1 sm:px-6 lg:px-8">
                 <nav
                   aria-label={`Trainingsbereiche in ${activeModule.title}`}
                   className="mx-auto flex w-fit min-w-max items-center gap-1"
@@ -550,7 +562,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
           {/* Row 3: Level-3 Sub-Games for the Active Module & Active Mode (click-only selection) */}
           {activeModule && activeModeId && showRow3SubTabs ? (
             <div className="border-t border-slate-100 bg-slate-50/90">
-              <div className="mx-auto w-full max-w-[1920px] overflow-x-auto px-4 py-2.5 sm:px-6 lg:px-8">
+              <div className="mx-auto w-full overflow-x-auto px-4 py-2.5 sm:px-6 lg:px-8">
                 <div
                   role="tablist"
                   aria-label="Spiele & Modi im ausgewählten Bereich"

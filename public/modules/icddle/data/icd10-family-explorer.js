@@ -45,7 +45,7 @@
       id: "fam_f07_orgps",
       codeRange: "F07",
       name: "Organische Persönlichkeits- & Verhaltensstörungen",
-      subtitle: "Organische PS, Postenzephalitisch, Postkontusionell nach SHT",
+      subtitle: "Organische Persönlichkeitsstörung, Postenzephalitisch, Postkontusionell nach SHT",
       description: "Anhaltende Veränderungen von Persönlichkeit, Impulskontrolle, Affekt oder Verhalten infolge einer Hirnerkrankung, Enzephalitis oder eines Schädel-Hirn-Traumas.",
       block: "F00-F09",
       codes: ["F07.0", "F07.1", "F07.2"]

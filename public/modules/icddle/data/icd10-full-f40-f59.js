@@ -136,7 +136,7 @@
       includes: ["Anthropophobie", "Soziale Neurose", "Soziale Angststörung"],
       excludes: ["Agoraphobie (F40.0)", "Ängstliche (vermeidende) Persönlichkeitsstörung (F60.6)"],
       dd: [
-        { code: "F60.6", note: "Ängstlich-vermeidende PS: tiefgreifendes, generalisiertes Muster von Minderwertigkeitsgefühlen und Ablehnungsangst seit Jugend." },
+        { code: "F60.6", note: "Ängstlich-vermeidende Persönlichkeitsstörung: tiefgreifendes, generalisiertes Muster von Minderwertigkeitsgefühlen und Ablehnungsangst seit Jugend." },
         { code: "F40.0", note: "Agoraphobie: Angst vor Kontrollverlust/fehlender Fluchtmöglichkeit, nicht vor Bewertung." }
       ],
       codingNotes: "Kann umschrieben (z.B. öffentliches Sprechen) oder diffus (fast alle sozialen Situationen ausserhalb der Familie) sein.",
@@ -376,10 +376,10 @@
         }
       ],
       includes: ["Waschzwang", "Kontrollzwang", "Ordnungszwang", "Zwangsrituale"],
-      excludes: ["Stereotype Bewegungsstörungen (F98.4)", "Anankastische PS (F60.5)"],
+      excludes: ["Stereotype Bewegungsstörungen (F98.4)", "Anankastische Persönlichkeitsstörung (F60.5)"],
       dd: [
         { code: "F42.2", note: "Gemischte Form (Zwangsgedanken + Zwangshandlungen gleich stark)." },
-        { code: "F60.5", note: "Anankastische PS: Perfektionismus und Starrheit sind ich-synton." }
+        { code: "F60.5", note: "Anankastische Persönlichkeitsstörung: Perfektionismus und Starrheit sind ich-synton." }
       ],
       codingNotes: "F42.1 wählen, wenn Zwangsrituale klar dominieren; bei gleichwertigem Auftreten von Gedanken und Handlungen F42.2 codieren.",
       keywords: ["Zwangshandlungen", "Waschzwang", "Kontrollzwang", "Rituale", "OCD"]
@@ -405,7 +405,7 @@
       includes: ["Zwangsstörung gemischt"],
       excludes: ["Isolierte Zwangsgedanken (F42.0)", "Isolierte Zwangshandlungen (F42.1)"],
       dd: [
-        { code: "F60.5", note: "Anankastische PS: keine ich-dystonen Zwangsrituale mit Abwehr." }
+        { code: "F60.5", note: "Anankastische Persönlichkeitsstörung: keine ich-dystonen Zwangsrituale mit Abwehr." }
       ],
       codingNotes: "In der Praxis der häufigste F42-Subtyp, da Zwangsgedanken und neutralisierende Handlungen meist eng gekoppelt sind.",
       keywords: ["Zwangsstörung", "Zwangsgedanken", "Zwangshandlungen", "gemischt", "OCD"]
@@ -704,7 +704,7 @@
       excludes: ["Depersonalisations-Derealisationssyndrom (F48.1)"],
       dd: [
         { code: "F48.1", note: "Depersonalisation/Derealisation: keine getrennten Identitäten oder Amnesien." },
-        { code: "F60.31", note: "Borderline-PS: Identitätsunsicherheit, aber keine amnestischen Wechsel zwischen getrennten Persönlichkeiten." }
+        { code: "F60.31", note: "Borderline-Persönlichkeitsstörung: Identitätsunsicherheit, aber keine amnestischen Wechsel zwischen getrennten Persönlichkeiten." }
       ],
       codingNotes: "Für Trance- und Besessenheitszustände separaten Code F44.3 verwenden.",
       keywords: ["Multiple Persönlichkeit", "DIS", "Ganser-Syndrom", "Vorbeireden", "Dämmerzustand", "F44.81"]

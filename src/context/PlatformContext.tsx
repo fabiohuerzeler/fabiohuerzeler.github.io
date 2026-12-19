@@ -840,9 +840,8 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       deltas?: { correctDelta?: number; casesDelta?: number },
     ) => {
       const earnedXp = Math.min(MAX_XP_STEP_PER_SYNC, Math.max(0, Math.round(xp)));
-      if (earnedXp <= 0) return;
-
       recentDirectXpRef.current = { moduleId, at: Date.now() };
+      if (earnedXp <= 0) return;
 
       const prevProfile = profileRef.current;
       const currentWeek = getIsoWeekId();

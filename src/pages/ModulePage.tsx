@@ -17,6 +17,7 @@ import type { ModuleId, ModuleMode } from '../types/platform';
 
 interface ModulePageProps {
   moduleId: ModuleId;
+  isActive?: boolean;
 }
 
 const CATEGORY_LABELS: Record<ModuleMode['category'], string> = {
@@ -26,7 +27,7 @@ const CATEGORY_LABELS: Record<ModuleMode['category'], string> = {
   pruefung: '🎓 Prüfungssimulation',
 };
 
-export function ModulePage({ moduleId }: ModulePageProps) {
+export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
   const { profile, iframeVersion, handleModuleStateUpdate, awardDirectXp } = usePlatform();
   const { setActiveModuleTabs } = useModuleBar();
   const {
@@ -45,23 +46,44 @@ export function ModulePage({ moduleId }: ModulePageProps) {
   const [overviewSection, setOverviewSection] = useState<'modes' | 'sources'>('modes');
 
   const [subTabs, setSubTabs] = useState<ModuleSubTabItem[]>([]);
+  const [iframeBooted, setIframeBooted] = useState(false);
+  const [pendingRevealFromOverview, setPendingRevealFromOverview] = useState(false);
   const activeTabRef = useRef<'overview' | string>(activeTab);
+  const isActiveRef = useRef<boolean>(isActive);
+  const currentIframeTabRef = useRef<string>('');
+  const bootTargetTabRef = useRef<string>('');
+  const revealTimerRef = useRef<number | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const iframeReadyRef = useRef(false);
+
+  useEffect(() => {
+    isActiveRef.current = isActive;
+  }, [isActive]);
 
   useEffect(() => {
     activeTabRef.current = activeTab;
     writeSavedModuleTab(moduleId, activeTab);
   }, [activeTab, moduleId]);
 
-  // Restore last active tab whenever the user switches to a different subject
+  // Only reset iframe boot state when moduleId or explicit iframeVersion (reset progress) changes
   useEffect(() => {
     const target = readSavedModuleTab(moduleId);
     setActiveTab(target);
     activeTabRef.current = target;
     setOverviewSection('modes');
     setSubTabs([]);
+    setIframeBooted(false);
+    setPendingRevealFromOverview(false);
     iframeReadyRef.current = false;
+    // Safety fallback so iframe never stays invisible even if a network glitch delays PSYCHDLE_BOOT_READY
+    const fallbackTimer = window.setTimeout(() => setIframeBooted(true), 650);
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      if (revealTimerRef.current !== null) {
+        window.clearTimeout(revealTimerRef.current);
+        revealTimerRef.current = null;
+      }
+    };
   }, [moduleId, iframeVersion]);
 
   // Jump straight to the "Originalquellen hochladen" tab in the module overview when redirected from a game
@@ -120,12 +142,34 @@ export function ModulePage({ moduleId }: ModulePageProps) {
 
   const openMode = useCallback(
     (tabId: string, explicitSubIndex?: number) => {
+      const wasOverview = activeTabRef.current === 'overview';
       if (tabId !== 'overview' && typeof explicitSubIndex === 'number') {
         writeSavedSubTab(mod.id, tabId, explicitSubIndex);
       }
+      if (revealTimerRef.current !== null) {
+        window.clearTimeout(revealTimerRef.current);
+        revealTimerRef.current = null;
+      }
+      const needsIframeSwap =
+        wasOverview &&
+        tabId !== 'overview' &&
+        (!iframeBooted || currentIframeTabRef.current !== tabId);
+
+      if (needsIframeSwap) {
+        setPendingRevealFromOverview(true);
+        revealTimerRef.current = window.setTimeout(() => {
+          setPendingRevealFromOverview(false);
+          revealTimerRef.current = null;
+        }, 120);
+      } else {
+        setPendingRevealFromOverview(false);
+      }
+
       setActiveTab(tabId);
       activeTabRef.current = tabId;
-      setSubTabs([]);
+      if (tabId === 'overview' || currentIframeTabRef.current !== tabId) {
+        setSubTabs([]);
+      }
       if (tabId !== 'overview' && iframeReadyRef.current) {
         const targetSub =
           typeof explicitSubIndex === 'number'
@@ -145,11 +189,12 @@ export function ModulePage({ moduleId }: ModulePageProps) {
         }, 80);
       }
     },
-    [sendTabToIframe, mod.id],
+    [sendTabToIframe, mod.id, iframeBooted],
   );
 
-  // Register active module tabs & Level-3 sub-games with Layout's hover/click collapsible Module Bar
+  // Register active module tabs & Level-3 sub-games with Layout's hover/click collapsible Module Bar only when active
   useEffect(() => {
+    if (!isActive) return;
     setActiveModuleTabs({
       moduleId: mod.id,
       activeTab,
@@ -157,22 +202,32 @@ export function ModulePage({ moduleId }: ModulePageProps) {
       subTabs: activeTab === 'overview' ? [] : subTabs,
       onSelectSubTab: selectSubTab,
     });
-  }, [mod.id, activeTab, openMode, subTabs, selectSubTab, setActiveModuleTabs]);
+  }, [isActive, mod.id, activeTab, openMode, subTabs, selectSubTab, setActiveModuleTabs]);
 
-  // Only clear registered tabs when unmounting ModulePage completely (never on tab switch)
+  // Request fresh sub-tabs if returning to an active module whose sub-tab bar hasn't synced yet
   useEffect(() => {
-    return () => setActiveModuleTabs(null);
-  }, [setActiveModuleTabs]);
+    if (!isActive || activeTab === 'overview' || !iframeReadyRef.current) return;
+    try {
+      iframeRef.current?.contentWindow?.postMessage(
+        {
+          type: 'PSYCHDLE_REQUEST_SUBTABS',
+          moduleId: mod.id,
+        },
+        window.location.origin,
+      );
+    } catch {}
+  }, [isActive, activeTab, mod.id]);
 
   const handleIframeLoad = useCallback(() => {
     iframeReadyRef.current = true;
     const target = activeTabRef.current;
-    if (target !== 'overview') {
+    // Only send an explicit switch if the user changed tabs while the iframe was still loading;
+    // otherwise the iframe's own query-string boot (?tab=...&sub=...) handles it cleanly with zero double-switch flash.
+    if (target !== 'overview' && target !== bootTargetTabRef.current) {
       const savedSub = readSavedSubTab(mod.id, target);
-      // Wait briefly for module's DOMContentLoaded boot before ensuring saved tab + sub-tab are active
       window.setTimeout(() => {
         sendTabToIframe(target, savedSub);
-      }, 70);
+      }, 40);
     }
   }, [sendTabToIframe, mod.id]);
 
@@ -182,11 +237,22 @@ export function ModulePage({ moduleId }: ModulePageProps) {
       const data = event.data;
       if (!data || typeof data !== 'object') return;
 
+      if (data.type === 'PSYCHDLE_BOOT_READY' && data.moduleId === moduleId) {
+        iframeReadyRef.current = true;
+        currentIframeTabRef.current = bootTargetTabRef.current;
+        setIframeBooted(true);
+        if (activeTabRef.current !== 'overview' && activeTabRef.current !== bootTargetTabRef.current) {
+          sendTabToIframe(activeTabRef.current, readSavedSubTab(mod.id, activeTabRef.current));
+        } else {
+          setPendingRevealFromOverview(false);
+        }
+      }
+
       if (
         data.type === 'PSYCHDLE_AWARD_XP' &&
         data.moduleId === moduleId &&
         typeof data.xp === 'number' &&
-        data.xp > 0
+        data.xp >= 0
       ) {
         awardDirectXp(moduleId, data.xp, typeof data.reason === 'string' ? data.reason : '', {
           correctDelta: typeof data.correctDelta === 'number' ? data.correctDelta : 0,
@@ -211,13 +277,22 @@ export function ModulePage({ moduleId }: ModulePageProps) {
       if (
         data.type === 'PSYCHDLE_ACTIVE_TAB' &&
         data.moduleId === moduleId &&
-        typeof data.tabId === 'string' &&
-        activeTabRef.current !== 'overview'
+        typeof data.tabId === 'string'
       ) {
-        const known = mod.modes.some((m) => m.id === data.tabId);
-        if (known) {
-          setActiveTab(data.tabId);
-          activeTabRef.current = data.tabId;
+        currentIframeTabRef.current = data.tabId;
+        if (data.tabId === activeTabRef.current) {
+          if (revealTimerRef.current !== null) {
+            window.clearTimeout(revealTimerRef.current);
+            revealTimerRef.current = null;
+          }
+          setPendingRevealFromOverview(false);
+        }
+        if (activeTabRef.current !== 'overview') {
+          const known = mod.modes.some((m) => m.id === data.tabId);
+          if (known) {
+            setActiveTab(data.tabId);
+            activeTabRef.current = data.tabId;
+          }
         }
       }
 
@@ -244,7 +319,7 @@ export function ModulePage({ moduleId }: ModulePageProps) {
       }
 
       // Open floating Original Source PDF/diagram popup directly from any quiz/solution card
-      if (data.type === 'PSYCHDLE_OPEN_SOURCE' && data.moduleId === moduleId) {
+      if (data.type === 'PSYCHDLE_OPEN_SOURCE' && data.moduleId === moduleId && isActiveRef.current) {
         const terms = Array.isArray(data.terms)
           ? data.terms.filter((t: unknown): t is string => typeof t === 'string' && t.trim().length > 0)
           : [];
@@ -259,7 +334,7 @@ export function ModulePage({ moduleId }: ModulePageProps) {
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [moduleId, mod.modes, handleModuleStateUpdate, awardDirectXp, openSourceLookup]);
+  }, [moduleId, mod.id, mod.modes, handleModuleStateUpdate, awardDirectXp, openSourceLookup, sendTabToIframe]);
 
   const firstModeId = mod.modes[0]?.id ?? 'mindmap';
   const reviewCount = progress.uncertainCount + progress.repeatCount;
@@ -268,25 +343,31 @@ export function ModulePage({ moduleId }: ModulePageProps) {
   const initialIframeSrc = useMemo(() => {
     const savedTab = readSavedModuleTab(mod.id);
     const bootTab = savedTab !== 'overview' ? savedTab : firstModeId;
+    bootTargetTabRef.current = bootTab;
     const savedSub = readSavedSubTab(mod.id, bootTab);
     const subParam = savedSub !== null ? `&sub=${savedSub}` : '';
-    return `${mod.iframeSrc}?tab=${encodeURIComponent(bootTab)}${subParam}&v=15`;
+    return `${mod.iframeSrc}?tab=${encodeURIComponent(bootTab)}${subParam}&v=20`;
   }, [mod.id, mod.iframeSrc, firstModeId, iframeVersion]);
+
+  const showOverviewLayer = activeTab === 'overview' || pendingRevealFromOverview;
 
   return (
     <div
+      aria-hidden={!isActive}
       className={
-        activeTab === 'overview'
-          ? 'flex min-h-[calc(100dvh-3.5rem)] w-full max-w-full min-w-0 flex-col overflow-x-hidden bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1 md:overflow-y-auto'
-          : 'flex h-[calc(100dvh-3.5rem)] w-full max-w-full min-w-0 flex-col overflow-hidden bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1'
+        !isActive
+          ? 'pointer-events-none invisible fixed inset-x-0 top-13 bottom-0 -z-10 flex w-full max-w-full min-w-0 flex-col overflow-hidden bg-[#F8FAFC]'
+          : showOverviewLayer
+            ? 'relative flex min-h-[calc(100dvh-3.5rem)] w-full max-w-full min-w-0 flex-col overflow-x-hidden bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1 md:overflow-y-auto'
+            : 'relative flex h-[calc(100dvh-3.5rem)] w-full max-w-full min-w-0 flex-col overflow-hidden bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1'
       }
     >
       {/* Unified ZHAW Subject Overview ("Was möchtest du heute trainieren?") */}
-      {activeTab === 'overview' ? (
-        <div className="mx-auto w-full max-w-[1920px] flex-1 px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
+      {showOverviewLayer ? (
+        <div className="relative z-10 mx-auto w-full flex-1 bg-[#F8FAFC] px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
           {/* Editorial Subject Header */}
           <section className="flex flex-col gap-3 border-b border-slate-200 pb-4 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-4xl">
+            <div className="max-w-5xl">
               <p className="text-xs font-medium text-slate-500">
                 {mod.courseCode} · {mod.subtitle}
               </p>
@@ -355,7 +436,7 @@ export function ModulePage({ moduleId }: ModulePageProps) {
             <section
               aria-label="Originalquellen hochladen"
               data-tour="module-sources-panel"
-              className="mt-5 max-w-4xl"
+              className="mt-5 w-full"
             >
               <ModuleSourcesPanel
                 moduleId={mod.id}
@@ -479,22 +560,18 @@ export function ModulePage({ moduleId }: ModulePageProps) {
         </div>
       ) : null}
 
-      {/* Always-Mounted Zero-Loss Module Host Iframe (toggled cleanly via CSS so quiz state is never lost) */}
+      {/* Always-Mounted Zero-Loss Module Host Iframe (uses visibility instead of display:none so compositor surface never drops or flashes white) */}
       <iframe
         ref={iframeRef}
         key={`${moduleId}-${iframeVersion}`}
         src={initialIframeSrc}
         onLoad={handleIframeLoad}
         title={`${mod.title} – ${mod.subtitle}`}
-        style={
-          activeTab === 'overview'
-            ? undefined
-            : { width: '1px', minWidth: '100%', maxWidth: '100%' }
-        }
+        style={{ width: '1px', minWidth: '100%', maxWidth: '100%' }}
         className={
-          activeTab === 'overview'
-            ? 'hidden'
-            : 'min-h-0 flex-1 border-0 bg-[#F8FAFC]'
+          showOverviewLayer
+            ? 'pointer-events-none invisible absolute inset-0 -z-10 h-full border-0 bg-[#F8FAFC]'
+            : `min-h-0 flex-1 border-0 bg-[#F8FAFC] ${iframeBooted ? 'opacity-100' : 'opacity-0'}`
         }
       />
     </div>

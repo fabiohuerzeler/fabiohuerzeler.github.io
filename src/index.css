@@ -30,6 +30,12 @@
     color-scheme: light;
   }
 
+  @media (min-width: 1720px) {
+    html {
+      font-size: clamp(16px, 0.45vw + 8.3px, 20px);
+    }
+  }
+
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     text-wrap: balance;

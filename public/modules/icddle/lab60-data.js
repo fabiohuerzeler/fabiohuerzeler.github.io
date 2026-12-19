@@ -388,14 +388,14 @@ window.ICDDLE_LAB60 = {
     {
       "id": "F60.30",
       "code": "F60.30",
-      "name": "Emotional instabile PS, impulsiver Typ",
+      "name": "Emotional instabile Persönlichkeitsstörung, impulsiver Typ",
       "group": "per",
       "level": "erscheinungsbild"
     },
     {
       "id": "F60.31",
       "code": "F60.31",
-      "name": "Emotional instabile PS, Borderline-Typ",
+      "name": "Emotional instabile Persönlichkeitsstörung, Borderline-Typ",
       "group": "per",
       "level": "erscheinungsbild"
     },
@@ -1515,7 +1515,7 @@ window.ICDDLE_LAB60 = {
             "Eine reine Dyslexie mit Beginn in der Primarschule."
           ],
           "correct": 2,
-          "expl": "Bei manischen Episoden mit psychotischen Symptomen sind im Erwachsenenalter insbesondere Schizophrenie, schizoaffektive Episoden und Borderline-PS (sowie organische/substanzinduzierte Ursachen) abzugrenzen."
+          "expl": "Bei manischen Episoden mit psychotischen Symptomen sind im Erwachsenenalter insbesondere Schizophrenie, schizoaffektive Episoden und Borderline-Persönlichkeitsstörung (sowie organische/substanzinduzierte Ursachen) abzugrenzen."
         },
         {
           "q": "Wann muss in der ICD-10 von F30 (Manische Episode) auf F31 (Bipolare affektive Störung) gewechselt werden?",
@@ -1947,7 +1947,7 @@ window.ICDDLE_LAB60 = {
             "Anhaltende somatoforme Schmerzstörung."
           ],
           "correct": 0,
-          "expl": "In Tab. 15 (VL 3, Folie 44) werden ADHS, Verhaltensstörungen sowie narzisstische und antisoziale PS spezifisch im Kindes- und Jugendalter gelistet, während Dysthymia und schizoaffektive Episoden im Erwachsenenalter dazukommen."
+          "expl": "In Tab. 15 (VL 3, Folie 44) werden ADHS, Verhaltensstörungen sowie narzisstische und antisoziale Persönlichkeitsstörungen spezifisch im Kindes- und Jugendalter gelistet, während Dysthymia und schizoaffektive Episoden im Erwachsenenalter dazukommen."
         }
       ]
     },
@@ -2059,7 +2059,7 @@ window.ICDDLE_LAB60 = {
           "options": [
             "Angst-, somatoforme, Ess- und Alkoholgebrauchsstörungen.",
             "Schizophrenie, Demenzen, Tic-Störungen und Autismus.",
-            "Dissoziale PS, Spielsucht, Delir und Katatonie.",
+            "Dissoziale Persönlichkeitsstörung, Spielsucht, Delir und Katatonie.",
             "Spezifische Phobien, Narkolepsie, Pica und Mutismus."
           ],
           "correct": 0,
@@ -2692,7 +2692,7 @@ window.ICDDLE_LAB60 = {
             "Einsicht ist nicht mehr zwingend und das 2-Wochen-Kriterium entfällt.",
             "Die Mindestdauer wird von zwei Wochen auf sechs Monate verlängert.",
             "Ich-Dystonie wird als alleiniges Hauptkriterium noch strenger gefasst.",
-            "Zwangsimpulse werden neu unter den impulsiven PS-Typen codiert."
+            "Zwangsimpulse werden neu unter den impulsiven Persönlichkeitsstörungs-Typen codiert."
           ],
           "correct": 0,
           "expl": "In der ICD-11 (6B20) ist Krankheitseinsicht/Ich-Dystonie nicht mehr zwingend (Grad der Einsicht wird neu codiert) und das explizite 2-Wochen-Zeitkriterium fällt zugunsten von Leidensdruck/Beeinträchtigung weg."
@@ -2786,13 +2786,13 @@ window.ICDDLE_LAB60 = {
         {
           "q": "Welche zwei Komorbiditäten zählen bei Zwangsstörungen laut Brakoulias et al. (2017) zu den häufigsten?",
           "options": [
-            "Depressive Erkrankungen (~30 %) und anankastische PS (24,7 %).",
-            "Dissoziale PS (~35 %) und schizophrene Psychosen (28,0 %).",
+            "Depressive Erkrankungen (~30 %) und anankastische Persönlichkeitsstörung (24,7 %).",
+            "Dissoziale Persönlichkeitsstörung (~35 %) und schizophrene Psychosen (28,0 %).",
             "Bipolare Manien (~40 %) und Demenzen (22,5 %).",
-            "Histrionische PS (~30 %) und Alkoholhalluzinose (19,0 %)."
+            "Histrionische Persönlichkeitsstörung (~30 %) und Alkoholhalluzinose (19,0 %)."
           ],
           "correct": 0,
-          "expl": "Am häufigsten komorbid bei Zwangsstörungen sind depressive Erkrankungen (~30 % aktuell + ~30 % in Vorgeschichte), gefolgt von der anankastischen PS (24,7 %) und Angststörungen (GAS 19,3 %, spez. Phobie 19,2 %, soz. Phobie 18,5 %)."
+          "expl": "Am häufigsten komorbid bei Zwangsstörungen sind depressive Erkrankungen (~30 % aktuell + ~30 % in Vorgeschichte), gefolgt von der anankastischen Persönlichkeitsstörung (24,7 %) und Angststörungen (GAS 19,3 %, spez. Phobie 19,2 %, soz. Phobie 18,5 %)."
         },
         {
           "q": "Welche Diagnose wechselt in der ICD-11 neu in das Kapitel 6B2* («Zwangsstörung und verwandte Störungen»)?",
@@ -3562,7 +3562,7 @@ window.ICDDLE_LAB60 = {
             "Die stets fehlende Komorbidität mit Persönlichkeitsstörungen."
           ],
           "correct": 1,
-          "expl": "Die Differenzialdiagnose fällt laut Vorlesung (VL 4 Folie 81) meist nicht schwer, weil bei organischen, depressiven oder psychotischen Ursachen in der Regel keine tiefgreifende Körperschemastörung vorliegt. (Komorbiditäten wie Depression, Angst und PS sind hingegen sehr häufig!)"
+          "expl": "Die Differenzialdiagnose fällt laut Vorlesung (VL 4 Folie 81) meist nicht schwer, weil bei organischen, depressiven oder psychotischen Ursachen in der Regel keine tiefgreifende Körperschemastörung vorliegt. (Komorbiditäten wie Depression, Angst und Persönlichkeitsstörungen sind hingegen sehr häufig!)"
         }
       ]
     },
@@ -3603,12 +3603,12 @@ window.ICDDLE_LAB60 = {
             "Sie verlagert sämtliche Persönlichkeitsstörungen in Kapitel 24."
           ],
           "correct": 1,
-          "expl": "Die ICD-11 ersetzt die kategorialen PS-Typen durch ein dimensionales Modell: (1) allgemeine Kriterien (Dauer ≥ 2 Jahre), (2) Schweregrad 6D10 (.0 leicht/.1 mittel/.2 schwer), (3) 5 maladaptive Traits (6D11.0–.4) und als einziger Muster-Specifier das Borderline-Muster (6D11.5)."
+          "expl": "Die ICD-11 ersetzt die kategorialen Persönlichkeitsstörungs-Typen durch ein dimensionales Modell: (1) allgemeine Kriterien (Dauer ≥ 2 Jahre), (2) Schweregrad 6D10 (.0 leicht/.1 mittel/.2 schwer), (3) 5 maladaptive Traits (6D11.0–.4) und als einziger Muster-Specifier das Borderline-Muster (6D11.5)."
         },
         {
           "q": "Welche zwei Haupt-Differenzialdiagnosen nennt Vorlesung 5 (Folie 23) übergreifend für Persönlichkeitsstörungen?",
           "options": [
-            "Andauernde Persönlichkeitsveränderungen (F62) und organische PS (F07).",
+            "Andauernde Persönlichkeitsveränderungen (F62) und organische Persönlichkeitsstörung (F07).",
             "Spezifische Phobien (F40.2) und akute Belastungsreaktionen (F43.0).",
             "Somatisierungsstörungen (F45.0) und Bulimia nervosa (F50.2).",
             "Zyklothymia (F34.0) und akute Alkoholintoxikationen (F10.0)."
@@ -3648,7 +3648,7 @@ window.ICDDLE_LAB60 = {
             "Sie gehört keinem der drei Cluster an."
           ],
           "correct": 2,
-          "expl": "Cluster A («sonderbar, exzentrisch») umfasst die paranoide (F60.0), schizoide (F60.1) und im DSM-5 die schizotypische PS (in ICD-10 als F21 bei F2 eingeordnet)."
+          "expl": "Cluster A («sonderbar, exzentrisch») umfasst die paranoide (F60.0), schizoide (F60.1) und im DSM-5 die schizotypische Persönlichkeitsstörung (in ICD-10 als F21 bei F2 eingeordnet)."
         },
         {
           "q": "Wie hoch ist die Punktprävalenz aller Persönlichkeitsstörungen insgesamt in Deutschland laut Vorlesung?",
@@ -3685,7 +3685,7 @@ window.ICDDLE_LAB60 = {
       "summaryNote": "Typisches Erscheinungsbild der Schizoiden Persönlichkeitsstörung (F60.1, Cluster A): mangelndes Interesse an sozialen Beziehungen, emotionale Kühle/Distanz, einzelgängerischer Lebensstil, Indifferenz gegenüber Lob/Kritik.",
       "deepening": [
         {
-          "q": "Worin liegt der zentrale klinische Unterschied zwischen der Schizoiden PS (F60.1) und der Ängstlich-vermeidenden PS (F60.6)?",
+          "q": "Worin liegt der zentrale klinische Unterschied zwischen der Schizoiden Persönlichkeitsstörung (F60.1) und der Ängstlich-vermeidenden Persönlichkeitsstörung (F60.6)?",
           "options": [
             "Schizoide meiden Nähe aus Kritikangst; Ängstliche sind gleichgültig.",
             "Schizoide sind sozial indifferent; Ängstliche sehnen sich stark nach Nähe.",
@@ -3731,7 +3731,7 @@ window.ICDDLE_LAB60 = {
       "summaryNote": "Typisches Erscheinungsbild der Dissozialen Persönlichkeitsstörung (F60.2, Cluster B): Empathiemangel, Missachtung sozialer Regeln, fehlendes Schuldbewusstsein, kein Lernen aus Bestrafung, niedrige Frustrationstoleranz und Rationalisierung.",
       "deepening": [
         {
-          "q": "Welche Geschlechterverteilung zeigt sich laut Vorlesung und Lehrbuch übereinstimmend bei der Dissozialen PS (F60.2)?",
+          "q": "Welche Geschlechterverteilung zeigt sich laut Vorlesung und Lehrbuch übereinstimmend bei der Dissozialen Persönlichkeitsstörung (F60.2)?",
           "options": [
             "Rund 80 Prozent der Betroffenen sind weiblich.",
             "Frauen und Männer sind exakt gleich häufig betroffen.",
@@ -3739,18 +3739,18 @@ window.ICDDLE_LAB60 = {
             "Sie kommt ausschliesslich bei Männern über 40 Jahren vor."
           ],
           "correct": 2,
-          "expl": "Studien zeigen übereinstimmend, dass ca. 80 % der Menschen mit dissozialer PS männlich sind (Allgemeinbevölkerung ca. 3–7 % Männer vs. 1–2 % Frauen)."
+          "expl": "Studien zeigen übereinstimmend, dass ca. 80 % der Menschen mit dissozialer Persönlichkeitsstörung männlich sind (Allgemeinbevölkerung ca. 3–7 % Männer vs. 1–2 % Frauen)."
         },
         {
-          "q": "Wie hoch ist der Anteil der Menschen mit einer Persönlichkeitsstörung, die zusätzlich die Kriterien mindestens einer weiteren PS erfüllen?",
+          "q": "Wie hoch ist der Anteil der Menschen mit einer Persönlichkeitsstörung, die zusätzlich die Kriterien mindestens einer weiteren Persönlichkeitsstörung erfüllen?",
           "options": [
-            "Unter 5 Prozent (PS sind hochgradig trennscharf).",
+            "Unter 5 Prozent (Persönlichkeitsstörungen sind hochgradig trennscharf).",
             "Etwa 50 Prozent (hohe Achse-II-Komorbidität).",
             "Etwa 15 Prozent (nur innerhalb von Cluster A).",
-            "Über 95 Prozent (fast alle haben vier PS)."
+            "Über 95 Prozent (fast alle haben vier Persönlichkeitsstörungen)."
           ],
           "correct": 1,
-          "expl": "Etwa 50 % der Menschen mit einer PS erfüllen gleichzeitig die Kriterien einer weiteren PS (und 65 % weisen eine weitere psychische Achse-I-Störung auf – ein starkes Argument für das dimensionale ICD-11-Modell)."
+          "expl": "Etwa 50 % der Menschen mit einer Persönlichkeitsstörung erfüllen gleichzeitig die Kriterien einer weiteren Persönlichkeitsstörung (und 65 % weisen eine weitere psychische Achse-I-Störung auf – ein starkes Argument für das dimensionale ICD-11-Modell)."
         }
       ]
     },
@@ -3773,7 +3773,7 @@ window.ICDDLE_LAB60 = {
         "chronisches Gefühl innerer Leere, tiefgreifende Identitätsunsicherheit, selbstverletzendes Verhalten oder panische Angst vor dem Verlassenwerden bestehen bei ihm hingegen nicht"
       ],
       "hint": "Achte auf die 5. Stelle bei F60.3: Impulsivität, unberechenbare Stimmung und Wutausbrüche stehen im Zentrum – OHNE Borderline-Kernmerkmale (innere Leere, Selbstverletzung, Verlassensangst)!",
-      "summaryNote": "Typisches Erscheinungsbild der Emotional instabilen PS, impulsiver Typ (F60.30, Cluster B): impulsive Handlungen ohne Konsequenzprüfung, launische Stimmung, Streitlust und Wut-/Gewaltausbrüche ohne die zusätzlichen Borderline-Kriterien.",
+      "summaryNote": "Typisches Erscheinungsbild der Emotional instabilen Persönlichkeitsstörung, impulsiver Typ (F60.30, Cluster B): impulsive Handlungen ohne Konsequenzprüfung, launische Stimmung, Streitlust und Wut-/Gewaltausbrüche ohne die zusätzlichen Borderline-Kriterien.",
       "deepening": [
         {
           "q": "Welcher Unterschied zeigt sich klinisch in der Geschlechterverteilung zwischen F60.30 (impulsiver Typ) und F60.31 (Borderline-Typ)?",
@@ -3784,7 +3784,7 @@ window.ICDDLE_LAB60 = {
             "Beide Unterformen treten im klinischen Setting exakt im Verhältnis 1:1 auf."
           ],
           "correct": 1,
-          "expl": "Im klinischen Bereich sind bis zu 80 % der BPS-Diagnosen weiblich (Frauen häufiger Borderline-Typ, Männer häufiger impulsiver Typ) – allerdings ist BPS auch die zweithäufigste PS bei männlichen Gefängnisinsassen."
+          "expl": "Im klinischen Bereich sind bis zu 80 % der Diagnosen einer Borderline-Persönlichkeitsstörung weiblich (Frauen häufiger Borderline-Typ, Männer häufiger impulsiver Typ) – allerdings ist die Borderline-Persönlichkeitsstörung auch die zweithäufigste Persönlichkeitsstörung bei männlichen Gefängnisinsassen."
         },
         {
           "q": "Wie wird der impulsive Typ (F60.30) im Vergleich zwischen ICD-10 und DSM-5 eingeordnet?",
@@ -3819,10 +3819,10 @@ window.ICDDLE_LAB60 = {
         "massiven Angst vor dem Verlassenwerden"
       ],
       "hint": "Cluster B: Instabilität in Affekt, Selbstbild und Beziehungen + chronische innere Leere + Selbstverletzung/Suizidalität + Verlassensangst.",
-      "summaryNote": "Typisches Erscheinungsbild der Emotional instabilen PS, Borderline-Typ (F60.31, Cluster B): Instabilität von Affektregulation, Selbstbild und Beziehungen, chronische innere Leere, Selbstverletzung/Suizidalität und Verlassensangst.",
+      "summaryNote": "Typisches Erscheinungsbild der Emotional instabilen Persönlichkeitsstörung, Borderline-Typ (F60.31, Cluster B): Instabilität von Affektregulation, Selbstbild und Beziehungen, chronische innere Leere, Selbstverletzung/Suizidalität und Verlassensangst.",
       "deepening": [
         {
-          "q": "Welche Prävalenz- und Suizidzahlen gelten laut Vorlesung für die Borderline-Persönlichkeitsstörung (BPS)?",
+          "q": "Welche Prävalenz- und Suizidzahlen gelten laut Vorlesung für die Borderline-Persönlichkeitsstörung?",
           "options": [
             "Allgemeinbevölkerung ~1 % (stationär ~22 %); Suizidrate bis zu 10 %.",
             "Allgemeinbevölkerung ~10 % (stationär ~2 %); Suizidrate unter 1 %.",
@@ -3830,10 +3830,10 @@ window.ICDDLE_LAB60 = {
             "Allgemeinbevölkerung ~0,1 % (stationär ~1 %); Suizidrate über 40 %."
           ],
           "correct": 0,
-          "expl": "Die BPS hat in der Allgemeinbevölkerung eine Punktprävalenz von ca. 1 % (LZ ~5,5 %), macht aber ca. 22 % der stationären und 12 % der ambulanten psychiatrischen Patientinnen und Patienten aus; Suizidrate bis 10 %."
+          "expl": "Die Borderline-Persönlichkeitsstörung hat in der Allgemeinbevölkerung eine Punktprävalenz von ca. 1 % (LZ ~5,5 %), macht aber ca. 22 % der stationären und 12 % der ambulanten psychiatrischen Patientinnen und Patienten aus; Suizidrate bis 10 %."
         },
         {
-          "q": "Was zeigen Langzeitstudien (Kap. 23.6.4) über die diagnostische Stabilität der Borderline-PS?",
+          "q": "Was zeigen Langzeitstudien (Kap. 23.6.4) über die diagnostische Stabilität der Borderline-Persönlichkeitsstörung?",
           "options": [
             "Sie bleibt bei über 95 Prozent lebenslang unverändert voll bestehen.",
             "Nach 2 Jahren erfüllen 35 % und nach 10 Jahren 90 % die Kriterien nicht mehr.",
@@ -3841,7 +3841,7 @@ window.ICDDLE_LAB60 = {
             "Bereits nach zwei Monaten remittieren über 80 Prozent vollständig."
           ],
           "correct": 1,
-          "expl": "Die BPS ist deutlich weniger stabil als lange angenommen: 35 % nach 2 Jahren und 90 % nach 10 Jahren erfüllen die Diagnosekriterien nicht mehr (funktionelle Beeinträchtigungen können jedoch fortbestehen)."
+          "expl": "Die Borderline-Persönlichkeitsstörung ist deutlich weniger stabil als lange angenommen: 35 % nach 2 Jahren und 90 % nach 10 Jahren erfüllen die Diagnosekriterien nicht mehr (funktionelle Beeinträchtigungen können jedoch fortbestehen)."
         }
       ]
     },
@@ -3875,18 +3875,18 @@ window.ICDDLE_LAB60 = {
             "Demenzen mit 35 bis 40 Prozent."
           ],
           "correct": 0,
-          "expl": "Laut VL 5 (Folie 22) liegen bei PS Angststörungen mit 50–60 % an erster Stelle, gefolgt von Essstörungen (~50 %) und depressiven Störungen (~40 %); insgesamt haben 65 % aller PS-Patienten (85 % bei BPS) eine weitere psychische Störung."
+          "expl": "Laut VL 5 (Folie 22) liegen bei Persönlichkeitsstörungen Angststörungen mit 50–60 % an erster Stelle, gefolgt von Essstörungen (~50 %) und depressiven Störungen (~40 %); insgesamt haben 65 % aller Patient:innen mit Persönlichkeitsstörung (85 % bei Borderline-Persönlichkeitsstörung) eine weitere psychische Störung."
         },
         {
           "q": "Wo ist die Narzisstische Persönlichkeitsstörung in der ICD-10 (im Unterschied zum DSM-5) eingeordnet?",
           "options": [
             "Als eigene Hauptkategorie unter F60.45.",
             "Als Untertyp der dissozialen Persönlichkeitsstörung (F60.2).",
-            "Nur in der Restkategorie «Sonstige spezifische PS» (F60.8).",
+            "Nur in der Restkategorie «Sonstige spezifische Persönlichkeitsstörungen» (F60.8).",
             "Als affektive Störung im Kapitel F38."
           ],
           "correct": 2,
-          "expl": "Die narzisstische PS hat in der ICD-10 keine eigene Hauptkategorie, sondern fällt unter F60.8 (Sonstige spezifische PS; im DSM-5 ist sie eigenständig in Cluster B geführt)."
+          "expl": "Die narzisstische Persönlichkeitsstörung hat in der ICD-10 keine eigene Hauptkategorie, sondern fällt unter F60.8 (Sonstige spezifische Persönlichkeitsstörungen; im DSM-5 ist sie eigenständig in Cluster B geführt)."
         }
       ]
     },
@@ -3912,15 +3912,15 @@ window.ICDDLE_LAB60 = {
       "summaryNote": "Typisches Erscheinungsbild der Anankastischen (zwanghaften) Persönlichkeitsstörung (F60.5, Cluster C): Perfektionismus, Detailversessenheit, starre Regeln/Kontrolle, Delegations- und Entscheidungsprobleme ohne echte Zwangsgedanken/-handlungen.",
       "deepening": [
         {
-          "q": "Wie grenzt sich die Anankastische PS (F60.5) entscheidend von einer Zwangsstörung (F42) ab?",
+          "q": "Wie grenzt sich die Anankastische Persönlichkeitsstörung (F60.5) entscheidend von einer Zwangsstörung (F42) ab?",
           "options": [
-            "Bei der anankastischen PS fehlen echte, ich-dystone Zwangsgedanken und -handlungen.",
-            "Die anankastische PS dauert höchstens sechs Monate und heilt spontan aus.",
+            "Bei der anankastischen Persönlichkeitsstörung fehlen echte, ich-dystone Zwangsgedanken und -handlungen.",
+            "Die anankastische Persönlichkeitsstörung dauert höchstens sechs Monate und heilt spontan aus.",
             "Bei der Zwangsstörung sind Perfektionismus und Ordnung stets ich-synton.",
-            "Die anankastische PS tritt ausschliesslich zusammen mit Halluzinationen auf."
+            "Die anankastische Persönlichkeitsstörung tritt ausschliesslich zusammen mit Halluzinationen auf."
           ],
           "correct": 0,
-          "expl": "Die für die Zwangsstörung (F42) charakteristischen, sich quälend aufdrängenden Zwangsgedanken und Zwangshandlungen fehlen bei der anankastischen PS; stattdessen prägt ein ich-syntoner Lebensstil aus Perfektionismus, Kontrolle und Rigidität das Bild."
+          "expl": "Die für die Zwangsstörung (F42) charakteristischen, sich quälend aufdrängenden Zwangsgedanken und Zwangshandlungen fehlen bei der anankastischen Persönlichkeitsstörung; stattdessen prägt ein ich-syntoner Lebensstil aus Perfektionismus, Kontrolle und Rigidität das Bild."
         },
         {
           "q": "Welches der fünf dominanten Merkmale der ICD-11 (6D11) stammt NICHT direkt aus dem Big-Five-Persönlichkeitsmodell, sondern wurde neu etabliert?",
@@ -3957,7 +3957,7 @@ window.ICDDLE_LAB60 = {
       "summaryNote": "Typisches Erscheinungsbild der Ängstlichen (vermeidenden) Persönlichkeitsstörung (F60.6, Cluster C): chronische Anspannung, Minderwertigkeitsgefühl, extreme Angst vor Ablehnung/Kritik und soziales Vermeidungsverhalten bei starker Sehnsucht nach Nähe.",
       "deepening": [
         {
-          "q": "Worin unterscheidet sich die Ängstlich-vermeidende PS (F60.6) in ihrer Reaktion auf Beziehungsunsicherheit von der Abhängigen PS (F60.7)?",
+          "q": "Worin unterscheidet sich die Ängstlich-vermeidende Persönlichkeitsstörung (F60.6) in ihrer Reaktion auf Beziehungsunsicherheit von der Abhängigen Persönlichkeitsstörung (F60.7)?",
           "options": [
             "Ängstlich-vermeidende klammern sich an; Abhängige ziehen sich distanziert zurück.",
             "Ängstlich-vermeidende gehen auf Distanz/Rückzug; Abhängige verstärken Anklammern.",
@@ -3968,15 +3968,15 @@ window.ICDDLE_LAB60 = {
           "expl": "Beide leiden an geringem Selbstwert, doch ängstlich-vermeidende Personen reagieren auf Unsicherheit mit Rückzug und Sicherheitsabstand, während abhängige Personen Nähe bedingungslos suchen und ihr submissives Anklammern verstärken."
         },
         {
-          "q": "Welche drei spezifischen PS werden laut Vorlesung 4 besonders häufig komorbid bei Essstörungen beobachtet?",
+          "q": "Welche drei spezifischen Persönlichkeitsstörungen werden laut Vorlesung 4 besonders häufig komorbid bei Essstörungen beobachtet?",
           "options": [
             "Paranoide, schizoide und dissoziale Persönlichkeitsstörung.",
-            "Ängstlich-vermeidende, anankastische und emotional instabile (Borderline) PS.",
-            "Ausschliesslich die histrionische und narzisstische PS.",
+            "Ängstlich-vermeidende, anankastische und emotional instabile Persönlichkeitsstörung (Borderline-Typ).",
+            "Ausschliesslich die histrionische und narzisstische Persönlichkeitsstörung.",
             "Persönlichkeitsstörungen treten bei Essstörungen kaum komorbid auf."
           ],
           "correct": 1,
-          "expl": "Bei Essstörungen treten als häufigste komorbide PS die ängstlich-vermeidende (F60.6), die anankastische (F60.5) und die emotional instabile PS (Borderline, F60.31) auf."
+          "expl": "Bei Essstörungen treten als häufigste komorbide Persönlichkeitsstörungen die ängstlich-vermeidende (F60.6), die anankastische (F60.5) und die emotional instabile Persönlichkeitsstörung (Borderline, F60.31) auf."
         }
       ]
     },
@@ -4003,7 +4003,7 @@ window.ICDDLE_LAB60 = {
       "summaryNote": "Typisches Erscheinungsbild der Abhängigen (dependenten) Persönlichkeitsstörung (F60.7, Cluster C): Hilflosigkeitsselbstbild, Unterordnung eigener Bedürfnisse, Delegieren von Alltags-/Lebensentscheidungen, massive Verlassensangst und Krisen nach Trennung.",
       "deepening": [
         {
-          "q": "Aus welchem Anlass suchen Menschen mit einer Abhängigen PS (F60.7) gemäss Lehrbuch (Kap. 23.6.2) typischerweise erstmals professionelle Hilfe?",
+          "q": "Aus welchem Anlass suchen Menschen mit einer Abhängigen Persönlichkeitsstörung (F60.7) gemäss Lehrbuch (Kap. 23.6.2) typischerweise erstmals professionelle Hilfe?",
           "options": [
             "Wegen einer komorbiden Störung oder nach Verlust einer Partnerschaft.",
             "Wegen frühkindlicher Halluzinationen und Sprachverarmung.",
@@ -4011,7 +4011,7 @@ window.ICDDLE_LAB60 = {
             "Wegen manischer Phasen mit extremem Schlafmangel."
           ],
           "correct": 0,
-          "expl": "Personen mit dependenter PS kommen i. d. R. nicht wegen ihrer Persönlichkeitszüge selbst, sondern wegen komorbider Störungen (Depression, Angst, Alkohol) oder nach dem Verlust/Abbruch einer zentralen Beziehung."
+          "expl": "Personen mit dependenter Persönlichkeitsstörung kommen i. d. R. nicht wegen ihrer Persönlichkeitszüge selbst, sondern wegen komorbider Störungen (Depression, Angst, Alkohol) oder nach dem Verlust/Abbruch einer zentralen Beziehung."
         },
         {
           "q": "Wie verändert sich die Häufigkeit von Persönlichkeitsstörungen gemäss Vorlesung 5 (Folie 21) tendenziell im höheren Lebensalter?",

@@ -106,7 +106,7 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1920px] px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
+    <div className="mx-auto w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
       {/* Header */}
       <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>

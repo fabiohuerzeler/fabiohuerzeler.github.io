@@ -626,13 +626,13 @@
     "F50-F59": [
       { code: "F32.1", note: "Depressive Episoden sind bei Essstörungen (F50) und chronischer Insomnie (F51.0) extrem häufig." },
       { code: "F42.2", note: "Zwangsstörungen und anankastische Züge (F60.5) besonders häufig bei Anorexia nervosa." },
-      { code: "F60.31", note: "Borderline-PS und Impulskontroll-/Substanzprobleme (F1x) besonders häufig bei Bulimia nervosa." }
+      { code: "F60.31", note: "Borderline-Persönlichkeitsstörung und Impulskontroll-/Substanzprobleme (F1x) besonders häufig bei Bulimia nervosa." }
     ],
     "F60-F69": [
       { code: "F32.1", note: "Depressive Episoden / rezidivierende Depressionen treten bei fast allen Persönlichkeitsstörungen gehäuft auf." },
-      { code: "F43.1", note: "PTBS und komplexe Traumafolgestörungen sind insbesondere bei Borderline-PS (F60.31) hochkomorbid." },
+      { code: "F43.1", note: "PTBS und komplexe Traumafolgestörungen sind insbesondere bei Borderline-Persönlichkeitsstörung (F60.31) hochkomorbid." },
       { code: "F1x.2", note: "Substanzstörungen sind besonders häufig bei Cluster-B-Störungen (F60.2, F60.31)." },
-      { code: "F40.1", note: "Soziale Phobie und Angststörungen hochkomorbid bei ängstlich-vermeidender/abhängiger PS (F60.6/.7)." }
+      { code: "F40.1", note: "Soziale Phobie und Angststörungen hochkomorbid bei ängstlich-vermeidender/abhängiger Persönlichkeitsstörung (F60.6/.7)." }
     ],
     "F70-F79": [
       { code: "F84.0", note: "Tiefgreifende Entwicklungsstörungen / Autismus treten bei Intelligenzminderung deutlich häufiger auf." },
@@ -660,8 +660,8 @@
       { code: "F60.31", note: "Hohe Komorbidität bei frühen interpersonalen Traumatisierungen." }
     ],
     "F60.31": [
-      { code: "F32.1", note: "Episodische Depressionen sind bei Borderline-PS sehr häufig." },
-      { code: "F43.1", note: "PTBS liegt bei einem grossen Teil der Patient:innen mit BPS zusätzlich vor." },
+      { code: "F32.1", note: "Episodische Depressionen sind bei Borderline-Persönlichkeitsstörung sehr häufig." },
+      { code: "F43.1", note: "PTBS liegt bei einem grossen Teil der Patient:innen mit Borderline-Persönlichkeitsstörung zusätzlich vor." },
       { code: "F50.2", note: "Bulimia nervosa / Essanfälle als dysfunktionale Emotionsregulation." },
       { code: "F1x.2", note: "Substanzmissbrauch/-abhängigkeit häufig komorbid." }
     ],

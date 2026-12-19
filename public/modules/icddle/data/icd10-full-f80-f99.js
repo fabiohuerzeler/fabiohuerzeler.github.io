@@ -373,7 +373,7 @@
           rule: "exclude",
           items: [
             { id: "e1", text: "Frühkindlicher Autismus (F84.0 — Sprach-/Entwicklungsverzögerung vor 3. LJ)" },
-            { id: "e2", text: "Schizotype Störung (F21), Schizophrenia simplex (F20.6) oder schizoide PS (F60.1)" }
+            { id: "e2", text: "Schizotype Störung (F21), Schizophrenia simplex (F20.6) oder schizoide Persönlichkeitsstörung (F60.1)" }
           ]
         }
       ],
@@ -381,7 +381,7 @@
       excludes: ["Frühkindlicher Autismus (F84.0)", "Schizoide Persönlichkeitsstörung (F60.1)", "Zwangsstörung (F42)"],
       dd: [
         { code: "F84.0", note: "Frühkindlicher Autismus: frühe Sprach- oder Entwicklungsverzögerung vor 3. LJ." },
-        { code: "F60.1", note: "Schizoide PS: keine tiefgreifenden umschriebenen Sonderinteressen und pragmatisch-nonverbalen Entwicklungsdefizite seit Kindheit." }
+        { code: "F60.1", note: "Schizoide Persönlichkeitsstörung: keine tiefgreifenden umschriebenen Sonderinteressen und pragmatisch-nonverbalen Entwicklungsdefizite seit Kindheit." }
       ],
       codingNotes: "In ICD-11 in die Autismus-Spektrum-Störung (ohne Intelligenzminderung und ohne/mit leichter Sprachbeeinträchtigung) integriert.",
       keywords: ["Asperger", "Autismus-Spektrum", "Sonderinteressen", "normale Sprachentwicklung", "F84.5"]
@@ -488,11 +488,11 @@
         }
       ],
       includes: ["Störung des Sozialverhaltens familiär (F91.0), unsozialisiert (F91.1), sozialisiert (F91.2)"],
-      excludes: ["Oppositionelles Trotzverhalten ohne schwere Rechtsverletzung (F91.3)", "Hyperkinetische Störung des Sozialverhaltens (F90.1)", "Dissoziale PS ab 18 J. (F60.2)"],
+      excludes: ["Oppositionelles Trotzverhalten ohne schwere Rechtsverletzung (F91.3)", "Hyperkinetische Störung des Sozialverhaltens (F90.1)", "Dissoziale Persönlichkeitsstörung ab 18 J. (F60.2)"],
       dd: [
         { code: "F91.3", note: "Oppositionelles Trotzverhalten: bei jüngeren Kindern (< 9–10 J.) ohne schwere Aggression/Delinquenz." },
         { code: "F92.0", note: "Kombinierte Störung des Sozialverhaltens und der Emotionen (z.B. mit Depression)." },
-        { code: "F60.2", note: "Dissoziale PS: ab dem 18. Lebensjahr bei anhaltendem Muster." }
+        { code: "F60.2", note: "Dissoziale Persönlichkeitsstörung: ab dem 18. Lebensjahr bei anhaltendem Muster." }
       ],
       codingNotes: "4. Stelle unterscheidet familiär begrenzt (.0), fehlende Peer-Bindungen (.1 — prognostisch ungünstiger) und vorhandene Peer-Bindungen (.2).",
       keywords: ["Störung des Sozialverhaltens", "Aggression", "Delinquenz", "Schuleschwänzen", "6 Monate", "F91"]

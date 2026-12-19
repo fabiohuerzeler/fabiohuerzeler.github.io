@@ -411,7 +411,7 @@
       excludes: ["Schizophrenes Residuum (F20.5)", "Schizoide Persönlichkeitsstörung (F60.1)"],
       dd: [
         { code: "F20.5", note: "Residuum: frühere floride psychotische Episode liegt vor." },
-        { code: "F60.1", note: "Schizoide PS: lebenslang stabiles Muster ohne progredienten Leistungsabfall." }
+        { code: "F60.1", note: "Schizoide Persönlichkeitsstörung: lebenslang stabiles Muster ohne progredienten Leistungsabfall." }
       ],
       codingNotes: "WHO warnt vor vorschneller Vergabe dieser Diagnose, da sie zuverlässig schwer zu stellen ist.",
       keywords: ["Schizophrenia simplex", "Negativsymptomatik", "Leistungsknick", "ohne Wahn"]
@@ -464,7 +464,7 @@
       excludes: ["Asperger-Syndrom (F84.5)", "Schizoide Persönlichkeitsstörung (F60.1)"],
       dd: [
         { code: "F20.6", note: "Schizophrenia simplex: progredienter Verlust der Leistungsfähigkeit." },
-        { code: "F60.1", note: "Schizoide PS: fehlendes magisches Denken, keine ungewöhnlichen Wahrnehmungen." }
+        { code: "F60.1", note: "Schizoide Persönlichkeitsstörung: fehlendes magisches Denken, keine ungewöhnlichen Wahrnehmungen." }
       ],
       codingNotes: "In ICD-10 unter F20–F29 klassifiziert (nicht unter F60 Persönlichkeitsstörungen). Häufiger bei Verwandten Schizophrener.",
       keywords: ["schizotyp", "magisches Denken", "Exzentrik", "Quasi-Psychose", "2 Jahre"]
@@ -502,7 +502,7 @@
       excludes: ["Paranoide Persönlichkeitsstörung (F60.0)", "Paranoide Schizophrenie (F20.0)", "Psychogene paranoide Psychose (F23.3)"],
       dd: [
         { code: "F20.0", note: "Paranoide Schizophrenie: Stimmenhören, Ich-Störungen, bizarrer Wahn." },
-        { code: "F60.0", note: "Paranoide PS: tiefgreifendes Misstrauen, aber kein fixierter Wahn." },
+        { code: "F60.0", note: "Paranoide Persönlichkeitsstörung: tiefgreifendes Misstrauen, aber kein fixierter Wahn." },
         { code: "F45.2", note: "Hypochondrische Störung: keine unkorrigierbare wahnhafte Überzeugung." }
       ],
       codingNotes: "Gelegentliche oder vorübergehende akustische Halluzinationen (v.a. bei älteren Patient:innen) schliessen F22.0 nicht aus, sofern sie nicht typisch schizophren sind und nur einen kleinen Teil des Bildes ausmachen.",
@@ -1212,7 +1212,7 @@
       excludes: ["Einzelne gemischte affektive Episode ohne Vorgeschichte (F38.00)"],
       dd: [
         { code: "F38.00", note: "Einzelne gemischte affektive Episode ohne frühere Episode." },
-        { code: "F60.31", note: "Borderline-PS: chronische Affektinstabilität seit Jugend, getriggert durch Beziehungskonflikte." }
+        { code: "F60.31", note: "Borderline-Persönlichkeitsstörung: chronische Affektinstabilität seit Jugend, getriggert durch Beziehungskonflikte." }
       ],
       codingNotes: "Wenn erstmalige gemischte Episode ohne Vorgeschichte: F38.00 codieren.",
       keywords: ["gemischte Episode", "bipolar", "rascher Wechsel", "F31.6"]
@@ -1613,7 +1613,7 @@
       excludes: ["Bipolare affektive Störung (F31)"],
       dd: [
         { code: "F31.0", note: "Bipolare Störung: voll ausgeprägte affektive Episoden." },
-        { code: "F60.31", note: "Borderline-PS: extrem kurzfristige, reaktive Stimmungsumschwünge (Stunden) plus Identitäts-/Beziehungsstörung." }
+        { code: "F60.31", note: "Borderline-Persönlichkeitsstörung: extrem kurzfristige, reaktive Stimmungsumschwünge (Stunden) plus Identitäts-/Beziehungsstörung." }
       ],
       codingNotes: "Häufiger bei Verwandten von Patient:innen mit bipolarer Störung; kann später in eine voll ausgeprägte F31 übergehen.",
       keywords: ["Zyklothymia", "Stimmungsinstabilität", "2 Jahre", "leicht gehoben", "leicht depressiv"]

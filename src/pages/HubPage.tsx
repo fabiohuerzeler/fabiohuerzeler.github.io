@@ -12,10 +12,10 @@ export function HubPage() {
   const levelInfo = computeLevelProgress(profile.xp);
 
   return (
-    <div className="mx-auto w-full max-w-[1920px] px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+    <div className="mx-auto w-full px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
       {/* Editorial Academic Hero Header */}
       <section className="flex flex-col gap-3 border-b border-slate-200 pb-5 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-4xl">
+        <div className="max-w-5xl">
           <p className="text-xs font-medium text-slate-500">
             Angewandte Psychologie · <span className="font-semibold text-[#005A9C]">ZHAW VZ25</span>
           </p>

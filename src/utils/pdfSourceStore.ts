@@ -664,6 +664,15 @@ function extractQueryUnits(query: string, suggestedTerms: string[]): {
   const normAll = normalizeForSearch(combinedInput);
   const rawTokens = normAll.split(/[^a-z0-9äöü]+/i);
   for (const tok of rawTokens) {
+    if (tok === 'ps') {
+      wordSet.add('persönlichkeitsstörung');
+      continue;
+    }
+    if (tok === 'bps') {
+      wordSet.add('borderline');
+      wordSet.add('persönlichkeitsstörung');
+      continue;
+    }
     if (tok.length < 3) continue;
     if (GERMAN_STOPWORDS.has(tok)) continue;
     if (/^\d+$/.test(tok)) continue;

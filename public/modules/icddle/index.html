@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=8" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=13" data-module="icddle"></script>
   <script src="/modules/icddle/lab60-data.js"></script>
   <script src="/modules/icddle/exam61-data.js"></script>
   <script src="/modules/icddle/data/icd10-full-f00-f19.js"></script>
@@ -1179,7 +1179,7 @@
           <div class="bico">🩺</div>
           <div>
             <h1>ICDdle beta</h1>
-            <p>Interaktiver ICD-10 Diagnosetrainer · KP1 Psychopathologie ZHAW · 10 Gruppen · 60 Einträge</p>
+            <p>Interaktiver ICD-10 Diagnosetrainer · KP1 Psychopathologie ZHAW · 10 Gruppen · 61 Einträge</p>
           </div>
         </div>
         <div class="pills">
@@ -1247,7 +1247,7 @@
     { id:"substanz", name:"Substanzgebrauchsstörungen", short:"Substanzgebrauch", code:"F10–F19", block:3, color:"#ea580c", bg:"#fff7ed", bd:"#fed7aa" },
     { id:"essstoerung", name:"Essstörungen", short:"Essstörungen", code:"F50", block:3, color:"#db2777", bg:"#fdf2f8", bd:"#fbcfe8" },
     { id:"persoenlichkeit", name:"Persönlichkeitsstörungen", short:"Persönlichkeit", code:"F60", block:4, color:"#7c3aed", bg:"#f5f3ff", bd:"#ddd6fe" },
-    { id:"schizophrenie", name:"Schizophrenie", short:"Schizophrenie", code:"F20", block:4, color:"#059669", bg:"#ecfdf5", bd:"#a7f3d0" },
+    { id:"schizophrenie", name:"Schizophrenie & Schizotype Störung", short:"Schizophrenie", code:"F20–F21", block:4, color:"#059669", bg:"#ecfdf5", bd:"#a7f3d0" },
     { id:"demenz", name:"Demenz / Neurokognitiv", short:"Demenz", code:"F00–F03", block:4, color:"#475569", bg:"#f8fafc", bd:"#cbd5e1" }
   ];
   const GMAP = Object.fromEntries(GROUPS.map(g => [g.id, g]));
@@ -1314,18 +1314,18 @@
     ["F50.2","5","0",".2","Bulimia nervosa","essstoerung","kriterien","≥ 2×/Woche über 3 Monate","Wiederkehrende Essattacken, Esszwang, ≥ 1 Gegenmassnahme (Erbrechen, Laxanzien, Hungerperioden, Diuretika), Körperschemastörung/Gewichtsfurcht, meist Normalgewicht.",["2 mal","3 monate","essattacken","gegenmassnahme","erbrechen","normalgewicht"],["bulimie","bulimia nervosa","f50.2"],"6B81 Frequenz gesenkt auf ≥ 1×/Woche über 3 Monate; klare Definition Essattacke (Menge + Kontrollverlust).","23-Jährige mit Normalgewicht hat seit 5 Monaten 3×/Woche Essanfälle mit anschliessendem Erbrechen und starker Gewichtsfurcht."],
 
     // 8. PERSÖNLICHKEITSSTÖRUNGEN (10)
-    ["F60","6","0","none","Allgemeine Kriterien Persönlichkeitsstörung","persoenlichkeit","kriterien","Stabil, Beginn späte Kindheit/Adoleszenz","Alle 6 nötig: (1) Normabweichung in > 1 von 4 Bereichen (Kognition, Affektivität, Impulskontrolle, Beziehungen), (2) situationsübergreifend unflexibel, (3) Leidensdruck UND/ODER sozial nachteilig, (4) stabil ab später Kindheit/Adoleszenz, (5) keine andere psych. Störung, (6) keine organische Hirnerkrankung.",["mehrere bereiche","unflexibel","leidensdruck","sozial","adoleszenz","stabil","hirnerkrankung"],["allgemeine kriterien ps","f60"],"Dimensional: Schweregrad 6D10 (.0/.1/.2) + 5 Traits 6D11 (.0–.4) + einziges Muster 6D11.5 Borderline; Dauer ≥ 2 Jahre.","Seit der Jugend in Beruf und Partnerschaft starre, unangepasste Muster in Affektivität und Beziehungen; keine Hirnerkrankung."],
-    ["F60.0","6","0",".0","Paranoide Persönlichkeitsstörung","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster A)","Cluster A: Durchgängiges Misstrauen, nachtragend, kränkbar, streitsüchtiges Beharren auf Rechten, unbegründete Eifersucht, deutet Neutrales als Intrige.",["misstrauen","nachtragend","intrige","eifersucht","streitsüchtig","cluster a"],["paranoide ps","f60.0"],"Entfällt als Kategorie → dimensional.","Überzeugt von Intrigen neidischer Kollegen, Beschwerdebriefe, jahrelanger Nachbarschaftsstreit, kontrolliert eifersüchtig Handy der Frau."],
-    ["F60.1","6","0",".1","Schizoide Persönlichkeitsstörung","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster A)","Cluster A: Emotionale Kühle/Distanz, einzelgängerisch, indifferent gegenüber sozialen Kontakten, Lob/Kritik und Sexualität.",["kühl","distanziert","einzelgänger","indifferent","sozial","cluster a"],["schizoide ps","f60.1"],"Entfällt als Kategorie → Trait Distanziertheit (6D11.1).","Verbringt Tag und Nacht allein am Computer, zeigt kaum Gefühle oder Interesse an Frau/Freunden, versteht Paartherapie-Wunsch nicht."],
-    ["F60.2","6","0",".2","Dissoziale Persönlichkeitsstörung","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster B)","Cluster B: Fehlendes Mitgefühl/Schuldbewusstsein, Normverstösse/Manipulation ohne Reue, geringe Frustrations-/Aggressionsschwelle.",["kein mitgefühl","keine reue","normverstösse","manipulativ","aggressiv","cluster b"],["dissoziale ps","antisoziale ps","f60.2"],"Entfällt als Kategorie → Trait Dissozialität (6D11.2) / Enthemmung (6D11.3).","Betrügt Investoren mit Briefkastenfirmen, zeigt null Reue («die sind selbst schuld»), missachtet Regeln seit der Jugend."],
-    ["F60.30","6","0",".30","Emotional instabile PS, impulsiver Typ","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster B)","Cluster B: Impulsives Handeln ohne Konsequenzprüfung, launische Stimmung, Streitlust, Wut-/Gewaltausbrüche (v. a. bei Kritik).",["impulsiv","keine konsequenz","wutausbrüche","kritik","cluster b"],["impulsiver typ","f60.30"],"Entfällt als Kategorie → Traits Enthemmung/Negative Affektivität.","Bei kleinster Kritik im Beruf sofort unkontrollierbare Wutausbrüche und impulsive Kündigungen ohne Rücksicht auf Folgen."],
-    ["F60.31","6","0",".31","Emotional instabile PS, Borderline-Typ","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster B)","Cluster B: Impulsivität + unklare Identität, chronische innere Leere, Selbstverletzung/Suizidalität (Spannungsabbau), instabile Beziehungen, massive Verlassensangst.",["identität","innere leere","selbstverletzung","verlassensangst","instabil","cluster b"],["borderline","bps","f60.31"],"EINZIGES erhaltenes Zusatzmuster (6D11.5 Borderline-Muster)!","20-Jährige ritzt sich und nimmt sich Blut ab wegen unerträglicher innerer Spannung; instabile Beziehungen und Verlassensangst."],
-    ["F60.4","6","0",".4","Histrionische Persönlichkeitsstörung","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster B)","Cluster B: Dramatisierung, Selbstinszenierung, suchtartiges Aufmerksamkeitsbedürfnis, unangemessen verführerisch, oberflächliche Affekte, Suggestibilität.",["dramatisierung","aufmerksamkeit","verführerisch","theatralisch","cluster b"],["histrionische ps","f60.4"],"Entfällt als Kategorie → dimensional.","Erscheint in Abendrobe und stark geschminkt zur Visite, sinkt dramatisch zu Boden und flirtet unangemessen mit dem Arzt."],
-    ["F60.5","6","0",".5","Anankastische (zwanghafte) PS","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster C)","Cluster C: Perfektionismus, Detailversessenheit, starre Regeln/Pläne, Delegationsunfähigkeit, Entscheidungszweifel (ohne echte ich-dystone Zwangsgedanken/-handlungen).",["perfektionismus","regeln","zeitpläne","delegieren","zweifel","cluster c"],["anankastische ps","zwanghafte ps","f60.5"],"Entfällt als Kategorie → Trait Anankasmus (6D11.4).","Wissenschaftler erstellt endlos Zeitpläne, korrigiert aus Fehlerangst tagelang und delegiert nichts an seinen Assistenten."],
-    ["F60.6","6","0",".6","Ängstliche (vermeidende) PS","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster C)","Cluster C: Anspannung, Minderwertigkeitsgefühl, extreme Angst vor Kritik/Ablehnung → soziales Vermeiden trotz starker Sehnsucht nach Nähe.",["anspannung","minderwertigkeit","kritik","ablehnung","vermeiden","cluster c"],["ängstliche ps","vermeidende ps","ävp","f60.6"],"Entfällt als Kategorie → Traits Negative Affektivität / Distanziertheit.","40-jährige Bibliothekarin fühlt sich seit Jugend minderwertig und unsicher, meidet fremde Gesellschaft und Urlaube aus Ablehnungsangst."],
-    ["F60.7","6","0",".7","Abhängige (dependente) PS","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster C)","Cluster C: Hilfloses Selbstbild, Unterordnung, Alltagsentscheidungen delegieren, massive Angst vor Alleinsein/Verlassenwerden.",["hilflos","unterordnung","entscheidungen","alleinsein","cluster c"],["abhängige ps","dependente ps","f60.7"],"Entfällt als Kategorie → dimensional.","Ihr Mann entschied jahrzehntelang über Mahlzeiten, Freizeit und Finanzen – nach seinem Tod fühlt sie sich völlig hilflos."],
+    ["F60","6","0","none","Allgemeine Kriterien Persönlichkeitsstörung","persoenlichkeit","kriterien","Stabil, Beginn späte Kindheit/Adoleszenz","Alle 6 nötig: (1) Normabweichung in > 1 von 4 Bereichen (Kognition, Affektivität, Impulskontrolle, Beziehungen), (2) situationsübergreifend unflexibel, (3) Leidensdruck UND/ODER sozial nachteilig, (4) stabil ab später Kindheit/Adoleszenz, (5) keine andere psych. Störung, (6) keine organische Hirnerkrankung.",["mehrere bereiche","unflexibel","leidensdruck","sozial","adoleszenz","stabil","hirnerkrankung"],["allgemeine kriterien persönlichkeitsstörung","allgemeine kriterien ps","f60"],"Dimensional: Schweregrad 6D10 (.0/.1/.2) + 5 Traits 6D11 (.0–.4) + einziges Muster 6D11.5 Borderline; Dauer ≥ 2 Jahre.","Seit der Jugend in Beruf und Partnerschaft starre, unangepasste Muster in Affektivität und Beziehungen; keine Hirnerkrankung."],
+    ["F60.0","6","0",".0","Paranoide Persönlichkeitsstörung","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster A)","Cluster A: Durchgängiges Misstrauen, nachtragend, kränkbar, streitsüchtiges Beharren auf Rechten, unbegründete Eifersucht, deutet Neutrales als Intrige.",["misstrauen","nachtragend","intrige","eifersucht","streitsüchtig","cluster a"],["paranoide persönlichkeitsstörung","paranoide ps","f60.0"],"Entfällt als Kategorie → dimensional.","Überzeugt von Intrigen neidischer Kollegen, Beschwerdebriefe, jahrelanger Nachbarschaftsstreit, kontrolliert eifersüchtig Handy der Frau."],
+    ["F60.1","6","0",".1","Schizoide Persönlichkeitsstörung","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster A)","Cluster A: Emotionale Kühle/Distanz, einzelgängerisch, indifferent gegenüber sozialen Kontakten, Lob/Kritik und Sexualität.",["kühl","distanziert","einzelgänger","indifferent","sozial","cluster a"],["schizoide persönlichkeitsstörung","schizoide ps","f60.1"],"Entfällt als Kategorie → Trait Distanziertheit (6D11.1).","Verbringt Tag und Nacht allein am Computer, zeigt kaum Gefühle oder Interesse an Frau/Freunden, versteht Paartherapie-Wunsch nicht."],
+    ["F60.2","6","0",".2","Dissoziale Persönlichkeitsstörung","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster B)","Cluster B: Fehlendes Mitgefühl/Schuldbewusstsein, Normverstösse/Manipulation ohne Reue, geringe Frustrations-/Aggressionsschwelle.",["kein mitgefühl","keine reue","normverstösse","manipulativ","aggressiv","cluster b"],["dissoziale persönlichkeitsstörung","antisoziale persönlichkeitsstörung","dissoziale ps","f60.2"],"Entfällt als Kategorie → Trait Dissozialität (6D11.2) / Enthemmung (6D11.3).","Betrügt Investoren mit Briefkastenfirmen, zeigt null Reue («die sind selbst schuld»), missachtet Regeln seit der Jugend."],
+    ["F60.30","6","0",".30","Emotional instabile Persönlichkeitsstörung, impulsiver Typ","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster B)","Cluster B: Impulsives Handeln ohne Konsequenzprüfung, launische Stimmung, Streitlust, Wut-/Gewaltausbrüche (v. a. bei Kritik).",["impulsiv","keine konsequenz","wutausbrüche","kritik","cluster b"],["emotional instabile persönlichkeitsstörung","impulsiver typ","f60.30"],"Entfällt als Kategorie → Traits Enthemmung/Negative Affektivität.","Bei kleinster Kritik im Beruf sofort unkontrollierbare Wutausbrüche und impulsive Kündigungen ohne Rücksicht auf Folgen."],
+    ["F60.31","6","0",".31","Emotional instabile Persönlichkeitsstörung, Borderline-Typ","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster B)","Cluster B: Impulsivität + unklare Identität, chronische innere Leere, Selbstverletzung/Suizidalität (Spannungsabbau), instabile Beziehungen, massive Verlassensangst.",["identität","innere leere","selbstverletzung","verlassensangst","instabil","cluster b"],["borderline-persönlichkeitsstörung","borderline","bps","f60.31"],"EINZIGES erhaltenes Zusatzmuster (6D11.5 Borderline-Muster)!","20-Jährige ritzt sich und nimmt sich Blut ab wegen unerträglicher innerer Spannung; instabile Beziehungen und Verlassensangst."],
+    ["F60.4","6","0",".4","Histrionische Persönlichkeitsstörung","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster B)","Cluster B: Dramatisierung, Selbstinszenierung, suchtartiges Aufmerksamkeitsbedürfnis, unangemessen verführerisch, oberflächliche Affekte, Suggestibilität.",["dramatisierung","aufmerksamkeit","verführerisch","theatralisch","cluster b"],["histrionische persönlichkeitsstörung","histrionische ps","f60.4"],"Entfällt als Kategorie → dimensional.","Erscheint in Abendrobe und stark geschminkt zur Visite, sinkt dramatisch zu Boden und flirtet unangemessen mit dem Arzt."],
+    ["F60.5","6","0",".5","Anankastische (zwanghafte) Persönlichkeitsstörung","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster C)","Cluster C: Perfektionismus, Detailversessenheit, starre Regeln/Pläne, Delegationsunfähigkeit, Entscheidungszweifel (ohne echte ich-dystone Zwangsgedanken/-handlungen).",["perfektionismus","regeln","zeitpläne","delegieren","zweifel","cluster c"],["anankastische persönlichkeitsstörung","zwanghafte persönlichkeitsstörung","anankastische ps","f60.5"],"Entfällt als Kategorie → Trait Anankasmus (6D11.4).","Wissenschaftler erstellt endlos Zeitpläne, korrigiert aus Fehlerangst tagelang und delegiert nichts an seinen Assistenten."],
+    ["F60.6","6","0",".6","Ängstliche (vermeidende) Persönlichkeitsstörung","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster C)","Cluster C: Anspannung, Minderwertigkeitsgefühl, extreme Angst vor Kritik/Ablehnung → soziales Vermeiden trotz starker Sehnsucht nach Nähe.",["anspannung","minderwertigkeit","kritik","ablehnung","vermeiden","cluster c"],["ängstliche persönlichkeitsstörung","vermeidende persönlichkeitsstörung","ängstlich-vermeidende persönlichkeitsstörung","f60.6"],"Entfällt als Kategorie → Traits Negative Affektivität / Distanziertheit.","40-jährige Bibliothekarin fühlt sich seit Jugend minderwertig und unsicher, meidet fremde Gesellschaft und Urlaube aus Ablehnungsangst."],
+    ["F60.7","6","0",".7","Abhängige (dependente) Persönlichkeitsstörung","persoenlichkeit","erscheinungsbild","Überdauernd (Cluster C)","Cluster C: Hilfloses Selbstbild, Unterordnung, Alltagsentscheidungen delegieren, massive Angst vor Alleinsein/Verlassenwerden.",["hilflos","unterordnung","entscheidungen","alleinsein","cluster c"],["abhängige persönlichkeitsstörung","dependente persönlichkeitsstörung","abhängige ps","f60.7"],"Entfällt als Kategorie → dimensional.","Ihr Mann entschied jahrzehntelang über Mahlzeiten, Freizeit und Finanzen – nach seinem Tod fühlt sie sich völlig hilflos."],
 
-    // 9. SCHIZOPHRENIE (5)
+    // 9. SCHIZOPHRENIE & SCHIZOTYPE STÖRUNG (5 + F21 als Eintrag #61 am Ende für stabile IDs)
     ["F20","2","0","none","Allgemeine Kriterien Schizophrenie","schizophrenie","kriterien","≥ 1 Monat (fast ständig!)","≥ 1 eindeutiges Symptom aus Gr. 1–4 (Gedankenlautwerden/-eingebung/-entzug/-ausbreitung; Kontroll-/Beeinflussungswahn/Wahnwahrnehmung; kommentierende/dialogische Stimmen; bizarrer Wahn) ODER ≥ 2 aus Gr. 5–8 (anhaltende Halluzinationen; Gedankenabreissen/-einschiebung; Katatonie; Negativsymptome); Ausschluss Hirnerkrankung/Intoxikation/Entzug.",["1 monat","gruppe 1-4","gruppe 5-8","stimmen","wahn","ich-störungen","negativsymptome"],["schizophrenie allgemein","f20"],"6A20 Zeitkriterium bleibt ≥ 1 Monat! Abschwächung Schneider-Erstrang (immer ≥ 2 von 7); Wegfall Subtypen → Verlaufs- & Symptomspezifikatoren.","Seit 6 Wochen kommentierende Stimmen und Gedankeneingebung (Gr. 1–4); keine Substanzen, kein organischer Befund."],
     ["F20.0","2","0",".0","Paranoide Schizophrenie","schizophrenie","erscheinungsbild","≥ 1 Monat","Häufigste Form; dauerhafte paranoide Wahnvorstellungen, meist mit akustischen Halluzinationen (Stimmenhören).",["häufigste","paranoid","wahn","akustische halluzinationen","stimmenhören"],["paranoide schizophrenie","f20.0"],"Subtyp entfällt → 6A20 + 6A25.0 positive Symptome.","Dauerhafter Verfolgungswahn, vom Geheimdienst überwacht zu werden, begleitet von zwei kommentierenden Männerstimmen seit 2 Monaten."],
     ["F20.1","2","0",".1","Hebephrene Schizophrenie","schizophrenie","erscheinungsbild","≥ 1 Monat","Affektive Veränderungen im Vordergrund (flach/unpassend, Kichern, Grimassieren, Manierismen), flüchtiger/bruchstückhafter Wahn/Halluzinationen, zielloses Verhalten.",["affektiv","kichern","grimassieren","manierismen","flüchtig","ziellos"],["hebephrene schizophrenie","hebephrenie","f20.1"],"Subtyp entfällt → Verlauf + Symptomspezifikatoren.","19-Jähriger kichert unpassend, grimassiert, zeigt zielloses Verhalten und nur flüchtige bruchstückhafte Wahngedanken."],
@@ -1335,7 +1335,10 @@
     // 10. DEMENZ / NEUROKOGNITIV (3)
     ["F00–F03","0","0–3","none","Allgemeine Kriterien Demenz","demenz","kriterien","> 6 Monate","Abnahme von Gedächtnis UND Denken (höhere kortikale Funktionen), Beeinträchtigung persönlicher Alltagsaktivitäten, UNGETRÜBTES Bewusstsein, oft emotionale/soziale/motivationale Veränderungen, Dauer > 6 Monate.",["6 monate","gedächtnis","denken","ungetrübtes bewusstsein","alltag","emotional"],["demenz allgemein","f00","f03"],"Aufteilung F0 in Neurokognitive Störungen (6D7*/6D8*) & sekundäre Syndrome (6E6*); Demenzen neu in ZWEI Kapiteln (Kap. 06 Syndrom + Kap. 08 Biomarker).","Seit 9 Monaten zunehmende Merkfähigkeits-, Sprach- und Orientierungsstörungen bei klarem Bewusstsein; Alltag nicht mehr selbstständig."],
     ["F00.0","0","0",".0","Demenz bei Alzheimer-Krankheit, früher Beginn (< 65 J.)","demenz","kriterien","> 6 Monate, Beginn < 65 J.","Allgemeine Demenz + schleichender Beginn/stetige Verschlechterung + Ausschluss anderer Ursachen; Beginn < 65 J., raschere Progression, früh Aphasie/Agraphie/Alexie/Apraxie.",["unter 65","früher beginn","schleichend","rascher","aphasie","apraxie"],["alzheimer früh","f00.0"],"6D80.0 (Kap. 06) + 8A20 (Kap. 08).","59-Jähriger zeigt seit 1 Jahr schleichend, aber rasch fortschreitend Gedächtnisverlust sowie frühe Wortfindungs- und Ankleidestörungen."],
-    ["F00.1","0","0",".1","Demenz bei Alzheimer-Krankheit, später Beginn (> 65 J.)","demenz","kriterien","> 6 Monate, Beginn > 65 J.","Allgemeine Alzheimer-Kriterien; Beginn > 65 J. (meist späte 70er), langsamere Progression, Gedächtnisstörung im Vordergrund.",["über 65","später beginn","schleichend","langsam","gedächtnis"],["alzheimer spät","f00.1"],"6D80.1 (Kap. 06) + 8A20 (Kap. 08).","79-Jährige vergisst seit 2 Jahren schleichend zunehmend Ereignisse, findet von der Bushaltestelle nicht heim; klares Bewusstsein."]
+    ["F00.1","0","0",".1","Demenz bei Alzheimer-Krankheit, später Beginn (> 65 J.)","demenz","kriterien","> 6 Monate, Beginn > 65 J.","Allgemeine Alzheimer-Kriterien; Beginn > 65 J. (meist späte 70er), langsamere Progression, Gedächtnisstörung im Vordergrund.",["über 65","später beginn","schleichend","langsam","gedächtnis"],["alzheimer spät","f00.1"],"6D80.1 (Kap. 06) + 8A20 (Kap. 08).","79-Jährige vergisst seit 2 Jahren schleichend zunehmend Ereignisse, findet von der Bushaltestelle nicht heim; klares Bewusstsein."],
+
+    // ERGÄNZUNG SCHIZOPHRENIE-SPEKTRUM (#61 — am Ende angefügt, damit gespeicherte Fortschritts-IDs 1–60 stabil bleiben)
+    ["F21","2","1","none","Schizotype Störung","schizophrenie","erscheinungsbild","≥ 2 Jahre (kontinuierlich oder episodisch)","Exzentrisches Verhalten sowie Anomalien des Denkens und der Stimmung wie bei Schizophrenie, aber zu keinem Zeitpunkt eindeutige schizophrene Kernsymptome (≥ 3–4 von 9 Merkmalen: inadäquater/kalter Affekt, Exzentrik, sozialer Rückzug, magisches Denken, Misstrauen, zwanghaftes Grübeln ohne Widerstand, ungewöhnliche Wahrnehmungen/Illusionen, vage/metaphorische Sprache, vorübergehende quasi-psychotische Episoden). Hinweis: Im ICD-10 bei F2 (Schizophrenie), im DSM-5 als Cluster-A-Persönlichkeitsstörung eingeordnet.",["2 jahre","exzentrisch","magisches denken","wahrnehmungsanomalien","quasi-psychotisch","cluster a","keine schizophrenie"],["schizotype störung","schizotypische persönlichkeitsstörung","schizotyp","f21"],"6A22 Schizotype Störung (bleibt im Schizophrenie-Spektrum, nicht bei Persönlichkeitsstörungen).","Wirkt seit über 3 Jahren exzentrisch und affektiv kühl, glaubt an magische Vorzeichen, berichtet vage-metaphorisch über ungewöhnliche Körperempfindungen und flüchtige Illusionen – jedoch nie eindeutige schizophrene Kernsymptome."]
   ];
 
   const REV_PROMPTS = {
@@ -1396,6 +1399,7 @@
     "F20.1": "«Über mindestens 1 Monat stehen affektive Veränderungen im Vordergrund (verflachte oder unpassende Gefühle, albernes Kichern, Grimassieren, Manierismen) bei ziellosem Verhalten und nur flüchtigen, bruchstückhaften Wahngedanken oder Sinnestäuschungen.»",
     "F20.2": "«Über mindestens 1 Monat dominieren ausgeprägte psychomotorische Störungen mit Wechsel zwischen Extremen: reglose Erstarrung und Verstummen im Wechsel mit plötzlicher Erregung, Haltungsstereotypien, Negativismus oder wächserner Biegsamkeit.»",
     "F20.3": "«Über mindestens 1 Monat sind die allgemeinen diagnostischen Kriterien dieser psychotischen Störungsgruppe erfüllt, das klinische Bild entspricht jedoch keiner der spezifischen Unterformen eindeutig.»",
+    "F21": "«Über mindestens 2 Jahre (kontinuierlich oder episodisch) exzentrisches Verhalten sowie Anomalien des Denkens und der Stimmung (z. B. kalter Affekt, magisches Denken, ungewöhnliche Wahrnehmungen/Illusionen, vage-metaphorische Sprache, vorübergehende quasi-psychotische Episoden), jedoch zu keinem Zeitpunkt eindeutige schizophrene Kernsymptome.»",
     "F00–F03": "«Über mehr als 6 Monate anhaltende Abnahme von Gedächtnis UND höheren kortikalen Denkfunktionen mit deutlicher Beeinträchtigung persönlicher Alltagsaktivitäten bei ungetrübtem Bewusstsein, oft begleitet von emotionalen oder motivationalen Veränderungen.»",
     "F00.0": "«Über mehr als 6 Monate schleichend beginnender, stetig und vergleichsweise rasch fortschreitender Abbau von Gedächtnis und Denken bei klarem Bewusstsein mit Beginn vor dem 65. Lebensjahr sowie rasch einsetzenden Werkzeugstörungen (Aphasie, Agraphie, Alexie, Apraxie).»",
     "F00.1": "«Über mehr als 6 Monate schleichend beginnender, langsam fortschreitender Abbau von Gedächtnis und Denken bei ungetrübtem Bewusstsein mit Beginn nach dem 65. Lebensjahr (meist ab Ende der 70er-Jahre), wobei die Gedächtnisstörung im Vordergrund steht.»"
@@ -1432,9 +1436,9 @@
   ];
 
   const CL_IT = [
-    { id:"c1", t:"F60.0 Paranoide PS", c:"A" }, { id:"c2", t:"F60.1 Schizoide PS", c:"A" }, { id:"c3", t:"F21 Schizotype Störung", c:"A" },
-    { id:"c4", t:"F60.2 Dissoziale PS", c:"B" }, { id:"c5", t:"F60.31 Borderline-PS", c:"B" }, { id:"c6", t:"F60.4 Histrionische PS", c:"B" }, { id:"c10", t:"F60.8 Narzisstische PS", c:"B" },
-    { id:"c7", t:"F60.5 Anankastische PS", c:"C" }, { id:"c8", t:"F60.6 Ängstliche (vermeidende) PS", c:"C" }, { id:"c9", t:"F60.7 Abhängige PS", c:"C" }
+    { id:"c1", t:"F60.0 Paranoide Persönlichkeitsstörung", c:"A" }, { id:"c2", t:"F60.1 Schizoide Persönlichkeitsstörung", c:"A" }, { id:"c3", t:"F21 Schizotype Störung", c:"A" },
+    { id:"c4", t:"F60.2 Dissoziale Persönlichkeitsstörung", c:"B" }, { id:"c5", t:"F60.31 Borderline-Persönlichkeitsstörung", c:"B" }, { id:"c6", t:"F60.4 Histrionische Persönlichkeitsstörung", c:"B" }, { id:"c10", t:"F60.8 Narzisstische Persönlichkeitsstörung", c:"B" },
+    { id:"c7", t:"F60.5 Anankastische Persönlichkeitsstörung", c:"C" }, { id:"c8", t:"F60.6 Ängstliche (vermeidende) Persönlichkeitsstörung", c:"C" }, { id:"c9", t:"F60.7 Abhängige Persönlichkeitsstörung", c:"C" }
   ];
 
   const DUELS = [
@@ -1442,8 +1446,8 @@
     { p:"F30.0 vs. F31.0 Bipolar", q:"Vor 2 Jahren mittelgradige Depression (F32.1). Jetzt seit 5 Tagen auffallend gesprächig, 4 Std. Schlaf, produktiv ohne Einbruch.", o:["F30.0","F31.0","F31.1"], a:"F31.0", w:"Wegen der früheren affektiven Episode (F32.1) wird auf Bipolar ggw. hypomanisch (F31.0) gewechselt!" },
     { p:"F32.1 Mittelgradig vs. F32.2 Schwer", q:"Seit 3 Wo. gedrückt und antriebslos, freut sich aber noch über Enkelkinder (2 HS) + 4 ZS = 6 Symptome, keine Psychose.", o:["F32.0","F32.1","F32.2"], a:"F32.1", w:"Für schwer (F32.2) müssen ALLE 3 Hauptsymptome (≥ 8 gesamt) erfüllt sein." },
     { p:"F40.01 Agoraphobie m. Panik vs. F41.0 Panikstörung", q:"In Zügen, Tunnels und Einkaufszentren Panikattacken («Hier kann ich nicht weg!»); meidet seither ÖV.", o:["F40.01","F41.0"], a:"F40.01", w:"Hierarchieregel: Bei Agoraphobie + Panik hat F40.01 immer Vorrang vor F41.0!" },
-    { p:"F40.1 Soziale Phobie vs. F60.6 ÄVP", q:"Furcht vor Erröten/Bewertung beim Sprechen in kleinen Gruppen, sonst gutes Selbstwertgefühl und stabile Beziehungen.", o:["F40.1","F60.6"], a:"F40.1", w:"Umschriebene soziale Bewertungsangst ohne tiefgreifendes Minderwertigkeitsmuster seit Jugend → F40.1." },
-    { p:"F42.2 Zwang vs. F60.5 Anankastische PS", q:"Wissenschaftler erstellt endlos Zeitpläne und delegiert nichts – erlebt dies ich-synton, nicht als unsinnigen Zwang.", o:["F42.2","F60.5"], a:"F60.5", w:"Ich-syntoner Perfektionismus ohne echte, als unsinnig erkannte Zwangsrituale gegen Widerstand → F60.5." },
+    { p:"F40.1 Soziale Phobie vs. F60.6 Ängstliche (vermeidende) Persönlichkeitsstörung", q:"Furcht vor Erröten/Bewertung beim Sprechen in kleinen Gruppen, sonst gutes Selbstwertgefühl und stabile Beziehungen.", o:["F40.1","F60.6"], a:"F40.1", w:"Umschriebene soziale Bewertungsangst ohne tiefgreifendes Minderwertigkeitsmuster seit Jugend → F40.1." },
+    { p:"F42.2 Zwang vs. F60.5 Anankastische Persönlichkeitsstörung", q:"Wissenschaftler erstellt endlos Zeitpläne und delegiert nichts – erlebt dies ich-synton, nicht als unsinnigen Zwang.", o:["F42.2","F60.5"], a:"F60.5", w:"Ich-syntoner Perfektionismus ohne echte, als unsinnig erkannte Zwangsrituale gegen Widerstand → F60.5." },
     { p:"F45.3 Somatoform vs. F41.0 Panikstörung", q:"Seit Monaten nahezu konstant Herzstolpern und Brustdruck ohne organischen Befund – keine 10-Minuten-Attacken.", o:["F45.3","F41.0"], a:"F45.3", w:"Panikstörung verläuft attackenartig (10–60 Min.), somatoforme Beschwerden (F45.3) eher konstant/persistierend." },
     { p:"F43.0 Akute Belastung vs. F43.1 PTBS", q:"Wenige Stunden nach einem Brand zunächst wie betäubt, dann ängstlich/unruhig; nach 48 Stunden abgeklungen.", o:["F43.0","F43.1"], a:"F43.0", w:"Beginn Min.–Std., rasches Abklingen (≤ 3 Tage) → Akute Belastungsreaktion (F43.0)." },
     { p:"F43.2 Anpassung vs. F43.1 PTBS", q:"Drei Wochen nach Kündigung und Trennung überfordert und besorgt in der Alltagsroutine; kein Extremtrauma, keine Flashbacks.", o:["F43.2","F43.1"], a:"F43.2", w:"Einschneidende Lebensveränderung (kein Extremtrauma), Beginn ≤ 1 Mon. → Anpassungsstörung (F43.2)." },
@@ -1451,8 +1455,8 @@
     { p:"F10.1 Schädlicher Gebrauch vs. F10.2 Abhängigkeit", q:"Exzessives Wochenendtrinken mit Gastritis; kein Craving, kein Entzug, keine Toleranz, kann problemlos pausieren.", o:["F10.1","F10.2"], a:"F10.1", w:"Nachweisbare Gesundheitsschädigung ohne ≥ 3 Abhängigkeitskriterien → F10.1." },
     { p:"F50.00 Restriktiv vs. F50.01 Purging", q:"BMI 15,2, Amenorrhö, Körperschemastörung + gelegentliche Essanfälle mit Erbrechen und Abführmitteln.", o:["F50.00","F50.01"], a:"F50.01", w:"Anorexie mit aktiven Massnahmen zur Gewichtsabnahme = Purging-Typus (F50.01)." },
     { p:"F50.01 Anorexie vs. F50.2 Bulimie", q:"BMI 21,5 (Normalgewicht), seit 4 Monaten 3×/Woche Essattacken mit Erbrechen und starker Gewichtsfurcht.", o:["F50.01","F50.2"], a:"F50.2", w:"Normalgewicht + ≥ 2 Essattacken/Wo. über 3 Mon. + Gegenmassnahme → Bulimia nervosa (F50.2)." },
-    { p:"F60.6 ÄVP vs. F60.1 Schizoide PS", q:"Meidet soziale Runden nicht aus Kritikangst, sondern weil ihm andere Menschen völlig egal sind («wie Luft»).", o:["F60.6","F60.1"], a:"F60.1", w:"Emotionale Kühle und fehlender Wunsch nach Nähe = Schizoide PS (F60.1)." },
-    { p:"F60.6 ÄVP vs. F60.7 Abhängige PS", q:"Ihr Mann entschied jahrzehntelang alles; nach seinem Tod erlebt sie sich völlig hilflos und entscheidungsunfähig.", o:["F60.6","F60.7"], a:"F60.7", w:"Hilfloses Selbstbild, Unterordnung und Delegieren aller Entscheidungen = Abhängige PS (F60.7)." },
+    { p:"F60.6 Ängstliche (vermeidende) vs. F60.1 Schizoide Persönlichkeitsstörung", q:"Meidet soziale Runden nicht aus Kritikangst, sondern weil ihm andere Menschen völlig egal sind («wie Luft»).", o:["F60.6","F60.1"], a:"F60.1", w:"Emotionale Kühle und fehlender Wunsch nach Nähe = Schizoide Persönlichkeitsstörung (F60.1)." },
+    { p:"F60.6 Ängstliche (vermeidende) vs. F60.7 Abhängige Persönlichkeitsstörung", q:"Ihr Mann entschied jahrzehntelang alles; nach seinem Tod erlebt sie sich völlig hilflos und entscheidungsunfähig.", o:["F60.6","F60.7"], a:"F60.7", w:"Hilfloses Selbstbild, Unterordnung und Delegieren aller Entscheidungen = Abhängige Persönlichkeitsstörung (F60.7)." },
     { p:"F60.30 Impulsiv vs. F60.31 Borderline", q:"Neben Impulsivität bestehen chronische innere Leere, Selbstverletzung zum Spannungsabbau, Identitätsstörung und Verlassensangst.", o:["F60.30","F60.31"], a:"F60.31", w:"Identitätsstörung, chronische Leere, Selbstverletzung und Verlassensangst definieren F60.31." },
     { p:"F20.0 Paranoid vs. F20.1 Hebephren vs. F20.2 Kataton", q:"Im Vordergrund stehen psychomotorische Extreme: Wechsel zwischen reglosem Stupor mit wächserner Biegsamkeit und sinnloser Erregung.", o:["F20.0","F20.1","F20.2"], a:"F20.2", w:"Psychomotorische Störungen im Vordergrund = Katatone Schizophrenie (F20.2)." },
     { p:"F20 Schizophrenie vs. F20.1 Hebephren", q:"19-Jähriger kichert unpassend, grimassiert, zeigt zielloses Verhalten und nur flüchtige bruchstückhafte Wahngedanken.", o:["F20.0","F20.1","F20.2"], a:"F20.1", w:"Affektive Veränderungen (Kichern, Grimassieren, Manierismen) + flüchtiger Wahn = Hebephrene Schizophrenie (F20.1)." },
@@ -1490,7 +1494,7 @@
     { t:"5. Belastungsbezogene Störungen (F43 → 6B4*)", c10:"F43.0 Akute Belastungsreaktion, F43.1 PTBS, F43.2 Anpassungsstörung.", c11:"F43.0 fällt aus Kap. 06 weg (→ Kap. 24 QE84); NEU: Komplexe PTBS (6B41) & Anhaltende Trauerstörung (6B42); PTBS 3 Kernkriterien; Anpassungsstörung geschärft.", q:"Welches Störungsbild wandert in ICD-11 aus Kap. 06 in Kap. 24?", o:["Akute Belastungsreaktion (QE84).","Anpassungsstörung.","PTBS.","Anhaltende Trauerstörung."], a:0 },
     { t:"6. Substanzgebrauchsstörungen (F1 → 6C4*/6C5*)", c10:"Nur Substanzen; 6 Abhängigkeitskriterien (3 nötig).", c11:"Substanzen (6C4*) & Verhaltenssüchte (6C5*, Gaming Disorder) zusammen; Substanzliste erweitert; 3 statt 6 Kriterien (2 nötig); NEU: Gefährlicher Gebrauch (Kap. 24 QE1*).", q:"Wie viele Kriterien gelten für Abhängigkeit in ICD-11?", o:["3 Kriterien, davon 2 erforderlich.","6 Kriterien, davon 3.","10 Kriterien, davon 5.","Nur 1 Kriterium."], a:0 },
     { t:"7. Essstörungen (F50 → 6B8*)", c10:"Anorexie BMI ≤ 17,5; Bulimie ≥ 2×/Wo.; kein eigenständiges Binge-Eating.", c11:"6B8* Fütter- & Essstörungen; NEU: Binge-Eating (6B82) & ARFID (6B83, ohne Gewichtssorgen); Anorexie BMI ≤ 18,5; Bulimie ≥ 1×/Wo.", q:"Was kennzeichnet ARFID (6B83) in ICD-11?", o:["Vermeidung/Einschränkung der Nahrungsaufnahme OHNE Beschäftigung mit Gewicht/Figur.","Essanfälle ohne Gegenmassnahmen.","BMI < 15 mit Erbrechen.","Nur ab 65 J."], a:0 },
-    { t:"8. Persönlichkeitsstörungen (F60 → 6D10/6D11)", c10:"Kategoriale spezifische PS (F60.0–F60.7).", c11:"Dimensional! Schweregrad (6D10.0–.2, ≥ 2 J.) + 5 Domänen (6D11.0–.4). Alle spezifischen PS weg – EINZIGE Ausnahme: Borderline-Muster (6D11.5).", q:"Welche einzige spezifische PS bleibt in ICD-11 als Muster erhalten?", o:["Borderline-Muster (6D11.5).","Paranoide PS.","Dissoziale PS.","Narzisstische PS."], a:0 },
+    { t:"8. Persönlichkeitsstörungen (F60 → 6D10/6D11)", c10:"Kategoriale spezifische Persönlichkeitsstörungen (F60.0–F60.7).", c11:"Dimensional! Schweregrad (6D10.0–.2, ≥ 2 J.) + 5 Domänen (6D11.0–.4). Alle spezifischen Persönlichkeitsstörungen weg – EINZIGE Ausnahme: Borderline-Muster (6D11.5).", q:"Welche einzige spezifische Persönlichkeitsstörung bleibt in ICD-11 als Muster erhalten?", o:["Borderline-Muster (6D11.5).","Paranoide Persönlichkeitsstörung.","Dissoziale Persönlichkeitsstörung.","Narzisstische Persönlichkeitsstörung."], a:0 },
     { t:"9. Schizophrenie (F20 → 6A20)", c10:"Starke Gewichtung Schneider-Erstrang; Subtypen F20.0–.6; ≥ 1 Mon.", c11:"Abschwächung Schneider-Erstrang (≥ 2 aus 7); Dauer bleibt ≥ 1 Mon.; Subtypen weg → Verlaufs- & Symptomspezifikatoren; Katatonie eigenständig (6A4*).", q:"Was bleibt bei Schizophrenie gleich, und was ist neu?", o:["Gleich: ≥ 1 Mon. Neu: Abschwächung Erstrang, Wegfall Subtypen, Verlaufs-/Symptomspezifikatoren.","Neu: 6 Monate Dauer.","Neu: Negativsymptome gestrichen.","Gleich: Subtypen F20.0–.3."], a:0 },
     { t:"10. Demenz / Neurokognitiv (F0 → 6D7*/6D8* & 6E6*)", c10:"F0 Organische inkl. symptomatischer Störungen.", c11:"Aufteilung F0 in Neurokognitive Störungen (6D7*/6D8*) & Sekundäre Syndrome (6E6*); Demenzen neu in ZWEI Kapiteln (Kap. 06 Syndrom + Kap. 08 Biomarker).", q:"Warum stehen Demenzen in ICD-11 in ZWEI Kapiteln?", o:["Kap. 06 = Syndrom/psychische Dysfunktion; Kap. 08 = Biomarker/Pathophysiologie.","Kap. 06 Männer, Kap. 08 Frauen.","< 65 J. vs. > 65 J.","Keine psychische Diagnose mehr."], a:0 }
   ];
@@ -1567,6 +1571,8 @@
     document.getElementById("hs-st").textContent = `🔥 ${S.streak}`;
   }
   function setSt(id, v) { if (!v||v==="offen") delete S.st[id]; else S.st[id]=v; saveS(); updHdr(); }
+  const xpGuard = window.psychdleCreateGuard ? window.psychdleCreateGuard() : { claim: () => true, has: () => false, resetScope: () => {}, resetAll: () => {} };
+  const suppressFallbackXp = () => { if (window.psychdleSuppressFallbackXp) window.psychdleSuppressFallbackXp(); };
   function hit(ok) { S.streak = ok ? S.streak+1 : 0; saveS(); updHdr(); }
 
   function goTab(t) {
@@ -1589,7 +1595,7 @@
     const sec = document.getElementById("sec-mindmap");
     sec.innerHTML = `<div class="subtabs">
       <button id="t1o" class="stab ${S.mmSub==="ov"?"act":""}">🗺️ Übersicht</button>
-      <button id="t1c" class="stab ${S.mmSub==="ck"?"act":""}">✍️ ICD-10 Kriterien-Check (1–60)</button>
+      <button id="t1c" class="stab ${S.mmSub==="ck"?"act":""}">✍️ ICD-10 Kriterien-Check (1–61)</button>
     </div><div id="t1b"></div>`;
     document.getElementById("t1o").onclick = () => { S.mmSub="ov"; saveS(); rT1(); };
     document.getElementById("t1c").onclick = () => { S.mmSub="ck"; saveS(); rT1(); };
@@ -1603,7 +1609,7 @@
     const flt = ITEMS.filter(d => {
       const st = S.st[d.id]||"offen";
       return (S.mmB==="all"||String(d.block)===S.mmB) && (S.mmL==="all"||d.level===S.mmL) && (S.mmS==="all"||st===S.mmS)
-        && (!q || d.code.toLowerCase().includes(q) || d.name.toLowerCase().includes(q) || d.summary.toLowerCase().includes(q));
+        && (!q || d.code.toLowerCase().includes(q) || d.name.toLowerCase().includes(q) || d.summary.toLowerCase().includes(q) || d.groupName.toLowerCase().includes(q) || (d.aliases && d.aliases.some(a => a.toLowerCase().includes(q))));
     });
     const isF = q || S.mmL!=="all" || S.mmS!=="all";
     const list = isF ? flt : ITEMS.filter(d => d.groupId===S.mmGrp);
@@ -1632,22 +1638,22 @@
     function icdEsc(s) {
       return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     }
-    function buildIcdTip(x, y, text, color) {
+    function buildIcdTip(x, y, text, color, vw, vh) {
       if (!text) return "";
-      const vw = 1220, vh = 800;
+      vw = vw || 1220; vh = vh || 700;
       const label = text.length > 46 ? text.slice(0, 44) + "…" : text;
-      const w = Math.max(100, Math.round(label.length * 6.9 + 24));
-      const h = 28, pad = 10;
+      const w = Math.max(122, Math.round(label.length * 8.1 + 30));
+      const h = 34, pad = 10;
       let tx = x - w / 2;
       if (tx < pad) tx = pad;
       if (tx + w > vw - pad) tx = vw - pad - w;
-      let ty = y - 22 - h;
-      if (ty < pad) ty = y + 20;
+      let ty = y - 24 - h;
+      if (ty < pad) ty = y + 22;
       if (ty + h > vh - pad) ty = vh - pad - h;
       return `<g style="pointer-events:none;">
-        <rect x="${tx + 1}" y="${ty + 2}" width="${w}" height="${h}" rx="9" fill="#0F172A" opacity="0.16"/>
-        <rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="9" fill="#0F172A" stroke="${icdEsc(color || "#FFFFFF")}" stroke-width="1.8"/>
-        <text x="${tx + w / 2}" y="${ty + 18}" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">${icdEsc(label)}</text>
+        <rect x="${tx + 1}" y="${ty + 2}" width="${w}" height="${h}" rx="10" fill="#0F172A" opacity="0.16"/>
+        <rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="10" fill="#0F172A" stroke="${icdEsc(color || "#FFFFFF")}" stroke-width="2"/>
+        <text x="${tx + w / 2}" y="${ty + 22}" text-anchor="middle" fill="#FFFFFF" font-size="13.2" font-weight="700">${icdEsc(label)}</text>
       </g>`;
     }
 
@@ -1768,9 +1774,9 @@
         const dot = document.getElementById("icd-dot-" + d.id);
         const ln = document.getElementById("icd-line-" + d.id);
         if (dot) {
-          dot.setAttribute("r", isPinnedLeaf ? "10" : isHoverLeaf ? "9.8" : "7.4");
+          dot.setAttribute("r", isPinnedLeaf ? "12" : isHoverLeaf ? "11.5" : "9");
           dot.setAttribute("stroke", isPinnedLeaf ? "#005A9C" : isHoverLeaf ? "#0F172A" : (g ? g.color : "#334155"));
-          dot.setAttribute("stroke-width", isPinnedLeaf ? "3.4" : isHoverLeaf ? "2.8" : "2.1");
+          dot.setAttribute("stroke-width", isPinnedLeaf ? "3.6" : isHoverLeaf ? "3" : "2.3");
           dot.setAttribute("stroke-dasharray", isHoverLeaf ? "3 2" : "");
         }
         if (ln) {
@@ -1864,7 +1870,13 @@
     };
 
     const { effGrp: initEffGrp, effItem: initEffItem } = icdEffState();
-    const vw = 1220, vh = 800, cx = 610, cy = 400, rxGrp = 306, ryGrp = 226, rxLeaf = 494, ryLeaf = 348;
+    const mmGeo = typeof window.zhawMindmapLayout === "function"
+      ? window.zhawMindmapLayout({ minVw: 1080, vh: 700, hubRatioX: 0.72, hubRatioY: 0.68, marginX: 44, marginY: 36, maxPillW: 204 })
+      : { vw: 1220, vh: 700, cx: 610, cy: 350, rxHub: 396, ryHub: 214, rxLeaf: 566, ryLeaf: 314 };
+    const { vw, vh, cx, cy, rxHub: rxGrp, ryHub: ryGrp, rxLeaf, ryLeaf } = mmGeo;
+    window.__zhawOnMindmapResize = function() {
+      if (S.tab === "mindmap" && S.t1 === "ov" && S.mmLay === "rad" && !S.mmQ.trim() && S.mmS === "all") rT1Ov();
+    };
     let radBaseLines = "", radLeafGroups = "", radGroups = "";
     ICD_MM.tipMap = {};
 
@@ -1878,7 +1890,7 @@
       const isPinned = ICD_MM.pinnedGrp === g.id;
       const isHoverOnly = ICD_MM.hoverGrp === g.id && !isPinned;
 
-      radBaseLines += `<line id="icd-base-${g.id}" x1="${cx}" y1="${cy}" x2="${gx}" y2="${gy}" stroke="${g.color}" stroke-width="${isPinned ? 3.8 : isHoverOnly ? 3 : 2}" stroke-opacity="${isPinned ? 0.95 : isHoverOnly ? 0.75 : 0.4}"/>`;
+      radBaseLines += `<line id="icd-base-${g.id}" x1="${cx}" y1="${cy}" x2="${gx}" y2="${gy}" stroke="${g.color}" stroke-width="${isPinned ? 4 : isHoverOnly ? 3.2 : 2.3}" stroke-opacity="${isPinned ? 0.95 : isHoverOnly ? 0.75 : 0.45}"/>`;
 
       const span = Math.min(1.05, Math.max(0.32, ls.length * 0.11));
       let gLines = "", gDots = "";
@@ -1892,15 +1904,15 @@
         const isPinnedLeaf = ICD_MM.pinnedGrp === g.id && ICD_MM.pinnedItem === d.id;
         const isHoverLeaf = ICD_MM.hoverGrp === g.id && ICD_MM.hoverItem === d.id && !isPinnedLeaf;
         const tipLabel = `${d.code} · ${d.name}`;
-        ICD_MM.tipMap[d.id] = buildIcdTip(dx, dy, tipLabel, g.color);
+        ICD_MM.tipMap[d.id] = buildIcdTip(dx, dy, tipLabel, g.color, vw, vh);
 
-        gLines += `<line id="icd-line-${d.id}" x1="${gx}" y1="${gy}" x2="${dx}" y2="${dy}" stroke="${g.color}" stroke-width="${(isPinnedLeaf || isHoverLeaf) ? 2.8 : 1.5}" stroke-opacity="${(isPinnedLeaf || isHoverLeaf) ? 0.95 : 0.55}"/>`;
+        gLines += `<line id="icd-line-${d.id}" x1="${gx}" y1="${gy}" x2="${dx}" y2="${dy}" stroke="${g.color}" stroke-width="${(isPinnedLeaf || isHoverLeaf) ? 3 : 1.7}" stroke-opacity="${(isPinnedLeaf || isHoverLeaf) ? 0.95 : 0.58}"/>`;
         gDots += `
           <g style="cursor:pointer;"
              onmouseenter="icdMmHoverLeaf('${g.id}',${d.id})"
              onclick="icdMmSelectLeaf('${g.id}',${d.id})">
-            <circle cx="${dx}" cy="${dy}" r="16" fill="transparent"/>
-            <circle id="icd-dot-${d.id}" cx="${dx}" cy="${dy}" r="${isPinnedLeaf ? 10 : isHoverLeaf ? 9.8 : 7.4}" fill="${fill}" stroke="${isPinnedLeaf ? "#005A9C" : isHoverLeaf ? "#0F172A" : g.color}" stroke-width="${isPinnedLeaf ? 3.4 : isHoverLeaf ? 2.8 : 2.1}" stroke-dasharray="${isHoverLeaf ? "3 2" : ""}"/>
+            <circle cx="${dx}" cy="${dy}" r="20" fill="transparent"/>
+            <circle id="icd-dot-${d.id}" cx="${dx}" cy="${dy}" r="${isPinnedLeaf ? 12 : isHoverLeaf ? 11.5 : 9}" fill="${fill}" stroke="${isPinnedLeaf ? "#005A9C" : isHoverLeaf ? "#0F172A" : g.color}" stroke-width="${isPinnedLeaf ? 3.6 : isHoverLeaf ? 3 : 2.3}" stroke-dasharray="${isHoverLeaf ? "3 2" : ""}"/>
             <title>${icdEsc(tipLabel)}</title>
           </g>
         `;
@@ -1908,14 +1920,14 @@
       radLeafGroups += `<g id="icd-leaves-${g.id}" style="${isVis ? "" : "display:none;"}">${gLines}${gDots}</g>`;
 
       const fullLbl = g.short;
-      const pw = Math.max(118, Math.round(fullLbl.length * 7.6 + 30));
+      const pw = Math.max(152, Math.round(fullLbl.length * 9.8 + 40));
       radGroups += `
         <g style="cursor:pointer;"
            onmouseenter="icdMmHoverGrp('${g.id}')"
            onclick="icdMmSelectGrp('${g.id}')">
-          <rect id="icd-hub-r-${g.id}" x="${gx - pw / 2}" y="${gy - 20}" width="${pw}" height="40" rx="12" fill="${(isPinned || isHoverOnly) ? g.color : g.bg}" fill-opacity="${isHoverOnly ? "0.84" : "1"}" stroke="${isPinned ? "#0F172A" : isHoverOnly ? "#005A9C" : g.color}" stroke-width="${isPinned ? 3.2 : isHoverOnly ? 2.6 : 2}" stroke-dasharray="${isHoverOnly ? "5 3" : ""}"/>
-          <text id="icd-hub-t1-${g.id}" x="${gx}" y="${gy - 3}" text-anchor="middle" fill="${(isPinned || isHoverOnly) ? "#FFFFFF" : "#0F172A"}" font-size="10.4" font-weight="800">${icdEsc(fullLbl)}</text>
-          <text id="icd-hub-t2-${g.id}" x="${gx}" y="${gy + 12}" text-anchor="middle" fill="${(isPinned || isHoverOnly) ? "#E2E8F0" : "#475569"}" font-size="9" font-weight="700">B${g.block} · ${si}/${tot}</text>
+          <rect id="icd-hub-r-${g.id}" x="${gx - pw / 2}" y="${gy - 26}" width="${pw}" height="52" rx="14" fill="${(isPinned || isHoverOnly) ? g.color : g.bg}" fill-opacity="${isHoverOnly ? "0.84" : "1"}" stroke="${isPinned ? "#0F172A" : isHoverOnly ? "#005A9C" : g.color}" stroke-width="${isPinned ? 3.4 : isHoverOnly ? 2.8 : 2.2}" stroke-dasharray="${isHoverOnly ? "5 3" : ""}"/>
+          <text id="icd-hub-t1-${g.id}" x="${gx}" y="${gy - 4}" text-anchor="middle" fill="${(isPinned || isHoverOnly) ? "#FFFFFF" : "#0F172A"}" font-size="14" font-weight="800">${icdEsc(fullLbl)}</text>
+          <text id="icd-hub-t2-${g.id}" x="${gx}" y="${gy + 15}" text-anchor="middle" fill="${(isPinned || isHoverOnly) ? "#E2E8F0" : "#475569"}" font-size="11.4" font-weight="700">B${g.block} · ${si}/${tot}</text>
           <title>${icdEsc(g.name)}</title>
         </g>
       `;
@@ -1932,7 +1944,7 @@
 
     b.innerHTML = `
       <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-        <input id="mq" type="text" value="${S.mmQ.replace(/"/g,"&quot;")}" placeholder="🔍 Alle 60 ICD-10-Einträge durchsuchen (Code, Name, Kriterium)..." style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid #CBD5E1;font-size:0.88rem;" />
+        <input id="mq" type="text" value="${S.mmQ.replace(/"/g,"&quot;")}" placeholder="🔍 Alle 61 ICD-10-Einträge durchsuchen (Code, Name, Kriterium)..." style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid #CBD5E1;font-size:0.88rem;" />
         <div class="row" style="gap:7px;">
           ${[["all","Alle"],["offen","Offen"],["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([k,l]) => `
             <button data-msf="${k}" style="padding:7px 13px;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid ${S.mmS===k?"#005A9C":"#E2E8F0"};background:${S.mmS===k?"#005A9C":"#F8FAFC"};color:${S.mmS===k?"#FFFFFF":"#475569"};">${l}</button>
@@ -1953,17 +1965,17 @@
               <span style="padding:2px 9px;border-radius:999px;background:#FEE2E2;color:#991B1B;">● Wiederholen</span>
             </div>
           </div>
-          <svg viewBox="0 0 ${vw} ${vh}" style="width:100%;max-height:600px;display:block;margin:0 auto;" onmouseleave="icdMmHoverClearNow()" onclick="if(event.target===this)icdMmReset()">
+          <svg data-zhaw-mindmap="1" viewBox="0 0 ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" style="width:100%;display:block;margin:0 auto;" onmouseleave="icdMmHoverClearNow()" onclick="if(event.target===this)icdMmReset()">
             <ellipse cx="${cx}" cy="${cy}" rx="${rxGrp}" ry="${ryGrp}" fill="none" stroke="#E2E8F0" stroke-dasharray="4 4" style="pointer-events:none;"/>
             <ellipse cx="${cx}" cy="${cy}" rx="${rxLeaf}" ry="${ryLeaf}" fill="none" stroke="#E2E8F0" stroke-dasharray="3 5" style="pointer-events:none;"/>
             ${radBaseLines}
             ${radLeafGroups}
             ${radGroups}
             <g style="cursor:pointer;" onmouseenter="icdMmHoverClearNow()" onclick="icdMmReset()">
-              <circle cx="${cx}" cy="${cy}" r="54" fill="#0F172A" stroke="#FFFFFF" stroke-width="3"/>
-              <text x="${cx}" y="${cy - 10}" text-anchor="middle" fill="#5EEAD4" font-size="10" font-weight="800" letter-spacing="1">ICD-10 KP1</text>
-              <text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">10 Gruppen</text>
-              <text x="${cx}" y="${cy + 21}" text-anchor="middle" fill="#CBD5E1" font-size="10" font-weight="600">60 Einträge</text>
+              <circle cx="${cx}" cy="${cy}" r="68" fill="#0F172A" stroke="#FFFFFF" stroke-width="3.5"/>
+              <text x="${cx}" y="${cy - 14}" text-anchor="middle" fill="#5EEAD4" font-size="11.5" font-weight="800" letter-spacing="1.2">ICD-10 KP1</text>
+              <text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">10 Gruppen</text>
+              <text x="${cx}" y="${cy + 25}" text-anchor="middle" fill="#CBD5E1" font-size="12" font-weight="600">61 Einträge</text>
               <title>Auswahl zurücksetzen</title>
             </g>
             <g id="icd-mm-tip">${initTip}</g>
@@ -2016,8 +2028,8 @@
         <p class="tx-sm mut mt2 mb3">Noch nicht sicher: <strong>${rev.length}</strong></p>
         <div class="row" style="justify-content:center;">${rev.length?`<button id="ck-r2" class="btn btn-p">🔁 Unsichere &amp; Wdh. repetieren (${rev.length})</button>`:""}<button id="ck-a2" class="btn">↺ Neu starten</button></div></div>`;
       bindCkBar(b, rev);
-      const r2=document.getElementById("ck-r2"); if (r2) r2.onclick=()=>{ S.ck={...c,q:shuf(rev),i:0,r:c.r+1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); };
-      document.getElementById("ck-a2").onclick=()=>{ S.ck={...c,q:mkCkQ(c.blk),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); };
+      const r2=document.getElementById("ck-r2"); if (r2) r2.onclick=()=>{ xpGuard.resetScope("ck"); S.ck={...c,q:shuf(rev),i:0,r:c.r+1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); };
+      document.getElementById("ck-a2").onclick=()=>{ xpGuard.resetScope("ck"); S.ck={...c,q:mkCkQ(c.blk),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); };
       return;
     }
 
@@ -2090,28 +2102,32 @@
       };
     }
     const go=document.getElementById("ck-go"); if (go) go.onclick=()=> isRev ? evalCkRev(d) : evalCk(d);
-    b.querySelectorAll("[data-ov]").forEach(x=>x.onclick=()=>{ setSt(d.id,x.dataset.ov); rT1Ck(); });
+    b.querySelectorAll("[data-ov]").forEach(x=>x.onclick=()=>{ suppressFallbackXp(); setSt(d.id,x.dataset.ov); rT1Ck(); });
     const nx=document.getElementById("ck-nx"); if (nx) nx.onclick=()=>{ c.i++; c.inp=""; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); };
   }
   function bindCkBar(b, rev) {
-    b.querySelectorAll("[data-cb]").forEach(x=>x.onclick=()=>{ S.ck={blk:x.dataset.cb,dir:S.ck.dir||"fwd",q:mkCkQ(x.dataset.cb),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); });
+    b.querySelectorAll("[data-cb]").forEach(x=>x.onclick=()=>{ xpGuard.resetScope("ck"); S.ck={blk:x.dataset.cb,dir:S.ck.dir||"fwd",q:mkCkQ(x.dataset.cb),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); });
     b.querySelectorAll("[data-ckdir]").forEach(x=>x.onclick=()=>{
       if (S.ck.dir === x.dataset.ckdir) return;
       S.ck={...S.ck,dir:x.dataset.ckdir,inp:"",done:false,auto:null,tip:false};
       saveS(); rT1Ck();
     });
-    const rn=document.getElementById("ck-rn"); if (rn) rn.onclick=()=>{ S.ck={...S.ck,q:shuf(rev),i:0,r:S.ck.r+1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); };
-    const rs=document.getElementById("ck-rs"); if (rs) rs.onclick=()=>ask("Kriterien-Check zurücksetzen?","Auswahl wird neu gemischt.",()=>{ S.ck={...S.ck,q:mkCkQ(S.ck.blk),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); });
+    const rn=document.getElementById("ck-rn"); if (rn) rn.onclick=()=>{ xpGuard.resetScope("ck"); S.ck={...S.ck,q:shuf(rev),i:0,r:S.ck.r+1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); };
+    const rs=document.getElementById("ck-rs"); if (rs) rs.onclick=()=>ask("Kriterien-Check zurücksetzen?","Auswahl wird neu gemischt.",()=>{ xpGuard.resetScope("ck"); S.ck={...S.ck,q:mkCkQ(S.ck.blk),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); });
   }
   function evalCk(d) {
     const c=S.ck, ni=norm(c.inp), h=d.kw.filter(k=>ni.includes(norm(k))).length;
     const st=(h>=2||(d.kw.length&&h/d.kw.length>=.45))?"sicher":h===1?"unsicher":"wiederholen";
     c.done=true; c.auto=st;
-    if (window.psychdleAwardXp) {
+    const firstTry = xpGuard.claim("ck", (c.dir || "fwd") + ":" + d.id);
+    if (firstTry && window.psychdleAwardXp) {
       if (st==="sicher") window.psychdleAwardXp(20, "Kriterien-Check", { correctDelta: 1 });
       else if (st==="unsicher") window.psychdleAwardXp(8, "Kriterien-Check (teilweise)");
+      else suppressFallbackXp();
+    } else {
+      suppressFallbackXp();
     }
-    setSt(d.id,st); hit(st==="sicher"); saveS(); rT1Ck();
+    setSt(d.id,st); if (firstTry) hit(st==="sicher"); saveS(); rT1Ck();
   }
   function evalCkRev(d) {
     const c=S.ck, raw=norm(c.inp);
@@ -2163,11 +2179,15 @@
       }
     }
     c.done=true; c.auto=st;
-    if (window.psychdleAwardXp) {
+    const firstTry = xpGuard.claim("ck", (c.dir || "rev") + ":" + d.id);
+    if (firstTry && window.psychdleAwardXp) {
       if (st==="sicher") window.psychdleAwardXp(20, "Kriterien-Check (Umgekehrt)", { correctDelta: 1 });
       else if (st==="unsicher") window.psychdleAwardXp(8, "Kriterien-Check (Umgekehrt · teilweise)");
+      else suppressFallbackXp();
+    } else {
+      suppressFallbackXp();
     }
-    setSt(d.id,st); hit(st==="sicher"); saveS(); rT1Ck();
+    setSt(d.id,st); if (firstTry) hit(st==="sicher"); saveS(); rT1Ck();
   }
 
   // =========================================================================
@@ -2205,8 +2225,8 @@
           ${st.err.length?`<button id="mxre" class="btn btn-p">🔁 Nur Fehler wiederholen (${st.err.length})</button>`:""}
           <button id="mxra" class="btn">↺ Alle 60 neu starten</button>
         </div></div>`;
-      const re=document.getElementById("mxre"); if (re) re.onclick=()=>{ S[key]={q:shuf([...new Set(st.err)]),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMxGroup(key,codeOnly); };
-      document.getElementById("mxra").onclick=()=>{ S[key]={q:shuf(ITEMS.map(d=>d.id)),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMxGroup(key,codeOnly); };
+      const re=document.getElementById("mxre"); if (re) re.onclick=()=>{ xpGuard.resetScope(key); S[key]={q:shuf([...new Set(st.err)]),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMxGroup(key,codeOnly); };
+      document.getElementById("mxra").onclick=()=>{ xpGuard.resetScope(key); S[key]={q:shuf(ITEMS.map(d=>d.id)),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMxGroup(key,codeOnly); };
       return;
     }
 
@@ -2248,15 +2268,24 @@
     const mxPrev=document.getElementById("mx-prev"); if (mxPrev) mxPrev.onclick=()=>{ if (st.i>0) { st.i--; st.ans=false; st.ch=null; saveS(); rMxGroup(key,codeOnly); } };
     const mxSkip=document.getElementById("mx-skip"); if (mxSkip) mxSkip.onclick=()=>{ if (st.i<tot-1) { st.i++; st.ans=false; st.ch=null; saveS(); rMxGroup(key,codeOnly); } };
     const mxShuf=document.getElementById("mx-shuf"); if (mxShuf) mxShuf.onclick=()=>{ const cur=st.q[st.i]; st.q=window.zhawShuffleInPlace?window.zhawShuffleInPlace(st.q.slice(),cur):shuf(st.q); st.i=0; st.ans=false; st.ch=null; saveS(); rMxGroup(key,codeOnly); toast("Reihenfolge gemischt 🔀"); };
-    const rn=document.getElementById("mxrn"); if (rn) rn.onclick=()=>{ S[key]={q:shuf([...new Set(st.err)]),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMxGroup(key,codeOnly); };
-    document.getElementById("mxrs").onclick=()=>ask("Matrix-Trainer zurücksetzen?","Alle 60 Störungen werden neu gemischt.",()=>{ S[key]={q:shuf(ITEMS.map(x=>x.id)),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMxGroup(key,codeOnly); });
+    const rn=document.getElementById("mxrn"); if (rn) rn.onclick=()=>{ xpGuard.resetScope(key); S[key]={q:shuf([...new Set(st.err)]),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMxGroup(key,codeOnly); };
+    document.getElementById("mxrs").onclick=()=>ask("Matrix-Trainer zurücksetzen?","Alle 61 Störungen werden neu gemischt.",()=>{ xpGuard.resetScope(key); S[key]={q:shuf(ITEMS.map(x=>x.id)),i:0,h:0,err:[],ans:false,ch:null}; saveS(); rMxGroup(key,codeOnly); });
     b.querySelectorAll("[data-mg]").forEach(x=>x.onclick=()=>{
+      if (st.ans) return;
       st.ch=x.dataset.mg; st.ans=true;
+      const firstTry = xpGuard.claim(key, d.id);
       if (st.ch===d.groupId) {
-        st.h++;
-        if (window.psychdleAwardXp) window.psychdleAwardXp(codeOnly ? 15 : 10, codeOnly ? "Matrix-Trainer Mittel" : "Matrix-Trainer Leicht", { correctDelta: 1 });
-        hit(true);
-      } else { st.err.push(d.id); hit(false); }
+        if (firstTry) {
+          st.h++;
+          if (window.psychdleAwardXp) window.psychdleAwardXp(codeOnly ? 15 : 10, codeOnly ? "Matrix-Trainer Mittel" : "Matrix-Trainer Leicht", { correctDelta: 1 });
+          hit(true);
+        } else {
+          suppressFallbackXp();
+        }
+      } else {
+        if (firstTry) { st.err.push(d.id); hit(false); }
+        suppressFallbackXp();
+      }
       saveS(); rMxGroup(key,codeOnly);
     });
     const nx=document.getElementById("mxnx"); if (nx) nx.onclick=()=>{ st.i++; st.ans=false; st.ch=null; saveS(); rMxGroup(key,codeOnly); };
@@ -2278,10 +2307,10 @@
         <p class="tx-sm mut mt2 mb3">Treffer: <strong>${s.h} / ${tot}</strong> · Fehler: <strong>${s.err.length}</strong></p>
         <div class="row" style="justify-content:center;">
           ${s.err.length?`<button id="hre" class="btn btn-p">🔁 Nur Fehler wiederholen (${s.err.length})</button>`:""}
-          <button id="hra" class="btn">↺ Alle 60 neu starten</button>
+          <button id="hra" class="btn">↺ Alle 61 neu starten</button>
         </div></div>`;
-      const re=document.getElementById("hre"); if (re) re.onclick=()=>{ S.mxH={q:shuf([...new Set(s.err)]),i:0,h:0,err:[],ans:false,d2:"3",d3:"0",d4:".0"}; saveS(); rMxHard(); };
-      document.getElementById("hra").onclick=()=>{ S.mxH={q:shuf(ITEMS.map(d=>d.id)),i:0,h:0,err:[],ans:false,d2:"3",d3:"0",d4:".0"}; saveS(); rMxHard(); };
+      const re=document.getElementById("hre"); if (re) re.onclick=()=>{ xpGuard.resetScope("mxH"); S.mxH={q:shuf([...new Set(s.err)]),i:0,h:0,err:[],ans:false,d2:"3",d3:"0",d4:".0"}; saveS(); rMxHard(); };
+      document.getElementById("hra").onclick=()=>{ xpGuard.resetScope("mxH"); S.mxH={q:shuf(ITEMS.map(d=>d.id)),i:0,h:0,err:[],ans:false,d2:"3",d3:"0",d4:".0"}; saveS(); rMxHard(); };
       return;
     }
 
@@ -2335,21 +2364,32 @@
     const hPrev=document.getElementById("h-prev"); if (hPrev) hPrev.onclick=()=>{ if (s.i>0) { s.i--; s.ans=false; saveS(); rMxHard(); } };
     const hSkip=document.getElementById("h-skip"); if (hSkip) hSkip.onclick=()=>{ if (s.i<tot-1) { s.i++; s.ans=false; saveS(); rMxHard(); } };
     const hShuf=document.getElementById("h-shuf"); if (hShuf) hShuf.onclick=()=>{ const cur=s.q[s.i]; s.q=window.zhawShuffleInPlace?window.zhawShuffleInPlace(s.q.slice(),cur):shuf(s.q); s.i=0; s.ans=false; saveS(); rMxHard(); toast("Reihenfolge gemischt 🔀"); };
-    const rn=document.getElementById("hrn"); if (rn) rn.onclick=()=>{ S.mxH={q:shuf([...new Set(s.err)]),i:0,h:0,err:[],ans:false,d2:"3",d3:"0",d4:".0"}; saveS(); rMxHard(); };
-    document.getElementById("hrs").onclick=()=>ask("Code-Baukasten zurücksetzen?","Alle 60 Einträge werden neu gemischt.",()=>{ S.mxH={q:shuf(ITEMS.map(x=>x.id)),i:0,h:0,err:[],ans:false,d2:"3",d3:"0",d4:".0"}; saveS(); rMxHard(); });
+    const rn=document.getElementById("hrn"); if (rn) rn.onclick=()=>{ xpGuard.resetScope("mxH"); S.mxH={q:shuf([...new Set(s.err)]),i:0,h:0,err:[],ans:false,d2:"3",d3:"0",d4:".0"}; saveS(); rMxHard(); };
+    document.getElementById("hrs").onclick=()=>ask("Code-Baukasten zurücksetzen?","Alle 61 Einträge werden neu gemischt.",()=>{ xpGuard.resetScope("mxH"); S.mxH={q:shuf(ITEMS.map(x=>x.id)),i:0,h:0,err:[],ans:false,d2:"3",d3:"0",d4:".0"}; saveS(); rMxHard(); });
     document.getElementById("hd2").onchange=e=>{ s.d2=e.target.value; rMxHard(); };
     document.getElementById("hd3").onchange=e=>{ s.d3=e.target.value; rMxHard(); };
     document.getElementById("hd4").onchange=e=>{ s.d4=e.target.value; rMxHard(); };
     const go=document.getElementById("hgo"); if (go) go.onclick=()=>{
+      if (s.ans) return;
       s.ans=true;
+      const firstTry = xpGuard.claim("mxH", d.id);
       const partHits=(ok2?1:0)+(ok3?1:0)+(ok4?1:0);
       if (allOk) {
-        s.h++;
-        if (window.psychdleAwardXp) window.psychdleAwardXp(25, "Code-Baukasten", { correctDelta: 1 });
-        hit(true);
+        if (firstTry) {
+          s.h++;
+          if (window.psychdleAwardXp) window.psychdleAwardXp(25, "Code-Baukasten", { correctDelta: 1 });
+          hit(true);
+        } else {
+          suppressFallbackXp();
+        }
       } else {
-        if (partHits>=2 && window.psychdleAwardXp) window.psychdleAwardXp(10, "Code-Baukasten (Teilpunkte)");
-        s.err.push(d.id); hit(false);
+        if (firstTry) {
+          if (partHits>=2 && window.psychdleAwardXp) window.psychdleAwardXp(10, "Code-Baukasten (Teilpunkte)");
+          else suppressFallbackXp();
+          s.err.push(d.id); hit(false);
+        } else {
+          suppressFallbackXp();
+        }
       }
       saveS(); rMxHard();
     };
@@ -2365,7 +2405,7 @@
         <div style="font-size:2.3rem;">⚗️</div><h3 class="bld mt2">Alle 10 F1-Szenarien gelöst!</h3>
         <p class="tx-sm mut mt2 mb3">Treffer: <strong>${f1g.h} / ${F1_SCEN.length}</strong></p>
         <button id="f1r" class="btn btn-p">↻ Neu starten</button></div>`;
-      document.getElementById("f1r").onclick=()=>{ f1g={i:0,ord:shuf(F1_SCEN.map((_,i)=>i)),s:"F10",c:".0",ck:false,h:0}; rF1Into(targetId); };
+      document.getElementById("f1r").onclick=()=>{ xpGuard.resetScope("f1"); f1g={i:0,ord:shuf(F1_SCEN.map((_,i)=>i)),s:"F10",c:".0",ck:false,h:0}; rF1Into(targetId); };
       return;
     }
     const sc=F1_SCEN[f1g.ord[f1g.i]], built=f1g.s+f1g.c, tgt=sc.s+sc.c, ok=built===tgt;
@@ -2391,14 +2431,23 @@
     document.getElementById("f1s").onchange=e=>{ f1g.s=e.target.value; rF1Into(targetId); };
     document.getElementById("f1c").onchange=e=>{ f1g.c=e.target.value; rF1Into(targetId); };
     const go=document.getElementById("f1go"); if (go) go.onclick=()=>{
+      if (f1g.ck) return;
       f1g.ck=true;
-      if (ok) {
-        f1g.h++;
-        if (window.psychdleAwardXp) window.psychdleAwardXp(25, "F1-Matrix", { correctDelta: 1 });
-      } else if ((f1g.s===sc.s || f1g.c===sc.c) && window.psychdleAwardXp) {
-        window.psychdleAwardXp(10, "F1-Matrix (Teilpunkte)");
+      const firstTry = xpGuard.claim("f1", f1g.ord[f1g.i]);
+      if (firstTry) {
+        if (ok) {
+          f1g.h++;
+          if (window.psychdleAwardXp) window.psychdleAwardXp(25, "F1-Matrix", { correctDelta: 1 });
+        } else if ((f1g.s===sc.s || f1g.c===sc.c) && window.psychdleAwardXp) {
+          window.psychdleAwardXp(10, "F1-Matrix (Teilpunkte)");
+        } else {
+          suppressFallbackXp();
+        }
+        hit(ok);
+      } else {
+        suppressFallbackXp();
       }
-      hit(ok); rF1Into(targetId);
+      rF1Into(targetId);
     };
     const nx=document.getElementById("f1nx"); if (nx) nx.onclick=()=>{ f1g.i++; f1g.ck=false; rF1Into(targetId); };
   }
@@ -2419,7 +2468,7 @@
     lgHist.push(lg);
     lgIdx = lgHist.length - 1;
   }
-  function initCl() { clg={ it:shuf(CL_IT).map(x=>({...x,ok:false})), sel:null, mis:0, fb:"" }; }
+  function initCl() { clg={ it:shuf(CL_IT).map(x=>({...x,ok:false,missed:false})), sel:null, mis:0, fb:"" }; }
 
   function rT3Connect() {
     const sec = document.getElementById("sec-connect");
@@ -2427,11 +2476,11 @@
     sec.innerHTML = `<div class="bet mb3">
       <div class="subtabs" style="margin-bottom:0;">
         <button id="t3l" class="stab ${S.cSub==="lines"?"act":""}">🔗 Linien-Verbinden (6 Paare)</button>
-        <button id="t3c" class="stab ${S.cSub==="cluster"?"act":""}">📦 PS-Cluster-Sortierer (10 PS)</button>
+        <button id="t3c" class="stab ${S.cSub==="cluster"?"act":""}">📦 Cluster-Sortierer (Persönlichkeitsstörungen)</button>
         <button id="t3f" class="stab ${S.cSub==="f1"?"act":""}">⚗️ F1-Matrix-Trainer</button>
       </div>
       ${S.cSub==="lines"?`<div class="row"><select id="lflt" style="width:auto;padding:6px 9px;font-size:0.78rem;">
-        <option value="all" ${S.lFlt==="all"?"selected":""}>Alle 60</option><option value="rev" ${S.lFlt==="rev"?"selected":""}>Unsicher / Wdh.</option>
+        <option value="all" ${S.lFlt==="all"?"selected":""}>Alle 61</option><option value="rev" ${S.lFlt==="rev"?"selected":""}>Unsicher / Wdh.</option>
         <option value="2" ${S.lFlt==="2"?"selected":""}>Block 2</option><option value="3" ${S.lFlt==="3"?"selected":""}>Block 3</option><option value="4" ${S.lFlt==="4"?"selected":""}>Block 4</option>
       </select><button id="lnew" class="btn btn-sm btn-p">↻ Neue Runde</button></div>`:""}
     </div><div id="t3b"></div>`;
@@ -2512,9 +2561,9 @@
     const b=document.getElementById("t3b"), rem=clg.it.filter(x=>!x.ok);
     const cols=[{k:"A",t:"Cluster A: sonderbar/exzentrisch (3)",bg:"#EEF2FF",bd:"#C7D2FE",c:"#4F46E5"},{k:"B",t:"Cluster B: dramatisch/emotional (4)",bg:"#FDF2F8",bd:"#FBCFE8",c:"#DB2777"},{k:"C",t:"Cluster C: ängstlich/vermeidend (3)",bg:"#ECFDF5",bd:"#A7F3D0",c:"#059669"}];
     b.innerHTML = `<div class="card">
-      <div class="bet mb2"><strong class="tx-sm">PS-Cluster-Sortierer (10 PS inkl. F21 &amp; F60.8 · Drag &amp; Drop oder Klick)</strong><button id="clr" class="btn btn-sm">↻ Neu</button></div>
+      <div class="bet mb2"><strong class="tx-sm">Cluster-Sortierer · Persönlichkeitsstörungen (10 Störungen inkl. F21 &amp; F60.8 · Drag &amp; Drop oder Klick)</strong><button id="clr" class="btn btn-sm">↻ Neu</button></div>
       ${clg.fb?`<div class="tx-xs bld mb2" style="background:var(--erb);color:var(--er);padding:8px 10px;border-radius:8px;">${clg.fb}</div>`:""}
-      <div class="row mb3">${!rem.length?`<div class="tx-sm bld" style="background:var(--okb);color:var(--ok);padding:10px 14px;border-radius:10px;width:100%;">🎉 Alle 10 PS korrekt zugeordnet (${clg.mis} Fehler)!</div>`:rem.map(x=>`<div draggable="true" data-cc="${x.id}" class="dcard ${clg.sel===x.id?"sel":""}">${x.t}</div>`).join("")}</div>
+      <div class="row mb3">${!rem.length?`<div class="tx-sm bld" style="background:var(--okb);color:var(--ok);padding:10px 14px;border-radius:10px;width:100%;">🎉 Alle 10 Persönlichkeitsstörungen korrekt zugeordnet (${clg.mis} Fehler)!</div>`:rem.map(x=>`<div draggable="true" data-cc="${x.id}" class="dcard ${clg.sel===x.id?"sel":""}">${x.t}</div>`).join("")}</div>
       <div class="g3">${cols.map(col=>`<div data-cz="${col.k}" class="dzone" style="background:${col.bg};border-color:${col.bd};">
         <div class="bld tx-xs mb2" style="color:${col.c};">${col.t}</div>
         ${clg.it.filter(x=>x.ok&&x.c===col.k).map(h=>`<div style="background:#FFF;border:1px solid var(--bd);padding:6px 9px;border-radius:8px;" class="tx-xs bld">✓ ${h.t}</div>`).join("")}
@@ -2529,10 +2578,18 @@
     if (it.c===cat) {
       it.ok=true; clg.sel=null; clg.fb="";
       const allDone=clg.it.every(x=>x.ok);
-      if (window.psychdleAwardXp) window.psychdleAwardXp(allDone ? 21 : 6, allDone ? "PS-Cluster abgeschlossen" : "PS-Cluster-Sortierer", { correctDelta: 1 });
-      hit(true); toast(`✓ ${it.t}`,"ok");
+      const itemXp = it.missed ? 0 : 6;
+      const bonusXp = (allDone && clg.mis === 0) ? 15 : 0;
+      const totalXp = itemXp + bonusXp;
+      if (totalXp > 0 && window.psychdleAwardXp) {
+        window.psychdleAwardXp(totalXp, bonusXp > 0 ? "Cluster-Sortierer fehlerfrei abgeschlossen" : "Cluster-Sortierer (Persönlichkeitsstörungen)", { correctDelta: it.missed ? 0 : 1 });
+      } else {
+        suppressFallbackXp();
+      }
+      if (!it.missed) hit(true);
+      toast(it.missed ? `✓ ${it.t} (korrigiert · 0 XP)` : `✓ ${it.t}`, it.missed ? "in" : "ok");
     }
-    else { clg.mis++; clg.fb=`❌ «${it.t}» gehört nicht in Cluster ${cat}.`; hit(false); }
+    else { it.missed=true; clg.mis++; clg.fb=`❌ «${it.t}» gehört nicht in Cluster ${cat}.`; hit(false); }
     rCluster();
   }
 
@@ -2543,7 +2600,7 @@
     const sec=document.getElementById("sec-duel");
     sec.innerHTML = `<div class="subtabs">
       <button id="t4d" class="stab ${S.dSub==="duel"?"act":""}">⚔️ DD-Duell (20 Abgrenzungen)</button>
-      <button id="t4f" class="stab ${S.dSub==="ft"?"act":""}">✍️ Fallzitat → ICD-10 (Freitext, alle 60)</button>
+      <button id="t4f" class="stab ${S.dSub==="ft"?"act":""}">✍️ Fallzitat → ICD-10 (Freitext, alle 61)</button>
     </div><div id="t4b"></div>`;
     document.getElementById("t4d").onclick=()=>{ S.dSub="duel"; saveS(); rT4Duel(); };
     document.getElementById("t4f").onclick=()=>{ S.dSub="ft"; saveS(); rT4Duel(); };
@@ -2556,7 +2613,7 @@
     const b=document.getElementById("t4b");
     if (S.dIdx>=DUELS.length) {
       b.innerHTML=`<div class="card" style="max-width:520px;margin:0 auto;text-align:center;padding:28px;"><div style="font-size:2.3rem;">🏆</div><h3 class="bld mt2">Alle 20 DD-Duelle beendet!</h3><p class="tx-sm mut mt2 mb3">Treffer: <strong>${S.dSc}/${DUELS.length}</strong></p><button id="drst" class="btn btn-p">↻ Neu mischen</button></div>`;
-      document.getElementById("drst").onclick=()=>{ S.dOrd=shuf(DUELS.map((_,i)=>i)); S.dIdx=0; S.dSc=0; S.dAns=null; saveS(); rDuel(); };
+      document.getElementById("drst").onclick=()=>{ xpGuard.resetScope("duel"); S.dOrd=shuf(DUELS.map((_,i)=>i)); S.dIdx=0; S.dSc=0; S.dAns=null; saveS(); rDuel(); };
       return;
     }
     const q=DUELS[S.dOrd[S.dIdx]];
@@ -2585,12 +2642,21 @@
     const dShuf=document.getElementById("d-shuf"); if (dShuf) dShuf.onclick=doShufDuel;
     document.getElementById("dsh").onclick=doShufDuel;
     b.querySelectorAll("[data-do]").forEach(x=>x.onclick=()=>{
+      if (S.dAns!==null) return;
       S.dAns=x.dataset.do; const ok=S.dAns===q.a;
-      if (ok) {
-        S.dSc++;
-        if (window.psychdleAwardXp) window.psychdleAwardXp(15, "DD-Duell", { correctDelta: 1 });
+      const firstTry = xpGuard.claim("duel", S.dOrd[S.dIdx]);
+      if (firstTry) {
+        if (ok) {
+          S.dSc++;
+          if (window.psychdleAwardXp) window.psychdleAwardXp(15, "DD-Duell", { correctDelta: 1 });
+        } else {
+          suppressFallbackXp();
+        }
+        hit(ok);
+      } else {
+        suppressFallbackXp();
       }
-      hit(ok); saveS(); rDuel();
+      saveS(); rDuel();
     });
     const nx=document.getElementById("dnx"); if (nx) nx.onclick=()=>{ S.dIdx++; S.dAns=null; saveS(); rDuel(); };
   }
@@ -2602,8 +2668,8 @@
     if (f.i>=tot) {
       b.innerHTML=`<div class="card" style="max-width:560px;margin:0 auto;text-align:center;padding:28px;"><div style="font-size:2.3rem;">🎯</div><h3 class="bld mt2">Freitext-Durchgang ${f.r} beendet!</h3><p class="tx-sm mut mt2 mb3">Sicher: <strong>${ITEMS.length-rev.length}/${ITEMS.length}</strong> · Offen: <strong>${rev.length}</strong></p>
         <div class="row" style="justify-content:center;">${rev.length?`<button id="frp" class="btn btn-p">🔁 Unsichere &amp; Wdh. (${rev.length})</button>`:""}<button id="frs" class="btn">↺ Alle 60 neu</button></div></div>`;
-      const rp=document.getElementById("frp"); if (rp) rp.onclick=()=>{ S.ft={q:shuf(rev),i:0,r:f.r+1,inp:"",done:false,auto:null,tip:false}; saveS(); rFt(); };
-      document.getElementById("frs").onclick=()=>ask("Freitext zurücksetzen?","Alle 60 Zitate werden neu gemischt.",()=>{ S.ftSt={}; S.ft={q:shuf(ITEMS.map(x=>x.id)),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rFt(); });
+      const rp=document.getElementById("frp"); if (rp) rp.onclick=()=>{ xpGuard.resetScope("ft"); S.ft={q:shuf(rev),i:0,r:f.r+1,inp:"",done:false,auto:null,tip:false}; saveS(); rFt(); };
+      document.getElementById("frs").onclick=()=>ask("Freitext zurücksetzen?","Alle 60 Zitate werden neu gemischt.",()=>{ xpGuard.resetScope("ft"); S.ftSt={}; S.ft={q:shuf(ITEMS.map(x=>x.id)),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rFt(); });
       return;
     }
     const d=IMAP[f.q[f.i]], g=GMAP[d.groupId];
@@ -2632,12 +2698,12 @@
     const ftPrev=document.getElementById("ft-prev"); if (ftPrev) ftPrev.onclick=()=>{ if (f.i>0) { f.i--; f.inp=""; f.done=false; f.auto=null; f.tip=false; saveS(); rFt(); } };
     const ftSkip=document.getElementById("ft-skip"); if (ftSkip) ftSkip.onclick=()=>{ if (f.i<tot-1) { f.i++; f.inp=""; f.done=false; f.auto=null; f.tip=false; saveS(); rFt(); } };
     const ftShuf=document.getElementById("ft-shuf"); if (ftShuf) ftShuf.onclick=()=>{ const cur=f.q[f.i]; f.q=window.zhawShuffleInPlace?window.zhawShuffleInPlace(f.q.slice(),cur):shuf(f.q); f.i=0; f.inp=""; f.done=false; f.auto=null; f.tip=false; saveS(); rFt(); toast("Zitate gemischt 🔀"); };
-    const rn=document.getElementById("frn"); if (rn) rn.onclick=()=>{ S.ft={q:shuf(rev),i:0,r:f.r+1,inp:"",done:false,auto:null,tip:false}; saveS(); rFt(); };
-    document.getElementById("frst").onclick=()=>ask("Freitext zurücksetzen?","Alle 60 Zitate werden neu gemischt.",()=>{ S.ftSt={}; S.ft={q:shuf(ITEMS.map(x=>x.id)),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rFt(); });
+    const rn=document.getElementById("frn"); if (rn) rn.onclick=()=>{ xpGuard.resetScope("ft"); S.ft={q:shuf(rev),i:0,r:f.r+1,inp:"",done:false,auto:null,tip:false}; saveS(); rFt(); };
+    document.getElementById("frst").onclick=()=>ask("Freitext zurücksetzen?","Alle 60 Zitate werden neu gemischt.",()=>{ xpGuard.resetScope("ft"); S.ftSt={}; S.ft={q:shuf(ITEMS.map(x=>x.id)),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rFt(); });
     const tp=document.getElementById("ftip"); if (tp) tp.onclick=()=>{ f.tip=true; saveS(); rFt(); };
     const inp=document.getElementById("fin"); if (inp&&!f.done) { inp.focus(); inp.oninput=e=>{ f.inp=e.target.value; }; inp.onkeydown=e=>{ if (e.key==="Enter") evalFt(d); }; }
     const go=document.getElementById("fgo"); if (go) go.onclick=()=>evalFt(d);
-    b.querySelectorAll("[data-fo]").forEach(x=>x.onclick=()=>{ S.ftSt[d.id]=x.dataset.fo; saveS(); rFt(); });
+    b.querySelectorAll("[data-fo]").forEach(x=>x.onclick=()=>{ suppressFallbackXp(); S.ftSt[d.id]=x.dataset.fo; saveS(); rFt(); });
     const nx=document.getElementById("fnx"); if (nx) nx.onclick=()=>{ f.i++; f.inp=""; f.done=false; f.auto=null; f.tip=false; saveS(); rFt(); };
   }
   function evalFt(d) {
@@ -2648,11 +2714,15 @@
       else if (norm(d.name).split(" ").some(w=>w.length>=4&&(raw.includes(w.slice(0,5))||w.includes(raw)))) st="unsicher";
     }
     f.done=true; f.auto=st; S.ftSt[d.id]=st;
-    if (window.psychdleAwardXp) {
+    const firstTry = xpGuard.claim("ft", d.id);
+    if (firstTry && window.psychdleAwardXp) {
       if (st==="sicher") window.psychdleAwardXp(20, "Freitext-Abruf", { correctDelta: 1 });
       else if (st==="unsicher") window.psychdleAwardXp(8, "Freitext-Abruf (teilweise)");
+      else suppressFallbackXp();
+    } else {
+      suppressFallbackXp();
     }
-    hit(st==="sicher"); saveS(); rFt();
+    if (firstTry) hit(st==="sicher"); saveS(); rFt();
   }
 
   // =========================================================================
@@ -3064,19 +3134,20 @@
       title: "🧩🧠 Symptome: Persönlichkeit, Schizophrenie & Demenz",
       color: "#7C3AED",
       items: [
-        { id: "s_ps_gen", label: "Situationsübergreifend unflexible Normabweichung (> 1 Bereich) + Leidensdruck/sozial nachteilig", hint: "Allgemeine PS-Kriterien (F60–F60.7)" },
-        { id: "s_ps_paranoid", label: "Durchgängiges Misstrauen, nachtragend, kränkbar, Deutung als Intrige, Eifersucht", hint: "F60.0 Paranoide PS (Cluster A)" },
-        { id: "s_ps_schizoid", label: "Emotionale Kühle/Distanz, einzelgängerisch, indifferent gegenüber Kontakten/Lob/Kritik", hint: "F60.1 Schizoide PS (Cluster A)" },
-        { id: "s_ps_dissocial", label: "Fehlendes Mitgefühl/Reue, Normverstösse/Manipulation, geringe Aggressionsschwelle", hint: "F60.2 Dissoziale PS (Cluster B)" },
-        { id: "s_ps_impulsive", label: "Impulsives Handeln ohne Konsequenzprüfung, Streitlust, Wut-/Gewaltausbrüche bei Kritik", hint: "F60.30 Emotional instabile PS, impulsiver Typ" },
-        { id: "s_ps_borderline", label: "Unklare Identität, innere Leere, Selbstverletzung/Suizidalität, instabile Beziehungen, Verlassensangst", hint: "F60.31 Emotional instabile PS, Borderline-Typ" },
-        { id: "s_ps_histrionic", label: "Dramatisierung, Selbstinszenierung, Aufmerksamkeitsbedürfnis, unangemessen verführerisch", hint: "F60.4 Histrionische PS (Cluster B)" },
-        { id: "s_ps_anankastic", label: "Perfektionismus, Detailversessenheit, starre Regeln/Pläne, Delegationsunfähigkeit, Zweifel", hint: "F60.5 Anankastische PS (Cluster C)" },
-        { id: "s_ps_anxious", label: "Minderwertigkeitsgefühl, extreme Angst vor Kritik/Ablehnung, soziales Vermeiden trotz Nähewunsch", hint: "F60.6 Ängstliche (vermeidende) PS (Cluster C)" },
-        { id: "s_ps_dependent", label: "Hilfloses Selbstbild, Unterordnung, Alltagsentscheidungen delegieren, Angst vor Alleinsein", hint: "F60.7 Abhängige (dependente) PS (Cluster C)" },
+        { id: "s_ps_gen", label: "Situationsübergreifend unflexible Normabweichung (> 1 Bereich) + Leidensdruck/sozial nachteilig", hint: "Allgemeine Kriterien Persönlichkeitsstörung (F60–F60.7)" },
+        { id: "s_ps_paranoid", label: "Durchgängiges Misstrauen, nachtragend, kränkbar, Deutung als Intrige, Eifersucht", hint: "F60.0 Paranoide Persönlichkeitsstörung (Cluster A)" },
+        { id: "s_ps_schizoid", label: "Emotionale Kühle/Distanz, einzelgängerisch, indifferent gegenüber Kontakten/Lob/Kritik", hint: "F60.1 Schizoide Persönlichkeitsstörung (Cluster A)" },
+        { id: "s_ps_dissocial", label: "Fehlendes Mitgefühl/Reue, Normverstösse/Manipulation, geringe Aggressionsschwelle", hint: "F60.2 Dissoziale Persönlichkeitsstörung (Cluster B)" },
+        { id: "s_ps_impulsive", label: "Impulsives Handeln ohne Konsequenzprüfung, Streitlust, Wut-/Gewaltausbrüche bei Kritik", hint: "F60.30 Emotional instabile Persönlichkeitsstörung, impulsiver Typ" },
+        { id: "s_ps_borderline", label: "Unklare Identität, innere Leere, Selbstverletzung/Suizidalität, instabile Beziehungen, Verlassensangst", hint: "F60.31 Emotional instabile Persönlichkeitsstörung, Borderline-Typ" },
+        { id: "s_ps_histrionic", label: "Dramatisierung, Selbstinszenierung, Aufmerksamkeitsbedürfnis, unangemessen verführerisch", hint: "F60.4 Histrionische Persönlichkeitsstörung (Cluster B)" },
+        { id: "s_ps_anankastic", label: "Perfektionismus, Detailversessenheit, starre Regeln/Pläne, Delegationsunfähigkeit, Zweifel", hint: "F60.5 Anankastische Persönlichkeitsstörung (Cluster C)" },
+        { id: "s_ps_anxious", label: "Minderwertigkeitsgefühl, extreme Angst vor Kritik/Ablehnung, soziales Vermeiden trotz Nähewunsch", hint: "F60.6 Ängstliche (vermeidende) Persönlichkeitsstörung (Cluster C)" },
+        { id: "s_ps_dependent", label: "Hilfloses Selbstbild, Unterordnung, Alltagsentscheidungen delegieren, Angst vor Alleinsein", hint: "F60.7 Abhängige (dependente) Persönlichkeitsstörung (Cluster C)" },
         { id: "s_schiz_para", label: "Dauerhafter paranoider Wahn + akustische Halluzinationen (Stimmenhören)", hint: "F20.0 Paranoide Schizophrenie" },
         { id: "s_schiz_hebe", label: "Affektveränderungen im Vordergrund (flach/unpassend, Kichern, Grimassieren, ziellos)", hint: "F20.1 Hebephrene Schizophrenie" },
         { id: "s_schiz_kata", label: "Psychomotorische Extreme (Stupor/Mutismus ↔ Erregung, Haltungsstereotypien, Negativismus)", hint: "F20.2 Katatone Schizophrenie" },
+        { id: "s_schizotyp", label: "Exzentrisches Verhalten, magisches Denken, ungewöhnliche Wahrnehmungen/Illusionen, vage Sprache (ohne volle Schizophrenie)", hint: "F21 Schizotype Störung (≥ 2 Jahre)" },
         { id: "s_dem_cog", label: "Abnahme von Gedächtnis UND Denken (höhere kortikale Funktionen) + Alltagsbeeinträchtigung", hint: "F00–F03 / F00.0 / F00.1 Demenz" },
         { id: "s_dem_aprax", label: "Raschere Progression mit früher Aphasie, Agraphie, Alexie oder Apraxie", hint: "F00.0 Alzheimer-Demenz, früher Beginn (< 65 J.)" }
       ]
@@ -3167,6 +3238,7 @@
     "F20.1": { match:["t_1m","t_3m","t_6m","p_psychotic","p_schiz_5_8","s_schiz_hebe"], must:["s_schiz_hebe"], forbid:["e_organic","e_substance","e_clouded","t_acute_3d","t_4d","t_1w","t_2w"], noSupports:["e_organic","e_substance"], times:["t_1m","t_3m","t_6m","t_2y"] },
     "F20.2": { match:["t_1m","t_3m","t_6m","p_psychotic","p_schiz_5_8","s_schiz_kata"], must:["s_schiz_kata"], forbid:["e_organic","e_substance","e_clouded","t_acute_3d","t_4d","t_1w","t_2w"], noSupports:["e_organic","e_substance"], times:["t_1m","t_3m","t_6m","t_2y"] },
     "F20.3": { match:["t_1m","t_3m","t_6m","p_psychotic","p_schneider","p_schiz_5_8"], must:["p_psychotic"], forbid:["e_organic","e_substance","e_clouded","t_acute_3d","t_4d","t_1w","t_2w"], noSupports:["e_organic","e_substance"], times:["t_1m","t_3m","t_6m","t_2y"] },
+    "F21": { match:["t_2y","t_youth","s_schizotyp","s_ps_schizoid","s_ps_paranoid"], must:["s_schizotyp"], forbid:["p_schneider","e_organic","e_substance","e_clouded","t_acute_3d","t_4d","t_1w","t_2w"], noSupports:["p_schneider","e_organic","e_substance"], times:["t_2y","t_youth"] },
 
     // 10. DEMENZ (3)
     "F00–F03": { match:["t_6m","t_2y","e_organic","e_severe_func","s_dem_cog","c_gradual_prog"], must:["s_dem_cog"], forbid:["e_clouded","t_acute_3d","t_4d","t_1w","t_2w","t_1m","t_3m"], noSupports:["e_clouded"], times:["t_6m","t_2y"] },
@@ -3266,7 +3338,7 @@
       { code:"F40.00", why:"Ohne Panikattacken → F40.00." }
     ],
     "F40.1": [
-      { code:"F60.6", why:"Ängstlich-vermeidende PS ist tiefgreifender, seit Jugend stabil und betrifft das gesamte Selbstbild (Minderwertigkeit)." },
+      { code:"F60.6", why:"Ängstlich-vermeidende Persönlichkeitsstörung ist tiefgreifender, seit Jugend stabil und betrifft das gesamte Selbstbild (Minderwertigkeit)." },
       { code:"F40.00", why:"Bei Agoraphobie stehen Flucht/Hilfe in öffentlichen Situationen im Vordergrund, nicht soziale Bewertung." }
     ],
     "F40.2": [
@@ -3290,7 +3362,7 @@
     ],
     "F42.1": [
       { code:"F42.2", why:"Bei begleitenden Zwangsgedanken → F42.2." },
-      { code:"F60.5", why:"Anankastische PS ist ich-syntoner Perfektionismus/Regelhaftigkeit ohne echte Zwangsrituale gegen Widerstand." }
+      { code:"F60.5", why:"Anankastische Persönlichkeitsstörung ist ich-syntoner Perfektionismus/Regelhaftigkeit ohne echte Zwangsrituale gegen Widerstand." }
     ],
     "F42.2": [
       { code:"F60.5", why:"Perfektionismus & Kontrolle ich-synton ab Jugend (F60.5) vs. ich-dystone Zwänge gegen Widerstand (F42.2)." },
@@ -3362,18 +3434,18 @@
     ],
     "F50.2": [
       { code:"F50.01", why:"Bei Untergewicht (BMI ≤ 17,5) + Amenorrhö hat Anorexia nervosa (Purging-Typ F50.01) Vorrang." },
-      { code:"F60.31", why:"Impulsive Essanfälle können auch im Rahmen einer Borderline-PS auftreten (Komorbidität häufig!)." }
+      { code:"F60.31", why:"Impulsive Essanfälle können auch im Rahmen einer Borderline-Persönlichkeitsstörung auftreten (Komorbidität häufig!)." }
     ],
     "F60": [
       { code:"F34.1", why:"Affektive Störungen verlaufen episodisch oder stimmungsfokussiert, nicht als situationsübergreifendes Persönlichkeitsmuster in > 1 Bereich ab Jugend." },
       { code:"F00–F03", why:"Organische Hirnerkrankung / Wesensänderung immer ausschliessen (Kriterium 6)." }
     ],
     "F60.0": [
-      { code:"F20.0", why:"Paranoide PS zeigt durchgängiges Misstrauen ohne echten unkorrigierbaren Wahn oder Halluzinationen." },
-      { code:"F60.1", why:"Schizoide PS ist emotional kühl/indifferent, nicht feindselig-misstrauisch." }
+      { code:"F20.0", why:"Paranoide Persönlichkeitsstörung zeigt durchgängiges Misstrauen ohne echten unkorrigierbaren Wahn oder Halluzinationen." },
+      { code:"F60.1", why:"Schizoide Persönlichkeitsstörung ist emotional kühl/indifferent, nicht feindselig-misstrauisch." }
     ],
     "F60.1": [
-      { code:"F60.6", why:"Ängstliche PS sehnt sich nach Nähe und meidet nur aus Ablehnungsangst; Schizoide PS ist wirklich indifferent gegenüber Kontakten." },
+      { code:"F60.6", why:"Ängstliche Persönlichkeitsstörung sehnt sich nach Nähe und meidet nur aus Ablehnungsangst; Schizoide Persönlichkeitsstörung ist wirklich indifferent gegenüber Kontakten." },
       { code:"F20.1", why:"Schizophrenie zeigt produktive Symptome/Knick in der Lebenslinie." }
     ],
     "F60.2": [
@@ -3390,20 +3462,20 @@
       { code:"F60.30", why:"Ohne Identitätsstörung/Leere/Verlassensangst → impulsiver Typ F60.30." }
     ],
     "F60.4": [
-      { code:"F60.31", why:"Histrionische PS sucht Aufmerksamkeit/Dramatisierung, ohne die typische chronische Leere & Selbstverletzung der BPS." },
+      { code:"F60.31", why:"Histrionische Persönlichkeitsstörung sucht Aufmerksamkeit/Dramatisierung, ohne die typische chronische Leere & Selbstverletzung der Borderline-Persönlichkeitsstörung." },
       { code:"F30.1", why:"Manie ist zeitlich begrenzte Episode mit Schlaf↓ und Ideenflucht, kein überdauernder Persönlichkeitsstil." }
     ],
     "F60.5": [
-      { code:"F42.2", why:"Schlüssel-DD! Zwangsstörung (F42) = ich-dystone Zwangsgedanken/-handlungen gegen Widerstand; Anankastische PS (F60.5) = ich-syntoner Perfektionismus/Regelstarre." }
+      { code:"F42.2", why:"Schlüssel-DD! Zwangsstörung (F42) = ich-dystone Zwangsgedanken/-handlungen gegen Widerstand; Anankastische Persönlichkeitsstörung (F60.5) = ich-syntoner Perfektionismus/Regelstarre." }
     ],
     "F60.6": [
       { code:"F40.1", why:"Soziale Phobie ist stärker auf spezifische Bewertungssituationen begrenzt; F60.6 betrifft durchgängiges Minderwertigkeits-Selbstbild seit Jugend." },
-      { code:"F60.1", why:"Schizoide PS hat keinen Nähewunsch; F60.6 wünscht sich Nähe, fürchtet aber Ablehnung." },
-      { code:"F60.7", why:"Abhängige PS klammert sich an Bezugspersonen statt sozial zu vermeiden." }
+      { code:"F60.1", why:"Schizoide Persönlichkeitsstörung hat keinen Nähewunsch; F60.6 wünscht sich Nähe, fürchtet aber Ablehnung." },
+      { code:"F60.7", why:"Abhängige Persönlichkeitsstörung klammert sich an Bezugspersonen statt sozial zu vermeiden." }
     ],
     "F60.7": [
-      { code:"F60.6", why:"Vermeidende PS zieht sich aus Kritikangst zurück; abhängige PS ordnet sich unter und delegiert Entscheidungen." },
-      { code:"F60.31", why:"Verlassensangst bei BPS führt zu Wut/Leere/instabilen Beziehungen, bei F60.7 zu passiver Unterordnung." }
+      { code:"F60.6", why:"Vermeidende Persönlichkeitsstörung zieht sich aus Kritikangst zurück; abhängige Persönlichkeitsstörung ordnet sich unter und delegiert Entscheidungen." },
+      { code:"F60.31", why:"Verlassensangst bei Borderline-Persönlichkeitsstörung führt zu Wut/Leere/instabilen Beziehungen, bei F60.7 zu passiver Unterordnung." }
     ],
     "F20": [
       { code:"F32.3", why:"Schwere Depression / Manie mit Psychose (F30.2/F31.2/F32.3): psychotische Symptome treten nur während der affektiven Episode auf." },
@@ -3412,7 +3484,7 @@
     "F20.0": [
       { code:"F10.5", why:"Alkoholhalluzinose tritt im direkten Zusammenhang mit Alkoholkonsum auf und bildet sich meist ≤ 1 Monat zurück." },
       { code:"F30.2", why:"Manie mit psychotischen Symptomen zeigt primär gehobene Stimmung, Schlaf↓ und Logorrhö." },
-      { code:"F60.0", why:"Paranoide PS hat überdauerndes Misstrauen ohne echten Wahn oder Halluzinationen." }
+      { code:"F60.0", why:"Paranoide Persönlichkeitsstörung hat überdauerndes Misstrauen ohne echten Wahn oder Halluzinationen." }
     ],
     "F20.1": [
       { code:"F30.1", why:"Manische Enthemmung/Euphorie vs. inadäquater/flacher Affekt, Kichern, Manierismen und zielloses Verhalten." },
@@ -3424,6 +3496,11 @@
     ],
     "F20.3": [
       { code:"F20.0", why:"Prüfen, ob paranoider Wahn/Stimmenhören (F20.0), Affektstörung (F20.1) oder Katatonie (F20.2) doch klar dominiert." }
+    ],
+    "F21": [
+      { code:"F20.0", why:"Bei Schizophrenie (F20) treten eindeutige schizophrene Kernsymptome (z. B. Schneider-Erstrang) über ≥ 1 Monat auf; bei F21 nie." },
+      { code:"F60.1", why:"Schizoide Persönlichkeitsstörung zeigt emotionale Kühle ohne magisches Denken, Exzentrik oder ungewöhnliche Wahrnehmungen." },
+      { code:"F60.0", why:"Paranoide Persönlichkeitsstörung zeigt durchgängiges Misstrauen ohne Wahrnehmungsanomalien oder magisches Denken." }
     ],
     "F00–F03": [
       { code:"F10.4", why:"Delir verläuft akut mit getrübtem Bewusstsein; Demenz > 6 Monate bei UNGETRÜBTEM Bewusstsein!" },
@@ -3468,7 +3545,7 @@
       { code:"F32.1", note:"Depressive Episoden gehören zu den häufigsten Komorbiditäten bei PTBS (> 50 %) und Anpassungsstörungen." },
       { code:"F10.2", note:"Substanzgebrauch (Alkohol/Medikamente) zur Dämpfung von Intrusionen, Alpträumen und Hyperarousal." },
       { code:"F41.0", note:"Panikattacken und anhaltende Angststörungen begleiten Traumafolgestörungen häufig." },
-      { code:"F60.31", note:"Besonders nach wiederholter/früher Traumatisierung häufige Komorbidität mit Borderline-PS." }
+      { code:"F60.31", note:"Besonders nach wiederholter/früher Traumatisierung häufige Komorbidität mit Borderline-Persönlichkeitsstörung." }
     ],
     substanz: [
       { code:"F32.1", note:"Sehr häufige bidirektionale Komorbidität zwischen Alkoholstörungen und Depressionen." },
@@ -3479,15 +3556,15 @@
     essstoerung: [
       { code:"F32.1", note:"Depressive Episoden sind die häufigste Begleiterkrankung bei Anorexie und Bulimie." },
       { code:"F42.2", note:"Zwangssymptome (Kontrolle, Kalorien-/Wiegerituale) treten v. a. bei Anorexia nervosa häufig komorbid auf." },
-      { code:"F60.31", note:"Borderline-PS und Impulskontrollprobleme sind besonders bei Bulimie und Purging-Typ häufig." },
+      { code:"F60.31", note:"Borderline-Persönlichkeitsstörung und Impulskontrollprobleme sind besonders bei Bulimie und Purging-Typ häufig." },
       { code:"F40.1", note:"Soziale Phobie und starke Bewertungsangst begleiten Essstörungen häufig." }
     ],
     persoenlichkeit: [
       { code:"F32.1", note:"Affektive Störungen (depressive Episoden, Dysthymia) sind bei fast allen F60-Störungen sehr häufig." },
       { code:"F10.2", note:"Substanzgebrauchsstörungen treten v. a. bei Cluster B (Borderline, dissozial, impulsiv) gehäuft auf." },
-      { code:"F43.1", note:"PTBS ist insbesondere bei emotional instabiler PS (Borderline-Typ) sehr häufig komorbid." },
-      { code:"F40.1", note:"Angststörungen (v. a. soziale Phobie) überlappen stark mit Cluster-C-PS (F60.6 / F60.7)." },
-      { code:"F50.2", note:"Essstörungen (Bulimie/Purging) treten gehäuft komorbid zur Borderline-PS auf." }
+      { code:"F43.1", note:"PTBS ist insbesondere bei emotional instabiler Persönlichkeitsstörung (Borderline-Typ) sehr häufig komorbid." },
+      { code:"F40.1", note:"Angststörungen (v. a. soziale Phobie) überlappen stark mit Cluster-C-Persönlichkeitsstörungen (F60.6 / F60.7)." },
+      { code:"F50.2", note:"Essstörungen (Bulimie/Purging) treten gehäuft komorbid zur Borderline-Persönlichkeitsstörung auf." }
     ],
     schizophrenie: [
       { code:"F10.2", note:"Substanzgebrauchsstörungen (Alkohol, Cannabis, Nikotin) sind bei Schizophrenie extrem häufig (Doppeldiagnose)." },
@@ -3828,7 +3905,7 @@
       sec.innerHTML = `
         <div class="subtabs">
           <button id="t5-cases" class="stab ${sub === "cases" ? "act" : ""}">🩺 60 Diagnose-Fälle</button>
-          <button id="t5-free" class="stab ${sub === "free" ? "act" : ""}">🔍 Freie Diagnose (60)</button>
+          <button id="t5-free" class="stab ${sub === "free" ? "act" : ""}">🔍 Freie Diagnose (61)</button>
           <button id="t5-full" class="stab ${sub === "full" ? "act" : ""}">📖 ICD-10 Voll-Diagnostik (F00–F99)</button>
         </div>
         <div id="t5-body"></div>
@@ -3861,6 +3938,8 @@
     if (!body) return;
 
     const prevWinY = window.scrollY || document.documentElement.scrollTop || 0;
+    const prevCritScrollEl = document.getElementById("fd-crit-scroll");
+    const prevCritScrollTop = prevCritScrollEl ? prevCritScrollEl.scrollTop : 0;
     const prevDiagScrollEl = document.getElementById("fd-diag-scroll");
     const prevDiagScrollTop = prevDiagScrollEl ? prevDiagScrollEl.scrollTop : 0;
     const prevSavedScrollEl = document.getElementById("fd-saved-scroll");
@@ -4145,7 +4224,7 @@
               <span class="bdg b-kr">🔍 Diagnose · Freie Diagnose</span>
               ${activeSavedIcd
                 ? `<span class="bdg" style="background:#EEF2FF;color:#3730A3;border-color:#C7D2FE;">📂 Geladen: ${labEsc(activeSavedIcd.title)}</span>`
-                : `<span class="tx-xs mut">Alle 60 ICD-10 Diagnosen · Dynamische Wahrscheinlichkeits-Sortierung</span>`}
+                : `<span class="tx-xs mut">Alle 61 ICD-10 Diagnosen · Dynamische Wahrscheinlichkeits-Sortierung</span>`}
             </div>
             <h2 class="bld" style="font-size:1.08rem;color:#0F172A;">Freie ICD-10 Diagnose herleiten</h2>
             <p class="tx-xs mut" style="margin-top:2px;">
@@ -4246,7 +4325,7 @@
             </div>
           ` : ""}
 
-          <div>
+          <div id="fd-crit-scroll" style="width:100%;max-width:100%;overflow-y:auto;overflow-x:clip;padding-right:4px;">
             ${FD_SECTIONS.map(secObj => {
               const items = secObj.items.filter(it => !cq || it.label.toLowerCase().includes(cq) || it.hint.toLowerCase().includes(cq));
               if (cq && items.length === 0) return "";
@@ -4313,7 +4392,7 @@
             <input id="fd-dsearch" type="text" value="${labEsc(freeIcd.diagSearch)}" placeholder="🔍 Diagnosen filtern (Code, Name, Störungsgruppe)..." />
           </div>
 
-          <div id="fd-diag-scroll" style="width:100%;max-width:100%;max-height:760px;overflow-y:auto;overflow-x:hidden;padding-right:4px;">
+          <div id="fd-diag-scroll" style="width:100%;max-width:100%;overflow-y:auto;overflow-x:clip;padding-right:4px;">
             ${diagListHtml}
           </div>
         </div>
@@ -4327,7 +4406,9 @@
       `}
     `;
 
-    // Scrollpositionen von Diagnosen-Liste, gespeicherten Fällen und Fenster exakt beibehalten
+    // Scrollpositionen von Kriterien-Liste, Diagnosen-Liste, gespeicherten Fällen und Fenster exakt beibehalten
+    const newCritScrollEl = document.getElementById("fd-crit-scroll");
+    if (newCritScrollEl) newCritScrollEl.scrollTop = prevCritScrollTop;
     const newDiagScrollEl = document.getElementById("fd-diag-scroll");
     if (newDiagScrollEl) newDiagScrollEl.scrollTop = prevDiagScrollTop;
     const newSavedScrollEl = document.getElementById("fd-saved-scroll");
@@ -4614,7 +4695,7 @@
 
         <div class="lab-sidebar">
           <div class="lab-side-head">
-            <h3 class="lab-side-title">📑 ICD-10 Diagnosebogen (60 Einträge)</h3>
+            <h3 class="lab-side-title">📑 ICD-10 Diagnosebogen (61 Einträge)</h3>
             <button id="labCheckBtn" ${labRun.checkedStage1 || labRun.selectedIds.size === 0 ? "disabled" : ""} class="lab-check-btn">
               Diagnose prüfen
             </button>
@@ -4716,14 +4797,19 @@
           labRun.selectedIds.size === targetSet.size &&
           [...targetSet].every(id => labRun.selectedIds.has(id));
 
-        S.labP += 1;
-        if (labRun.stage1Correct) {
-          S.labH += 1;
-          if (window.psychdleAwardXp) window.psychdleAwardXp(25, "Diagnose-Labor (exakter Treffer)", { correctDelta: 1 });
-          hit(true);
+        const firstTryLab = xpGuard.claim("lab1", c.id);
+        if (firstTryLab) {
+          S.labP += 1;
+          if (labRun.stage1Correct) {
+            S.labH += 1;
+            if (window.psychdleAwardXp) window.psychdleAwardXp(25, "Diagnose-Labor (exakter Treffer)", { correctDelta: 1 });
+            hit(true);
+          } else {
+            if (window.psychdleAwardXp) window.psychdleAwardXp(5, "Diagnose-Labor geprüft");
+            hit(false);
+          }
         } else {
-          if (window.psychdleAwardXp) window.psychdleAwardXp(5, "Diagnose-Labor geprüft");
-          hit(false);
+          suppressFallbackXp();
         }
 
         c.targetIds.forEach(id => {
@@ -4744,14 +4830,19 @@
         const q = c.deepening[qi];
         const isCorrect = origIdx === q.correct;
         labRun.deepAnswers[qi] = { chosenDisplayIdx: dispIdx, isCorrect };
-        S.labQT += 1;
-        if (isCorrect) {
-          S.labQH += 1;
-          if (window.psychdleAwardXp) window.psychdleAwardXp(10, "Diagnose-Vertiefung", { correctDelta: 1 });
-          hit(true);
+        const firstTryQ = xpGuard.claim("labQ", c.id + ":" + qi);
+        if (firstTryQ) {
+          S.labQT += 1;
+          if (isCorrect) {
+            S.labQH += 1;
+            if (window.psychdleAwardXp) window.psychdleAwardXp(10, "Diagnose-Vertiefung", { correctDelta: 1 });
+            hit(true);
+          } else {
+            if (window.psychdleAwardXp) window.psychdleAwardXp(2, "Diagnose-Vertiefung bearbeitet");
+            hit(false);
+          }
         } else {
-          if (window.psychdleAwardXp) window.psychdleAwardXp(2, "Diagnose-Vertiefung bearbeitet");
-          hit(false);
+          suppressFallbackXp();
         }
         saveS();
         rT5LabCases();
@@ -4778,6 +4869,8 @@
   }
 
   function rstLab() {
+    xpGuard.resetScope("lab1");
+    xpGuard.resetScope("labQ");
     S.labI = 0;
     S.labH = 0;
     S.labP = 0;
@@ -4812,7 +4905,7 @@
     if (t.i>=tot) {
       b.innerHTML=`<div class="card" style="max-width:520px;margin:0 auto;text-align:center;padding:28px;"><div style="font-size:2.3rem;">⏱️</div><h3 class="bld mt2">Zeitkriterien-Sprint beendet!</h3><p class="tx-sm mut mt2 mb3">Treffer: <strong>${t.h}/${tot}</strong> · Fehler: <strong>${t.err.length}</strong></p>
         <div class="row" style="justify-content:center;">${t.err.length?`<button id="tre" class="btn btn-p">🔁 Nur Fehler (${t.err.length})</button>`:""}<button id="tra" class="btn">↺ Alle 18 neu</button></div></div>`;
-      const re=document.getElementById("tre"); if (re) re.onclick=()=>{ S.ts={q:shuf([...new Set(t.err)]),i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); rTime(); };
+      const re=document.getElementById("tre"); if (re) re.onclick=()=>{ xpGuard.resetScope("time"); S.ts={q:shuf([...new Set(t.err)]),i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); rTime(); };
       document.getElementById("tra").onclick=rstTime;
       return;
     }
@@ -4846,15 +4939,23 @@
     const currentOpts = t.shuffledOpts[t.i];
     const chosenOpt = currentOpts[oi];
     t.ans=true; t.ch=oi;
+    const firstTry = xpGuard.claim("time", t.q[t.i]);
     if (chosenOpt.isCorrect){
-      t.h++;
-      if (window.psychdleAwardXp) window.psychdleAwardXp(12, "Zeitkriterien-Sprint", { correctDelta: 1 });
-      hit(true);
-    } else { t.err.push(t.q[t.i]); hit(false); }
+      if (firstTry) {
+        t.h++;
+        if (window.psychdleAwardXp) window.psychdleAwardXp(12, "Zeitkriterien-Sprint", { correctDelta: 1 });
+        hit(true);
+      } else {
+        suppressFallbackXp();
+      }
+    } else {
+      if (firstTry) { t.err.push(t.q[t.i]); hit(false); }
+      suppressFallbackXp();
+    }
     saveS(); rTime();
   }
   function nextTime() { S.ts.i++; S.ts.ans=false; S.ts.ch=null; saveS(); rTime(); }
-  function rstTime() { S.ts={q:shuf(TIME_QS.map((_,i)=>i)),i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); rTime(); }
+  function rstTime() { xpGuard.resetScope("time"); S.ts={q:shuf(TIME_QS.map((_,i)=>i)),i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); rTime(); }
 
   /* WICHTIGER FIX: DIE BEIDEN VERGLEICHSKÄSTCHEN ERST NACH BEANTWORTUNG DES QUICK-CHECKS! */
   function rI11() {
@@ -5122,13 +5223,18 @@
         m.ans = true;
         const isOk = Boolean(currentOpts[chosenOi]?.isCorrect);
         m.lastOk = isOk;
+        const firstTry = xpGuard.claim("mc", qIndex);
         if (isOk) {
-          m.h++;
-          if (window.psychdleAwardXp) window.psychdleAwardXp(20, "KP1 Prüfungsfrage", { correctDelta: 1 });
-          hit(true);
+          if (firstTry) {
+            m.h++;
+            if (window.psychdleAwardXp) window.psychdleAwardXp(20, "KP1 Prüfungsfrage", { correctDelta: 1 });
+            hit(true);
+          } else {
+            suppressFallbackXp();
+          }
         } else {
-          m.err.push(m.q[m.i]);
-          hit(false);
+          if (firstTry) { m.err.push(m.q[m.i]); hit(false); }
+          suppressFallbackXp();
         }
         saveS();
         rMc();
@@ -5153,13 +5259,18 @@
         m.ans = true;
         const isOk = currentOpts.every((opt, oi) => opt.isCorrect === selSet.has(oi));
         m.lastOk = isOk;
+        const firstTry = xpGuard.claim("mc", qIndex);
         if (isOk) {
-          m.h++;
-          if (window.psychdleAwardXp) window.psychdleAwardXp(25, "KP1 Prüfungsfrage (Mehrfachauswahl)", { correctDelta: 1 });
-          hit(true);
+          if (firstTry) {
+            m.h++;
+            if (window.psychdleAwardXp) window.psychdleAwardXp(25, "KP1 Prüfungsfrage (Mehrfachauswahl)", { correctDelta: 1 });
+            hit(true);
+          } else {
+            suppressFallbackXp();
+          }
         } else {
-          m.err.push(m.q[m.i]);
-          hit(false);
+          if (firstTry) { m.err.push(m.q[m.i]); hit(false); }
+          suppressFallbackXp();
         }
         saveS();
         rMc();
@@ -5180,13 +5291,18 @@
         m.ans = true;
         const isOk = matchData.rows.every(r => mSel[r.idx] === r.right);
         m.lastOk = isOk;
+        const firstTry = xpGuard.claim("mc", qIndex);
         if (isOk) {
-          m.h++;
-          if (window.psychdleAwardXp) window.psychdleAwardXp(30, "KP1 Zuordnungsfrage", { correctDelta: 1 });
-          hit(true);
+          if (firstTry) {
+            m.h++;
+            if (window.psychdleAwardXp) window.psychdleAwardXp(30, "KP1 Zuordnungsfrage", { correctDelta: 1 });
+            hit(true);
+          } else {
+            suppressFallbackXp();
+          }
         } else {
-          m.err.push(m.q[m.i]);
-          hit(false);
+          if (firstTry) { m.err.push(m.q[m.i]); hit(false); }
+          suppressFallbackXp();
         }
         saveS();
         rMc();
@@ -5211,12 +5327,14 @@
     const rs = document.getElementById("mcrs"); if (rs) rs.onclick = () => rstMc(S.mc.cat);
   }
   function rstMc(cat) {
+    xpGuard.resetScope("mc");
     const q = shuf(EXAM_QS.map((x, i) => ({ x, i })).filter(o => cat === "Alle" || o.x.b === cat).map(o => o.i));
     S.mc = { ver: 61, cat, q, i: 0, h: 0, err: [], ans: false, ch: null, sel: [], matchSel: {}, lastOk: false, shuffledOpts: {} };
     saveS();
     rMc();
   }
   function repMc() {
+    xpGuard.resetScope("mc");
     const e = shuf([...new Set(S.mc.err)]);
     if (!e.length) return;
     S.mc = { ver: 61, cat: S.mc.cat, q: e, i: 0, h: 0, err: [], ans: false, ch: null, sel: [], matchSel: {}, lastOk: false, shuffledOpts: {} };

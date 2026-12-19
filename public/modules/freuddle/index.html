@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js" data-module="freuddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=13" data-module="freuddle"></script>
 <script>
   try {
     let _fetch = window.fetch;
@@ -2118,7 +2118,7 @@ const CONCEPTS = [
     year: 'ab 1936', author: 'Anna Freud / OPD / Boeger', depth: 'Überblick & Zuordnung', source: 'MS 6, TAB4, Wiki/Boeger',
     summary: 'Prüfungsrelevant ist die Zuordnungslogik (keine einzelnen AWM-Namen!): Abwehrkategorien dienen als Kriterium für die Störungsschwere und korrespondieren mit drei Strukturniveaus.',
     psycheModel: 'Unbewusste Ich-Funktionen (ausgelöst durch Signalangst) zur Spannungsreduktion; problematisch, wenn anachronistisch und bewusste Lösung verhindernd.',
-    illnessModel: 'Ebene 1 (früh, realitätsverändernd) → niedriges Strukturniveau (Wahn/Psychose, Borderline PS). Ebene 2 (beziehungsverändernd) → mittleres Strukturniveau (Borderline/narzisstische PS). Ebene 3 (reif, internal) → höheres Strukturniveau (Neurosen).',
+    illnessModel: 'Ebene 1 (früh, realitätsverändernd) → niedriges Strukturniveau (Wahn/Psychose, Borderline-Persönlichkeitsstörung). Ebene 2 (beziehungsverändernd) → mittleres Strukturniveau (Borderline-/narzisstische Persönlichkeitsstörung). Ebene 3 (reif, internal) → höheres Strukturniveau (Neurosen).',
     technique: 'Art der Abwehr gibt diagnostischen Hinweis auf das Strukturniveau und steuert die Behandlungsgeschwindigkeit.',
     keywords: ['ebene 1', 'realitätsverändernd', 'niedriges strukturniveau', 'ebene 2', 'beziehungsverändernd', 'mittleres strukturniveau', 'ebene 3', 'internal', 'höheres strukturniveau', 'neurose', 'psychose'],
     hint: 'Ordne die 3 Wirkbereiche (realitätsverändernd / beziehungsverändernd / internal) den 3 Strukturniveaus und grossen Störungsgruppen zu!'
@@ -2210,7 +2210,7 @@ const CONCEPTS = [
     year: '2002', author: 'P. Fonagy, G. Gergely, E. Jurist, M. Target', depth: 'Chronologie & Autor:innen', source: 'MS 8, TAB6',
     summary: 'Londoner Forschungsgruppe: Verbindet empirische Säuglings-/Interaktionsforschung (und Theory of Mind) mit psychoanalytischen Störungsmodellen statt rein rekonstruktiver Annahmen.',
     psycheModel: 'Empirisch erforschbare Modelle interaktiver Affektregulierung in frühester Kindheit prägen Strukturbildung, Affektregulierung, Mentalisierung und Metakognition.',
-    illnessModel: 'Mängel in früher interaktiver Affektregulierung beeinträchtigen Persönlichkeitsentwicklung, Strukturbildung und Mentalisierungsfähigkeit (z. B. Borderline PS).',
+    illnessModel: 'Mängel in früher interaktiver Affektregulierung beeinträchtigen Persönlichkeitsentwicklung, Strukturbildung und Mentalisierungsfähigkeit (z. B. Borderline-Persönlichkeitsstörung).',
     technique: 'Empirisch fundierte psychodynamische Störungs- und Behandlungsmodelle (Förderung der Mentalisierung).',
     keywords: ['fonagy', 'gergely', 'target', 'jurist', '2002', 'empirisch', 'strukturbildung', 'affektregulierung', 'mentalisierung'],
     hint: 'Welche Brücke schlägt die Londoner Gruppe (2002) im Vergleich zur klassischen Objektbeziehungstheorie?'
@@ -2441,7 +2441,7 @@ const MATCH_PAIRS = [
   { id: 'm25', block: 5, conceptId: 'c5_klein', left: 'Melanie Klein', right: 'Frühe Beziehungen & Triebtheoretikerin; Kinderanalyse mit Spiel und Zeichnen' },
   { id: 'm26', block: 5, conceptId: 'c5_fairbairn', left: 'W. R. D. Fairbairn', right: 'Ersetzt Triebkonzept durch «Suche nach dem Objekt» als zentrale Motivation' },
   { id: 'm27', block: 5, conceptId: 'c5_winnicott', left: 'D. W. Winnicott', right: '«Good enough mother», Wachsen in Lücken, Holding environment & Falsches Selbst' },
-  { id: 'm28', block: 6, conceptId: 'c6_strukturtheorie', left: 'Strukturelle Störung vs. Konfliktpathologie', right: 'Ich-syntones Entwicklungsdefizit (PS) vs. ich-dystoner unbewusster Konflikt (Neurose)' },
+  { id: 'm28', block: 6, conceptId: 'c6_strukturtheorie', left: 'Strukturelle Störung vs. Konfliktpathologie', right: 'Ich-syntones Entwicklungsdefizit (Persönlichkeitsstörung) vs. ich-dystoner unbewusster Konflikt (Neurose)' },
   { id: 'm29', block: 6, conceptId: 'c6_kohut_begriffe', left: 'Heinz Kohut (1956/1970)', right: 'Selbstpsychologie: Selbstregulierung, Selbstobjekt, empathische Nachentwicklung' },
   { id: 'm30', block: 6, conceptId: 'c6_fonagy', left: 'Fonagy, Gergely, Jurist & Target (2002)', right: 'Empirische interaktive Affektregulierung, Markierung, Mentalisierung & Metakognition' }
 ];
@@ -2502,10 +2502,10 @@ const SORT_DECKS = {
     ],
     cards: [
       { id: 'sd1', text: 'Wirkweise: «realitätsverändernd» (grobe, unrealistische Lösungen)', bucket: 'd_1' },
-      { id: 'sd2', text: 'Typische Störungsgruppen: Wahn, Psychosen, schwere Borderline PS', bucket: 'd_1' },
+      { id: 'sd2', text: 'Typische Störungsgruppen: Wahn, Psychosen, schwere Borderline-Persönlichkeitsstörung', bucket: 'd_1' },
       { id: 'sd3', text: 'Sehr frühe Entwicklungsstufe der Abwehr (z. B. grobe Realitätsverzerrung)', bucket: 'd_1' },
       { id: 'sd4', text: 'Wirkweise: «beziehungsverändernd» (andere werden in die Abwehr einbezogen)', bucket: 'd_2' },
-      { id: 'sd5', text: 'Typische Störungsgruppen: Borderline PS & Narzisstische PS', bucket: 'd_2' },
+      { id: 'sd5', text: 'Typische Störungsgruppen: Borderline-Persönlichkeitsstörung & Narzisstische Persönlichkeitsstörung', bucket: 'd_2' },
       { id: 'sd6', text: 'Zwischenmenschliche Regulierung z. B. über Manipulation oder Nötigung in Beziehungen', bucket: 'd_2' },
       { id: 'sd7', text: 'Wirkweise: «internal» (eigene innere Realität verändernd)', bucket: 'd_3' },
       { id: 'sd8', text: 'Typische Störungsgruppen: Neurosen / psychoreaktive Störungen', bucket: 'd_3' },
@@ -2646,6 +2646,11 @@ function saveState() {
   updateHeader();
 }
 
+const xpGuard = window.psychdleCreateGuard ? window.psychdleCreateGuard() : { claim: () => true, has: () => false, resetScope: () => {}, resetAll: () => {} };
+function suppressFallbackXp() {
+  if (window.psychdleSuppressFallbackXp) window.psychdleSuppressFallbackXp();
+}
+
 function awardResult(isOk, xpAmount, reason = '', meta = null) {
   state.totalCount++;
   const allowPartial = Boolean(meta && meta.allowPartial);
@@ -2663,6 +2668,8 @@ function awardResult(isOk, xpAmount, reason = '', meta = null) {
       const casesDelta = meta && typeof meta.casesDelta === 'number' ? meta.casesDelta : 0;
       window.psychdleAwardXp(earned, reason, { correctDelta, casesDelta });
     }
+  } else {
+    suppressFallbackXp();
   }
   saveState();
 }
@@ -2873,7 +2880,7 @@ function renderOverview() {
             <span style="padding:2px 9px;border-radius:999px;background:#fee2e2;color:#991b1b;">● Wiederholen</span>
           </div>
         </div>
-        <svg id="mindmap-svg" viewBox="0 0 980 700" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:600px;display:block;margin:0 auto;" onmouseleave="freudMmHoverClearNow()" onclick="if(event.target===this)freudMmReset()"></svg>
+        <svg id="mindmap-svg" data-zhaw-mindmap="1" viewBox="0 0 1120 680" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;margin:0 auto;" onmouseleave="freudMmHoverClearNow()" onclick="if(event.target===this)freudMmReset()"></svg>
       </div>
       <div id="mindmap-detail" style="display:none;margin-top:14px;"></div>
     ` : `
@@ -2948,23 +2955,23 @@ function freudCancelLeave() {
   if (freudLeaveTimer) { clearTimeout(freudLeaveTimer); freudLeaveTimer = null; }
 }
 
-function buildFreudMmTip(x, y, text, color) {
+function buildFreudMmTip(x, y, text, color, vw, vh) {
   if (!text) return '';
-  const vw = 980, vh = 700;
+  vw = vw || 1120; vh = vh || 680;
   const label = text.length > 44 ? text.slice(0, 42) + '…' : text;
-  const w = Math.max(96, Math.round(label.length * 6.9 + 24));
-  const h = 28;
+  const w = Math.max(122, Math.round(label.length * 8.1 + 30));
+  const h = 34;
   const pad = 10;
   let tx = x - w / 2;
   if (tx < pad) tx = pad;
   if (tx + w > vw - pad) tx = vw - pad - w;
-  let ty = y - 22 - h;
-  if (ty < pad) ty = y + 20;
+  let ty = y - 24 - h;
+  if (ty < pad) ty = y + 22;
   if (ty + h > vh - pad) ty = vh - pad - h;
   return `<g style="pointer-events:none;">
-    <rect x="${tx + 1}" y="${ty + 2}" width="${w}" height="${h}" rx="9" fill="#0f172a" opacity="0.16"/>
-    <rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="9" fill="#0f172a" stroke="${color || '#ffffff'}" stroke-width="1.8"/>
-    <text x="${tx + w / 2}" y="${ty + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">${esc(label)}</text>
+    <rect x="${tx + 1}" y="${ty + 2}" width="${w}" height="${h}" rx="10" fill="#0f172a" opacity="0.16"/>
+    <rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="10" fill="#0f172a" stroke="${color || '#ffffff'}" stroke-width="2"/>
+    <text x="${tx + w / 2}" y="${ty + 22}" text-anchor="middle" font-size="13.2" font-weight="700" fill="#ffffff">${esc(label)}</text>
   </g>`;
 }
 
@@ -3001,9 +3008,9 @@ function syncFreudMmDom() {
     const dot = document.getElementById('freud-dot-' + c.id);
     const ln = document.getElementById('freud-line-' + c.id);
     if (dot) {
-      dot.setAttribute('r', isPinnedLeaf ? '10.5' : isHoverLeaf ? '10' : '7.8');
+      dot.setAttribute('r', isPinnedLeaf ? '12.5' : isHoverLeaf ? '12' : '9.5');
       dot.setAttribute('stroke', isPinnedLeaf ? '#005a9c' : isHoverLeaf ? '#0f172a' : (b ? b.color : '#334155'));
-      dot.setAttribute('stroke-width', isPinnedLeaf ? '3.4' : isHoverLeaf ? '2.8' : '2.1');
+      dot.setAttribute('stroke-width', isPinnedLeaf ? '3.6' : isHoverLeaf ? '3' : '2.3');
       dot.setAttribute('stroke-dasharray', isHoverLeaf ? '3 2' : '');
     }
     if (ln) {
@@ -3031,9 +3038,15 @@ function renderMindmap() {
   const svg = document.getElementById('mindmap-svg');
   if (!svg) return;
   const { effBlock: initEffBlock, effConcept: initEffConcept } = freudEffState();
-  const cx = 490, cy = 350;
-  const rxBlock = 224, ryBlock = 178;
-  const rxLeaf = 394, ryLeaf = 300;
+  const mmGeo = typeof window.zhawMindmapLayout === 'function'
+    ? window.zhawMindmapLayout({ minVw: 960, vh: 680, hubRatioX: 0.70, hubRatioY: 0.67, marginX: 44, marginY: 36, maxPillW: 224 })
+    : { vw: 1120, vh: 680, cx: 560, cy: 340, rxHub: 356, ryHub: 204, rxLeaf: 516, ryLeaf: 304 };
+  const { vw, vh, cx, cy, rxHub: rxBlock, ryHub: ryBlock, rxLeaf, ryLeaf } = mmGeo;
+  svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+  window.__zhawOnMindmapResize = function() {
+    const el = document.getElementById('mindmap-svg');
+    if (el && el.getBoundingClientRect().width > 10) renderMindmap();
+  };
   let baseLines = '', leafGroups = '', blockHubs = '';
   freudTipMap = {};
 
@@ -3048,7 +3061,7 @@ function renderMindmap() {
     const isPinned = pinnedMMBlock === b.id;
     const isHoverOnly = hoveredMMBlock === b.id && !isPinned;
 
-    baseLines += `<line id="freud-base-${b.id}" x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="${b.color}" stroke-width="${isPinned ? 3.8 : isHoverOnly ? 3 : 2}" opacity="${isPinned ? 0.95 : isHoverOnly ? 0.75 : 0.45}"/>`;
+    baseLines += `<line id="freud-base-${b.id}" x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="${b.color}" stroke-width="${isPinned ? 4 : isHoverOnly ? 3.2 : 2.3}" opacity="${isPinned ? 0.95 : isHoverOnly ? 0.75 : 0.45}"/>`;
 
     const items = CONCEPTS.filter(c => c.block === b.id);
     const si = items.filter(c => state.statuses[c.id] === 'sicher').length;
@@ -3063,27 +3076,27 @@ function renderMindmap() {
       const dotFill = st === 'sicher' ? '#16a34a' : (st === 'unsicher' ? '#d97706' : (st === 'wiederholen' ? '#dc2626' : '#ffffff'));
       const isPinnedLeaf = pinnedMMBlock === b.id && pinnedMMConceptId === c.id;
       const isHoverLeaf = hoveredMMBlock === b.id && hoveredMMConceptId === c.id && !isPinnedLeaf;
-      freudTipMap[c.id] = buildFreudMmTip(lx, ly, c.title, b.color);
+      freudTipMap[c.id] = buildFreudMmTip(lx, ly, c.title, b.color, vw, vh);
 
-      gLines += `<line id="freud-line-${c.id}" x1="${bx}" y1="${by}" x2="${lx}" y2="${ly}" stroke="${b.color}" stroke-width="${(isPinnedLeaf || isHoverLeaf) ? 2.8 : 1.5}" opacity="${(isPinnedLeaf || isHoverLeaf) ? 0.95 : 0.55}"/>`;
+      gLines += `<line id="freud-line-${c.id}" x1="${bx}" y1="${by}" x2="${lx}" y2="${ly}" stroke="${b.color}" stroke-width="${(isPinnedLeaf || isHoverLeaf) ? 3 : 1.7}" opacity="${(isPinnedLeaf || isHoverLeaf) ? 0.95 : 0.58}"/>`;
       gDots += `<g class="mm-node" style="cursor:pointer;"
         onmouseenter="hoverMMConcept('${c.id}',${b.id})"
         onclick="selectMMConcept('${c.id}',${b.id})">
-        <circle cx="${lx}" cy="${ly}" r="17" fill="transparent"/>
-        <circle id="freud-dot-${c.id}" cx="${lx}" cy="${ly}" r="${isPinnedLeaf ? 10.5 : isHoverLeaf ? 10 : 7.8}" fill="${dotFill}" stroke="${isPinnedLeaf ? '#005a9c' : isHoverLeaf ? '#0f172a' : b.color}" stroke-width="${isPinnedLeaf ? 3.4 : isHoverLeaf ? 2.8 : 2.1}" stroke-dasharray="${isHoverLeaf ? '3 2' : ''}"/>
+        <circle cx="${lx}" cy="${ly}" r="20" fill="transparent"/>
+        <circle id="freud-dot-${c.id}" cx="${lx}" cy="${ly}" r="${isPinnedLeaf ? 12.5 : isHoverLeaf ? 12 : 9.5}" fill="${dotFill}" stroke="${isPinnedLeaf ? '#005a9c' : isHoverLeaf ? '#0f172a' : b.color}" stroke-width="${isPinnedLeaf ? 3.6 : isHoverLeaf ? 3 : 2.3}" stroke-dasharray="${isHoverLeaf ? '3 2' : ''}"/>
         <title>${esc(c.title)}</title>
       </g>`;
     });
     leafGroups += `<g id="freud-leaves-${b.id}" style="${isVis ? '' : 'display:none;'}">${gLines}${gDots}</g>`;
 
     const labelStr = `${b.id}. ${b.short}`;
-    const bw = Math.max(138, Math.round(labelStr.length * 7.8 + 32));
+    const bw = Math.max(176, Math.round(labelStr.length * 9.8 + 42));
     blockHubs += `<g class="mm-node" style="cursor:pointer;"
       onmouseenter="hoverMMBlock(${b.id})"
       onclick="selectMMBlock(${b.id})">
-      <rect id="freud-hub-rect-${b.id}" x="${bx - bw / 2}" y="${by - 21}" width="${bw}" height="42" rx="12" fill="${(isPinned || isHoverOnly) ? b.color : b.bg}" fill-opacity="${isHoverOnly ? '0.84' : '1'}" stroke="${isPinned ? '#0f172a' : isHoverOnly ? '#005a9c' : b.color}" stroke-width="${isPinned ? 3.2 : isHoverOnly ? 2.6 : 2}" stroke-dasharray="${isHoverOnly ? '5 3' : ''}"/>
-      <text id="freud-hub-txt-${b.id}" x="${bx}" y="${by - 3}" text-anchor="middle" font-size="10.8" font-weight="800" fill="${(isPinned || isHoverOnly) ? '#ffffff' : '#0f172a'}">${esc(labelStr)}</text>
-      <text id="freud-hub-sub-${b.id}" x="${bx}" y="${by + 12}" text-anchor="middle" font-size="9" font-weight="700" fill="${(isPinned || isHoverOnly) ? '#e2e8f0' : '#475569'}">${si}/${items.length}</text>
+      <rect id="freud-hub-rect-${b.id}" x="${bx - bw / 2}" y="${by - 27}" width="${bw}" height="54" rx="14" fill="${(isPinned || isHoverOnly) ? b.color : b.bg}" fill-opacity="${isHoverOnly ? '0.84' : '1'}" stroke="${isPinned ? '#0f172a' : isHoverOnly ? '#005a9c' : b.color}" stroke-width="${isPinned ? 3.4 : isHoverOnly ? 2.8 : 2.2}" stroke-dasharray="${isHoverOnly ? '5 3' : ''}"/>
+      <text id="freud-hub-txt-${b.id}" x="${bx}" y="${by - 4}" text-anchor="middle" font-size="14.5" font-weight="800" fill="${(isPinned || isHoverOnly) ? '#ffffff' : '#0f172a'}">${esc(labelStr)}</text>
+      <text id="freud-hub-sub-${b.id}" x="${bx}" y="${by + 16}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${(isPinned || isHoverOnly) ? '#e2e8f0' : '#475569'}">${si}/${items.length}</text>
       <title>${esc(b.title)}</title>
     </g>`;
   });
@@ -3091,10 +3104,10 @@ function renderMindmap() {
   out += baseLines + leafGroups + blockHubs;
 
   out += `<g style="cursor:pointer;" onmouseenter="freudMmHoverClearNow()" onclick="freudMmReset()">
-    <circle cx="${cx}" cy="${cy}" r="50" fill="#0f172a" stroke="#ffffff" stroke-width="3"/>
-    <text x="${cx}" y="${cy - 10}" text-anchor="middle" font-size="10" font-weight="800" fill="#5eead4" letter-spacing="1">PS1-1</text>
-    <text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">Psychodynamik</text>
-    <text x="${cx}" y="${cy + 20}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#cbd5e1">6 Blöcke · ${CONCEPTS.length}</text>
+    <circle cx="${cx}" cy="${cy}" r="66" fill="#0f172a" stroke="#ffffff" stroke-width="3.5"/>
+    <text x="${cx}" y="${cy - 14}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5eead4" letter-spacing="1.2">PS1-1</text>
+    <text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="15.5" font-weight="800" fill="#ffffff">Psychodynamik</text>
+    <text x="${cx}" y="${cy + 25}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#cbd5e1">6 Blöcke · ${CONCEPTS.length}</text>
     <title>Auswahl zurücksetzen</title>
   </g>`;
 
@@ -3276,6 +3289,7 @@ function ensureCCQueue() {
 }
 
 function changeCCMode() {
+  xpGuard.resetScope('cc');
   state.ccMode = document.getElementById('cc-mode').value;
   state.ccQueue = buildCCQueue(state.ccMode);
   state.ccIndex = 0;
@@ -3285,6 +3299,7 @@ function changeCCMode() {
 
 function resetCC() {
   if (!confirm('Aktuelle Konzept-Check-Runde neu mischen und von vorne starten?')) return;
+  xpGuard.resetScope('cc');
   state.ccQueue = buildCCQueue(state.ccMode || 'all');
   state.ccIndex = 0;
   saveState();
@@ -3428,6 +3443,8 @@ function renderConceptCheck() {
 }
 
 function evaluateCCRev(cid) {
+  const evalBtn = document.getElementById('cc-eval-btn');
+  if (!evalBtn || evalBtn.disabled) return;
   const c = CONCEPTS.find(x => x.id === cid);
   const b = BLOCKS.find(x => x.id === c.block);
   const inputEl = document.getElementById('cc-input');
@@ -3458,22 +3475,24 @@ function evaluateCCRev(cid) {
     }
   }
 
+  const firstTry = xpGuard.claim('cc', 'rev:' + cid);
   let fbClass = 'bad';
   let label = 'Noch nicht erkannt → automatisch als «Wiederholen» eingestuft';
   if (autoStatus === 'sicher') {
-    fbClass = 'ok'; label = 'Richtig erkannt → automatisch als «Sicher» eingestuft (+20 XP)';
-    awardResult(true, 20, 'Konzept-Check (Umgekehrt)');
+    const xp = firstTry ? 20 : 0;
+    fbClass = 'ok'; label = firstTry ? 'Richtig erkannt → automatisch als «Sicher» eingestuft (+20 XP)' : 'Richtig erkannt → automatisch als «Sicher» eingestuft (Korrektur · 0 XP)';
+    awardResult(true, xp, 'Konzept-Check (Umgekehrt)', { correctDelta: firstTry ? 1 : 0 });
   } else if (autoStatus === 'unsicher') {
-    fbClass = 'warn'; label = ccRevTipUsed ? 'Richtig erkannt (mit Hinweis) → als «Unsicher» eingestuft (+8 XP)' : 'Teilweise getroffen → automatisch als «Unsicher» eingestuft (+8 XP)';
-    awardResult(false, 8, 'Konzept-Check (Umgekehrt · teilweise)', { allowPartial: true, correctDelta: 0 });
+    const xp = firstTry ? 8 : 0;
+    fbClass = 'warn'; label = (ccRevTipUsed ? 'Richtig erkannt (mit Hinweis) → als «Unsicher» eingestuft' : 'Teilweise getroffen → automatisch als «Unsicher» eingestuft') + (xp > 0 ? ' (+8 XP)' : ' (0 XP)');
+    awardResult(false, xp, 'Konzept-Check (Umgekehrt · teilweise)', { allowPartial: xp > 0, correctDelta: 0 });
   } else {
     awardResult(false, 0);
   }
 
   state.statuses[c.id] = autoStatus;
   saveState();
-  const evalBtn = document.getElementById('cc-eval-btn');
-  if (evalBtn) evalBtn.disabled = true;
+  evalBtn.disabled = true;
   if (inputEl) inputEl.disabled = true;
 
   document.getElementById('cc-result').innerHTML = `
@@ -3503,6 +3522,8 @@ function evaluateCCRev(cid) {
 }
 
 function evaluateCC(cid) {
+  const evalBtn = document.getElementById('cc-eval-btn');
+  if (!evalBtn || evalBtn.disabled) return;
   const c = CONCEPTS.find(x => x.id === cid);
   const inputEl = document.getElementById('cc-input');
   const raw = inputEl.value.trim();
@@ -3515,23 +3536,27 @@ function evaluateCC(cid) {
     else misses.push(kw);
   });
 
+  const firstTry = xpGuard.claim('cc', 'fwd:' + cid);
   const ratio = c.keywords.length > 0 ? hits.length / c.keywords.length : 0;
   let autoStatus = 'wiederholen';
   let fbClass = 'bad';
   let label = 'Noch lückenhaft → automatisch als «Wiederholen» eingestuft';
   if (ratio >= 0.55) {
-    autoStatus = 'sicher'; fbClass = 'ok'; label = 'Stark getroffen → automatisch als «Sicher» eingestuft (+20 XP)';
-    awardResult(true, 20, 'Konzept-Check');
+    const xp = firstTry ? 20 : 0;
+    autoStatus = 'sicher'; fbClass = 'ok'; label = firstTry ? 'Stark getroffen → automatisch als «Sicher» eingestuft (+20 XP)' : 'Stark getroffen → automatisch als «Sicher» eingestuft (Korrektur · 0 XP)';
+    awardResult(true, xp, 'Konzept-Check', { correctDelta: firstTry ? 1 : 0 });
   } else if (ratio >= 0.25) {
-    autoStatus = 'unsicher'; fbClass = 'warn'; label = 'Teilweise getroffen → automatisch als «Unsicher» eingestuft (+8 XP)';
-    awardResult(false, 8, 'Konzept-Check (teilweise)', { allowPartial: true, correctDelta: 0 });
+    const xp = firstTry ? 8 : 0;
+    autoStatus = 'unsicher'; fbClass = 'warn'; label = firstTry ? 'Teilweise getroffen → automatisch als «Unsicher» eingestuft (+8 XP)' : 'Teilweise getroffen → automatisch als «Unsicher» eingestuft (0 XP)';
+    awardResult(false, xp, 'Konzept-Check (teilweise)', { allowPartial: xp > 0, correctDelta: 0 });
   } else {
     awardResult(false, 0);
   }
 
   state.statuses[c.id] = autoStatus;
   saveState();
-  document.getElementById('cc-eval-btn').disabled = true;
+  evalBtn.disabled = true;
+  if (inputEl) inputEl.disabled = true;
 
   document.getElementById('cc-result').innerHTML = `
     <div class="feedback-box ${fbClass}">
@@ -3560,6 +3585,7 @@ function evaluateCC(cid) {
 }
 
 function overrideCCStatus(cid, st, btn) {
+  suppressFallbackXp();
   state.statuses[cid] = st;
   saveState();
   const row = btn.parentElement;
@@ -3574,6 +3600,7 @@ function nextCC() {
 }
 
 function startSRRepetition() {
+  xpGuard.resetScope('cc');
   state.ccMode = 'sr';
   state.ccQueue = buildCCQueue('sr');
   state.ccIndex = 0;
@@ -3784,6 +3811,7 @@ function showMatchHint() {
 }
 
 function checkMatch() {
+  if (matchChecked) return;
   if (Object.keys(matchLinks).length < matchPairsCurrent.length) {
     document.getElementById('match-feedback').innerHTML = `<div class="feedback-box warn">Verbinde bitte zuerst alle ${matchPairsCurrent.length} Paare, bevor du prüfst.</div>`;
     return;
@@ -3818,10 +3846,13 @@ let sortPlacements = {}; // cardId -> bucketId | 'pool'
 let sortSelectedCardId = null;
 let sortChecked = false;
 let sortOrder = [];
+let sortJustCheckedDeck = null;
 
 function initSortDeck() {
   sortInitialized = true;
-  sortCurrentDeckKey = document.getElementById('sort-deck-select').value;
+  const nextKey = document.getElementById('sort-deck-select').value;
+  if (nextKey !== sortJustCheckedDeck) sortJustCheckedDeck = null;
+  sortCurrentDeckKey = nextKey;
   const deck = SORT_DECKS[sortCurrentDeckKey];
   sortOrder = shuffle(deck.cards.map(c => c.id));
   sortPlacements = {};
@@ -3947,6 +3978,7 @@ function checkSort() {
     return;
   }
   sortChecked = true;
+  const isImmediateRetry = sortJustCheckedDeck === sortCurrentDeckKey;
   let hits = 0;
   let wrongs = [];
   const bMap = Object.fromEntries(deck.buckets.map(b => [b.id, b.title]));
@@ -3955,12 +3987,13 @@ function checkSort() {
     else wrongs.push(`<li><strong>${esc(c.text)}</strong> gehört in: <em>${esc(bMap[c.bucket])}</em></li>`);
   });
   const allOk = hits === deck.cards.length;
-  const earnedXp = hits * 4 + (allOk ? 10 : 0);
-  awardResult(allOk, earnedXp, `Kategorien-Sortierer (${hits}/${deck.cards.length})`, { allowPartial: true, correctDelta: hits });
+  const earnedXp = isImmediateRetry ? 0 : (hits * 4 + (allOk ? 10 : 0));
+  sortJustCheckedDeck = allOk ? null : sortCurrentDeckKey;
+  awardResult(allOk, earnedXp, `Kategorien-Sortierer (${hits}/${deck.cards.length})`, { allowPartial: earnedXp > 0, correctDelta: isImmediateRetry ? 0 : hits });
   renderSortBoard();
 
   document.getElementById('sort-feedback').innerHTML = `<div class="feedback-box ${allOk?'ok':(hits>=deck.cards.length*0.7?'warn':'bad')}">
-    <strong>${hits} von ${deck.cards.length} Karten richtig einsortiert!</strong> ${earnedXp > 0 ? '(+' + earnedXp + ' XP)' : ''}
+    <strong>${hits} von ${deck.cards.length} Karten richtig einsortiert!</strong> ${isImmediateRetry ? '(Korrektur · 0 XP)' : (earnedXp > 0 ? '(+' + earnedXp + ' XP)' : '')}
     ${wrongs.length > 0 ? `<ul style="margin:8px 0 0 18px;">${wrongs.join('')}</ul>` : ''}
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="initSortDeck()">Nochmals mischen</button></div>
   </div>`;
@@ -3994,6 +4027,9 @@ function getMxItem(lvl, pos) {
 
 function resetMatrix() {
   if (!confirm('Fortschritt im 3-Stufen-Matrix-Trainer auf Aufgabe 1 zurücksetzen?')) return;
+  xpGuard.resetScope('mx1');
+  xpGuard.resetScope('mx2');
+  xpGuard.resetScope('mx3');
   state.mxIdx = { 1: 0, 2: 0, 3: 0 };
   mxOrder = { 1: null, 2: null, 3: null };
   saveState();
@@ -4091,6 +4127,8 @@ function renderMatrix() {
 }
 
 function answerMatrixL1(oi) {
+  const firstBtn = document.getElementById('mxl1-opt-0');
+  if (!firstBtn || firstBtn.disabled) return;
   const idx = state.mxIdx[1] % MATRIX_L1.length;
   const item = getMxItem(1, idx);
   const chosen = item.opts[oi];
@@ -4101,14 +4139,18 @@ function answerMatrixL1(oi) {
     if (o === item.a) b.classList.add('correct');
     else if (i === oi && !ok) b.classList.add('wrong');
   });
-  awardResult(ok, 10, 'Matrix Stufe 1');
+  const firstTry = xpGuard.claim('mx1', getMxOrder(1)[idx]);
+  const xp = (ok && firstTry) ? 10 : 0;
+  awardResult(ok, xp, 'Matrix Stufe 1', { correctDelta: (ok && firstTry) ? 1 : 0 });
   document.getElementById('mx-fb').innerHTML = `<div class="feedback-box ${ok?'ok':'bad'}">
-    <strong>${ok ? 'Richtig! (+10 XP)' : 'Nicht ganz.'}</strong> Gesucht war: <strong>${esc(item.a)}</strong>.
+    <strong>${ok ? (firstTry ? 'Richtig! (+10 XP)' : 'Richtig! (Korrektur · 0 XP)') : 'Nicht ganz.'}</strong> Gesucht war: <strong>${esc(item.a)}</strong>.
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="nextMatrix(1)">Nächste Aufgabe →</button></div>
   </div>`;
 }
 
 function answerMatrixL2(chosen, oi) {
+  const firstBtn = document.getElementById('mxl2-opt-0');
+  if (!firstBtn || firstBtn.disabled) return;
   const idx = state.mxIdx[2] % MATRIX_L2.length;
   const item = getMxItem(2, idx);
   const cols = ['Modell der Psyche', 'Krankheitsmodell', 'Behandlungstechnik'];
@@ -4119,14 +4161,18 @@ function answerMatrixL2(chosen, oi) {
     if (o === item.a) b.classList.add('correct');
     else if (i === oi && !ok) b.classList.add('wrong');
   });
-  awardResult(ok, 15, 'Matrix Stufe 2');
+  const firstTry = xpGuard.claim('mx2', getMxOrder(2)[idx]);
+  const xp = (ok && firstTry) ? 15 : 0;
+  awardResult(ok, xp, 'Matrix Stufe 2', { correctDelta: (ok && firstTry) ? 1 : 0 });
   document.getElementById('mx-fb').innerHTML = `<div class="feedback-box ${ok?'ok':'bad'}">
-    <strong>${ok ? 'Korrekt eingeordnet! (+15 XP)' : 'Daneben.'}</strong> Diese Aussage steht in der Spalte <strong>${esc(item.a)}</strong>.
+    <strong>${ok ? (firstTry ? 'Korrekt eingeordnet! (+15 XP)' : 'Korrekt eingeordnet! (Korrektur · 0 XP)') : 'Daneben.'}</strong> Diese Aussage steht in der Spalte <strong>${esc(item.a)}</strong>.
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="nextMatrix(2)">Nächste Aufgabe →</button></div>
   </div>`;
 }
 
 function checkMatrixL3() {
+  const checkBtn = document.getElementById('mx3-check-btn');
+  if (!checkBtn || checkBtn.disabled) return;
   const idx = state.mxIdx[3] % MATRIX_L3.length;
   const item = getMxItem(3, idx);
   const fields = ['era', 'author', 'illness', 'tech'];
@@ -4136,7 +4182,7 @@ function checkMatrixL3() {
       return;
     }
   }
-  document.getElementById('mx3-check-btn').disabled = true;
+  checkBtn.disabled = true;
   let hits = 0;
   fields.forEach(f => {
     const sel = document.getElementById('sel-' + f);
@@ -4156,11 +4202,12 @@ function checkMatrixL3() {
       msg.textContent = '✕ Richtig wäre: ' + MATRIX_L3_OPTS[f][item[f]];
     }
   });
+  const firstTry = xpGuard.claim('mx3', getMxOrder(3)[idx]);
   const allOk = hits === 4;
-  const earnedXp = hits * 7 + (allOk ? 8 : 0);
-  awardResult(allOk, earnedXp, `Matrix Stufe 3 (${hits}/4)`, { allowPartial: true, correctDelta: allOk ? 1 : 0 });
+  const earnedXp = firstTry ? (hits * 7 + (allOk ? 8 : 0)) : 0;
+  awardResult(allOk, earnedXp, `Matrix Stufe 3 (${hits}/4)`, { allowPartial: earnedXp > 0, correctDelta: (allOk && firstTry) ? 1 : 0 });
   document.getElementById('mx-fb').innerHTML = `<div class="feedback-box ${allOk?'ok':(hits>=2?'warn':'bad')}">
-    <strong>${hits} von 4 Matrix-Feldern exakt getroffen!</strong> ${earnedXp > 0 ? '(+' + earnedXp + ' XP)' : ''}
+    <strong>${hits} von 4 Matrix-Feldern exakt getroffen!</strong> ${!firstTry ? '(Korrektur · 0 XP)' : (earnedXp > 0 ? '(+' + earnedXp + ' XP)' : '')}
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="nextMatrix(3)">Nächste Schule konstruieren →</button></div>
   </div>`;
 }
@@ -4979,6 +5026,8 @@ function renderDuel() {
 }
 
 function answerDuel(did, oi) {
+  const firstBtn = document.getElementById('duel-opt-0');
+  if (!firstBtn || firstBtn.disabled) return;
   const d = DUELS.find(x => x.id === did);
   const chosen = d.options[oi];
   const ok = chosen === d.answer;
@@ -4990,10 +5039,11 @@ function answerDuel(did, oi) {
     else if (i === oi && !ok) btn.classList.add('wrong');
   });
 
+  const firstTry = xpGuard.claim('duel', did);
   if (ok) {
     if (!state.duelSolvedIds.includes(did)) state.duelSolvedIds.push(did);
     state.duelWrongIds = state.duelWrongIds.filter(x => x !== did);
-    awardResult(true, 15, 'Abgrenzungs-Duell');
+    awardResult(true, firstTry ? 15 : 0, 'Abgrenzungs-Duell', { correctDelta: firstTry ? 1 : 0 });
   } else {
     if (!state.duelWrongIds.includes(did)) state.duelWrongIds.push(did);
     awardResult(false, 0);
@@ -5009,7 +5059,7 @@ function answerDuel(did, oi) {
 
   document.getElementById('duel-fb').innerHTML = `
     <div class="feedback-box ${ok?'ok':'bad'}">
-      <div><strong>${ok ? 'Exakt abgegrenzt! (+15 XP)' : 'Nicht ganz – typische Kprim-Falle!'}</strong> Korrekt ist: <strong>${esc(d.answer)}</strong>.</div>
+      <div><strong>${ok ? (firstTry ? 'Exakt abgegrenzt! (+15 XP)' : 'Exakt abgegrenzt! (Korrektur · 0 XP)') : 'Nicht ganz – typische Kprim-Falle!'}</strong> Korrekt ist: <strong>${esc(d.answer)}</strong>.</div>
       <div style="margin-top:6px;">${esc(d.explanation)}</div>
       <div style="margin-top:10px;font-weight:800;font-size:0.84rem;">Direkte Gegenüberstellung (Trennkriterien):</div>
       ${tableHtml}
@@ -5027,6 +5077,7 @@ function nextDuel() {
 }
 
 function startDuelWrongMode() {
+  xpGuard.resetScope('duel');
   state.duelMode = 'wrong';
   state.duelQueue = buildDuelQueue('wrong');
   state.duelIdx = 0;
@@ -5035,6 +5086,7 @@ function startDuelWrongMode() {
 }
 
 function restartDuelAll() {
+  xpGuard.resetScope('duel');
   state.duelMode = 'all';
   state.duelQueue = buildDuelQueue('all');
   state.duelIdx = 0;
@@ -5061,6 +5113,7 @@ function ensureFTQueue() {
 
 function changeFTMode() {
   ensureB2State();
+  xpGuard.resetScope('ft');
   state.ftMode = document.getElementById('ft-mode').value;
   state.ftQueue = buildFTQueue(state.ftMode);
   state.ftIdx = 0;
@@ -5070,6 +5123,7 @@ function changeFTMode() {
 
 function resetFT() {
   if (!confirm('Alle Fortschritte und Lernstatus der Freitext-Erkennung zurücksetzen?')) return;
+  xpGuard.resetScope('ft');
   state.ftMode = 'all';
   state.ftStatuses = {};
   state.ftQueue = buildFTQueue('all');
@@ -5159,13 +5213,16 @@ function checkFreetext(fid) {
   btn.disabled = true;
   document.getElementById('ft-input').disabled = true;
 
+  const firstTry = xpGuard.claim('ft', fid);
   let st = 'wiederholen', cls = 'bad', title = 'Nicht erkannt → als «Wiederholen» gespeichert';
   if (res === 'exact') {
-    st = 'sicher'; cls = 'ok'; title = 'Exakt erkannt! (+20 XP) → als «Sicher» gespeichert';
-    awardResult(true, 20, 'Freitext-Erkennung');
+    const xp = firstTry ? 20 : 0;
+    st = 'sicher'; cls = 'ok'; title = firstTry ? 'Exakt erkannt! (+20 XP) → als «Sicher» gespeichert' : 'Exakt erkannt! (Korrektur · 0 XP) → als «Sicher» gespeichert';
+    awardResult(true, xp, 'Freitext-Erkennung', { correctDelta: firstTry ? 1 : 0 });
   } else if (res === 'near') {
-    st = 'unsicher'; cls = 'warn'; title = 'Sehr nah dran (Tippfehler/Variante) (+8 XP) → als «Unsicher» gespeichert';
-    awardResult(false, 8, 'Freitext-Erkennung (nah dran)', { allowPartial: true, correctDelta: 0 });
+    const xp = firstTry ? 8 : 0;
+    st = 'unsicher'; cls = 'warn'; title = firstTry ? 'Sehr nah dran (Tippfehler/Variante) (+8 XP) → als «Unsicher» gespeichert' : 'Sehr nah dran (Tippfehler/Variante · 0 XP) → als «Unsicher» gespeichert';
+    awardResult(false, xp, 'Freitext-Erkennung (nah dran)', { allowPartial: xp > 0, correctDelta: 0 });
   } else {
     awardResult(false, 0);
   }
@@ -5188,6 +5245,7 @@ function checkFreetext(fid) {
 }
 
 function overrideFTStatus(fid, st, btn) {
+  suppressFallbackXp();
   state.ftStatuses[fid] = st;
   saveState();
   Array.from(btn.parentElement.children).forEach(b => b.className = 'status-btn');
@@ -5201,6 +5259,7 @@ function nextFreetext() {
 }
 
 function startFTSR() {
+  xpGuard.resetScope('ft');
   state.ftMode = 'sr';
   state.ftQueue = buildFTQueue('sr');
   state.ftIdx = 0;
@@ -5209,6 +5268,7 @@ function startFTSR() {
 }
 
 function restartFTAll() {
+  xpGuard.resetScope('ft');
   state.ftMode = 'all';
   state.ftQueue = buildFTQueue('all');
   state.ftIdx = 0;
@@ -5233,6 +5293,8 @@ function getCaseOrder() {
 
 function resetCases() {
   if (!confirm('Möchtest du das Fall- & Therapielabor wieder bei Fall 1 von 12 beginnen?')) return;
+  xpGuard.resetScope('case1');
+  xpGuard.resetScope('case2');
   state.caseIdx = 0;
   caseOrder = null;
   state.caseDoneIds = [];
@@ -5247,7 +5309,7 @@ function renderCaseLab() {
   ensureB2State();
   const body = document.getElementById('case-body');
   const prevWinY = window.scrollY || document.documentElement.scrollTop || 0;
-  const prevSheetEl = body ? body.querySelector('.sheet-box') : null;
+  const prevSheetEl = body ? (body.querySelector('.sheet-groups-scroll') || body.querySelector('.sheet-box')) : null;
   const prevSheetTop = prevSheetEl ? prevSheetEl.scrollTop : 0;
   const prevCaseKey = body ? body.dataset.caseRenderedKey : null;
   const total = CASES.length;
@@ -5394,13 +5456,15 @@ function renderCaseLab() {
           <span class="stat-pill" style="font-size:0.76rem;">${caseSelectedIds.size} ausgewählt</span>
         </div>
         <input type="text" id="case-sheet-search" value="${esc(caseSearchTerm)}" placeholder="Konzepte filtern..." style="width:100%;padding:7px 10px;margin-bottom:10px;font-size:0.86rem;" oninput="updateCaseSearch(this.value)">
-        ${sheetGroupsHtml || '<div style="font-size:0.85rem;color:var(--text-light);">Keine passenden Konzepte gefunden.</div>'}
+        <div class="sheet-groups-scroll">
+          ${sheetGroupsHtml || '<div style="font-size:0.85rem;color:var(--text-light);">Keine passenden Konzepte gefunden.</div>'}
+        </div>
       </div>
     </div>
   `;
   body.dataset.caseRenderedKey = curCaseKey;
   if (sameCase) {
-    const nextSheetEl = body.querySelector('.sheet-box');
+    const nextSheetEl = body.querySelector('.sheet-groups-scroll') || body.querySelector('.sheet-box');
     if (nextSheetEl) nextSheetEl.scrollTop = prevSheetTop;
     if ((window.scrollY || document.documentElement.scrollTop || 0) !== prevWinY) {
       try { window.scrollTo({ top: prevWinY, behavior: 'instant' }); } catch { window.scrollTo(0, prevWinY); }
@@ -5429,18 +5493,20 @@ function toggleCaseConcept(cid) {
 }
 
 function checkCaseStage1() {
+  if (caseStage1Done) return;
   if (caseSelectedIds.size === 0) {
     alert('Wähle rechts im Konzeptbogen bitte mindestens ein passendes Konzept aus.');
     return;
   }
   const cs = CASES[getCaseOrder()[state.caseIdx]];
   caseStage1Done = true;
+  const firstTry = xpGuard.claim('case1', cs.id);
   const hits = cs.targets.filter(id => caseSelectedIds.has(id)).length;
   const extras = Array.from(caseSelectedIds).filter(id => !cs.targets.includes(id)).length;
   const good = hits >= Math.ceil(cs.targets.length * 0.6) && extras <= 2;
   const perfect = hits === cs.targets.length && extras === 0;
-  const earnedXp = hits * 12 + (perfect ? 20 : 0);
-  awardResult(good, earnedXp, `Falllabor Stufe 1 (${hits}/${cs.targets.length})`, { allowPartial: true, correctDelta: hits });
+  const earnedXp = firstTry ? (hits * 12 + (perfect ? 20 : 0)) : 0;
+  awardResult(good, earnedXp, `Falllabor Stufe 1 (${hits}/${cs.targets.length})`, { allowPartial: earnedXp > 0, correctDelta: firstTry ? hits : 0 });
   renderCaseLab();
 }
 
@@ -5448,15 +5514,16 @@ function answerCaseStage2(qi, oi) {
   if (caseStage2Answered[qi] !== undefined) return;
   const cs = CASES[getCaseOrder()[state.caseIdx]];
   caseStage2Answered[qi] = oi;
+  const firstTry = xpGuard.claim('case2', cs.id + ':' + qi);
   const ok = oi === cs.stage2[qi].answer;
   const completesCase = Object.keys(caseStage2Answered).length === cs.stage2.length;
   const newlyDone = completesCase && !state.caseDoneIds.includes(cs.id);
   if (newlyDone) {
     state.caseDoneIds.push(cs.id);
   }
-  const earnedXp = (ok ? 20 : 0) + (completesCase ? 45 : 0);
-  const label = completesCase ? 'Therapiefall abgeschlossen' : 'Falllabor Vertiefung';
-  awardResult(ok, earnedXp, label, { allowPartial: completesCase, correctDelta: ok ? 1 : 0, casesDelta: newlyDone ? 1 : 0 });
+  const earnedXp = (firstTry && ok ? 20 : 0) + (newlyDone ? 45 : 0);
+  const label = newlyDone ? 'Therapiefall abgeschlossen' : 'Falllabor Vertiefung';
+  awardResult(ok, earnedXp, label, { allowPartial: earnedXp > 0, correctDelta: (ok && firstTry) ? 1 : 0, casesDelta: newlyDone ? 1 : 0 });
   renderCaseLab();
 }
 
@@ -5799,7 +5866,7 @@ const MC_POOL = [
     id: 'mc_a12', type: 'atyp', block: 5,
     q: 'Wie lassen sich die 3 Abwehr-Ebenen gemäss Mikroskript 6 (ohne Einzelnamen!) den Strukturniveaus und Störungsgruppen zuordnen?',
     opts: [
-      'Ebene 1 (realitätsverändernd) → niedriges Niveau (Wahn/Psychose, Borderline); Ebene 2 (beziehungsverändernd) → mittleres Niveau (Borderline/Narzisstische PS); Ebene 3 (internal) → höheres Niveau (Neurosen).',
+      'Ebene 1 (realitätsverändernd) → niedriges Niveau (Wahn/Psychose, Borderline); Ebene 2 (beziehungsverändernd) → mittleres Niveau (Borderline-/Narzisstische Persönlichkeitsstörung); Ebene 3 (internal) → höheres Niveau (Neurosen).',
       'Ebene 1 (internal) → Psychosen; Ebene 2 (realitätsverändernd) → Neurosen; Ebene 3 (beziehungsverändernd) → gesunde Anpassung.',
       'Alle Abwehrmechanismen treten gleichmässig auf allen Strukturniveaus auf und erlauben keine diagnostischen Rückschlüsse.',
       'Reife Abwehrformen sind ausschliesslich typisch für schwere Psychosen.'
@@ -6107,10 +6174,11 @@ function answerSprint(oi) {
     else if (i === oi && !ok) btn.classList.add('wrong');
   });
 
+  const firstTry = xpGuard.claim('sprint', sid);
   if (ok) {
     if (!state.sprintSolvedIds.includes(sid)) state.sprintSolvedIds.push(sid);
     state.sprintWrongIds = state.sprintWrongIds.filter(x => x !== sid);
-    awardResult(true, 12, 'Voll-Deck-Sprint');
+    awardResult(true, firstTry ? 12 : 0, 'Voll-Deck-Sprint', { correctDelta: firstTry ? 1 : 0 });
   } else {
     if (!state.sprintWrongIds.includes(sid)) state.sprintWrongIds.push(sid);
     awardResult(false, 0);
@@ -6118,7 +6186,7 @@ function answerSprint(oi) {
 
   const rightText = sprintCurrentOpts.find(o => o.isCorrect).text;
   document.getElementById('sp-fb').innerHTML = `<div class="feedback-box ${ok?'ok':'bad'}">
-    <strong>${ok ? 'Treffer! (+12 XP)' : 'Daneben.'}</strong> Korrekt: <strong>${esc(rightText)}</strong>.
+    <strong>${ok ? (firstTry ? 'Treffer! (+12 XP)' : 'Treffer! (Korrektur · 0 XP)') : 'Daneben.'}</strong> Korrekt: <strong>${esc(rightText)}</strong>.
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="nextSprint()">Weiter (Enter) →</button></div>
   </div>`;
 }
@@ -6129,6 +6197,7 @@ function nextSprint() {
   renderSprint();
 }
 function startSprintWrong() {
+  xpGuard.resetScope('sprint');
   state.sprintMode = 'wrong';
   state.sprintQueue = buildSprintQueue('wrong');
   state.sprintIdx = 0;
@@ -6136,6 +6205,7 @@ function startSprintWrong() {
   renderSprint();
 }
 function restartSprintAll() {
+  xpGuard.resetScope('sprint');
   state.sprintMode = 'all';
   state.sprintQueue = buildSprintQueue('all');
   state.sprintIdx = 0;
@@ -6178,6 +6248,7 @@ function ensureWandelQueue() {
 
 function changeWandelMode() {
   ensureB3State();
+  xpGuard.resetScope('wandel');
   state.wandelMode = document.getElementById('wandel-mode').value;
   state.wandelQueue = buildWandelQueue(state.wandelMode);
   state.wandelIdx = 0;
@@ -6187,6 +6258,7 @@ function changeWandelMode() {
 
 function resetWandel() {
   if (!confirm('Alle Fortschritte bei den Wandelkarten zurücksetzen?')) return;
+  xpGuard.resetScope('wandel');
   state.wandelMode = 'all';
   state.wandelSolvedIds = [];
   state.wandelWrongIds = [];
@@ -6246,6 +6318,8 @@ function renderWandel() {
 }
 
 function answerWandel(wid, oi) {
+  const firstBtn = document.getElementById('wd-opt-0');
+  if (!firstBtn || firstBtn.disabled) return;
   const w = WANDEL_CARDS.find(x => x.id === wid);
   const ok = wandelCurrentOpts[oi].isCorrect;
   wandelCurrentOpts.forEach((o, i) => {
@@ -6255,10 +6329,11 @@ function answerWandel(wid, oi) {
     else if (i === oi && !ok) btn.classList.add('wrong');
   });
 
+  const firstTry = xpGuard.claim('wandel', wid);
   if (ok) {
     if (!state.wandelSolvedIds.includes(wid)) state.wandelSolvedIds.push(wid);
     state.wandelWrongIds = state.wandelWrongIds.filter(x => x !== wid);
-    awardResult(true, 15, 'Wandelkarte');
+    awardResult(true, firstTry ? 15 : 0, 'Wandelkarte', { correctDelta: firstTry ? 1 : 0 });
   } else {
     if (!state.wandelWrongIds.includes(wid)) state.wandelWrongIds.push(wid);
     awardResult(false, 0);
@@ -6267,7 +6342,7 @@ function answerWandel(wid, oi) {
   // Vergleichskaestchen erst NACH Antwort einblenden (kein Spoiler!)
   document.getElementById('wd-fb').innerHTML = `
     <div class="feedback-box ${ok?'ok':'bad'}">
-      <strong>${ok ? 'Richtig erkannt! (+15 XP)' : 'Nicht ganz.'}</strong> Hier der direkte Wandel-Vergleich:
+      <strong>${ok ? (firstTry ? 'Richtig erkannt! (+15 XP)' : 'Richtig erkannt! (Korrektur · 0 XP)') : 'Nicht ganz.'}</strong> Hier der direkte Wandel-Vergleich:
       <div class="wandel-grid">
         <div class="wandel-box old">
           <div class="wandel-box-title">${esc(w.oldTitle)}</div>
@@ -6284,8 +6359,8 @@ function answerWandel(wid, oi) {
 }
 
 function nextWandel() { state.wandelIdx++; saveState(); renderWandel(); }
-function startWandelWrong() { state.wandelMode = 'wrong'; state.wandelQueue = buildWandelQueue('wrong'); state.wandelIdx = 0; saveState(); renderWandel(); }
-function restartWandelAll() { state.wandelMode = 'all'; state.wandelQueue = buildWandelQueue('all'); state.wandelIdx = 0; saveState(); renderWandel(); }
+function startWandelWrong() { xpGuard.resetScope('wandel'); state.wandelMode = 'wrong'; state.wandelQueue = buildWandelQueue('wrong'); state.wandelIdx = 0; saveState(); renderWandel(); }
+function restartWandelAll() { xpGuard.resetScope('wandel'); state.wandelMode = 'all'; state.wandelQueue = buildWandelQueue('all'); state.wandelIdx = 0; saveState(); renderWandel(); }
 
 // ==================== TAB 5C: MC-PRÜFUNGSPOOL (A-TYP & KPRIM) ====================
 let mcKprimSelections = {};
@@ -6305,6 +6380,7 @@ function buildMCQueue() {
 
 function rebuildMCQueue() {
   ensureB3State();
+  xpGuard.resetScope('mc');
   state.mcTypeFilter = document.getElementById('mc-type-filter').value;
   state.mcBlockFilter = document.getElementById('mc-block-filter').value;
   state.mcQueue = buildMCQueue();
@@ -6324,6 +6400,7 @@ function ensureMCQueue() {
 
 function resetMC() {
   if (!confirm('Alle Fortschritte im MC-Prüfungspool zurücksetzen?')) return;
+  xpGuard.resetScope('mc');
   state.mcTypeFilter = 'all';
   state.mcBlockFilter = 'all';
   state.mcSolvedIds = [];
@@ -6428,6 +6505,8 @@ function selectKprim(ctx, si, val) {
 }
 
 function answerMCAtyp(mid, oi) {
+  const firstBtn = document.getElementById('mca-opt-0');
+  if (!firstBtn || firstBtn.disabled) return;
   const item = MC_POOL.find(x => x.id === mid);
   const ok = mcAtypShuffled[oi].isCorrect;
   mcAtypShuffled.forEach((o, i) => {
@@ -6436,27 +6515,30 @@ function answerMCAtyp(mid, oi) {
     if (o.isCorrect) btn.classList.add('correct');
     else if (i === oi && !ok) btn.classList.add('wrong');
   });
+  const firstTry = xpGuard.claim('mc', mid);
   if (ok) {
     if (!state.mcSolvedIds.includes(mid)) state.mcSolvedIds.push(mid);
     state.mcWrongIds = state.mcWrongIds.filter(x => x !== mid);
-    awardResult(true, 20, 'A-Typ Prüfungsfrage');
+    awardResult(true, firstTry ? 20 : 0, 'A-Typ Prüfungsfrage', { correctDelta: firstTry ? 1 : 0 });
   } else {
     if (!state.mcWrongIds.includes(mid)) state.mcWrongIds.push(mid);
     awardResult(false, 0);
   }
   document.getElementById('mc-fb').innerHTML = `<div class="feedback-box ${ok?'ok':'bad'}">
-    <strong>${ok ? 'Richtig! (1.0 Punkt · +20 XP)' : 'Falsch (0 Punkte).'}</strong> ${esc(item.expl)}
+    <strong>${ok ? (firstTry ? 'Richtig! (1.0 Punkt · +20 XP)' : 'Richtig! (Korrektur · 0 XP)') : 'Falsch (0 Punkte).'}</strong> ${esc(item.expl)}
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="nextMC()">Nächste Prüfungsfrage →</button></div>
   </div>`;
 }
 
 function checkMCKprim(mid) {
+  const chkBtn = document.getElementById('mc-kp-check');
+  if (!chkBtn || chkBtn.disabled) return;
   const item = MC_POOL.find(x => x.id === mid);
   if (Object.keys(mcKprimSelections).length < 4) {
     document.getElementById('mc-fb').innerHTML = `<div class="feedback-box warn">Bewerte bitte alle 4 Aussagen (A–D) mit Richtig oder Falsch.</div>`;
     return;
   }
-  document.getElementById('mc-kp-check').disabled = true;
+  chkBtn.disabled = true;
   let correctCnt = 0;
   item.statements.forEach((st, si) => {
     const ok = mcKprimSelections[si] === st.ok;
@@ -6469,15 +6551,17 @@ function checkMCKprim(mid) {
     ex.innerHTML = `<strong>${ok ? '✓ Korrekt' : '✕ Falsch'} (Lösung: ${st.ok ? 'Richtig' : 'Falsch'}):</strong> ${esc(st.e)}`;
   });
 
+  const firstTry = xpGuard.claim('mc', mid);
   const pts = correctCnt === 4 ? 1.0 : (correctCnt === 3 ? 0.5 : 0.0);
   const fullOk = correctCnt === 4;
   if (fullOk) {
     if (!state.mcSolvedIds.includes(mid)) state.mcSolvedIds.push(mid);
     state.mcWrongIds = state.mcWrongIds.filter(x => x !== mid);
-    awardResult(true, 30, 'Kprim (4/4)');
+    awardResult(true, firstTry ? 30 : 0, 'Kprim (4/4)', { correctDelta: firstTry ? 1 : 0 });
   } else if (pts === 0.5) {
     if (!state.mcWrongIds.includes(mid)) state.mcWrongIds.push(mid);
-    awardResult(false, 15, 'Kprim (3/4 Teilpunkte)', { allowPartial: true, correctDelta: 0 });
+    const xp = firstTry ? 15 : 0;
+    awardResult(false, xp, 'Kprim (3/4 Teilpunkte)', { allowPartial: xp > 0, correctDelta: 0 });
   } else {
     if (!state.mcWrongIds.includes(mid)) state.mcWrongIds.push(mid);
     awardResult(false, 0);
@@ -6485,14 +6569,14 @@ function checkMCKprim(mid) {
 
   const cls = pts === 1 ? 'ok' : (pts === 0.5 ? 'warn' : 'bad');
   document.getElementById('mc-fb').innerHTML = `<div class="feedback-box ${cls}">
-    <strong>${correctCnt} von 4 Aussagen korrekt → ${pts.toFixed(1)} von 1.0 Kprim-Punkten!</strong> ${pts===1 ? '(+30 XP)' : (pts===0.5 ? '(+15 XP · für Wiederholung vorgemerkt)' : '(für Wiederholung vorgemerkt)')}
+    <strong>${correctCnt} von 4 Aussagen korrekt → ${pts.toFixed(1)} von 1.0 Kprim-Punkten!</strong> ${!firstTry ? '(Korrektur · 0 XP)' : (pts===1 ? '(+30 XP)' : (pts===0.5 ? '(+15 XP · für Wiederholung vorgemerkt)' : '(für Wiederholung vorgemerkt)'))}
     <div class="action-row"><button class="btn btn-primary btn-sm" onclick="nextMC()">Nächste Prüfungsfrage →</button></div>
   </div>`;
 }
 
 function nextMC() { state.mcIdx++; saveState(); renderMC(); }
-function startMCWrong() { state.mcTypeFilter = 'wrong'; state.mcBlockFilter = 'all'; state.mcQueue = buildMCQueue(); state.mcIdx = 0; saveState(); renderMC(); }
-function restartMCFilter() { state.mcQueue = buildMCQueue(); state.mcIdx = 0; saveState(); renderMC(); }
+function startMCWrong() { xpGuard.resetScope('mc'); state.mcTypeFilter = 'wrong'; state.mcBlockFilter = 'all'; state.mcQueue = buildMCQueue(); state.mcIdx = 0; saveState(); renderMC(); }
+function restartMCFilter() { xpGuard.resetScope('mc'); state.mcQueue = buildMCQueue(); state.mcIdx = 0; saveState(); renderMC(); }
 
 // ==================== OPTION 3: 30-AUFGABEN-PRÜFUNGSMODUS + SUM-UP + VERLAUF ====================
 const EXAM_TYPE_LABELS = {
@@ -6630,6 +6714,7 @@ function openExamMode() {
 
 function startNew30Exam() {
   ensureB3State();
+  xpGuard.resetScope('exam');
   state.activeExam = {
     startedAt: new Date().toISOString(),
     tasks: drawBalanced30Exam(),
@@ -6839,13 +6924,19 @@ function recordExamAnswer(points, xp, fbHtml) {
   examTaskSubmitted = true;
   const ex = state.activeExam;
   const t = ex.tasks[ex.idx];
-  ex.results.push({ uid: t.uid, block: t.block, type: t.type, points, maxPoints: 1, hintUsed: examCurrentHintUsed });
-  ex.xpEarned = (ex.xpEarned || 0) + xp;
+  const alreadyRecorded = ex.results.some(r => r.uid === t.uid);
+  const firstTry = !alreadyRecorded && xpGuard.claim('exam', t.uid);
+  const actualXp = firstTry ? xp : 0;
+  if (!alreadyRecorded) {
+    ex.results.push({ uid: t.uid, block: t.block, type: t.type, points, maxPoints: 1, hintUsed: examCurrentHintUsed });
+    ex.xpEarned = (ex.xpEarned || 0) + actualXp;
+  }
   const typeLabel = EXAM_TYPE_LABELS[t.type] || '30er-Prüfung';
-  awardResult(points >= 1, xp, `Prüfung · ${typeLabel}`, { allowPartial: xp > 0, correctDelta: points >= 1 ? 1 : 0 });
+  awardResult(points >= 1, actualXp, `Prüfung · ${typeLabel}`, { allowPartial: actualXp > 0, correctDelta: (points >= 1 && firstTry) ? 1 : 0 });
 
   const isLast = ex.idx + 1 >= ex.tasks.length;
-  document.getElementById('exam-fb').innerHTML = fbHtml + `<div class="action-row"><button class="btn btn-primary" onclick="advanceExam()">${isLast ? 'Auswertung &amp; Sum-Up anzeigen →' : 'Nächste Aufgabe (' + (ex.idx + 2) + '/30) →'}</button></div>`;
+  const displayFb = firstTry ? fbHtml : fbHtml.replace(/\+\d+\s*XP/g, 'Korrektur · 0 XP');
+  document.getElementById('exam-fb').innerHTML = displayFb + `<div class="action-row"><button class="btn btn-primary" onclick="advanceExam()">${isLast ? 'Auswertung &amp; Sum-Up anzeigen →' : 'Nächste Aufgabe (' + (ex.idx + 2) + '/30) →'}</button></div>`;
 }
 
 function submitExamChoice(oi) {

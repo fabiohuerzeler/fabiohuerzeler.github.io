@@ -35,7 +35,7 @@ export function ExamGeneratorPage() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-[1920px] px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
+    <div className="mx-auto w-full px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
       <ExamLiveGeneratorPanel
         moduleId={initialModuleId}
         onOpenModuleSources={handleOpenModuleSources}

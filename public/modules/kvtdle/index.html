@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js" data-module="kvtdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=13" data-module="kvtdle"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KVTdle – PS1-4 KVT-Fallkonzeption & Nachweis</title>
@@ -2117,7 +2117,7 @@ const COMPARE_CARDS = [
     q:"In welchem Verständnis ist die therapeutische Beziehung selbst der Ort für Problemaktualisierung und korrektive Erfahrung?",
     opts:["Moderierende Variable ('fazilitativ')","Interventionskontext ('interaktionell')","Biomedizinisches Modell"], ans:1,
     leftTitle:"Moderierende Variable ('fazilitativ')", left:["Gute Beziehung motiviert zur Durchführung von Techniken.","Bidirektional: Erfolgreiche Technik stärkt auch Beziehung.","Fokus bei motivierten Patient:innen (Methodenstrang)."],
-    rightTitle:"Interventionskontext ('interaktionell')", right:["Dysfunktionale Muster zeigen sich direkt in der Therapiebeziehung.","Beziehungstests bestehen & korrektive Beziehungserfahrung ermöglichen.","Zentral bei interaktionellen Störungen / BPS."]
+    rightTitle:"Interventionskontext ('interaktionell')", right:["Dysfunktionale Muster zeigen sich direkt in der Therapiebeziehung.","Beziehungstests bestehen & korrektive Beziehungserfahrung ermöglichen.","Zentral bei interaktionellen Störungen / Borderline-Persönlichkeitsstörung."]
   }
 ];
 
@@ -2181,6 +2181,11 @@ function saveState() {
   updateHeader();
 }
 
+const xpGuard = window.psychdleCreateGuard ? window.psychdleCreateGuard() : { claim: () => true, has: () => false, resetScope: () => {}, resetAll: () => {} };
+function suppressFallbackXp() {
+  if (window.psychdleSuppressFallbackXp) window.psychdleSuppressFallbackXp();
+}
+
 function addXP(ok, pts = 10, reason = "", meta = null) {
   STATE.total++;
   const allowPartial = Boolean(meta && meta.allowPartial);
@@ -2194,6 +2199,8 @@ function addXP(ok, pts = 10, reason = "", meta = null) {
       const casesDelta = meta && typeof meta.casesDelta === "number" ? meta.casesDelta : 0;
       window.psychdleAwardXp(earned, reason, { correctDelta, casesDelta });
     }
+  } else {
+    suppressFallbackXp();
   }
   saveState();
 }
@@ -2524,23 +2531,23 @@ function kvtEffState() {
   return { effK, effSub, isPreview };
 }
 
-function buildKvtMmTip(x, y, text, color) {
+function buildKvtMmTip(x, y, text, color, vw, vh) {
   if (!text) return "";
-  const vw = 1260, vh = 830;
+  vw = vw || 1260; vh = vh || 720;
   const label = text.length > 46 ? text.slice(0, 44) + "…" : text;
-  const w = Math.max(100, Math.round(label.length * 6.9 + 24));
-  const h = 28;
+  const w = Math.max(122, Math.round(label.length * 8.1 + 30));
+  const h = 34;
   const pad = 10;
   let tx = x - w / 2;
   if (tx < pad) tx = pad;
   if (tx + w > vw - pad) tx = vw - pad - w;
-  let ty = y - 22 - h;
-  if (ty < pad) ty = y + 20;
+  let ty = y - 24 - h;
+  if (ty < pad) ty = y + 22;
   if (ty + h > vh - pad) ty = vh - pad - h;
   return `<g style="pointer-events:none;">
-    <rect x="${tx + 1}" y="${ty + 2}" width="${w}" height="${h}" rx="9" fill="#0f172a" opacity="0.16"/>
-    <rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="9" fill="#0f172a" stroke="${color || '#ffffff'}" stroke-width="1.8"/>
-    <text x="${tx + w / 2}" y="${ty + 18}" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">${esc(label)}</text>
+    <rect x="${tx + 1}" y="${ty + 2}" width="${w}" height="${h}" rx="10" fill="#0f172a" opacity="0.16"/>
+    <rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="10" fill="#0f172a" stroke="${color || '#ffffff'}" stroke-width="2"/>
+    <text x="${tx + w / 2}" y="${ty + 22}" text-anchor="middle" fill="#ffffff" font-size="13.2" font-weight="700">${esc(label)}</text>
   </g>`;
 }
 
@@ -2663,9 +2670,9 @@ function syncKvtMmDom() {
       const dot = document.getElementById(`kvt-dot-${k.id}-${si}`);
       const ln = document.getElementById(`kvt-line-${k.id}-${si}`);
       if (dot) {
-        dot.setAttribute("r", isPinnedLeaf ? "10" : isHoverLeaf ? "9.8" : "7.8");
+        dot.setAttribute("r", isPinnedLeaf ? "12.5" : isHoverLeaf ? "12" : "9.5");
         dot.setAttribute("stroke", isPinnedLeaf ? "#005a9c" : isHoverLeaf ? "#0f172a" : bs.color);
-        dot.setAttribute("stroke-width", isPinnedLeaf ? "3.4" : isHoverLeaf ? "2.8" : "2.1");
+        dot.setAttribute("stroke-width", isPinnedLeaf ? "3.6" : isHoverLeaf ? "3" : "2.3");
         dot.setAttribute("stroke-dasharray", isHoverLeaf ? "3 2" : "");
       }
       if (ln) {
@@ -2773,8 +2780,15 @@ function wrapKvtLabel(str) {
 
 function renderMindmapHtml() {
   const { effK: initEffK, effSub: initEffSub } = kvtEffState();
-  const vw = 1260, vh = 830;
-  const cx = 630, cy = 415, rxK = 332, ryK = 244, rxSub = 524, rySub = 364;
+  const mmGeo = typeof window.zhawMindmapLayout === "function"
+    ? window.zhawMindmapLayout({ minVw: 1120, vh: 720, hubRatioX: 0.72, hubRatioY: 0.67, marginX: 46, marginY: 38, maxPillW: 218 })
+    : { vw: 1260, vh: 720, cx: 630, cy: 360, rxHub: 420, ryHub: 216, rxLeaf: 584, ryLeaf: 322 };
+  const { vw, vh, cx, cy, rxHub: rxK, ryHub: ryK, rxLeaf: rxSub, ryLeaf: rySub } = mmGeo;
+  window.__zhawOnMindmapResize = function() {
+    if (BOARD_MODE === "mindmap" && !ACTIVE_KACHEL && !BOARD_SEARCH.trim() && BOARD_FILTER === "alle" && document.querySelector(".mindmap-svg")) {
+      renderBoard();
+    }
+  };
   let baseLines = "", leafGroups = "", kachelHtml = "";
   KVT_MM.tipMap = {};
 
@@ -2789,7 +2803,7 @@ function renderMindmapHtml() {
     const isHoverOnly = KVT_MM.hoverK === k.id && !isPinned;
     const prog = getKachelProgress(k);
 
-    baseLines += `<line id="kvt-base-${k.id}" x1="${cx}" y1="${cy}" x2="${kx}" y2="${ky}" stroke="${col}" stroke-width="${isPinned ? 3.8 : isHoverOnly ? 3 : 2}" stroke-opacity="${isPinned ? 0.95 : isHoverOnly ? 0.75 : 0.4}"/>`;
+    baseLines += `<line id="kvt-base-${k.id}" x1="${cx}" y1="${cy}" x2="${kx}" y2="${ky}" stroke="${col}" stroke-width="${isPinned ? 4 : isHoverOnly ? 3.2 : 2.3}" stroke-opacity="${isPinned ? 0.95 : isHoverOnly ? 0.75 : 0.45}"/>`;
 
     const subSpan = Math.min(0.7, 0.24 * Math.max(1, k.subapps.length - 1));
     let gLines = "", gDots = "";
@@ -2803,15 +2817,15 @@ function renderMindmapHtml() {
       const isPinnedLeaf = KVT_MM.pinnedK === k.id && KVT_MM.pinnedSub === si;
       const isHoverLeaf = KVT_MM.hoverK === k.id && KVT_MM.hoverSub === si && !isPinnedLeaf;
       const tipLabel = `${k.num}.${si + 1} ${sub.title}`;
-      KVT_MM.tipMap[`${k.id}:${si}`] = buildKvtMmTip(sx, sy, tipLabel, col);
+      KVT_MM.tipMap[`${k.id}:${si}`] = buildKvtMmTip(sx, sy, tipLabel, col, vw, vh);
 
-      gLines += `<line id="kvt-line-${k.id}-${si}" x1="${kx}" y1="${ky}" x2="${sx}" y2="${sy}" stroke="${col}" stroke-width="${(isPinnedLeaf || isHoverLeaf) ? 2.8 : 1.6}" stroke-opacity="${(isPinnedLeaf || isHoverLeaf) ? 0.95 : 0.55}"/>`;
+      gLines += `<line id="kvt-line-${k.id}-${si}" x1="${kx}" y1="${ky}" x2="${sx}" y2="${sy}" stroke="${col}" stroke-width="${(isPinnedLeaf || isHoverLeaf) ? 3 : 1.8}" stroke-opacity="${(isPinnedLeaf || isHoverLeaf) ? 0.95 : 0.58}"/>`;
       gDots += `
         <g style="cursor:pointer;"
            onmouseenter="kvtMmHoverSub('${k.id}',${si})"
            onclick="kvtMmSelectSub('${k.id}',${si})">
-          <circle cx="${sx}" cy="${sy}" r="17" fill="transparent"/>
-          <circle id="kvt-dot-${k.id}-${si}" cx="${sx}" cy="${sy}" r="${isPinnedLeaf ? 10 : isHoverLeaf ? 9.8 : 7.8}" fill="${fill}" stroke="${isPinnedLeaf ? '#005a9c' : isHoverLeaf ? '#0f172a' : col}" stroke-width="${isPinnedLeaf ? 3.4 : isHoverLeaf ? 2.8 : 2.1}" stroke-dasharray="${isHoverLeaf ? '3 2' : ''}"/>
+          <circle cx="${sx}" cy="${sy}" r="20" fill="transparent"/>
+          <circle id="kvt-dot-${k.id}-${si}" cx="${sx}" cy="${sy}" r="${isPinnedLeaf ? 12.5 : isHoverLeaf ? 12 : 9.5}" fill="${fill}" stroke="${isPinnedLeaf ? '#005a9c' : isHoverLeaf ? '#0f172a' : col}" stroke-width="${isPinnedLeaf ? 3.6 : isHoverLeaf ? 3 : 2.3}" stroke-dasharray="${isHoverLeaf ? '3 2' : ''}"/>
           <title>${esc(tipLabel)}</title>
         </g>
       `;
@@ -2821,21 +2835,21 @@ function renderMindmapHtml() {
     const fullLabel = `${k.num}. ${k.title}`;
     const lines = wrapKvtLabel(fullLabel);
     const maxLineLen = Math.max(...lines.map(l => l.length));
-    const pillW = Math.max(134, Math.round(maxLineLen * 7.2 + 28));
-    const pillH = lines.length > 1 ? 52 : 42;
+    const pillW = Math.max(164, Math.round(maxLineLen * 9.2 + 38));
+    const pillH = lines.length > 1 ? 64 : 52;
     const textFill = (isPinned || isHoverOnly) ? "#ffffff" : "#0f172a";
     const subFill = (isPinned || isHoverOnly) ? "#e2e8f0" : "#475569";
     const textSvg = lines.length > 1
-      ? `<text id="kvt-hub-t-${k.id}" x="${kx}" y="${ky - 10}" text-anchor="middle" fill="${textFill}" font-size="10.1" font-weight="800">${esc(lines[0])}</text>
-         <text id="kvt-hub-t2-${k.id}" x="${kx}" y="${ky + 3}" text-anchor="middle" fill="${textFill}" font-size="10.1" font-weight="800">${esc(lines[1])}</text>
-         <text id="kvt-hub-sub-${k.id}" x="${kx}" y="${ky + 17}" text-anchor="middle" fill="${subFill}" font-size="8.8" font-weight="700">${prog.done}/${prog.total}</text>`
-      : `<text id="kvt-hub-t-${k.id}" x="${kx}" y="${ky - 3}" text-anchor="middle" fill="${textFill}" font-size="10.2" font-weight="800">${esc(lines[0])}</text>
-         <text id="kvt-hub-sub-${k.id}" x="${kx}" y="${ky + 12}" text-anchor="middle" fill="${subFill}" font-size="8.8" font-weight="700">${prog.done}/${prog.total}</text>`;
+      ? `<text id="kvt-hub-t-${k.id}" x="${kx}" y="${ky - 12}" text-anchor="middle" fill="${textFill}" font-size="13.2" font-weight="800">${esc(lines[0])}</text>
+         <text id="kvt-hub-t2-${k.id}" x="${kx}" y="${ky + 4}" text-anchor="middle" fill="${textFill}" font-size="13.2" font-weight="800">${esc(lines[1])}</text>
+         <text id="kvt-hub-sub-${k.id}" x="${kx}" y="${ky + 22}" text-anchor="middle" fill="${subFill}" font-size="11" font-weight="700">${prog.done}/${prog.total}</text>`
+      : `<text id="kvt-hub-t-${k.id}" x="${kx}" y="${ky - 4}" text-anchor="middle" fill="${textFill}" font-size="13.6" font-weight="800">${esc(lines[0])}</text>
+         <text id="kvt-hub-sub-${k.id}" x="${kx}" y="${ky + 15}" text-anchor="middle" fill="${subFill}" font-size="11" font-weight="700">${prog.done}/${prog.total}</text>`;
     kachelHtml += `
       <g class="mm-node" style="cursor:pointer;"
          onmouseenter="kvtMmHoverKachel('${k.id}')"
          onclick="kvtMmSelectKachel('${k.id}')">
-        <rect id="kvt-hub-${k.id}" x="${kx - pillW / 2}" y="${ky - pillH / 2}" width="${pillW}" height="${pillH}" rx="12" fill="${(isPinned || isHoverOnly) ? col : bs.bg}" fill-opacity="${isHoverOnly ? "0.84" : "1"}" stroke="${isPinned ? "#0f172a" : isHoverOnly ? "#005a9c" : col}" stroke-width="${isPinned ? 3.2 : isHoverOnly ? 2.6 : 2}" stroke-dasharray="${isHoverOnly ? "5 3" : ""}"/>
+        <rect id="kvt-hub-${k.id}" x="${kx - pillW / 2}" y="${ky - pillH / 2}" width="${pillW}" height="${pillH}" rx="14" fill="${(isPinned || isHoverOnly) ? col : bs.bg}" fill-opacity="${isHoverOnly ? "0.84" : "1"}" stroke="${isPinned ? "#0f172a" : isHoverOnly ? "#005a9c" : col}" stroke-width="${isPinned ? 3.4 : isHoverOnly ? 2.8 : 2.2}" stroke-dasharray="${isHoverOnly ? "5 3" : ""}"/>
         ${textSvg}
         <title>${esc(fullLabel)}</title>
       </g>
@@ -2855,17 +2869,17 @@ function renderMindmapHtml() {
           <span style="padding:2px 9px;border-radius:999px;background:#fee2e2;color:#991b1b;">● Wiederholen</span>
         </div>
       </div>
-      <svg class="mindmap-svg" viewBox="0 0 ${vw} ${vh}" style="width:100%;max-height:600px;display:block;margin:0 auto;" onmouseleave="kvtMmHoverClearNow()" onclick="if(event.target===this)kvtMmReset()">
+      <svg data-zhaw-mindmap="1" class="mindmap-svg" viewBox="0 0 ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" style="width:100%;display:block;margin:0 auto;" onmouseleave="kvtMmHoverClearNow()" onclick="if(event.target===this)kvtMmReset()">
         <ellipse cx="${cx}" cy="${cy}" rx="${rxK}" ry="${ryK}" fill="none" stroke="#e2e8f0" stroke-dasharray="4 4" style="pointer-events:none;"/>
         <ellipse cx="${cx}" cy="${cy}" rx="${rxSub}" ry="${rySub}" fill="none" stroke="#e2e8f0" stroke-dasharray="3 5" style="pointer-events:none;"/>
         ${baseLines}
         ${leafGroups}
         ${kachelHtml}
         <g style="cursor:pointer;" onmouseenter="kvtMmHoverClearNow()" onclick="kvtMmReset()">
-          <circle cx="${cx}" cy="${cy}" r="54" fill="#0f172a" stroke="#ffffff" stroke-width="3"/>
-          <text x="${cx}" y="${cy - 10}" text-anchor="middle" fill="#5eead4" font-size="10" font-weight="800" letter-spacing="1">KVT</text>
-          <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Konsistenzmodell</text>
-          <text x="${cx}" y="${cy + 20}" text-anchor="middle" fill="#cbd5e1" font-size="9.8" font-weight="600">10 Kacheln · 28 Sub</text>
+          <circle cx="${cx}" cy="${cy}" r="68" fill="#0f172a" stroke="#ffffff" stroke-width="3.5"/>
+          <text x="${cx}" y="${cy - 15}" text-anchor="middle" fill="#5eead4" font-size="11.5" font-weight="800" letter-spacing="1.2">KVT</text>
+          <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="800">Konsistenzmodell</text>
+          <text x="${cx}" y="${cy + 24}" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="600">10 Kacheln · 28 Sub</text>
           <title>Auswahl zurücksetzen</title>
         </g>
         <g id="kvt-mm-tip">${initTip}</g>
@@ -2878,6 +2892,9 @@ function renderMindmapHtml() {
 let SUB_QUIZ_STATE = {}; // subId -> { picked, showHint }
 
 function openKachel(kid) {
+  if (!ACTIVE_KACHEL || ACTIVE_KACHEL.id !== kid) {
+    xpGuard.resetScope("subquiz");
+  }
   ACTIVE_KACHEL = KACHELN.find(k => k.id === kid);
   ACTIVE_SUB_IDX = 0;
   renderBoard();
@@ -2948,7 +2965,7 @@ function renderKachelStudio(el) {
           </div>
           ${qst.picked !== null ? `
             <div class="fb-box ${qst.picked===sub.quiz.ans?'fb-ok':'fb-bad'}">
-              ${qst.picked===sub.quiz.ans ? "<strong>Richtig!</strong> +10 XP." : "<strong>Nicht ganz.</strong> Prüfe den Spickzettel links."}
+              ${qst.picked===sub.quiz.ans ? (qst.earnedXp ? "<strong>Richtig!</strong> +10 XP." : "<strong>Richtig!</strong> (Korrektur · 0 XP)") : "<strong>Nicht ganz.</strong> Prüfe den Spickzettel links."}
               <div class="mt-1"><button class="xs" onclick="SUB_QUIZ_STATE['${sub.id}']={picked:null,showHint:false};renderBoard()">Nochmal üben</button></div>
             </div>
           ` : ""}
@@ -2964,12 +2981,17 @@ function toggleSubHint(sid) {
   renderBoard();
 }
 function answerSubQuiz(sid, idx) {
+  if (SUB_QUIZ_STATE[sid] && SUB_QUIZ_STATE[sid].picked !== null) return;
   const sub = ACTIVE_KACHEL.subapps.find(s => s.id === sid);
-  SUB_QUIZ_STATE[sid] = { picked: idx, showHint: true };
-  addXP(idx === sub.quiz.ans, 10, "Kachel-Check");
+  const ok = idx === sub.quiz.ans;
+  const firstTry = xpGuard.claim("subquiz", sid);
+  const earnedXp = (ok && firstTry) ? 10 : 0;
+  SUB_QUIZ_STATE[sid] = { picked: idx, showHint: true, earnedXp };
+  addXP(ok, earnedXp, "Kachel-Check", { correctDelta: (ok && firstTry) ? 1 : 0 });
   renderBoard();
 }
 function setSubStatus(sid, val) {
+  suppressFallbackXp();
   STATE.subStatus[sid] = STATE.subStatus[sid] === val ? "" : val;
   saveState();
   renderBoard();
@@ -3072,8 +3094,8 @@ function renderDefs() {
       ${DEF_HINT ? `<div class="hint-box mb-1"><strong>Hinweis:</strong> Kachel ${kObj.num} · ${esc(kObj.title)}</div>` : ""}
 
       <div class="flex-row" style="flex-wrap:nowrap;gap:0.5rem;">
-        <input type="text" id="def-input" value="${esc(DEF_INP)}" placeholder="KVT-Konzept eintippen (z. B. Sokratischer Dialog, DBT, 4F)..." style="flex:1;min-width:200px;" oninput="DEF_INP=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();checkDefRev();}" />
-        <button class="primary" style="white-space:nowrap;" onclick="checkDefRev()">✓ Prüfen</button>
+        <input type="text" id="def-input" value="${esc(DEF_INP)}" ${DEF_RESULT ? "disabled" : ""} placeholder="KVT-Konzept eintippen (z. B. Sokratischer Dialog, DBT, 4F)..." style="flex:1;min-width:200px;" oninput="DEF_INP=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();checkDefRev();}" />
+        <button class="primary" style="white-space:nowrap;" ${DEF_RESULT ? "disabled" : ""} onclick="checkDefRev()">✓ Prüfen</button>
       </div>
 
       <div class="flex-between mt-1">
@@ -3087,7 +3109,7 @@ function renderDefs() {
 
       ${DEF_RESULT ? `
         <div class="fb-box ${DEF_RESULT.cls}">
-          <div><strong>Einstufung: ${DEF_RESULT.lbl}${DEF_RESULT.tipUsed ? " (mit Kachel-Hinweis)" : ""}</strong> · <span style="opacity:0.85;">Kachel ${kObj.num}: ${esc(kObj.title)}</span></div>
+          <div><strong>Einstufung: ${DEF_RESULT.lbl}${DEF_RESULT.tipUsed ? " (mit Kachel-Hinweis)" : ""}${DEF_RESULT.retry ? " · Korrektur (0 XP)" : ""}</strong> · <span style="opacity:0.85;">Kachel ${kObj.num}: ${esc(kObj.title)}</span></div>
           <div class="spick-box mt-1">
             <strong>Gesuchtes Konzept:</strong> ${esc(item.term)}<br>
             <span style="display:inline-block;margin-top:0.35rem;"><strong>Musterdefinition:</strong> ${esc(item.model)}</span>
@@ -3103,11 +3125,12 @@ function renderDefs() {
       <p class="muted" style="margin:0 0 0.65rem 0;">Erkläre den Begriff oder die Regel in eigenen Worten (Stichworte reichen).</p>
       ${DEF_HINT ? `<div class="hint-box mb-1"><strong>Hinweis:</strong> ${esc(item.hint)}</div>` : ""}
 
-      <textarea id="def-input" rows="4" placeholder="Deine Definition oder Stichpunkte eingeben... (Strg+Enter zum Prüfen)" oninput="DEF_INP=this.value" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey))checkDef()">${esc(DEF_INP)}</textarea>
+      <textarea id="def-input" rows="4" ${DEF_RESULT ? "disabled" : ""} placeholder="Deine Definition oder Stichpunkte eingeben... (Strg+Enter zum Prüfen)" oninput="DEF_INP=this.value" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey))checkDef()">${esc(DEF_INP)}</textarea>
 
       <div class="flex-between mt-1">
         <div class="flex-row">
-          <button class="primary" onclick="checkDef()">Prüfen</button>
+          <button class="primary" ${DEF_RESULT ? "disabled" : ""} onclick="checkDef()">Prüfen</button>
+          ${DEF_RESULT && STATE.defIdx < list.length - 1 ? `<button class="primary sm" onclick="nextDef()">Nächstes Konzept →</button>` : ""}
         </div>
         <div class="status-btn-group">
           <button class="sm status-btn ${st==='sicher'?'active-sicher':''}" onclick="setDefStatus('${item.id}','sicher')">✓ Sicher</button>
@@ -3118,7 +3141,7 @@ function renderDefs() {
 
       ${DEF_RESULT ? `
         <div class="fb-box ${DEF_RESULT.cls}">
-          <div><strong>Trefferquote: ${DEF_RESULT.pct}%</strong> (${DEF_RESULT.hits.length}/${item.keys.length} Kernstichworte)</div>
+          <div><strong>Trefferquote: ${DEF_RESULT.pct}%</strong> (${DEF_RESULT.hits.length}/${item.keys.length} Kernstichworte)${DEF_RESULT.retry ? " · Korrektur (0 XP)" : ""}</div>
           <div class="mt-1"><strong>Erkannt:</strong> ${DEF_RESULT.hits.length ? esc(DEF_RESULT.hits.join(", ")) : "–"}</div>
           <div><strong>Noch ergänzen:</strong> ${DEF_RESULT.miss.length ? esc(DEF_RESULT.miss.join(", ")) : "Alles abgedeckt!"}</div>
           <div class="spick-box mt-1"><strong>Musterdefinition (Sandbox):</strong><br>${esc(item.model)}</div>
@@ -3129,8 +3152,8 @@ function renderDefs() {
   el.innerHTML = dirBar + `
     <div class="flex-between mb-1">
       <div class="flex-row">
-        <button class="sm ${DEF_MODE==='alle'?'primary':''}" onclick="DEF_MODE='alle';STATE.defIdx=0;DEF_RESULT=null;DEF_HINT=false;DEF_INP='';renderDefs()">Alle (${DEFINITIONS.length})</button>
-        <button class="sm ${DEF_MODE==='rep'?'primary':''}" onclick="DEF_MODE='rep';STATE.defIdx=0;DEF_RESULT=null;DEF_HINT=false;DEF_INP='';renderDefs()">Nur Unsichere &amp; Wiederholen</button>
+        <button class="sm ${DEF_MODE==='alle'?'primary':''}" onclick="xpGuard.resetScope('def');DEF_MODE='alle';STATE.defIdx=0;DEF_RESULT=null;DEF_HINT=false;DEF_INP='';renderDefs()">Alle (${DEFINITIONS.length})</button>
+        <button class="sm ${DEF_MODE==='rep'?'primary':''}" onclick="xpGuard.resetScope('def');DEF_MODE='rep';STATE.defIdx=0;DEF_RESULT=null;DEF_HINT=false;DEF_INP='';renderDefs()">Nur Unsichere &amp; Wiederholen</button>
       </div>
       <div class="flex-row">
         <span class="stat-pill">Karte ${STATE.defIdx+1} / ${list.length}</span>
@@ -3146,6 +3169,7 @@ function renderDefs() {
 }
 
 function checkDef() {
+  if (DEF_RESULT) return;
   const list = getDefList();
   const item = list[STATE.defIdx];
   const rawEl = document.getElementById("def-input");
@@ -3156,18 +3180,20 @@ function checkDef() {
     if (txt.includes(norm(k))) hits.push(k);
     else miss.push(k);
   });
+  const firstTry = xpGuard.claim("def", "fwd:" + item.id);
   const pct = Math.round((hits.length / item.keys.length) * 100);
   let cls = "fb-bad", autoSt = "wiederholen";
-  if (pct >= 65) { cls = "fb-ok"; autoSt = "sicher"; addXP(true, 20, "Definitions-Check"); }
-  else if (pct >= 35) { cls = "fb-warn"; autoSt = "unsicher"; addXP(false, 8, "Definitions-Check (teilweise)", { allowPartial: true, correctDelta: 0 }); }
+  if (pct >= 65) { cls = "fb-ok"; autoSt = "sicher"; addXP(true, firstTry ? 20 : 0, "Definitions-Check", { correctDelta: firstTry ? 1 : 0 }); }
+  else if (pct >= 35) { cls = "fb-warn"; autoSt = "unsicher"; const xp = firstTry ? 8 : 0; addXP(false, xp, "Definitions-Check (teilweise)", { allowPartial: xp > 0, correctDelta: 0 }); }
   else { addXP(false, 0); }
   STATE.defStatus[item.id] = autoSt;
-  DEF_RESULT = { pct, hits, miss, cls };
+  DEF_RESULT = { pct, hits, miss, cls, retry: !firstTry };
   saveState();
   renderDefs();
 }
 
 function checkDefRev() {
+  if (DEF_RESULT) return;
   const list = getDefList();
   const item = list[STATE.defIdx];
   const rawEl = document.getElementById("def-input");
@@ -3201,21 +3227,23 @@ function checkDefRev() {
     }
   }
 
+  const firstTry = xpGuard.claim("def", "rev:" + item.id);
   let cls = "fb-bad", lbl = "Wiederholen 🔁";
-  if (autoSt === "sicher") { cls = "fb-ok"; lbl = "Sicher ✅"; addXP(true, 20, "Definitions-Check (Umgekehrt)"); }
-  else if (autoSt === "unsicher") { cls = "fb-warn"; lbl = "Unsicher ⚠️"; addXP(false, 8, "Definitions-Check (Umgekehrt · teilweise)", { allowPartial: true, correctDelta: 0 }); }
+  if (autoSt === "sicher") { cls = "fb-ok"; lbl = "Sicher ✅"; addXP(true, firstTry ? 20 : 0, "Definitions-Check (Umgekehrt)", { correctDelta: firstTry ? 1 : 0 }); }
+  else if (autoSt === "unsicher") { cls = "fb-warn"; lbl = "Unsicher ⚠️"; const xp = firstTry ? 8 : 0; addXP(false, xp, "Definitions-Check (Umgekehrt · teilweise)", { allowPartial: xp > 0, correctDelta: 0 }); }
   else { addXP(false, 0); }
   STATE.defStatus[item.id] = autoSt;
-  DEF_RESULT = { cls, lbl, tipUsed: DEF_HINT && autoSt === "unsicher" };
+  DEF_RESULT = { cls, lbl, tipUsed: DEF_HINT && autoSt === "unsicher", retry: !firstTry };
   saveState();
   renderDefs();
 }
 
-function setDefStatus(id, val) { STATE.defStatus[id] = val; saveState(); renderDefs(); }
+function setDefStatus(id, val) { suppressFallbackXp(); STATE.defStatus[id] = val; saveState(); renderDefs(); }
 function nextDef() { const l=getDefList(); if (STATE.defIdx < l.length - 1) { STATE.defIdx++; DEF_RESULT=null; DEF_HINT=false; DEF_INP=""; saveState(); renderDefs(); } }
 function prevDef() { if (STATE.defIdx > 0) { STATE.defIdx--; DEF_RESULT=null; DEF_HINT=false; DEF_INP=""; saveState(); renderDefs(); } }
 function resetDefs() {
   if (!DEF_RESET_ARMED) { DEF_RESET_ARMED = true; renderDefs(); return; }
+  xpGuard.resetScope("def");
   STATE.defStatus = {}; STATE.defIdx = 0; DEF_RESULT = null; DEF_RESET_ARMED = false; DEF_INP = "";
   saveState(); renderDefs();
 }
@@ -3225,11 +3253,12 @@ function resetDefs() {
    ========================================================================= */
 let SYS_SUB = "connect"; // connect | sort | matrix
 let CON_DECK = "motive";
-let CON_LEFT = [], CON_RIGHT = [], CON_SEL = null, CON_PAIRS = {}, CON_CHECKED = false;
-let SORT_DECK = "wellen", SORT_POOL = [], SORT_PLACED = {}, SORT_SEL = null, SORT_CHECKED = false;
+let CON_LEFT = [], CON_RIGHT = [], CON_SEL = null, CON_PAIRS = {}, CON_CHECKED = false, CON_JUST_CHECKED_DECK = null;
+let SORT_DECK = "wellen", SORT_POOL = [], SORT_PLACED = {}, SORT_SEL = null, SORT_CHECKED = false, SORT_JUST_CHECKED_DECK = null;
 let MAT_LVL = "easy", MAT_IDX = 0, MAT_FB = null;
 
 function initConnect(deckKey) {
+  if (deckKey !== CON_JUST_CHECKED_DECK) CON_JUST_CHECKED_DECK = null;
   CON_DECK = deckKey;
   const pairs = CONNECT_DECKS[deckKey].pairs;
   CON_LEFT = pairs.map((p, i) => ({ id:i, txt:p[0] }));
@@ -3237,6 +3266,7 @@ function initConnect(deckKey) {
   CON_SEL = null; CON_PAIRS = {}; CON_CHECKED = false;
 }
 function initSort(deckKey) {
+  if (deckKey !== SORT_JUST_CHECKED_DECK) SORT_JUST_CHECKED_DECK = null;
   SORT_DECK = deckKey;
   SORT_POOL = shuffle(SORT_DECKS[deckKey].items.map((it, i) => ({ ...it, id:i })));
   SORT_PLACED = {}; SORT_SEL = null; SORT_CHECKED = false;
@@ -3363,10 +3393,13 @@ function drawConnectLines() {
 function checkConnect() {
   if (CON_CHECKED) return;
   CON_CHECKED = true;
+  const isImmediateRetry = CON_JUST_CHECKED_DECK === CON_DECK;
   let ok = 0;
   CON_LEFT.forEach(l => { if (CON_PAIRS[l.id] === l.id) ok++; });
-  const xp = ok * 5 + (ok === CON_LEFT.length ? 10 : 0);
-  addXP(ok === CON_LEFT.length, xp, `Linien-Verbinden (${ok}/${CON_LEFT.length})`, { allowPartial: true, correctDelta: ok });
+  const allOk = ok === CON_LEFT.length;
+  const xp = isImmediateRetry ? 0 : (ok * 5 + (allOk ? 10 : 0));
+  CON_JUST_CHECKED_DECK = allOk ? null : CON_DECK;
+  addXP(allOk, xp, `Linien-Verbinden (${ok}/${CON_LEFT.length})`, { allowPartial: xp > 0, correctDelta: isImmediateRetry ? 0 : ok });
   renderSys();
 }
 
@@ -3445,10 +3478,13 @@ function placeSortItem(bIdx) {
 function checkSort() {
   if (SORT_CHECKED) return;
   SORT_CHECKED = true;
+  const isImmediateRetry = SORT_JUST_CHECKED_DECK === SORT_DECK;
   let ok = 0;
   SORT_POOL.forEach(it => { if (SORT_PLACED[it.id] === it.b) ok++; });
-  const xp = ok * 4 + (ok === SORT_POOL.length ? 10 : 0);
-  addXP(ok === SORT_POOL.length, xp, `Kategorien-Sortierer (${ok}/${SORT_POOL.length})`, { allowPartial: true, correctDelta: ok });
+  const allOk = ok === SORT_POOL.length;
+  const xp = isImmediateRetry ? 0 : (ok * 4 + (allOk ? 10 : 0));
+  SORT_JUST_CHECKED_DECK = allOk ? null : SORT_DECK;
+  addXP(allOk, xp, `Kategorien-Sortierer (${ok}/${SORT_POOL.length})`, { allowPartial: xp > 0, correctDelta: isImmediateRetry ? 0 : ok });
   renderSys();
 }
 
@@ -3494,19 +3530,19 @@ function renderMatrixHtml() {
 
       ${MAT_LVL === "easy" ? `
         <div class="choice-grid mt-2">
-          ${easyOpts.map(o => `<button class="choice-btn" onclick="checkMatrixEasy('${esc(o)}')">${esc(o)}</button>`).join("")}
+          ${easyOpts.map(o => `<button class="choice-btn" ${MAT_FB ? "disabled" : ""} onclick="checkMatrixEasy('${esc(o)}')">${esc(o)}</button>`).join("")}
         </div>
       ` : MAT_LVL === "mid" ? `
         <div class="choice-grid mt-2">
-          ${midOpts.map(o => `<button class="choice-btn" onclick="checkMatrixMid('${esc(o)}')">${esc(o)}</button>`).join("")}
+          ${midOpts.map(o => `<button class="choice-btn" ${MAT_FB ? "disabled" : ""} onclick="checkMatrixMid('${esc(o)}')">${esc(o)}</button>`).join("")}
         </div>
       ` : `
         <div class="slot-grid mt-2">
-          <div class="slot-field"><label>1. Hauptblock / Kachel</label><select id="mh0">${h0.map(o=>`<option>${esc(o)}</option>`).join("")}</select></div>
-          <div class="slot-field"><label>2. Unterkategorie / Welle</label><select id="mh1">${h1.map(o=>`<option>${esc(o)}</option>`).join("")}</select></div>
-          <div class="slot-field"><label>3. Konkretes Wirkprinzip</label><select id="mh2">${h2.map(o=>`<option>${esc(o)}</option>`).join("")}</select></div>
+          <div class="slot-field"><label>1. Hauptblock / Kachel</label><select id="mh0" ${MAT_FB ? "disabled" : ""}>${h0.map(o=>`<option>${esc(o)}</option>`).join("")}</select></div>
+          <div class="slot-field"><label>2. Unterkategorie / Welle</label><select id="mh1" ${MAT_FB ? "disabled" : ""}>${h1.map(o=>`<option>${esc(o)}</option>`).join("")}</select></div>
+          <div class="slot-field"><label>3. Konkretes Wirkprinzip</label><select id="mh2" ${MAT_FB ? "disabled" : ""}>${h2.map(o=>`<option>${esc(o)}</option>`).join("")}</select></div>
         </div>
-        <div class="mt-2"><button class="primary" onclick="checkMatrixHard()">3-Spalten prüfen</button></div>
+        <div class="mt-2"><button class="primary" ${MAT_FB ? "disabled" : ""} onclick="checkMatrixHard()">3-Spalten prüfen</button></div>
       `}
 
       ${MAT_FB ? `<div class="fb-box ${MAT_FB.cls}">${MAT_FB.html}</div>` : ""}
@@ -3515,28 +3551,34 @@ function renderMatrixHtml() {
   `;
 }
 function checkMatrixEasy(val) {
+  if (MAT_FB) return;
   const it = getMatItem(MAT_IDX);
   const ok = val === it.easy;
-  addXP(ok, 10, "Matrix-Trainer Leicht");
-  MAT_FB = { cls: ok?"fb-ok":"fb-bad", html: ok ? "<strong>Richtig!</strong>" : `<strong>Lösung:</strong> ${esc(it.easy)}` };
+  const firstTry = xpGuard.claim("mat:easy", MAT_ORDER[MAT_IDX]);
+  addXP(ok, (ok && firstTry) ? 10 : 0, "Matrix-Trainer Leicht", { correctDelta: (ok && firstTry) ? 1 : 0 });
+  MAT_FB = { cls: ok?"fb-ok":"fb-bad", html: ok ? (firstTry ? "<strong>Richtig!</strong> (+10 XP)" : "<strong>Richtig!</strong> (Korrektur · 0 XP)") : `<strong>Lösung:</strong> ${esc(it.easy)}` };
   renderSys();
 }
 function checkMatrixMid(val) {
+  if (MAT_FB) return;
   const it = getMatItem(MAT_IDX);
   const ok = val === it.mid;
-  addXP(ok, 15, "Matrix-Trainer Mittel");
-  MAT_FB = { cls: ok?"fb-ok":"fb-bad", html: ok ? "<strong>Richtig!</strong>" : `<strong>Lösung:</strong> ${esc(it.mid)}` };
+  const firstTry = xpGuard.claim("mat:mid", MAT_ORDER[MAT_IDX]);
+  addXP(ok, (ok && firstTry) ? 15 : 0, "Matrix-Trainer Mittel", { correctDelta: (ok && firstTry) ? 1 : 0 });
+  MAT_FB = { cls: ok?"fb-ok":"fb-bad", html: ok ? (firstTry ? "<strong>Richtig!</strong> (+15 XP)" : "<strong>Richtig!</strong> (Korrektur · 0 XP)") : `<strong>Lösung:</strong> ${esc(it.mid)}` };
   renderSys();
 }
 function checkMatrixHard() {
+  if (MAT_FB) return;
   const it = getMatItem(MAT_IDX);
   const vals = [document.getElementById("mh0").value, document.getElementById("mh1").value, document.getElementById("mh2").value];
   const okCount = vals.filter((v,i)=>v===it.hard[i]).length;
-  const xp = okCount * 8 + (okCount === 3 ? 6 : 0);
-  addXP(okCount===3, xp, `3-Spalten-Matrix (${okCount}/3)`, { allowPartial: true, correctDelta: okCount === 3 ? 1 : 0 });
+  const firstTry = xpGuard.claim("mat:hard", MAT_ORDER[MAT_IDX]);
+  const xp = firstTry ? (okCount * 8 + (okCount === 3 ? 6 : 0)) : 0;
+  addXP(okCount===3, xp, `3-Spalten-Matrix (${okCount}/3)`, { allowPartial: xp > 0, correctDelta: (okCount === 3 && firstTry) ? 1 : 0 });
   MAT_FB = {
     cls: okCount===3?"fb-ok":okCount>=1?"fb-warn":"fb-bad",
-    html: vals.map((v,i)=>`<div>Spalte ${i+1}: ${v===it.hard[i]?'✓':'✗'} <strong>${esc(it.hard[i])}</strong></div>`).join("")
+    html: (firstTry ? "" : "<div style='margin-bottom:4px;font-weight:700;'>Korrektur · 0 XP</div>") + vals.map((v,i)=>`<div>Spalte ${i+1}: ${v===it.hard[i]?'✓':'✗'} <strong>${esc(it.hard[i])}</strong></div>`).join("")
   };
   renderSys();
 }
@@ -3595,7 +3637,7 @@ function renderDuelCard() {
       </div>
       ${DUEL_PICKED !== null ? `
         <div class="fb-box ${DUEL_PICKED===it.ans?'fb-ok':'fb-bad'}">
-          <strong>${DUEL_PICKED===it.ans?'Stark abgegrenzt! (+15 XP)':'Verwechselt – schau dir den direkten Vergleich an:'}</strong>
+          <strong>${DUEL_PICKED===it.ans ? (DUEL_EARNED_XP ? 'Stark abgegrenzt! (+15 XP)' : 'Stark abgegrenzt! (Korrektur · 0 XP)') : 'Verwechselt – schau dir den direkten Vergleich an:'}</strong>
           <div class="compare-grid">
             <div class="compare-col"><strong>${esc(it.pair[0])}</strong><p class="muted" style="margin:0.3rem 0 0 0;">${esc(it.cmp[0])}</p></div>
             <div class="compare-col"><strong>${esc(it.pair[1])}</strong><p class="muted" style="margin:0.3rem 0 0 0;">${esc(it.cmp[1])}</p></div>
@@ -3604,13 +3646,22 @@ function renderDuelCard() {
       ` : ""}
       <div class="flex-between mt-2" style="border-top:1px solid var(--border); padding-top:0.75rem;">
         <span class="muted" style="font-size:0.85rem;">Frage ${DUEL_IDX+1} von ${DUEL_ITEMS.length}</span>
-        <button class="primary sm" onclick="DUEL_IDX=(DUEL_IDX+1)%DUEL_ITEMS.length;DUEL_PICKED=null;DUEL_HINT=false;renderDuel()">Weiter →</button>
+        <button class="primary sm" onclick="DUEL_IDX=(DUEL_IDX+1)%DUEL_ITEMS.length;if(DUEL_IDX===0)xpGuard.resetScope('duel');DUEL_PICKED=null;DUEL_HINT=false;renderDuel()">Weiter →</button>
       </div>
     </div>
   `;
 }
 
-function pickDuel(i) { DUEL_PICKED = i; addXP(i===getDuelItem(DUEL_IDX).ans, 15, "Abgrenzungs-Duell"); renderDuel(); }
+let DUEL_EARNED_XP = 0;
+function pickDuel(i) {
+  if (DUEL_PICKED !== null) return;
+  DUEL_PICKED = i;
+  const ok = i === getDuelItem(DUEL_IDX).ans;
+  const firstTry = xpGuard.claim("duel", DUEL_ORDER[DUEL_IDX]);
+  DUEL_EARNED_XP = (ok && firstTry) ? 15 : 0;
+  addXP(ok, DUEL_EARNED_XP, "Abgrenzungs-Duell", { correctDelta: (ok && firstTry) ? 1 : 0 });
+  renderDuel();
+}
 
 let FT_ORDER = null;
 function getFreetextList() {
@@ -3633,7 +3684,7 @@ function shuffleFreetext() {
 
 function renderFreetextCard() {
   const list = getFreetextList();
-  if (!list.length) return `<div class="card"><p>Alle Freitext-Konzepte sind sicher!</p><button class="primary sm" onclick="FT_MODE='alle';renderDuel()">Alle anzeigen</button></div>`;
+  if (!list.length) return `<div class="card"><p>Alle Freitext-Konzepte sind sicher!</p><button class="primary sm" onclick="xpGuard.resetScope('ft');FT_MODE='alle';renderDuel()">Alle anzeigen</button></div>`;
   if (FT_IDX >= list.length) FT_IDX = 0;
   const it = list[FT_IDX];
   return `
@@ -3641,17 +3692,17 @@ function renderFreetextCard() {
       ${window.zhawTaskNav({ prevClick: "prevFreetext()", skipClick: "nextFreetext()", shuffleClick: "shuffleFreetext()", canPrev: FT_IDX > 0, canSkip: FT_IDX < list.length - 1, canShuffle: list.length > 1, label: `${FT_IDX+1} / ${list.length}` })}
       <div class="flex-between">
         <div class="flex-row">
-          <button class="xs ${FT_MODE==='alle'?'primary':''}" onclick="FT_MODE='alle';FT_IDX=0;FT_RES=null;renderDuel()">Alle</button>
-          <button class="xs ${FT_MODE==='rep'?'primary':''}" onclick="FT_MODE='rep';FT_IDX=0;FT_RES=null;renderDuel()">Nur Offene/Wiederholen</button>
+          <button class="xs ${FT_MODE==='alle'?'primary':''}" onclick="xpGuard.resetScope('ft');FT_MODE='alle';FT_IDX=0;FT_RES=null;renderDuel()">Alle</button>
+          <button class="xs ${FT_MODE==='rep'?'primary':''}" onclick="xpGuard.resetScope('ft');FT_MODE='rep';FT_IDX=0;FT_RES=null;renderDuel()">Nur Offene/Wiederholen</button>
         </div>
         <span class="stat-pill">${FT_IDX+1} / ${list.length}</span>
       </div>
       <p style="font-size:1.02rem; font-weight:600; margin:0.8rem 0;">${esc(it.desc)}</p>
       <div class="flex-row">
-        <input type="text" id="ft-in" placeholder="Gesuchtes KVT-Konzept eintippen..." style="flex:1; min-width:220px;" onkeydown="if(event.key==='Enter')checkFreetext()">
-        <button class="primary" onclick="checkFreetext()">Prüfen</button>
+        <input type="text" id="ft-in" ${FT_RES ? "disabled" : ""} placeholder="Gesuchtes KVT-Konzept eintippen..." style="flex:1; min-width:220px;" onkeydown="if(event.key==='Enter')checkFreetext()">
+        <button class="primary" ${FT_RES ? "disabled" : ""} onclick="checkFreetext()">Prüfen</button>
       </div>
-      ${FT_RES ? `<div class="fb-box ${FT_RES.ok?'fb-ok':'fb-bad'}"><strong>${FT_RES.ok?'Richtig erkannt! (+20 XP)':'Lösung:'}</strong> ${esc(it.ans)}</div>` : ""}
+      ${FT_RES ? `<div class="fb-box ${FT_RES.ok?'fb-ok':'fb-bad'}"><strong>${FT_RES.ok ? (FT_RES.retry ? 'Richtig erkannt! (Korrektur · 0 XP)' : 'Richtig erkannt! (+20 XP)') : 'Lösung:'}</strong> ${esc(it.ans)}</div>` : ""}
     </div>
   `;
 }
@@ -3664,13 +3715,15 @@ function nextFreetext() {
 }
 
 function checkFreetext() {
+  if (FT_RES) return;
   const list = getFreetextList();
   const it = list[FT_IDX];
   const val = norm(document.getElementById("ft-in").value);
   const ok = it.syns.some(s => val === norm(s) || levenshtein(val, norm(s)) <= 2);
+  const firstTry = xpGuard.claim("ft", it.id);
   STATE.ftStatus[it.id] = ok ? "sicher" : "wiederholen";
-  addXP(ok, 20, "Freitext-Erkennung");
-  FT_RES = { ok };
+  addXP(ok, (ok && firstTry) ? 20 : 0, "Freitext-Erkennung", { correctDelta: (ok && firstTry) ? 1 : 0 });
+  FT_RES = { ok, retry: !firstTry };
   saveState();
   renderDuel();
 }
@@ -3861,6 +3914,7 @@ function toggleCasePick(kid, oi) {
 }
 
 function checkFullCase() {
+  if (CASE_CHECKED) return;
   const c = getOrderedCase(getActiveCaseIdx());
   let sum = 0;
   KACHELN.forEach(k => {
@@ -3877,6 +3931,8 @@ function checkFullCase() {
   });
   const totalPct = Math.round(sum / KACHELN.length);
   CASE_CHECKED = true;
+  const firstTry = xpGuard.claim("case1", c.id);
+  const newlyDone = !STATE.caseDone[c.id];
   STATE.caseDone[c.id] = { pct: totalPct, date: new Date().toLocaleDateString("de-CH") };
   STATE.examHistory.unshift({
     type: "Fall-Nachweis", title: c.title, pct: totalPct,
@@ -3884,16 +3940,19 @@ function checkFullCase() {
     date: new Date().toLocaleString("de-CH", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }),
     byKachel: { ...CASE_SCORES }
   });
-  const caseXp = totalPct >= 20 ? Math.min(95, Math.max(15, Math.round(totalPct * 0.75) + (totalPct >= 80 ? 20 : 0))) : 0;
-  addXP(totalPct >= 60, caseXp, `Fall-Nachweis (${totalPct}%)`, { allowPartial: true, correctDelta: totalPct >= 60 ? 3 : 1, casesDelta: 1 });
+  const caseXp = firstTry && totalPct >= 20 ? Math.min(95, Math.max(15, Math.round(totalPct * 0.75) + (totalPct >= 80 ? 20 : 0))) : 0;
+  addXP(totalPct >= 60, caseXp, `Fall-Nachweis (${totalPct}%)`, { allowPartial: caseXp > 0, correctDelta: firstTry ? (totalPct >= 60 ? 3 : 1) : 0, casesDelta: newlyDone ? 1 : 0 });
   saveState();
   renderCases();
 }
 
 function answerCaseStage2(qi, oi) {
+  if (CASE_STAGE2[qi] !== undefined) return;
   const c = getOrderedCase(getActiveCaseIdx());
   CASE_STAGE2[qi] = oi;
-  addXP(oi === c.transfer[qi].ans, 20, "Fall-Transferfrage");
+  const ok = oi === c.transfer[qi].ans;
+  const firstTry = xpGuard.claim("case2", c.id + ":" + qi);
+  addXP(ok, (ok && firstTry) ? 20 : 0, "Fall-Transferfrage", { correctDelta: (ok && firstTry) ? 1 : 0 });
   renderCases();
 }
 
@@ -3947,6 +4006,7 @@ function stepSprint(delta) {
   if (next >= 0 && next < SPRINT_DECK.length) { SPR_IDX = next; SPR_PICKED = null; SPR_HINT = false; renderSprint(); }
 }
 function shuffleSprint() {
+  xpGuard.resetScope("sprint");
   if (!Array.isArray(SPR_ORDER) || SPR_ORDER.length !== SPRINT_DECK.length) SPR_ORDER = SPRINT_DECK.map((_, i) => i);
   const cur = SPR_ORDER[SPR_IDX];
   SPR_ORDER = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(SPR_ORDER.slice(), cur) : shuffle(SPR_ORDER);
@@ -3976,7 +4036,7 @@ function renderSprintDeckHtml() {
       </div>
       <div class="flex-between mt-2" style="border-top:1px solid var(--border); padding-top:0.75rem;">
         <span class="muted" style="font-size:0.85rem;">Karte ${SPR_IDX+1} von ${SPRINT_DECK.length}</span>
-        <button class="primary sm" onclick="SPR_IDX=(SPR_IDX+1)%SPRINT_DECK.length;SPR_PICKED=null;SPR_HINT=false;renderSprint()">Weiter →</button>
+        <button class="primary sm" onclick="SPR_IDX=(SPR_IDX+1)%SPRINT_DECK.length;if(SPR_IDX===0)xpGuard.resetScope('sprint');SPR_PICKED=null;SPR_HINT=false;renderSprint()">Weiter →</button>
       </div>
     </div>
   `;
@@ -3987,8 +4047,9 @@ function pickSprint(i) {
   const it = getSprintItem(SPR_IDX);
   SPR_PICKED = i;
   const ok = i === it.ans;
+  const firstTry = xpGuard.claim("sprint", SPR_ORDER[SPR_IDX]);
   if (!ok && !SPR_ERRORS.includes(SPR_IDX)) SPR_ERRORS.push(SPR_IDX);
-  addXP(ok, 12, "Voll-Deck-Sprint");
+  addXP(ok, (ok && firstTry) ? 12 : 0, "Voll-Deck-Sprint", { correctDelta: (ok && firstTry) ? 1 : 0 });
   renderSprint();
 }
 
@@ -4012,6 +4073,7 @@ function build30ExamPool() {
 }
 
 function init30Exam() {
+  xpGuard.resetScope("exam30");
   STATE.activeExam = {
     qs: build30ExamPool(), idx: 0, answers: {}, hints: 0, showHint: false, sec: 0, done: false, shuffledOpts: {}
   };
@@ -4060,7 +4122,7 @@ function renderCompareHtml() {
         ${c.opts.map((o, i) => {
           let cls = "";
           if (CMP_PICKED !== null) cls = (i===c.ans)?"ok":(i===CMP_PICKED?"bad":"");
-          return `<button class="choice-btn ${cls}" ${CMP_PICKED!==null?'disabled':''} onclick="CMP_PICKED=${i};addXP(${i===c.ans},15,'Vergleichskarte');renderSprint()">${esc(o)}</button>`;
+          return `<button class="choice-btn ${cls}" ${CMP_PICKED!==null?'disabled':''} onclick="pickCompare(${i})">${esc(o)}</button>`;
         }).join("")}
       </div>
       ${CMP_PICKED !== null ? `
@@ -4071,6 +4133,16 @@ function renderCompareHtml() {
       ` : `<p class="muted mt-1">Beantworte zuerst die Frage, um die Gegenüberstellung freizuschalten.</p>`}
     </div>
   `;
+}
+
+function pickCompare(i) {
+  if (CMP_PICKED !== null) return;
+  const c = getCompareItem(CMP_IDX);
+  CMP_PICKED = i;
+  const ok = i === c.ans;
+  const firstTry = xpGuard.claim("cmp", CMP_ORDER[CMP_IDX]);
+  addXP(ok, (ok && firstTry) ? 15 : 0, "Vergleichskarte", { correctDelta: (ok && firstTry) ? 1 : 0 });
+  renderSprint();
 }
 
 function renderExam30Html() {
@@ -4198,9 +4270,17 @@ function stepExam30(delta) {
 function shuffleExam30() {
   const ex = STATE.activeExam;
   if (!ex || !ex.qs || ex.qs.length <= 1) return;
-  const cur = ex.qs[ex.idx];
-  ex.qs = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(ex.qs.slice(), cur) : shuffle(ex.qs);
-  ex.idx = 0; ex.answers = {}; ex.shuffledOpts = {}; ex.showHint = false;
+  const bundled = ex.qs.map((q, i) => ({ q, ans: ex.answers[i], opts: ex.shuffledOpts ? ex.shuffledOpts[i] : undefined }));
+  const cur = bundled[ex.idx];
+  const nextBundled = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(bundled.slice(), cur) : shuffle(bundled);
+  ex.qs = nextBundled.map(b => b.q);
+  ex.answers = {};
+  ex.shuffledOpts = {};
+  nextBundled.forEach((b, i) => {
+    if (b.ans !== undefined) ex.answers[i] = b.ans;
+    if (b.opts !== undefined) ex.shuffledOpts[i] = b.opts;
+  });
+  ex.idx = 0; ex.showHint = false;
   saveState(); renderSprint();
 }
 
@@ -4210,10 +4290,12 @@ function useExamHint() {
 }
 function answerExam30(i) {
   const ex = STATE.activeExam;
+  if (!ex || ex.answers[ex.idx] !== undefined) return;
   ex.answers[ex.idx] = i;
   const curOpts = ex.shuffledOpts[ex.idx];
-  const ok = curOpts[i]?.isCorrect;
-  addXP(ok, 15, "30er-Prüfung");
+  const ok = Boolean(curOpts && curOpts[i] && curOpts[i].isCorrect);
+  const firstTry = xpGuard.claim("exam30", ex.qs[ex.idx].q);
+  addXP(ok, (ok && firstTry) ? 15 : 0, "30er-Prüfung", { correctDelta: (ok && firstTry) ? 1 : 0 });
   saveState();
   renderSprint();
 }

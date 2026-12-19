@@ -32,7 +32,7 @@
       id: prefix + "_gen",
       title: "Allgemeine F60-Kriterien für Persönlichkeitsstörungen (alle 6 Kriterien a–f erforderlich)",
       rule: "all",
-      note: "WHO ICD-10: Diagnose einer PS ist vor dem 16./17. Lebensjahr in der Regel unangemessen; alle 6 allgemeinen Kriterien müssen erfüllt sein.",
+      note: "WHO ICD-10: Diagnose einer Persönlichkeitsstörung ist vor dem 16./17. Lebensjahr in der Regel unangemessen; alle 6 allgemeinen Kriterien müssen erfüllt sein.",
       items: [
         { id: "a", text: "(a) Deutliche Unausgeglichenheit in den Einstellungen und im Verhalten in mehreren Funktionsbereichen (Affektivität, Antrieb, Impulskontrolle, Wahrnehmen/Denken sowie Beziehungsgestaltung zu anderen)" },
         { id: "b", text: "(b) Das auffällige Verhaltensmuster ist andauernd und gleichförmig und nicht auf Episoden psychischer Krankheiten begrenzt" },
@@ -100,7 +100,7 @@
         },
         f60ExclGroup("f600")
       ],
-      includes: ["Expansiv-paranoide PS", "Fanatische PS", "Querulatorische PS", "Sensitiv-paranoide PS"],
+      includes: ["Expansiv-paranoide Persönlichkeitsstörung", "Fanatische Persönlichkeitsstörung", "Querulatorische Persönlichkeitsstörung", "Sensitiv-paranoide Persönlichkeitsstörung"],
       excludes: ["Wahnhafte Störung (F22.0)", "Paranoide Schizophrenie (F20.0)"],
       dd: [
         { code: "F22.0", note: "Anhaltende wahnhafte Störung: fixierter Wahn statt blossem Misstrauens-Persönlichkeitsstil." },
@@ -140,7 +140,7 @@
       includes: ["Schizoide Persönlichkeit"],
       excludes: ["Asperger-Syndrom (F84.5)", "Schizotype Störung (F21)", "Schizophrenia simplex (F20.6)"],
       dd: [
-        { code: "F60.6", note: "Ängstlich-vermeidende PS: wünscht sich Nähe, vermeidet aber aus Angst vor Ablehnung (Schizoide wünschen kaum Nähe)." },
+        { code: "F60.6", note: "Ängstlich-vermeidende Persönlichkeitsstörung: wünscht sich Nähe, vermeidet aber aus Angst vor Ablehnung (Schizoide wünschen kaum Nähe)." },
         { code: "F84.5", note: "Asperger-Syndrom: frühe Entwicklung stereotyper Sonderinteressen und nonverbale Kommunikationsstörung." }
       ],
       codingNotes: "Wichtiges Abgrenzungsmerkmal zu F60.6: fehlender Wunsch nach engen Beziehungen vs. Angst vor Zurückweisung.",
@@ -171,11 +171,11 @@
         },
         f60ExclGroup("f602")
       ],
-      includes: ["Antisoziale Persönlichkeitsstörung", "Amoralische / asoziale / psychopathische / soziopathische PS"],
-      excludes: ["Störungen des Sozialverhaltens im Kindes-/Jugendalter (F91)", "Emotional instabile PS (F60.3)"],
+      includes: ["Antisoziale Persönlichkeitsstörung", "Amoralische / asoziale / psychopathische / soziopathische Persönlichkeitsstörung"],
+      excludes: ["Störungen des Sozialverhaltens im Kindes-/Jugendalter (F91)", "Emotional instabile Persönlichkeitsstörung (F60.3)"],
       dd: [
         { code: "F91.1", note: "Störung des Sozialverhaltens: bei Kindern/Jugendlichen < 18 Jahre (stützt später F60.2, ist aber nach ICD-10 keine zwingende Vorbedingung!)." },
-        { code: "F60.30", note: "Impulsiver Typ der emotional instabilen PS: Impulsdurchbrüche ohne tiefgreifende Herzlosigkeit/Normverachtung." }
+        { code: "F60.30", note: "Impulsiver Typ der emotional instabilen Persönlichkeitsstörung: Impulsdurchbrüche ohne tiefgreifende Herzlosigkeit/Normverachtung." }
       ],
       codingNotes: "Anhaltende Reizbarkeit ist ein begleitendes Merkmal. Eine Störung des Sozialverhaltens in der Kindheit stützt die Diagnose, ist nach WHO ICD-10 aber nicht obligat.",
       keywords: ["dissozial", "antisozial", "Psychopathie", "Soziopathie", "Normverletzung", "fehlendes Schuldbewusstsein", "F60.2"]
@@ -205,10 +205,10 @@
         f60ExclGroup("f6030")
       ],
       includes: ["Aggressive / explosive Persönlichkeitsstörung"],
-      excludes: ["Dissoziale PS (F60.2)", "Borderline-Typ (F60.31)"],
+      excludes: ["Dissoziale Persönlichkeitsstörung (F60.2)", "Borderline-Typ (F60.31)"],
       dd: [
         { code: "F60.31", note: "Borderline-Typ: zusätzlich Identitätsstörung, chronische Leere, Angst vor Verlassenwerden, Selbstverletzung." },
-        { code: "F60.2", note: "Dissoziale PS: fehlende Empathie und chronische Regelverletzung dominieren." }
+        { code: "F60.2", note: "Dissoziale Persönlichkeitsstörung: fehlende Empathie und chronische Regelverletzung dominieren." }
       ],
       codingNotes: "Wenn zusätzlich ≥ 2 Borderline-Kernmerkmale erfüllt sind, direkt F60.31 codieren.",
       keywords: ["emotional instabil", "impulsiver Typ", "Wutausbrüche", "Impulskontrolle", "F60.30"]
@@ -250,14 +250,14 @@
         },
         f60ExclGroup("f6031")
       ],
-      includes: ["Borderline-Persönlichkeitsstörung (BPS)"],
+      includes: ["Borderline-Persönlichkeitsstörung"],
       excludes: ["Impulsiver Typ ohne Borderline-Merkmale (F60.30)", "Bipolare Störung (F31)"],
       dd: [
         { code: "F31.6", note: "Bipolare Störung: abgrenzbare Episoden (≥ Tage/Wochen), nicht primär reaktive Stimmungswechsel über Stunden." },
         { code: "F43.1", note: "PTBS / Komplexe Traumafolgestörung (häufig komorbid!)." }
       ],
       codingNotes: "Nach ICD-10 müssen neben den allgemeinen F60-Kriterien mind. 3 Merkmale des impulsiven Typs UND mind. 2 der 5 Borderline-Kernmerkmale erfüllt sein.",
-      keywords: ["Borderline", "BPS", "Selbstverletzung", "innere Leere", "Verlassenwerden", "Identitätsstörung", "F60.31"]
+      keywords: ["Borderline", "Borderline-Persönlichkeitsstörung", "Selbstverletzung", "innere Leere", "Verlassenwerden", "Identitätsstörung", "F60.31"]
     },
     {
       code: "F60.4",
@@ -284,10 +284,10 @@
         },
         f60ExclGroup("f604")
       ],
-      includes: ["Hysterische Persönlichkeitsstörung", "Psychoinfantile PS"],
-      excludes: ["Dissoziative Störungen (F44)", "Borderline-PS (F60.31)"],
+      includes: ["Hysterische Persönlichkeitsstörung", "Psychoinfantile Persönlichkeitsstörung"],
+      excludes: ["Dissoziative Störungen (F44)", "Borderline-Persönlichkeitsstörung (F60.31)"],
       dd: [
-        { code: "F60.31", note: "Borderline-PS: chronische Leere, Identitätsdiffusion und Selbstverletzung stehen stärker im Fokus." }
+        { code: "F60.31", note: "Borderline-Persönlichkeitsstörung: chronische Leere, Identitätsdiffusion und Selbstverletzung stehen stärker im Fokus." }
       ],
       codingNotes: "Begleitmerkmale sind oft Egozentrik, leichte Verletzbarkeit und manipulatives Verhalten zur Bedürfnisbefriedigung.",
       keywords: ["histrionisch", "Theatralik", "Aufmerksamkeit", "Suggestibilität", "Dramatisierung", "F60.4"]
@@ -353,10 +353,10 @@
         f60ExclGroup("f606")
       ],
       includes: ["Selbstunsichere / vermeidende Persönlichkeitsstörung"],
-      excludes: ["Soziale Phobie (F40.1)", "Schizoide PS (F60.1)"],
+      excludes: ["Soziale Phobie (F40.1)", "Schizoide Persönlichkeitsstörung (F60.1)"],
       dd: [
         { code: "F40.1", note: "Soziale Phobie: oft spezifischer auf Leistungssituationen begrenzt (bei schwerer generalisierter sozialer Phobie hohe Überlappung)." },
-        { code: "F60.1", note: "Schizoide PS: fehlender Wunsch nach Beziehungen." }
+        { code: "F60.1", note: "Schizoide Persönlichkeitsstörung: fehlender Wunsch nach Beziehungen." }
       ],
       codingNotes: "Überempfindlichkeit gegen Ablehnung und Kritik ist oft ein zentrales Begleitmerkmal.",
       keywords: ["ängstlich-vermeidend", "selbstunsicher", "Minderwertigkeitsgefühl", "Ablehnungsangst", "F60.6"]
@@ -386,10 +386,10 @@
         },
         f60ExclGroup("f607")
       ],
-      includes: ["Asthenische / inadäquate / passive / selbstunsicher-abhängige PS"],
-      excludes: ["Borderline-PS (F60.31)"],
+      includes: ["Asthenische / inadäquate / passive / selbstunsicher-abhängige Persönlichkeitsstörung"],
+      excludes: ["Borderline-Persönlichkeitsstörung (F60.31)"],
       dd: [
-        { code: "F60.31", note: "Borderline-PS: reagiert auf Trennungsangst mit Wut/Instabilität statt passiver Unterordnung." }
+        { code: "F60.31", note: "Borderline-Persönlichkeitsstörung: reagiert auf Trennungsangst mit Wut/Instabilität statt passiver Unterordnung." }
       ],
       codingNotes: "Begleitend häufig Selbstwahrnehmung als hilflos, inkompetent und kraftlos.",
       keywords: ["abhängige Persönlichkeitsstörung", "asthenisch", "Unterordnung", "Hilflosigkeit", "Verlassenwerden", "F60.7"]
@@ -397,10 +397,10 @@
     {
       code: "F60.8",
       block: "F60-F69",
-      name: "Sonstige spezifische Persönlichkeitsstörungen (inkl. Narzisstische & Passiv-aggressive PS)",
+      name: "Sonstige spezifische Persönlichkeitsstörungen (inkl. Narzisstische & Passiv-aggressive Persönlichkeitsstörung)",
       enName: "Other specific personality disorders (incl. narcissistic, passive-aggressive)",
       duration: "Seit Jugend, überdauernd im Erwachsenenalter",
-      summary: "Persönlichkeitsstörungen, welche alle allgemeinen F60-Kriterien erfüllen, aber keiner der spezifischen Kategorien F60.0–F60.7 zugeordnet werden können (z.B. narzisstische, passiv-aggressive, exzentrische, haltlose oder unreife PS).",
+      summary: "Persönlichkeitsstörungen, welche alle allgemeinen F60-Kriterien erfüllen, aber keiner der spezifischen Kategorien F60.0–F60.7 zugeordnet werden können (z.B. narzisstische, passiv-aggressive, exzentrische, haltlose oder unreife Persönlichkeitsstörungen).",
       groups: [
         f60GeneralGroup("f608"),
         {
@@ -408,15 +408,15 @@
           title: "Spezifisches Muster (erforderlich)",
           rule: "all",
           items: [
-            { id: "s1", text: "Klar beschreibbares Persönlichkeitsmuster (z.B. Narzisstische PS: Grandiosität, Bedürfnis nach Bewunderung, Empathiemangel; oder Passiv-aggressive PS), das weder F60.0–F60.7 noch F61 (gemischte PS) besser entspricht" }
+            { id: "s1", text: "Klar beschreibbares Persönlichkeitsmuster (z.B. Narzisstische Persönlichkeitsstörung: Grandiosität, Bedürfnis nach Bewunderung, Empathiemangel; oder Passiv-aggressive Persönlichkeitsstörung), das weder F60.0–F60.7 noch F61 (gemischte Persönlichkeitsstörung) besser entspricht" }
           ]
         },
         f60ExclGroup("f608")
       ],
-      includes: ["Narzisstische Persönlichkeitsstörung", "Passiv-aggressive PS", "Exzentrische / haltlose / unreife / psychoneurotische PS"],
+      includes: ["Narzisstische Persönlichkeitsstörung", "Passiv-aggressive Persönlichkeitsstörung", "Exzentrische / haltlose / unreife / psychoneurotische Persönlichkeitsstörung"],
       excludes: ["Gemischte Persönlichkeitsstörung (F61.0)"],
       dd: [
-        { code: "F61.0", note: "Gemischte PS: Merkmale mehrerer F60.0–F60.7-Störungen ohne klare Dominanz eines Typs." }
+        { code: "F61.0", note: "Gemischte Persönlichkeitsstörung: Merkmale mehrerer F60.0–F60.7-Störungen ohne klare Dominanz eines Typs." }
       ],
       codingNotes: "Wichtig für die Praxis: Die Narzisstische Persönlichkeitsstörung hat in ICD-10 keinen eigenen 4.-Stellen-Code, sondern wird unter F60.8 verschlüsselt!",
       keywords: ["narzisstische Persönlichkeitsstörung", "Narzissmus", "passiv-aggressiv", "F60.8"]
@@ -449,13 +449,13 @@
           ]
         }
       ],
-      includes: ["Gemischte PS", "Kombinierte Persönlichkeitsstörung"],
+      includes: ["Gemischte Persönlichkeitsstörung", "Kombinierte Persönlichkeitsstörung"],
       excludes: ["Akzentuierte Persönlichkeitszüge ohne Störungswert (Z73.1)"],
       dd: [
         { code: "F60.8", note: "F60.8: klares spezifisches Bild (z.B. Narzissmus) ausserhalb F60.0–F60.7." }
       ],
-      codingNotes: "Wenn 2 spezifische PS voll erfüllt sind, können auch beide F60-Codes nebeneinander gestellt werden; F61.0 bei echtem Mischbild ohne Vollbild eines Einzeltyps.",
-      keywords: ["gemischte Persönlichkeitsstörung", "kombinierte PS", "F61.0"]
+      codingNotes: "Wenn 2 spezifische Persönlichkeitsstörungen voll erfüllt sind, können auch beide F60-Codes nebeneinander gestellt werden; F61.0 bei echtem Mischbild ohne Vollbild eines Einzeltyps.",
+      keywords: ["gemischte Persönlichkeitsstörung", "kombinierte Persönlichkeitsstörung", "F61.0"]
     },
     {
       code: "F62.0",
@@ -513,7 +513,7 @@
         }
       ],
       includes: ["Persönlichkeitsänderung nach schwerer psychischer Erkrankung"],
-      excludes: ["Schizophrenes Residuum (F20.5)", "Vorbestehende PS (F60)"],
+      excludes: ["Schizophrenes Residuum (F20.5)", "Vorbestehende Persönlichkeitsstörung (F60)"],
       dd: [
         { code: "F20.5", note: "Schizophrenes Residuum: direkte Negativsymptomatik der Schizophrenie." }
       ],
@@ -579,7 +579,7 @@
           title: "Ausschlusskriterien",
           rule: "exclude",
           items: [
-            { id: "e1", text: "Brandstiftung im Rahmen von Schizophrenie (F20), dissozialer PS (F60.2), Störung des Sozialverhaltens (F91), Intoxikation (F1x) oder organischer Störung (F00–F09)" }
+            { id: "e1", text: "Brandstiftung im Rahmen von Schizophrenie (F20), dissozialer Persönlichkeitsstörung (F60.2), Störung des Sozialverhaltens (F91), Intoxikation (F1x) oder organischer Störung (F00–F09)" }
           ]
         }
       ],
@@ -614,14 +614,14 @@
           title: "Ausschlusskriterien",
           rule: "exclude",
           items: [
-            { id: "e1", text: "Ladendiebstahl aus Bereicherung/Not, im Rahmen einer dissozialen PS (F60.2), Manie (F30), Depression (F32) oder Demenz (F00–F03)" }
+            { id: "e1", text: "Ladendiebstahl aus Bereicherung/Not, im Rahmen einer dissozialen Persönlichkeitsstörung (F60.2), Manie (F30), Depression (F32) oder Demenz (F00–F03)" }
           ]
         }
       ],
       includes: ["Kleptomanie"],
-      excludes: ["Depressive Störung mit Stehlen (F32)", "Dissoziale PS (F60.2)"],
+      excludes: ["Depressive Störung mit Stehlen (F32)", "Dissoziale Persönlichkeitsstörung (F60.2)"],
       dd: [
-        { code: "F60.2", note: "Dissoziale PS: geplantes, wiederholtes deliktisches Verhalten mit allgemeiner Normverletzung." }
+        { code: "F60.2", note: "Dissoziale Persönlichkeitsstörung: geplantes, wiederholtes deliktisches Verhalten mit allgemeiner Normverletzung." }
       ],
       codingNotes: "Sorgfältige Abgrenzung von gewöhnlichem Ladendiebstahl ohne Impulsspannungszyklus.",
       keywords: ["Kleptomanie", "pathologisches Stehlen", "Impulskontrolle", "F63.2"]
@@ -774,7 +774,7 @@
       excludes: ["Simulation / Aggravation mit äusserem Anreiz (Z76.5)", "Ausgestaltung körperlicher Symptome aus psychischen Gründen (F68.0)"],
       dd: [
         { code: "F45.0", note: "Somatisierungsstörung: Symptome werden NICHT absichtlich vorgetäuscht oder selbst erzeugt." },
-        { code: "F60.31", note: "Borderline-PS: Selbstverletzung dient der Spannungsregulation, nicht dem Vortäuschen einer medizinischen Krankheit." }
+        { code: "F60.31", note: "Borderline-Persönlichkeitsstörung: Selbstverletzung dient der Spannungsregulation, nicht dem Vortäuschen einer medizinischen Krankheit." }
       ],
       codingNotes: "Für psychisch bedingte Ausgestaltung echter körperlicher Symptome F68.0 codieren; für bewusste Simulation mit äusserem Ziel Z76.5 (keine psychische Störung).",
       keywords: ["artifizielle Störung", "Münchhausen", "Vortäuschen", "Krankenrolle", "F68.1"]

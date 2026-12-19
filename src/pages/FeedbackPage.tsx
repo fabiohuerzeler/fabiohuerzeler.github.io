@@ -298,7 +298,7 @@ export function FeedbackPage() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-[1920px] px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
+    <div className="mx-auto w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
       {/* Header */}
       <header className="border-b border-slate-200 pb-5">
         <p className="text-xs font-medium text-slate-500">

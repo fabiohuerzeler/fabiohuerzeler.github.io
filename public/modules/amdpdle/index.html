@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js" data-module="amdpdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=13" data-module="amdpdle"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMDPdle beta · Psychischer Befund (KP1 ZHAW)</title>
@@ -1532,6 +1532,9 @@
     } catch (e) { console.warn("Storage load error", e); }
   }
 
+  const xpGuard = window.psychdleCreateGuard ? window.psychdleCreateGuard() : { claim: () => true, has: () => false, resetScope: () => {}, resetAll: () => {} };
+  const suppressFallbackXp = () => { if (window.psychdleSuppressFallbackXp) window.psychdleSuppressFallbackXp(); };
+
   function saveS() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
     catch (e) { console.warn("Storage save error", e); }
@@ -1699,22 +1702,22 @@
     function amdpEsc(s) {
       return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     }
-    function buildAmdpTip(x, y, text, color) {
+    function buildAmdpTip(x, y, text, color, vw, vh) {
       if (!text) return "";
-      const vw = 1360, vh = 900;
+      vw = vw || 1360; vh = vh || 740;
       const label = text.length > 46 ? text.slice(0, 44) + "…" : text;
-      const w = Math.max(100, Math.round(label.length * 6.9 + 24));
-      const h = 28, pad = 10;
+      const w = Math.max(122, Math.round(label.length * 8.1 + 30));
+      const h = 34, pad = 10;
       let tx = x - w / 2;
       if (tx < pad) tx = pad;
       if (tx + w > vw - pad) tx = vw - pad - w;
-      let ty = y - 22 - h;
-      if (ty < pad) ty = y + 20;
+      let ty = y - 24 - h;
+      if (ty < pad) ty = y + 22;
       if (ty + h > vh - pad) ty = vh - pad - h;
       return `<g style="pointer-events:none;">
-        <rect x="${tx + 1}" y="${ty + 2}" width="${w}" height="${h}" rx="9" fill="#0F172A" opacity="0.16"/>
-        <rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="9" fill="#0F172A" stroke="${amdpEsc(color || "#FFFFFF")}" stroke-width="1.8"/>
-        <text x="${tx + w / 2}" y="${ty + 18}" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">${amdpEsc(label)}</text>
+        <rect x="${tx + 1}" y="${ty + 2}" width="${w}" height="${h}" rx="10" fill="#0F172A" opacity="0.16"/>
+        <rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="10" fill="#0F172A" stroke="${amdpEsc(color || "#FFFFFF")}" stroke-width="2"/>
+        <text x="${tx + w / 2}" y="${ty + 22}" text-anchor="middle" fill="#FFFFFF" font-size="13.2" font-weight="700">${amdpEsc(label)}</text>
       </g>`;
     }
 
@@ -1802,9 +1805,9 @@
         const dot = document.getElementById("amdp-dot-" + s.id);
         const ln = document.getElementById("amdp-line-" + s.id);
         if (dot) {
-          dot.setAttribute("r", isPinnedLeaf ? "10" : isHoverLeaf ? "9.5" : "7");
+          dot.setAttribute("r", isPinnedLeaf ? "12" : isHoverLeaf ? "11.5" : "8.8");
           dot.setAttribute("stroke", isPinnedLeaf ? "#005A9C" : isHoverLeaf ? "#0F172A" : (d ? d.color : "#334155"));
-          dot.setAttribute("stroke-width", isPinnedLeaf ? "3.4" : isHoverLeaf ? "2.8" : "2");
+          dot.setAttribute("stroke-width", isPinnedLeaf ? "3.6" : isHoverLeaf ? "3" : "2.2");
           dot.setAttribute("stroke-dasharray", isHoverLeaf ? "3 2" : "");
         }
         if (ln) {
@@ -1897,7 +1900,13 @@
     };
 
     const { effDom: initEffDom, effSym: initEffSym } = amdpEffState();
-    const vw = 1360, vh = 900, cx = 680, cy = 450, rxDom = 372, ryDom = 274, rxLeaf = 576, ryLeaf = 396;
+    const mmGeo = typeof window.zhawMindmapLayout === "function"
+      ? window.zhawMindmapLayout({ minVw: 1180, vh: 740, hubRatioX: 0.72, hubRatioY: 0.68, marginX: 46, marginY: 38, maxPillW: 214 })
+      : { vw: 1360, vh: 740, cx: 680, cy: 370, rxHub: 456, ryHub: 226, rxLeaf: 634, ryLeaf: 332 };
+    const { vw, vh, cx, cy, rxHub: rxDom, ryHub: ryDom, rxLeaf, ryLeaf } = mmGeo;
+    window.__zhawOnMindmapResize = function() {
+      if (S.tab === "t1" && S.t1Mode === "overview" && S.mmLayout === "radial" && !S.mmSearch.trim() && S.mmFilter === "alle") renderTab1Overview();
+    };
     let radBaseLines = "", radLeafGroups = "", radDoms = "";
     AMDP_MM.tipMap = {};
 
@@ -1911,7 +1920,7 @@
       const isPinned = AMDP_MM.pinnedDom === d.id;
       const isHoverOnly = AMDP_MM.hoverDom === d.id && !isPinned;
 
-      radBaseLines += `<line id="amdp-base-${d.id}" x1="${cx}" y1="${cy}" x2="${dx}" y2="${dy}" stroke="${d.color}" stroke-width="${isPinned ? 3.8 : isHoverOnly ? 3 : 2}" stroke-opacity="${isPinned ? 0.95 : isHoverOnly ? 0.75 : 0.4}"/>`;
+      radBaseLines += `<line id="amdp-base-${d.id}" x1="${cx}" y1="${cy}" x2="${dx}" y2="${dy}" stroke="${d.color}" stroke-width="${isPinned ? 4 : isHoverOnly ? 3.2 : 2.3}" stroke-opacity="${isPinned ? 0.95 : isHoverOnly ? 0.75 : 0.45}"/>`;
 
       const span = Math.min(1.15, Math.max(0.28, list.length * 0.085));
       let gLines = "", gDots = "";
@@ -1925,15 +1934,15 @@
         const isPinnedLeaf = AMDP_MM.pinnedDom === d.id && AMDP_MM.pinnedSym === s.id;
         const isHoverLeaf = AMDP_MM.hoverDom === d.id && AMDP_MM.hoverSym === s.id && !isPinnedLeaf;
         const tipLabel = `${s.id}. ${s.name}`;
-        AMDP_MM.tipMap[s.id] = buildAmdpTip(sx, sy, tipLabel, d.color);
+        AMDP_MM.tipMap[s.id] = buildAmdpTip(sx, sy, tipLabel, d.color, vw, vh);
 
-        gLines += `<line id="amdp-line-${s.id}" x1="${dx}" y1="${dy}" x2="${sx}" y2="${sy}" stroke="${d.color}" stroke-width="${(isPinnedLeaf || isHoverLeaf) ? 2.6 : 1.4}" stroke-opacity="${(isPinnedLeaf || isHoverLeaf) ? 0.95 : 0.55}"/>`;
+        gLines += `<line id="amdp-line-${s.id}" x1="${dx}" y1="${dy}" x2="${sx}" y2="${sy}" stroke="${d.color}" stroke-width="${(isPinnedLeaf || isHoverLeaf) ? 2.8 : 1.6}" stroke-opacity="${(isPinnedLeaf || isHoverLeaf) ? 0.95 : 0.58}"/>`;
         gDots += `
           <g style="cursor:pointer;"
              onmouseenter="amdpMmHoverLeaf(${d.id},${s.id})"
              onclick="amdpMmSelectLeaf(${d.id},${s.id})">
-            <circle cx="${sx}" cy="${sy}" r="16" fill="transparent"/>
-            <circle id="amdp-dot-${s.id}" cx="${sx}" cy="${sy}" r="${isPinnedLeaf ? 10 : isHoverLeaf ? 9.5 : 7}" fill="${fill}" stroke="${isPinnedLeaf ? "#005A9C" : isHoverLeaf ? "#0F172A" : d.color}" stroke-width="${isPinnedLeaf ? 3.4 : isHoverLeaf ? 2.8 : 2}" stroke-dasharray="${isHoverLeaf ? "3 2" : ""}"/>
+            <circle cx="${sx}" cy="${sy}" r="20" fill="transparent"/>
+            <circle id="amdp-dot-${s.id}" cx="${sx}" cy="${sy}" r="${isPinnedLeaf ? 12 : isHoverLeaf ? 11.5 : 8.8}" fill="${fill}" stroke="${isPinnedLeaf ? "#005A9C" : isHoverLeaf ? "#0F172A" : d.color}" stroke-width="${isPinnedLeaf ? 3.6 : isHoverLeaf ? 3 : 2.2}" stroke-dasharray="${isHoverLeaf ? "3 2" : ""}"/>
             <title>${amdpEsc(tipLabel)}</title>
           </g>
         `;
@@ -1941,14 +1950,14 @@
       radLeafGroups += `<g id="amdp-leaves-${d.id}" style="${isVis ? "" : "display:none;"}">${gLines}${gDots}</g>`;
 
       const fullLbl = `${d.id}. ${d.short}`;
-      const pw = Math.max(122, Math.round(fullLbl.length * 7.4 + 30));
+      const pw = Math.max(156, Math.round(fullLbl.length * 9.4 + 38));
       radDoms += `
         <g style="cursor:pointer;"
            onmouseenter="amdpMmHoverDom(${d.id})"
            onclick="amdpMmSelectDom(${d.id})">
-          <rect id="amdp-hub-r-${d.id}" x="${dx - pw / 2}" y="${dy - 20}" width="${pw}" height="40" rx="12" fill="${(isPinned || isHoverOnly) ? d.color : d.bg}" fill-opacity="${isHoverOnly ? "0.84" : "1"}" stroke="${isPinned ? "#0F172A" : isHoverOnly ? "#005A9C" : d.color}" stroke-width="${isPinned ? 3.2 : isHoverOnly ? 2.6 : 2}" stroke-dasharray="${isHoverOnly ? "5 3" : ""}"/>
-          <text id="amdp-hub-t1-${d.id}" x="${dx}" y="${dy - 3}" text-anchor="middle" fill="${(isPinned || isHoverOnly) ? "#FFFFFF" : "#0F172A"}" font-size="10.2" font-weight="800">${amdpEsc(fullLbl)}</text>
-          <text id="amdp-hub-t2-${d.id}" x="${dx}" y="${dy + 12}" text-anchor="middle" fill="${(isPinned || isHoverOnly) ? "#E2E8F0" : "#475569"}" font-size="8.8" font-weight="700">${si}/${total} · (${d.range})</text>
+          <rect id="amdp-hub-r-${d.id}" x="${dx - pw / 2}" y="${dy - 26}" width="${pw}" height="52" rx="14" fill="${(isPinned || isHoverOnly) ? d.color : d.bg}" fill-opacity="${isHoverOnly ? "0.84" : "1"}" stroke="${isPinned ? "#0F172A" : isHoverOnly ? "#005A9C" : d.color}" stroke-width="${isPinned ? 3.4 : isHoverOnly ? 2.8 : 2.2}" stroke-dasharray="${isHoverOnly ? "5 3" : ""}"/>
+          <text id="amdp-hub-t1-${d.id}" x="${dx}" y="${dy - 4}" text-anchor="middle" fill="${(isPinned || isHoverOnly) ? "#FFFFFF" : "#0F172A"}" font-size="13.5" font-weight="800">${amdpEsc(fullLbl)}</text>
+          <text id="amdp-hub-t2-${d.id}" x="${dx}" y="${dy + 15}" text-anchor="middle" fill="${(isPinned || isHoverOnly) ? "#E2E8F0" : "#475569"}" font-size="11" font-weight="700">${si}/${total} · (${d.range})</text>
           <title>${amdpEsc(d.id + ". " + d.name)}</title>
         </g>
       `;
@@ -1980,17 +1989,17 @@
               <span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800">● Wiederholen</span>
             </div>
           </div>
-          <svg viewBox="0 0 ${vw} ${vh}" class="w-full block mx-auto" style="max-height:600px;" onmouseleave="amdpMmHoverClearNow()" onclick="if(event.target===this)amdpMmReset()">
+          <svg data-zhaw-mindmap="1" viewBox="0 0 ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" class="w-full block mx-auto" onmouseleave="amdpMmHoverClearNow()" onclick="if(event.target===this)amdpMmReset()">
             <ellipse cx="${cx}" cy="${cy}" rx="${rxDom}" ry="${ryDom}" fill="none" stroke="#E2E8F0" stroke-dasharray="4 4" style="pointer-events:none;"/>
             <ellipse cx="${cx}" cy="${cy}" rx="${rxLeaf}" ry="${ryLeaf}" fill="none" stroke="#E2E8F0" stroke-dasharray="3 5" style="pointer-events:none;"/>
             ${radBaseLines}
             ${radLeafGroups}
             ${radDoms}
             <g style="cursor:pointer;" onmouseenter="amdpMmHoverClearNow()" onclick="amdpMmReset()">
-              <circle cx="${cx}" cy="${cy}" r="56" fill="#0F172A" stroke="#FFFFFF" stroke-width="3"/>
-              <text x="${cx}" y="${cy - 12}" text-anchor="middle" fill="#5EEAD4" font-size="10" font-weight="800" letter-spacing="1.2">AMDP</text>
-              <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="800">Psych. Befund</text>
-              <text x="${cx}" y="${cy + 20}" text-anchor="middle" fill="#CBD5E1" font-size="10" font-weight="600">12 Bereiche · 100</text>
+              <circle cx="${cx}" cy="${cy}" r="70" fill="#0F172A" stroke="#FFFFFF" stroke-width="3.5"/>
+              <text x="${cx}" y="${cy - 15}" text-anchor="middle" fill="#5EEAD4" font-size="12" font-weight="800" letter-spacing="1.2">AMDP</text>
+              <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="800">Psych. Befund</text>
+              <text x="${cx}" y="${cy + 25}" text-anchor="middle" fill="#CBD5E1" font-size="11.8" font-weight="600">12 Bereiche · 100</text>
               <title>Auswahl zurücksetzen</title>
             </g>
             <g id="amdp-mm-tip">${initTip}</g>
@@ -2240,7 +2249,7 @@
     }
     const cb = document.getElementById("dc-chk");
     if (cb) cb.onclick = () => isRev ? evalDefRev(sym) : evalDef(sym);
-    body.querySelectorAll("[data-dcovr]").forEach(b => b.onclick = () => { setSymStatus(sym.id, b.dataset.dcovr); renderTab1DefCheck(); });
+    body.querySelectorAll("[data-dcovr]").forEach(b => b.onclick = () => { suppressFallbackXp(); setSymStatus(sym.id, b.dataset.dcovr); renderTab1DefCheck(); });
     const nb = document.getElementById("dc-next");
     if (nb) nb.onclick = () => { dc.idx++; dc.input = ""; dc.checked = false; dc.autoStatus = null; dc.tip = false; saveS(); renderTab1DefCheck(); };
   }
@@ -2260,9 +2269,13 @@
     if (hits >= 2 || (sym.keywords.length > 0 && hits / sym.keywords.length >= 0.5)) st = "sicher";
     else if (hits === 1) st = "unsicher";
     dc.checked = true; dc.autoStatus = st;
-    if (window.psychdleAwardXp) {
+    const firstTry = xpGuard.claim("dc", (dc.dir || "fwd") + ":" + sym.id);
+    if (firstTry && window.psychdleAwardXp) {
       if (st === "sicher") window.psychdleAwardXp(20, "Definitions-Check", { correctDelta: 1 });
       else if (st === "unsicher") window.psychdleAwardXp(8, "Definitions-Check (teilweise)");
+      else suppressFallbackXp();
+    } else {
+      suppressFallbackXp();
     }
     setSymStatus(sym.id, st); saveS(); renderTab1DefCheck();
   }
@@ -2299,9 +2312,13 @@
       }
     }
     dc.checked = true; dc.autoStatus = st;
-    if (window.psychdleAwardXp) {
+    const firstTry = xpGuard.claim("dc", (dc.dir || "rev") + ":" + sym.id);
+    if (firstTry && window.psychdleAwardXp) {
       if (st === "sicher") window.psychdleAwardXp(20, "Definitions-Check (Umgekehrt)", { correctDelta: 1 });
       else if (st === "unsicher") window.psychdleAwardXp(8, "Definitions-Check (Umgekehrt · teilweise)");
+      else suppressFallbackXp();
+    } else {
+      suppressFallbackXp();
     }
     setSymStatus(sym.id, st); saveS(); renderTab1DefCheck();
   }
@@ -2309,12 +2326,14 @@
   function startDefReview() {
     const ids = SYMPTOMS.filter(s => S.symStatus[s.id] !== "sicher").map(s => s.id);
     if (!ids.length) { toast("Alle 100 sind bereits sicher! 🎉", "success"); return; }
+    xpGuard.resetScope("dc");
     S.defCheck = { dir: S.defCheck.dir || "fwd", queue: shuffle(ids), idx: 0, round: S.defCheck.round + 1, input: "", checked: false, autoStatus: null, tip: false };
     saveS(); renderTab1DefCheck();
   }
 
   function confirmDefReset() {
     openConfirm("Definitions-Check neu starten?", "Es wird ein neuer Durchgang über alle 100 Symptome gestartet.", () => {
+      xpGuard.resetScope("dc");
       S.defCheck = { dir: S.defCheck.dir || "fwd", queue: shuffle(SYMPTOMS.map(s => s.id)), idx: 0, round: 1, input: "", checked: false, autoStatus: null, tip: false };
       saveS(); renderTab1DefCheck(); toast("Definitions-Check neu gestartet");
     });
@@ -2343,7 +2362,7 @@
   }
 
   function initSort() {
-    sortG = { cards: shuffle(SYMPTOMS).slice(0, 8).map(s => ({ sym: s, placed: false })), selCard: null, mistakes: 0, score: sortG.score || 0, streak: sortG.streak || 0, fb: "" };
+    sortG = { cards: shuffle(SYMPTOMS).slice(0, 8).map(s => ({ sym: s, placed: false, missed: false })), selCard: null, mistakes: 0, score: sortG.score || 0, streak: sortG.streak || 0, fb: "" };
     sortHist = sortHist.slice(0, sortIdx + 1);
     sortHist.push(sortG);
     sortIdx = sortHist.length - 1;
@@ -2541,13 +2560,23 @@
     const c = sortG.cards.find(x => x.sym.id === symId && !x.placed);
     if (!c) return;
     if (c.sym.domain === domId) {
-      c.placed = true; sortG.selCard = null; sortG.score += 10; sortG.streak++; sortG.fb = "";
+      c.placed = true; sortG.selCard = null; sortG.fb = "";
       const allDone = sortG.cards.every(x => x.placed);
-      if (window.psychdleAwardXp) {
-        window.psychdleAwardXp(allDone ? 21 : 6, allDone ? "Bereichs-Sortierer abgeschlossen" : "Bereichs-Sortierer", { correctDelta: 1 });
+      const itemXp = c.missed ? 0 : 6;
+      const bonusXp = (allDone && sortG.mistakes === 0) ? 15 : 0;
+      const totalXp = itemXp + bonusXp;
+      if (!c.missed) {
+        sortG.score += 10;
+        sortG.streak++;
       }
-      toast(`✓ ${c.sym.name} (+10 Pkt.)`, "success");
+      if (totalXp > 0 && window.psychdleAwardXp) {
+        window.psychdleAwardXp(totalXp, bonusXp > 0 ? "Bereichs-Sortierer fehlerfrei abgeschlossen" : "Bereichs-Sortierer", { correctDelta: c.missed ? 0 : 1 });
+      } else {
+        suppressFallbackXp();
+      }
+      toast(c.missed ? `✓ ${c.sym.name} (korrigiert · 0 XP)` : `✓ ${c.sym.name} (+10 Pkt.)`, c.missed ? "info" : "success");
     } else {
+      c.missed = true;
       sortG.mistakes++; sortG.streak = 0;
       sortG.fb = `❌ «${c.sym.name}» gehört nicht in Bereich ${domId}. Hinweis: ${c.sym.def}`;
     }
@@ -2595,7 +2624,7 @@
           <button id="d-rst" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">↻ Neu mischen &amp; starten</button>
         </div>
       `;
-      document.getElementById("d-rst").onclick = () => { S.duelOrder = shuffle(DUELS.map((_, i) => i)); S.duelIdx = 0; S.duelScore = 0; S.duelAns = null; saveS(); renderTab3Duel(); };
+      document.getElementById("d-rst").onclick = () => { xpGuard.resetScope("duel"); S.duelOrder = shuffle(DUELS.map((_, i) => i)); S.duelIdx = 0; S.duelScore = 0; S.duelAns = null; saveS(); renderTab3Duel(); };
       return;
     }
 
@@ -2707,10 +2736,14 @@
     if (dsh) dsh.onclick = doShuffleDuel;
     document.getElementById("d-shuf").onclick = doShuffleDuel;
     body.querySelectorAll("[data-do]").forEach(b => b.onclick = () => {
+      if (S.duelAns !== null) return;
       S.duelAns = Number(b.dataset.do);
-      if (S.duelAns === q.ans) {
+      const firstTry = xpGuard.claim("duel", S.duelOrder[S.duelIdx]);
+      if (S.duelAns === q.ans && firstTry) {
         S.duelScore++;
         if (window.psychdleAwardXp) window.psychdleAwardXp(15, "Abgrenzungs-Duell", { correctDelta: 1 });
+      } else {
+        suppressFallbackXp();
       }
       saveS(); renderTab3Duel();
     });
@@ -2809,7 +2842,7 @@
     const inp = document.getElementById("ft-in");
     if (inp && !ft.checked) { inp.focus(); inp.oninput = e => { ft.input = e.target.value; }; inp.onkeydown = e => { if (e.key === "Enter") evalFt(sym); }; }
     const ck = document.getElementById("ft-ck"); if (ck) ck.onclick = () => evalFt(sym);
-    body.querySelectorAll("[data-fto]").forEach(b => b.onclick = () => { S.ftStatus[sym.id] = b.dataset.fto; saveS(); renderTab3Ft(); });
+    body.querySelectorAll("[data-fto]").forEach(b => b.onclick = () => { suppressFallbackXp(); S.ftStatus[sym.id] = b.dataset.fto; saveS(); renderTab3Ft(); });
     const nx = document.getElementById("ft-nxt"); if (nx) nx.onclick = () => { ft.idx++; ft.input = ""; ft.checked = false; ft.autoStatus = null; ft.tip = false; saveS(); renderTab3Ft(); };
   }
 
@@ -2826,9 +2859,13 @@
       }
     }
     ft.checked = true; ft.autoStatus = st; S.ftStatus[sym.id] = st;
-    if (window.psychdleAwardXp) {
+    const firstTry = xpGuard.claim("ft", sym.id);
+    if (firstTry && window.psychdleAwardXp) {
       if (st === "sicher") window.psychdleAwardXp(20, "Freitext-Abruf", { correctDelta: 1 });
       else if (st === "unsicher") window.psychdleAwardXp(8, "Freitext-Abruf (teilweise)");
+      else suppressFallbackXp();
+    } else {
+      suppressFallbackXp();
     }
     saveS(); renderTab3Ft();
   }
@@ -2836,12 +2873,14 @@
   function startFtRev() {
     const ids = SYMPTOMS.filter(s => S.ftStatus[s.id] !== "sicher").map(s => s.id);
     if (!ids.length) { toast("Alle 100 sind bereits sicher! 🎉", "success"); return; }
+    xpGuard.resetScope("ft");
     S.ft = { queue: shuffle(ids), idx: 0, round: S.ft.round + 1, input: "", checked: false, autoStatus: null, tip: false };
     saveS(); renderTab3Ft();
   }
 
   function confirmFtReset() {
     openConfirm("Freitext-Training zurücksetzen?", "Alle 100 Aussagen werden neu gemischt und der Fortschritt auf 0 gesetzt.", () => {
+      xpGuard.resetScope("ft");
       S.ftStatus = {};
       S.ft = { queue: shuffle(SYMPTOMS.map(s => s.id)), idx: 0, round: 1, input: "", checked: false, autoStatus: null, tip: false };
       saveS(); renderTab3Ft(); toast("Freitext-Training zurückgesetzt");
@@ -3108,6 +3147,8 @@
     const prevWinY = window.scrollY || document.documentElement.scrollTop || 0;
     const prevSavedEl = document.getElementById("fa-saved-scroll");
     const prevSavedTop = prevSavedEl ? prevSavedEl.scrollTop : 0;
+    const prevDomEl = document.getElementById("fa-dom-scroll");
+    const prevDomTop = prevDomEl ? prevDomEl.scrollTop : 0;
     const prevSelEl = document.getElementById("fa-sel-scroll");
     const prevSelTop = prevSelEl ? prevSelEl.scrollTop : 0;
     const selIds = Object.keys(freeAmdp.selected).map(Number).filter(n => !Number.isNaN(n) && SYM_MAP[n]).sort((a, b) => a - b);
@@ -3221,9 +3262,9 @@
       </div>
 
       <!-- Haupt-Arbeitsbereich: Links 100-Symptome-Bogen, Rechts Live-Befund -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="zhaw-amdp-free-grid grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- LINKS: Vollständiger AMDP-Befundbogen -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3.5">
+        <div class="zhaw-amdp-free-pane lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm sm:text-base font-extrabold text-slate-900">AMDP-Befundbogen (12 Bereiche · 100 Kernsymptome)</h3>
@@ -3241,7 +3282,7 @@
             <button id="fa-close-all" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Alle schliessen</button>
           </div>
 
-          <div class="space-y-2.5">
+          <div id="fa-dom-scroll" class="space-y-2.5">
             ${DOMAINS.map(d => {
               const allDomSyms = SYMPTOMS.filter(s => s.domain === d.id);
               const domSyms = allDomSyms.filter(s => {
@@ -3329,7 +3370,7 @@
 
         <!-- RECHTS: Live Strukturierter AMDP-Befund -->
         <div class="lg:col-span-5 lg:sticky lg:top-4 space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="zhaw-amdp-free-pane bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-sm sm:text-base font-extrabold text-slate-900">📋 Strukturierter AMDP-Befund</h3>
               <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-extrabold">${selIds.length} Symptome</span>
@@ -3406,9 +3447,11 @@
       </div>
     `;
 
-    // Scrollpositionen von gespeicherten Fällen, Live-Befund und Seite exakt beibehalten
+    // Scrollpositionen von gespeicherten Fällen, Befundbogen, Live-Befund und Seite exakt beibehalten
     const newSavedEl = document.getElementById("fa-saved-scroll");
     if (newSavedEl) newSavedEl.scrollTop = prevSavedTop;
+    const newDomEl = document.getElementById("fa-dom-scroll");
+    if (newDomEl) newDomEl.scrollTop = prevDomTop;
     const newSelEl = document.getElementById("fa-sel-scroll");
     if (newSelEl) newSelEl.scrollTop = prevSelTop;
     if ((window.scrollY || document.documentElement.scrollTop || 0) !== prevWinY) {
@@ -3641,7 +3684,7 @@
             </div>
           </div>
 
-          <div class="space-y-2">
+          <div class="zhaw-amdp-vig-accordions space-y-2">
             ${DOMAINS.map(d => {
               const syms = SYMPTOMS.filter(s => s.domain === d.id && (!searchQ || s.name.toLowerCase().includes(searchQ) || String(s.id) === searchQ));
               if (searchQ && syms.length === 0) return "";
@@ -3820,16 +3863,24 @@
 
     const ev = document.getElementById("v-eval");
     if (ev) ev.onclick = () => {
+      if (vigRun.checked) return;
       vigRun.checked = true;
       const h = v.correct.filter(id => vigRun.sel.has(id)).length;
       const extraWrong = [...vigRun.sel].filter(id => !v.correct.includes(id)).length;
       const perfect = h === v.correct.length && extraWrong === 0;
       const xp = h * 15 + (perfect ? 25 : 0);
-      if (xp > 0 && window.psychdleAwardXp) {
-        window.psychdleAwardXp(xp, `Fallvignette Befund (${h}/${v.correct.length})`, { correctDelta: h });
+      const firstTry = xpGuard.claim("vig1", v.id);
+      if (firstTry) {
+        if (xp > 0 && window.psychdleAwardXp) {
+          window.psychdleAwardXp(xp, `Fallvignette Befund (${h}/${v.correct.length})`, { correctDelta: h });
+        } else {
+          suppressFallbackXp();
+        }
+        S.vigTotalHits += h;
+        S.vigTotalPossible += v.correct.length;
+      } else {
+        suppressFallbackXp();
       }
-      S.vigTotalHits += h;
-      S.vigTotalPossible += v.correct.length;
       // Bereiche mit übersehenen Symptomen automatisch aufklappen
       v.correct.forEach(id => vigRun.openDoms.add(SYM_MAP[id].domain));
       saveS(); renderTab4Vignettes();
@@ -3838,11 +3889,19 @@
 
     sec.querySelectorAll("[data-eq]").forEach(b => b.onclick = () => {
       const qi = Number(b.dataset.eq), oi = Number(b.dataset.eo);
+      if (vigRun.explAns[qi] !== undefined) return;
       vigRun.explAns[qi] = oi;
-      S.vigExplTotal += 1;
-      if (oi === v.expl[qi].ans) {
-        S.vigExplHits += 1;
-        if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Explorationsfrage", { correctDelta: 1 });
+      const firstTry = xpGuard.claim("vigQ", v.id + ":" + qi);
+      if (firstTry) {
+        S.vigExplTotal += 1;
+        if (oi === v.expl[qi].ans) {
+          S.vigExplHits += 1;
+          if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Explorationsfrage", { correctDelta: 1 });
+        } else {
+          suppressFallbackXp();
+        }
+      } else {
+        suppressFallbackXp();
       }
       saveS(); renderTab4Vignettes();
     });
@@ -3863,6 +3922,8 @@
   }
 
   function resetAllVignettes() {
+    xpGuard.resetScope("vig1");
+    xpGuard.resetScope("vigQ");
     S.vigIdx = 0; S.vigDoneIds = []; S.vigTotalHits = 0; S.vigTotalPossible = 0; S.vigExplHits = 0; S.vigExplTotal = 0;
     saveS();
     vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set([4, 9]), search: "" };
@@ -3880,7 +3941,7 @@
       saveS();
     }
   }
-  function initIcd() { icdG = { items: shuffle(ICD_ITEMS).map(x => ({ ...x, placed: false })), sel: null, mistakes: 0, fb: "" }; }
+  function initIcd() { icdG = { items: shuffle(ICD_ITEMS).map(x => ({ ...x, placed: false, missed: false })), sel: null, mistakes: 0, fb: "" }; }
   function ensureExam() {
     const validCats = new Set(["Alle", ...EXAM_QS.map(q => q.cat)]);
     const queueInvalid = !Array.isArray(S.exam.queue) || !S.exam.queue.length || S.exam.queue.some(i => !EXAM_QS[i]);
@@ -3929,7 +3990,7 @@
         </div>
       `;
       const re = document.getElementById("sf-re");
-      if (re) re.onclick = () => { S.sfsf = { queue: shuffle([...new Set(sf.errors)]), idx: 0, hits: 0, errors: [], streak: 0, answered: false, chosen: null }; saveS(); renderSfsf(); };
+      if (re) re.onclick = () => { xpGuard.resetScope("sfsf"); S.sfsf = { queue: shuffle([...new Set(sf.errors)]), idx: 0, hits: 0, errors: [], streak: 0, answered: false, chosen: null }; saveS(); renderSfsf(); };
       document.getElementById("sf-ra").onclick = resetSfsf;
       return;
     }
@@ -3981,7 +4042,7 @@
       sf.idx = 0; sf.answered = false; sf.chosen = null; saveS(); renderSfsf(); toast("Reihenfolge gemischt 🔀");
     };
     const ern = document.getElementById("sf-ern");
-    if (ern) ern.onclick = () => { S.sfsf = { queue: shuffle([...new Set(sf.errors)]), idx: 0, hits: 0, errors: [], streak: 0, answered: false, chosen: null }; saveS(); renderSfsf(); };
+    if (ern) ern.onclick = () => { xpGuard.resetScope("sfsf"); S.sfsf = { queue: shuffle([...new Set(sf.errors)]), idx: 0, hits: 0, errors: [], streak: 0, answered: false, chosen: null }; saveS(); renderSfsf(); };
     document.getElementById("sf-rst").onclick = () => openConfirm("S/F/SF-Sprint zurücksetzen?", "Alle 100 Symptome werden neu gemischt.", resetSfsf);
     body.querySelectorAll("[data-sfp]").forEach(b => b.onclick = () => pickSfsf(b.dataset.sfp));
     const nx = document.getElementById("sf-nx"); if (nx) nx.onclick = nextSfsf;
@@ -3991,14 +4052,22 @@
     const sf = S.sfsf; if (sf.answered || sf.idx >= sf.queue.length) return;
     const sym = SYM_MAP[sf.queue[sf.idx]];
     sf.answered = true; sf.chosen = c;
+    const firstTry = xpGuard.claim("sfsf", sym.id);
     if (c === sym.source) {
-      sf.hits++; sf.streak++;
-      if (window.psychdleAwardXp) window.psychdleAwardXp(12, "S/F/SF-Sprint", { correctDelta: 1 });
-    } else { sf.streak = 0; sf.errors.push(sym.id); }
+      if (firstTry) {
+        sf.hits++; sf.streak++;
+        if (window.psychdleAwardXp) window.psychdleAwardXp(12, "S/F/SF-Sprint", { correctDelta: 1 });
+      } else {
+        suppressFallbackXp();
+      }
+    } else {
+      if (firstTry) { sf.streak = 0; sf.errors.push(sym.id); }
+      suppressFallbackXp();
+    }
     saveS(); renderSfsf();
   }
   function nextSfsf() { S.sfsf.idx++; S.sfsf.answered = false; S.sfsf.chosen = null; saveS(); renderSfsf(); }
-  function resetSfsf() { S.sfsf = { queue: shuffle(SYMPTOMS.map(s => s.id)), idx: 0, hits: 0, errors: [], streak: 0, answered: false, chosen: null }; saveS(); renderSfsf(); }
+  function resetSfsf() { xpGuard.resetScope("sfsf"); S.sfsf = { queue: shuffle(SYMPTOMS.map(s => s.id)), idx: 0, hits: 0, errors: [], streak: 0, answered: false, chosen: null }; saveS(); renderSfsf(); }
 
   function renderIcd() {
     const prevY = window.scrollY || document.documentElement.scrollTop || 0;
@@ -4056,12 +4125,17 @@
     if (it.cat === cat) {
       it.placed = true; icdG.sel = null; icdG.fb = "";
       const allDone = icdG.items.every(x => x.placed);
-      if (window.psychdleAwardXp) {
-        window.psychdleAwardXp(allDone ? 21 : 6, allDone ? "ICD-10-Eignung abgeschlossen" : "ICD-10-Eignung", { correctDelta: 1 });
+      const itemXp = it.missed ? 0 : 6;
+      const bonusXp = (allDone && icdG.mistakes === 0) ? 15 : 0;
+      const totalXp = itemXp + bonusXp;
+      if (totalXp > 0 && window.psychdleAwardXp) {
+        window.psychdleAwardXp(totalXp, bonusXp > 0 ? "ICD-10-Eignung fehlerfrei abgeschlossen" : "ICD-10-Eignung", { correctDelta: it.missed ? 0 : 1 });
+      } else {
+        suppressFallbackXp();
       }
-      toast(`✓ ${it.label}`, "success");
+      toast(it.missed ? `✓ ${it.label} (korrigiert · 0 XP)` : `✓ ${it.label}`, it.missed ? "info" : "success");
     }
-    else { icdG.mistakes++; icdG.fb = `❌ «${it.label}» gehört nicht in diese Spalte.`; }
+    else { it.missed = true; icdG.mistakes++; icdG.fb = `❌ «${it.label}» gehört nicht in diese Spalte.`; }
     renderIcd();
   }
 
@@ -4357,12 +4431,18 @@
         ex.answered = true;
         const isOk = Boolean(currentOpts[chosenOi]?.isCorrect);
         ex.lastOk = isOk;
+        const firstTry = xpGuard.claim("exam", qIndex);
         if (isOk) {
-          ex.hits++;
-          S.examTotalHits = (S.examTotalHits || 0) + 1;
-          if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Original-Quiz Frage", { correctDelta: 1 });
+          if (firstTry) {
+            ex.hits++;
+            S.examTotalHits = (S.examTotalHits || 0) + 1;
+            if (window.psychdleAwardXp) window.psychdleAwardXp(20, "Original-Quiz Frage", { correctDelta: 1 });
+          } else {
+            suppressFallbackXp();
+          }
         } else {
-          ex.errors.push(ex.queue[ex.idx]);
+          if (firstTry) ex.errors.push(ex.queue[ex.idx]);
+          suppressFallbackXp();
         }
         saveS(); renderExam();
       });
@@ -4383,12 +4463,18 @@
         const isOk = currentOpts.every((o, oi) => o.isCorrect === sel.has(oi));
         ex.answered = true;
         ex.lastOk = isOk;
+        const firstTry = xpGuard.claim("exam", qIndex);
         if (isOk) {
-          ex.hits++;
-          S.examTotalHits = (S.examTotalHits || 0) + 1;
-          if (window.psychdleAwardXp) window.psychdleAwardXp(25, "Original-Quiz (Mehrfachauswahl)", { correctDelta: 1 });
+          if (firstTry) {
+            ex.hits++;
+            S.examTotalHits = (S.examTotalHits || 0) + 1;
+            if (window.psychdleAwardXp) window.psychdleAwardXp(25, "Original-Quiz (Mehrfachauswahl)", { correctDelta: 1 });
+          } else {
+            suppressFallbackXp();
+          }
         } else {
-          ex.errors.push(ex.queue[ex.idx]);
+          if (firstTry) ex.errors.push(ex.queue[ex.idx]);
+          suppressFallbackXp();
         }
         saveS(); renderExam();
       };
@@ -4407,12 +4493,18 @@
         const isOk = matchData.rows.every(r => mSel[r.idx] === r.right);
         ex.answered = true;
         ex.lastOk = isOk;
+        const firstTry = xpGuard.claim("exam", qIndex);
         if (isOk) {
-          ex.hits++;
-          S.examTotalHits = (S.examTotalHits || 0) + 1;
-          if (window.psychdleAwardXp) window.psychdleAwardXp(30, "Original-Quiz (Zuordnung)", { correctDelta: 1 });
+          if (firstTry) {
+            ex.hits++;
+            S.examTotalHits = (S.examTotalHits || 0) + 1;
+            if (window.psychdleAwardXp) window.psychdleAwardXp(30, "Original-Quiz (Zuordnung)", { correctDelta: 1 });
+          } else {
+            suppressFallbackXp();
+          }
         } else {
-          ex.errors.push(ex.queue[ex.idx]);
+          if (firstTry) ex.errors.push(ex.queue[ex.idx]);
+          suppressFallbackXp();
         }
         saveS(); renderExam();
       };
@@ -4430,12 +4522,18 @@
         const isOk = q.gaps.every((g, gi) => cSel[gi] === g.answer);
         ex.answered = true;
         ex.lastOk = isOk;
+        const firstTry = xpGuard.claim("exam", qIndex);
         if (isOk) {
-          ex.hits++;
-          S.examTotalHits = (S.examTotalHits || 0) + 1;
-          if (window.psychdleAwardXp) window.psychdleAwardXp(25, "Original-Quiz (Lückentext)", { correctDelta: 1 });
+          if (firstTry) {
+            ex.hits++;
+            S.examTotalHits = (S.examTotalHits || 0) + 1;
+            if (window.psychdleAwardXp) window.psychdleAwardXp(25, "Original-Quiz (Lückentext)", { correctDelta: 1 });
+          } else {
+            suppressFallbackXp();
+          }
         } else {
-          ex.errors.push(ex.queue[ex.idx]);
+          if (firstTry) ex.errors.push(ex.queue[ex.idx]);
+          suppressFallbackXp();
         }
         saveS(); renderExam();
       };
@@ -4451,10 +4549,12 @@
     const rs = document.getElementById("ex-rs"); if (rs) rs.onclick = () => resetExam(S.exam.cat);
   }
   function resetExam(cat) {
+    xpGuard.resetScope("exam");
     const q = shuffle(EXAM_QS.map((x, i) => ({ x, i })).filter(o => cat === "Alle" || o.x.cat === cat).map(o => o.i));
     S.exam = { version: "el1_v2", cat, queue: q, idx: 0, hits: 0, errors: [], answered: false, chosen: null, multiChosen: [], matchSel: {}, clozeSel: {}, lastOk: false, showHint: false, shuffledOpts: {} }; saveS(); renderExam();
   }
   function repeatExamErr() {
+    xpGuard.resetScope("exam");
     const errs = shuffle([...new Set(S.exam.errors)]); if (!errs.length) return;
     S.exam = { version: "el1_v2", cat: S.exam.cat, queue: errs, idx: 0, hits: 0, errors: [], answered: false, chosen: null, multiChosen: [], matchSel: {}, clozeSel: {}, lastOk: false, showHint: false, shuffledOpts: {} }; saveS(); renderExam();
   }

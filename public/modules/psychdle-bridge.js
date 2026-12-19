@@ -21,6 +21,22 @@
     isPreviewMode = new URLSearchParams(window.location.search).get('preview') === '1';
   } catch (e) {}
 
+  // Synchronous anti-flash boot cloak: keeps body invisible on matching #F8FAFC canvas until
+  // zhaw-theme.css, target tab, target sub-tab, and viewport stage sizing have all finished.
+  var themeCssLoaded = false;
+  var bootRevealed = false;
+  try {
+    if (document.documentElement) {
+      document.documentElement.classList.add('zhaw-booting');
+      var bootStyle = document.createElement('style');
+      bootStyle.id = 'zhaw-boot-cloak';
+      bootStyle.textContent =
+        'html.zhaw-booting{background:#F8FAFC!important;}' +
+        'html.zhaw-booting body{opacity:0!important;background:#F8FAFC!important;}';
+      (document.head || document.documentElement).appendChild(bootStyle);
+    }
+  } catch (e) {}
+
   var CANONICAL_KEY = 'psychdle_canonical_state_' + moduleId;
 
   var KNOWN_KEYS = {
@@ -121,6 +137,45 @@
       correctDelta: Math.max(0, Math.round(Number(opts.correctDelta) || 0)),
       casesDelta: Math.max(0, Math.round(Number(opts.casesDelta) || 0))
     });
+  };
+
+  // Explicitly suppress parent fallback localStorage-diff XP when an answer is corrected/retried for 0 XP
+  window.psychdleSuppressFallbackXp = function () {
+    if (isPreviewMode) return;
+    postToParent({
+      type: 'PSYCHDLE_AWARD_XP',
+      moduleId: moduleId,
+      xp: 0,
+      reason: '',
+      correctDelta: 0,
+      casesDelta: 0
+    });
+  };
+
+  // Per-round XP attempt guard: blocks XP on immediate retry/correction within the same round,
+  // while resetting cleanly on new rounds/resets so returning later after learning awards full XP.
+  window.psychdleCreateGuard = function () {
+    var map = Object.create(null);
+    return {
+      claim: function (scope, key) {
+        var k = String(scope) + '::' + String(key);
+        if (map[k]) return false;
+        map[k] = true;
+        return true;
+      },
+      has: function (scope, key) {
+        return !!map[String(scope) + '::' + String(key)];
+      },
+      resetScope: function (scope) {
+        var prefix = String(scope) + '::';
+        Object.keys(map).forEach(function (k) {
+          if (k.indexOf(prefix) === 0) delete map[k];
+        });
+      },
+      resetAll: function () {
+        map = Object.create(null);
+      }
+    };
   };
 
   // Fisher-Yates in-place shuffle ensuring the first element changes when length > 1
@@ -288,20 +343,19 @@
           if (!isActiveSubBtn(hoistedSubButtons[subIndex])) {
             hoistedSubButtons[subIndex].click();
             window.scrollTo({ top: 0, behavior: 'instant' });
-            window.setTimeout(function () {
-              syncSubTabs(true);
-            }, 30);
+            syncSubTabs(true);
           }
         }
       }
-      window.setTimeout(applyRequestedSub, 30);
-      window.setTimeout(function () {
-        if (!subApplied && typeof subIndex === 'number' && subIndex >= 0) {
-          applyRequestedSub();
-        } else {
-          syncSubTabs(false);
-        }
-      }, 150);
+      // Try synchronously first so sub-tab 0 never flashes before the requested sub-tab
+      applyRequestedSub();
+      if (!subApplied && typeof subIndex === 'number' && subIndex >= 0) {
+        window.setTimeout(applyRequestedSub, 25);
+        window.setTimeout(function () {
+          if (!subApplied) applyRequestedSub();
+          else syncSubTabs(false);
+        }, 120);
+      }
     } catch (e) {}
   }
 
@@ -478,7 +532,7 @@
     'wheel',
     function () {
       var now = Date.now();
-      if (now - lastIframeScrollSent < 120) return;
+      if (now - lastIframeScrollSent < 500) return;
       lastIframeScrollSent = now;
       notifyParentIframePointer('wheel');
     },
@@ -488,7 +542,7 @@
     'scroll',
     function () {
       var now = Date.now();
-      if (now - lastIframeScrollSent < 120) return;
+      if (now - lastIframeScrollSent < 500) return;
       lastIframeScrollSent = now;
       notifyParentIframePointer('scroll');
     },
@@ -498,16 +552,18 @@
     'touchmove',
     function () {
       var now = Date.now();
-      if (now - lastIframeScrollSent < 120) return;
+      if (now - lastIframeScrollSent < 500) return;
       lastIframeScrollSent = now;
       notifyParentIframePointer('touchmove');
     },
     { passive: true, capture: true }
   );
 
-  // 3. Inject unified ZHAW fonts & shared stylesheet
+  // 3. Inject unified ZHAW fonts & shared stylesheet as early as possible
+  var stylesInjected = false;
   function injectUnifiedStyles() {
-    if (!document.head) return;
+    if (stylesInjected || !document.head) return;
+    stylesInjected = true;
 
     var fontLink = document.createElement('link');
     fontLink.rel = 'stylesheet';
@@ -517,9 +573,242 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=8';
+    themeLink.href = '/modules/zhaw-theme.css?v=10';
+    themeLink.onload = function () {
+      themeCssLoaded = true;
+    };
+    themeLink.onerror = function () {
+      themeCssLoaded = true;
+    };
     document.head.appendChild(themeLink);
   }
+  injectUnifiedStyles();
+
+  // 3b. Dynamic Screen-Format Detection, Full-Viewport Stage Sizing & Radial Mindmap Geometry Engine
+  window.zhawMindmapLayout = function (opts) {
+    opts = opts || {};
+    var minVw = opts.minVw || 1040;
+    var vh = opts.vh || 700;
+    var hubRatioX = opts.hubRatioX || 0.72;
+    var hubRatioY = opts.hubRatioY || 0.67;
+    var marginX = opts.marginX || 42;
+    var marginY = opts.marginY || 34;
+    var maxPillW = opts.maxPillW || 210;
+
+    var docW = Math.max(320, document.documentElement.clientWidth || window.innerWidth || 1280);
+    var docH = Math.max(420, document.documentElement.clientHeight || window.innerHeight || 800);
+    var padX = docW < 640 ? 36 : 84;
+    var reservedY = docW < 640 ? 190 : 185;
+    var availW = Math.max(300, docW - padX);
+    var availH = Math.max(380, docH - reservedY);
+    var rawAr = availW / availH;
+    var ar = Math.max(1.18, Math.min(2.45, rawAr));
+
+    var vw = Math.max(minVw, Math.round(vh * ar));
+    var cx = Math.round(vw / 2);
+    var cy = Math.round(vh / 2);
+    var rxLeaf = Math.max(260, Math.round(cx - marginX));
+    var ryLeaf = Math.max(210, Math.round(cy - marginY));
+    var rxHub = Math.min(Math.round(rxLeaf * hubRatioX), Math.round(cx - maxPillW / 2 - 20));
+    var ryHub = Math.round(ryLeaf * hubRatioY);
+
+    return {
+      vw: vw,
+      vh: vh,
+      cx: cx,
+      cy: cy,
+      rxHub: rxHub,
+      ryHub: ryHub,
+      rxLeaf: rxLeaf,
+      ryLeaf: ryLeaf,
+      isCompact: docW < 640,
+      ar: ar,
+    };
+  };
+
+  function setCssVarIfChanged(el, prop, val) {
+    if (!el) return;
+    if (el.style.getPropertyValue(prop) !== val) {
+      el.style.setProperty(prop, val);
+    }
+  }
+
+  function removeCssVarIfSet(el, prop) {
+    if (!el) return;
+    if (el.style.getPropertyValue(prop)) {
+      el.style.removeProperty(prop);
+    }
+  }
+
+  var lastViewportSig = '';
+  function syncViewportStage() {
+    if (!document.documentElement || !document.body) return;
+    var vwPx = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
+    var vhPx = Math.max(360, window.innerHeight || document.documentElement.clientHeight || 800);
+    var screenClass =
+      vwPx < 640 ? 'mobile' : vwPx < 1024 ? 'tablet' : vwPx < 1680 ? 'laptop' : vwPx < 2240 ? 'desktop' : 'ultrawide';
+    if (document.documentElement.getAttribute('data-zhaw-screen') !== screenClass) {
+      document.documentElement.setAttribute('data-zhaw-screen', screenClass);
+    }
+
+    // Shared viewport-locked height for split-pane diagnostic & case labs (always fits cleanly inside 100dvh)
+    var fdTargetH = Math.max(420, Math.round(vhPx - 24)) + 'px';
+    setCssVarIfChanged(document.documentElement, '--zhaw-fd-h', fdTargetH);
+    setCssVarIfChanged(document.documentElement, '--zhaw-lab-h', fdTargetH);
+
+    // KVTdle Fall-Nachweis-Labor exact remaining height
+    var kvtCaseLayout = document.querySelector('#view-cases .case-layout');
+    if (kvtCaseLayout && kvtCaseLayout.offsetParent !== null && vwPx >= 1021) {
+      var kvtTop = Math.max(0, Math.round(kvtCaseLayout.getBoundingClientRect().top));
+      var kvtH = Math.max(400, Math.round(vhPx - kvtTop - 16)) + 'px';
+      setCssVarIfChanged(document.documentElement, '--zhaw-kvt-case-h', kvtH);
+    }
+
+    // 1. Identify and size all visible Radial Mindmap SVGs & enclosing cards (idempotent)
+    var activeMmCards = new Set();
+    var mmSvgs = document.querySelectorAll(
+      'svg[data-zhaw-mindmap="1"], svg.mindmap-svg, svg#mindmap-svg, svg[onmouseleave*="MmHoverClearNow"]'
+    );
+    var hasVisibleMindmap = false;
+    for (var m = 0; m < mmSvgs.length; m++) {
+      var svg = mmSvgs[m];
+      if (svg.getAttribute('data-zhaw-mindmap') !== '1') {
+        svg.setAttribute('data-zhaw-mindmap', '1');
+      }
+      var svgBox = svg.getBoundingClientRect();
+      if (svgBox.width < 10 && (!svg.parentElement || svg.parentElement.offsetParent === null)) continue;
+      hasVisibleMindmap = true;
+      var mmCard = svg.closest('.card, .panel, .mindmap-wrap, .mm-wrap, .mindmap-canvas, div.bg-white');
+      if (mmCard && mmCard.offsetParent !== null) {
+        activeMmCards.add(mmCard);
+        if (mmCard.getAttribute('data-zhaw-mm-card') !== '1') {
+          mmCard.setAttribute('data-zhaw-mm-card', '1');
+        }
+        if (vwPx >= 640) {
+          var mmRect = mmCard.getBoundingClientRect();
+          var mmTop = Math.max(0, Math.round(mmRect.top + (window.scrollY || 0)));
+          var cardAvailH = Math.max(400, Math.round(vhPx - Math.min(mmTop, 220) - 16));
+          setCssVarIfChanged(mmCard, '--zhaw-mm-card-h', cardAvailH + 'px');
+        } else {
+          removeCssVarIfSet(mmCard, '--zhaw-mm-card-h');
+        }
+      }
+    }
+
+    var prevMmCards = document.querySelectorAll('[data-zhaw-mm-card="1"]');
+    for (var p = 0; p < prevMmCards.length; p++) {
+      if (!activeMmCards.has(prevMmCards[p])) {
+        prevMmCards[p].removeAttribute('data-zhaw-mm-card');
+        removeCssVarIfSet(prevMmCards[p], '--zhaw-mm-card-h');
+      }
+    }
+
+    // 2. Single-Card Interactive Exercise Stage Fill (strictly bounded to viewport, idempotent — no DOM thrash)
+    var nextStageCard = null;
+    var nextStageH = '';
+    var nextIsSplitStage = false;
+
+    if (vwPx >= 768 && !hasVisibleMindmap) {
+      var candidates = document.querySelectorAll(
+        'main .card, main .panel, main .ex-card, main .check-card, main .view-sec:not(.hidden) .bg-white.rounded-2xl, .wrap .card, .app-main .card, .app-main .ex-card, .app-main .check-card, .container .panel'
+      );
+      var stageCards = [];
+      for (var c = 0; c < candidates.length; c++) {
+        var el = candidates[c];
+        if (el.offsetParent === null) continue;
+        if (el.getAttribute('data-zhaw-mm-card') === '1') continue;
+        if (el.style && el.style.textAlign === 'center') continue;
+        // Skip nested cards inside another card or multi-column grid/lab layouts
+        if (
+          el.parentElement &&
+          el.parentElement.closest(
+            '.card, .panel, .ex-card, .check-card, .kachel-grid, .concept-grid, .grid-blocks, .grid-2, .g2, .g3, .g5, .g12, .lab-grid, .case-layout, .studio-grid, .fd-grid, .fd-dd-grid, .ifd-wrap, .compare-grid, .wandel-grid'
+          )
+        ) {
+          continue;
+        }
+        // Skip free-diagnosis / free-befund header cards that sit above a split-pane workbench
+        if (el.querySelector('#fa-save, #fd-save')) continue;
+        // Only promote cards that contain real interactive exercise content (not tiny top filter/mode bars)
+        var hasExerciseContent = Boolean(
+          el.querySelector(
+            '.zhaw-task-nav-bar, .opt, .ex-opt, .choice-btn, .option-btn, textarea, .code-prev, .lboard, .conn-board, .match-board, .dzone, [data-cz], [data-iz], [data-sz], .sort-buckets, .pbar, .progress-bar, .zhaw-action-bar, .zhaw-game-source-bar, .ex-footer'
+          )
+        );
+        if (!hasExerciseContent) continue;
+        stageCards.push(el);
+      }
+
+      if (stageCards.length === 1) {
+        var stageCard = stageCards[0];
+        var stRect = stageCard.getBoundingClientRect();
+        // Use document-relative top so scrolling never shrinks the locked card height
+        var docTop = Math.max(0, Math.round(stRect.top + (window.scrollY || 0)));
+        var availStageH = Math.round(vhPx - docTop - 14);
+        if (availStageH >= 380) {
+          nextStageCard = stageCard;
+          nextStageH = availStageH + 'px';
+          nextIsSplitStage = Boolean(
+            stageCard.querySelector('#case-body .case-layout, .lab-grid')
+          );
+        }
+      }
+    }
+
+    // Reconcile stage card attributes ONLY when changed (prevents layout thrashing & scroll jank)
+    var prevStages = document.querySelectorAll('[data-zhaw-stage-card="1"]');
+    for (var s = 0; s < prevStages.length; s++) {
+      if (prevStages[s] !== nextStageCard) {
+        prevStages[s].removeAttribute('data-zhaw-stage-card');
+        prevStages[s].removeAttribute('data-zhaw-split-stage');
+        removeCssVarIfSet(prevStages[s], '--zhaw-stage-h');
+      }
+    }
+
+    if (nextStageCard) {
+      if (nextStageCard.getAttribute('data-zhaw-stage-card') !== '1') {
+        nextStageCard.setAttribute('data-zhaw-stage-card', '1');
+      }
+      if (nextIsSplitStage) {
+        if (nextStageCard.getAttribute('data-zhaw-split-stage') !== '1') {
+          nextStageCard.setAttribute('data-zhaw-split-stage', '1');
+        }
+      } else if (nextStageCard.hasAttribute('data-zhaw-split-stage')) {
+        nextStageCard.removeAttribute('data-zhaw-split-stage');
+      }
+      setCssVarIfChanged(nextStageCard, '--zhaw-stage-h', nextStageH);
+      if (document.documentElement.getAttribute('data-zhaw-locked-stage') !== '1') {
+        document.documentElement.setAttribute('data-zhaw-locked-stage', '1');
+      }
+    } else if (hasVisibleMindmap && vwPx >= 640) {
+      if (document.documentElement.getAttribute('data-zhaw-locked-stage') !== '1') {
+        document.documentElement.setAttribute('data-zhaw-locked-stage', '1');
+      }
+    } else if (document.documentElement.hasAttribute('data-zhaw-locked-stage')) {
+      document.documentElement.removeAttribute('data-zhaw-locked-stage');
+    }
+  }
+
+  var mmResizeTimer = null;
+  function handleViewportResize() {
+    syncViewportStage();
+    if (mmResizeTimer) window.clearTimeout(mmResizeTimer);
+    mmResizeTimer = window.setTimeout(function () {
+      var vwPx = Math.max(320, window.innerWidth || 1280);
+      var vhPx = Math.max(360, window.innerHeight || 800);
+      var sig = Math.round(vwPx / 48) + 'x' + Math.round(vhPx / 48);
+      if (sig !== lastViewportSig) {
+        lastViewportSig = sig;
+        if (typeof window.__zhawOnMindmapResize === 'function') {
+          try {
+            window.__zhawOnMindmapResize();
+          } catch (e) {}
+        }
+      }
+      syncViewportStage();
+    }, 150);
+  }
+  window.addEventListener('resize', handleViewportResize, { passive: true });
 
   // 4. Unified Control Normalization (Consistent labels & spatial order across ALL modules)
   var isNormalizing = false;
@@ -703,6 +992,14 @@
   }
 
   function findContextRoot(el) {
+    if (
+      el &&
+      (el.id === 't5-body' ||
+        el.id === 't4-body' ||
+        (el.classList && el.classList.contains('ifd-wrap')))
+    ) {
+      return el;
+    }
     var cur = el;
     var best = null;
     while (cur && cur !== document.body && cur !== document.documentElement) {
@@ -714,7 +1011,8 @@
           cur.classList.contains('panel') ||
           cur.classList.contains('bg-white') ||
           cur.classList.contains('kachel-card') ||
-          cur.classList.contains('mm-card'))
+          cur.classList.contains('mm-card') ||
+          cur.classList.contains('ifd-wrap'))
       ) {
         best = cur;
         if ((cur.textContent || '').trim().length >= 90) {
@@ -812,12 +1110,24 @@
         }
       }
 
-      // 2. Sort game cards & target category buckets
-      var sortCards = root.querySelectorAll('.sort-card, .sort-item, [data-sort-id], [data-card-id]');
+      // 2. Sort & drag-and-drop game cards (including unplaced pool cards and already-placed items in buckets)
+      var sortCards = root.querySelectorAll(
+        '.sort-card, .sort-item, .dcard, [data-sort-id], [data-card-id], [data-cc], [data-ic], [data-sc], [data-cz] .bld, [data-iz] .bg-white, [data-sz] .bg-white'
+      );
       for (var sc = 0; sc < sortCards.length; sc++) {
         if (!isBranchVisible(sortCards[sc])) continue;
         var sLabel = extractItemLabel(sortCards[sc]);
-        if (sLabel.length <= 72) pushTerm(sLabel);
+        if (sLabel.length <= 84) pushTerm(sLabel);
+      }
+
+      // 2b. Active locked/selected diagnoses & symptoms in Free Diagnosis / Free Befund / Voll-Diagnostik workbenches
+      var diagChips = root.querySelectorAll(
+        '.lab-chip, .fd-code, .ifd-code, [data-fdlock], #fa-sel-scroll .font-bold'
+      );
+      for (var dc = 0; dc < diagChips.length && terms.length < MAX_TERMS; dc++) {
+        if (!isBranchVisible(diagChips[dc])) continue;
+        var dLabel = (diagChips[dc].textContent || '').replace(/×$/, '').trim();
+        if (dLabel.length <= 76) pushTerm(dLabel);
       }
 
       // 3. Exact ICD-10 codes (e.g. F32.1, F20.0, F41.1) — skip duplicates if connect board already listed them
@@ -914,9 +1224,9 @@
         }
       }
 
-      // 8. Fallback for Umgekehrt-Modus / vignettes BEFORE checking (extract distinctive domain terms from visible <blockquote>)
+      // 8. Fallback for Umgekehrt-Modus / vignettes / single-choice questions BEFORE checking
       if (!hasConnectBoard && terms.length < 2) {
-        var quotes = root.querySelectorAll('blockquote, .bq');
+        var quotes = root.querySelectorAll('blockquote, .bq, .ex-ctx, .q-text, .prompt-box, .ex-q');
         for (var q = 0; q < quotes.length && terms.length < 8; q++) {
           if (!isBranchVisible(quotes[q])) continue;
           extractKeywordsFromPromptText(quotes[q].textContent || '', pushTerm, 6);
@@ -1093,6 +1403,74 @@
       row.appendChild(createSourceButton(targetCard));
       targetCard.appendChild(row);
     }
+
+    // D. Universal Active Exercise & Tool Coverage:
+    // Catch any interactive game/quiz/sorter/workbench card that lacks both Prüfen/Weiter AND .zhaw-task-nav-bar
+    // (e.g. ICDdle Cluster-Sortierer, ICDdle KP1 Prüfungsfragen Single-Choice pre-answer, ICDdle Freie Diagnose & F00–F99,
+    // AMDPdle ICD-10-Eignung, AMDPdle Freier Befund, AMDPdle Original-Quiz Single-Choice pre-answer, KVTdle Kachel-Studio)
+    var universalCards = document.body.querySelectorAll(
+      'main .card, main .ex-card, main .check-card, main .panel, main .fd-head, main .view-sec:not(.hidden) .bg-white.rounded-2xl, .wrap .card, .wrap .fd-head, .app-main .card, .app-main .ex-card, .app-main .check-card, .container .panel, #t5-body > .bg-white, #t4-body > .bg-white, #t2-body > .bg-white'
+    );
+    for (var u = 0; u < universalCards.length; u++) {
+      var uCard = universalCards[u];
+      if (!isBranchVisible(uCard)) continue;
+      if (uCard.style && uCard.style.textAlign === 'center') continue;
+      // Skip nested cards inside another card, multi-card tile grids, or radial mindmap detail panels (handled by Strategy C)
+      if (
+        uCard.parentElement &&
+        uCard.parentElement.closest(
+          '.card, .ex-card, .check-card, .panel, .kachel-grid, .concept-grid, .grid-blocks, .mm-below, #amdp-mm-below, #icd-mm-below, #kvt-mm-below, #mindmap-detail, #humandle-mm-below, #systemdle-mm-below'
+        )
+      ) {
+        continue;
+      }
+      // Skip radial mindmap canvas cards (Strategy C handles selected nodes cleanly)
+      if (
+        uCard.getAttribute('data-zhaw-mm-card') === '1' ||
+        uCard.querySelector('svg[data-zhaw-mindmap="1"], svg.mindmap-svg, svg#mindmap-svg')
+      ) {
+        continue;
+      }
+
+      // Skip if this card already has any visible source button
+      var uExisting = uCard.querySelectorAll('button[data-zhaw-role="source"]');
+      var uHasVisible = false;
+      for (var ue = 0; ue < uExisting.length; ue++) {
+        if (isBranchVisible(uExisting[ue])) {
+          uHasVisible = true;
+          break;
+        }
+      }
+      if (uHasVisible) continue;
+
+      // Require real interactive game, quiz, sorter, studio, or diagnostic workbench content
+      var isFreeWorkbenchHead =
+        uCard.classList.contains('fd-head') || Boolean(uCard.querySelector('#fa-save'));
+      var hasInteractiveGame =
+        isFreeWorkbenchHead ||
+        Boolean(
+          uCard.querySelector(
+            '[data-cc], [data-cz], [data-ic], [data-iz], [data-sc], [data-sz], .dcard, .dzone, .sort-card, .sort-buckets, .opt, .ex-opt, .mc-opt, .choice-btn, .choice-grid, .studio-grid, .lboard, .conn-board, .match-board, .code-prev, .ex-match-list, textarea'
+          )
+        );
+      if (!hasInteractiveGame) continue;
+
+      // For split-pane diagnostic workbench headers, extract context from the full enclosing workbench (#t5-body / .ifd-wrap / #t4-body)
+      var extractTarget = uCard;
+      if (isFreeWorkbenchHead) {
+        extractTarget =
+          uCard.closest('.ifd-wrap') ||
+          uCard.closest('#t5-body') ||
+          uCard.closest('#t4-body') ||
+          uCard;
+      }
+
+      var uBar = document.createElement('div');
+      uBar.className = 'zhaw-game-source-bar';
+      uBar.setAttribute('data-zhaw-fallback-source', '1');
+      uBar.appendChild(createSourceButton(extractTarget));
+      uCard.appendChild(uBar);
+    }
   }
 
   function normalizeControls() {
@@ -1222,6 +1600,23 @@
     }
   }
 
+  function finishBootReveal() {
+    if (bootRevealed) return;
+    bootRevealed = true;
+    try {
+      syncViewportStage();
+      if (document.documentElement) {
+        document.documentElement.classList.remove('zhaw-booting');
+      }
+      var cloak = document.getElementById('zhaw-boot-cloak');
+      if (cloak && cloak.parentNode) cloak.parentNode.removeChild(cloak);
+    } catch (e) {}
+    postToParent({
+      type: 'PSYCHDLE_BOOT_READY',
+      moduleId: moduleId,
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     injectUnifiedStyles();
 
@@ -1234,12 +1629,13 @@
         ? Math.max(0, parseInt(rawSubParam, 10))
         : null;
 
-    // Wait one microtask so module's own DOMContentLoaded boot finishes first
+    // Wait one tick so module's own DOMContentLoaded boot finishes first (while body is cloaked)
     window.setTimeout(function () {
       hookInternalTabFunctions();
       switchModuleTab(requestedTab, requestedSub);
       normalizeControls();
       syncSubTabs(true);
+      syncViewportStage();
 
       // Observe DOM updates inside the module so dynamically rendered cards & sub-tabs stay synced
       if (typeof MutationObserver !== 'undefined' && document.body) {
@@ -1251,6 +1647,7 @@
             rafScheduled = false;
             normalizeControls();
             syncSubTabs(false);
+            syncViewportStage();
           });
         });
         observer.observe(document.body, {
@@ -1260,7 +1657,26 @@
           attributeFilter: ['class'],
         });
       }
-    }, 30);
+
+      // Reveal once zhaw-theme.css has applied and layout has painted (with hard 240ms safety cap)
+      var waitStart = Date.now();
+      function tryReveal() {
+        if (themeCssLoaded || Date.now() - waitStart >= 240) {
+          normalizeControls();
+          syncSubTabs(true);
+          syncViewportStage();
+          window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(finishBootReveal);
+          });
+          return;
+        }
+        window.setTimeout(tryReveal, 16);
+      }
+      tryReveal();
+    }, 10);
+
+    // Absolute safety net: never leave the page cloaked if anything unexpected happens
+    window.setTimeout(finishBootReveal, 600);
 
     // Emit initial persisted state to parent Hub
     try {

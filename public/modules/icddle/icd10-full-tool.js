@@ -4047,7 +4047,7 @@
         esc(state.amdpSearch) +
         '" placeholder="🔍 AMDP-Merkmal oder Nummer (1–140) suchen (z.B. 48, 104, Früherwachen, 119, Herzklopfen, 131)..." />' +
         "</div>" +
-        '<div id="ifd-crit-scroll" style="width:100%;max-width:100%;max-height:700px;overflow-y:auto;overflow-x:hidden;padding-right:3px;">' +
+        '<div id="ifd-crit-scroll" style="width:100%;max-width:100%;overflow-y:auto;overflow-x:clip;padding-right:4px;">' +
         amdpDomsHtml +
         "</div>";
     }
@@ -4077,7 +4077,7 @@
           '" placeholder="🔍 Symptome, AMDP-Nr./Begriff oder Dauer suchen (z.B. Schlaf, 48, Deprimiert, Angst, 2 Wochen)..." />' +
           "</div>" +
           activeChipsHtml +
-          '<div id="ifd-crit-scroll" style="width:100%;max-width:100%;max-height:760px;overflow-y:auto;overflow-x:hidden;padding-right:3px;">' +
+          '<div id="ifd-crit-scroll" style="width:100%;max-width:100%;overflow-y:auto;overflow-x:clip;padding-right:4px;">' +
           critSectionsHtml +
           "</div>";
 
@@ -4237,7 +4237,7 @@
       (useFamilyView ? famLockedCount : lockedList.length) +
       ")</button>" +
       "</div>" +
-      '<div id="ifd-diag-scroll" style="width:100%;max-width:100%;max-height:760px;overflow-y:auto;overflow-x:hidden;padding-right:4px;">' +
+      '<div id="ifd-diag-scroll" style="width:100%;max-width:100%;overflow-y:auto;overflow-x:clip;padding-right:4px;">' +
       diagListHtml +
       "</div></div>" +
       "</div>" +
