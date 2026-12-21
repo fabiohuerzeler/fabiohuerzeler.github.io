@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=13" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=14" data-module="icddle"></script>
   <script src="/modules/icddle/lab60-data.js?v=2"></script>
   <script src="/modules/icddle/exam61-data.js"></script>
   <script src="/modules/icddle/data/icd10-full-f00-f19.js"></script>
@@ -2129,7 +2129,8 @@
   function rT1Ck() {
     if (!S.ck.dir) S.ck.dir = "fwd";
     if (!S.ck.q.length) { S.ck.q=mkCkQ(S.ck.blk); S.ck.i=0; S.ck.r=1; saveS(); }
-    const b=document.getElementById("t1b"), c=S.ck, tot=c.q.length, isRev=c.dir==="rev";
+    const b=document.getElementById("t1b"), c=S.ck, tot=c.q.length, isRev=c.dir==="rev", isCloze=c.dir==="cloze";
+    if (!Array.isArray(c.clozeVals)) c.clozeVals = [];
     const rev = ITEMS.filter(d => (c.blk==="all"||String(d.block)===c.blk) && S.st[d.id]!=="sicher").map(d => d.id);
     const bar = `<div class="card" style="max-width:780px;margin:0 auto 14px;display:flex;flex-direction:column;gap:10px;">
       <div class="bet">
@@ -2139,8 +2140,9 @@
       <div class="bet" style="padding-top:9px;border-top:1px solid var(--bd);">
         <span class="tx-xs bld mut">Abfragerichtung:</span>
         <div class="row" style="gap:6px;">
-          <button type="button" data-ckdir="fwd" style="padding:6px 12px;border-radius:10px;font-size:0.76rem;font-weight:700;cursor:pointer;border:1px solid ${!isRev?"#005A9C":"#CBD5E1"};background:${!isRev?"#005A9C":"#F8FAFC"};color:${!isRev?"#FFFFFF":"#475569"};">📝 Diagnose → Kriterien</button>
+          <button type="button" data-ckdir="fwd" style="padding:6px 12px;border-radius:10px;font-size:0.76rem;font-weight:700;cursor:pointer;border:1px solid ${!isRev&&!isCloze?"#005A9C":"#CBD5E1"};background:${!isRev&&!isCloze?"#005A9C":"#F8FAFC"};color:${!isRev&&!isCloze?"#FFFFFF":"#475569"};">📝 Diagnose → Kriterien</button>
           <button type="button" data-ckdir="rev" style="padding:6px 12px;border-radius:10px;font-size:0.76rem;font-weight:700;cursor:pointer;border:1px solid ${isRev?"#005A9C":"#CBD5E1"};background:${isRev?"#005A9C":"#F8FAFC"};color:${isRev?"#FFFFFF":"#475569"};">🔄 Kriterien → Diagnose</button>
+          <button type="button" data-ckdir="cloze" style="padding:6px 12px;border-radius:10px;font-size:0.76rem;font-weight:700;cursor:pointer;border:1px solid ${isCloze?"#005A9C":"#CBD5E1"};background:${isCloze?"#005A9C":"#F8FAFC"};color:${isCloze?"#FFFFFF":"#475569"};">🧩 Lückentext</button>
         </div>
       </div>
     </div>`;
@@ -2151,12 +2153,22 @@
         <p class="tx-sm mut mt2 mb3">Noch nicht sicher: <strong>${rev.length}</strong></p>
         <div class="row" style="justify-content:center;">${rev.length?`<button id="ck-r2" class="btn btn-p">🔁 Unsichere &amp; Wdh. repetieren (${rev.length})</button>`:""}<button id="ck-a2" class="btn">↺ Neu starten</button></div></div>`;
       bindCkBar(b, rev);
-      const r2=document.getElementById("ck-r2"); if (r2) r2.onclick=()=>{ xpGuard.resetScope("ck"); S.ck={...c,q:shuf(rev),i:0,r:c.r+1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); };
-      document.getElementById("ck-a2").onclick=()=>{ xpGuard.resetScope("ck"); S.ck={...c,q:mkCkQ(c.blk),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); };
+      const r2=document.getElementById("ck-r2"); if (r2) r2.onclick=()=>{ xpGuard.resetScope("ck"); S.ck={...c,q:shuf(rev),i:0,r:c.r+1,inp:"",clozeVals:[],clozeRes:null,done:false,auto:null,tip:false}; saveS(); rT1Ck(); };
+      document.getElementById("ck-a2").onclick=()=>{ xpGuard.resetScope("ck"); S.ck={...c,q:mkCkQ(c.blk),i:0,r:1,inp:"",clozeVals:[],clozeRes:null,done:false,auto:null,tip:false}; saveS(); rT1Ck(); };
       return;
     }
 
     const d=IMAP[c.q[c.i]], g=GMAP[d.groupId];
+    let clozeSpec = null;
+    if (isCloze && window.zhawCloze) {
+      const ckSecs = [{ text: d.summary, optional: false }];
+      if (d.time && !/nur erscheinungsbild/i.test(d.time)) {
+        ckSecs.push({ label: "Zeitkriterium", text: d.time, optional: true });
+      }
+      clozeSpec = window.zhawCloze.build(ckSecs, d.kw);
+    }
+    const clozeRes = isCloze && c.done && clozeSpec ? (c.clozeRes || window.zhawCloze.grade(clozeSpec, c.clozeVals)) : null;
+
     let res = "";
     if (c.done) {
       const st=S.st[d.id]||c.auto;
@@ -2175,6 +2187,12 @@
             <p class="tx-xs" style="color:#334155;line-height:1.5;margin:4px 0 0;">${d.summary}</p>
             <p class="tx-xs mt2" style="color:#3730A3;"><strong>ICD-11:</strong> ${d.icd11}</p>
           </div>
+          <div class="bet"><div class="row"><span class="tx-xs bld mut">Anpassen:</span>${[["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([v,l])=>`<button data-ov="${v}" class="btn btn-sm ${st===v?"btn-p":""}">${l}</button>`).join("")}</div><button id="ck-nx" class="btn btn-p">Weiter →</button></div>
+        </div>`;
+      } else if (isCloze && clozeRes) {
+        res = `<div class="mt3" style="background:${bg};border:1.5px solid ${bd};border-radius:12px;padding:14px;">
+          <div class="bet mb2"><strong class="tx-sm">Einstufung: ${st==="sicher"?"Sicher ✅":st==="unsicher"?"Unsicher ⚠️":"Wiederholen 🔁"}</strong><span class="bdg b-tm">⏱️ ${d.time}</span></div>
+          <div class="tx-xs mb2"><strong>Erkannt (${clozeRes.hits}/${clozeRes.total}):</strong> ${clozeRes.hitLabels.join(", ")||"keine"} · <strong>Fehlend:</strong> ${clozeRes.missLabels.join(", ")||"—"}</div>
           <div class="bet"><div class="row"><span class="tx-xs bld mut">Anpassen:</span>${[["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([v,l])=>`<button data-ov="${v}" class="btn btn-sm ${st===v?"btn-p":""}">${l}</button>`).join("")}</div><button id="ck-nx" class="btn btn-p">Weiter →</button></div>
         </div>`;
       } else {
@@ -2197,6 +2215,11 @@
         ${!c.done?`<button id="ck-go" class="btn btn-p" style="white-space:nowrap;">✓ Prüfen</button>`:""}
       </div>
       ${c.done?res:""}
+    ` : isCloze && clozeSpec ? `
+      <div style="text-align:center;margin-bottom:12px;">${lbdg(d.level)}<h2 class="bld mt2" style="font-size:1.35rem;">${d.code} · ${d.name}</h2>
+        <div class="mt2">${c.tip?`<span class="bdg b-tm">💡 Anfangsbuchstaben aktiv</span>`:`<button id="ck-tp" class="btn btn-sm">💡 Anfangsbuchstaben anzeigen</button>`}</div></div>
+      ${window.zhawCloze.render(clozeSpec, c.clozeVals, c.done, clozeRes, { showInitials: !!c.tip })}
+      ${!c.done?`<div class="bet mt3"><span class="tx-xs mut">Fülle alle ${clozeSpec.total} Lücken aus (Enter springt weiter).</span><button id="ck-go" class="btn btn-p">✓ Prüfen</button></div>`:res}
     ` : `
       <div style="text-align:center;margin-bottom:14px;">${lbdg(d.level)}<h2 class="bld mt2" style="font-size:1.35rem;">${d.code} · ${d.name}</h2>
         <div class="mt2">${c.tip?`<span class="bdg b-tm">Tipp: ${d.time}</span>`:`<button id="ck-tp" class="btn btn-sm">💡 Zeitkriterium anzeigen</button>`}</div></div>
@@ -2206,37 +2229,57 @@
 
     b.innerHTML = bar + `<div class="card" style="max-width:780px;margin:0 auto;">
       ${window.zhawTaskNav({ prevId: "ck-prev", skipId: "ck-skip", shuffleId: "ck-shuf", canPrev: c.i > 0, canSkip: c.i < tot - 1, canShuffle: tot > 1, label: `${c.i+1} / ${tot}` })}
-      <div class="bet tx-xs bld mut mb2"><span>Durchgang ${c.r} · ${c.i+1} / ${tot}</span><span>${isRev ? `Block ${d.block} · Umgekehrt-Modus` : `Block ${d.block} · ${g.short}`}</span></div>
+      <div class="bet tx-xs bld mut mb2"><span>Durchgang ${c.r} · ${c.i+1} / ${tot}</span><span>${isRev ? `Block ${d.block} · Umgekehrt-Modus` : isCloze ? `Block ${d.block} · ${g.short} · Lückentext` : `Block ${d.block} · ${g.short}`}</span></div>
       <div class="pbar mb3"><div class="pfill" style="width:${Math.round(c.i/tot*100)}%"></div></div>
       ${promptHtml}
     </div>`;
     bindCkBar(b, rev);
-    const ckPrev=document.getElementById("ck-prev"); if (ckPrev) ckPrev.onclick=()=>{ if (c.i>0) { c.i--; c.inp=""; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); } };
-    const ckSkip=document.getElementById("ck-skip"); if (ckSkip) ckSkip.onclick=()=>{ if (c.i<tot-1) { c.i++; c.inp=""; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); } };
-    const ckShuf=document.getElementById("ck-shuf"); if (ckShuf) ckShuf.onclick=()=>{ const cur=c.q[c.i]; c.q=window.zhawShuffleInPlace?window.zhawShuffleInPlace(c.q.slice(),cur):shuf(c.q); c.i=0; c.inp=""; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); toast("Reihenfolge gemischt 🔀"); };
+    const ckPrev=document.getElementById("ck-prev"); if (ckPrev) ckPrev.onclick=()=>{ if (c.i>0) { c.i--; c.inp=""; c.clozeVals=[]; c.clozeRes=null; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); } };
+    const ckSkip=document.getElementById("ck-skip"); if (ckSkip) ckSkip.onclick=()=>{ if (c.i<tot-1) { c.i++; c.inp=""; c.clozeVals=[]; c.clozeRes=null; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); } };
+    const ckShuf=document.getElementById("ck-shuf"); if (ckShuf) ckShuf.onclick=()=>{ const cur=c.q[c.i]; c.q=window.zhawShuffleInPlace?window.zhawShuffleInPlace(c.q.slice(),cur):shuf(c.q); c.i=0; c.inp=""; c.clozeVals=[]; c.clozeRes=null; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); toast("Reihenfolge gemischt 🔀"); };
     const tp=document.getElementById("ck-tp"); if (tp) tp.onclick=()=>{ c.tip=true; saveS(); rT1Ck(); };
-    const ta=document.getElementById("ck-in");
-    if (ta&&!c.done) {
-      ta.focus();
-      ta.oninput=e=>{ c.inp=e.target.value; };
-      ta.onkeydown=e=>{
-        if (isRev && e.key==="Enter") { e.preventDefault(); evalCkRev(d); }
-        else if (!isRev && e.key==="Enter" && (e.ctrlKey||e.metaKey)) evalCk(d);
-      };
+    if (isCloze && clozeSpec && !c.done) {
+      window.zhawCloze.bind(b, c.clozeVals, null, () => evalCkCloze(d, clozeSpec), { autofocus: true });
+    } else {
+      const ta=document.getElementById("ck-in");
+      if (ta&&!c.done) {
+        ta.focus();
+        ta.oninput=e=>{ c.inp=e.target.value; };
+        ta.onkeydown=e=>{
+          if (isRev && e.key==="Enter") { e.preventDefault(); evalCkRev(d); }
+          else if (!isRev && e.key==="Enter" && (e.ctrlKey||e.metaKey)) evalCk(d);
+        };
+      }
     }
-    const go=document.getElementById("ck-go"); if (go) go.onclick=()=> isRev ? evalCkRev(d) : evalCk(d);
+    const go=document.getElementById("ck-go"); if (go) go.onclick=()=> isRev ? evalCkRev(d) : isCloze ? evalCkCloze(d, clozeSpec) : evalCk(d);
     b.querySelectorAll("[data-ov]").forEach(x=>x.onclick=()=>{ suppressFallbackXp(); setSt(d.id,x.dataset.ov); rT1Ck(); });
-    const nx=document.getElementById("ck-nx"); if (nx) nx.onclick=()=>{ c.i++; c.inp=""; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); };
+    const nx=document.getElementById("ck-nx"); if (nx) nx.onclick=()=>{ c.i++; c.inp=""; c.clozeVals=[]; c.clozeRes=null; c.done=false; c.auto=null; c.tip=false; saveS(); rT1Ck(); };
   }
   function bindCkBar(b, rev) {
-    b.querySelectorAll("[data-cb]").forEach(x=>x.onclick=()=>{ xpGuard.resetScope("ck"); S.ck={blk:x.dataset.cb,dir:S.ck.dir||"fwd",q:mkCkQ(x.dataset.cb),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); });
+    b.querySelectorAll("[data-cb]").forEach(x=>x.onclick=()=>{ xpGuard.resetScope("ck"); S.ck={blk:x.dataset.cb,dir:S.ck.dir||"fwd",q:mkCkQ(x.dataset.cb),i:0,r:1,inp:"",clozeVals:[],clozeRes:null,done:false,auto:null,tip:false}; saveS(); rT1Ck(); });
     b.querySelectorAll("[data-ckdir]").forEach(x=>x.onclick=()=>{
       if (S.ck.dir === x.dataset.ckdir) return;
-      S.ck={...S.ck,dir:x.dataset.ckdir,inp:"",done:false,auto:null,tip:false};
+      S.ck={...S.ck,dir:x.dataset.ckdir,inp:"",clozeVals:[],clozeRes:null,done:false,auto:null,tip:false};
       saveS(); rT1Ck();
     });
-    const rn=document.getElementById("ck-rn"); if (rn) rn.onclick=()=>{ xpGuard.resetScope("ck"); S.ck={...S.ck,q:shuf(rev),i:0,r:S.ck.r+1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); };
-    const rs=document.getElementById("ck-rs"); if (rs) rs.onclick=()=>ask("Kriterien-Check zurücksetzen?","Auswahl wird neu gemischt.",()=>{ xpGuard.resetScope("ck"); S.ck={...S.ck,q:mkCkQ(S.ck.blk),i:0,r:1,inp:"",done:false,auto:null,tip:false}; saveS(); rT1Ck(); });
+    const rn=document.getElementById("ck-rn"); if (rn) rn.onclick=()=>{ xpGuard.resetScope("ck"); S.ck={...S.ck,q:shuf(rev),i:0,r:S.ck.r+1,inp:"",clozeVals:[],clozeRes:null,done:false,auto:null,tip:false}; saveS(); rT1Ck(); };
+    const rs=document.getElementById("ck-rs"); if (rs) rs.onclick=()=>ask("Kriterien-Check zurücksetzen?","Auswahl wird neu gemischt.",()=>{ xpGuard.resetScope("ck"); S.ck={...S.ck,q:mkCkQ(S.ck.blk),i:0,r:1,inp:"",clozeVals:[],clozeRes:null,done:false,auto:null,tip:false}; saveS(); rT1Ck(); });
+  }
+  function evalCkCloze(d, spec) {
+    if (!spec || !window.zhawCloze) return;
+    const c = S.ck;
+    const res = window.zhawCloze.grade(spec, c.clozeVals || []);
+    const st = res.suggested;
+    c.done = true; c.auto = st; c.clozeRes = res;
+    const firstTry = xpGuard.claim("ck", "cloze:" + d.id);
+    if (firstTry && window.psychdleAwardXp) {
+      if (st==="sicher") window.psychdleAwardXp(20, "Kriterien-Check (Lückentext)", { correctDelta: 1 });
+      else if (st==="unsicher") window.psychdleAwardXp(8, "Kriterien-Check (Lückentext · teilweise)");
+      else suppressFallbackXp();
+    } else {
+      suppressFallbackXp();
+    }
+    setSt(d.id,st); if (firstTry) hit(st==="sicher"); saveS(); rT1Ck();
   }
   function evalCk(d) {
     const c=S.ck, ni=norm(c.inp), h=d.kw.filter(k=>ni.includes(norm(k))).length;
@@ -2631,7 +2674,7 @@
         <svg id="lsvg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;"></svg>
         <div style="display:flex;flex-direction:column;gap:8px;z-index:2;">${lg.l.map(d=>{
           let cl=lg.sel===d.id?"sel":""; if (lg.ev) cl=lg.lnk[d.id]===d.id?"ok":"er";
-          return `<button data-ll="${d.id}" ${lg.ev?"disabled":""} class="opt ${cl}"><div class="bld">${d.code} · ${d.name}</div><div class="tx-xs mut">⏱️ ${d.time}</div></button>`;
+          return `<button data-ll="${d.id}" ${lg.ev?"disabled":""} class="opt ${cl}"><div class="bld">${d.code} · ${d.name}</div>${lg.ev?`<div class="tx-xs mut">⏱️ ${d.time}</div>`:""}</button>`;
         }).join("")}</div>
         <div></div>
         <div style="display:flex;flex-direction:column;gap:8px;z-index:2;">${lg.r.map(d=>{
@@ -2749,7 +2792,7 @@
       <div class="g2">${q.o.map(code=>{
         const d=CMAP[code]||{code,name:code,time:""}; let cl="";
         if (S.dAns!==null) cl=code===q.a?"ok":code===S.dAns?"er":"dim";
-        return `<button data-do="${code}" ${S.dAns!==null?"disabled":""} class="opt ${cl}"><div class="bld">${d.code} · ${d.name}</div><div class="tx-xs mut">⏱️ ${d.time}</div></button>`;
+        return `<button data-do="${code}" ${S.dAns!==null?"disabled":""} class="opt ${cl}"><div class="bld">${d.code} · ${d.name}</div>${S.dAns!==null?`<div class="tx-xs mut">⏱️ ${d.time}</div>`:""}</button>`;
       }).join("")}</div>
       ${S.dAns!==null?`
         <div class="mt3" style="background:${S.dAns===q.a?"var(--okb)":"var(--erb)"};border:1px solid ${S.dAns===q.a?"#A7F3D0":"#FECACA"};padding:12px;border-radius:11px;">

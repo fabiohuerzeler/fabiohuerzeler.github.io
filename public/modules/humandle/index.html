@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HUMANdle — Humanistische Psychotherapie &amp; Ansätze (PS1-3 · ZHAW)</title>
-  <script src="/modules/psychdle-bridge.js?v=13" data-module="humandle"></script>
+  <script src="/modules/psychdle-bridge.js?v=14" data-module="humandle"></script>
   <script src="./data.js"></script>
   <style>
     :root {
@@ -345,6 +345,7 @@
       statusFilter: "all",
       mmSelectedId: null,
       defInput: "",
+      defClozeVals: [],
       defHint: false,
       defRes: null,
       // Connect
@@ -1166,6 +1167,7 @@
       if ((S.defDir || "fwd") === dir) return;
       S.defDir = dir;
       UI.defInput = "";
+      UI.defClozeVals = [];
       UI.defHint = false;
       UI.defRes = null;
       saveState();
@@ -1177,6 +1179,7 @@
       if (next >= 0 && next < pool.length) {
         S.defIdx = next;
         UI.defInput = "";
+        UI.defClozeVals = [];
         UI.defHint = false;
         UI.defRes = null;
         saveState();
@@ -1188,10 +1191,27 @@
       if (!shuffleListOrder(pool, "def", S.defIdx)) return;
       S.defIdx = 0;
       UI.defInput = "";
+      UI.defClozeVals = [];
       UI.defHint = false;
       UI.defRes = null;
       saveState();
       render();
+    }
+    function buildDefClozeSpec(it) {
+      if (!window.zhawCloze || !it) return null;
+      const secs = [{ text: it.shortDef, optional: false }];
+      if (it.details) secs.push({ label: "Vertiefung", text: it.details, optional: true });
+      return window.zhawCloze.build(secs, it.keywords || []);
+    }
+    function checkDefCloze() {
+      const pool = getDefPool();
+      const it = pool[S.defIdx];
+      if (!it || UI.defRes || !window.zhawCloze) return;
+      const spec = buildDefClozeSpec(it);
+      const clozeRes = window.zhawCloze.grade(spec, UI.defClozeVals || []);
+      const firstTry = xpGuard.claim("def", "cloze:" + it.id);
+      UI.defRes = { cloze: true, clozeRes, suggested: clozeRes.suggested, retry: !firstTry };
+      setItemStatus(it.id, clozeRes.suggested, true, !firstTry);
     }
     function checkDef() {
       const pool = getDefPool();
@@ -1245,20 +1265,24 @@
       }
       if (!S.defDir) S.defDir = "fwd";
       const isRev = S.defDir === "rev";
+      const isCloze = S.defDir === "cloze";
       const pool = getDefPool();
       if (S.defIdx >= pool.length) S.defIdx = Math.max(0, pool.length - 1);
       const it = pool[S.defIdx];
       const blk = blockById(it.blockId);
       const st = S.statuses[it.id] || "";
       const rev = HUM_DEF_REV[it.id];
+      const clozeSpec = isCloze ? buildDefClozeSpec(it) : null;
+      const clozeRes = isCloze && UI.defRes && UI.defRes.clozeRes ? UI.defRes.clozeRes : null;
 
       const dirBar = `
         <div class="card" style="padding:11px 15px;margin-bottom:12px;">
           <div class="row" style="justify-content:space-between;gap:8px;">
             <span class="tx-xs mut" style="font-weight:700;">Abfragerichtung:</span>
             <div class="row" style="gap:6px;">
-              <button type="button" class="btn btn-sm ${!isRev ? "btn-primary" : ""}" onclick="setDefDir('fwd')">📝 Konzept → Definition</button>
+              <button type="button" class="btn btn-sm ${!isRev && !isCloze ? "btn-primary" : ""}" onclick="setDefDir('fwd')">📝 Konzept → Definition</button>
               <button type="button" class="btn btn-sm ${isRev ? "btn-primary" : ""}" onclick="setDefDir('rev')">🔄 Definition → Konzept</button>
+              <button type="button" class="btn btn-sm ${isCloze ? "btn-primary" : ""}" onclick="setDefDir('cloze')">🧩 Lückentext</button>
             </div>
           </div>
         </div>
@@ -1268,8 +1292,8 @@
           <div class="row" style="justify-content:space-between;margin-bottom:10px;">
             <span class="pill" style="color:#005A9C;background:#EFF6FF;border-color:#BFDBFE;">Umgekehrt-Modus</span>
             <div class="row">
-              <button type="button" class="btn btn-sm ${S.defFilter === "all" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='all';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defHint=false;saveState();render()">Alle (${items.length})</button>
-              <button type="button" class="btn btn-sm ${S.defFilter === "review" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='review';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defHint=false;saveState();render()">Nur Offene/Unsichere</button>
+              <button type="button" class="btn btn-sm ${S.defFilter === "all" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='all';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Alle (${items.length})</button>
+              <button type="button" class="btn btn-sm ${S.defFilter === "review" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='review';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Nur Offene/Unsichere</button>
             </div>
           </div>
           <p class="mut" style="margin:0 0 8px;font-size:13.5px;">Welches humanistische Konzept bzw. Verfahren entspricht dieser Beschreibung?</p>
@@ -1302,12 +1326,43 @@
               </div>
             </div>
           ` : ""}
+      ` : isCloze && clozeSpec ? `
+          <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+            <span class="pill" style="color:${esc(blk.color)};">${esc(blk.short)} · Lückentext</span>
+            <div class="row">
+              <button type="button" class="btn btn-sm ${S.defFilter === "all" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='all';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Alle (${items.length})</button>
+              <button type="button" class="btn btn-sm ${S.defFilter === "review" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='review';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Nur Offene/Unsichere</button>
+            </div>
+          </div>
+          <h2 class="h2" style="margin-bottom:6px;">${esc(it.name)}</h2>
+          ${UI.defHint && it.hint ? `<div class="hint-box">💡 ${esc(it.hint)}</div>` : ""}
+          ${window.zhawCloze.render(clozeSpec, UI.defClozeVals, Boolean(UI.defRes), clozeRes, { showInitials: !!UI.defHint })}
+          <div class="row" style="margin-top:10px;">
+            ${!UI.defRes ? `<button type="button" class="btn" onclick="UI.defHint=!UI.defHint;render()">${UI.defHint ? "Anfangsbuchstaben ausblenden" : "💡 Anfangsbuchstaben anzeigen"}</button>` : ""}
+            ${!UI.defRes ? `<button type="button" class="btn btn-primary" onclick="checkDefCloze()">Prüfen</button>` : ""}
+            ${UI.defRes && S.defIdx < pool.length - 1 ? `<button type="button" class="btn btn-primary" onclick="stepDef(1)">Nächstes Konzept →</button>` : ""}
+          </div>
+          ${UI.defRes && clozeRes ? `
+            <div class="${UI.defRes.suggested === "sicher" ? "fb-ok" : UI.defRes.suggested === "unsicher" ? "fb-warn" : "fb-err"}">
+              <div style="font-weight:800;margin-bottom:4px;">Einstufung: ${UI.defRes.suggested === "sicher" ? "Sicher ✅" : UI.defRes.suggested === "unsicher" ? "Unsicher ⚠️" : "Wiederholen 🔁"} (${clozeRes.hits}/${clozeRes.total} Lücken · ${clozeRes.pct}%)${UI.defRes.retry ? " · Korrektur (0 XP)" : ""}</div>
+              <div style="margin-top:6px;font-size:12.5px;">
+                ${clozeRes.hitLabels.length ? `<div>✓ Erkannt: <b>${esc(clozeRes.hitLabels.join(", "))}</b></div>` : ""}
+                ${clozeRes.missLabels.length ? `<div>○ Fehlend: <b>${esc(clozeRes.missLabels.join(", "))}</b></div>` : ""}
+              </div>
+              <div class="row" style="margin-top:10px;">
+                <span class="tx-xs" style="font-weight:700;">Selbsteinschätzung anpassen:</span>
+                <button type="button" class="btn btn-sm btn-sicher ${st === "sicher" ? "on" : ""}" onclick="setItemStatus('${esc(it.id)}','sicher',false,true)">✓ Sicher</button>
+                <button type="button" class="btn btn-sm btn-unsicher ${st === "unsicher" ? "on" : ""}" onclick="setItemStatus('${esc(it.id)}','unsicher',false,true)">~ Unsicher</button>
+                <button type="button" class="btn btn-sm btn-wiederholen ${st === "wiederholen" ? "on" : ""}" onclick="setItemStatus('${esc(it.id)}','wiederholen',false,true)">↺ Wiederholen</button>
+              </div>
+            </div>
+          ` : ""}
       ` : `
           <div class="row" style="justify-content:space-between;margin-bottom:10px;">
             <span class="pill" style="color:${esc(blk.color)};">${esc(blk.short)}</span>
             <div class="row">
-              <button type="button" class="btn btn-sm ${S.defFilter === "all" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='all';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defHint=false;saveState();render()">Alle (${items.length})</button>
-              <button type="button" class="btn btn-sm ${S.defFilter === "review" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='review';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defHint=false;saveState();render()">Nur Offene/Unsichere</button>
+              <button type="button" class="btn btn-sm ${S.defFilter === "all" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='all';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Alle (${items.length})</button>
+              <button type="button" class="btn btn-sm ${S.defFilter === "review" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='review';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Nur Offene/Unsichere</button>
             </div>
           </div>
           <h2 class="h2" style="margin-bottom:6px;">${esc(it.name)}</h2>
@@ -2799,6 +2854,9 @@
       root.dataset.renderedTab = S.tab;
       if (window.zhawCaseAnnotator) {
         window.zhawCaseAnnotator.bind(root, render);
+      }
+      if (window.zhawCloze && root.querySelector('[data-zhaw-cloze-root="1"]') && !UI.defRes) {
+        window.zhawCloze.bind(root, UI.defClozeVals, null, checkDefCloze, { autofocus: true });
       }
       if (sameTab) {
         if (prevKonzeptTop > 0) {

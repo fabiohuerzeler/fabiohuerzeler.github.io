@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=13" data-module="kvtdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=14" data-module="kvtdle"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KVTdle – PS1-4 KVT-Fallkonzeption & Nachweis</title>
@@ -3330,6 +3330,7 @@ let DEF_HINT = false;
 let DEF_RESULT = null;
 let DEF_RESET_ARMED = false;
 let DEF_INP = "";
+let DEF_CLOZE_VALS = [];
 let DEF_ORDER = null;
 
 function getDefList() {
@@ -3352,7 +3353,7 @@ function shuffleDefs() {
     const pos1 = DEF_ORDER.indexOf(DEFINITIONS.findIndex(d => d.id === nextList[1].id));
     if (pos0 >= 0 && pos1 >= 0) { const t = DEF_ORDER[pos0]; DEF_ORDER[pos0] = DEF_ORDER[pos1]; DEF_ORDER[pos1] = t; }
   }
-  STATE.defIdx = 0; DEF_RESULT = null; DEF_HINT = false; DEF_INP = "";
+  STATE.defIdx = 0; DEF_RESULT = null; DEF_HINT = false; DEF_INP = ""; DEF_CLOZE_VALS = [];
   saveState(); renderDefs();
 }
 
@@ -3362,6 +3363,7 @@ function setDefDir(dir) {
   DEF_RESULT = null;
   DEF_HINT = false;
   DEF_INP = "";
+  DEF_CLOZE_VALS = [];
   saveState();
   renderDefs();
 }
@@ -3371,13 +3373,15 @@ function renderDefs() {
   if (!el) return;
   if (!STATE.defDir) STATE.defDir = "fwd";
   const isRev = STATE.defDir === "rev";
+  const isCloze = STATE.defDir === "cloze";
   const dirBar = `
     <div class="card" style="padding:0.75rem 1rem;margin-bottom:0.85rem;">
       <div class="flex-between" style="gap:0.5rem;">
         <span class="muted" style="font-size:0.78rem;font-weight:700;">Abfragerichtung:</span>
         <div class="flex-row" style="gap:0.4rem;">
-          <button type="button" class="sm ${!isRev ? "primary" : ""}" onclick="setDefDir('fwd')">📝 Konzept → Definition</button>
+          <button type="button" class="sm ${!isRev && !isCloze ? "primary" : ""}" onclick="setDefDir('fwd')">📝 Konzept → Definition</button>
           <button type="button" class="sm ${isRev ? "primary" : ""}" onclick="setDefDir('rev')">🔄 Definition → Konzept</button>
+          <button type="button" class="sm ${isCloze ? "primary" : ""}" onclick="setDefDir('cloze')">🧩 Lückentext</button>
         </div>
       </div>
     </div>
@@ -3400,6 +3404,8 @@ function renderDefs() {
   const kObj = KACHELN.find(k => k.id === item.k);
   const st = STATE.defStatus[item.id] || "";
   const revObj = DEF_REV[item.id];
+  const clozeSpec = isCloze && window.zhawCloze ? window.zhawCloze.build(item.model, item.keys) : null;
+  const clozeRes = isCloze && DEF_RESULT && DEF_RESULT.clozeRes ? DEF_RESULT.clozeRes : null;
 
   const cardBody = isRev ? `
       <div class="flex-between">
@@ -3431,6 +3437,35 @@ function renderDefs() {
             <strong>Gesuchtes Konzept:</strong> ${esc(item.term)}<br>
             <span style="display:inline-block;margin-top:0.35rem;"><strong>Musterdefinition:</strong> ${esc(item.model)}</span>
           </div>
+        </div>
+      ` : ""}
+  ` : isCloze && clozeSpec ? `
+      <div class="flex-between">
+        <span class="slot-badge">Kachel ${kObj.num}: ${esc(kObj.title)} · Lückentext</span>
+        <button class="xs" onclick="DEF_HINT=!DEF_HINT;renderDefs()">${DEF_HINT ? "Anfangsbuchstaben ausblenden" : "💡 Anfangsbuchstaben anzeigen"}</button>
+      </div>
+      <h2 style="margin:0.5rem 0 0.35rem 0;">${esc(item.term)}</h2>
+      ${DEF_HINT && item.hint ? `<div class="hint-box mb-1"><strong>Hinweis:</strong> ${esc(item.hint)}</div>` : ""}
+
+      ${window.zhawCloze.render(clozeSpec, DEF_CLOZE_VALS, Boolean(DEF_RESULT), clozeRes, { showInitials: !!DEF_HINT })}
+
+      <div class="flex-between mt-1">
+        <div class="flex-row">
+          ${!DEF_RESULT ? `<button class="primary" onclick="checkDefCloze()">Prüfen</button>` : ""}
+          ${DEF_RESULT && STATE.defIdx < list.length - 1 ? `<button class="primary sm" onclick="nextDef()">Nächstes Konzept →</button>` : ""}
+        </div>
+        <div class="status-btn-group">
+          <button class="sm status-btn ${st==='sicher'?'active-sicher':''}" onclick="setDefStatus('${item.id}','sicher')">✓ Sicher</button>
+          <button class="sm status-btn ${st==='unsicher'?'active-unsicher':''}" onclick="setDefStatus('${item.id}','unsicher')">? Unsicher</button>
+          <button class="sm status-btn ${st==='wiederholen'?'active-wiederholen':''}" onclick="setDefStatus('${item.id}','wiederholen')">! Wiederholen</button>
+        </div>
+      </div>
+
+      ${DEF_RESULT && clozeRes ? `
+        <div class="fb-box ${DEF_RESULT.cls}">
+          <div><strong>Trefferquote: ${clozeRes.pct}%</strong> (${clozeRes.hits}/${clozeRes.total} Lücken erkannt)${DEF_RESULT.retry ? " · Korrektur (0 XP)" : ""}</div>
+          <div class="mt-1"><strong>Erkannt:</strong> ${clozeRes.hitLabels.length ? esc(clozeRes.hitLabels.join(", ")) : "–"}</div>
+          <div><strong>Fehlend:</strong> ${clozeRes.missLabels.length ? esc(clozeRes.missLabels.join(", ")) : "Alle getroffen!"}</div>
         </div>
       ` : ""}
   ` : `
@@ -3469,8 +3504,8 @@ function renderDefs() {
   el.innerHTML = dirBar + `
     <div class="flex-between mb-1">
       <div class="flex-row">
-        <button class="sm ${DEF_MODE==='alle'?'primary':''}" onclick="xpGuard.resetScope('def');DEF_MODE='alle';STATE.defIdx=0;DEF_RESULT=null;DEF_HINT=false;DEF_INP='';renderDefs()">Alle (${DEFINITIONS.length})</button>
-        <button class="sm ${DEF_MODE==='rep'?'primary':''}" onclick="xpGuard.resetScope('def');DEF_MODE='rep';STATE.defIdx=0;DEF_RESULT=null;DEF_HINT=false;DEF_INP='';renderDefs()">Nur Unsichere &amp; Wiederholen</button>
+        <button class="sm ${DEF_MODE==='alle'?'primary':''}" onclick="xpGuard.resetScope('def');DEF_MODE='alle';STATE.defIdx=0;DEF_RESULT=null;DEF_HINT=false;DEF_INP='';DEF_CLOZE_VALS=[];renderDefs()">Alle (${DEFINITIONS.length})</button>
+        <button class="sm ${DEF_MODE==='rep'?'primary':''}" onclick="xpGuard.resetScope('def');DEF_MODE='rep';STATE.defIdx=0;DEF_RESULT=null;DEF_HINT=false;DEF_INP='';DEF_CLOZE_VALS=[];renderDefs()">Nur Unsichere &amp; Wiederholen</button>
       </div>
       <div class="flex-row">
         <span class="stat-pill">Karte ${STATE.defIdx+1} / ${list.length}</span>
@@ -3483,6 +3518,28 @@ function renderDefs() {
       ${cardBody}
     </div>
   `;
+
+  if (isCloze && clozeSpec && !DEF_RESULT && window.zhawCloze) {
+    window.zhawCloze.bind(el, DEF_CLOZE_VALS, null, checkDefCloze, { autofocus: true });
+  }
+}
+
+function checkDefCloze() {
+  if (DEF_RESULT || !window.zhawCloze) return;
+  const list = getDefList();
+  const item = list[STATE.defIdx];
+  if (!item) return;
+  const spec = window.zhawCloze.build(item.model, item.keys);
+  const clozeRes = window.zhawCloze.grade(spec, DEF_CLOZE_VALS);
+  const firstTry = xpGuard.claim("def", "cloze:" + item.id);
+  let cls = "fb-bad", autoSt = clozeRes.suggested;
+  if (autoSt === "sicher") { cls = "fb-ok"; addXP(true, firstTry ? 20 : 0, "Definitions-Check (Lückentext)", { correctDelta: firstTry ? 1 : 0 }); }
+  else if (autoSt === "unsicher") { cls = "fb-warn"; const xp = firstTry ? 8 : 0; addXP(false, xp, "Definitions-Check (Lückentext · teilweise)", { allowPartial: xp > 0, correctDelta: 0 }); }
+  else { addXP(false, 0); }
+  STATE.defStatus[item.id] = autoSt;
+  DEF_RESULT = { clozeRes, cls, retry: !firstTry };
+  saveState();
+  renderDefs();
 }
 
 function checkDef() {
@@ -3556,12 +3613,12 @@ function checkDefRev() {
 }
 
 function setDefStatus(id, val) { suppressFallbackXp(); STATE.defStatus[id] = val; saveState(); renderDefs(); }
-function nextDef() { const l=getDefList(); if (STATE.defIdx < l.length - 1) { STATE.defIdx++; DEF_RESULT=null; DEF_HINT=false; DEF_INP=""; saveState(); renderDefs(); } }
-function prevDef() { if (STATE.defIdx > 0) { STATE.defIdx--; DEF_RESULT=null; DEF_HINT=false; DEF_INP=""; saveState(); renderDefs(); } }
+function nextDef() { const l=getDefList(); if (STATE.defIdx < l.length - 1) { STATE.defIdx++; DEF_RESULT=null; DEF_HINT=false; DEF_INP=""; DEF_CLOZE_VALS=[]; saveState(); renderDefs(); } }
+function prevDef() { if (STATE.defIdx > 0) { STATE.defIdx--; DEF_RESULT=null; DEF_HINT=false; DEF_INP=""; DEF_CLOZE_VALS=[]; saveState(); renderDefs(); } }
 function resetDefs() {
   if (!DEF_RESET_ARMED) { DEF_RESET_ARMED = true; renderDefs(); return; }
   xpGuard.resetScope("def");
-  STATE.defStatus = {}; STATE.defIdx = 0; DEF_RESULT = null; DEF_RESET_ARMED = false; DEF_INP = "";
+  STATE.defStatus = {}; STATE.defIdx = 0; DEF_RESULT = null; DEF_RESET_ARMED = false; DEF_INP = ""; DEF_CLOZE_VALS = [];
   saveState(); renderDefs();
 }
 

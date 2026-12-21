@@ -573,7 +573,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=12';
+    themeLink.href = '/modules/zhaw-theme.css?v=15';
     themeLink.onload = function () {
       themeCssLoaded = true;
     };
@@ -2560,6 +2560,979 @@
       buildSectionHtml: buildSectionHtml,
       getAnns: getAnns,
       setAnns: setAnns
+    };
+  })();
+
+  // =========================================================================
+  // SHARED SMART LÜCKENTEXT (CLOZE) ENGINE FOR ALL 6 MODULES
+  // =========================================================================
+  (function initZhawCloze() {
+    var NEG_WORDS = { kein: 1, keine: 1, keinen: 1, keiner: 1, keines: 1, keinem: 1, nicht: 1, ohne: 1 };
+    var FILLER_WORDS = {
+      ausreichend: 1, ausreichende: 1, ausreichenden: 1, ausreichender: 1,
+      hinreichend: 1, hinreichende: 1, hinreichenden: 1,
+      eindeutig: 1, eindeutige: 1, eindeutigen: 1,
+      klar: 1, klare: 1, klaren: 1,
+      genuegend: 1, genuegende: 1,
+      der: 1, die: 1, das: 1, des: 1, dem: 1, den: 1,
+      ein: 1, eine: 1, einen: 1, einer: 1, eines: 1, einem: 1,
+      und: 1, oder: 1, sowie: 1, mit: 1, bei: 1, von: 1, vom: 1, zu: 1, zum: 1, zur: 1,
+      in: 1, im: 1, an: 1, am: 1, auf: 1, fuer: 1, ueber: 1, durch: 1, als: 1, wie: 1, bis: 1
+    };
+
+    function escHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isWordChar(ch) {
+      return /[A-Za-zÀ-ÖØ-öø-ÿ0-9]/.test(ch);
+    }
+
+    function normDe(s) {
+      return String(s == null ? '' : s)
+        .toLowerCase()
+        .replace(/ä/g, 'ae')
+        .replace(/ö/g, 'oe')
+        .replace(/ü/g, 'ue')
+        .replace(/ß/g, 'ss');
+    }
+
+    function normKey(s) {
+      return normDe(s).replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    function levenshtein(a, b) {
+      if (a === b) return 0;
+      if (!a.length) return b.length;
+      if (!b.length) return a.length;
+      var prev = [];
+      for (var j = 0; j <= b.length; j++) prev[j] = j;
+      for (var i = 1; i <= a.length; i++) {
+        var cur = [i];
+        for (var k = 1; k <= b.length; k++) {
+          var cost = a.charAt(i - 1) === b.charAt(k - 1) ? 0 : 1;
+          cur[k] = Math.min(cur[k - 1] + 1, prev[k] + 1, prev[k - 1] + cost);
+        }
+        prev = cur;
+      }
+      return prev[b.length];
+    }
+
+    function buildNormMap(text) {
+      var chars = [];
+      var origStart = [];
+      var origEnd = [];
+      var lastSpace = true;
+      for (var i = 0; i < text.length; i++) {
+        var ch = text.charAt(i);
+        var low = ch.toLowerCase();
+        var rep = null;
+        if (low === 'ä') rep = 'ae';
+        else if (low === 'ö') rep = 'oe';
+        else if (low === 'ü') rep = 'ue';
+        else if (low === 'ß') rep = 'ss';
+        else if (/[a-z0-9]/.test(low)) rep = low;
+        if (rep) {
+          for (var r = 0; r < rep.length; r++) {
+            chars.push(rep.charAt(r));
+            origStart.push(i);
+            origEnd.push(i + 1);
+          }
+          lastSpace = false;
+        } else if (!lastSpace) {
+          chars.push(' ');
+          origStart.push(i);
+          origEnd.push(i + 1);
+          lastSpace = true;
+        }
+      }
+      while (chars.length && chars[chars.length - 1] === ' ') {
+        chars.pop();
+        origStart.pop();
+        origEnd.pop();
+      }
+      return {
+        normStr: chars.join(''),
+        origStart: origStart,
+        origEnd: origEnd
+      };
+    }
+
+    function expandToWordBounds(text, start, end) {
+      var s = Math.max(0, start);
+      var e = Math.min(text.length, end);
+      while (s > 0 && isWordChar(text.charAt(s - 1))) s--;
+      while (e < text.length && isWordChar(text.charAt(e))) e++;
+      return { start: s, end: e };
+    }
+
+    function overlapsAny(ranges, s, e) {
+      for (var i = 0; i < ranges.length; i++) {
+        if (s < ranges[i].end && e > ranges[i].start) return true;
+      }
+      return false;
+    }
+
+    function findAllNormOccurrences(normStr, needle, requireWholeWord) {
+      var out = [];
+      if (!needle) return out;
+      var pos = 0;
+      while (pos <= normStr.length - needle.length) {
+        var idx = normStr.indexOf(needle, pos);
+        if (idx === -1) break;
+        var end = idx + needle.length;
+        var atWordStart = idx === 0 || normStr.charAt(idx - 1) === ' ';
+        var atWordEnd = end === normStr.length || normStr.charAt(end) === ' ';
+        if (!requireWholeWord || (atWordStart && atWordEnd)) {
+          out.push({ idx: idx, end: end, atWordStart: atWordStart, atWordEnd: atWordEnd });
+        }
+        pos = idx + 1;
+      }
+      out.sort(function (a, b) {
+        if (a.atWordStart !== b.atWordStart) return a.atWordStart ? -1 : 1;
+        return a.idx - b.idx;
+      });
+      return out;
+    }
+
+    function locateKeywordInText(text, normMap, kw, usedRanges) {
+      var normStr = normMap.normStr;
+      var origStart = normMap.origStart;
+      var origEnd = normMap.origEnd;
+
+      function tryNeedle(needle, requireWordStart) {
+        var n = normKey(needle);
+        if (!n || n.length < 2) return null;
+        var hits = findAllNormOccurrences(normStr, n, false);
+        for (var i = 0; i < hits.length; i++) {
+          if (requireWordStart && !hits[i].atWordStart) continue;
+          var rawS = origStart[hits[i].idx];
+          var rawE = origEnd[hits[i].end - 1];
+          var exp = expandToWordBounds(text, rawS, rawE);
+          if (!overlapsAny(usedRanges, exp.start, exp.end)) {
+            return exp;
+          }
+        }
+        return null;
+      }
+
+      // Pass 1: direct match (full keyword, or slash-separated variants)
+      var direct = tryNeedle(kw, false);
+      if (direct) return direct;
+      if (String(kw).indexOf('/') !== -1) {
+        var parts = String(kw).split('/');
+        for (var p = 0; p < parts.length; p++) {
+          var sub = tryNeedle(parts[p], false);
+          if (sub) return sub;
+        }
+      }
+
+      // Pass 2: multi-word, numeric-phrase & negation phrase match
+      // (e.g. "keine organische erklärung" -> "ohne ausreichende organische Erklärung",
+      //       "2 hauptsymptome" -> "2 von 3 Hauptsymptomen",
+      //       "2 episoden" -> "2 affektive Episoden",
+      //       "7 stufen" -> "7-stufiges")
+      var toks = normKey(kw).split(' ').filter(Boolean);
+      if (toks.length >= 2) {
+        var hasNeg = !!NEG_WORDS[toks[0]];
+        var coreToks = hasNeg ? toks.slice(1) : toks;
+        var contentToks = coreToks.filter(function (t) {
+          return (t.length >= 3 || /^\d+$/.test(t)) && !FILLER_WORDS[t];
+        });
+        if (!contentToks.length) contentToks = coreToks;
+
+        // 2a. Try matching core phrase directly, then pulling in preceding negation word if applicable
+        var coreMatch = tryNeedle(coreToks.join(' '), false);
+        if (!coreMatch && contentToks.length >= 2) {
+          // 2b. Match first content token (or stem / exact digit) and check remaining content tokens within a tight clause window
+          var firstTok = contentToks[0];
+          var firstIsNum = /^\d+$/.test(firstTok);
+          var firstStem = firstIsNum ? firstTok : (firstTok.length >= 6 ? firstTok.slice(0, firstTok.length - 2) : firstTok);
+          var firstHits = findAllNormOccurrences(normStr, firstStem, firstIsNum);
+          for (var fh = 0; fh < firstHits.length; fh++) {
+            var anchorS = origStart[firstHits[fh].idx];
+            var anchorE = origEnd[firstHits[fh].end - 1];
+            var winEnd = Math.min(text.length, anchorE + 58);
+            var clauseSlice = text.slice(anchorS, winEnd);
+            var stopPunct = clauseSlice.search(/[.;!?]/);
+            if (stopPunct !== -1) clauseSlice = clauseSlice.slice(0, stopPunct);
+            var sliceMap = buildNormMap(clauseSlice);
+            var maxLocalEnd = anchorE - anchorS;
+            var allOk = true;
+            for (var ct = 1; ct < contentToks.length; ct++) {
+              var ctTok = contentToks[ct];
+              var ctIsNum = /^\d+$/.test(ctTok);
+              var ctStem = ctIsNum ? ctTok : (ctTok.length >= 6 ? ctTok.slice(0, ctTok.length - 2) : ctTok);
+              var cHits = findAllNormOccurrences(sliceMap.normStr, ctStem, ctIsNum);
+              if (!cHits.length) {
+                allOk = false;
+                break;
+              }
+              var cEnd = sliceMap.origEnd[cHits[0].end - 1];
+              if (cEnd > maxLocalEnd) maxLocalEnd = cEnd;
+            }
+            if (allOk) {
+              var cand = expandToWordBounds(text, anchorS, anchorS + maxLocalEnd);
+              if (!overlapsAny(usedRanges, cand.start, cand.end)) {
+                coreMatch = cand;
+                break;
+              }
+            }
+          }
+        }
+
+        if (coreMatch) {
+          if (hasNeg) {
+            var lookbackStart = Math.max(0, coreMatch.start - 32);
+            var before = text.slice(lookbackStart, coreMatch.start);
+            // Do not cross sentence/clause boundaries
+            var boundaryIdx = Math.max(
+              before.lastIndexOf('.'),
+              before.lastIndexOf(';'),
+              before.lastIndexOf(','),
+              before.lastIndexOf(':')
+            );
+            var localBefore = boundaryIdx !== -1 ? before.slice(boundaryIdx + 1) : before;
+            var negMatch = localBefore.match(/\b(ohne|kein(?:e|en|er|es|em)?|nicht)\b/i);
+            if (negMatch && typeof negMatch.index === 'number') {
+              var negAbsStart = lookbackStart + (boundaryIdx !== -1 ? boundaryIdx + 1 : 0) + negMatch.index;
+              if (!overlapsAny(usedRanges, negAbsStart, coreMatch.end)) {
+                return { start: negAbsStart, end: coreMatch.end };
+              }
+            }
+          }
+          return coreMatch;
+        }
+      }
+
+      // Pass 3: German stem match & suspended-hyphen compound match for single words
+      if (toks.length === 1 && toks[0].length >= 5) {
+        var tok = toks[0];
+        var minStem = Math.max(4, Math.min(tok.length - 1, Math.ceil(tok.length * 0.68)));
+        for (var cut = tok.length - 1; cut >= minStem; cut--) {
+          var stemHit = tryNeedle(tok.slice(0, cut), true);
+          if (stemHit) return stemHit;
+        }
+        // Suspended hyphen (e.g. "aktionsphase" -> "Aktions-" in "Aktions- und Integrationsphase")
+        if (tok.length >= 9) {
+          for (var split = 5; split <= tok.length - 4; split++) {
+            var head = tok.slice(0, split);
+            var tail = tok.slice(split);
+            var headHits = findAllNormOccurrences(normStr, head, true);
+            for (var hh = 0; hh < headHits.length; hh++) {
+              var hS = origStart[headHits[hh].idx];
+              var hE = origEnd[headHits[hh].end - 1];
+              if (text.charAt(hE) === '-') {
+                var afterHyphen = normKey(text.slice(hE, Math.min(text.length, hE + 48)));
+                if (afterHyphen.indexOf(tail) !== -1) {
+                  var hExp = expandToWordBounds(text, hS, hE);
+                  if (!overlapsAny(usedRanges, hExp.start, hExp.end)) {
+                    return hExp;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      return null;
+    }
+
+    function extractFallbackNouns(text, maxCount) {
+      var matches = [];
+      var re = /\b[A-ZÄÖÜ][a-zäöüßA-ZÄÖÜ]{4,}\b/g;
+      var m;
+      var seen = {};
+      while ((m = re.exec(text)) !== null) {
+        var word = m[0];
+        var nk = normKey(word);
+        if (FILLER_WORDS[nk] || seen[nk]) continue;
+        seen[nk] = true;
+        matches.push({ start: m.index, end: m.index + word.length, kw: word.toLowerCase(), answer: word });
+      }
+      matches.sort(function (a, b) { return b.answer.length - a.answer.length; });
+      return matches.slice(0, maxCount || 3);
+    }
+
+    function classifyHint(kw, answer, beforeText, afterText, sectionLabel, inText) {
+      var nk = normKey(kw);
+      var na = normKey(answer);
+      var combined = (nk + ' ' + na).trim();
+      var bef = normKey(String(beforeText || '').slice(-42));
+      var aft = normKey(String(afterText || '').slice(0, 42));
+      var sec = normKey(sectionLabel || '');
+      var hasNum = /\b\d+\b/.test(combined);
+      var isYear = /\b(18\d\d|19\d\d|20\d\d)\b/.test(combined);
+
+      // 1. Anzahl / Haupt- oder Zusatzsymptome
+      if (/hauptsymptom/.test(combined) || (hasNum && !isYear && /^hauptsymptom/.test(aft))) {
+        if (hasNum) {
+          return {
+            shortLabel: '🔢 Hauptsymptome',
+            tooltip: '🔢 Wie viele Hauptsymptome sind mindestens erforderlich?'
+          };
+        }
+        return {
+          shortLabel: '🩺 Hauptsymptom',
+          tooltip: '🩺 Gesucht: Zentrales Hauptsymptom dieser Störung'
+        };
+      }
+      if (/zusatzsymptom|nebensymptom/.test(combined) || (hasNum && !isYear && /^(zusatz|neben)/.test(aft))) {
+        return {
+          shortLabel: '🔢 Zusatzsymptome',
+          tooltip: '🔢 Wie viele Zusatzsymptome sind mindestens erforderlich?'
+        };
+      }
+      if (hasNum && !isYear && (/episod/.test(combined) || /^(\w+\s+)?episod/.test(aft))) {
+        return {
+          shortLabel: '🔢 Anzahl Episoden',
+          tooltip: '🔢 Wie viele Episoden bzw. Phasen sind mindestens erforderlich?'
+        };
+      }
+
+      // 2. Zeitkriterium / Mindestdauer / zeitlicher Verlauf
+      var hasTimeUnit = /\b(tag|tage|tagen|woche|wochen|monat|monate|monaten|jahr|jahre|jahren|stund\w*|minut\w*|mindestdauer|zeitraum)\b/.test(combined);
+      var hasTimeWord = /\b(chronisch\w*|akut\w*|episod\w*|rezidivier\w*|anhaltend\w*|persistier\w*|dauerhaft\w*|voruebergehend\w*|kurzfrist\w*|langfrist\w*|unmittelbar\w*|zeitlich\w*|verlauf\w*|remiss\w*|intervall\w*|kindheit|jugend\w*|frueh\w*|spaet\w*|datum|wochentag|jahreszeit|uhrzeit|zeit)\b/.test(combined);
+      if (sec === 'zeitkriterium' || hasTimeUnit || (hasNum && !isYear && /^(tag|woche|monat|jahr|stund|minut)/.test(aft))) {
+        if (nk === 'zeitkriterium' || na === 'zeitkriterium') {
+          return {
+            shortLabel: '⏱️ Zeitliche Bedingung',
+            tooltip: '⏱️ Gesucht: Fachbegriff für die zeitliche Mindestbedingung'
+          };
+        }
+        if (/^(tage?n?|wochen?|monate?n?|jahre?n?|stunden?|minuten?)$/.test(na)) {
+          return {
+            shortLabel: '⏱️ Zeitkriterium',
+            tooltip: '⏱️ Zeitkriterium? Gesucht: Zeiteinheit bzw. Dauer'
+          };
+        }
+        return {
+          shortLabel: '⏱️ Zeitkriterium',
+          tooltip: '⏱️ Zeitkriterium? Mindestdauer oder Zeitraum (z. B. Tage, Wochen, Monate, Jahre)'
+        };
+      }
+      if (hasTimeWord) {
+        if (moduleId === 'amdpdle' && /\b(datum|wochentag|jahreszeit|uhrzeit|zeit)\b/.test(combined)) {
+          return {
+            shortLabel: '⏱️ Zeit-Orientierung',
+            tooltip: '⏱️ Zeitliche Angabe oder Orientierungskriterium?'
+          };
+        }
+        return {
+          shortLabel: '⏱️ Verlauf / Zeitbezug',
+          tooltip: '⏱️ Zeitlicher Verlauf, Beginn, Dauer oder Zeitperspektive?'
+        };
+      }
+
+      // 3. Ausschlusskriterium / Verneinung / Abgrenzung (before Schweregrad so "KEIN schwerer Einbruch" stays Ausschluss!)
+      if (/\b(kein|keine|keinen|keiner|keines|keinem|nicht|ohne|ausschluss\w*|vortaeusch\w*|unabhaeng\w*|abgrenz\w*|differential\w*|unerklaer\w*)\b/.test(combined) || /(^|\s)(ohne|kein|keine|keinen|nicht)$/.test(bef)) {
+        return {
+          shortLabel: '🚫 Ausschlusskriterium',
+          tooltip: '🚫 Ausschlusskriterium oder Abgrenzung (was nicht vorliegen darf)?'
+        };
+      }
+
+      // 4. Schweregrad / Ausprägung / Intensität
+      if (/\b(leicht\w*|mittel\w*|schwer\w*|mild\w*|subsyndrom\w*|grad|auspraeg\w*|intensit\w*|extrem\w*|massiv\w*|stark\w*|schwach\w*|quantitativ\w*|qualitativ\w*|uebermaess\w*|deutlich\w*)\b/.test(combined)) {
+        if (nk === 'schweregrad' || na === 'schweregrad') {
+          return {
+            shortLabel: '📊 Ausprägung',
+            tooltip: '📊 Gesucht: Begriff für das Ausmass bzw. die Intensitätsstufe'
+          };
+        }
+        return {
+          shortLabel: '📊 Schweregrad',
+          tooltip: '📊 Schweregrad, Ausprägung oder Intensität?'
+        };
+      }
+
+      // 5. Jahreszahl / Person / Studie / Empirie
+      if (isYear) {
+        return {
+          shortLabel: '📅 Jahreszahl',
+          tooltip: '📅 Gesucht: Historische Jahreszahl oder zeitliche Einordnung'
+        };
+      }
+      if (/\b(dodo|pap s|effektstaerk\w*|metaanalys\w*|wirksamkeit\w*|evidenz\w*)\b/.test(combined)) {
+        return {
+          shortLabel: '📈 Empirie / Befund',
+          tooltip: '📈 Gesucht: Empirischer Befund, Studie oder Forschungskennwert'
+        };
+      }
+      if (/\b(freud|rogers|perls|beck|ellis|bandura|pavlov|skinner|linehan|hayes|grawe|kanfer|watzlawick|luhmann|maturana|varela|minuchin|selvini|shazer|bateson|klein|winnicott|bowlby|kohut|kernberg|jung|adler|breuer|gendlin|greenberg|yalom|frankl|moreno|kriz|wampold|strauss|meichenbaum|young|kabat|segal|watson|thorndike|wolpe|seligman|fischer|riedesser|anna|charcot|bleuler|kraepelin|jaspers|schneider|emigration)\b/.test(combined)) {
+        return {
+          shortLabel: '👤 Person / Schule',
+          tooltip: '👤 Gesucht: Autor:in, Begründer:in oder historische Bezugsperson'
+        };
+      }
+
+      // 6. Anzahl / Stufen / Häufigkeit / Menge
+      if (hasNum) {
+        if (/\b(stuf\w*|eben\w*|well\w*|phas\w*|schritt\w*|saeul\w*|faktor\w*|prinzip\w*|dimension\w*|instanz\w*)\b/.test(combined + ' ' + aft)) {
+          return {
+            shortLabel: '🔢 Anzahl / Stufe',
+            tooltip: '🔢 Wie viele Stufen, Ebenen, Wellen oder Phasen?'
+          };
+        }
+        return {
+          shortLabel: '🔢 Mindestanzahl',
+          tooltip: '🔢 Wie viele Merkmale, Symptome oder Einheiten sind gefragt?'
+        };
+      }
+      if (/\b(multipl\w*|mehrer\w*|wechselnd\w*|wiederholt\w*|haeufig\w*|selten\w*|einzel\w*|beid\w*|isoliert\w*|generalisiert\w*|umschrieben\w*|zusaetzlich\w*)\b/.test(combined) || /(^|\s)(mind|mindestens)$/.test(bef)) {
+        if (/^haeufig/.test(na)) {
+          return {
+            shortLabel: '🔢 Umfang / Ausmass',
+            tooltip: '🔢 Gesucht: Begriff für Anzahl, Rate oder Verteilung'
+          };
+        }
+        return {
+          shortLabel: '🔢 Häufigkeit / Umfang',
+          tooltip: '🔢 Anzahl, Häufigkeit, Verteilung oder Umfang?'
+        };
+      }
+
+      // 7. Richtung / Veränderung / Pol / Valenz
+      if (/\b(zunehm\w*|zunahm\w*|abnahm\w*|abnehm\w*|sink\w*|steig\w*|erhoeh\w*|vermind\w*|gesteig\w*|gesenk\w*|reduzier\w*|entfern\w*|hinzufueg\w*|wegfall\w*|positiv\w*|negativ\w*|intern\w*|extern\w*|primaer\w*|sekundaer\w*|offen\w*|verdeckt\w*|direkt\w*|indirekt\w*|intrapsych\w*|interperson\w*)\b/.test(combined)) {
+        return {
+          shortLabel: '↕️ Richtung / Pol',
+          tooltip: '↕️ Veränderungsrichtung, Pol oder Ausrichtung (z. B. Zu-/Abnahme, innen/aussen, +/-)?'
+        };
+      }
+
+      // 8. Therapeutische Technik / Intervention / Haltung / Setting
+      if (sec === 'technik' || /\b(therap\w*|intervent\w*|technik\w*|method\w*|uebung\w*|exposit\w*|konfront\w*|verstaerk\w*|loesch\w*|habituat\w*|desensibil\w*|sokrat\w*|umstruktur\w*|akzeptanz\w*|achtsam\w*|skill\w*|deut\w*|uebertrag\w*|gegenuebertrag\w*|abstinenz\w*|neutralit\w*|assoziat\w*|setting|empath\w*|kongruenz\w*|wertschaetz\w*|verbalisier\w*|zirkulaer\w*|reframing|skulptur\w*|genogramm|wunderfrag\w*|joining|hypothes\w*|paradox\w*|ressourc\w*|haltung\w*|bezieh\w*|buendnis\w*|allianz\w*|validier\w*|spiegel\w*|dialog\w*|traumdeut\w*|grundregel|training\w*|stimulus\w*|selbstmanagement|psychoeduk\w*|machtverzicht|verhaltensanalys\w*|funktionsanalys\w*|modelllern\w*|bestraf\w*|kontingenz\w*|shaping|chaining|token|entspann\w*|rollenspiel|beratung\w*)\b/.test(combined)) {
+        if (na === 'setting' || na === 'haltung' || na === 'technik' || na === 'intervention') {
+          return {
+            shortLabel: '🛠️ Therapie-Konzept',
+            tooltip: '🛠️ Therapeutisches Rahmenkonzept, Vorgehen oder Grundprinzip?'
+          };
+        }
+        return {
+          shortLabel: '🛠️ Technik / Haltung',
+          tooltip: '🛠️ Therapeutische Technik, Intervention, Haltung oder Setting-Regel?'
+        };
+      }
+
+      // 9. Körperlich / Vegetativ / Verhalten / Somatisch
+      if (/\b(koerper\w*|somat\w*|organ\w*|vegetat\w*|schlaf\w*|appetit\w*|schmerz\w*|herz\w*|atem\w*|schwindel\w*|mued\w*|erschoepf\w*|libido\w*|gewicht\w*|motor\w*|kataton\w*|starr\w*|unruh\w*|zitter\w*|ritzen|selbstverletz\w*|suizid\w*|substanz\w*|alkohol\w*|drogen\w*|entzug\w*|toleranz\w*|intoxik\w*|erbrech\w*|bmi|zellmembran|biolog\w*|neuron\w*|nerven\w*|physiolog\w*)\b/.test(combined)) {
+        return {
+          shortLabel: '🧬 Körper / Verhalten',
+          tooltip: '🧬 Körperliches, vegetatives, motorisches oder Verhaltensmerkmal?'
+        };
+      }
+
+      // 10. Affekt / Stimmung / Emotion / Angst
+      if (/\b(stimmung\w*|affekt\w*|gefuehl\w*|emotion\w*|freud\w*|interess\w*|antrieb\w*|angst\w*|aengst\w*|panik\w*|phob\w*|traurig\w*|depress\w*|manisch\w*|hypoman\w*|euphor\w*|gereizt\w*|wut|scham|schuld\w*|hoffnung\w*|leer\w*|verzweifl\w*|ambival\w*|parathym\w*|labil\w*|misstrau\w*|furcht|sorge\w*|gruebel\w*|stress\w*|spannung\w*|erleichter\w*)\b/.test(combined)) {
+        if (na === 'affekt' || na === 'stimmung' || na === 'emotion') {
+          return {
+            shortLabel: '❤️ Gefühlsbereich',
+            tooltip: '❤️ Gesucht: Fachbegriff für Gefühls-, Erlebens- oder Gemütslage'
+          };
+        }
+        return {
+          shortLabel: '❤️ Affekt / Stimmung',
+          tooltip: '❤️ Affekt-, Stimmungs-, Emotions- oder Antriebsmerkmal?'
+        };
+      }
+
+      // 11. Kognition / Denken / Wahrnehmung / Bewusstsein / Orientierung
+      if (/\b(wahn\w*|halluzin\w*|psychot\w*|denken|denk\w*|gedank\w*|ideenflucht|logorrhoe|sperr\w*|hemm\w*|zwang\w*|bewusst\w*|vigilanz\w*|wach\w*|schlaefrig\w*|somnolenz|sopor|koma|orientier\w*|ort|stadt|person|situation|gedaechtnis\w*|merkfaehig\w*|konzentrat\w*|aufmerksam\w*|wahrnehm\w*|illusion\w*|derealisat\w*|depersonalisat\w*|dissoziat\w*|fremd\w*|eingebung|ausbreit\w*|stimme\w*|kommentier\w*|bipolar\w*|schizo\w*|persoenlich\w*|identitaet\w*|realitaet\w*|einsicht\w*|kritik\w*|urteil\w*|kompulsion\w*|obsession\w*|flashback\w*|intrusion\w*|vermeid\w*|hyperarousal|uebererreg\w*)\b/.test(combined)) {
+        if (na === 'denken' || na === 'wahrnehmung' || na === 'bewusstsein' || na === 'orientierung') {
+          return {
+            shortLabel: '🧠 Kognitiver Bereich',
+            tooltip: '🧠 Gesucht: Psychopathologischer Funktionsbereich / Befundkategorie'
+          };
+        }
+        return {
+          shortLabel: '🧠 Kognition / Symptom',
+          tooltip: '🧠 Psychopathologisches Merkmal (Denken, Wahrnehmung, Bewusstsein, Orientierung)?'
+        };
+      }
+
+      // 12. Modell / Mechanismus / Theorie / Systembegriff
+      if (sec === 'psyche') {
+        return {
+          shortLabel: '🧩 Psychemodell',
+          tooltip: '🧩 Gesucht: Kernbegriff des psychischen Modells'
+        };
+      }
+      if (sec === 'krankheit') {
+        return {
+          shortLabel: '🩺 Krankheitsmodell',
+          tooltip: '🩺 Kernbegriff zur Störungsentstehung oder Psychopathologie?'
+        };
+      }
+      if (/\b(konflikt\w*|abwehr\w*|verdraeng\w*|projektion\w*|spalt\w*|fixier\w*|regress\w*|kompromiss\w*|trieb\w*|es|ich|ueber ich|unbewusst\w*|vorbewusst\w*|objekt\w*|bindung\w*|schema\w*|grundannahm\w*|konditionier\w*|lern\w*|funktional\w*|ausloes\w*|konsequenz\w*|sorkc|inkongruenz\w*|aktualisier\w*|selbstkonzept\w*|selbst\w*|autopoies\w*|homoeostas\w*|rueckkoppl\w*|zirkul\w*|viabilit\w*|konstruktiv\w*|kybernetik\w*|steuermann\w*|system\w*|grenz\w*|kommunikat\w*|beduerfnis\w*|ursach\w*|entsteh\w*|aufrechterhalt\w*|modell\w*|theor\w*|prinzip\w*|effekt\w*|faktor\w*|struktur\w*|prozess\w*|ebene\w*|regel\w*|bedeutung\w*|zeichen\w*|netzwerk\w*|wechselwirk\w*|handlung\w*|kontext\w*|umwelt\w*|beobacht\w*|unterschied\w*|information\w*|sinn\w*|wert\w*|ziel\w*|motiv\w*|erwartung\w*|bewert\w*|attribution\w*|kontroll\w*|erfahr\w*|erleb\w*|entwicklung\w*|phase\w*)\b/.test(combined)) {
+        return {
+          shortLabel: '⚙️ Modell / Mechanismus',
+          tooltip: '⚙️ Wirkmechanismus, Störungsmodell oder theoretischer Kernbegriff?'
+        };
+      }
+
+      // 13. Smart module-aware fallback
+      if (!inText) {
+        if (moduleId === 'amdpdle') {
+          return {
+            shortLabel: '🩺 Kernbegriff / Synonym',
+            tooltip: '🩺 Weiterer psychopathologischer Kernbegriff oder Synonym aus der offenen Abfrage?'
+          };
+        }
+        if (moduleId === 'icddle') {
+          return {
+            shortLabel: '📋 Zusatzkriterium',
+            tooltip: '📋 Weiteres Diagnosekriterium oder Merkmal aus der offenen Abfrage?'
+          };
+        }
+        return {
+          shortLabel: '🔑 Kernbegriff',
+          tooltip: '🔑 Weiterer gesuchter Kernbegriff aus der offenen Abfrage?'
+        };
+      }
+      if (String(answer || '').indexOf(' ') !== -1) {
+        return {
+          shortLabel: '🔑 Kernformulierung',
+          tooltip: '🔑 Mehrwort-Kriterium oder Kernformulierung an dieser Textstelle?'
+        };
+      }
+      if (moduleId === 'icddle') {
+        return {
+          shortLabel: '📋 Diagnosekriterium',
+          tooltip: '📋 Diagnosekriterium oder Leitsymptom an dieser Textstelle?'
+        };
+      }
+      if (moduleId === 'amdpdle') {
+        return {
+          shortLabel: '🩺 Klinisches Merkmal',
+          tooltip: '🩺 Psychopathologisches Merkmal oder Fachbegriff an dieser Textstelle?'
+        };
+      }
+      return {
+        shortLabel: '🔑 Fachbegriff',
+        tooltip: '🔑 Zentraler Fachbegriff oder Schlüsselwort an dieser Textstelle?'
+      };
+    }
+
+    /**
+     * Build a Cloze specification from one string OR an array of paragraph objects [{ label?, text, optional? }]
+     * and a list of keywords. Guarantees 100% parity: spec.total === non-empty keywords.length!
+     */
+    function build(textOrSections, keywords) {
+      var rawSections = Array.isArray(textOrSections)
+        ? textOrSections.filter(function (s) { return s && String(s.text || '').trim(); })
+        : [{ label: '', text: String(textOrSections || '').trim(), optional: false }];
+
+      // Preserve exact count of non-empty keywords so Lückentext always has the same number of blanks as open mode
+      var kwList = [];
+      (Array.isArray(keywords) ? keywords : []).forEach(function (k) {
+        var clean = String(k || '').trim();
+        var nk = normKey(clean);
+        if (!clean || !nk) return;
+        kwList.push(clean);
+      });
+
+      // Match longer phrases first so multi-word keywords claim their full span before single words overlap them
+      var orderedKws = kwList
+        .map(function (kw, origOrder) { return { kw: kw, origOrder: origOrder, len: normKey(kw).length, matched: false }; })
+        .sort(function (a, b) { return b.len - a.len || a.origOrder - b.origOrder; });
+
+      var secData = rawSections.map(function (sec) {
+        var txt = String(sec.text || '').trim();
+        return {
+          label: sec.label || '',
+          text: txt,
+          optional: !!sec.optional,
+          normMap: buildNormMap(txt),
+          used: [],
+          hits: []
+        };
+      });
+
+      orderedKws.forEach(function (entry) {
+        for (var s = 0; s < secData.length; s++) {
+          var found = locateKeywordInText(secData[s].text, secData[s].normMap, entry.kw, secData[s].used);
+          if (found) {
+            entry.matched = true;
+            secData[s].used.push(found);
+            secData[s].hits.push({
+              start: found.start,
+              end: found.end,
+              kw: entry.kw,
+              answer: secData[s].text.slice(found.start, found.end)
+            });
+            break;
+          }
+        }
+      });
+
+      // Keep required sections + any optional section that actually matched at least one keyword
+      var activeSections = secData.filter(function (sd) {
+        return !sd.optional || sd.hits.length > 0;
+      });
+      if (!activeSections.length && secData.length) {
+        activeSections = [secData[0]];
+      }
+
+      // Only fall back to extracted nouns if the item itself had zero keywords defined
+      if (kwList.length === 0 && activeSections.length) {
+        var fallbacks = extractFallbackNouns(activeSections[0].text, 3);
+        fallbacks.forEach(function (fb) {
+          activeSections[0].hits.push(fb);
+        });
+      }
+
+      // Build ordered inline blanks & paragraph segments in natural reading order
+      var blanks = [];
+      var paragraphs = activeSections.map(function (sd) {
+        sd.hits.sort(function (a, b) { return a.start - b.start; });
+        var segs = [];
+        var cursor = 0;
+        for (var i = 0; i < sd.hits.length; i++) {
+          var h = sd.hits[i];
+          if (h.start > cursor) {
+            segs.push({ type: 'text', text: sd.text.slice(cursor, h.start) });
+          }
+          var idx = blanks.length;
+          var beforeTxt = sd.text.slice(Math.max(0, h.start - 50), h.start);
+          var afterTxt = sd.text.slice(h.end, Math.min(sd.text.length, h.end + 50));
+          var hintInfo = classifyHint(h.kw, h.answer, beforeTxt, afterTxt, sd.label, true);
+          var blankObj = {
+            idx: idx,
+            kw: h.kw,
+            answer: h.answer,
+            start: h.start,
+            end: h.end,
+            inText: true,
+            shortLabel: hintInfo.shortLabel,
+            tooltip: hintInfo.tooltip
+          };
+          blanks.push(blankObj);
+          segs.push({ type: 'blank', blankIdx: idx });
+          cursor = h.end;
+        }
+        if (cursor < sd.text.length) {
+          segs.push({ type: 'text', text: sd.text.slice(cursor) });
+        }
+        return {
+          label: sd.label,
+          text: sd.text,
+          segments: segs
+        };
+      });
+
+      // Add every remaining unmatched keyword as a supplemental blank so spec.total === kwList.length
+      var extraBlanks = [];
+      orderedKws
+        .filter(function (entry) { return !entry.matched; })
+        .sort(function (a, b) { return a.origOrder - b.origOrder; })
+        .forEach(function (entry) {
+          var idx = blanks.length;
+          var hintInfo = classifyHint(entry.kw, entry.kw, '', '', '', false);
+          var extraObj = {
+            idx: idx,
+            kw: entry.kw,
+            answer: entry.kw,
+            start: -1,
+            end: -1,
+            inText: false,
+            shortLabel: hintInfo.shortLabel,
+            tooltip: hintInfo.tooltip
+          };
+          blanks.push(extraObj);
+          extraBlanks.push(extraObj);
+        });
+
+      return {
+        blanks: blanks,
+        extraBlanks: extraBlanks,
+        paragraphs: paragraphs,
+        total: blanks.length
+      };
+    }
+
+    function tokenStemMatch(a, b) {
+      if (a === b) return true;
+      var minLen = Math.min(a.length, b.length);
+      if (minLen >= 4) {
+        var prefixLen = Math.max(4, minLen - 2);
+        if (a.slice(0, prefixLen) === b.slice(0, prefixLen)) return true;
+        if (a.indexOf(b) === 0 || b.indexOf(a) === 0) return true;
+      }
+      // Handle German ablaut stems (e.g. "zunehm" <-> "zunahme", "abnahm" <-> "abnehmen")
+      if (minLen >= 5 && a.slice(0, 2) === b.slice(0, 2)) {
+        var ca = a.replace(/[aeiou]/g, '');
+        var cb = b.replace(/[aeiou]/g, '');
+        if (Math.min(ca.length, cb.length) >= 4 && (ca === cb || ca.indexOf(cb) === 0 || cb.indexOf(ca) === 0)) {
+          return true;
+        }
+      }
+      var maxDist = minLen >= 9 ? 2 : minLen >= 5 ? 1 : 0;
+      return maxDist > 0 && levenshtein(a, b) <= maxDist;
+    }
+
+    function isBlankMatch(userRaw, answerRaw, kwRaw) {
+      var u = normKey(userRaw);
+      if (!u) return false;
+      var a = normKey(answerRaw);
+      var k = normKey(kwRaw);
+
+      if (u === a || (k && u === k)) return true;
+
+      var uToks = u.split(' ').filter(Boolean);
+      var aToks = a.split(' ').filter(Boolean);
+      var kToks = k ? k.split(' ').filter(Boolean) : [];
+
+      // Single-word comparison (allows stem / inflected / compound / minor typo match)
+      if (uToks.length === 1 && (aToks.length === 1 || kToks.length === 1)) {
+        var targets = [];
+        if (aToks.length === 1) targets.push(aToks[0]);
+        if (kToks.length === 1 && kToks[0] !== aToks[0]) targets.push(kToks[0]);
+        for (var i = 0; i < targets.length; i++) {
+          var t = targets[i];
+          if (u === t) return true;
+          if (t.length >= 4 && u.indexOf(t) !== -1) return true;
+          if (u.length >= 3 && (t.indexOf(u) === 0 || u.indexOf(t) === 0)) {
+            if (u.length >= Math.max(3, Math.floor(t.length * 0.6))) return true;
+          }
+          if (tokenStemMatch(u, t)) return true;
+        }
+      }
+
+      // Open-mode parity: if keyword is a single stem >= 4 chars and user wrote a phrase containing that stem (same negation polarity)
+      if (k && kToks.length === 1 && kToks[0].length >= 4 && !NEG_WORDS[kToks[0]]) {
+        var uHasNegForSingle = uToks.some(function (t) { return !!NEG_WORDS[t]; });
+        if (!uHasNegForSingle && uToks.some(function (uc) { return uc.indexOf(kToks[0]) !== -1 || tokenStemMatch(uc, kToks[0]); })) {
+          return true;
+        }
+      }
+
+      // Multi-word / negation-phrase comparison (e.g. "keine organische erklärung" vs "ohne ausreichende organische Erklärung")
+      function matchAgainstPhrase(targetToks) {
+        if (!targetToks.length) return false;
+        var tHasNeg = targetToks.some(function (t) { return !!NEG_WORDS[t]; });
+        var uHasNeg = uToks.some(function (t) { return !!NEG_WORDS[t]; });
+        if (tHasNeg !== uHasNeg) return false;
+
+        var tContent = targetToks.filter(function (t) { return !NEG_WORDS[t] && !FILLER_WORDS[t]; });
+        var uContent = uToks.filter(function (t) { return !NEG_WORDS[t] && !FILLER_WORDS[t]; });
+        if (!tContent.length) return tHasNeg && uHasNeg;
+        if (!uContent.length) return false;
+
+        return tContent.every(function (tc) {
+          return uContent.some(function (uc) { return tokenStemMatch(uc, tc); });
+        });
+      }
+
+      if (matchAgainstPhrase(aToks)) return true;
+      if (kToks.length && matchAgainstPhrase(kToks)) return true;
+
+      // Full-string typo tolerance for longer phrases
+      if (u.length >= 6 && a.length >= 6 && levenshtein(u, a) <= (a.length >= 12 ? 2 : 1)) return true;
+      if (k && u.length >= 6 && k.length >= 6 && levenshtein(u, k) <= (k.length >= 12 ? 2 : 1)) return true;
+
+      return false;
+    }
+
+    function grade(spec, values) {
+      var vals = Array.isArray(values) ? values : [];
+      var perBlank = [];
+      var hitLabels = [];
+      var missLabels = [];
+      var hits = 0;
+      for (var i = 0; i < spec.blanks.length; i++) {
+        var b = spec.blanks[i];
+        var uv = String(vals[b.idx] || '').trim();
+        var ok = isBlankMatch(uv, b.answer, b.kw);
+        if (ok) {
+          hits++;
+          hitLabels.push(b.answer);
+        } else {
+          missLabels.push(b.answer);
+        }
+        perBlank.push({
+          idx: b.idx,
+          ok: ok,
+          userVal: uv,
+          expected: b.answer,
+          kw: b.kw
+        });
+      }
+      var total = spec.blanks.length;
+      var ratio = total ? hits / total : 0;
+      var pct = Math.round(ratio * 100);
+      var suggested = ratio >= 0.65 ? 'sicher' : ratio >= 0.3 ? 'unsicher' : 'wiederholen';
+      return {
+        hits: hits,
+        misses: total - hits,
+        total: total,
+        ratio: ratio,
+        pct: pct,
+        suggested: suggested,
+        perBlank: perBlank,
+        hitLabels: hitLabels,
+        missLabels: missLabels
+      };
+    }
+
+    function makeInitialHint(answer) {
+      var words = String(answer || '').trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return '…';
+      return words.map(function (w) { return w.charAt(0) + '…'; }).join(' ');
+    }
+
+    function render(spec, values, checked, res, opts) {
+      var o = opts || {};
+      var vals = Array.isArray(values) ? values : [];
+      var showInitials = !!o.showInitials;
+      var headBadge = checked && res
+        ? '<span class="zhaw-cloze-meta ' + (res.ratio >= 0.65 ? 'ok' : res.ratio >= 0.3 ? 'warn' : 'bad') + '">Erkannt: ' + res.hits + '/' + res.total + ' (' + res.pct + '%)</span>'
+        : '<span class="zhaw-cloze-meta">' + spec.total + (spec.total === 1 ? ' Lücke' : ' Lücken') + ' · Hover = Hinweis · Enter = weiter</span>';
+
+      function renderBlankSlot(b) {
+        var uv = String(vals[b.idx] || '');
+        if (!checked) {
+          var chW = Math.max(10, Math.min(34, b.answer.length + 2));
+          var ph = showInitials ? makeInitialHint(b.answer) : (b.inText ? ('Lücke ' + (b.idx + 1)) : ('Begriff ' + (b.idx + 1)));
+          var tipText = b.tooltip || '🔑 Gesucht: Zentraler Fachbegriff';
+          return (
+            '<span class="zhaw-cloze-slot">' +
+            '<input type="text" class="zhaw-cloze-inp" data-cloze-idx="' + b.idx + '"' +
+            ' value="' + escHtml(uv) + '"' +
+            ' placeholder="' + escHtml(ph) + '"' +
+            ' style="width:' + chW + 'ch"' +
+            ' autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"' +
+            ' aria-label="Lücke ' + (b.idx + 1) + ' von ' + spec.total + ': ' + escHtml(tipText) + '" />' +
+            '<span class="zhaw-cloze-tip" role="tooltip">' + escHtml(tipText) + '</span>' +
+            '</span>'
+          );
+        }
+        var pb = res && res.perBlank ? res.perBlank[b.idx] : null;
+        if (pb && pb.ok) {
+          return '<span class="zhaw-cloze-ok" title="' + (uv ? 'Deine Eingabe: ' + escHtml(uv) : 'Korrekt') + '">✓ ' + escHtml(b.answer) + '</span>';
+        }
+        return (
+          '<span class="zhaw-cloze-bad" title="' + escHtml(b.tooltip || '') + '">' +
+          (uv.trim() ? '<del>' + escHtml(uv.trim()) + '</del> → ' : '') +
+          '<strong>' + escHtml(b.answer) + '</strong>' +
+          '</span>'
+        );
+      }
+
+      var bodyHtml = spec.paragraphs.map(function (p) {
+        var line = p.segments.map(function (seg) {
+          if (seg.type === 'text') return escHtml(seg.text);
+          return renderBlankSlot(spec.blanks[seg.blankIdx]);
+        }).join('');
+
+        return (
+          '<div class="zhaw-cloze-para">' +
+          (p.label ? '<span class="zhaw-cloze-label">' + escHtml(p.label) + ':</span> ' : '') +
+          line +
+          '</div>'
+        );
+      }).join('');
+
+      var extrasHtml = '';
+      if (spec.extraBlanks && spec.extraBlanks.length > 0) {
+        extrasHtml = (
+          '<div class="zhaw-cloze-extras">' +
+          '<div class="zhaw-cloze-extras-head">Weitere gesuchte Kernbegriffe / Kriterien (' + spec.extraBlanks.length + '):</div>' +
+          '<div class="zhaw-cloze-extras-grid">' +
+          spec.extraBlanks.map(function (b) {
+            return (
+              '<div class="zhaw-cloze-extra-item">' +
+              '<span class="zhaw-cloze-extra-cat">' + escHtml(b.shortLabel || '🔑 Kernbegriff') + '</span>' +
+              renderBlankSlot(b) +
+              '</div>'
+            );
+          }).join('') +
+          '</div>' +
+          '</div>'
+        );
+      }
+
+      return (
+        '<div class="zhaw-cloze-box" data-zhaw-cloze-root="1">' +
+        '<div class="zhaw-cloze-head">' +
+        '<span class="zhaw-cloze-title">🧩 Lückentext ausfüllen</span>' +
+        headBadge +
+        '</div>' +
+        '<div class="zhaw-cloze-body">' + bodyHtml + '</div>' +
+        extrasHtml +
+        '</div>'
+      );
+    }
+
+    function positionTooltip(slot) {
+      if (!slot) return;
+      var tip = slot.querySelector('.zhaw-cloze-tip');
+      if (!tip) return;
+      slot.classList.remove('tip-align-left', 'tip-align-right');
+      try {
+        var box = slot.closest('.zhaw-cloze-box');
+        var bounds = box ? box.getBoundingClientRect() : { left: 8, right: window.innerWidth - 8 };
+        var slotRect = slot.getBoundingClientRect();
+        var center = slotRect.left + slotRect.width / 2;
+        var halfTip = Math.min(135, (tip.offsetWidth || 220) / 2);
+        if (center - halfTip < Math.max(8, bounds.left + 4)) {
+          slot.classList.add('tip-align-left');
+        } else if (center + halfTip > Math.min(window.innerWidth - 8, bounds.right - 4)) {
+          slot.classList.add('tip-align-right');
+        }
+      } catch (e) {}
+    }
+
+    function bind(container, valuesArr, onChange, onSubmit, opts) {
+      var o = opts || {};
+      var root = (container && container.querySelector) ? (container.querySelector('[data-zhaw-cloze-root="1"]') || container) : null;
+      if (!root) return;
+      var inputs = Array.prototype.slice.call(root.querySelectorAll('input.zhaw-cloze-inp'));
+      if (!inputs.length) return;
+      inputs.forEach(function (inp, pos) {
+        var idx = parseInt(inp.getAttribute('data-cloze-idx') || String(pos), 10);
+        var slot = inp.closest('.zhaw-cloze-slot');
+        if (slot) {
+          slot.addEventListener('mouseenter', function () { positionTooltip(slot); });
+          inp.addEventListener('focus', function () { positionTooltip(slot); });
+        }
+        inp.addEventListener('input', function () {
+          if (Array.isArray(valuesArr)) valuesArr[idx] = inp.value;
+          if (typeof onChange === 'function') onChange(idx, inp.value);
+        });
+        inp.addEventListener('keydown', function (ev) {
+          if (ev.key !== 'Enter') return;
+          ev.preventDefault();
+          if (ev.ctrlKey || ev.metaKey || pos >= inputs.length - 1) {
+            if (typeof onSubmit === 'function') onSubmit();
+          } else {
+            inputs[pos + 1].focus();
+            if (typeof inputs[pos + 1].select === 'function') inputs[pos + 1].select();
+          }
+        });
+      });
+      if (o.autofocus && inputs[0] && document.activeElement !== inputs[0]) {
+        try {
+          var activeTag = document.activeElement ? document.activeElement.tagName : '';
+          if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+            inputs[0].focus();
+          }
+        } catch (e) {}
+      }
+    }
+
+    window.zhawCloze = {
+      build: build,
+      grade: grade,
+      render: render,
+      bind: bind,
+      normKey: normKey,
+      classifyHint: classifyHint
     };
   })();
 })();

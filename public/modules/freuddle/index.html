@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=13" data-module="freuddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=15" data-module="freuddle"></script>
 <script>
   try {
     let _fetch = window.fetch;
@@ -167,11 +167,18 @@ button:disabled {
   gap: 10px;
 }
 .progress-track {
-  flex: 1;
+  width: 100%;
+  flex: 0 0 7px;
   height: 7px;
+  min-height: 7px;
+  max-height: 7px;
   background: #e2e8f0;
   border-radius: 999px;
   overflow: hidden;
+}
+.header-progress-wrap .progress-track {
+  flex: 1 1 auto;
+  width: auto;
 }
 .progress-fill {
   height: 100%;
@@ -3398,29 +3405,62 @@ function keywordMatched(userNorm, kw) {
 }
 
 let ccRevTipUsed = false;
+let ccClozeVals = [];
+let ccClozeSpec = null;
+let ccClozeHint = false;
 
 function setCCDir(dir) {
   if ((state.ccDir || 'fwd') === dir) return;
   state.ccDir = dir;
   ccRevTipUsed = false;
+  ccClozeVals = [];
+  ccClozeSpec = null;
+  ccClozeHint = false;
   saveState();
   renderConceptCheck();
+}
+
+function buildCCClozeSpec(c) {
+  if (!window.zhawCloze || !c) return null;
+  const secs = [
+    { text: c.summary, optional: false },
+    { label: 'Psyche', text: c.psycheModel, optional: true },
+    { label: 'Krankheit', text: c.illnessModel, optional: true },
+    { label: 'Technik', text: c.technique, optional: true }
+  ];
+  return window.zhawCloze.build(secs, c.keywords || []);
+}
+
+function toggleCCClozeHint(cid) {
+  ccClozeHint = !ccClozeHint;
+  const wrap = document.getElementById('cc-cloze-wrap');
+  const btn = document.getElementById('cc-hint-btn');
+  if (wrap && ccClozeSpec && window.zhawCloze) {
+    wrap.innerHTML = window.zhawCloze.render(ccClozeSpec, ccClozeVals, false, null, { showInitials: ccClozeHint });
+    window.zhawCloze.bind(wrap, ccClozeVals, null, () => evaluateCCCloze(cid), { autofocus: false });
+  }
+  if (btn) btn.textContent = ccClozeHint ? 'Anfangsbuchstaben ausblenden' : '💡 Anfangsbuchstaben anzeigen';
 }
 
 function renderConceptCheck() {
   document.getElementById('cc-mode').value = state.ccMode || 'all';
   if (!state.ccDir) state.ccDir = 'fwd';
   const isRev = state.ccDir === 'rev';
+  const isCloze = state.ccDir === 'cloze';
   ensureCCQueue();
   const body = document.getElementById('cc-body');
   ccRevTipUsed = false;
+  ccClozeVals = [];
+  ccClozeSpec = null;
+  ccClozeHint = false;
 
   const dirBar = `
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;margin-bottom:14px;border:1px solid var(--border);border-radius:12px;background:#F8FAFC;">
       <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">Abfragerichtung:</span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-sm ${!isRev ? 'btn-primary' : 'btn-secondary'}" onclick="setCCDir('fwd')">📝 Konzept → Erklärung</button>
+        <button type="button" class="btn btn-sm ${!isRev && !isCloze ? 'btn-primary' : 'btn-secondary'}" onclick="setCCDir('fwd')">📝 Konzept → Erklärung</button>
         <button type="button" class="btn btn-sm ${isRev ? 'btn-primary' : 'btn-secondary'}" onclick="setCCDir('rev')">🔄 Erklärung → Konzept</button>
+        <button type="button" class="btn btn-sm ${isCloze ? 'btn-primary' : 'btn-secondary'}" onclick="setCCDir('cloze')">🧩 Lückentext</button>
       </div>
     </div>
   `;
@@ -3447,7 +3487,7 @@ function renderConceptCheck() {
   const c = CONCEPTS.find(x => x.id === cid);
   const b = BLOCKS.find(x => x.id === c.block);
   const rev = CONCEPT_REV[c.id];
-  document.getElementById('cc-progress-text').textContent = `Karte ${state.ccIndex + 1} von ${state.ccQueue.length}${isRev ? ' · Umgekehrt-Modus' : ''} · Fortschritt automatisch gespeichert`;
+  document.getElementById('cc-progress-text').textContent = `Karte ${state.ccIndex + 1} von ${state.ccQueue.length}${isRev ? ' · Umgekehrt-Modus' : isCloze ? ' · Lückentext' : ''} · Fortschritt automatisch gespeichert`;
 
   if (isRev) {
     body.innerHTML = dirBar + `
@@ -3475,6 +3515,29 @@ function renderConceptCheck() {
     return;
   }
 
+  if (isCloze && window.zhawCloze) {
+    ccClozeSpec = buildCCClozeSpec(c);
+    body.innerHTML = dirBar + `
+      ${window.zhawTaskNav({ prevClick: "prevCC()", skipClick: "skipCC()", shuffleClick: "shuffleCC()", canPrev: state.ccIndex > 0, canSkip: state.ccIndex < state.ccQueue.length - 1, canShuffle: state.ccQueue.length > 1, label: `Karte ${state.ccIndex + 1} / ${state.ccQueue.length}` })}
+      <div class="check-prompt">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="b-tag b${c.block}-bg">${esc(b.title)}</span>
+          <span style="font-size:0.8rem;color:var(--text-muted);font-weight:700;">${esc(c.depth)} · ${esc(c.source)}</span>
+        </div>
+        <h3>${esc(c.title)}</h3>
+        <div style="font-size:0.84rem;color:var(--text-muted);">Fülle alle ${ccClozeSpec.total} Lücken im Konzepttext aus (Enter springt zur nächsten Lücke).</div>
+      </div>
+      <div id="cc-cloze-wrap">${window.zhawCloze.render(ccClozeSpec, ccClozeVals, false, null, { showInitials: false })}</div>
+      <div class="action-row">
+        <button class="btn btn-primary" id="cc-eval-btn" onclick="evaluateCCCloze('${c.id}')">✓ Prüfen</button>
+        <button class="btn btn-hint" id="cc-hint-btn" onclick="toggleCCClozeHint('${c.id}')">💡 Anfangsbuchstaben anzeigen</button>
+      </div>
+      <div id="cc-result"></div>
+    `;
+    window.zhawCloze.bind(body, ccClozeVals, null, () => evaluateCCCloze(c.id), { autofocus: true });
+    return;
+  }
+
   body.innerHTML = dirBar + `
     ${window.zhawTaskNav({ prevClick: "prevCC()", skipClick: "skipCC()", shuffleClick: "shuffleCC()", canPrev: state.ccIndex > 0, canSkip: state.ccIndex < state.ccQueue.length - 1, canShuffle: state.ccQueue.length > 1, label: `Karte ${state.ccIndex + 1} / ${state.ccQueue.length}` })}
     <div class="check-prompt">
@@ -3492,6 +3555,59 @@ function renderConceptCheck() {
     </div>
     <div id="cc-hint" class="hint-box hidden"><strong>Hinweis:</strong> ${esc(c.hint)}</div>
     <div id="cc-result"></div>
+  `;
+}
+
+function evaluateCCCloze(cid) {
+  const evalBtn = document.getElementById('cc-eval-btn');
+  if (!evalBtn || evalBtn.disabled || !ccClozeSpec || !window.zhawCloze) return;
+  const c = CONCEPTS.find(x => x.id === cid);
+  const res = window.zhawCloze.grade(ccClozeSpec, ccClozeVals);
+
+  const wrap = document.getElementById('cc-cloze-wrap');
+  if (wrap) {
+    wrap.innerHTML = window.zhawCloze.render(ccClozeSpec, ccClozeVals, true, res);
+  }
+  const hintBtn = document.getElementById('cc-hint-btn');
+  if (hintBtn) hintBtn.disabled = true;
+
+  const firstTry = xpGuard.claim('cc', 'cloze:' + cid);
+  let autoStatus = res.suggested;
+  let fbClass = 'bad';
+  let label = 'Noch lückenhaft → automatisch als «Wiederholen» eingestuft';
+  if (autoStatus === 'sicher') {
+    const xp = firstTry ? 20 : 0;
+    fbClass = 'ok'; label = firstTry ? 'Stark getroffen → automatisch als «Sicher» eingestuft (+20 XP)' : 'Stark getroffen → automatisch als «Sicher» eingestuft (Korrektur · 0 XP)';
+    awardResult(true, xp, 'Konzept-Check (Lückentext)', { correctDelta: firstTry ? 1 : 0 });
+  } else if (autoStatus === 'unsicher') {
+    const xp = firstTry ? 8 : 0;
+    fbClass = 'warn'; label = firstTry ? 'Teilweise getroffen → automatisch als «Unsicher» eingestuft (+8 XP)' : 'Teilweise getroffen → automatisch als «Unsicher» eingestuft (0 XP)';
+    awardResult(false, xp, 'Konzept-Check (Lückentext · teilweise)', { allowPartial: xp > 0, correctDelta: 0 });
+  } else {
+    awardResult(false, 0);
+  }
+
+  state.statuses[c.id] = autoStatus;
+  saveState();
+  evalBtn.disabled = true;
+
+  document.getElementById('cc-result').innerHTML = `
+    <div class="feedback-box ${fbClass}">
+      <div style="font-weight:800;margin-bottom:6px;">${label} (${res.hits} / ${res.total} Lücken erkannt)</div>
+      <div class="kw-list">
+        ${res.hitLabels.map(k => `<span class="kw-chip kw-hit">✓ ${esc(k)}</span>`).join('')}
+        ${res.missLabels.map(k => `<span class="kw-chip kw-miss">✕ ${esc(k)}</span>`).join('')}
+      </div>
+      <div style="margin-top:10px;font-size:0.82rem;font-weight:700;">Einstufung bei Bedarf manuell anpassen:</div>
+      <div class="status-row" style="max-width:420px;margin-top:4px;">
+        <button class="status-btn ${autoStatus==='sicher'?'active-sicher':''}" onclick="overrideCCStatus('${c.id}','sicher',this)">Sicher</button>
+        <button class="status-btn ${autoStatus==='unsicher'?'active-unsicher':''}" onclick="overrideCCStatus('${c.id}','unsicher',this)">Unsicher</button>
+        <button class="status-btn ${autoStatus==='wiederholen'?'active-wiederholen':''}" onclick="overrideCCStatus('${c.id}','wiederholen',this)">Wiederholen</button>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-primary" onclick="nextCC()">Nächstes Konzept →</button>
+      </div>
+    </div>
   `;
 }
 

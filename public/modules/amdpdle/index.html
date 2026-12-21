@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=13" data-module="amdpdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=14" data-module="amdpdle"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMDPdle beta · Psychischer Befund (KP1 ZHAW)</title>
@@ -2916,14 +2916,16 @@
     ensureDefQueue();
     if (!S.defCheck.dir) S.defCheck.dir = "fwd";
     const body = document.getElementById("t1-body");
-    const dc = S.defCheck, total = dc.queue.length, isRev = dc.dir === "rev";
+    const dc = S.defCheck, total = dc.queue.length, isRev = dc.dir === "rev", isCloze = dc.dir === "cloze";
+    if (!Array.isArray(dc.clozeVals)) dc.clozeVals = [];
     const revIds = SYMPTOMS.filter(s => S.symStatus[s.id] !== "sicher").map(s => s.id);
     const dirBar = `
       <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 mb-3 shadow-xs max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs font-bold text-slate-500">Abfragerichtung:</span>
         <div class="flex flex-wrap gap-1.5">
-          <button type="button" data-dcdir="fwd" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${!isRev ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"}">📝 Symptom → Definition</button>
+          <button type="button" data-dcdir="fwd" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${!isRev && !isCloze ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"}">📝 Symptom → Definition</button>
           <button type="button" data-dcdir="rev" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${isRev ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"}">🔄 Definition → Symptom</button>
+          <button type="button" data-dcdir="cloze" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${isCloze ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"}">🧩 Lückentext</button>
         </div>
       </div>
     `;
@@ -2949,6 +2951,8 @@
 
     const sym = SYM_MAP[dc.queue[dc.idx]], dom = DOM_MAP[sym.domain];
     const pct = Math.round((dc.idx / total) * 100);
+    const clozeSpec = isCloze && window.zhawCloze ? window.zhawCloze.build(sym.def, sym.keywords) : null;
+    const clozeRes = isCloze && dc.checked && clozeSpec ? (dc.clozeRes || window.zhawCloze.grade(clozeSpec, dc.clozeVals)) : null;
 
     let resHtml = "";
     if (dc.checked) {
@@ -2968,6 +2972,32 @@
               </div>
               <p class="text-xs text-slate-700 leading-relaxed"><strong>AMDP-Definition:</strong> ${sym.def}</p>
               <p class="text-xs text-slate-500 italic">Beispiel: ${sym.statement}</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-900/10">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-500">Anpassen:</span>
+                ${[["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([v,l]) => `
+                  <button data-dcovr="${v}" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${st === v ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200"}">${l}</button>
+                `).join("")}
+              </div>
+              <button id="dc-next" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold hover:bg-indigo-700">Nächstes Symptom →</button>
+            </div>
+          </div>
+        `;
+      } else if (isCloze && clozeRes) {
+        resHtml = `
+          <div class="mt-4 p-4 rounded-2xl border ${boxCls} space-y-3 animate-fade">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-extrabold text-slate-900">Automatische Einstufung: ${lbl}</span>
+              <span class="text-xs font-bold" style="color:${dom.color};">Bereich ${dom.id}: ${dom.name} ${srcBadge(sym.source)}</span>
+            </div>
+            <div class="text-xs space-y-1.5">
+              <div><strong>Erkannt (${clozeRes.hits}/${clozeRes.total}):</strong>
+                ${clozeRes.hitLabels.length ? clozeRes.hitLabels.map(k => `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold mr-1">✓ ${k}</span>`).join("") : `<span class="text-slate-500">keine</span>`}
+              </div>
+              <div><strong>Fehlend:</strong>
+                ${clozeRes.missLabels.length ? clozeRes.missLabels.map(k => `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-600 mr-1">${k}</span>`).join("") : `<span class="text-emerald-700 font-bold">Alle getroffen!</span>`}
+              </div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-900/10">
               <div class="flex flex-wrap items-center gap-1.5">
@@ -3033,6 +3063,26 @@
         ${!dc.checked ? `<button id="dc-chk" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 whitespace-nowrap">✓ Prüfen</button>` : ""}
       </div>
       ${dc.checked ? resHtml : ""}
+    ` : isCloze && clozeSpec ? `
+      <div class="text-center py-2 mb-3">
+        <span class="text-xs font-bold text-slate-400">AMDP-Kernsymptom Nr. ${sym.id}</span>
+        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">${sym.name}</h2>
+        <div class="mt-2.5 flex flex-wrap justify-center gap-2">
+          ${dc.tip
+            ? `<span class="inline-block px-3 py-1 rounded-lg text-xs font-bold border" style="background:${dom.bg};color:${dom.color};border-color:${dom.border};">Bereich ${dom.id} · ${dom.name} · Anfangsbuchstaben aktiv</span>`
+            : `<button id="dc-tip" class="px-3 py-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">💡 Bereich &amp; Anfangsbuchstaben anzeigen</button>`
+          }
+        </div>
+      </div>
+
+      ${window.zhawCloze.render(clozeSpec, dc.clozeVals, dc.checked, clozeRes, { showInitials: !!dc.tip })}
+
+      ${!dc.checked ? `
+        <div class="flex items-center justify-between mt-3">
+          <span class="text-xs text-slate-400">Fülle alle ${clozeSpec.total} Lücken aus (Enter springt weiter).</span>
+          <button id="dc-chk" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">✓ Prüfen</button>
+        </div>
+      ` : resHtml}
     ` : `
       <div class="text-center py-2 mb-4">
         <span class="text-xs font-bold text-slate-400">AMDP-Kernsymptom Nr. ${sym.id}</span>
@@ -3060,7 +3110,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs max-w-3xl mx-auto">
         ${window.zhawTaskNav({ prevId: "dc-prev", skipId: "dc-skip", shuffleId: "dc-shuf", canPrev: dc.idx > 0, canSkip: dc.idx < total - 1, canShuffle: total > 1, label: `${dc.idx + 1} / ${total}` })}
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <span class="text-xs font-extrabold text-slate-500">Durchgang ${dc.round} · Symptom ${dc.idx + 1} von ${total}${isRev ? " · Umgekehrt-Modus" : ""}</span>
+          <span class="text-xs font-extrabold text-slate-500">Durchgang ${dc.round} · Symptom ${dc.idx + 1} von ${total}${isRev ? " · Umgekehrt-Modus" : isCloze ? " · Lückentext" : ""}</span>
           <div class="flex gap-1.5">
             ${revIds.length > 0 && revIds.length < 100 ? `<button id="dc-rep-now" class="px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100">🔁 Nur Unsichere &amp; Wdh. (${revIds.length})</button>` : ""}
             <button id="dc-rst-now" class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">↺ Reset</button>
@@ -3075,14 +3125,14 @@
 
     bindDefDir(body);
     const dcPrev = document.getElementById("dc-prev");
-    if (dcPrev) dcPrev.onclick = () => { if (dc.idx > 0) { dc.idx--; dc.input = ""; dc.checked = false; dc.autoStatus = null; dc.tip = false; saveS(); renderTab1DefCheck(); } };
+    if (dcPrev) dcPrev.onclick = () => { if (dc.idx > 0) { dc.idx--; dc.input = ""; dc.clozeVals = []; dc.clozeRes = null; dc.checked = false; dc.autoStatus = null; dc.tip = false; saveS(); renderTab1DefCheck(); } };
     const dcSkip = document.getElementById("dc-skip");
-    if (dcSkip) dcSkip.onclick = () => { if (dc.idx < total - 1) { dc.idx++; dc.input = ""; dc.checked = false; dc.autoStatus = null; dc.tip = false; saveS(); renderTab1DefCheck(); } };
+    if (dcSkip) dcSkip.onclick = () => { if (dc.idx < total - 1) { dc.idx++; dc.input = ""; dc.clozeVals = []; dc.clozeRes = null; dc.checked = false; dc.autoStatus = null; dc.tip = false; saveS(); renderTab1DefCheck(); } };
     const dcShuf = document.getElementById("dc-shuf");
     if (dcShuf) dcShuf.onclick = () => {
       const curId = dc.queue[dc.idx];
       dc.queue = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(dc.queue.slice(), curId) : shuffle(dc.queue);
-      dc.idx = 0; dc.input = ""; dc.checked = false; dc.autoStatus = null; dc.tip = false;
+      dc.idx = 0; dc.input = ""; dc.clozeVals = []; dc.clozeRes = null; dc.checked = false; dc.autoStatus = null; dc.tip = false;
       saveS(); renderTab1DefCheck(); toast("Reihenfolge gemischt 🔀");
     };
     const rn = document.getElementById("dc-rep-now");
@@ -3091,28 +3141,49 @@
     const tb = document.getElementById("dc-tip");
     if (tb) tb.onclick = () => { dc.tip = true; saveS(); renderTab1DefCheck(); };
 
-    const ta = document.getElementById("dc-in");
-    if (ta && !dc.checked) {
-      ta.focus();
-      ta.oninput = e => { dc.input = e.target.value; };
-      ta.onkeydown = e => {
-        if (isRev && e.key === "Enter") { e.preventDefault(); evalDefRev(sym); }
-        else if (!isRev && e.key === "Enter" && (e.ctrlKey || e.metaKey)) evalDef(sym);
-      };
+    if (isCloze && clozeSpec && !dc.checked) {
+      window.zhawCloze.bind(body, dc.clozeVals, null, () => evalDefCloze(sym, clozeSpec), { autofocus: true });
+    } else {
+      const ta = document.getElementById("dc-in");
+      if (ta && !dc.checked) {
+        ta.focus();
+        ta.oninput = e => { dc.input = e.target.value; };
+        ta.onkeydown = e => {
+          if (isRev && e.key === "Enter") { e.preventDefault(); evalDefRev(sym); }
+          else if (!isRev && e.key === "Enter" && (e.ctrlKey || e.metaKey)) evalDef(sym);
+        };
+      }
     }
     const cb = document.getElementById("dc-chk");
-    if (cb) cb.onclick = () => isRev ? evalDefRev(sym) : evalDef(sym);
+    if (cb) cb.onclick = () => isRev ? evalDefRev(sym) : isCloze ? evalDefCloze(sym, clozeSpec) : evalDef(sym);
     body.querySelectorAll("[data-dcovr]").forEach(b => b.onclick = () => { suppressFallbackXp(); setSymStatus(sym.id, b.dataset.dcovr); renderTab1DefCheck(); });
     const nb = document.getElementById("dc-next");
-    if (nb) nb.onclick = () => { dc.idx++; dc.input = ""; dc.checked = false; dc.autoStatus = null; dc.tip = false; saveS(); renderTab1DefCheck(); };
+    if (nb) nb.onclick = () => { dc.idx++; dc.input = ""; dc.clozeVals = []; dc.clozeRes = null; dc.checked = false; dc.autoStatus = null; dc.tip = false; saveS(); renderTab1DefCheck(); };
   }
 
   function bindDefDir(body) {
     body.querySelectorAll("[data-dcdir]").forEach(btn => btn.onclick = () => {
       if (S.defCheck.dir === btn.dataset.dcdir) return;
-      S.defCheck = { ...S.defCheck, dir: btn.dataset.dcdir, input: "", checked: false, autoStatus: null, tip: false };
+      S.defCheck = { ...S.defCheck, dir: btn.dataset.dcdir, input: "", clozeVals: [], clozeRes: null, checked: false, autoStatus: null, tip: false };
       saveS(); renderTab1DefCheck();
     });
+  }
+
+  function evalDefCloze(sym, spec) {
+    if (!spec || !window.zhawCloze) return;
+    const dc = S.defCheck;
+    const res = window.zhawCloze.grade(spec, dc.clozeVals || []);
+    const st = res.suggested;
+    dc.checked = true; dc.autoStatus = st; dc.clozeRes = res;
+    const firstTry = xpGuard.claim("dc", "cloze:" + sym.id);
+    if (firstTry && window.psychdleAwardXp) {
+      if (st === "sicher") window.psychdleAwardXp(20, "Definitions-Check (Lückentext)", { correctDelta: 1 });
+      else if (st === "unsicher") window.psychdleAwardXp(8, "Definitions-Check (Lückentext · teilweise)");
+      else suppressFallbackXp();
+    } else {
+      suppressFallbackXp();
+    }
+    setSymStatus(sym.id, st); saveS(); renderTab1DefCheck();
   }
 
   function evalDef(sym) {
@@ -3180,14 +3251,14 @@
     const ids = SYMPTOMS.filter(s => S.symStatus[s.id] !== "sicher").map(s => s.id);
     if (!ids.length) { toast("Alle 100 sind bereits sicher! 🎉", "success"); return; }
     xpGuard.resetScope("dc");
-    S.defCheck = { dir: S.defCheck.dir || "fwd", queue: shuffle(ids), idx: 0, round: S.defCheck.round + 1, input: "", checked: false, autoStatus: null, tip: false };
+    S.defCheck = { dir: S.defCheck.dir || "fwd", queue: shuffle(ids), idx: 0, round: S.defCheck.round + 1, input: "", clozeVals: [], clozeRes: null, checked: false, autoStatus: null, tip: false };
     saveS(); renderTab1DefCheck();
   }
 
   function confirmDefReset() {
     openConfirm("Definitions-Check neu starten?", "Es wird ein neuer Durchgang über alle 100 Symptome gestartet.", () => {
       xpGuard.resetScope("dc");
-      S.defCheck = { dir: S.defCheck.dir || "fwd", queue: shuffle(SYMPTOMS.map(s => s.id)), idx: 0, round: 1, input: "", checked: false, autoStatus: null, tip: false };
+      S.defCheck = { dir: S.defCheck.dir || "fwd", queue: shuffle(SYMPTOMS.map(s => s.id)), idx: 0, round: 1, input: "", clozeVals: [], clozeRes: null, checked: false, autoStatus: null, tip: false };
       saveS(); renderTab1DefCheck(); toast("Definitions-Check neu gestartet");
     });
   }
