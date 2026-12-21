@@ -4503,9 +4503,22 @@
           <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${v.title}</h2>
           <span class="text-xs font-semibold text-slate-500">Schritt 1: Echter AMDP-Befund (alle 100 Merkmale, ohne Schweregrad)</span>
         </div>
-        <p class="text-sm sm:text-base text-slate-800 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-4">
-          ${formatVig(v.text, vigRun.checked)}
-        </p>
+        <div class="text-sm sm:text-base text-slate-800 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-4">
+          ${window.zhawCaseAnnotator ? (() => {
+            const parsed = window.zhawCaseAnnotator.parseBracketClues(v.text, (_, tag) => {
+              const m = /^(\d+)/.exec(String(tag || "").trim());
+              const symId = m ? Number(m[1]) : null;
+              const status = symId !== null ? (vigRun.sel.has(symId) ? "hit" : "miss") : "info";
+              return { label: tag, status, tooltip: "AMDP-Belegstelle: " + tag };
+            });
+            return window.zhawCaseAnnotator.render({
+              moduleId: "amdpdle",
+              caseId: "vig_" + (v.id || S.vigOrder[S.vigIdx]),
+              checked: vigRun.checked,
+              sections: [{ plainText: parsed.plainText, solutions: parsed.solutions }]
+            });
+          })() : formatVig(v.text, vigRun.checked)}
+        </div>
 
         <!-- Ausgewählte Befunde (N) -->
         <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3">
@@ -4655,6 +4668,9 @@
 
     const curVigKey = String(S.vigIdx);
     sec.dataset.vigRenderedIdx = curVigKey;
+    if (window.zhawCaseAnnotator) {
+      window.zhawCaseAnnotator.bind(sec, renderTab4Vignettes);
+    }
     if (prevVigIdxAttr === curVigKey && (window.scrollY || document.documentElement.scrollTop || 0) !== prevVigWinY) {
       try { window.scrollTo({ top: prevVigWinY, behavior: "instant" }); } catch { window.scrollTo(0, prevVigWinY); }
     }

@@ -5707,15 +5707,34 @@ function renderCaseLab() {
   document.getElementById('case-st1-pill').className = 'stage-pill ' + (caseStage1Done ? 'done' : 'active');
   document.getElementById('case-st2-pill').className = 'stage-pill ' + (allS2Done ? 'done' : (caseStage1Done ? 'active' : ''));
 
-  // Render vignette (plain before Stage 1 check, highlighted with evidence tags after Stage 1 check)
+  // Render vignette (interactive user highlights & comments before check; overlaid with solution tags after Stage 1 check)
   const conceptMap = Object.fromEntries(CONCEPTS.map(c => [c.id, c]));
-  const vigHtml = cs.vignette.map(seg => {
-    if (!caseStage1Done || !seg.cid) return esc(seg.t);
-    const hit = caseSelectedIds.has(seg.cid);
-    const cTitle = conceptMap[seg.cid] ? conceptMap[seg.cid].title : seg.cid;
-    const shortTitle = cTitle.length > 28 ? cTitle.slice(0, 26) + '…' : cTitle;
-    return `<span class="ev-mark ${hit ? 'ev-hit' : 'ev-miss'}">${esc(seg.t)}<span class="ev-badge ${hit ? 'hit' : 'miss'}">${hit ? '✓' : '!'} ${esc(shortTitle)}</span></span>`;
-  }).join('');
+  const vigHtml = window.zhawCaseAnnotator
+    ? (() => {
+        const built = window.zhawCaseAnnotator.fromSegments(cs.vignette, seg => {
+          const hit = caseSelectedIds.has(seg.cid);
+          const cTitle = conceptMap[seg.cid] ? conceptMap[seg.cid].title : seg.cid;
+          const shortTitle = cTitle.length > 28 ? cTitle.slice(0, 26) + '…' : cTitle;
+          return {
+            label: (hit ? '✓ ' : '! ') + shortTitle,
+            status: hit ? 'hit' : 'miss',
+            tooltip: cTitle
+          };
+        });
+        return window.zhawCaseAnnotator.render({
+          moduleId: 'freuddle',
+          caseId: cs.id,
+          checked: caseStage1Done,
+          sections: [{ plainText: built.plainText, solutions: built.solutions }]
+        });
+      })()
+    : cs.vignette.map(seg => {
+        if (!caseStage1Done || !seg.cid) return esc(seg.t);
+        const hit = caseSelectedIds.has(seg.cid);
+        const cTitle = conceptMap[seg.cid] ? conceptMap[seg.cid].title : seg.cid;
+        const shortTitle = cTitle.length > 28 ? cTitle.slice(0, 26) + '…' : cTitle;
+        return `<span class="ev-mark ${hit ? 'ev-hit' : 'ev-miss'}">${esc(seg.t)}<span class="ev-badge ${hit ? 'hit' : 'miss'}">${hit ? '✓' : '!'} ${esc(shortTitle)}</span></span>`;
+      }).join('');
 
   // Render Stage 1 Feedback if checked
   let s1FeedbackHtml = '';
@@ -5833,6 +5852,9 @@ function renderCaseLab() {
       </div>
     </div>
   `;
+  if (window.zhawCaseAnnotator) {
+    window.zhawCaseAnnotator.bind(body, renderCaseLab);
+  }
   body.dataset.caseRenderedKey = curCaseKey;
   if (sameCase) {
     const nextSheetEl = body.querySelector('.sheet-groups-scroll') || body.querySelector('.sheet-box');

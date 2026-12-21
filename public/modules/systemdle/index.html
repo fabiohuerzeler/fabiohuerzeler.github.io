@@ -1841,7 +1841,25 @@
           <div class="lab-grid">
             <div>
               <div class="vignette-box">
-                ${UI.caseStage1Done ? highlightEvidence(c.vignette, c.evidenceQuotes) : esc(c.vignette)}
+                ${window.zhawCaseAnnotator ? window.zhawCaseAnnotator.render({
+                  moduleId: "systemdle",
+                  caseId: c.id,
+                  checked: UI.caseStage1Done,
+                  sections: [{
+                    plainText: c.vignette,
+                    solutions: window.zhawCaseAnnotator.fromQuotes(c.vignette, (c.evidenceQuotes || []).map(ev => {
+                      const it = itemById(ev.itemId);
+                      const hit = UI.caseSelIds.has(ev.itemId);
+                      const name = it ? it.name : ev.itemId;
+                      return {
+                        txt: ev.quote,
+                        label: (hit ? "✓ " : "! ") + (name.length > 28 ? name.slice(0, 26) + "…" : name),
+                        status: hit ? "hit" : "miss",
+                        tooltip: name + (ev.reason ? ": " + ev.reason : "")
+                      };
+                    }))
+                  }]
+                }) : (UI.caseStage1Done ? highlightEvidence(c.vignette, c.evidenceQuotes) : esc(c.vignette))}
               </div>
               ${UI.caseHint && c.hint ? `<div class="hint-box">💡 ${esc(c.hint)}</div>` : ""}
               ${!UI.caseStage1Done && c.hint ? `<div style="margin-top:8px;"><button type="button" class="btn btn-sm" onclick="UI.caseHint=!UI.caseHint;render()">${UI.caseHint ? "Hinweis ausblenden" : "Hinweis anzeigen"}</button></div>` : ""}
@@ -2649,6 +2667,9 @@
       else html = renderTab5();
       root.innerHTML = html;
       root.dataset.renderedTab = S.tab;
+      if (window.zhawCaseAnnotator) {
+        window.zhawCaseAnnotator.bind(root, render);
+      }
       if (sameTab) {
         if (prevKonzeptTop > 0) {
           const nextKonzeptEl = root.querySelector(".zhaw-lab-konzept-scroll");

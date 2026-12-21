@@ -346,7 +346,7 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
     bootTargetTabRef.current = bootTab;
     const savedSub = readSavedSubTab(mod.id, bootTab);
     const subParam = savedSub !== null ? `&sub=${savedSub}` : '';
-    return `${mod.iframeSrc}?tab=${encodeURIComponent(bootTab)}${subParam}&v=28`;
+    return `${mod.iframeSrc}?tab=${encodeURIComponent(bootTab)}${subParam}&v=29`;
   }, [mod.id, mod.iframeSrc, firstModeId, iframeVersion]);
 
   const showOverviewLayer = activeTab === 'overview' || pendingRevealFromOverview;

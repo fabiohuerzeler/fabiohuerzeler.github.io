@@ -573,7 +573,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=11';
+    themeLink.href = '/modules/zhaw-theme.css?v=12';
     themeLink.onload = function () {
       themeCssLoaded = true;
     };
@@ -729,6 +729,8 @@
         }
         // Skip free-diagnosis / free-befund header cards that sit above a split-pane workbench
         if (el.querySelector('#fa-save, #fd-save')) continue;
+        // Skip explicitly opted-out overview/list/accordion cards so expanding blocks never gets crushed by fixed stage flex height
+        if (el.getAttribute('data-zhaw-no-stage') === '1' || el.querySelector('.kachel-grid, .block-section')) continue;
         // Only promote cards that contain real interactive exercise content (not tiny top filter/mode bars)
         var hasExerciseContent = Boolean(
           el.querySelector(
@@ -1697,4 +1699,867 @@
       if (existing) notifyState(existing, keyUsed, true);
     } catch (e) {}
   });
+
+  // =========================================================================
+  // 7. SHARED CASE TEXT ANNOTATOR (Highlights + Comments + Solution Overlay)
+  // =========================================================================
+  (function initCaseAnnotator() {
+    var COLORS = [
+      { id: 'yellow', label: 'Gelb', dot: '#facc15' },
+      { id: 'blue', label: 'Blau', dot: '#38bdf8' },
+      { id: 'green', label: 'Grün', dot: '#4ade80' },
+      { id: 'pink', label: 'Pink', dot: '#f472b6' }
+    ];
+    var COLOR_KEY = 'psychdle_ann_active_color_v1';
+    var activeColor = 'yellow';
+    try {
+      var savedCol = window.localStorage.getItem(COLOR_KEY);
+      if (savedCol && COLORS.some(function (c) { return c.id === savedCol; })) activeColor = savedCol;
+    } catch (e) {}
+
+    var layerModes = {}; // key (mod::case) -> 'both' | 'solution' | 'user'
+    var clearArmKeys = {}; // key -> timestamp
+    var listCollapsedKeys = {}; // key -> boolean
+    var rerenderMap = {}; // key -> fn
+    var lastSectionsMap = {}; // key -> sections array (for overlap lookup)
+
+    function escHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function truncateText(s, maxLen) {
+      var str = String(s || '').trim();
+      if (str.length <= maxLen) return str;
+      return str.slice(0, Math.max(1, maxLen - 1)) + '…';
+    }
+
+    function storageKey(modId) {
+      return 'psychdle_case_anns_v1_' + String(modId || moduleId || 'default');
+    }
+
+    function loadAll(modId) {
+      try {
+        var raw = window.localStorage.getItem(storageKey(modId));
+        if (!raw) return {};
+        var parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAll(modId, map) {
+      try {
+        window.localStorage.setItem(storageKey(modId), JSON.stringify(map || {}));
+      } catch (e) {}
+    }
+
+    function getAnns(modId, caseId) {
+      var all = loadAll(modId);
+      var list = all[String(caseId)];
+      return Array.isArray(list) ? list : [];
+    }
+
+    function setAnns(modId, caseId, list) {
+      var all = loadAll(modId);
+      all[String(caseId)] = list;
+      saveAll(modId, all);
+    }
+
+    function stateKey(modId, caseId) {
+      return String(modId || moduleId) + '::' + String(caseId);
+    }
+
+    function getLayerMode(modId, caseId) {
+      return layerModes[stateKey(modId, caseId)] || 'both';
+    }
+
+    function setLayerMode(modId, caseId, mode) {
+      layerModes[stateKey(modId, caseId)] = mode;
+    }
+
+    function overlaps(aStart, aEnd, bStart, bEnd) {
+      return Math.max(aStart, bStart) < Math.min(aEnd, bEnd);
+    }
+
+    function buildSectionHtml(plainText, userAnns, solutions, opts) {
+      var text = String(plainText == null ? '' : plainText);
+      var len = text.length;
+      if (!len) return '';
+
+      var showUser = opts.showUser !== false;
+      var showSol = Boolean(opts.showSol);
+
+      var uList = showUser
+        ? (userAnns || []).filter(function (a) {
+            return a && typeof a.start === 'number' && typeof a.end === 'number' && a.end > a.start && a.start < len;
+          }).map(function (a) {
+            return {
+              id: a.id,
+              start: Math.max(0, Math.min(len, a.start)),
+              end: Math.max(0, Math.min(len, a.end)),
+              color: a.color || 'yellow',
+              comment: a.comment || ''
+            };
+          })
+        : [];
+
+      var sList = showSol
+        ? (solutions || []).filter(function (s) {
+            return s && typeof s.start === 'number' && typeof s.end === 'number' && s.end > s.start && s.start < len;
+          }).map(function (s) {
+            return {
+              start: Math.max(0, Math.min(len, s.start)),
+              end: Math.max(0, Math.min(len, s.end)),
+              label: s.label || '',
+              status: s.status || 'info',
+              cls: s.cls || '',
+              tooltip: s.tooltip || s.label || ''
+            };
+          })
+        : [];
+
+      var ptsSet = {};
+      ptsSet[0] = true;
+      ptsSet[len] = true;
+      for (var i = 0; i < uList.length; i++) {
+        ptsSet[uList[i].start] = true;
+        ptsSet[uList[i].end] = true;
+      }
+      for (var j = 0; j < sList.length; j++) {
+        ptsSet[sList[j].start] = true;
+        ptsSet[sList[j].end] = true;
+      }
+
+      var pts = Object.keys(ptsSet)
+        .map(function (k) { return parseInt(k, 10); })
+        .sort(function (a, b) { return a - b; });
+
+      var out = [];
+      for (var p = 0; p < pts.length - 1; p++) {
+        var a = pts[p];
+        var b = pts[p + 1];
+        if (b <= a) continue;
+
+        var uHits = [];
+        for (var ui = 0; ui < uList.length; ui++) {
+          if (uList[ui].start <= a && uList[ui].end >= b) uHits.push(uList[ui]);
+        }
+        var sHits = [];
+        for (var si = 0; si < sList.length; si++) {
+          if (sList[si].start <= a && sList[si].end >= b) sHits.push(sList[si]);
+        }
+
+        var chunk = escHtml(text.slice(a, b));
+        if (uHits.length && sHits.length) {
+          var topU = uHits[uHits.length - 1];
+          var topS = sHits[0];
+          var solLabels = sHits
+            .map(function (x) { return x.label; })
+            .filter(Boolean)
+            .join(', ');
+          var tip = (solLabels ? 'Lösung: ' + solLabels + ' · ' : '') +
+            (topU.comment ? 'Dein Kommentar: ' + topU.comment : 'Deine Markierung (Klicken zum Bearbeiten)');
+          var kvtCls = topS.cls ? ' zhaw-ann-kvt-' + escHtml(topS.cls) : '';
+          out.push(
+            '<mark class="zhaw-ann-mark zhaw-ann-overlap zhaw-ann-c-' + escHtml(topU.color) +
+            ' zhaw-ann-sol-' + escHtml(topS.status) + kvtCls +
+            '" data-ann-uid="' + escHtml(topU.id) + '" title="' + escHtml(tip) + '">' + chunk + '</mark>'
+          );
+        } else if (uHits.length) {
+          var u = uHits[uHits.length - 1];
+          var uTip = u.comment ? 'Kommentar: ' + u.comment + ' (Klicken zum Bearbeiten)' : 'Klicken zum Kommentieren oder Löschen';
+          out.push(
+            '<mark class="zhaw-ann-mark zhaw-ann-u zhaw-ann-c-' + escHtml(u.color) +
+            '" data-ann-uid="' + escHtml(u.id) + '" title="' + escHtml(uTip) + '">' + chunk + '</mark>'
+          );
+        } else if (sHits.length) {
+          var s = sHits[0];
+          var sKvtCls = s.cls ? ' zhaw-ann-kvt-' + escHtml(s.cls) : '';
+          out.push(
+            '<mark class="zhaw-ann-mark zhaw-ann-sol zhaw-ann-sol-' + escHtml(s.status) + sKvtCls +
+            '" title="' + escHtml(s.tooltip) + '">' + chunk + '</mark>'
+          );
+        } else {
+          out.push(chunk);
+        }
+
+        // Inline end-tags for user annotations ending at b
+        for (var ue = 0; ue < uList.length; ue++) {
+          if (uList[ue].end === b) {
+            var ann = uList[ue];
+            var hasNote = Boolean(ann.comment && ann.comment.trim());
+            out.push(
+              '<button type="button" class="zhaw-ann-note-tag zhaw-ann-c-' + escHtml(ann.color) +
+              (hasNote ? ' has-note' : '') +
+              '" data-ann-ignore="1" data-zhaw-normalized="1" data-ann-edit="' + escHtml(ann.id) +
+              '" title="' + escHtml(hasNote ? ann.comment : 'Kommentar hinzufügen') + '">' +
+              '💬' + (hasNote ? ' ' + escHtml(truncateText(ann.comment, 34)) : '') +
+              '</button>'
+            );
+          }
+        }
+
+        // Inline end-tags for solution spans ending at b
+        for (var se = 0; se < sList.length; se++) {
+          if (sList[se].end === b && sList[se].label) {
+            var sol = sList[se];
+            var sTagKvt = sol.cls ? ' zhaw-ann-kvt-tag-' + escHtml(sol.cls) : '';
+            out.push(
+              '<span class="zhaw-ann-sol-tag zhaw-ann-sol-tag-' + escHtml(sol.status) + sTagKvt +
+              '" data-ann-ignore="1" title="' + escHtml(sol.tooltip) + '">' +
+              escHtml(sol.label) +
+              '</span>'
+            );
+          }
+        }
+      }
+      return out.join('');
+    }
+
+    function parseBracketClues(rawText, resolverFn) {
+      var str = String(rawText == null ? '' : rawText);
+      var re = /\[\[([^|\]]+)\|([^\]]+)\]\]/g;
+      var plain = '';
+      var solutions = [];
+      var last = 0;
+      var m;
+      while ((m = re.exec(str)) !== null) {
+        plain += str.slice(last, m.index);
+        var start = plain.length;
+        var phrase = m[1];
+        var tag = m[2];
+        plain += phrase;
+        var end = plain.length;
+        var resolved = typeof resolverFn === 'function' ? resolverFn(phrase, tag) : null;
+        if (resolved !== false) {
+          var meta = resolved && typeof resolved === 'object' ? resolved : {};
+          solutions.push({
+            start: start,
+            end: end,
+            label: meta.label !== undefined ? meta.label : tag,
+            status: meta.status || 'info',
+            cls: meta.cls || '',
+            tooltip: meta.tooltip || tag
+          });
+        }
+        last = re.lastIndex;
+      }
+      plain += str.slice(last);
+      return { plainText: plain, solutions: solutions };
+    }
+
+    function fromSegments(segments, resolverFn) {
+      var plain = '';
+      var solutions = [];
+      var list = Array.isArray(segments) ? segments : [];
+      for (var i = 0; i < list.length; i++) {
+        var seg = list[i];
+        var t = String((seg && seg.t) || '');
+        var start = plain.length;
+        plain += t;
+        var end = plain.length;
+        if (seg && seg.cid) {
+          var resolved = typeof resolverFn === 'function' ? resolverFn(seg) : null;
+          if (resolved !== false) {
+            var meta = resolved && typeof resolved === 'object' ? resolved : {};
+            solutions.push({
+              start: start,
+              end: end,
+              label: meta.label !== undefined ? meta.label : seg.cid,
+              status: meta.status || 'info',
+              cls: meta.cls || '',
+              tooltip: meta.tooltip || meta.label || seg.cid
+            });
+          }
+        }
+      }
+      return { plainText: plain, solutions: solutions };
+    }
+
+    function fromQuotes(plainText, quoteItems) {
+      var text = String(plainText == null ? '' : plainText);
+      var lowerText = text.toLowerCase();
+      var solutions = [];
+      var items = Array.isArray(quoteItems) ? quoteItems : [];
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        if (!item) continue;
+        var q = String(item.txt || item.quote || '');
+        if (!q) continue;
+        var idx = text.indexOf(q);
+        if (idx === -1) {
+          idx = lowerText.indexOf(q.toLowerCase());
+        }
+        if (idx !== -1) {
+          solutions.push({
+            start: idx,
+            end: idx + q.length,
+            label: item.label || item.cls || '',
+            status: item.status || 'info',
+            cls: item.cls || '',
+            tooltip: item.tooltip || item.reason || item.label || q
+          });
+        }
+      }
+      return solutions;
+    }
+
+    function render(opts) {
+      opts = opts || {};
+      var modId = String(opts.moduleId || moduleId || 'default');
+      var caseId = String(opts.caseId || 'case');
+      var checked = Boolean(opts.checked);
+      var key = stateKey(modId, caseId);
+      var sections = Array.isArray(opts.sections) ? opts.sections : [];
+      var userAnns = getAnns(modId, caseId);
+      var layer = checked ? getLayerMode(modId, caseId) : 'user';
+      var showUser = !checked || layer !== 'solution';
+      var showSol = checked && layer !== 'user';
+      var clearArmed = Boolean(clearArmKeys[key] && Date.now() - clearArmKeys[key] < 5000);
+      var listCollapsed = Boolean(listCollapsedKeys[key]);
+
+      lastSectionsMap[key] = sections;
+
+      // Count overlaps when checked
+      var overlapCount = 0;
+      var totalSolCount = 0;
+      for (var sIdx = 0; sIdx < sections.length; sIdx++) {
+        var secSols = (sections[sIdx] && sections[sIdx].solutions) || [];
+        totalSolCount += secSols.length;
+      }
+      if (checked) {
+        for (var ua = 0; ua < userAnns.length; ua++) {
+          var annItem = userAnns[ua];
+          var secObj = sections[annItem.secIdx];
+          if (!secObj || !Array.isArray(secObj.solutions)) continue;
+          var matched = secObj.solutions.some(function (sol) {
+            return overlaps(annItem.start, annItem.end, sol.start, sol.end);
+          });
+          if (matched) overlapCount++;
+        }
+      }
+
+      var colorBtns = COLORS.map(function (c) {
+        var act = c.id === activeColor ? ' active' : '';
+        return (
+          '<button type="button" class="zhaw-ann-swatch' + act + '" data-zhaw-normalized="1" data-ann-color="' +
+          c.id + '" title="Markierfarbe: ' + c.label + '" aria-label="' + c.label + '">' +
+          '<span style="background:' + c.dot + '"></span></button>'
+        );
+      }).join('');
+
+      var layerHtml = checked
+        ? '<div class="zhaw-ann-layers" role="group" aria-label="Ebenen-Ansicht">' +
+            '<button type="button" class="zhaw-ann-layer-btn' + (layer === 'both' ? ' active' : '') + '" data-zhaw-normalized="1" data-ann-layer="both">Übereinander</button>' +
+            '<button type="button" class="zhaw-ann-layer-btn' + (layer === 'solution' ? ' active' : '') + '" data-zhaw-normalized="1" data-ann-layer="solution">Nur Lösung</button>' +
+            '<button type="button" class="zhaw-ann-layer-btn' + (layer === 'user' ? ' active' : '') + '" data-zhaw-normalized="1" data-ann-layer="user">Nur Meine</button>' +
+          '</div>'
+        : '';
+
+      var legendExtra = opts.legendHtml ? '<span class="zhaw-ann-legend-extra">' + opts.legendHtml + '</span>' : '';
+      var legendHtml = checked
+        ? '<div class="zhaw-ann-legend">' +
+            '<span class="zhaw-ann-leg-item"><span class="zhaw-ann-leg-chip leg-user"></span>Deine Markierung</span>' +
+            '<span class="zhaw-ann-leg-item"><span class="zhaw-ann-leg-chip leg-sol"></span>Lösung (' + totalSolCount + ')</span>' +
+            '<span class="zhaw-ann-leg-item"><span class="zhaw-ann-leg-chip leg-overlap"></span>Übereinander (' + overlapCount + ' Treffer)</span>' +
+            legendExtra +
+          '</div>'
+        : '';
+
+      var sectionsHtml = sections.map(function (sec, idx) {
+        var secAnns = userAnns.filter(function (a) { return a.secIdx === idx; });
+        var rendered = buildSectionHtml(sec.plainText || '', secAnns, sec.solutions || [], {
+          showUser: showUser,
+          showSol: showSol
+        });
+        var headingHtml = sec.heading ? '<div class="zhaw-ann-sec-head">' + escHtml(sec.heading) + '</div>' : '';
+        return headingHtml + '<div class="zhaw-ann-sec" data-sec-idx="' + idx + '">' + rendered + '</div>';
+      }).join('');
+
+      var notesListHtml = '';
+      if (userAnns.length > 0) {
+        var sorted = userAnns.slice().sort(function (a, b) {
+          if (a.secIdx !== b.secIdx) return a.secIdx - b.secIdx;
+          return a.start - b.start;
+        });
+        var itemsHtml = sorted.map(function (a) {
+          var secObj = sections[a.secIdx];
+          var secTitle = secObj && secObj.heading ? secObj.heading : '';
+          var matchedLabels = [];
+          if (checked && secObj && Array.isArray(secObj.solutions)) {
+            for (var si = 0; si < secObj.solutions.length; si++) {
+              var sol = secObj.solutions[si];
+              if (overlaps(a.start, a.end, sol.start, sol.end) && sol.label) {
+                if (matchedLabels.indexOf(sol.label) === -1) matchedLabels.push(sol.label);
+              }
+            }
+          }
+          var colObj = COLORS.filter(function (c) { return c.id === a.color; })[0] || COLORS[0];
+          var matchBadge = checked
+            ? (matchedLabels.length
+                ? '<span class="zhaw-ann-match-badge ok">✓ Lösung: ' + escHtml(matchedLabels.join(', ')) + '</span>'
+                : '<span class="zhaw-ann-match-badge neutral">Eigene Markierung</span>')
+            : '';
+          return (
+            '<div class="zhaw-ann-note-row">' +
+              '<span class="zhaw-ann-note-dot" style="background:' + colObj.dot + '"></span>' +
+              '<div class="zhaw-ann-note-main">' +
+                '<div class="zhaw-ann-note-quote">«' + escHtml(truncateText(a.text, 90)) + '»' +
+                  (secTitle ? ' <span class="zhaw-ann-note-sec">(' + escHtml(secTitle) + ')</span>' : '') +
+                  ' ' + matchBadge +
+                '</div>' +
+                (a.comment ? '<div class="zhaw-ann-note-body">💬 ' + escHtml(a.comment) + '</div>' : '') +
+              '</div>' +
+              '<div class="zhaw-ann-note-actions">' +
+                '<button type="button" class="zhaw-ann-mini-btn" data-zhaw-normalized="1" data-ann-edit="' + escHtml(a.id) + '" title="Kommentar bearbeiten">✏️</button>' +
+                '<button type="button" class="zhaw-ann-mini-btn del" data-zhaw-normalized="1" data-ann-del="' + escHtml(a.id) + '" title="Markierung löschen">✕</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        notesListHtml =
+          '<div class="zhaw-ann-notes-box">' +
+            '<button type="button" class="zhaw-ann-notes-head" data-zhaw-normalized="1" data-ann-toggle-list="1">' +
+              '<span>📝 Deine Markierungen &amp; Kommentare (' + userAnns.length + ')</span>' +
+              '<span>' + (listCollapsed ? '▼' : '▲') + '</span>' +
+            '</button>' +
+            (listCollapsed ? '' : '<div class="zhaw-ann-notes-body">' + itemsHtml + '</div>') +
+          '</div>';
+      }
+
+      return (
+        '<div class="zhaw-ann-wrap" data-zhaw-ann-root="' + escHtml(key) + '" data-ann-mod="' + escHtml(modId) + '" data-ann-case="' + escHtml(caseId) + '" data-ann-checked="' + (checked ? '1' : '0') + '">' +
+          '<div class="zhaw-ann-bar">' +
+            '<div class="zhaw-ann-bar-left">' +
+              '<div class="zhaw-ann-swatches">' + colorBtns + '</div>' +
+              '<span class="zhaw-ann-hint">Text markieren zum Hervorheben &amp; Kommentieren</span>' +
+            '</div>' +
+            '<div class="zhaw-ann-bar-right">' +
+              layerHtml +
+              (userAnns.length > 0
+                ? '<button type="button" class="zhaw-ann-clear-btn' + (clearArmed ? ' armed' : '') + '" data-zhaw-normalized="1" data-ann-clear="1">' +
+                    (clearArmed ? 'Wirklich löschen?' : '↺ Löschen (' + userAnns.length + ')') +
+                  '</button>'
+                : '') +
+            '</div>' +
+          '</div>' +
+          legendHtml +
+          '<div class="zhaw-ann-body">' + sectionsHtml + '</div>' +
+          notesListHtml +
+        '</div>'
+      );
+    }
+
+    // Singleton floating popover for creating / editing highlights & comments
+    var popEl = null;
+    var popState = null;
+
+    function closePopover() {
+      if (popEl) {
+        popEl.style.display = 'none';
+      }
+      popState = null;
+    }
+
+    function ensurePopover() {
+      if (popEl && document.body.contains(popEl)) return popEl;
+      popEl = document.createElement('div');
+      popEl.className = 'zhaw-ann-pop';
+      popEl.setAttribute('data-ann-ignore', '1');
+      popEl.style.display = 'none';
+      document.body.appendChild(popEl);
+
+      document.addEventListener('mousedown', function (e) {
+        if (!popEl || popEl.style.display === 'none') return;
+        if (popEl.contains(e.target)) return;
+        closePopover();
+      }, true);
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && popEl && popEl.style.display !== 'none') {
+          closePopover();
+        }
+      });
+
+      return popEl;
+    }
+
+    function positionPopover(rect) {
+      var pop = ensurePopover();
+      pop.style.display = 'block';
+      pop.style.visibility = 'hidden';
+      var vw = window.innerWidth || 1024;
+      var vh = window.innerHeight || 768;
+      var pw = Math.min(340, vw - 20);
+      pop.style.width = pw + 'px';
+      var ph = pop.offsetHeight || 190;
+
+      var left = (rect ? rect.left : vw / 2 - pw / 2);
+      left = Math.max(10, Math.min(vw - pw - 10, left));
+
+      var top = rect ? rect.bottom + 8 : vh / 2 - ph / 2;
+      if (top + ph > vh - 10 && rect && rect.top - ph - 8 > 10) {
+        top = rect.top - ph - 8;
+      }
+      top = Math.max(10, Math.min(vh - ph - 10, top));
+
+      pop.style.left = Math.round(left) + 'px';
+      pop.style.top = Math.round(top) + 'px';
+      pop.style.visibility = 'visible';
+    }
+
+    function openPopover(cfg) {
+      popState = cfg;
+      var pop = ensurePopover();
+      var chosenColor = cfg.color || activeColor;
+
+      var swatches = COLORS.map(function (c) {
+        return (
+          '<button type="button" class="zhaw-ann-swatch' + (c.id === chosenColor ? ' active' : '') +
+          '" data-zhaw-normalized="1" data-pop-color="' + c.id + '" title="' + c.label + '">' +
+          '<span style="background:' + c.dot + '"></span></button>'
+        );
+      }).join('');
+
+      pop.innerHTML =
+        '<div class="zhaw-ann-pop-head">' +
+          '<span class="zhaw-ann-pop-title">' + (cfg.editId ? 'Markierung bearbeiten' : 'Stelle markieren &amp; kommentieren') + '</span>' +
+          '<div class="zhaw-ann-swatches">' + swatches + '</div>' +
+        '</div>' +
+        '<div class="zhaw-ann-pop-quote">«' + escHtml(truncateText(cfg.text, 100)) + '»</div>' +
+        '<textarea class="zhaw-ann-pop-input" rows="2" placeholder="Kommentar oder Begründung dazuschreiben (optional)...">' +
+          escHtml(cfg.comment || '') +
+        '</textarea>' +
+        '<div class="zhaw-ann-pop-actions">' +
+          (cfg.editId
+            ? '<button type="button" class="zhaw-ann-pop-btn danger" data-zhaw-normalized="1" data-pop-del="1">Löschen</button>'
+            : '<span></span>') +
+          '<div class="zhaw-ann-pop-right">' +
+            '<button type="button" class="zhaw-ann-pop-btn" data-zhaw-normalized="1" data-pop-cancel="1">Abbrechen</button>' +
+            '<button type="button" class="zhaw-ann-pop-btn primary" data-zhaw-normalized="1" data-pop-save="1">Speichern</button>' +
+          '</div>' +
+        '</div>';
+
+      positionPopover(cfg.rect);
+
+      var ta = pop.querySelector('.zhaw-ann-pop-input');
+      if (ta) {
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+        ta.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' && !ev.shiftKey) {
+            ev.preventDefault();
+            commitPopover();
+          }
+        });
+      }
+
+      pop.querySelectorAll('[data-pop-color]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          chosenColor = btn.getAttribute('data-pop-color') || 'yellow';
+          popState.color = chosenColor;
+          activeColor = chosenColor;
+          try { window.localStorage.setItem(COLOR_KEY, activeColor); } catch (e) {}
+          pop.querySelectorAll('[data-pop-color]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+        });
+      });
+
+      var cancelBtn = pop.querySelector('[data-pop-cancel]');
+      if (cancelBtn) cancelBtn.addEventListener('click', closePopover);
+
+      var saveBtn = pop.querySelector('[data-pop-save]');
+      if (saveBtn) saveBtn.addEventListener('click', commitPopover);
+
+      var delBtn = pop.querySelector('[data-pop-del]');
+      if (delBtn) {
+        delBtn.addEventListener('click', function () {
+          if (!popState || !popState.editId) return;
+          var list = getAnns(popState.modId, popState.caseId).filter(function (a) {
+            return a.id !== popState.editId;
+          });
+          setAnns(popState.modId, popState.caseId, list);
+          var key = stateKey(popState.modId, popState.caseId);
+          closePopover();
+          if (typeof rerenderMap[key] === 'function') rerenderMap[key]();
+        });
+      }
+    }
+
+    function commitPopover() {
+      if (!popState || !popEl) return;
+      var ta = popEl.querySelector('.zhaw-ann-pop-input');
+      var comment = ta ? ta.value.trim() : '';
+      var color = popState.color || activeColor;
+      var list = getAnns(popState.modId, popState.caseId).slice();
+
+      if (popState.editId) {
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === popState.editId) {
+            list[i] = Object.assign({}, list[i], { color: color, comment: comment });
+            break;
+          }
+        }
+      } else {
+        list.push({
+          id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          secIdx: popState.secIdx,
+          start: popState.start,
+          end: popState.end,
+          text: popState.text,
+          color: color,
+          comment: comment
+        });
+      }
+
+      setAnns(popState.modId, popState.caseId, list);
+      var key = stateKey(popState.modId, popState.caseId);
+      try {
+        var sel = window.getSelection();
+        if (sel) sel.removeAllRanges();
+      } catch (e) {}
+      closePopover();
+      if (typeof rerenderMap[key] === 'function') rerenderMap[key]();
+    }
+
+    function isIgnoredNode(node, stopEl) {
+      var cur = node && node.nodeType === 3 ? node.parentNode : node;
+      while (cur && cur !== stopEl && cur !== document.body) {
+        if (cur.getAttribute && cur.getAttribute('data-ann-ignore') === '1') return true;
+        cur = cur.parentNode;
+      }
+      return false;
+    }
+
+    function getOffsetsInSection(secEl, range) {
+      var walker = document.createTreeWalker(secEl, NodeFilter.SHOW_TEXT, null);
+      var offset = 0;
+      var start = -1;
+      var end = -1;
+      var node;
+      while ((node = walker.nextNode())) {
+        if (isIgnoredNode(node, secEl)) continue;
+        var textLen = node.nodeValue ? node.nodeValue.length : 0;
+        if (node === range.startContainer) {
+          start = offset + Math.min(textLen, Math.max(0, range.startOffset));
+        }
+        if (node === range.endContainer) {
+          end = offset + Math.min(textLen, Math.max(0, range.endOffset));
+        }
+        offset += textLen;
+      }
+      // Handle element-container boundary edge cases
+      if (start === -1 || end === -1) {
+        var preRange = document.createRange();
+        preRange.selectNodeContents(secEl);
+        preRange.setEnd(range.startContainer, range.startOffset);
+        var tmp1 = preRange.cloneContents();
+        tmp1.querySelectorAll('[data-ann-ignore="1"]').forEach(function (el) { el.remove(); });
+        start = (tmp1.textContent || '').length;
+
+        var preRange2 = document.createRange();
+        preRange2.selectNodeContents(secEl);
+        preRange2.setEnd(range.endContainer, range.endOffset);
+        var tmp2 = preRange2.cloneContents();
+        tmp2.querySelectorAll('[data-ann-ignore="1"]').forEach(function (el) { el.remove(); });
+        end = (tmp2.textContent || '').length;
+      }
+      if (end < start) {
+        var swap = start;
+        start = end;
+        end = swap;
+      }
+      return { start: start, end: end };
+    }
+
+    function bind(container, rerenderFn) {
+      if (!container) return;
+      var roots = container.matches && container.matches('[data-zhaw-ann-root]')
+        ? [container]
+        : Array.prototype.slice.call(container.querySelectorAll('[data-zhaw-ann-root]'));
+
+      roots.forEach(function (root) {
+        var key = root.getAttribute('data-zhaw-ann-root');
+        var modId = root.getAttribute('data-ann-mod');
+        var caseId = root.getAttribute('data-ann-case');
+        if (!key) return;
+        rerenderMap[key] = rerenderFn;
+
+        if (root.dataset.zhawAnnBound === '1') return;
+        root.dataset.zhawAnnBound = '1';
+
+        // Color swatch click
+        root.querySelectorAll('[data-ann-color]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeColor = btn.getAttribute('data-ann-color') || 'yellow';
+            try { window.localStorage.setItem(COLOR_KEY, activeColor); } catch (e) {}
+            root.querySelectorAll('[data-ann-color]').forEach(function (b) {
+              b.classList.toggle('active', b === btn);
+            });
+          });
+        });
+
+        // Layer switcher click
+        root.querySelectorAll('[data-ann-layer]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var mode = btn.getAttribute('data-ann-layer') || 'both';
+            setLayerMode(modId, caseId, mode);
+            if (typeof rerenderMap[key] === 'function') rerenderMap[key]();
+          });
+        });
+
+        // Toggle notes list collapse
+        var toggleListBtn = root.querySelector('[data-ann-toggle-list]');
+        if (toggleListBtn) {
+          toggleListBtn.addEventListener('click', function () {
+            listCollapsedKeys[key] = !listCollapsedKeys[key];
+            if (typeof rerenderMap[key] === 'function') rerenderMap[key]();
+          });
+        }
+
+        // Inline 2-click clear all
+        var clearBtn = root.querySelector('[data-ann-clear]');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            var armed = Boolean(clearArmKeys[key] && Date.now() - clearArmKeys[key] < 5000);
+            if (!armed) {
+              clearArmKeys[key] = Date.now();
+              if (typeof rerenderMap[key] === 'function') rerenderMap[key]();
+              return;
+            }
+            delete clearArmKeys[key];
+            setAnns(modId, caseId, []);
+            closePopover();
+            if (typeof rerenderMap[key] === 'function') rerenderMap[key]();
+          });
+        }
+
+        // Delete individual annotation from notes list
+        root.querySelectorAll('[data-ann-del]').forEach(function (btn) {
+          btn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            var id = btn.getAttribute('data-ann-del');
+            var list = getAnns(modId, caseId).filter(function (a) { return a.id !== id; });
+            setAnns(modId, caseId, list);
+            closePopover();
+            if (typeof rerenderMap[key] === 'function') rerenderMap[key]();
+          });
+        });
+
+        // Edit individual annotation from inline comment chip or notes list
+        root.querySelectorAll('[data-ann-edit]').forEach(function (btn) {
+          btn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            var id = btn.getAttribute('data-ann-edit');
+            var found = getAnns(modId, caseId).filter(function (a) { return a.id === id; })[0];
+            if (!found) return;
+            openPopover({
+              modId: modId,
+              caseId: caseId,
+              editId: found.id,
+              secIdx: found.secIdx,
+              start: found.start,
+              end: found.end,
+              text: found.text,
+              color: found.color,
+              comment: found.comment,
+              rect: btn.getBoundingClientRect()
+            });
+          });
+        });
+
+        // Clicking an existing user highlight opens edit popover (only if no text is selected)
+        root.querySelectorAll('[data-ann-uid]').forEach(function (markEl) {
+          markEl.addEventListener('click', function (ev) {
+            var sel = window.getSelection();
+            if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) return;
+            ev.stopPropagation();
+            var id = markEl.getAttribute('data-ann-uid');
+            var found = getAnns(modId, caseId).filter(function (a) { return a.id === id; })[0];
+            if (!found) return;
+            openPopover({
+              modId: modId,
+              caseId: caseId,
+              editId: found.id,
+              secIdx: found.secIdx,
+              start: found.start,
+              end: found.end,
+              text: found.text,
+              color: found.color,
+              comment: found.comment,
+              rect: markEl.getBoundingClientRect()
+            });
+          });
+        });
+
+        // Text selection inside any section -> open annotation popover
+        function handleSelectionEnd() {
+          window.setTimeout(function () {
+            var sel = window.getSelection();
+            if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+            var range = sel.getRangeAt(0);
+            if (!range || range.collapsed) return;
+
+            var startNode = range.startContainer.nodeType === 3 ? range.startContainer.parentElement : range.startContainer;
+            var endNode = range.endContainer.nodeType === 3 ? range.endContainer.parentElement : range.endContainer;
+            if (!startNode || !endNode) return;
+            var secA = startNode.closest ? startNode.closest('.zhaw-ann-sec') : null;
+            var secB = endNode.closest ? endNode.closest('.zhaw-ann-sec') : null;
+            if (!secA || secA !== secB || !root.contains(secA)) return;
+
+            var secIdx = parseInt(secA.getAttribute('data-sec-idx') || '0', 10);
+            var offsets = getOffsetsInSection(secA, range);
+            var sections = lastSectionsMap[key] || [];
+            var plain = (sections[secIdx] && sections[secIdx].plainText) || '';
+            var start = Math.max(0, Math.min(plain.length, offsets.start));
+            var end = Math.max(0, Math.min(plain.length, offsets.end));
+
+            // Trim leading/trailing whitespace from selection range
+            while (start < end && /\s/.test(plain.charAt(start))) start++;
+            while (end > start && /\s/.test(plain.charAt(end - 1))) end--;
+
+            var selectedText = plain.slice(start, end);
+            if (!selectedText || selectedText.length < 2) return;
+
+            openPopover({
+              modId: modId,
+              caseId: caseId,
+              editId: null,
+              secIdx: secIdx,
+              start: start,
+              end: end,
+              text: selectedText,
+              color: activeColor,
+              comment: '',
+              rect: range.getBoundingClientRect()
+            });
+          }, 15);
+        }
+
+        root.querySelectorAll('.zhaw-ann-sec').forEach(function (secEl) {
+          secEl.addEventListener('mouseup', handleSelectionEnd);
+          secEl.addEventListener('touchend', handleSelectionEnd);
+        });
+      });
+    }
+
+    window.zhawCaseAnnotator = {
+      render: render,
+      bind: bind,
+      parseBracketClues: parseBracketClues,
+      fromSegments: fromSegments,
+      fromQuotes: fromQuotes,
+      buildSectionHtml: buildSectionHtml,
+      getAnns: getAnns,
+      setAnns: setAnns
+    };
+  })();
 })();

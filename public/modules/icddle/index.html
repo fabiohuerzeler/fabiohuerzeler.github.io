@@ -4724,7 +4724,24 @@
     const c = LAB_CASES_60[actualIdx];
     const pct = Math.round((S.labI / total) * 100);
     const allDeepDone = labRun.checkedStage1 && c.deepening.every((_, qi) => Boolean(labRun.deepAnswers[qi]));
-    const vignetteHtml = labHighlightVignette(c, labRun.checkedStage1);
+    const targetObjs = c.targetIds.map(id => LAB_DIAGNOSES.find(d => d.id === id)).filter(Boolean);
+    const targetLabel = targetObjs.map(d => `${d.code} ${d.name}`).join(", ");
+    const vignetteHtml = window.zhawCaseAnnotator
+      ? window.zhawCaseAnnotator.render({
+          moduleId: "icddle",
+          caseId: c.id || ("case_" + actualIdx),
+          checked: labRun.checkedStage1,
+          sections: [{
+            plainText: c.vignette,
+            solutions: window.zhawCaseAnnotator.fromQuotes(c.vignette, (c.evidence || []).map((ev, ei) => ({
+              txt: ev,
+              label: "Beleg " + (ei + 1),
+              status: labRun.stage1Correct ? "hit" : "info",
+              tooltip: (targetLabel ? targetLabel + " · " : "") + ev
+            })))
+          }]
+        })
+      : labHighlightVignette(c, labRun.checkedStage1);
 
     const selectedChips = labRun.selectedIds.size === 0
       ? '<span style="font-size:0.74rem;color:#94A3B8;font-style:italic;padding:0 2px;">Noch keine Diagnose gewählt. Wähle im Bogen unten aus.</span>'
@@ -4738,8 +4755,7 @@
           `;
         }).join("");
 
-    const targetObjs = c.targetIds.map(id => LAB_DIAGNOSES.find(d => d.id === id)).filter(Boolean);
-    const targetLabel = targetObjs.map(d => `${d.code} ${d.name}`).join(", ");
+    // targetObjs & targetLabel computed above for annotator overlay
 
     const activeEl = document.activeElement;
     const wasSearchFocused = activeEl && activeEl.id === "labSearchInput";
@@ -4894,6 +4910,9 @@
       };
     });
 
+    if (window.zhawCaseAnnotator) {
+      window.zhawCaseAnnotator.bind(sec, rT5LabCases);
+    }
     const diagListEl = document.getElementById("labDiagList");
     if (sameCase && diagListEl) {
       diagListEl.scrollTop = prevLabDiagScrollTop;
