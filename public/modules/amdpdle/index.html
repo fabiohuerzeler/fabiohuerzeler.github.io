@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=18" data-module="amdpdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=20" data-module="amdpdle"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMDPdle beta · Psychischer Befund (KP1 ZHAW)</title>
@@ -3409,17 +3409,15 @@
           <button id="t2-l" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${S.connSub === "lines" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200"}">🔗 Linien-Verbinden (6 Paare)</button>
           <button id="t2-s" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${S.connSub === "sort" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200"}">📦 Bereichs-Sortierer (12 Bereiche)</button>
         </div>
+        ${S.connSub === "lines" ? `
         <div class="flex items-center gap-2">
-          ${S.connSub === "lines" ? `
-            <select id="t2-flt" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
-              <option value="all" ${S.linesFilter === "all" ? "selected" : ""}>Alle 100 Symptome</option>
-              <option value="review" ${S.linesFilter === "review" ? "selected" : ""}>Nur Unsichere / Wdh. / Offene</option>
-            </select>
-            <button id="t2-new" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">↻ Neue Runde</button>
-          ` : `
-            <button id="t2-new" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">↻ Neue Runde</button>
-          `}
+          <select id="t2-flt" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
+            <option value="all" ${S.linesFilter === "all" ? "selected" : ""}>Alle 100 Symptome</option>
+            <option value="review" ${S.linesFilter === "review" ? "selected" : ""}>Nur Unsichere / Wdh. / Offene</option>
+          </select>
+          <button id="t2-new" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">↻ Neue Runde</button>
         </div>
+        ` : ""}
       </div>
       <div id="t2-body"></div>
     `;
@@ -3427,7 +3425,8 @@
     document.getElementById("t2-s").onclick = () => { S.connSub = "sort"; saveS(); renderTab2(); };
     const flt = document.getElementById("t2-flt");
     if (flt) flt.onchange = e => { S.linesFilter = e.target.value; saveS(); initLines(); renderTab2(); };
-    document.getElementById("t2-new").onclick = () => { if (S.connSub === "lines") initLines(); else initSort(S.sort.mode); renderTab2(); };
+    const t2New = document.getElementById("t2-new");
+    if (t2New) t2New.onclick = () => { if (S.connSub === "lines") initLines(); else initSort(S.sort.mode); renderTab2(); };
     if (S.connSub === "lines") renderLines(); else renderSort();
   }
 
@@ -3546,59 +3545,59 @@
       if (isErrMode) {
         if (wrongCnt > 0) {
           doneBannerHtml = `
-            <div class="w-full p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="w-full p-2.5 sm:p-3 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div class="text-sm font-extrabold text-amber-950">Runde beendet – noch ${wrongCnt} ${wrongCnt === 1 ? "Begriff" : "Begriffe"} nicht beim ersten Versuch richtig.</div>
-                <div class="text-xs text-amber-800 mt-0.5">Begriffe, die du beim 1. Versuch richtig hattest, wurden aus der Fehlerliste entfernt.</div>
+                <div class="text-xs sm:text-sm font-extrabold text-amber-950">Runde beendet – noch ${wrongCnt} ${wrongCnt === 1 ? "Begriff" : "Begriffe"} nicht beim ersten Versuch richtig.</div>
+                <div class="text-[11px] text-amber-800">Begriffe, die du beim 1. Versuch richtig hattest, wurden aus der Fehlerliste entfernt.</div>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button id="s-again" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">🔁 Nächste Fehler-Runde (${wrongCnt}) →</button>
-                ${openCnt > 0 ? `<button id="s-to-all" class="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-bold hover:bg-amber-100">Alle offenen (${openCnt})</button>` : ""}
+                <button id="s-again" class="px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">🔁 Nächste Fehler-Runde (${wrongCnt}) →</button>
+                ${openCnt > 0 ? `<button id="s-to-all" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-bold hover:bg-amber-100">Alle offenen (${openCnt})</button>` : ""}
               </div>
             </div>`;
         } else {
           doneBannerHtml = `
-            <div class="w-full p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="w-full p-2.5 sm:p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div class="text-sm font-extrabold text-emerald-900">🎉 Alle Fehler beim ersten Versuch richtig einsortiert!</div>
-                <div class="text-xs text-emerald-800 mt-0.5">Aktuell gibt es keine offenen Fehler mehr (${correctCnt}/${totalSyms} gemeistert).</div>
+                <div class="text-xs sm:text-sm font-extrabold text-emerald-900">🎉 Alle Fehler beim ersten Versuch richtig einsortiert!</div>
+                <div class="text-[11px] text-emerald-800">Aktuell gibt es keine offenen Fehler mehr (${correctCnt}/${totalSyms} gemeistert).</div>
               </div>
               <div class="flex flex-wrap gap-2">
                 ${openCnt > 0
-                  ? `<button id="s-to-all" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Weiter mit offenen Begriffen (${openCnt}) →</button>`
-                  : `<button id="s-reset-done" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">↺ Neu beginnen</button>`
+                  ? `<button id="s-to-all" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Weiter mit offenen Begriffen (${openCnt}) →</button>`
+                  : `<button id="s-reset-done" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">↺ Neu beginnen</button>`
                 }
               </div>
             </div>`;
         }
       } else if (openCnt === 0) {
         doneBannerHtml = `
-          <div class="w-full p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="w-full p-2.5 sm:p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-sm font-extrabold text-emerald-900">🏆 Alle ${totalSyms} AMDP-Symptome beim ersten Versuch richtig einsortiert!</div>
-              <div class="text-xs text-emerald-800 mt-0.5">Du hast den gesamten Bereichs-Sortierer gemeistert.</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-900">🏆 Alle ${totalSyms} AMDP-Symptome beim ersten Versuch richtig einsortiert!</div>
+              <div class="text-[11px] text-emerald-800">Du hast den gesamten Bereichs-Sortierer gemeistert.</div>
             </div>
-            <button id="s-reset-done" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">↺ Zurücksetzen &amp; neu beginnen</button>
+            <button id="s-reset-done" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">↺ Zurücksetzen &amp; neu beginnen</button>
           </div>`;
       } else {
         const nextBatch = Math.min(8, openCnt);
         doneBannerHtml = `
-          <div class="w-full p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="w-full p-2.5 sm:p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-sm font-extrabold text-emerald-900">🎉 Runde abgeschlossen! (${correctCnt}/${totalSyms} beim 1. Versuch richtig)</div>
-              <div class="text-xs text-emerald-800 mt-0.5">${wrongCnt > 0 ? `Noch ${wrongCnt} ${wrongCnt === 1 ? "Begriff" : "Begriffe"} in der Fehlerliste · ${openCnt} insgesamt noch offen.` : `Alle bisherigen Begriffe sitzen – noch ${openCnt} offen.`}</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-900">🎉 Runde abgeschlossen! (${correctCnt}/${totalSyms} beim 1. Versuch richtig)</div>
+              <div class="text-[11px] text-emerald-800">${wrongCnt > 0 ? `Noch ${wrongCnt} ${wrongCnt === 1 ? "Begriff" : "Begriffe"} in der Fehlerliste · ${openCnt} insgesamt noch offen.` : `Alle bisherigen Begriffe sitzen – noch ${openCnt} offen.`}</div>
             </div>
             <div class="flex flex-wrap gap-2">
-              ${wrongCnt > 0 ? `<button id="s-to-err" class="px-3.5 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold hover:bg-amber-200">🔁 Nur Falsche wiederholen (${wrongCnt})</button>` : ""}
-              <button id="s-again" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Nächste ${nextBatch} Karten →</button>
+              ${wrongCnt > 0 ? `<button id="s-to-err" class="px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold hover:bg-amber-200">🔁 Nur Falsche wiederholen (${wrongCnt})</button>` : ""}
+              <button id="s-again" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Nächste ${nextBatch} Karten →</button>
             </div>
           </div>`;
       }
     }
 
     body.innerHTML = `
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="sort-mode-all" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${!isErrMode ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}">📦 Offene Begriffe (${openCnt})</button>
             <button type="button" id="sort-mode-err" ${wrongCnt === 0 && !isErrMode ? "disabled" : ""} class="px-3 py-1.5 rounded-xl text-xs font-bold border transition disabled:opacity-45 disabled:cursor-not-allowed ${isErrMode ? "bg-amber-600 text-white border-amber-600" : wrongCnt > 0 ? "bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100" : "bg-white text-slate-500 border-slate-200"}">🔁 Nur Falsche wiederholen (${wrongCnt})</button>
@@ -3606,38 +3605,45 @@
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">✓ Richtig: ${correctCnt}/${totalSyms}</span>
             <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${wrongCnt > 0 ? "bg-rose-50 text-rose-800 border-rose-200" : "bg-slate-50 text-slate-500 border-slate-200"} border">✗ Falsch: ${wrongCnt}</span>
+            <button type="button" id="sort-new-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition">↻ Neue Runde</button>
             <button type="button" id="sort-reset-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition">↺ Zurücksetzen</button>
           </div>
         </div>
 
-        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div class="h-full bg-emerald-500 transition-all duration-300" style="width:${pctMastered}%"></div>
         </div>
 
         ${window.zhawTaskNav({ prevId: "sort-prev", skipId: "sort-skip", shuffleId: "sort-shuf", canPrev: sortIdx > 0, canSkip: openCnt > 0 || (isErrMode && wrongCnt > 0), canShuffle: sortG.cards.length > 1 || openCnt > 0, label: isErrMode ? `Fehler-Runde (${sortG.cards.length} Begriffe)` : `Runde ${S.sort.round}` })}
 
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="text-xs sm:text-sm text-slate-600">Ziehe jede Karte per <strong>Drag &amp; Drop</strong> in den richtigen Bereich – oder <strong>Karte anklicken → Bereich anklicken</strong>.${isErrMode ? ' <span class="text-amber-800 font-semibold">(Modus: Nur Falsche – beim 1. Versuch richtig = entfernt)</span>' : ""}</p>
-          <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">Punkte: ${sortG.score} · 🔥 ${sortG.streak} · Rundenfehler: ${sortG.mistakes}</span>
+        <div class="zhaw-sort-status px-3 py-1.5 rounded-xl border text-xs ${sortG.fb ? "bg-amber-50 border-amber-200 text-amber-950 font-semibold" : "bg-slate-50/70 border-slate-200/80 text-slate-600"}">
+          <span class="min-w-0 leading-snug">${sortG.fb
+            ? sortG.fb
+            : `Ziehe jede Karte per <strong>Drag &amp; Drop</strong> in den richtigen Bereich – oder <strong>Karte anklicken → Bereich anklicken</strong>.${isErrMode ? ' <span class="text-amber-800 font-semibold">(Nur Falsche – beim 1. Versuch richtig = entfernt)</span>' : ""}`
+          }</span>
+          <span class="shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">Punkte: ${sortG.score} · 🔥 ${sortG.streak} · Fehler: ${sortG.mistakes}</span>
         </div>
-        ${sortG.fb ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold">${sortG.fb}</div>` : ""}
-        <div class="flex flex-wrap gap-2">
+
+        <div data-zhaw-sort-pool="1" class="flex flex-wrap gap-2 p-2 rounded-xl bg-slate-50/70 border border-slate-200/80">
           ${rem.length === 0
             ? doneBannerHtml
-            : rem.map(c => `<div draggable="true" data-sc="${c.sym.id}" class="cursor-grab select-none px-3.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold transition ${sortG.selCard === c.sym.id ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : c.missed ? "bg-rose-50 text-rose-900 border-rose-300 hover:border-rose-400" : "bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-400"}">${c.sym.name} <span class="opacity-70 text-[10px]">(${c.sym.source})</span></div>`).join("")
+            : rem.map(c => `<div draggable="true" data-sc="${c.sym.id}" class="cursor-grab select-none px-3 py-1.5 rounded-xl border-2 text-xs font-bold transition ${sortG.selCard === c.sym.id ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : c.missed ? "bg-rose-50 text-rose-900 border-rose-300 hover:border-rose-400" : "bg-white text-slate-800 border-slate-200 hover:border-indigo-400"}">${c.sym.name} <span class="opacity-70 text-[10px]">(${c.sym.source})</span></div>`).join("")
           }
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div data-zhaw-sort-grid="1" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
           ${DOMAINS.map(d => {
             const here = sortG.cards.filter(c => c.placed && c.sym.domain === d.id);
             return `
-              <div data-sz="${d.id}" class="rounded-xl border-2 p-3 min-h-[110px] flex flex-col gap-1.5 cursor-pointer transition" style="background:${d.bg};border-color:${d.border};">
-                <div class="flex justify-between text-[10px] font-extrabold" style="color:${d.color};"><span>Bereich ${d.id}</span><span>${d.range}</span></div>
-                <div class="text-xs font-extrabold text-slate-900">${d.short}</div>
-                <div class="mt-auto space-y-1">
+              <div data-sz="${d.id}" class="rounded-xl border-2 p-2.5 flex flex-col gap-1 cursor-pointer transition" style="background:${d.bg};border-color:${d.border};">
+                <div class="shrink-0 flex justify-between items-center text-[10px] font-extrabold" style="color:${d.color};">
+                  <span>Bereich ${d.id}${here.length > 0 ? ` · ${here.length}` : ""}</span>
+                  <span>${d.range}</span>
+                </div>
+                <div class="shrink-0 text-xs font-extrabold text-slate-900 leading-tight">${d.short}</div>
+                <div data-zhaw-bucket-items="1" class="space-y-1 mt-1">
                   ${here.map(h => h.missed
-                    ? `<div class="px-2 py-1 rounded bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-900">↺ ${h.sym.id}. ${h.sym.name}</div>`
-                    : `<div class="px-2 py-1 rounded bg-white border border-emerald-300 text-[11px] font-bold text-emerald-800">✓ ${h.sym.id}. ${h.sym.name}</div>`
+                    ? `<div class="px-2 py-0.5 rounded bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-900 leading-snug">↺ ${h.sym.id}. ${h.sym.name}</div>`
+                    : `<div class="px-2 py-0.5 rounded bg-white border border-emerald-300 text-[11px] font-bold text-emerald-800 leading-snug">✓ ${h.sym.id}. ${h.sym.name}</div>`
                   ).join("")}
                 </div>
               </div>
@@ -3652,6 +3658,8 @@
     if (btnAll) btnAll.onclick = () => { if (S.sort.mode !== "all" || rem.length === 0) { initSort("all"); renderSort(); } };
     const btnErr = document.getElementById("sort-mode-err");
     if (btnErr) btnErr.onclick = () => { if (S.sort.wrongIds.length > 0) { initSort("errors"); renderSort(); } };
+    const btnNew = document.getElementById("sort-new-btn");
+    if (btnNew) btnNew.onclick = () => { initSort(S.sort.mode); renderSort(); };
     const btnReset = document.getElementById("sort-reset-btn");
     if (btnReset) btnReset.onclick = resetSortAll;
     const btnResetDone = document.getElementById("s-reset-done");
@@ -5273,27 +5281,29 @@
       { k:"ungeeignet", t:"Ungeeignet ❌ (2)", bg:"#FEF2F2", bd:"#FECACA", c:"#DC2626" }
     ];
     body.innerHTML = `
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base font-extrabold text-slate-900">ICD-10-Eignung des AMDP-Systems (Stieglitz et al., 2023)</h3>
-            <p class="text-xs text-slate-500">Ordne alle 9 Störungsbilder per Drag &amp; Drop oder Klick den 3 Spalten zu.</p>
-          </div>
+          <h3 class="text-base font-extrabold text-slate-900">ICD-10-Eignung des AMDP-Systems (Stieglitz et al., 2023)</h3>
           <button id="icd-r" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold hover:bg-slate-50">↻ Neu starten</button>
         </div>
-        ${icdG.fb ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold">${icdG.fb}</div>` : ""}
-        <div class="flex flex-wrap gap-2">
+        <div class="zhaw-sort-status px-3 py-1.5 rounded-xl border text-xs ${icdG.fb ? "bg-rose-50 border-rose-200 text-rose-800 font-semibold" : "bg-slate-50/70 border-slate-200/80 text-slate-600"}">
+          <span>${icdG.fb || "Ordne alle 9 Störungsbilder per <strong>Drag &amp; Drop</strong> oder <strong>Klick</strong> den 3 Spalten zu."}</span>
+          <span class="shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">Offen: ${rem.length}/9 · Fehler: ${icdG.mistakes}</span>
+        </div>
+        <div data-zhaw-sort-pool="1" class="flex flex-wrap gap-2 p-2 rounded-xl bg-slate-50/70 border border-slate-200/80">
           ${rem.length === 0
-            ? `<div class="w-full p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900"><strong>🎉 Alle 9 korrekt eingeordnet (${icdG.mistakes} Fehler)!</strong></div>`
-            : rem.map(x => `<div draggable="true" data-ic="${x.id}" class="cursor-grab select-none px-3.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold ${icdG.sel === x.id ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-800 border-slate-200"}">${x.label}</div>`).join("")
+            ? `<div class="w-full p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900"><strong>🎉 Alle 9 korrekt eingeordnet (${icdG.mistakes} Fehler)!</strong></div>`
+            : rem.map(x => `<div draggable="true" data-ic="${x.id}" class="cursor-grab select-none px-3.5 py-1.5 rounded-xl border-2 text-xs sm:text-sm font-bold ${icdG.sel === x.id ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-800 border-slate-200 hover:border-indigo-400"}">${x.label}</div>`).join("")
           }
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div data-zhaw-sort-grid="1" class="grid grid-cols-1 md:grid-cols-3 gap-3">
           ${cols.map(col => {
             const here = icdG.items.filter(x => x.placed && x.cat === col.k);
-            return `<div data-iz="${col.k}" class="rounded-2xl border-2 p-4 min-h-[160px] flex flex-col gap-1.5 cursor-pointer transition" style="background:${col.bg};border-color:${col.bd};">
-              <div class="text-sm font-extrabold mb-1" style="color:${col.c};">${col.t}</div>
-              ${here.map(h => `<div class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800">${h.label}</div>`).join("")}
+            return `<div data-iz="${col.k}" class="rounded-2xl border-2 p-3.5 flex flex-col gap-1.5 cursor-pointer transition" style="background:${col.bg};border-color:${col.bd};">
+              <div class="shrink-0 text-sm font-extrabold" style="color:${col.c};">${col.t}</div>
+              <div data-zhaw-bucket-items="1" class="space-y-1.5 mt-1">
+                ${here.map(h => `<div class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800">✓ ${h.label}</div>`).join("")}
+              </div>
             </div>`;
           }).join("")}
         </div>

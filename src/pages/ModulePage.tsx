@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, FileText, LayoutGrid, Play } from 'lucide-react';
+import { ArrowRight, FileText, LayoutGrid, Play, Search } from 'lucide-react';
 import { ModuleSourcesPanel } from '../components/ModuleSourcesPanel';
 import {
   MODULES,
@@ -346,7 +346,7 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
     bootTargetTabRef.current = bootTab;
     const savedSub = readSavedSubTab(mod.id, bootTab);
     const subParam = savedSub !== null ? `&sub=${savedSub}` : '';
-    return `${mod.iframeSrc}?tab=${encodeURIComponent(bootTab)}${subParam}&v=42`;
+    return `${mod.iframeSrc}?tab=${encodeURIComponent(bootTab)}${subParam}&v=46`;
   }, [mod.id, mod.iframeSrc, firstModeId, iframeVersion]);
 
   const showOverviewLayer = activeTab === 'overview' || pendingRevealFromOverview;
@@ -414,6 +414,21 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
             </div>
 
             <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() =>
+                  openSourceLookup({
+                    moduleId: mod.id,
+                    query: '',
+                    terms: [],
+                    title: mod.title,
+                  })
+                }
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#BFDBFE] bg-white px-4 py-2 text-sm font-semibold text-[#005A9C] transition-colors hover:border-[#005A9C] hover:bg-[#EBF4FB] whitespace-nowrap cursor-pointer"
+              >
+                <Search className="h-4 w-4" />
+                <span>Originalquellen durchsuchen</span>
+              </button>
               <button
                 type="button"
                 onClick={() => openMode(firstModeId)}

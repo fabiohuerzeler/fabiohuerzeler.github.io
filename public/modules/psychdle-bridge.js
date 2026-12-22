@@ -579,7 +579,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=19';
+    themeLink.href = '/modules/zhaw-theme.css?v=21';
     themeLink.onload = function () {
       themeCssLoaded = true;
     };
@@ -713,6 +713,7 @@
     var nextStageCard = null;
     var nextStageH = '';
     var nextIsSplitStage = false;
+    var nextIsSortStage = false;
 
     if (vwPx >= 768 && !hasVisibleMindmap) {
       var candidates = document.querySelectorAll(
@@ -740,7 +741,7 @@
         // Only promote cards that contain real interactive exercise content (not tiny top filter/mode bars)
         var hasExerciseContent = Boolean(
           el.querySelector(
-            '.zhaw-task-nav-bar, .opt, .ex-opt, .choice-btn, .option-btn, textarea, .code-prev, .lboard, .conn-board, .match-board, .dzone, [data-cz], [data-iz], [data-sz], .sort-buckets, .pbar, .progress-bar, .zhaw-action-bar, .zhaw-game-source-bar, .ex-footer'
+            '.zhaw-task-nav-bar, .opt, .ex-opt, .choice-btn, .option-btn, textarea, .code-prev, .lboard, .conn-board, .match-board, .dzone, [data-cz], [data-iz], [data-sz], .sort-buckets, [data-zhaw-sort-grid="1"], .pbar, .progress-bar, .zhaw-action-bar, .zhaw-game-source-bar, .ex-footer'
           )
         );
         if (!hasExerciseContent) continue;
@@ -753,11 +754,14 @@
         // Use document-relative top so scrolling never shrinks the locked card height
         var docTop = Math.max(0, Math.round(stRect.top + (window.scrollY || 0)));
         var availStageH = Math.round(vhPx - docTop - 14);
-        if (availStageH >= 380) {
+        if (availStageH >= 300) {
           nextStageCard = stageCard;
           nextStageH = availStageH + 'px';
           nextIsSplitStage = Boolean(
             stageCard.querySelector('#case-body .case-layout, .lab-grid')
+          );
+          nextIsSortStage = Boolean(
+            stageCard.querySelector('.sort-buckets, [data-zhaw-sort-grid="1"]')
           );
         }
       }
@@ -769,6 +773,7 @@
       if (prevStages[s] !== nextStageCard) {
         prevStages[s].removeAttribute('data-zhaw-stage-card');
         prevStages[s].removeAttribute('data-zhaw-split-stage');
+        prevStages[s].removeAttribute('data-zhaw-sort-stage');
         removeCssVarIfSet(prevStages[s], '--zhaw-stage-h');
       }
     }
@@ -784,6 +789,13 @@
       } else if (nextStageCard.hasAttribute('data-zhaw-split-stage')) {
         nextStageCard.removeAttribute('data-zhaw-split-stage');
       }
+      if (nextIsSortStage) {
+        if (nextStageCard.getAttribute('data-zhaw-sort-stage') !== '1') {
+          nextStageCard.setAttribute('data-zhaw-sort-stage', '1');
+        }
+      } else if (nextStageCard.hasAttribute('data-zhaw-sort-stage')) {
+        nextStageCard.removeAttribute('data-zhaw-sort-stage');
+      }
       setCssVarIfChanged(nextStageCard, '--zhaw-stage-h', nextStageH);
       if (document.documentElement.getAttribute('data-zhaw-locked-stage') !== '1') {
         document.documentElement.setAttribute('data-zhaw-locked-stage', '1');
@@ -795,7 +807,118 @@
     } else if (document.documentElement.hasAttribute('data-zhaw-locked-stage')) {
       document.documentElement.removeAttribute('data-zhaw-locked-stage');
     }
+
+    restoreScrollLockIfActive();
   }
+
+  // Universal Interaction Scroll-Lock: prevents any game re-render from jumping scrollTop back to 0
+  var activeScrollLock = null;
+  var SCROLL_PANE_SELECTOR =
+    '.sort-pool, [data-zhaw-sort-pool="1"], .sort-bucket, .dzone, [data-sz], [data-iz], [data-cz], [data-zhaw-bucket-items="1"], .sort-bucket-items, .zhaw-lab-konzept-scroll, .lab-diag-list, .case-text-panel, .zhaw-amdp-vig-accordions, #fa-dom-scroll, #fa-sel-scroll, #ifd-crit-scroll, #ifd-diag-scroll, #fd-crit-scroll, #fd-diag-scroll';
+
+  function getScrollPaneKey(el, idx) {
+    if (el.id) return 'id:' + el.id;
+    var attr =
+      el.getAttribute('data-sz') ||
+      el.getAttribute('data-cz') ||
+      el.getAttribute('data-iz') ||
+      el.getAttribute('data-zhaw-scroll-id');
+    if (attr) return 'attr:' + attr;
+    if (el.hasAttribute('data-zhaw-bucket-items') || el.classList.contains('sort-bucket-items')) {
+      var host = el.closest('[data-sz], [data-cz], [data-iz], .sort-bucket, .dzone');
+      if (host) {
+        var hAttr = host.getAttribute('data-sz') || host.getAttribute('data-cz') || host.getAttribute('data-iz');
+        if (hAttr) return 'bi:' + hAttr;
+      }
+    }
+    return 'idx:' + idx;
+  }
+
+  function isNavigationTrigger(target) {
+    if (!target || !target.closest) return false;
+    var btn = target.closest('button, a, [role="tab"]');
+    if (!btn) return false;
+    if (
+      btn.matches(
+        '.ntab, .stab, .tab-btn, .nav-tab, .subtab-btn, [data-tab], .zhaw-task-nav-bar button, #ex-nx, #mnx, #hnx, #dnx, #tnx, #s-again, #l-next, #lnx, #t2-new, #lnew, #sort-reset-btn, #s-reset-done, #sort-mode-all, #sort-mode-err'
+      )
+    ) {
+      return true;
+    }
+    var txt = (btn.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (
+      /^(weiter|nächste|zurück|überspringen|neue runde|neu starten|nochmals|mischen|zurücksetzen|alle \d+ neu)/.test(txt) ||
+      txt.indexOf('weiter →') >= 0 ||
+      txt.indexOf('nächste ') >= 0
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  function captureScrollLock(e) {
+    try {
+      if (e && isNavigationTrigger(e.target)) {
+        activeScrollLock = null;
+        return;
+      }
+      var stageEl = document.querySelector('[data-zhaw-stage-card="1"]');
+      var panes = {};
+      var paneNodes = document.querySelectorAll(SCROLL_PANE_SELECTOR);
+      for (var i = 0; i < paneNodes.length; i++) {
+        var top = paneNodes[i].scrollTop || 0;
+        if (top > 0) {
+          panes[getScrollPaneKey(paneNodes[i], i)] = top;
+        }
+      }
+      activeScrollLock = {
+        winY: window.scrollY || document.documentElement.scrollTop || 0,
+        stageY: stageEl ? stageEl.scrollTop || 0 : 0,
+        panes: panes,
+        expiresAt: Date.now() + 450,
+      };
+    } catch (err) {}
+  }
+
+  function restoreScrollLockIfActive() {
+    if (!activeScrollLock) return;
+    if (Date.now() > activeScrollLock.expiresAt) {
+      activeScrollLock = null;
+      return;
+    }
+    try {
+      var lock = activeScrollLock;
+      var stageEl = document.querySelector('[data-zhaw-stage-card="1"]');
+      if (stageEl && lock.stageY > 0 && stageEl.scrollHeight > stageEl.clientHeight) {
+        if (Math.abs((stageEl.scrollTop || 0) - lock.stageY) > 1) {
+          stageEl.scrollTop = lock.stageY;
+        }
+      }
+      var curWinY = window.scrollY || document.documentElement.scrollTop || 0;
+      if (lock.winY > 0 && Math.abs(curWinY - lock.winY) > 1) {
+        try {
+          window.scrollTo({ top: lock.winY, behavior: 'instant' });
+        } catch (e2) {
+          window.scrollTo(0, lock.winY);
+        }
+      }
+      if (lock.panes && Object.keys(lock.panes).length > 0) {
+        var paneNodes = document.querySelectorAll(SCROLL_PANE_SELECTOR);
+        for (var i = 0; i < paneNodes.length; i++) {
+          var key = getScrollPaneKey(paneNodes[i], i);
+          if (lock.panes[key] !== undefined && paneNodes[i].scrollHeight > paneNodes[i].clientHeight) {
+            if (Math.abs((paneNodes[i].scrollTop || 0) - lock.panes[key]) > 1) {
+              paneNodes[i].scrollTop = lock.panes[key];
+            }
+          }
+        }
+      }
+    } catch (err) {}
+  }
+
+  document.addEventListener('pointerdown', captureScrollLock, true);
+  document.addEventListener('change', captureScrollLock, true);
+  document.addEventListener('drop', captureScrollLock, true);
 
   var mmResizeTimer = null;
   function handleViewportResize() {
@@ -933,7 +1056,7 @@
   }
 
   // 4b. Smart clinical/academic context extraction for Local PDF Original Source Viewer
-  var SOURCE_UI_NOISE = /^(richtig|falsch|korrekt|nicht ganz|teilweise richtig|super|perfekt|leider falsch|weiter|zurück|überspringen|prüfen|hinweis|tipp|erklärung|begründung|lösung|merke|anpassen|sicher|unsicher|wiederholen|wdh\.?|offen|originalquelle|originalquellen|originalquellen durchsuchen|auswertung|punkte|xp|streak|deck|runde\s*\d+|frage\s*\d+|aufgabe\s*\d+|duell\s*\d+|fall\s*\d+|karte\s*\d+|kriterium|kriterien|definition|beispiel|zitat|abgrenzung|vergleich|stufe\s*\d+|block\s*\d+|bereich\s*\d+|gruppe\s*\d+|kachel\s*\d+|nr\.?\s*\d+|schwierigkeit|leicht|mittel|schwer|vorwärts|rückwärts|a-typ|kprim|typ\s*n|neu mischen|neue runde|linien löschen|umgekehrt-modus|psyche|krankheit|technik|icd-10|icd-11|amdp|autor|autorin|jahr|quelle|quellen|status|modus|filter|themenblock|störungsgruppe|zeitkriterium|musterdefinition|musterlösung|amdp-definition|offizielle amdp-definition|gesuchtes konzept|gesuchte diagnose|erkannt|fehlend|ergänzen|keine|alle getroffen|übersicht|zusammenfassung|\d+\s*\/\s*\d+)$/i;
+  var SOURCE_UI_NOISE = /^(richtig|falsch|korrekt|nicht ganz|teilweise richtig|super|perfekt|leider falsch|weiter|zurück|überspringen|prüfen|hinweis|tipp|erklärung|begründung|lösung|merke|anpassen|sicher|unsicher|wiederholen|wdh\.?|offen|originalquelle|originalquellen|originalquellen durchsuchen|auswertung|punkte|xp|streak|deck|runde\s*\d+|frage\s*\d+|aufgabe\s*\d+|duell\s*\d+|fall\s*\d+|karte\s*\d+|kriterium|kriterien|definition|beispiel|zitat|abgrenzung|vergleich|stufe\s*\d+|block\s*\d+|bereich\s*\d+|gruppe\s*\d+|kachel\s*\d+|nr\.?\s*\d+|schwierigkeit|leicht|mittel|schwer|vorwärts|rückwärts|a-typ|kprim|typ\s*n|neu mischen|neue runde|linien löschen|umgekehrt-modus|psyche|krankheit|technik|icd-10|icd-11|amdp|autor|autorin|jahr|quelle|quellen|status|modus|filter|themenblock|störungsgruppe|zeitkriterium|musterdefinition|musterlösung|amdp-definition|offizielle amdp-definition|gesuchtes konzept|gesuchte diagnose|erkannt|fehlend|ergänzen|keine|alle getroffen|übersicht|zusammenfassung|kernwissen|überblick|unterapps sicher|pflicht-slots|alles ausklappen|alles einklappen|\d+\s*\/\s*\d+)$/i;
 
   var SOURCE_NOISE_PATTERNS = [
     /\beinstufung\b/i,
@@ -984,10 +1107,11 @@
       if (SOURCE_NOISE_PATTERNS[p].test(s)) return '';
     }
 
-    // Strip leading feedback prefixes, option letters ("A) ", "B. "), or item numbers ("42. ", "Nr. 15 · ")
+    // Strip leading feedback prefixes, option letters ("A) ", "B. "), internal concept codes ("H1.3 · ", "S2.4 · "), or item numbers ("42. ", "Nr. 15 · ")
     s = s
-      .replace(/^(richtig|falsch|korrekt ist|korrekt|lösung|gesuchtes konzept|gesuchte diagnose|gesucht|begriff|symptom|diagnose|konzept|merke|erklärung|begründung)\s*[:–—-]?\s*/i, '')
+      .replace(/^(richtig|falsch|korrekt ist|korrekt|lösung|gesuchtes konzept|gesuchte diagnose|gesucht|begriff|symptom|diagnose|konzept|merke|erklärung|begründung|folien-spickzettel)\s*[:–—-]?\s*/i, '')
       .replace(/^nr\.?\s*\d+\s*[·:\-–—]\s*/i, '')
+      .replace(/^[HS]\d+(?:\.\d+)?\s*[·:\-–—]\s*/i, '')
       .replace(/^[A-F]\s*[)\.]\s+/, '')
       .replace(/^\d{1,3}\.\s+/, '')
       .replace(/\s+(AMDP|ICD-10|KVT|Klinisch|Basis|Vertiefung)$/i, '')
@@ -1000,10 +1124,23 @@
       if (SOURCE_NOISE_PATTERNS[p2].test(s)) return '';
     }
     if (/^\d+(\s*[\/%]\s*\d+)?$/.test(s)) return '';
+    // Reject internal module item codes (e.g. H1.3, S2.4, B1) that don't appear in PDFs, while keeping ICD-10 F-codes
+    if (/^[HSB]\d+(?:\.\d+)?$/i.test(s)) return '';
     return s;
   }
 
   function findContextRoot(el) {
+    if (el && el.getAttribute) {
+      if (el.getAttribute('data-zhaw-tile-card') === '1' || el.getAttribute('data-zhaw-ov-filterbar') === '1') {
+        return el;
+      }
+    }
+    if (el && el.closest) {
+      var directTile = el.closest('[data-zhaw-tile-card="1"]');
+      if (directTile) return directTile;
+      var directFilterBar = el.closest('[data-zhaw-ov-filterbar="1"]');
+      if (directFilterBar) return directFilterBar;
+    }
     if (
       el &&
       (el.id === 't5-body' ||
@@ -1098,8 +1235,72 @@
       return true;
     }
 
+    if (root && root.getAttribute && root.getAttribute('data-zhaw-ov-filterbar') === '1') {
+      var ovSearchInp = root.querySelector('input[type="text"], input:not([type])');
+      var typedQuery = ovSearchInp ? (ovSearchInp.value || '').trim() : '';
+      if (typedQuery) {
+        return {
+          query: typedQuery,
+          terms: [typedQuery],
+          title: 'Suche: ' + typedQuery,
+        };
+      }
+      return {
+        query: '',
+        terms: [],
+        title: 'Kachel-Ansicht · Originalquellen',
+      };
+    }
+
+    var isTileCardRoot = Boolean(root && root.getAttribute && root.getAttribute('data-zhaw-tile-card') === '1');
+
     if (root) {
       var fullText = root.textContent || '';
+
+      // 0. Dedicated single-tile card extraction (Kachel-Ansicht cards across all 6 modules)
+      if (isTileCardRoot) {
+        var tileHeadings = root.querySelectorAll(
+          'h1, h2, h3, h4, .kachel-title, .card-title, .bld, [class*="font-extrabold"], span[style*="font-weight:800"], span[style*="font-weight: 800"], div[style*="font-weight:800"], div[style*="font-weight: 800"]'
+        );
+        for (var th = 0; th < tileHeadings.length; th++) {
+          if (!isBranchVisible(tileHeadings[th])) continue;
+          if (tileHeadings[th].closest('button')) continue;
+          var thText = (tileHeadings[th].textContent || '').replace(/\s+/g, ' ').trim();
+          var thParts = thText.split(/\s*[·|—–]\s*/);
+          for (var thp = 0; thp < thParts.length; thp++) {
+            pushTerm(thParts[thp]);
+          }
+        }
+        // ICD-10 codes on ICDdle tiles
+        var tileCodes = fullText.match(/\bF\d{2}(?:\.\d{1,2})?\b/gi) || [];
+        for (var tc = 0; tc < tileCodes.length && tc < 4; tc++) {
+          pushTerm(tileCodes[tc].toUpperCase());
+        }
+        // KVTdle subapp chips inside .kachel-card
+        var tileChips = root.querySelectorAll('.chip');
+        for (var tchip = 0; tchip < tileChips.length && terms.length < MAX_TERMS; tchip++) {
+          if (!isBranchVisible(tileChips[tchip])) continue;
+          pushTerm(tileChips[tchip].textContent || '');
+        }
+        // FREUDdle author line (e.g. "Sigmund Freud · MS 5, PPT IV")
+        var authorRows = root.querySelectorAll('div[style*="font-weight:600"], div[style*="font-weight: 600"]');
+        for (var ar = 0; ar < authorRows.length && terms.length < MAX_TERMS; ar++) {
+          if (!isBranchVisible(authorRows[ar])) continue;
+          var aPart = ((authorRows[ar].textContent || '').split('·')[0] || '').trim();
+          if (aPart && aPart.length <= 50 && !/^(MS|PPT|S\.|Folie|Block)/i.test(aPart)) {
+            pushTerm(aPart);
+          }
+        }
+        var tileFinal = terms.slice(0, MAX_TERMS);
+        return {
+          query: tileFinal[0] || '',
+          terms: tileFinal,
+          title:
+            tileFinal.length > 3
+              ? tileFinal[0] + ' (+' + (tileFinal.length - 1) + ' Begriffe)'
+              : tileFinal.slice(0, 2).join(' · '),
+        };
+      }
 
       // 1. Line-matching / Connect boards (extract EVERY left concept + concise right concepts so user can pick specific ones out of 10+)
       var connectLeft = root.querySelectorAll(
@@ -1166,7 +1367,7 @@
       // 5. Bold / emphasized solution titles, inline bold concept headings, and label-value pairs (e.g. "Gesuchtes Konzept: ...")
       if (!hasConnectBoard) {
         var emphasized = root.querySelectorAll(
-          'strong, b, .code-prev, .bld, [class*="font-bold"], [class*="font-extrabold"], div[style*="font-weight:800"], div[style*="font-weight: 800"], div[style*="font-weight:700"], div[style*="font-weight: 700"]'
+          'strong, b, .code-prev, .bld, [class*="font-bold"], [class*="font-extrabold"], span[style*="font-weight:800"], span[style*="font-weight: 800"], div[style*="font-weight:800"], div[style*="font-weight: 800"], div[style*="font-weight:700"], div[style*="font-weight: 700"]'
         );
         for (var s = 0; s < emphasized.length && terms.length < MAX_TERMS; s++) {
           var stEl = emphasized[s];
@@ -1260,15 +1461,16 @@
     };
   }
 
-  function createSourceButton(onExtractTarget) {
+  function createSourceButton(onExtractTarget, opts) {
+    opts = opts || {};
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'zhaw-ctrl-source';
+    btn.className = 'zhaw-ctrl-source' + (opts.extraClass ? ' ' + opts.extraClass : '');
     btn.dataset.zhawRole = 'source';
     btn.dataset.zhawNormalized = '1';
-    btn.title = 'Originalquellen nach Begriffen aus dieser Aufgabe durchsuchen';
+    btn.title = opts.title || 'Originalquellen nach Begriffen aus dieser Aufgabe durchsuchen';
     btn.innerHTML =
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Originalquellen durchsuchen</span>';
+      '<svg width="' + (opts.compact ? '12' : '14') + '" height="' + (opts.compact ? '12' : '14') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>' + (opts.label || 'Originalquellen durchsuchen') + '</span>';
     btn.addEventListener('click', function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
@@ -1483,6 +1685,89 @@
       uBar.appendChild(createSourceButton(extractTarget));
       uCard.appendChild(uBar);
     }
+
+    // E. Universal Kachel-Ansicht (Tile View) Coverage across ALL 6 modules:
+    // E1. Top search/filter toolbar beside the Kachel-Ansicht / Radial-Mindmap switcher
+    var allToolbarBtns = document.body.querySelectorAll('button');
+    for (var tb = 0; tb < allToolbarBtns.length; tb++) {
+      var tBtn = allToolbarBtns[tb];
+      if (!isBranchVisible(tBtn)) continue;
+      if (tBtn.dataset && tBtn.dataset.zhawRole) continue;
+      var tbTxt = (tBtn.textContent || '').replace(/\s+/g, ' ').trim();
+      var isLayoutSwitch =
+        tBtn.id === 'mm-layout-btn' ||
+        tBtn.id === 'mlay' ||
+        tBtn.id === 'kvt-layout-btn' ||
+        tBtn.id === 'fov-layout-btn' ||
+        /kachel-ansicht|radial-mindmap/i.test(tbTxt);
+      if (!isLayoutSwitch) continue;
+
+      var toolbarRow = tBtn.parentElement;
+      if (!toolbarRow) continue;
+      var filterCard =
+        toolbarRow.closest('.card, .panel, .bg-white') || toolbarRow.parentElement || toolbarRow;
+      filterCard.setAttribute('data-zhaw-ov-filterbar', '1');
+
+      if (!toolbarRow.querySelector('button[data-zhaw-role="source"]')) {
+        toolbarRow.appendChild(
+          createSourceButton(filterCard, {
+            compact: true,
+            extraClass: 'zhaw-ctrl-source--toolbar',
+            title: 'Originalquellen für dieses Modul durchsuchen',
+          })
+        );
+      }
+    }
+
+    // E2. Individual Kachel cards in KVTdle 10-Kachel-Board (.kachel-grid > .kachel-card)
+    var kvtTiles = document.body.querySelectorAll('.kachel-grid > .kachel-card');
+    for (var kt = 0; kt < kvtTiles.length; kt++) {
+      var kTile = kvtTiles[kt];
+      if (!isBranchVisible(kTile)) continue;
+      kTile.setAttribute('data-zhaw-tile-card', '1');
+      if (kTile.querySelector('button[data-zhaw-role="source"]')) continue;
+      var kRow = document.createElement('div');
+      kRow.className = 'zhaw-tile-source-row';
+      kRow.appendChild(
+        createSourceButton(kTile, {
+          compact: true,
+          extraClass: 'zhaw-ctrl-source--tile',
+          title: 'Originalquellen zu dieser Kachel durchsuchen',
+        })
+      );
+      kTile.appendChild(kRow);
+    }
+
+    // E3. Individual Symptom / ICD-10 / Concept tile cards across AMDPdle, ICDdle, FREUDdle, HUMANdle, SYSTEMdle
+    var statusAnchorBtns = document.body.querySelectorAll(
+      'button[data-stid][data-stval="sicher"], button[onclick*="icdMmSetSt("][onclick*="\'sicher\'"], button[onclick*="setConceptStatus("][onclick*="\'sicher\'"], button[onclick*="setItemStatus("][onclick*="\'sicher\'"]'
+    );
+    for (var sa = 0; sa < statusAnchorBtns.length; sa++) {
+      var sBtn = statusAnchorBtns[sa];
+      if (!isBranchVisible(sBtn)) continue;
+      // Find enclosing multi-card grid (Kachel-Ansicht accordion grid or Mindmap domain grid)
+      var tileGrid = sBtn.closest('.grid, .grid-2, [style*="grid-template-columns"]');
+      if (!tileGrid) continue;
+      // Walk up from sBtn to the direct child card of tileGrid
+      var tileCard = sBtn;
+      while (tileCard && tileCard.parentElement && tileCard.parentElement !== tileGrid) {
+        tileCard = tileCard.parentElement;
+      }
+      if (!tileCard || tileCard.parentElement !== tileGrid) continue;
+      tileCard.setAttribute('data-zhaw-tile-card', '1');
+      if (tileCard.querySelector('button[data-zhaw-role="source"]')) continue;
+
+      var tRow = document.createElement('div');
+      tRow.className = 'zhaw-tile-source-row';
+      tRow.appendChild(
+        createSourceButton(tileCard, {
+          compact: true,
+          extraClass: 'zhaw-ctrl-source--tile',
+          title: 'Originalquellen zu diesem Begriff durchsuchen',
+        })
+      );
+      tileCard.appendChild(tRow);
+    }
   }
 
   function normalizeControls() {
@@ -1653,6 +1938,7 @@
       if (typeof MutationObserver !== 'undefined' && document.body) {
         var rafScheduled = false;
         var observer = new MutationObserver(function () {
+          restoreScrollLockIfActive();
           if (rafScheduled) return;
           rafScheduled = true;
           window.requestAnimationFrame(function () {
@@ -1660,6 +1946,7 @@
             normalizeControls();
             syncSubTabs(false);
             syncViewportStage();
+            restoreScrollLockIfActive();
           });
         });
         observer.observe(document.body, {

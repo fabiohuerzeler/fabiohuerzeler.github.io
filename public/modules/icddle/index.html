@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=18" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=20" data-module="icddle"></script>
   <script src="/modules/icddle/lab60-data.js?v=2"></script>
   <script src="/modules/icddle/exam61-data.js"></script>
   <script src="/modules/icddle/data/icd10-full-f00-f19.js"></script>
@@ -2669,12 +2669,17 @@
     const b=document.getElementById("t3b"), rem=clg.it.filter(x=>!x.ok);
     const cols=[{k:"A",t:"Cluster A: sonderbar/exzentrisch (3)",bg:"#EEF2FF",bd:"#C7D2FE",c:"#4F46E5"},{k:"B",t:"Cluster B: dramatisch/emotional (4)",bg:"#FDF2F8",bd:"#FBCFE8",c:"#DB2777"},{k:"C",t:"Cluster C: ängstlich/vermeidend (3)",bg:"#ECFDF5",bd:"#A7F3D0",c:"#059669"}];
     b.innerHTML = `<div class="card">
-      <div class="bet mb2"><strong class="tx-sm">Cluster-Sortierer · Persönlichkeitsstörungen (10 Störungen inkl. F21 &amp; F60.8 · Drag &amp; Drop oder Klick)</strong><button id="clr" class="btn btn-sm">↻ Neu</button></div>
-      ${clg.fb?`<div class="tx-xs bld mb2" style="background:var(--erb);color:var(--er);padding:8px 10px;border-radius:8px;">${clg.fb}</div>`:""}
-      <div class="row mb3">${!rem.length?`<div class="tx-sm bld" style="background:var(--okb);color:var(--ok);padding:10px 14px;border-radius:10px;width:100%;">🎉 Alle 10 Persönlichkeitsstörungen korrekt zugeordnet (${clg.mis} Fehler)!</div>`:rem.map(x=>`<div draggable="true" data-cc="${x.id}" class="dcard ${clg.sel===x.id?"sel":""}">${x.t}</div>`).join("")}</div>
-      <div class="g3">${cols.map(col=>`<div data-cz="${col.k}" class="dzone" style="background:${col.bg};border-color:${col.bd};">
-        <div class="bld tx-xs mb2" style="color:${col.c};">${col.t}</div>
-        ${clg.it.filter(x=>x.ok&&x.c===col.k).map(h=>`<div style="background:#FFF;border:1px solid var(--bd);padding:6px 9px;border-radius:8px;" class="tx-xs bld">✓ ${h.t}</div>`).join("")}
+      <div class="bet mb2"><strong class="tx-sm">Cluster-Sortierer · Persönlichkeitsstörungen (10 Störungen inkl. F21 &amp; F60.8)</strong><button id="clr" class="btn btn-sm">↻ Neu</button></div>
+      <div class="zhaw-sort-status tx-xs" style="${clg.fb?"background:var(--erb);color:var(--er);border:1px solid #FECACA;font-weight:700;":"background:#F8FAFC;color:#475569;border:1px solid #E2E8F0;"}padding:6px 10px;border-radius:10px;">
+        <span>${clg.fb||"Ziehe jede Persönlichkeitsstörung per Drag &amp; Drop oder Klick in den passenden Cluster."}</span>
+        <span style="flex-shrink:0;font-weight:700;">Offen: ${rem.length}/10 · Fehler: ${clg.mis}</span>
+      </div>
+      <div class="row sort-pool" data-zhaw-sort-pool="1" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;">${!rem.length?`<div class="tx-sm bld" style="background:var(--okb);color:var(--ok);padding:10px 14px;border-radius:10px;width:100%;">🎉 Alle 10 Persönlichkeitsstörungen korrekt zugeordnet (${clg.mis} Fehler)!</div>`:rem.map(x=>`<div draggable="true" data-cc="${x.id}" class="dcard ${clg.sel===x.id?"sel":""}">${x.t}</div>`).join("")}</div>
+      <div class="g3" data-zhaw-sort-grid="1">${cols.map(col=>`<div data-cz="${col.k}" class="dzone" style="background:${col.bg};border-color:${col.bd};">
+        <div class="bld tx-xs" style="color:${col.c};flex-shrink:0;">${col.t}</div>
+        <div data-zhaw-bucket-items="1" style="display:flex;flex-direction:column;gap:5px;margin-top:6px;">
+          ${clg.it.filter(x=>x.ok&&x.c===col.k).map(h=>`<div style="background:#FFF;border:1px solid var(--bd);padding:6px 9px;border-radius:8px;" class="tx-xs bld">✓ ${h.t}</div>`).join("")}
+        </div>
       </div>`).join("")}</div></div>`;
     restoreWinScroll(prevY);
     document.getElementById("clr").onclick=()=>{ initCl(); rCluster(); };

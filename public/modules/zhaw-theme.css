@@ -248,9 +248,31 @@ svg[data-zhaw-mindmap="1"] {
     scrollbar-color: #CBD5E1 transparent;
   }
 
-  /* Split-pane stages (Fall- & Therapielabor, etc.) lock outer frame and scroll each column independently */
-  [data-zhaw-stage-card="1"][data-zhaw-split-stage="1"] {
+  /* Split-pane stages (Fall- & Therapielabor, etc.) and Sort stages lock outer frame and scroll internal panes independently */
+  [data-zhaw-stage-card="1"][data-zhaw-split-stage="1"],
+  [data-zhaw-stage-card="1"][data-zhaw-sort-stage="1"] {
     overflow: hidden !important;
+  }
+
+  [data-zhaw-stage-card="1"][data-zhaw-sort-stage="1"] {
+    padding: clamp(10px, 1.1vh, 16px) clamp(14px, 1.5vw, 24px) !important;
+    gap: clamp(6px, 0.75vh, 10px) !important;
+  }
+
+  /* Eliminate Tailwind space-y-* / margin stacking inside locked sort stages so every pixel goes to the board */
+  [data-zhaw-stage-card="1"][data-zhaw-sort-stage="1"] > * {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  [data-zhaw-stage-card="1"][data-zhaw-sort-stage="1"] > :not(.sort-buckets):not([data-zhaw-sort-grid="1"]) {
+    flex-shrink: 0 !important;
+  }
+
+  [data-zhaw-stage-card="1"][data-zhaw-sort-stage="1"] > #sort-hint,
+  [data-zhaw-stage-card="1"][data-zhaw-sort-stage="1"] > #sort-feedback {
+    max-height: 92px !important;
+    overflow-y: auto !important;
   }
 
   /* Empty placeholder divs (e.g. #sort-feedback, #match-feedback) must never consume flex gap or push buttons down */
@@ -315,38 +337,103 @@ svg[data-zhaw-mindmap="1"] {
     padding: 8px 18px !important;
   }
 
-  /* Compact Kategorien-Sortierer & Dropzone games so ALL cards + buckets + bottom buttons fit cleanly on 1 screen */
-  [data-zhaw-stage-card="1"] .sort-pool {
-    padding: clamp(8px, 0.95vh, 12px) !important;
-    gap: clamp(6px, 0.65vh, 9px) !important;
-    margin-bottom: 0 !important;
-    min-height: 52px !important;
+  /* Fixed-height status/feedback line in sort games: swapping hint <-> error NEVER shifts the grid */
+  [data-zhaw-stage-card="1"] .zhaw-sort-status {
+    min-height: 36px !important;
+    max-height: 50px !important;
+    overflow-y: auto !important;
+    overflow-x: clip !important;
     flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+
+  /* Locked-height Card Pool: removing cards NEVER shifts buckets upward; many cards scroll internally */
+  [data-zhaw-stage-card="1"] .sort-pool,
+  [data-zhaw-stage-card="1"] [data-zhaw-sort-pool="1"] {
+    padding: clamp(7px, 0.85vh, 11px) clamp(8px, 0.9vw, 12px) !important;
+    gap: clamp(5px, 0.55vh, 8px) !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    height: clamp(76px, 11vh, 108px) !important;
+    min-height: clamp(76px, 11vh, 108px) !important;
+    max-height: clamp(76px, 11vh, 108px) !important;
+    overflow-y: auto !important;
+    overflow-x: clip !important;
+    align-content: flex-start !important;
+    align-items: flex-start !important;
+    flex-shrink: 0 !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: thin;
+    scrollbar-color: #CBD5E1 transparent;
   }
 
   [data-zhaw-stage-card="1"] .sort-pool .sort-card,
-  [data-zhaw-stage-card="1"] .sort-pool .sort-item {
-    padding: clamp(6px, 0.72vh, 9px) clamp(9px, 0.9vw, 13px) !important;
-    font-size: clamp(0.78rem, 0.86vw, 0.87rem) !important;
-    line-height: 1.3 !important;
+  [data-zhaw-stage-card="1"] .sort-pool .sort-item,
+  [data-zhaw-stage-card="1"] [data-zhaw-sort-pool="1"] .sort-card,
+  [data-zhaw-stage-card="1"] [data-zhaw-sort-pool="1"] .sort-item,
+  [data-zhaw-stage-card="1"] [data-zhaw-sort-pool="1"] [data-sc],
+  [data-zhaw-stage-card="1"] [data-zhaw-sort-pool="1"] [data-ic],
+  [data-zhaw-stage-card="1"] [data-zhaw-sort-pool="1"] .dcard {
+    padding: clamp(5px, 0.62vh, 8px) clamp(8px, 0.85vw, 12px) !important;
+    font-size: clamp(0.76rem, 0.84vw, 0.86rem) !important;
+    line-height: 1.28 !important;
     margin-bottom: 0 !important;
   }
 
-  [data-zhaw-stage-card="1"] .sort-buckets {
+  /* Viewport-locked Drop-Zone Grid: minmax(0, 1fr) rows guarantee tiles NEVER grow or push lower rows off-screen */
+  [data-zhaw-stage-card="1"] .sort-buckets,
+  [data-zhaw-stage-card="1"] [data-zhaw-sort-grid="1"] {
     flex: 1 1 0 !important;
-    min-height: 130px !important;
-    gap: clamp(8px, 0.95vw, 14px) !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    gap: clamp(7px, 0.85vw, 12px) !important;
     margin-top: 0 !important;
+    margin-bottom: 0 !important;
     align-items: stretch !important;
+    grid-auto-rows: minmax(0, 1fr) !important;
   }
 
   [data-zhaw-stage-card="1"] .sort-bucket,
-  [data-zhaw-stage-card="1"] .dzone {
-    min-height: 118px !important;
+  [data-zhaw-stage-card="1"] .dzone,
+  [data-zhaw-stage-card="1"] [data-zhaw-sort-grid="1"] > [data-sz],
+  [data-zhaw-stage-card="1"] [data-zhaw-sort-grid="1"] > [data-iz],
+  [data-zhaw-stage-card="1"] [data-zhaw-sort-grid="1"] > [data-cz] {
     height: 100% !important;
-    padding: clamp(9px, 0.95vh, 13px) !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    padding: clamp(7px, 0.85vh, 11px) clamp(8px, 0.9vw, 12px) !important;
+    display: flex !important;
+    flex-direction: column !important;
     overflow-y: auto !important;
     overflow-x: clip !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: thin;
+    scrollbar-color: #CBD5E1 transparent;
+  }
+
+  /* When a bucket has an explicit items wrapper, pin the bucket header and scroll only the placed items inside */
+  [data-zhaw-stage-card="1"] .sort-bucket:has(> [data-zhaw-bucket-items="1"]),
+  [data-zhaw-stage-card="1"] .sort-bucket:has(> .sort-bucket-items),
+  [data-zhaw-stage-card="1"] .dzone:has(> [data-zhaw-bucket-items="1"]),
+  [data-zhaw-stage-card="1"] [data-sz]:has(> [data-zhaw-bucket-items="1"]),
+  [data-zhaw-stage-card="1"] [data-iz]:has(> [data-zhaw-bucket-items="1"]) {
+    overflow: hidden !important;
+  }
+
+  [data-zhaw-stage-card="1"] [data-zhaw-bucket-items="1"],
+  [data-zhaw-stage-card="1"] .sort-bucket-items {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: clip !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: thin;
+    scrollbar-color: #CBD5E1 transparent;
+    padding-right: 2px !important;
   }
 
   [data-zhaw-stage-card="1"] > .action-row,
@@ -864,6 +951,37 @@ button.bg-slate-900:hover:not(:disabled) {
   margin-top: 12px !important;
   padding-top: 10px !important;
   border-top: 1px solid #F1F5F9 !important;
+}
+
+/* Compact Originalquellen durchsuchen button in Tab-1 Kachel-Ansicht toolbar */
+.zhaw-ctrl-source--toolbar {
+  min-height: 32px !important;
+  padding: 5px 12px !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  border-radius: 10px !important;
+  margin-left: auto !important;
+}
+
+/* Compact Originalquellen durchsuchen footer inside individual Kachel-Ansicht tile cards */
+.zhaw-tile-source-row {
+  display: flex !important;
+  justify-content: flex-end !important;
+  width: 100% !important;
+  margin-top: 2px !important;
+  padding-top: 7px !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.07) !important;
+}
+.zhaw-ctrl-source--tile {
+  min-height: 28px !important;
+  padding: 4px 10px !important;
+  font-size: 0.73rem !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  background-color: rgba(255, 255, 255, 0.92) !important;
+}
+.zhaw-ctrl-source--tile:hover:not(:disabled) {
+  background-color: #EBF4FB !important;
 }
 
 /* Push primary right-side controls (Originalquellen durchsuchen / Prüfen / Weiter) cleanly to the right end of action bars */

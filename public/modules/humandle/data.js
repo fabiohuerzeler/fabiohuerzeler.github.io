@@ -855,7 +855,7 @@ window.HUMANDLE_DATA = {
   ],
   matrixItems: [],
 
-  // Paket 4: Abgrenzungs-Duelle & Freitext-Erkennung — Paket 4A (14 Duelle) geladen
+  // Paket 4: Abgrenzungs-Duelle & Freitext-Erkennung — 45 Duelle (alle 44 Kernkonzepte abgedeckt)
   duels: [
     {
       id: "d01",
@@ -1066,6 +1066,471 @@ window.HUMANDLE_DATA = {
         rightPoints: ["Schnelle, automatische unmittelbare Reaktionen auf eine Situation", "Können adaptiv sein (z. B. Wut bei Bedrohung -> Selbstverteidigung)"]
       },
       explanation: "In der EFT nach Leslie Greenberg verdecken sekundäre Emotionen (wie Ärger statt Angst oder Wut statt Verletzung) die darunterliegenden primären Emotionen, welche therapeutisch aktiviert und zugänglich gemacht werden."
+    },
+    {
+      id: "d15",
+      blockId: "b1",
+      prompt: "In den fünf Postulaten des humanistischen Menschenbildes nach James Bugental wird betont, dass ein Mensch trotz schwieriger äusserer und biografischer Umstände grundsätzlich Wahl- und Entscheidungsfreiheit behält. Welches der fünf Postulate ist beschrieben?",
+      options: ["Holistisch", "Selbstreflexiv", "Selbstbestimmt"],
+      correctIndex: 2,
+      hint: "Unterscheide zwischen Ganzheitlichkeit, sprachlicher Selbstreflexion und Entscheidungsfreiheit.",
+      comparison: {
+        leftTitle: "Selbstbestimmt (Postulat 4)",
+        leftPoints: ["Entscheidungsfreiheit trotz und angesichts aller Umstände", "Mensch bleibt aktiv Handelnder statt blosses Opfer von Bedingungen"],
+        rightTitle: "Selbstreflexiv vs. Sinnorientiert",
+        rightPoints: ["Selbstreflexiv (3): lebt reflexiv bewusst und erschliesst Welt sprachlich", "Sinnorientiert (5): Streben nach sinnvollem, kongruentem und kohärentem Erleben"]
+      },
+      explanation: "Bugentals 5 Postulate lauten: (1) holistisch, (2) sozial, (3) selbstreflexiv, (4) selbstbestimmt (Entscheidungsfreiheit trotz aller Umstände) und (5) sinnorientiert."
+    },
+    {
+      id: "d16",
+      blockId: "b1",
+      prompt: "Wie grenzt sich das humanistische Verständnis psychischer Krisen im Schulenvergleich vom kognitiv-behavioralen und tiefenpsychologischen Verständnis ab?",
+      options: ["Im Zentrum stehen falsch gelernte Denk- und Verhaltensmuster", "Im Zentrum steht ein sich aufdrängender unbewusster Triebkonflikt", "Im Zentrum stehen Selbstentfremdung und blockierte Potenzialentfaltung"],
+      correctIndex: 2,
+      hint: "Prüfe, welche der vier Störungsperspektiven (biologisch, kognitiv-behavioral, tiefenpsychologisch, humanistisch) den Verlust des Selbstkontakts fokussiert.",
+      comparison: {
+        leftTitle: "Humanistisches Krisenverständnis",
+        leftPoints: ["Selbstentfremdung und blockierte Potenzialentfaltung stehen im Zentrum", "Krise als Signal gestörter Kongruenz und Entfremdung vom organismischen Erleben"],
+        rightTitle: "Andere Therapieschulen",
+        rightPoints: ["Kognitiv-behavioral: falsch gelernte Denk- und Verhaltensmuster", "Tiefenpsychologisch: unbewusster Konflikt; Biologisch: chemisches Ungleichgewicht"]
+      },
+      explanation: "Während biologische, kognitiv-behaviorale und tiefenpsychologische Modelle jeweils Gehirnchemie, Lernmuster oder unbewusste Konflikte fokussieren, versteht die HPT psychische Krisen primär als Selbstentfremdung und blockierte Potenzialentfaltung."
+    },
+    {
+      id: "d17",
+      blockId: "b1",
+      prompt: "Eine Therapeutin verzichtet bewusst auf eine führend-anleitende Expertenrolle, orientiert sich am unmittelbaren Erleben im Hier und Jetzt und begegnet dem Gegenüber als einzigartigem Individuum statt als Diagnosekategorie. Welches Kernprinzip prägt diese Arbeitsweise?",
+      options: ["Manualisierte störungsspezifische Anleitung", "Objektivierende Diagnostikorientierung", "Humanistisch-psychotherapeutische Haltung"],
+      correctIndex: 2,
+      hint: "Erinnere dich an die fünf Kernmerkmale der humanistischen Haltung (Beziehung, Begleiten, Echtheit, Individuum, Hier und Jetzt).",
+      comparison: {
+        leftTitle: "Humanistische Haltung",
+        leftPoints: ["Begleitend statt führend-leitend (nicht-direktiv), Erleben im Hier und Jetzt", "Beziehung als Haupt-Wirkfaktor; Individuum in seiner Gesamtheit statt Diagnose"],
+        rightTitle: "Direktiv-diagnostischer Ansatz",
+        rightPoints: ["Führend-anleitende Steuerung anhand störungsspezifischer Manuale", "Kategoriale Diagnose bestimmt standardisierte Technikauswahl"]
+      },
+      explanation: "Die humanistisch-psychotherapeutische Haltung ruht auf fünf Kernmerkmalen: Beziehung als zentraler Wirkfaktor, begleitende Nicht-Direktivität, Echtheit/Kongruenz, Blick auf das gesamte Individuum und Erleben im Hier und Jetzt."
+    },
+    {
+      id: "d18",
+      blockId: "b1",
+      prompt: "Eine Therapeutin empfindet aufrichtige Wertschätzung und tiefes empathisches Verstehen für ihren Klienten, doch der Klient spürt davon in der Sitzung überhaupt nichts. Welche der 6 notwendigen und hinreichenden Bedingungen nach Carl Rogers (1957) ist hier NICHT erfüllt?",
+      options: ["Bedingung 1: Psychologischer Kontakt", "Bedingung 2: Inkongruenz des Klienten", "Bedingung 6: Wahrnehmung von Wertschätzung und Empathie durch den Klienten"],
+      correctIndex: 2,
+      hint: "Nach Rogers reicht es nicht, dass die Therapeut*in Wertschätzung und Empathie empfindet — was muss auf Klientenseite ankommen?",
+      comparison: {
+        leftTitle: "Bedingung 6 (Rogers, 1957)",
+        leftPoints: ["Klient nimmt Wertschätzung (4) und Empathie (5) wenigstens in geringem Ausmass wahr", "Entscheidend ist, wie die Klientenperson das Beziehungsangebot tatsächlich erfährt"],
+        rightTitle: "Bedingungen 3–5 (Therapeut*innenvariablen)",
+        rightPoints: ["Kongruenz (3), bedingungsfreie Wertschätzung (4) und Empathie (5) der Therapeut*in", "Bleiben wirkungslos, wenn sie beim Klienten nicht ankommen (Bedingung 6)"]
+      },
+      explanation: "Rogers' 6. Bedingung verlangt ausdrücklich, dass der Klient die Wertschätzung und Empathie der Therapeutin mindestens in geringem Ausmass wahrnimmt — erst dadurch wird das Beziehungsangebot wirksam."
+    },
+    {
+      id: "d19",
+      blockId: "b1",
+      prompt: "Statt ihr empathisches Verstehen nur still für sich zu behalten oder unbewusste Motive zu deuten, bringt die Therapeutin das erfasste emotionale Erleben des Klienten behutsam verbal, paraverbal und nonverbal zum Ausdruck, damit dieser sein Erleben vertiefen kann.",
+      options: ["Verbalisierung emotionaler Erlebnisinhalte (VEE)", "Psychoanalytische Deutung", "Kognitive Disputation"],
+      correctIndex: 0,
+      hint: "Wie heisst die zentrale kommunikative Umsetzung von Empathie in der HPT?",
+      comparison: {
+        leftTitle: "Verbalisierung emotionaler Erlebnisinhalte (VEE)",
+        leftPoints: ["Macht empathisches Verstehen verbal, paraverbal oder nonverbal für Klient*in spürbar", "Hilft der Klientenperson, sich verstanden zu fühlen und ihr Erleben zu vertiefen"],
+        rightTitle: "Deutung / Disputation",
+        rightPoints: ["Deutung legt Bedeutungen von aussen (aus fremdem Bezugsrahmen) nahe", "Disputation hinterfragt logisch-kognitiv statt im emotionalen Erleben mitzugehen"]
+      },
+      explanation: "Empathie bleibt in der HPT kein rein innerer Vorgang: Durch die Verbalisierung emotionaler Erlebnisinhalte (VEE) wird das Verstehen kommuniziert, sodass der Klient sich verstanden fühlt und sein Erleben vertiefen kann."
+    },
+    {
+      id: "d20",
+      blockId: "b1",
+      prompt: "In welcher Phase des humanistischen Therapieprozesses stehen nicht nur die Entwicklung der Klient*in und die Arbeit an Emotionen wie Wut, Trauer oder Enttäuschung im Vordergrund, sondern ganz zentral auch der eigene Prozess der Therapeut*in (wie sie sich in der Beziehung fühlt)?",
+      options: ["Anfangsphase", "Abschlussphase", "Mittelphase"],
+      correctIndex: 2,
+      hint: "Unterscheide zwischen erstem Vertrauens-/Auftragsaufbau und der längerfristigen gemeinsamen Beziehungs- und Emotionsarbeit.",
+      comparison: {
+        leftTitle: "Mittelphase (Sitzungen bis Jahre)",
+        leftPoints: ["Fokus auf Beziehung, Entwicklung der Klient*in und Arbeit mit Erleben/Emotionen", "Eigener Prozess der Therapeut*in in der Beziehung ist ausdrücklich zentral"],
+        rightTitle: "Anfangsphase (30 Sek. bis Wochen)",
+        rightPoints: ["Vertrauen und Beziehung aufbauen, Setting und Auftrag klären", "Gemeinsame Klärung von Zielen und Zusammenarbeit"]
+      },
+      explanation: "Während die Anfangsphase Vertrauensaufbau, Setting und Auftrag klärt, bilden in der Mittelphase die therapeutische Beziehung, intensive Emotionsarbeit und auch das eigene Beziehungserleben der Therapeut*in den Kern."
+    },
+    {
+      id: "d21",
+      blockId: "b1",
+      prompt: "Wie wird das Therapieende in der Humanistischen Psychotherapie verstanden — insbesondere hinsichtlich der Frage, wer es bestimmt und was es für die Persönlichkeitsentwicklung bedeutet?",
+      options: ["Die Klientenperson bestimmt das Ende meist selbst; die Persönlichkeitsentwicklung ist damit nicht abgeschlossen", "Die Therapeutin legt das Ende anhand der erreichten Manual-Sitzungszahl verbindlich fest", "Ein Therapieende ist erst sinnvoll, wenn die Persönlichkeitsentwicklung vollständig abgeschlossen ist"],
+      correctIndex: 0,
+      hint: "Denke an Autonomie, Rückschau auf den Prozess und den lebenslangen Charakter von Entwicklung.",
+      comparison: {
+        leftTitle: "Therapieende in der HPT",
+        leftPoints: ["Wird in der Regel von der Klientenperson bestimmt (ggf. Ansprechen durch Therapeut*in)", "Rückschau auf Prozess; Persönlichkeitsentwicklung ist mit dem Ende nicht abgeschlossen"],
+        rightTitle: "Fehlannahmen zum Therapieende",
+        rightPoints: ["Starre Beendigung allein durch Therapeut*in widerspricht der Nicht-Direktivität", "Entwicklung endet nicht mit der letzten Sitzung; spätere Wiederaufnahme ist möglich"]
+      },
+      explanation: "In der HPT bestimmt in der Regel die Klientenperson das Therapieende (ggf. nach Ansprechen durch die Therapeut*in); das Ende würdigt Entwicklung und Rückschau, schliesst die Persönlichkeitsentwicklung aber nicht ab."
+    },
+    {
+      id: "d22",
+      blockId: "b2",
+      prompt: "Ab den 1950er- und 1960er-Jahren etablierte sich eine psychotherapeutische Richtung, die sich gegen den engen Pathologie-Fokus der Psychoanalyse und gegen die mechanistische Reparatur-Idee des Behaviorismus wandte und Kreativität, Ressourcen sowie Salutogenese betonte.",
+      options: ["1. Kraft: Psychoanalyse / Tiefenpsychologie", "4. Kraft: Systemische Therapie", "3. Kraft: Humanistische Psychologie"],
+      correctIndex: 2,
+      hint: "Ordne die vier Kräfte der Psychotherapie zeitlich und thematisch richtig ein.",
+      comparison: {
+        leftTitle: "3. Kraft: Humanistische Psychologie (1950–60er)",
+        leftPoints: ["Fokus auf das Kreative/Gesunde, Komplexität, Ressourcen und Salutogenese", "Versteht sich als Ergänzung, nicht per se gegen bisherige Richtungen"],
+        rightTitle: "1., 2. und 4. Kraft",
+        rightPoints: ["1. Kraft (ab 1900): Psychoanalyse; 2. Kraft (1920–50er): Behaviorismus", "4. Kraft (1970–80er): Systemische Therapie mit Fokus aufs System statt Individuum"]
+      },
+      explanation: "Die Humanistische Psychologie gilt als «Dritte Kraft» (1950–60er) neben Psychoanalyse (1. Kraft), Behaviorismus (2. Kraft) und der späteren Systemischen Therapie (4. Kraft, 1970–80er)."
+    },
+    {
+      id: "d23",
+      blockId: "b2",
+      prompt: "In welchem Jahrzehnt prägten laut Helle (2014) die Human-Potential-Bewegung, die Hippie-Kultur, Protest- und Befreiungsbewegungen sowie Zentren für Encounter-, Beziehungs- und Sensitivity-Training die US-amerikanische Gesellschaft?",
+      options: ["1960er-Jahre", "1930er-Jahre", "1940er-/1950er-Jahre"],
+      correctIndex: 0,
+      hint: "Trenne New Deal (1930er), Nachkriegsangst & Psychoanalyse-Boom (1940/50er), Human Potential (1960er) und Reagan-Konservatismus (1980er).",
+      comparison: {
+        leftTitle: "1960er-Jahre (USA)",
+        leftPoints: ["Human-Potential-Bewegung, Hippie-Kultur, Protest- und Befreiungsbewegungen", "Zentren für Encounter-, Beziehungs- und Sensitivity-Training"],
+        rightTitle: "1930er vs. 1940/50er vs. 1980er",
+        rightPoints: ["1930er: Great Depression & New Deal; 1940/50er: 2. WK, Angst, Psychoanalyse-Mode", "1980er: zunehmend konservative Strömungen unter Ronald Reagan"]
+      },
+      explanation: "Helle (2014) ordnet die Human-Potential-Bewegung sowie Encounter- und Sensitivity-Zentren den 1960er-Jahren zu, während die 1940/50er vom Psychoanalyse-Boom und die 1980er von konservativen Gegenströmungen geprägt waren."
+    },
+    {
+      id: "d24",
+      blockId: "b2",
+      prompt: "1963 wurde in den USA die Association for Humanistic Psychology (AHP) gegründet. Welche Personen zählen zu den wichtigsten Gründungsmitgliedern — und wer gehört ausdrücklich NICHT dazu?",
+      options: ["Sigmund Freud, Carl Gustav Jung und Alfred Adler (nicht Carl Rogers)", "B. F. Skinner, John B. Watson und Albert Bandura (nicht Abraham Maslow)", "Charlotte Bühler, Abraham Maslow und Carl Rogers (nicht Sigmund Freud)"],
+      correctIndex: 2,
+      hint: "Welche drei Leitfiguren (plus u. a. Allport, Bugental, May, Satir) begründeten die AHP 1963?",
+      comparison: {
+        leftTitle: "AHP-Gründung (1963)",
+        leftPoints: ["Zentrale Gründer*innen: Charlotte Bühler, Abraham Maslow, Carl Rogers (u. a. Allport, Bugental, May, Satir)", "APA-Abteilung sollte anti-wissenschaftlichen Hippie-Strömungen entgegenwirken"],
+        rightTitle: "Berufspolitische Bedeutung (Rogers)",
+        rightPoints: ["Sigmund Freud starb bereits 1939 und steht für die 1. Kraft (Psychoanalyse)", "Rogers wirkte emanzipatorisch für Psycholog*innen neben der medizinischen Dominanz"]
+      },
+      explanation: "Die AHP (1963) wurde u. a. von Charlotte Bühler, Abraham Maslow, Carl Rogers, Gordon Allport, James Bugental, Rollo May und Virginia Satir gegründet — Sigmund Freud gehörte ausdrücklich nicht dazu."
+    },
+    {
+      id: "d25",
+      blockId: "b2",
+      prompt: "Carl Rogers erhielt hohe APA-Auszeichnungen als empirisch-methodisch führender Forscher. Was bezeichnete er selbst dennoch als die grösste Provokation seines Ansatzes für andere Therapieschulen?",
+      options: ["Den Verzicht auf die Macht des Therapeuten", "Ein absolutes Verbot jeglicher psychologischer Diagnostik", "Die Ablehnung empirischer Psychotherapieforschung"],
+      correctIndex: 0,
+      hint: "Achte auf die Prüfungsfalle: Rogers war keineswegs forschungsfeindlich und nicht per se gegen Diagnostik.",
+      comparison: {
+        leftTitle: "Rogers' Wissenschaftsverständnis & Machtverzicht",
+        leftPoints: ["«Erfahrung ist für mich die höchste Autorität» – Prozessfokus und adäquate Innensicht-Methoden", "Grösste Provokation für andere Schulen: «Verzicht auf die Macht des Therapeuten»"],
+        rightTitle: "Typische Fehlannahmen über Rogers",
+        rightPoints: ["Er war kein Gegner empirischer Forschung, sondern ein Vierteljahrhundert führender Forscher", "Er kritisierte objektivierende Diagnostik, war aber nicht per se gegen Diagnostik"]
+      },
+      explanation: "Carl Rogers war ein führender empirischer Prozessforscher (APA-Preise), der Diagnostik kritisch-differenziert sah und den «Verzicht auf die Macht des Therapeuten» als grösste Provokation für andere Schulen bezeichnete."
+    },
+    {
+      id: "d26",
+      blockId: "b2",
+      prompt: "Warum führte Reinhard Tausch den Ansatz von Carl Rogers ab den 1960er-Jahren in Deutschland unter dem Namen «Gesprächspsychotherapie» ein — und wie ist der rechtliche Status der HPT in Deutschland seit 1999?",
+      options: ["Weil der Begriff «Person» im Deutschen verboten war; seit 1999 ist die HPT das führende Richtlinienverfahren in Deutschland", "Wegen Gerichtsdrohungen von Ärzt*innen gegen «Psychotherapie»-Begriffe; seit 1999 schliesst das deutsche Psychotherapeutengesetz die HPT aus", "Auf Wunsch der Berliner Gestaltpsycholog*innen; seit 1999 sind alle HPT-Verfahren in Deutschland kassenanerkannt"],
+      correctIndex: 1,
+      hint: "Erinnere dich an Hamburg (Reinhard Tausch), die GwG-Gründung (1970) und die Anerkennung im deutschen Psychotherapeutengesetz.",
+      comparison: {
+        leftTitle: "Geschichte im deutschsprachigen Raum",
+        leftPoints: ["Reinhard Tausch wählte wegen ärztlicher Gerichtsdrohungen den Namen «Gesprächspsychotherapie»", "Seit 1999 schliesst das deutsche Psychotherapeutengesetz die HPT aus (anerkannt: Psychodynamisch, VT, ab 2018 Systemisch)"],
+        rightTitle: "Frühe Berliner Wurzeln (1920er–40er)",
+        rightPoints: ["1920er: Berliner Schule der Gestaltpsychologie (Wertheimer, Köhler, Koffka, Lewin u. a.)", "1930/40er: Nationalsozialismus vertrieb jüdische Forschende (u. a. Perls, Bühler, Goldstein) in die USA"]
+      },
+      explanation: "Reinhard Tausch prägte wegen ärztlicher Gerichtsdrohungen den Namen «Gesprächspsychotherapie» (1970 GwG); seit 1999 ist die HPT im deutschen Psychotherapeutengesetz ausgeschlossen (im Gegensatz zu Psychodynamisch, VT und seit 2018 Systemisch)."
+    },
+    {
+      id: "d27",
+      blockId: "b2",
+      prompt: "Metaanalysen belegen für Psychotherapie starke durchschnittliche Effekte (d = 0.75–0.85, NNT = 3), während neuere Übersichten (Strauss, 2019; Cuijpers et al., 2021) zugleich auf Non-Response, begrenzte Remissionsraten und ca. 5 % Verschlechterungen hinweisen. Was empfehlen Hardy et al. (2019) gegen negative Therapieerfahrungen?",
+      options: ["Strengere Manualtreue ohne Mitsprache der Klient*innen", "Abwarten auf Spontanremission auf Wartelisten", "Information, Wahlmöglichkeiten, Partizipation und explizite Therapieverträge"],
+      correctIndex: 2,
+      hint: "Welche Massnahmen stärken Transparenz und Selbstbestimmung zur Vermeidung von Schäden?",
+      comparison: {
+        leftTitle: "Schutz vor negativen Erfahrungen (Hardy et al., 2019)",
+        leftPoints: ["Umfassende Information, echte Wahlmöglichkeiten und aktive Partizipation", "Explizite Verträge und klare Vereinbarungen im Therapieprozess"],
+        rightTitle: "Empirische Wirksamkeit & Grenzen",
+        rightPoints: ["Wampold & Imel: d = 0.75–0.85, NNT = 3; Cuijpers: 41 % Ansprechrate, 5 % Verschlechterung (vs. 12–13 % WL)", "Spontanremission auf Wartelisten: 8–18 % bei Depression (12 Wo.), nur 4 % bei Zwang (11 Wo.)"]
+      },
+      explanation: "Psychotherapie wirkt im Mittel stark (d = 0.75–0.85), hat aber reale Grenzen (Non-Response, ~5 % Verschlechterung). Hardy et al. (2019) empfehlen dagegen Information, Wahlmöglichkeiten, Partizipation und explizite Verträge."
+    },
+    {
+      id: "d28",
+      blockId: "b2",
+      prompt: "Trotz grundlegend verschiedener Menschenbilder, Störungstheorien und Methoden erzielen unterschiedliche Psychotherapieschulen in grossen Vergleichsstudien annähernd gleich gute Ergebnisse («Everybody has won and all must have prizes»). Welcher Fachbegriff fasst diesen Befund zusammen?",
+      options: ["Dodo-Bird Verdict", "Therapeutic Allegiance", "Spontanremission"],
+      correctIndex: 0,
+      hint: "Welcher aus «Alice im Wunderland» entlehnte Begriff steht bei Luborsky et al. (2002) und Wampold & Imel (2015) für die Äquivalenz der Verfahren?",
+      comparison: {
+        leftTitle: "Dodo-Bird Verdict",
+        leftPoints: ["Verschiedene Psychotherapieschulen erreichen vergleichbare Behandlungsergebnisse", "Zitat: «Everybody has won and all must have prizes» (Luborsky et al., 2002)"],
+        rightTitle: "Therapeutic Allegiance",
+        rightPoints: ["Verbundenheit/Überzeugung der Forschenden gegenüber «ihrem» Therapieverfahren", "Kann kleine beobachtete Unterschiede zwischen Schulen in Studien verzerren"]
+      },
+      explanation: "Das Dodo-Bird Verdict fasst zusammen, dass verschiedene Psychotherapieschulen trotz unterschiedlicher Theorien vergleichbare Ergebnisse erzielen, während «therapeutic allegiance» die Forschernähe zu einem Verfahren beschreibt."
+    },
+    {
+      id: "d29",
+      blockId: "b2",
+      prompt: "In der ZHAW-Praxisstudie ambulante Psychotherapie Schweiz (PAP-S, 81 Therapeut*innen, verblindete Rater) zeigten sich nur 4.2–27.8 % spezifisch schulorientierte Interventionen. Welche Faktoren sagten den Therapieerfolg tatsächlich voraus — und welche machten KEINEN Unterschied?",
+      options: ["Prädiktoren: strikte Manualtreue und ICD-10-Diagnose; kein Unterschied durch Beziehungsqualität", "Prädiktoren: höherer Leidensdruck und Qualität der therapeutischen Beziehung; kein Unterschied durch Manualtreue, Berufserfahrung, Sitzungszahl oder ICD-10-Diagnose", "Prädiktoren: lange Berufserfahrung und hohe Sitzungszahl; kein Unterschied durch Leidensdruck"],
+      correctIndex: 1,
+      hint: "Vergleiche den Anteil allgemeiner Interventionen (50–73 %) mit dem fehlenden Effekt von Konzepttreue und Berufserfahrung.",
+      comparison: {
+        leftTitle: "PAP-S Prädiktoren (ZHAW)",
+        leftPoints: ["Höherer anfänglicher Leidensdruck und Qualität der therapeutischen Beziehung", "50–73 % der Interventionen waren unspezifisch/allgemein, 18–27 % aus anderen Schulen"],
+        rightTitle: "Kein signifikanter Unterschied in PAP-S",
+        rightPoints: ["Konzept- und Manualtreue sowie ICD-10-Diagnose", "Berufserfahrung und blosse Sitzungszahl"]
+      },
+      explanation: "Die PAP-S Studie (von Wyl et al., 2016; Tschuschke et al., 2014) zeigte, dass höherer Leidensdruck und Beziehungsqualität das Outcome vorhersagen, während Manualtreue, Berufserfahrung, Sitzungszahl und ICD-10-Diagnose keinen Unterschied machten."
+    },
+    {
+      id: "d30",
+      blockId: "b2",
+      prompt: "Vergleiche die metaanalytischen Effektstärken (Cohen's d) von Wirkfaktoren in der Psychotherapie: Welche Gruppe erreicht mittlere bis hohe Effekte wie d = 0.72 (Zielkonsens), d = 0.63 (Empathie) und d = 0.57 (Allianz), im Gegensatz zu d = 0.04 (Adhärenz) und d = 0.01 (spezifische Techniken)?",
+      options: ["Spezifische schulorientierte Wirkfaktoren", "Wartelisten-Spontaneffekte", "Kontextuelle (allgemeine) Wirkfaktoren"],
+      correctIndex: 2,
+      hint: "Ordne Zielkonsens, Empathie, Allianz, Wertschätzung und Kongruenz den kontextuellen versus spezifischen Faktoren zu.",
+      comparison: {
+        leftTitle: "Kontextuelle Wirkfaktoren",
+        leftPoints: ["Zielkonsens/Zusammenarbeit (d = 0.72), Empathie (0.63), Allianz (0.57)", "Wertschätzung (0.56), Kongruenz (0.49), Therapeut*in-Person (0.35–0.55)"],
+        rightTitle: "Spezifische Wirkfaktoren",
+        rightPoints: ["Unterschiede zwischen Treatments (<0.20), störungsspezifische Kompetenz (0.14)", "Adhärenz (0.04) und spezifische Techniken (0.01)"]
+      },
+      explanation: "Empirisch zeigen kontextuelle Beziehungs- und Kooperationsfaktoren mittlere bis hohe Effektstärken (d = 0.49–0.72), während spezifische Techniken (0.01) und Manual-Adhärenz (0.04) verschwindend geringe Effekte aufweisen."
+    },
+    {
+      id: "d31",
+      blockId: "b2",
+      prompt: "Laut den Metaanalysen von Elliott et al. («The facts are friendly») sind Personzentrierte und Experienzielle Psychotherapien ähnlich effektiv wie andere Verfahren (d = 0.81 vs. unbehandelt, d = 0.93 Prä-Post, stabil bei d = 0.88 nach 12 Monaten). Wie erklären die Autor*innen leichte KVT-Vorteile bei Angststörungen in manchen Studien?",
+      options: ["Möglicherweise durch «therapeutic allegiance» oder höhere Strukturierung — grosse Studien wie Stiles et al. (2008) finden keinen Unterschied", "Durch die prinzipielle Unwirksamkeit humanistischer Verfahren bei Angststörungen", "Durch eine signifikant höhere Abbruchrate in der Personzentrierten Psychotherapie"],
+      correctIndex: 0,
+      hint: "Achte auf den englischen Fachbegriff für die Forschernähe zu einem bestimmten Verfahren.",
+      comparison: {
+        leftTitle: "Wirksamkeit HPT (Elliott et al.)",
+        leftPoints: ["Gegenüber unbehandelten Gruppen d = 0.81; Prä-Post d = 0.93; nach 12 Monaten d = 0.88", "Grosse Studien (Stiles et al., 2008) finden keinen Wirksamkeitsunterschied zwischen Schulen"],
+        rightTitle: "Erklärung leichter KVT-Vorteile bei Angst",
+        rightPoints: ["Mögliche Rolle von «therapeutic allegiance» (Forschernähe) oder stärkerer Strukturierung", "Kein Beleg für eine grundsätzliche Unterlegenheit von PCE-Verfahren"]
+      },
+      explanation: "Elliott et al. zeigen hohe, stabile Effekte von PCE-Therapien (d = 0.81 bis 0.93); vereinzelt gefundene kleine KVT-Vorteile bei Angststörungen lassen sich u. a. durch «therapeutic allegiance» oder Strukturierung erklären."
+    },
+    {
+      id: "d32",
+      blockId: "b3",
+      prompt: "Eine Studierende behauptet: «Weil die Humanistische Psychotherapie nicht-direktiv ist, dürfen Therapeut*innen weder Zielvereinbarungen treffen noch irgendwelche Interventionen anbieten.» Wie korrigiert die Vorlesung diese Aussage?",
+      options: ["Die Aussage stimmt: Jede Zielvereinbarung widerspricht dem Prinzip der Nicht-Direktivität", "Nicht-Direktivität vertraut auf selbstorganisierte Aktualisierung, schliesst aber Zielvereinbarungen und Interventionsangebote ausdrücklich NICHT aus", "Nicht-Direktivität gilt nur in der Verhaltenstherapie, nicht in der HPT"],
+      correctIndex: 1,
+      hint: "Beachte das ausdrückliche «CAVE» in den Folien zum Prinzip der Nicht-Direktivität!",
+      comparison: {
+        leftTitle: "Prinzip der Nicht-Direktivität (HPT)",
+        leftPoints: ["Schafft günstige Beziehungsbedingungen für selbstorganisierte Aktualisierung", "CAVE: Zielvereinbarungen und freiwillige Interventionsangebote sind ausdrücklich möglich"],
+        rightTitle: "Missverständnis «Laissez-faire»",
+        rightPoints: ["Verwechselt Nicht-Direktivität mit völliger Passivität oder Strukturverzicht", "Ignoriert, dass transparente Zusammenarbeit (Zielkonsens) zentral wirkt"]
+      },
+      explanation: "Nicht-Direktivität bedeutet Vertrauen in die Aktualisierungstendenz statt bevormundender Steuerung — schliesst aber Zielvereinbarungen und vorsichtige Interventionsangebote ausdrücklich nicht aus."
+    },
+    {
+      id: "d33",
+      blockId: "b3",
+      prompt: "In einer Asthma-Studie (Kriz, 1994) korrelierten objektive medizinische Lungenparameter nahezu gar nicht mit der subjektiven Befindlichkeit der Patient*innen. Welche Grundhaltung der HPT (inkl. Zurückhaltung vor vorschnellen Urteilen nach Asen & Fonagy, 2014) wird dadurch begründet?",
+      options: ["Behavioristischer Objektivismus", "Tiefenpsychologische Deutungshaltung", "Phänomenologische Grundhaltung"],
+      correctIndex: 2,
+      hint: "Welche philosophische Wurzel fokussiert auf subjektive Sinnkonstruktionen statt rein objektiver Messung oder Fremddeutung?",
+      comparison: {
+        leftTitle: "Phänomenologische Grundhaltung",
+        leftPoints: ["Fokus auf subjektive Sinnkonstruktionen im Wechselspiel innen/aussen", "Zurückhaltung vor vorschnellen Vermutungen oder Urteilen (Asen & Fonagy, 2014)"],
+        rightTitle: "Behaviorismus vs. Tiefenpsychologie",
+        rightPoints: ["Behaviorismus: Fokus auf objektives Messen von Verhalten", "Tiefenpsychologie: Fokus auf objektive Analyse und Deutung unbewusster Prozesse"]
+      },
+      explanation: "Die phänomenologische Grundhaltung nimmt die subjektive Lebenswelt ernst — die Asthma-Studie (Kriz, 1994) zeigt eindrücklich, warum objektive Befunde allein subjektives Erleben nicht abbilden."
+    },
+    {
+      id: "d34",
+      blockId: "b3",
+      prompt: "Ein Klient spürt vor einer schwierigen Entscheidung einen deutlichen Druck in der Brust und ein unbestimmtes Bauchgefühl, findet dafür aber noch keine passenden Worte. Auf welcher der beiden Erfahrungsebenen bewegt sich dieses körperlich-subjektive Wissen?",
+      options: ["Implizit-Erahntes (organismischer Prozess)", "Explizit-Symbolisiertes (kulturelle Ebene)", "Bewusstes Selbstkonzept (vorgestanzte Phrasen)"],
+      correctIndex: 0,
+      hint: "Trenne den körperlichen Erlebensstrom («Mensch als Organismus») von Sprache, Musik und Malerei («Mensch als Mitglied einer Gemeinschaft»).",
+      comparison: {
+        leftTitle: "Implizit-Erahntes",
+        leftPoints: ["Körperlich-subjektiver organismischer Erlebensstrom («felt sense», Bauchgefühl)", "Entspricht dem Menschen als lebendigem Organismus vor der Versprachlichung"],
+        rightTitle: "Explizit-Symbolisiertes",
+        rightPoints: ["Kulturell-intersubjektive Symbolisierung via Sprache, Musik oder Malerei", "Entspricht dem Menschen als Mitglied einer sozialen Gemeinschaft"]
+      },
+      explanation: "Im Modell von Implizitem und Explizitem steht das Implizit-Erahnte für den körperlich-organismischen Erlebensstrom («felt sense»), während das Explizit-Symbolisierte die kulturell-sprachliche Ausdrucksebene beschreibt."
+    },
+    {
+      id: "d35",
+      blockId: "b3",
+      prompt: "Ein Kind erlebt ein überwältigendes Gefühl und eine feinfühlige Bezugsperson spiegelt ihm empathisch: «Das ist Traurigkeit.» Dadurch entwickelt es neben der Erste-Person-Perspektive («Ich») eine Zweite-Person-Perspektive («Du») und ein stimmiges Selbstkonzept. Auf welche philosophische Wurzel geht dieses Begegnungsmodell zurück?",
+      options: ["Klassischer Behaviorismus", "Dialogphilosophie (Martin Buber & Jacob Levi Moreno)", "Atomistischer Reduktionismus"],
+      correctIndex: 1,
+      hint: "Welcher Denker prägte 1923 die Ich-Du-Thematik und lehnte korrigierend-steuerndes Eingreifen in das Leben anderer ab?",
+      comparison: {
+        leftTitle: "Dialogphilosophie / Begegnung (Buber & Moreno)",
+        leftPoints: ["Ich-Du-Thematik (1923): Verbindung von Erste-Person- («Ich») und Zweite-Person-Perspektive («Du»)", "Empathische Symbolisierung bildet ein stimmiges Selbstkonzept; kein korrigierendes Eingreifen"],
+        rightTitle: "Chronisches Ausbleiben von Begegnung",
+        rightPoints: ["Abwertende Zuschreibungen («Männer weinen nicht») blockieren stimmige Symbolisierung", "Führt langfristig zu Inkongruenz und Selbstentfremdung"]
+      },
+      explanation: "Martin Buber (Ich–Du, 1923) und Jacob Levi Moreno prägten das Konzept der Begegnung: Empathische Symbolisierung durch Bindungspersonen ermöglicht ein stimmiges Selbstkonzept (ähnlich Mentalisierung nach Fonagy)."
+    },
+    {
+      id: "d36",
+      blockId: "b3",
+      prompt: "In einer tiefen therapeutischen Begegnung bleibt das Gegenüber nach Jürgen Kriz (2023) stets als «ein Anderer» anerkannt («das Fremde als das eigene Fremde erkennen und verstehen»), während unverstandene Dynamiken aus Körper und autobiografischem Gedächtnis neu zur Sprache gebracht werden.",
+      options: ["Symbiotische Verschmelzung", "Emotionale Identifikation ohne Grenze", "Nachsymbolisierung & Anerkennung des Anderen"],
+      correctIndex: 2,
+      hint: "Achte auf die klare Abgrenzung gegen ein Verschmelzen mit der Klient*in sowie auf die doppelte Wirkung von Begegnung.",
+      comparison: {
+        leftTitle: "Nachsymbolisierung & Anerkennung",
+        leftPoints: ["Kein Verschmelzen: Der Andere bleibt in seiner Andersheit anerkannt (Kriz, 2023)", "Begegnung wirkt als haltgebende Nachsozialisierung und als Prozessziel (Nachsymbolisierung)"],
+        rightTitle: "Verschmelzung / Identifikation",
+        rightPoints: ["Verlust der Grenze zwischen eigenem und fremdem Erleben", "Widerspricht sowohl Bubers Dialogphilosophie als auch Rogers' «Als-ob»-Bedingung"]
+      },
+      explanation: "Begegnung in der HPT bedeutet ausdrücklich kein Verschmelzen, sondern Anerkennung der Andersheit (Kriz, 2023) und Nachsymbolisierung bislang unverstandener körperlicher oder biografischer Dynamiken."
+    },
+    {
+      id: "d37",
+      blockId: "b3",
+      prompt: "In der existenzphilosophischen Grundlage der HPT (z. B. Fall «Thelma» bei Bugental, 1981; Längle, 2021) gilt existenzielle Freiheit als zentrales Prinzip. Wie verhalten sich Vergangenheit, Zukunft sowie soziale und materielle Bedingungen zu dieser Freiheit?",
+      options: ["Sie sind mitbestimmend, determinieren den subjektiven Sinn aber nicht — auch Akzeptieren ist eine Entscheidung", "Existenzielle Freiheit besteht völlig losgelöst von äusseren Umständen und Vergangenheit", "Vergangenheit und äussere Bedingungen determinieren den subjektiven Sinn vollständig"],
+      correctIndex: 0,
+      hint: "Vermeide beide Extreme: weder absoluter Determinismus noch völlig bedingungslose Losgelöstheit.",
+      comparison: {
+        leftTitle: "Existenzielle Freiheit (Längle, 2021)",
+        leftPoints: ["Vergangenheit, Zukunft und soziale/materielle Bedingungen sind mitbestimmend", "Sie determinieren den subjektiven Sinn jedoch nicht; Wahl und Entscheidung bleiben ein Muss"],
+        rightTitle: "Extreme Fehldeutungen",
+        rightPoints: ["Determinismus: leugnet jeden eigenen Entscheidungs- und Sinnspielraum", "Absolute Beliebigkeit: verkennt reale soziale, körperliche und biografische Grenzen"]
+      },
+      explanation: "Existenzielle Freiheit besteht nicht im luftleeren Raum: Äussere Bedingungen und Vergangenheit wirken mit, determinieren aber nicht den subjektiven Sinn — wie Bugentals Beispiel «Thelma» zeigt, ist selbst Akzeptieren eine Wahl."
+    },
+    {
+      id: "d38",
+      blockId: "b4",
+      prompt: "Die sieben Kernansätze der Humanistischen Psychotherapie setzen jeweils eigene Schwerpunkte. Welcher Ansatz legt seinen spezifischen Arbeitsfokus laut Überblicksfolie auf «Persönlichkeitsanteile» — in Abgrenzung zu «Beziehung» und «Experiencing»?",
+      options: ["Personzentrierte Psychotherapie", "Gestalttherapie", "Focusing"],
+      correctIndex: 1,
+      hint: "Ordne die Foki zu: Beziehung (PCA), Persönlichkeitsanteile (Gestalt), Aufstellungen (Psychodrama), Experiencing (Focusing).",
+      comparison: {
+        leftTitle: "Gestalttherapie -> Persönlichkeitsanteile",
+        leftPoints: ["Spezifischer Arbeitsfokus: Persönlichkeitsanteile (z. B. Dialog auf leerem Stuhl)", "Daneben: Aufstellungen (Psychodrama), Körper (KPT), Emotionen (EFT), Existenz (EA)"],
+        rightTitle: "Personzentrierte Therapie vs. Focusing",
+        rightPoints: ["Personzentrierte Therapie: Arbeitsfokus Beziehung", "Focusing: Arbeitsfokus Experiencing (Vertiefung des vorsymbolischen Erlebens)"]
+      },
+      explanation: "Im Überblick der sieben Kernansätze fokussiert die Gestalttherapie auf Persönlichkeitsanteile, die Personzentrierte Psychotherapie auf Beziehung und Focusing auf Experiencing."
+    },
+    {
+      id: "d39",
+      blockId: "b4",
+      prompt: "Wie verlief die historische Umbenennung von Carl Rogers' Ansatz von den frühen Anfängen bis heute?",
+      options: ["Personzentrierte -> Verhaltenstherapeutische -> Tiefenpsychologische Therapie", "Klientenzentrierte -> Direktive -> Systemische Psychotherapie", "Nicht-direktive -> Klientenzentrierte -> Personzentrierte Psychotherapie (PCE)"],
+      correctIndex: 2,
+      hint: "Verfolge die Entwicklung vom Fokus auf die Methode («nicht-direktiv») über die Rolle («Klient») hin zum ganzen Menschen («Person»).",
+      comparison: {
+        leftTitle: "Entwicklung der Bezeichnung",
+        leftPoints: ["1. Nicht-direktive -> 2. Klientenzentrierte -> 3. Personzentrierte Psychotherapie (PCE)", "Anwendung neben Psychotherapie auch in Beratung, Coaching und Pädagogik"],
+        rightTitle: "Wichtige Weiterentwickler*innen",
+        rightPoints: ["Gene Gendlin (Focusing), Anne-Marie & Reinhard Tausch, Peter F. Schmid", "Jobst Finke, Hans Swildens sowie Mearns, Thorne und McLeod"]
+      },
+      explanation: "Rogers' Ansatz entwickelte sich historisch von der «Nicht-direktiven» über die «Klientenzentrierte» zur heutigen «Personzentrierten» bzw. «Personzentrierten und experienziellen Psychotherapie (PCE)»."
+    },
+    {
+      id: "d40",
+      blockId: "b4",
+      prompt: "In der Personzentrierten Psychotherapie unterscheidet man drei Erklärungsmechanismen für Veränderung. Welcher Weg beschreibt die wertfreie Zuwendung zu allem Erleben einschliesslich schwieriger und selbst abgelehnter Anteile — und was gehört ausdrücklich NICHT zu den drei Wegen?",
+      options: ["Verändern durch Anerkennen (bedingungslose Wertschätzung); «Verändern durch Verstärken» gehört nicht dazu", "Verändern durch Verstärken; «Verändern durch Begegnen» gehört nicht dazu", "Verändern durch Konfrontation; «Verändern durch Verstehen» gehört nicht dazu"],
+      correctIndex: 0,
+      hint: "Die drei personzentrierten Veränderungswege heissen Verstehen, Anerkennen und Begegnen.",
+      comparison: {
+        leftTitle: "Verändern durch Anerkennen",
+        leftPoints: ["Bedingungslose Wertschätzung (unconditional positive regard)", "Wertfreie Zuwendung zu allem Erleben, auch schwierigen oder selbst abgelehnten Anteilen"],
+        rightTitle: "Die weiteren Wege (und Kontrast)",
+        rightPoints: ["Verändern durch Verstehen (Empathie) & Verändern durch Begegnen (Kongruenz)", "NICHT dazu gehört «Verändern durch Verstärken» oder blosse Konfrontation"]
+      },
+      explanation: "Die drei personzentrierten Erklärungsmechanismen sind Verändern durch Verstehen (Empathie), Anerkennen (bedingungslose Wertschätzung) und Begegnen (Kongruenz) — nicht Verstärken oder Konfrontation."
+    },
+    {
+      id: "d41",
+      blockId: "b4",
+      prompt: "Eine Klientin beteuert in der Gestalttherapie wiederholt mit angespannter Stimme: «Ich bin überhaupt nicht eifersüchtig auf meine Schwester.» Die Therapeutin lädt sie ein, experimentell genau das Gegenteil auszusprechen («Ich bin rasend eifersüchtig...») und das eigene Erleben dabei zu beobachten.",
+      options: ["Wiederholen und Verstärken", "Umkehrung", "Gestalt-Dialog (Leerer Stuhl)"],
+      correctIndex: 1,
+      hint: "Welche der vier klassischen Gestalttherapie-Techniken erkundet gezielt das Vermiedene oder Gegenteilige?",
+      comparison: {
+        leftTitle: "Umkehrung (Gestalttherapie)",
+        leftPoints: ["Lädt ein, das Vermiedene oder das genaue Gegenteil probeweise auszusprechen/zu erleben", "Macht abgewehrte Gefühle oder verborgene Anteile im Hier und Jetzt spürbar"],
+        rightTitle: "Wiederholen & Verstärken vs. Gestalt-Dialog",
+        rightPoints: ["Wiederholen/Verstärken: eine Geste oder Aussage steigern, bis sie zur klaren Gestalt wird", "Gestalt-Dialog: Gespräch mit leerem Stuhl / Symbol inkl. Rollentausch"]
+      },
+      explanation: "Die Umkehrung gehört zu den vier zentralen Gestalttechniken (neben Gestalt-Dialog, Wiederholen/Verstärken und Szenischer Darstellung) und macht abgewehrtes, vermiedenes Erleben experimentell zugänglich."
+    },
+    {
+      id: "d42",
+      blockId: "b4",
+      prompt: "Jacob Levi Moreno verstand sein Verfahren als Methode, die «Wahrheit der Seele durch Handeln» zu ergründen, und ergänzte es durch Soziometrie zur Darstellung von Gruppenbeziehungen. Wodurch grenzt sich dieses Verfahren scharf von leiterzentrierter Aufstellungsarbeit (wie nach Hellinger) ab?",
+      options: ["Im Psychodrama gibt allein die Leitungsperson vor, was alle Personen fühlen sollen", "Im Psychodrama wird ausschliesslich im stillen Einzelgespräch ohne Handeln gearbeitet", "Im Psychodrama liegt die klare Führung bei der Protagonist*in/Klient*in — ausdrücklich nicht manipulativ oder dirigistisch"],
+      correctIndex: 2,
+      hint: "Prüfe, bei wem im Psychodrama die Führung liegt und wie Krankheit/Gesundheit nach Moreno definiert werden.",
+      comparison: {
+        leftTitle: "Psychodrama (Jacob Levi Moreno)",
+        leftPoints: ["Fokus aufs Handeln, Lösungsorientiertheit, klare Führung bei der Protagonist*in", "Gesundheit = Kreativität, Spontaneität, Aktionshunger, Verantwortung; Soziometrie"],
+        rightTitle: "Dirigistische Aufstellungsarbeit (Kontrast)",
+        rightPoints: ["Leiterzentriert, deutend und teils manipulativ (z. B. Hellinger)", "Steht im klaren Widerspruch zur humanistischen Autonomie und Protagonist*innenführung"]
+      },
+      explanation: "Morenos Psychodrama verbindet Handeln, Kreativität, Spontaneität und Soziometrie bei klarer Führung der Protagonist*in — und grenzt sich ausdrücklich von dirigistischen, leiterzentrierten Aufstellungen ab."
+    },
+    {
+      id: "d43",
+      blockId: "b4",
+      prompt: "In der Aktionsphase einer Psychodrama-Gruppe tritt eine Gruppenteilnehmerin leicht versetzt hinter den Protagonisten und spricht dessen noch unausgesprochene Gefühle und innere Impulse behutsam in der Ich-Form für ihn aus.",
+      options: ["Doppeln", "Spiegeln", "Rollentausch"],
+      correctIndex: 0,
+      hint: "Welche der vier Psychodrama-Techniken (Spiegeln, Doppeln, Rollenwechsel, Rollentausch) leiht der Klient*in eine Stimme in der Ich-Form?",
+      comparison: {
+        leftTitle: "Doppeln (Psychodrama)",
+        leftPoints: ["Eine Person drückt unausgesprochene Gefühle/Impulse in der Ich-Form für Klient*in aus", "Hilft, verdecktes Erleben spürbar und sprachfähig zu machen"],
+        rightTitle: "Spiegeln vs. Rollentausch",
+        rightPoints: ["Spiegeln: Protagonist*in betrachtet die eigene Szene von aussen", "Rollentausch: Protagonist*in und Gegenüber tauschen dialektisch ihre Rollen"]
+      },
+      explanation: "Beim Doppeln spricht eine Mitspielende in der Ich-Form für die Protagonist*in, um innere Gefühle zu verdeutlichen; Spiegeln schafft Aussenperspektive und Rollentausch ermöglicht dialektischen Perspektivwechsel."
+    },
+    {
+      id: "d44",
+      blockId: "b4",
+      prompt: "In der Personalen Existenzanalyse nach Alfred Längle (Weiterentwicklung von Viktor Frankls Logotherapie) fragt eine Klientin danach, ob sie wirklich so sein darf, wie sie ist, und ob sie Beachtung, Gerechtigkeit, Wertschätzung und Authentizität erfährt. Welche der 4 Grundmotivationen ist betroffen?",
+      options: ["1. Grundmotivation: Welt / in der Welt sein können", "3. Grundmotivation: Selbstsein (Person) / Sosein dürfen", "4. Grundmotivation: Sinn / Werden / Sinn finden sollen"],
+      correctIndex: 1,
+      hint: "Ordne die 4 Grundmotivationen nach Längle: 1. Können (Welt/Halt), 2. Mögen (Leben/Nähe), 3. Dürfen (Selbstsein/Wertschätzung), 4. Sollen (Sinn/Zukunft).",
+      comparison: {
+        leftTitle: "3. Grundmotivation: Selbstsein / Dürfen",
+        leftPoints: ["Kernfrage: Darf ich so sein, wie ich bin?", "Bedingungen: Beachtung, Gerechtigkeit, Wertschätzung und Authentizität"],
+        rightTitle: "1., 2. und 4. Grundmotivation",
+        rightPoints: ["1. Welt/Können (Raum, Halt, Schutz); 2. Leben/Mögen (Beziehung, Zeit, Nähe)", "4. Sinn/Sollen (Betätigungsfeld, Werte in der Zukunft; Mangel -> noogene Neurose)"]
+      },
+      explanation: "Alfred Längles 4 Grundmotivationen gliedern erfüllte Existenz in (1) Welt/Können, (2) Leben/Mögen, (3) Selbstsein/Dürfen (Beachtung, Gerechtigkeit, Wertschätzung, Authentizität) und (4) Sinn/Sollen."
+    },
+    {
+      id: "d45",
+      blockId: "b4",
+      prompt: "Im 4. Schritt des Focusing nach Gene Gendlin vergleicht ein Klient ein gefundenes Wort («wie ein enger Knoten») sorgfältig mit seinem körperlichen Spüren («resonating»). Plötzlich passt das Wort genau, und er erlebt ein deutliches körperliches Aufatmen und eine unmittelbare innere Erleichterung.",
+      options: ["Felt Sense", "Clearing a Space (Raum schaffen)", "Felt Shift"],
+      correctIndex: 2,
+      hint: "Unterscheide die noch sprachlose körperliche Bedeutung selbst von der spürbaren Veränderung/Erleichterung nach stimmiger Symbolisierung.",
+      comparison: {
+        leftTitle: "Felt Shift (Gendlin)",
+        leftPoints: ["Unmittelbar spürbare körperliche Veränderung/Erleichterung durch stimmige Symbolisierung", "Signalisiert, dass der gefundene Griff («handle») exakt mit dem Erleben resoniert"],
+        rightTitle: "Felt Sense (Gendlin)",
+        rightPoints: ["Körperlich gefühlte, zunächst noch unklare und sprachlose Bedeutung («the murky zone»)", "Ausgangspunkt des 6-Schritte-Focusing-Prozesses in absichtsloser Haltung"]
+      },
+      explanation: "Im Focusing nach Gene Gendlin bezeichnet der «felt sense» die zunächst sprachlose, körperlich gefühlte Bedeutung, während der «felt shift» die spürbare körperliche Erleichterung und Bewegung nach stimmiger Symbolisierung ist."
     }
   ],
   freetextItems: [

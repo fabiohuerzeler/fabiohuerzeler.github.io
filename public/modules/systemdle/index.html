@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SYSTEMdle — Systemische Ansätze (PS1-2 · ZHAW)</title>
-  <script src="/modules/psychdle-bridge.js?v=18" data-module="systemdle"></script>
-  <script src="./data.js"></script>
+  <script src="/modules/psychdle-bridge.js?v=20" data-module="systemdle"></script>
+  <script src="./data.js?v=2"></script>
   <style>
     :root {
       color-scheme: light;
@@ -1487,7 +1487,7 @@
             ${decks.map((dk, i) => `<button type="button" class="btn btn-sm ${UI.sortDeckIdx === i ? "btn-primary" : ""}" onclick="if(UI.sortDeckIdx!==${i})UI.sortJustCheckedDeck=null;UI.sortDeckIdx=${i};UI.sortAssign={};UI.sortSelCard=null;UI.sortChecked=false;UI.sortLastRetry=false;render()">${esc(dk.title)}</button>`).join("")}
           </div>
           <p class="mut tx-xs" style="margin:0 0 10px;">Klicke eine Karte an (oder ziehe sie) und wähle dann unten die passende Kategorie.</p>
-          <div class="row" style="margin-bottom:12px;">
+          <div class="row sort-pool" data-zhaw-sort-pool="1">
             ${unassigned.map(c => `
               <div draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${esc(c.id)}')" class="sort-card ${UI.sortSelCard === c.id ? "sel" : ""}" onclick="UI.sortSelCard=(UI.sortSelCard==='${esc(c.id)}'?null:'${esc(c.id)}');render()">
                 ${esc(c.text)}
@@ -1499,25 +1499,29 @@
               const placed = cards.filter(c => UI.sortAssign[c.id] === cat.id);
               return `
                 <div class="sort-bucket ${UI.sortSelCard ? "target" : ""}" onclick="assignSortCard('${esc(cat.id)}')" ondragover="event.preventDefault()" ondrop="event.preventDefault();if(!UI.sortChecked){UI.sortAssign[event.dataTransfer.getData('text/plain')]='${esc(cat.id)}';render();}">
-                  <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">${esc(cat.label)}</div>
-                  ${placed.map(c => {
-                    const isWrong = UI.sortChecked && c.categoryId !== cat.id;
-                    const cls = UI.sortChecked ? (c.categoryId === cat.id ? "ok" : "bad") : "";
-                    const rightCat = isWrong ? (deck.categories || []).find(ct => ct.id === c.categoryId) : null;
-                    return `<div class="sort-card ${cls}" onclick="event.stopPropagation();if(!UI.sortChecked){delete UI.sortAssign['${esc(c.id)}'];render();}">
-                      <div>${esc(c.text)}</div>
-                      ${isWrong ? `<div style="margin-top:4px;font-size:11.5px;font-weight:600;color:#991B1B;">→ ${esc(rightCat ? rightCat.label : "")}${c.hint ? ` · ${esc(c.hint)}` : ""}</div>` : ""}
-                    </div>`;
-                  }).join("")}
+                  <div style="font-weight:800;font-size:13.5px;margin-bottom:6px;flex-shrink:0;">${esc(cat.label)}</div>
+                  <div data-zhaw-bucket-items="1" style="display:flex;flex-direction:column;gap:6px;">
+                    ${placed.map(c => {
+                      const isWrong = UI.sortChecked && c.categoryId !== cat.id;
+                      const cls = UI.sortChecked ? (c.categoryId === cat.id ? "ok" : "bad") : "";
+                      const rightCat = isWrong ? (deck.categories || []).find(ct => ct.id === c.categoryId) : null;
+                      return `<div class="sort-card ${cls}" onclick="event.stopPropagation();if(!UI.sortChecked){delete UI.sortAssign['${esc(c.id)}'];render();}">
+                        <div>${esc(c.text)}</div>
+                        ${isWrong ? `<div style="margin-top:4px;font-size:11.5px;font-weight:600;color:#991B1B;">→ ${esc(rightCat ? rightCat.label : "")}${c.hint ? ` · ${esc(c.hint)}` : ""}</div>` : ""}
+                      </div>`;
+                    }).join("")}
+                  </div>
                 </div>
               `;
             }).join("")}
           </div>
-          <div class="row" style="margin-top:14px;">
-            <button type="button" class="btn" onclick="UI.sortAssign={};UI.sortSelCard=null;UI.sortChecked=false;if(UI.sortCardOrder)delete UI.sortCardOrder['${esc(deck.id)}'];render()">Zurücksetzen</button>
-            <button type="button" class="btn btn-primary" ${unassigned.length > 0 || UI.sortChecked ? "disabled" : ""} onclick="checkSort()">Prüfen</button>
+          <div class="row action-row" style="margin-top:8px;align-items:center;justify-content:space-between;">
+            <div class="row" style="margin:0;">
+              <button type="button" class="btn" onclick="UI.sortAssign={};UI.sortSelCard=null;UI.sortChecked=false;if(UI.sortCardOrder)delete UI.sortCardOrder['${esc(deck.id)}'];render()">Zurücksetzen</button>
+              <button type="button" class="btn btn-primary" ${unassigned.length > 0 || UI.sortChecked ? "disabled" : ""} onclick="checkSort()">Prüfen</button>
+            </div>
+            ${UI.sortChecked ? `<div class="${hits === cards.length ? "fb-ok" : "fb-warn"}" style="margin:0;padding:6px 12px;font-size:0.8rem;"><b>${hits} von ${cards.length} Karten richtig einsortiert.${UI.sortLastRetry ? " (Korrektur · 0 XP)" : ""}</b></div>` : ""}
           </div>
-          ${UI.sortChecked ? `<div class="${hits === cards.length ? "fb-ok" : "fb-warn"}"><b>${hits} von ${cards.length} Karten richtig einsortiert.${UI.sortLastRetry ? " (Korrektur · 0 XP)" : ""}</b></div>` : ""}
         </div>
       `;
     }
@@ -1661,7 +1665,7 @@
             <span class="pill" style="color:${esc(blk.color)};">${esc(blk.short)}</span>
             <select onchange="S.duelBlock=this.value;S.duelIdx=0;UI.duelPick=null;UI.duelHint=false;saveState();render()">
               <option value="all" ${S.duelBlock === "all" ? "selected" : ""}>Alle Blöcke (${all.length})</option>
-              ${(D.blocks || []).map(b => `<option value="${esc(b.id)}" ${S.duelBlock === b.id ? "selected" : ""}>${esc(b.short)}</option>`).join("")}
+              ${(D.blocks || []).map(b => `<option value="${esc(b.id)}" ${S.duelBlock === b.id ? "selected" : ""}>${esc(b.short)} (${all.filter(x => x.blockId === b.id).length})</option>`).join("")}
             </select>
           </div>
           <p style="font-size:15.5px;font-weight:700;margin:0 0 12px;">${esc(d.prompt)}</p>

@@ -320,7 +320,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Abgrenzung & Freitext',
         description: 'Typische Prüfungs-Verwechslungspaare trennscharf abgrenzen und Fachbegriffe frei abrufen.',
         category: 'ueben',
-        subTabs: ['⚔️ Abgrenzungs-Duell', '⌨️ Freitext-Erkennung'],
+        subTabs: ['⚔️ Abgrenzungs-Duell (45)', '⌨️ Freitext-Erkennung'],
       },
       {
         id: 'tab4',
@@ -387,7 +387,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Abgrenzung & Freitext',
         description: 'Typische Prüfungs-Verwechslungspaare trennscharf abgrenzen und zentrale Fachbegriffe frei abrufen.',
         category: 'ueben',
-        subTabs: ['⚔️ Abgrenzungs-Duell', '⌨️ Freitext-Erkennung'],
+        subTabs: ['⚔️ Abgrenzungs-Duell (65)', '⌨️ Freitext-Erkennung'],
       },
       {
         id: 'tab4',
