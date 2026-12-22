@@ -2,17 +2,36 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import express, { type Request, type Response, type NextFunction } from 'express';
-import { isSupportedModuleId } from './server/examKnowledgeBase.ts';
-import {
-  evaluateOpenAnswer,
-  explainMatchedNotesForQuestion,
-  generateLiveExamQuestion,
-  isValidDifficulty,
-  isValidQuestionType,
-} from './server/examGeneratorService.ts';
 
 const PORT = Number(process.env.PORT || 3000);
 const isProd = process.env.NODE_ENV === 'production';
+
+type ExamServices = {
+  isSupportedModuleId: typeof import('./server/examKnowledgeBase.ts').isSupportedModuleId;
+  evaluateOpenAnswer: typeof import('./server/examGeneratorService.ts').evaluateOpenAnswer;
+  explainMatchedNotesForQuestion: typeof import('./server/examGeneratorService.ts').explainMatchedNotesForQuestion;
+  generateLiveExamQuestion: typeof import('./server/examGeneratorService.ts').generateLiveExamQuestion;
+  isValidDifficulty: typeof import('./server/examGeneratorService.ts').isValidDifficulty;
+  isValidQuestionType: typeof import('./server/examGeneratorService.ts').isValidQuestionType;
+};
+
+let examServicesPromise: Promise<ExamServices> | null = null;
+function getExamServices(): Promise<ExamServices> {
+  if (!examServicesPromise) {
+    examServicesPromise = Promise.all([
+      import('./server/examKnowledgeBase.ts'),
+      import('./server/examGeneratorService.ts'),
+    ]).then(([kb, gen]) => ({
+      isSupportedModuleId: kb.isSupportedModuleId,
+      evaluateOpenAnswer: gen.evaluateOpenAnswer,
+      explainMatchedNotesForQuestion: gen.explainMatchedNotesForQuestion,
+      generateLiveExamQuestion: gen.generateLiveExamQuestion,
+      isValidDifficulty: gen.isValidDifficulty,
+      isValidQuestionType: gen.isValidQuestionType,
+    }));
+  }
+  return examServicesPromise;
+}
 
 function formatUpstreamError(err: unknown): { status: number; message: string } {
   const obj = typeof err === 'object' && err !== null ? (err as Record<string, unknown>) : {};
@@ -57,6 +76,12 @@ async function startServer() {
 
   app.post('/api/exam-generator/generate', async (req: Request, res: Response) => {
     try {
+      const {
+        isSupportedModuleId,
+        isValidQuestionType,
+        isValidDifficulty,
+        generateLiveExamQuestion,
+      } = await getExamServices();
       const body = req.body && typeof req.body === 'object' ? req.body : {};
       const {
         moduleId,
@@ -125,6 +150,7 @@ async function startServer() {
 
   app.post('/api/exam-generator/evaluate-open', async (req: Request, res: Response) => {
     try {
+      const { isSupportedModuleId, evaluateOpenAnswer } = await getExamServices();
       const body = req.body && typeof req.body === 'object' ? req.body : {};
       const { moduleId, conceptFocus, questionPrompt, modelAnswer, keyPoints, userAnswer } =
         body as Record<string, unknown>;
@@ -171,6 +197,7 @@ async function startServer() {
 
   app.post('/api/exam-generator/explain-notes', async (req: Request, res: Response) => {
     try {
+      const { isSupportedModuleId, explainMatchedNotesForQuestion } = await getExamServices();
       const body = req.body && typeof req.body === 'object' ? req.body : {};
       const { moduleId, conceptFocus, questionPrompt, candidates } = body as Record<
         string,
@@ -233,15 +260,24 @@ async function startServer() {
     }
   });
 
-  // Mount Vite middleware in development, or serve built dist/ in production
+  // Mount Vite middleware in development (initialized asynchronously so port 3000 binds immediately),
+  // or serve built dist/ in production.
   const distDir = path.resolve(process.cwd(), 'dist');
   if (!isProd) {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true, hmr: false },
-      appType: 'spa',
+    const viteReady = import('vite').then(({ createServer: createViteServer }) =>
+      createViteServer({
+        server: { middlewareMode: true, hmr: false },
+        appType: 'spa',
+      }),
+    );
+    viteReady.catch((err) => {
+      console.error('Failed to initialize Vite middleware:', err);
     });
-    app.use(vite.middlewares);
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      viteReady
+        .then((vite) => vite.middlewares(req, res, next))
+        .catch(next);
+    });
   } else if (fs.existsSync(distDir)) {
     app.use(express.static(distDir));
     app.use((req: Request, res: Response, next: NextFunction) => {

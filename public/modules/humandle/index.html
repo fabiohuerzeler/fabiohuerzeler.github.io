@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HUMANdle — Humanistische Psychotherapie &amp; Ansätze (PS1-3 · ZHAW)</title>
-  <script src="/modules/psychdle-bridge.js?v=20" data-module="humandle"></script>
+  <script src="/modules/psychdle-bridge.js?v=21" data-module="humandle"></script>
   <script src="./data.js?v=2"></script>
   <style>
     :root {
@@ -506,6 +506,9 @@
         } else {
           suppressFallbackXp();
         }
+      }
+      if (window.zhawGameTracker && (fromCheck || (S.tab === "tab1" && S.sub.tab1 === "check"))) {
+        window.zhawGameTracker.record("def", id, status === "sicher");
       }
       saveState();
       render();
@@ -1155,8 +1158,42 @@
       }
     };
 
+    function getDefAllIds() {
+      return (D.items || []).map(it => it.id);
+    }
+    function registerDefTracker() {
+      if (!window.zhawGameTracker) return;
+      window.zhawGameTracker.register("def", {
+        getAllIds: getDefAllIds,
+        onModeChange: () => {
+          xpGuard.resetScope("def");
+          S.defIdx = 0;
+          UI.defInput = "";
+          UI.defClozeVals = [];
+          UI.defHint = false;
+          UI.defRes = null;
+          saveState();
+          render();
+        },
+        onReset: () => {
+          xpGuard.resetScope("def");
+          S.defFilter = "all";
+          S.defIdx = 0;
+          UI.defInput = "";
+          UI.defClozeVals = [];
+          UI.defHint = false;
+          UI.defRes = null;
+          saveState();
+          render();
+        }
+      });
+    }
     function getDefPool() {
       const items = D.items || [];
+      const gt = window.zhawGameTracker;
+      if (gt && gt.getMode("def") === "errors") {
+        return gt.getActiveItems("def", items, it => it.id).items;
+      }
       let pool = items;
       if (S.defFilter === "review") {
         const rev = items.filter(it => S.statuses[it.id] !== "sicher");
@@ -1176,8 +1213,10 @@
     }
     function stepDef(delta) {
       const pool = getDefPool();
+      const isErr = Boolean(window.zhawGameTracker && window.zhawGameTracker.getMode("def") === "errors");
+      const maxIdx = isErr ? pool.length : pool.length - 1;
       const next = S.defIdx + delta;
-      if (next >= 0 && next < pool.length) {
+      if (next >= 0 && next <= maxIdx) {
         S.defIdx = next;
         UI.defInput = "";
         UI.defClozeVals = [];
@@ -1188,6 +1227,7 @@
       }
     }
     function shuffleDef() {
+      if (window.zhawGameTracker && window.zhawGameTracker.getMode("def") === "errors") return;
       const pool = getDefPool();
       if (!shuffleListOrder(pool, "def", S.defIdx)) return;
       S.defIdx = 0;
@@ -1264,19 +1304,17 @@
       if (!items.length) {
         return emptyPackageCard("Definitions- & Konzept-Check", "Paket 2 (items)", "Sobald Paket 2 geladen ist, kannst du alle 44 Konzepte aktiv in eigenen Worten abrufen und per Spaced Repetition trainieren.");
       }
+      registerDefTracker();
+      const gt = window.zhawGameTracker;
+      const allDefIds = getDefAllIds();
+      const isErrMode = Boolean(gt && gt.getMode("def") === "errors");
+      const barHtml = gt ? gt.renderBar({ gameId: "def", allIds: allDefIds, allLabel: `Alle Konzepte (${items.length})` }) : "";
       if (!S.defDir) S.defDir = "fwd";
       const isRev = S.defDir === "rev";
       const isCloze = S.defDir === "cloze";
       const pool = getDefPool();
-      if (S.defIdx >= pool.length) S.defIdx = Math.max(0, pool.length - 1);
-      const it = pool[S.defIdx];
-      const blk = blockById(it.blockId);
-      const st = S.statuses[it.id] || "";
-      const rev = HUM_DEF_REV[it.id];
-      const clozeSpec = isCloze ? buildDefClozeSpec(it) : null;
-      const clozeRes = isCloze && UI.defRes && UI.defRes.clozeRes ? UI.defRes.clozeRes : null;
 
-      const dirBar = `
+      const dirBar = barHtml + `
         <div class="card" style="padding:11px 15px;margin-bottom:12px;">
           <div class="row" style="justify-content:space-between;gap:8px;">
             <span class="tx-xs mut" style="font-weight:700;">Abfragerichtung:</span>
@@ -1289,12 +1327,27 @@
         </div>
       `;
 
+      if (isErrMode && (pool.length === 0 || S.defIdx >= pool.length)) {
+        return dirBar + `<div class="card">${gt.renderErrDoneBanner({ gameId: "def", allIds: allDefIds })}</div>`;
+      }
+
+      if (S.defIdx >= pool.length) S.defIdx = Math.max(0, pool.length - 1);
+      const it = pool[S.defIdx];
+      const blk = blockById(it.blockId);
+      const st = S.statuses[it.id] || "";
+      const rev = HUM_DEF_REV[it.id];
+      const clozeSpec = isCloze ? buildDefClozeSpec(it) : null;
+      const clozeRes = isCloze && UI.defRes && UI.defRes.clozeRes ? UI.defRes.clozeRes : null;
+      const nextBtnHtml = UI.defRes && (S.defIdx < pool.length - 1 || isErrMode)
+        ? `<button type="button" class="btn btn-primary" onclick="stepDef(1)">${isErrMode && S.defIdx >= pool.length - 1 ? "Fehler-Runde auswerten →" : "Nächstes Konzept →"}</button>`
+        : "";
+
       const bodyHtml = isRev ? `
           <div class="row" style="justify-content:space-between;margin-bottom:10px;">
             <span class="pill" style="color:#005A9C;background:#EFF6FF;border-color:#BFDBFE;">Umgekehrt-Modus</span>
             <div class="row">
-              <button type="button" class="btn btn-sm ${S.defFilter === "all" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='all';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Alle (${items.length})</button>
-              <button type="button" class="btn btn-sm ${S.defFilter === "review" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='review';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Nur Offene/Unsichere</button>
+              <button type="button" class="btn btn-sm ${!isErrMode && S.defFilter === "all" ? "btn-primary" : ""}" onclick="if(window.zhawGameTracker)window.zhawGameTracker.setMode('def','all',getDefAllIds());xpGuard.resetScope('def');S.defFilter='all';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Alle (${items.length})</button>
+              <button type="button" class="btn btn-sm ${!isErrMode && S.defFilter === "review" ? "btn-primary" : ""}" onclick="if(window.zhawGameTracker)window.zhawGameTracker.setMode('def','all',getDefAllIds());xpGuard.resetScope('def');S.defFilter='review';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Nur Offene/Unsichere</button>
             </div>
           </div>
           <p class="mut" style="margin:0 0 8px;font-size:13.5px;">Welches humanistische Konzept bzw. Verfahren entspricht dieser Beschreibung?</p>
@@ -1306,7 +1359,7 @@
           </div>
           <div class="row" style="margin-top:10px;">
             ${!UI.defRes ? `<button type="button" class="btn" onclick="UI.defHint=!UI.defHint;render()">${UI.defHint ? "Block-Hinweis ausblenden" : "💡 Themenblock als Hinweis anzeigen"}</button>` : ""}
-            ${UI.defRes && S.defIdx < pool.length - 1 ? `<button type="button" class="btn btn-primary" onclick="stepDef(1)">Nächstes Konzept →</button>` : ""}
+            ${nextBtnHtml}
           </div>
           ${UI.defRes ? `
             <div class="${UI.defRes.suggested === "sicher" ? "fb-ok" : UI.defRes.suggested === "unsicher" ? "fb-warn" : "fb-err"}">
@@ -1331,8 +1384,8 @@
           <div class="row" style="justify-content:space-between;margin-bottom:10px;">
             <span class="pill" style="color:${esc(blk.color)};">${esc(blk.short)} · Lückentext</span>
             <div class="row">
-              <button type="button" class="btn btn-sm ${S.defFilter === "all" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='all';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Alle (${items.length})</button>
-              <button type="button" class="btn btn-sm ${S.defFilter === "review" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='review';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Nur Offene/Unsichere</button>
+              <button type="button" class="btn btn-sm ${!isErrMode && S.defFilter === "all" ? "btn-primary" : ""}" onclick="if(window.zhawGameTracker)window.zhawGameTracker.setMode('def','all',getDefAllIds());xpGuard.resetScope('def');S.defFilter='all';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Alle (${items.length})</button>
+              <button type="button" class="btn btn-sm ${!isErrMode && S.defFilter === "review" ? "btn-primary" : ""}" onclick="if(window.zhawGameTracker)window.zhawGameTracker.setMode('def','all',getDefAllIds());xpGuard.resetScope('def');S.defFilter='review';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Nur Offene/Unsichere</button>
             </div>
           </div>
           <h2 class="h2" style="margin-bottom:6px;">${esc(it.name)}</h2>
@@ -1341,7 +1394,7 @@
           <div class="row" style="margin-top:10px;">
             ${!UI.defRes ? `<button type="button" class="btn" onclick="UI.defHint=!UI.defHint;render()">${UI.defHint ? "Anfangsbuchstaben ausblenden" : "💡 Anfangsbuchstaben anzeigen"}</button>` : ""}
             ${!UI.defRes ? `<button type="button" class="btn btn-primary" onclick="checkDefCloze()">Prüfen</button>` : ""}
-            ${UI.defRes && S.defIdx < pool.length - 1 ? `<button type="button" class="btn btn-primary" onclick="stepDef(1)">Nächstes Konzept →</button>` : ""}
+            ${nextBtnHtml}
           </div>
           ${UI.defRes && clozeRes ? `
             <div class="${UI.defRes.suggested === "sicher" ? "fb-ok" : UI.defRes.suggested === "unsicher" ? "fb-warn" : "fb-err"}">
@@ -1362,8 +1415,8 @@
           <div class="row" style="justify-content:space-between;margin-bottom:10px;">
             <span class="pill" style="color:${esc(blk.color)};">${esc(blk.short)}</span>
             <div class="row">
-              <button type="button" class="btn btn-sm ${S.defFilter === "all" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='all';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Alle (${items.length})</button>
-              <button type="button" class="btn btn-sm ${S.defFilter === "review" ? "btn-primary" : ""}" onclick="xpGuard.resetScope('def');S.defFilter='review';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Nur Offene/Unsichere</button>
+              <button type="button" class="btn btn-sm ${!isErrMode && S.defFilter === "all" ? "btn-primary" : ""}" onclick="if(window.zhawGameTracker)window.zhawGameTracker.setMode('def','all',getDefAllIds());xpGuard.resetScope('def');S.defFilter='all';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Alle (${items.length})</button>
+              <button type="button" class="btn btn-sm ${!isErrMode && S.defFilter === "review" ? "btn-primary" : ""}" onclick="if(window.zhawGameTracker)window.zhawGameTracker.setMode('def','all',getDefAllIds());xpGuard.resetScope('def');S.defFilter='review';S.defIdx=0;UI.defRes=null;UI.defInput='';UI.defClozeVals=[];UI.defHint=false;saveState();render()">Nur Offene/Unsichere</button>
             </div>
           </div>
           <h2 class="h2" style="margin-bottom:6px;">${esc(it.name)}</h2>
@@ -1373,7 +1426,7 @@
           <div class="row" style="margin-top:10px;">
             ${!UI.defRes && it.hint ? `<button type="button" class="btn" onclick="UI.defHint=!UI.defHint;render()">${UI.defHint ? "Hinweis ausblenden" : "Hinweis anzeigen"}</button>` : ""}
             ${!UI.defRes ? `<button type="button" class="btn btn-primary" onclick="checkDef()">Prüfen</button>` : ""}
-            ${UI.defRes && S.defIdx < pool.length - 1 ? `<button type="button" class="btn btn-primary" onclick="stepDef(1)">Nächstes Konzept →</button>` : ""}
+            ${nextBtnHtml}
           </div>
           ${UI.defRes ? `
             <div class="${UI.defRes.suggested === "sicher" ? "fb-ok" : UI.defRes.suggested === "unsicher" ? "fb-warn" : "fb-err"}">
@@ -1398,7 +1451,7 @@
 
       return dirBar + `
         <div class="card">
-          ${navBar({ prevClick: "stepDef(-1)", skipClick: "stepDef(1)", shuffleClick: "shuffleDef()", canPrev: S.defIdx > 0, canSkip: S.defIdx < pool.length - 1, canShuffle: pool.length > 1, label: `Konzept ${S.defIdx + 1} / ${pool.length}` })}
+          ${navBar({ prevClick: "stepDef(-1)", skipClick: "stepDef(1)", shuffleClick: "shuffleDef()", canPrev: S.defIdx > 0, canSkip: S.defIdx < pool.length - 1, canShuffle: !isErrMode && pool.length > 1, label: `Konzept ${S.defIdx + 1} / ${pool.length}` })}
           ${bodyHtml}
         </div>
       `;
@@ -1420,16 +1473,58 @@
       return tabsHtml + renderConnect();
     }
 
+    function getConnectGameId(deckIdx) {
+      const decks = D.connectDecks || [];
+      const dk = decks[deckIdx];
+      return "connect_" + ((dk && dk.id) || deckIdx);
+    }
+    function getConnectPairIds(deckIdx) {
+      const decks = D.connectDecks || [];
+      const dk = decks[deckIdx];
+      const base = (dk && dk.id) || String(deckIdx);
+      return ((dk && dk.pairs) || []).map((p, i) => p.id || (base + "_" + i));
+    }
+    function registerConnectTracker(deckIdx) {
+      if (!window.zhawGameTracker) return;
+      const gid = getConnectGameId(deckIdx);
+      window.zhawGameTracker.register(gid, {
+        getAllIds: () => getConnectPairIds(deckIdx),
+        onModeChange: () => {
+          UI.conHist = [];
+          UI.conHistIdx = -1;
+          initConnectRound(deckIdx, true);
+          render();
+        },
+        onReset: () => {
+          UI.conHist = [];
+          UI.conHistIdx = -1;
+          initConnectRound(deckIdx, true);
+          render();
+        }
+      });
+    }
     function initConnectRound(deckIdx, pushNew) {
       const decks = D.connectDecks || [];
       if (!decks.length) return;
       UI.conDeckIdx = Math.max(0, Math.min(deckIdx, decks.length - 1));
+      registerConnectTracker(UI.conDeckIdx);
       const deck = decks[UI.conDeckIdx];
-      const sample = shuffle(deck.pairs || []).slice(0, Math.min(6, (deck.pairs || []).length));
+      const base = deck.id || String(UI.conDeckIdx);
+      const gid = getConnectGameId(UI.conDeckIdx);
+      const allPairs = (deck.pairs || []).map((p, i) => ({ pairId: p.id || (base + "_" + i), left: p.left, right: p.right }));
+      const gt = window.zhawGameTracker;
+      const isErr = Boolean(gt && gt.getMode(gid) === "errors");
+      let pool = allPairs;
+      if (isErr) {
+        const wrongSet = new Set(gt.getWrongIds(gid, allPairs.map(p => p.pairId)));
+        pool = allPairs.filter(p => wrongSet.has(p.pairId));
+      }
+      const sample = shuffle(pool).slice(0, Math.min(6, pool.length));
       const round = {
         deckIdx: UI.conDeckIdx,
+        gameId: gid,
         scored: false,
-        left: sample.map((p, i) => ({ id: "L" + i, text: p.left, match: "R" + i })),
+        left: sample.map((p, i) => ({ id: "L" + i, pairId: p.pairId, text: p.left, match: "R" + i })),
         right: shuffle(sample.map((p, i) => ({ id: "R" + i, text: p.right })))
       };
       if (pushNew || UI.conHistIdx < 0) {
@@ -1481,13 +1576,18 @@
     }
     function checkConnect() {
       const round = UI.conHist[UI.conHistIdx];
-      if (!round || UI.conChecked) return;
+      if (!round || UI.conChecked || !round.left.length) return;
       UI.conChecked = true;
       const firstTry = !round.scored;
       round.scored = true;
       UI.conLastRetry = !firstTry;
+      const gid = round.gameId || getConnectGameId(UI.conDeckIdx);
       let hits = 0;
-      round.left.forEach(l => { if (UI.conPairsMap[l.id] === l.match) hits++; });
+      round.left.forEach(l => {
+        const ok = UI.conPairsMap[l.id] === l.match;
+        if (window.zhawGameTracker && l.pairId) window.zhawGameTracker.record(gid, l.pairId, ok);
+        if (ok) hits++;
+      });
       const xp = firstTry ? (hits * 5 + (hits === round.left.length ? 15 : 0)) : 0;
       awardXp(xp, `Linien-Verbinden (${hits}/${round.left.length})`, { correctDelta: firstTry ? hits : 0 });
       saveState();
@@ -1523,18 +1623,37 @@
       if (!decks.length) {
         return emptyPackageCard("Linien-Verbinden", "Paket 3 (connectDecks)", "Sobald Paket 3 geladen ist, kannst du Begründer, Arbeitsfoki, Studienbefunde und Konzepte per SVG-Linien verbinden.");
       }
+      registerConnectTracker(UI.conDeckIdx);
       if (UI.conHistIdx < 0 || !UI.conHist[UI.conHistIdx]) initConnectRound(UI.conDeckIdx, true);
       const round = UI.conHist[UI.conHistIdx];
+      const gt = window.zhawGameTracker;
+      const gid = getConnectGameId(UI.conDeckIdx);
+      const allIds = getConnectPairIds(UI.conDeckIdx);
+      const isErrMode = Boolean(gt && gt.getMode(gid) === "errors");
+      const barHtml = gt ? gt.renderBar({ gameId: gid, allIds, allLabel: `Alle Paare (${allIds.length})` }) : "";
+      const deckBtnsHtml = `
+        <div class="row" style="margin-bottom:12px;">
+          ${decks.map((dk, i) => `<button type="button" class="btn btn-sm ${UI.conDeckIdx === i ? "btn-primary" : ""}" onclick="UI.conHist=[];UI.conHistIdx=-1;initConnectRound(${i},true);render()">${esc(dk.title)}</button>`).join("")}
+        </div>
+      `;
+
+      if (isErrMode && round.left.length === 0) {
+        return `<div class="card">${barHtml}${deckBtnsHtml}${gt.renderErrDoneBanner({ gameId: gid, allIds })}</div>`;
+      }
+
       const linkedCount = Object.keys(UI.conPairsMap).length;
       const hits = UI.conChecked ? round.left.filter(l => UI.conPairsMap[l.id] === l.match).length : 0;
+      const remWrong = gt ? gt.getStats(gid, allIds).wrongCount : 0;
+      const nextBtnLabel = isErrMode
+        ? (remWrong > 0 ? `Nächste Fehler-Runde (${remWrong}) →` : "Fehler-Runde auswerten →")
+        : "Neue Runde →";
 
       setTimeout(drawConnectLines, 20);
       return `
         <div class="card">
+          ${barHtml}
           ${navBar({ prevClick: "stepConnect(-1)", skipClick: "stepConnect(1)", shuffleClick: "shuffleConnect()", canPrev: UI.conHistIdx > 0, canSkip: true, canShuffle: true, label: `Runde ${UI.conHistIdx + 1}` })}
-          <div class="row" style="margin-bottom:12px;">
-            ${decks.map((dk, i) => `<button type="button" class="btn btn-sm ${UI.conDeckIdx === i ? "btn-primary" : ""}" onclick="initConnectRound(${i},true);render()">${esc(dk.title)}</button>`).join("")}
-          </div>
+          ${deckBtnsHtml}
           <p class="mut tx-xs" style="margin:0 0 10px;">Klicke zuerst links einen Begriff, dann rechts die passende Zuordnung.</p>
           <div class="conn-board" id="conn-board">
             <svg class="conn-svg" id="conn-svg"></svg>
@@ -1550,9 +1669,9 @@
             </div>
           </div>
           <div class="row" style="margin-top:14px;">
-            <button type="button" class="btn" onclick="UI.conPairsMap={};UI.conSelLeft=null;UI.conChecked=false;render()">Zurücksetzen</button>
+            <button type="button" class="btn" onclick="UI.conPairsMap={};UI.conSelLeft=null;UI.conChecked=false;render()">Linien leeren</button>
             <button type="button" class="btn btn-primary" ${linkedCount < round.left.length || UI.conChecked ? "disabled" : ""} onclick="checkConnect()">Prüfen (${linkedCount}/${round.left.length})</button>
-            ${UI.conChecked ? `<button type="button" class="btn btn-accent" onclick="stepConnect(1)">Neue Runde →</button>` : ""}
+            ${UI.conChecked ? `<button type="button" class="btn btn-accent" onclick="initConnectRound(UI.conDeckIdx,true);render()">${nextBtnLabel}</button>` : ""}
           </div>
           ${UI.conChecked ? `<div class="${hits === round.left.length ? "fb-ok" : "fb-warn"}"><b>${hits} von ${round.left.length} Paaren korrekt verbunden.${UI.conLastRetry ? " (Korrektur · 0 XP)" : ""}</b></div>` : ""}
         </div>
@@ -1561,6 +1680,40 @@
 
     function getSortDecks() {
       return applyOrder(D.sortDecks || [], "sortDecks");
+    }
+    function getSortGameId(deck) {
+      return "sort_" + ((deck && deck.id) || UI.sortDeckIdx);
+    }
+    function registerSortTracker(deck) {
+      if (!window.zhawGameTracker || !deck) return;
+      const gid = getSortGameId(deck);
+      window.zhawGameTracker.register(gid, {
+        getAllIds: () => (deck.cards || []).map(c => c.id),
+        onModeChange: () => {
+          UI.sortAssign = {};
+          UI.sortSelCard = null;
+          UI.sortChecked = false;
+          UI.sortLastRetry = false;
+          render();
+        },
+        onReset: () => {
+          UI.sortAssign = {};
+          UI.sortSelCard = null;
+          UI.sortChecked = false;
+          UI.sortJustCheckedDeck = null;
+          UI.sortLastRetry = false;
+          render();
+        }
+      });
+    }
+    function getActiveSortCards(deck) {
+      const all = (deck && deck.cards) || [];
+      const gt = window.zhawGameTracker;
+      const gid = getSortGameId(deck);
+      if (gt && gt.getMode(gid) === "errors") {
+        return gt.getActiveItems(gid, all, c => c.id).items;
+      }
+      return all;
     }
     function stepSortDeck(delta) {
       const decks = getSortDecks();
@@ -1597,15 +1750,22 @@
     function checkSort() {
       const deck = getSortDecks()[UI.sortDeckIdx];
       if (!deck || UI.sortChecked) return;
+      const activeCards = getActiveSortCards(deck);
+      if (!activeCards.length) return;
       UI.sortChecked = true;
+      const gid = getSortGameId(deck);
       const isImmediateRetry = UI.sortJustCheckedDeck === deck.id;
       UI.sortLastRetry = isImmediateRetry;
       let hits = 0;
-      (deck.cards || []).forEach(c => { if (UI.sortAssign[c.id] === c.categoryId) hits++; });
-      const allOk = hits === (deck.cards || []).length;
+      activeCards.forEach(c => {
+        const ok = UI.sortAssign[c.id] === c.categoryId;
+        if (window.zhawGameTracker) window.zhawGameTracker.record(gid, c.id, ok);
+        if (ok) hits++;
+      });
+      const allOk = hits === activeCards.length;
       const xp = isImmediateRetry ? 0 : (hits * 4 + (allOk ? 15 : 0));
       UI.sortJustCheckedDeck = allOk ? null : deck.id;
-      awardXp(xp, `Kategorien-Sortierer (${hits}/${deck.cards.length})`, { correctDelta: isImmediateRetry ? 0 : hits });
+      awardXp(xp, `Kategorien-Sortierer (${hits}/${activeCards.length})`, { correctDelta: isImmediateRetry ? 0 : hits });
       saveState();
       render();
     }
@@ -1615,16 +1775,32 @@
         return emptyPackageCard("Kategorien-Sortierer", "Paket 3 (sortDecks)", "Sobald Paket 3 geladen ist, kannst du Phasen, Grundmotivationen und Konzepte per Klick oder Drag & Drop in Kategorien einsortieren.");
       }
       const deck = decks[UI.sortDeckIdx] || decks[0];
-      const cards = deck.cards || [];
+      registerSortTracker(deck);
+      const gt = window.zhawGameTracker;
+      const gid = getSortGameId(deck);
+      const allIds = (deck.cards || []).map(c => c.id);
+      const isErrMode = Boolean(gt && gt.getMode(gid) === "errors");
+      const barHtml = gt ? gt.renderBar({ gameId: gid, allIds, allLabel: `Alle Karten (${allIds.length})` }) : "";
+      const cards = getActiveSortCards(deck);
+      const deckBtnsHtml = `
+        <div class="row" style="margin-bottom:10px;">
+          ${decks.map((dk, i) => `<button type="button" class="btn btn-sm ${UI.sortDeckIdx === i ? "btn-primary" : ""}" onclick="if(UI.sortDeckIdx!==${i})UI.sortJustCheckedDeck=null;UI.sortDeckIdx=${i};UI.sortAssign={};UI.sortSelCard=null;UI.sortChecked=false;UI.sortLastRetry=false;render()">${esc(dk.title)}</button>`).join("")}
+        </div>
+      `;
+
+      if (isErrMode && cards.length === 0) {
+        return `<div class="card">${barHtml}${deckBtnsHtml}${gt.renderErrDoneBanner({ gameId: gid, allIds })}</div>`;
+      }
+
       const unassigned = cards.filter(c => !UI.sortAssign[c.id]);
       const hits = UI.sortChecked ? cards.filter(c => UI.sortAssign[c.id] === c.categoryId).length : 0;
+      const remWrong = gt ? gt.getStats(gid, allIds).wrongCount : 0;
 
       return `
         <div class="card">
+          ${barHtml}
           ${navBar({ prevClick: "stepSortDeck(-1)", skipClick: "stepSortDeck(1)", shuffleClick: "shuffleSortDecks()", canPrev: UI.sortDeckIdx > 0, canSkip: UI.sortDeckIdx < decks.length - 1, canShuffle: decks.length > 1, label: `Deck ${UI.sortDeckIdx + 1} / ${decks.length}` })}
-          <div class="row" style="margin-bottom:10px;">
-            ${decks.map((dk, i) => `<button type="button" class="btn btn-sm ${UI.sortDeckIdx === i ? "btn-primary" : ""}" onclick="if(UI.sortDeckIdx!==${i})UI.sortJustCheckedDeck=null;UI.sortDeckIdx=${i};UI.sortAssign={};UI.sortSelCard=null;UI.sortChecked=false;UI.sortLastRetry=false;render()">${esc(dk.title)}</button>`).join("")}
-          </div>
+          ${deckBtnsHtml}
           <p class="mut tx-xs" style="margin:0 0 10px;">Klicke eine Karte an (oder ziehe sie) und wähle dann unten die passende Kategorie.</p>
           <div class="row sort-pool" data-zhaw-sort-pool="1">
             ${unassigned.map(c => `
@@ -1651,8 +1827,9 @@
           </div>
           <div class="row action-row" style="margin-top:8px;align-items:center;justify-content:space-between;">
             <div class="row" style="margin:0;">
-              <button type="button" class="btn" onclick="UI.sortAssign={};UI.sortSelCard=null;UI.sortChecked=false;render()">Zurücksetzen</button>
+              <button type="button" class="btn" onclick="UI.sortAssign={};UI.sortSelCard=null;UI.sortChecked=false;render()">Karten leeren</button>
               <button type="button" class="btn btn-primary" ${unassigned.length > 0 || UI.sortChecked ? "disabled" : ""} onclick="checkSort()">Prüfen</button>
+              ${UI.sortChecked && isErrMode ? `<button type="button" class="btn btn-accent" onclick="window.zhawGameTracker.nextErrorRound('${esc(gid)}',(getSortDecks()[UI.sortDeckIdx].cards||[]).map(c=>c.id));UI.sortAssign={};UI.sortSelCard=null;UI.sortChecked=false;render()">${remWrong > 0 ? `Nächste Fehler-Runde (${remWrong}) →` : "Fehler-Runde abschliessen →"}</button>` : ""}
             </div>
             ${UI.sortChecked ? `<div class="${hits === cards.length ? "fb-ok" : "fb-warn"}" style="margin:0;padding:6px 12px;font-size:0.8rem;"><b>${hits} von ${cards.length} Karten richtig einsortiert.${UI.sortLastRetry ? " (Korrektur · 0 XP)" : ""}</b></div>` : ""}
           </div>
@@ -1660,13 +1837,49 @@
       `;
     }
 
+    function getMatrixGameId() {
+      return "mx_" + (UI.mxLevel || "easy");
+    }
+    function getMatrixAllIds() {
+      return (D.matrixItems || []).map((it, i) => it.id || ("mx_" + i));
+    }
+    function registerMatrixTracker() {
+      if (!window.zhawGameTracker) return;
+      const gid = getMatrixGameId();
+      window.zhawGameTracker.register(gid, {
+        getAllIds: getMatrixAllIds,
+        onModeChange: () => {
+          UI.mxIdx = 0;
+          UI.mxChoice = "";
+          UI.mxHint = false;
+          UI.mxChecked = false;
+          render();
+        },
+        onReset: () => {
+          xpGuard.resetScope("mx:" + UI.mxLevel);
+          UI.mxIdx = 0;
+          UI.mxChoice = "";
+          UI.mxHint = false;
+          UI.mxChecked = false;
+          render();
+        }
+      });
+    }
     function getMatrixList() {
-      return applyOrder(D.matrixItems || [], "matrix");
+      const all = (D.matrixItems || []).map((it, i) => Object.assign({}, it, { _gtId: it.id || ("mx_" + i) }));
+      const gt = window.zhawGameTracker;
+      const gid = getMatrixGameId();
+      if (gt && gt.getMode(gid) === "errors") {
+        return gt.getActiveItems(gid, all, it => it._gtId).items;
+      }
+      return applyOrder(all, "matrix");
     }
     function stepMatrix(delta) {
       const list = getMatrixList();
+      const isErr = Boolean(window.zhawGameTracker && window.zhawGameTracker.getMode(getMatrixGameId()) === "errors");
+      const maxIdx = isErr ? list.length : list.length - 1;
       const next = UI.mxIdx + delta;
-      if (next >= 0 && next < list.length) {
+      if (next >= 0 && next <= maxIdx) {
         UI.mxIdx = next;
         UI.mxChoice = "";
         UI.mxHard = ["", "", ""];
@@ -1676,6 +1889,7 @@
       }
     }
     function shuffleMatrix() {
+      if (window.zhawGameTracker && window.zhawGameTracker.getMode(getMatrixGameId()) === "errors") return;
       const list = getMatrixList();
       if (!shuffleListOrder(list, "matrix", UI.mxIdx)) return;
       UI.mxIdx = 0;
@@ -1692,6 +1906,7 @@
       UI.mxChecked = true;
       const target = UI.mxLevel === "easy" ? it.easy : it.mid;
       const ok = UI.mxChoice === target;
+      if (window.zhawGameTracker) window.zhawGameTracker.record(getMatrixGameId(), it._gtId || it.id || ("mx_" + UI.mxIdx), ok);
       const firstTry = xpGuard.claim("mx:" + UI.mxLevel, it.id || it.prompt);
       UI.mxLastRetry = !firstTry;
       if (ok && firstTry) {
@@ -1703,18 +1918,35 @@
       render();
     }
     function renderMatrix() {
+      const allRaw = D.matrixItems || [];
+      if (!allRaw.length) return "";
+      registerMatrixTracker();
+      const gt = window.zhawGameTracker;
+      const gid = getMatrixGameId();
+      const allIds = getMatrixAllIds();
+      const isErrMode = Boolean(gt && gt.getMode(gid) === "errors");
+      const barHtml = gt ? gt.renderBar({ gameId: gid, allIds, allLabel: `Alle Matrix (${allRaw.length})` }) : "";
       const list = getMatrixList();
-      if (!list.length) return "";
+      const lvlBtnsHtml = `
+        <div class="row" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-sm ${UI.mxLevel === "easy" ? "btn-primary" : ""}" onclick="UI.mxLevel='easy';UI.mxIdx=0;UI.mxChecked=false;UI.mxChoice='';render()">Leicht</button>
+          <button type="button" class="btn btn-sm ${UI.mxLevel === "mid" ? "btn-primary" : ""}" onclick="UI.mxLevel='mid';UI.mxIdx=0;UI.mxChecked=false;UI.mxChoice='';render()">Mittel</button>
+        </div>
+      `;
+
+      if (isErrMode && (list.length === 0 || UI.mxIdx >= list.length)) {
+        return `<div class="card">${barHtml}${lvlBtnsHtml}${gt.renderErrDoneBanner({ gameId: gid, allIds })}</div>`;
+      }
+
+      if (UI.mxIdx >= list.length) UI.mxIdx = Math.max(0, list.length - 1);
       const it = list[UI.mxIdx] || list[0];
-      const opts = [...new Set(list.map(x => UI.mxLevel === "easy" ? x.easy : x.mid))].filter(Boolean);
+      const opts = [...new Set(allRaw.map(x => UI.mxLevel === "easy" ? x.easy : x.mid))].filter(Boolean);
       const isOk = UI.mxChecked && (UI.mxLevel === "easy" ? UI.mxChoice === it.easy : UI.mxChoice === it.mid);
       return `
         <div class="card">
-          ${navBar({ prevClick: "stepMatrix(-1)", skipClick: "stepMatrix(1)", shuffleClick: "shuffleMatrix()", canPrev: UI.mxIdx > 0, canSkip: UI.mxIdx < list.length - 1, canShuffle: list.length > 1, label: `Matrix ${UI.mxIdx + 1} / ${list.length}` })}
-          <div class="row" style="margin-bottom:10px;">
-            <button type="button" class="btn btn-sm ${UI.mxLevel === "easy" ? "btn-primary" : ""}" onclick="UI.mxLevel='easy';UI.mxChecked=false;UI.mxChoice='';render()">Leicht</button>
-            <button type="button" class="btn btn-sm ${UI.mxLevel === "mid" ? "btn-primary" : ""}" onclick="UI.mxLevel='mid';UI.mxChecked=false;UI.mxChoice='';render()">Mittel</button>
-          </div>
+          ${barHtml}
+          ${navBar({ prevClick: "stepMatrix(-1)", skipClick: "stepMatrix(1)", shuffleClick: "shuffleMatrix()", canPrev: UI.mxIdx > 0, canSkip: UI.mxIdx < list.length - 1, canShuffle: !isErrMode && list.length > 1, label: `Matrix ${UI.mxIdx + 1} / ${list.length}` })}
+          ${lvlBtnsHtml}
           <h3 class="h3">${esc(it.prompt)}</h3>
           ${UI.mxHint && it.hint ? `<div class="hint-box">💡 ${esc(it.hint)}</div>` : ""}
           <div class="opt-list">
@@ -1723,6 +1955,7 @@
           <div class="row">
             ${it.hint ? `<button type="button" class="btn" onclick="UI.mxHint=!UI.mxHint;render()">Hinweis anzeigen</button>` : ""}
             <button type="button" class="btn btn-primary" ${!UI.mxChoice || UI.mxChecked ? "disabled" : ""} onclick="checkMatrix()">Prüfen</button>
+            ${UI.mxChecked && (UI.mxIdx < list.length - 1 || isErrMode) ? `<button type="button" class="btn btn-primary" onclick="stepMatrix(1)">${isErrMode && UI.mxIdx >= list.length - 1 ? "Fehler-Runde auswerten →" : "Weiter →"}</button>` : ""}
           </div>
           ${UI.mxChecked ? `<div class="${isOk ? "fb-ok" : "fb-err"}"><b>${isOk ? (UI.mxLastRetry ? "Richtig! (Korrektur · 0 XP)" : "Richtig!") : "Lösung: " + esc(UI.mxLevel === "easy" ? it.easy : it.mid)}</b>${it.explanation ? `<div style="margin-top:4px;">${esc(it.explanation)}</div>` : ""}</div>` : ""}
         </div>
@@ -1741,15 +1974,47 @@
       return tabsHtml + (sub === "freetext" ? renderFreetext() : renderDuel());
     }
 
+    function getDuelAllIds() {
+      return (D.duels || []).map((d, i) => d.id || ("duel_" + i));
+    }
+    function registerDuelTracker() {
+      if (!window.zhawGameTracker) return;
+      window.zhawGameTracker.register("duel", {
+        getAllIds: getDuelAllIds,
+        onModeChange: () => {
+          xpGuard.resetScope("duel");
+          S.duelIdx = 0;
+          UI.duelHint = false;
+          UI.duelPick = null;
+          saveState();
+          render();
+        },
+        onReset: () => {
+          xpGuard.resetScope("duel");
+          S.duelBlock = "all";
+          S.duelIdx = 0;
+          UI.duelHint = false;
+          UI.duelPick = null;
+          saveState();
+          render();
+        }
+      });
+    }
     function getDuelPool() {
-      const all = D.duels || [];
+      const all = (D.duels || []).map((d, i) => Object.assign({}, d, { _gtId: d.id || ("duel_" + i) }));
+      const gt = window.zhawGameTracker;
+      if (gt && gt.getMode("duel") === "errors") {
+        return gt.getActiveItems("duel", all, d => d._gtId).items;
+      }
       const pool = S.duelBlock === "all" ? all : all.filter(d => d.blockId === S.duelBlock);
       return applyOrder(pool, "duel");
     }
     function stepDuel(delta) {
       const pool = getDuelPool();
+      const isErr = Boolean(window.zhawGameTracker && window.zhawGameTracker.getMode("duel") === "errors");
+      const maxIdx = isErr ? pool.length : pool.length - 1;
       const next = S.duelIdx + delta;
-      if (next >= 0 && next < pool.length) {
+      if (next >= 0 && next <= maxIdx) {
         S.duelIdx = next;
         UI.duelHint = false;
         UI.duelPick = null;
@@ -1758,6 +2023,7 @@
       }
     }
     function shuffleDuel() {
+      if (window.zhawGameTracker && window.zhawGameTracker.getMode("duel") === "errors") return;
       const pool = getDuelPool();
       if (!shuffleListOrder(pool, "duel", S.duelIdx)) return;
       S.duelIdx = 0;
@@ -1771,8 +2037,10 @@
       const d = getDuelPool()[S.duelIdx];
       if (!d) return;
       UI.duelPick = idx;
+      const ok = idx === d.correctIndex;
+      if (window.zhawGameTracker) window.zhawGameTracker.record("duel", d._gtId || d.id || ("duel_" + S.duelIdx), ok);
       const firstTry = xpGuard.claim("duel", d.id || S.duelIdx);
-      if (idx === d.correctIndex && firstTry) {
+      if (ok && firstTry) {
         awardXp(15, "Abgrenzungs-Duell", { correctDelta: 1 });
       } else {
         suppressFallbackXp();
@@ -1785,7 +2053,17 @@
       if (!all.length) {
         return emptyPackageCard("Abgrenzungs-Duell", "Paket 4 (duels)", "Sobald Paket 4 geladen ist, trainierst du hier typische Verwechslungspaare mit direkter Gegenüberstellung nach dem Antworten.");
       }
+      registerDuelTracker();
+      const gt = window.zhawGameTracker;
+      const allIds = getDuelAllIds();
+      const isErrMode = Boolean(gt && gt.getMode("duel") === "errors");
+      const barHtml = gt ? gt.renderBar({ gameId: "duel", allIds, allLabel: `Alle Duelle (${all.length})` }) : "";
       const pool = getDuelPool();
+
+      if (isErrMode && (pool.length === 0 || S.duelIdx >= pool.length)) {
+        return `<div class="card">${barHtml}${gt.renderErrDoneBanner({ gameId: "duel", allIds })}</div>`;
+      }
+
       if (S.duelIdx >= pool.length) S.duelIdx = Math.max(0, pool.length - 1);
       const d = pool[S.duelIdx];
       const blk = blockById(d.blockId);
@@ -1794,10 +2072,11 @@
 
       return `
         <div class="card">
-          ${navBar({ prevClick: "stepDuel(-1)", skipClick: "stepDuel(1)", shuffleClick: "shuffleDuel()", canPrev: S.duelIdx > 0, canSkip: S.duelIdx < pool.length - 1, canShuffle: pool.length > 1, label: `Duell ${S.duelIdx + 1} / ${pool.length}` })}
+          ${barHtml}
+          ${navBar({ prevClick: "stepDuel(-1)", skipClick: "stepDuel(1)", shuffleClick: "shuffleDuel()", canPrev: S.duelIdx > 0, canSkip: S.duelIdx < pool.length - 1, canShuffle: !isErrMode && pool.length > 1, label: `Duell ${S.duelIdx + 1} / ${pool.length}` })}
           <div class="row" style="justify-content:space-between;margin-bottom:10px;">
             <span class="pill" style="color:${esc(blk.color)};">${esc(blk.short)}</span>
-            <select onchange="S.duelBlock=this.value;S.duelIdx=0;UI.duelPick=null;UI.duelHint=false;saveState();render()">
+            <select onchange="if(window.zhawGameTracker)window.zhawGameTracker.setMode('duel','all',getDuelAllIds());S.duelBlock=this.value;S.duelIdx=0;UI.duelPick=null;UI.duelHint=false;saveState();render()">
               <option value="all" ${S.duelBlock === "all" ? "selected" : ""}>Alle Blöcke (${all.length})</option>
               ${(D.blocks || []).map(b => `<option value="${esc(b.id)}" ${S.duelBlock === b.id ? "selected" : ""}>${esc(b.short)} (${all.filter(x => x.blockId === b.id).length})</option>`).join("")}
             </select>
@@ -1816,7 +2095,7 @@
           </div>
           <div class="row">
             ${!answered && d.hint ? `<button type="button" class="btn" onclick="UI.duelHint=!UI.duelHint;render()">${UI.duelHint ? "Hinweis ausblenden" : "Hinweis anzeigen"}</button>` : ""}
-            ${answered && S.duelIdx < pool.length - 1 ? `<button type="button" class="btn btn-primary" onclick="stepDuel(1)">Weiter →</button>` : ""}
+            ${answered && (S.duelIdx < pool.length - 1 || isErrMode) ? `<button type="button" class="btn btn-primary" onclick="stepDuel(1)">${isErrMode && S.duelIdx >= pool.length - 1 ? "Fehler-Runde auswerten →" : "Weiter →"}</button>` : ""}
           </div>
           ${answered ? `
             <div class="${isOk ? "fb-ok" : "fb-err"}">
@@ -1840,15 +2119,49 @@
       `;
     }
 
+    function getFtAllIds() {
+      return (D.freetextItems || []).map((x, i) => x.id || ("ft_" + i));
+    }
+    function registerFtTracker() {
+      if (!window.zhawGameTracker) return;
+      window.zhawGameTracker.register("ft", {
+        getAllIds: getFtAllIds,
+        onModeChange: () => {
+          xpGuard.resetScope("ft");
+          S.ftIdx = 0;
+          UI.ftInput = "";
+          UI.ftHint = false;
+          UI.ftRes = null;
+          saveState();
+          render();
+        },
+        onReset: () => {
+          xpGuard.resetScope("ft");
+          S.ftBlock = "all";
+          S.ftIdx = 0;
+          UI.ftInput = "";
+          UI.ftHint = false;
+          UI.ftRes = null;
+          saveState();
+          render();
+        }
+      });
+    }
     function getFtPool() {
-      const all = D.freetextItems || [];
+      const all = (D.freetextItems || []).map((x, i) => Object.assign({}, x, { _gtId: x.id || ("ft_" + i) }));
+      const gt = window.zhawGameTracker;
+      if (gt && gt.getMode("ft") === "errors") {
+        return gt.getActiveItems("ft", all, x => x._gtId).items;
+      }
       const pool = S.ftBlock === "all" ? all : all.filter(x => x.blockId === S.ftBlock);
       return applyOrder(pool, "ft");
     }
     function stepFt(delta) {
       const pool = getFtPool();
+      const isErr = Boolean(window.zhawGameTracker && window.zhawGameTracker.getMode("ft") === "errors");
+      const maxIdx = isErr ? pool.length : pool.length - 1;
       const next = S.ftIdx + delta;
-      if (next >= 0 && next < pool.length) {
+      if (next >= 0 && next <= maxIdx) {
         S.ftIdx = next;
         UI.ftInput = "";
         UI.ftHint = false;
@@ -1858,6 +2171,7 @@
       }
     }
     function shuffleFt() {
+      if (window.zhawGameTracker && window.zhawGameTracker.getMode("ft") === "errors") return;
       const pool = getFtPool();
       if (!shuffleListOrder(pool, "ft", S.ftIdx)) return;
       S.ftIdx = 0;
@@ -1873,6 +2187,7 @@
       const val = norm(UI.ftInput);
       const targets = [it.answer, ...(it.accepted || [])].map(norm).filter(Boolean);
       const ok = val.length > 0 && targets.some(t => val === t || (t.length >= 5 && levenshtein(val, t) <= 2));
+      if (window.zhawGameTracker) window.zhawGameTracker.record("ft", it._gtId || it.id || ("ft_" + S.ftIdx), ok);
       const firstTry = xpGuard.claim("ft", it.id || S.ftIdx);
       UI.ftRes = { ok, retry: !firstTry };
       if (ok && firstTry) {
@@ -1888,17 +2203,28 @@
       if (!all.length) {
         return emptyPackageCard("Freitext-Erkennung", "Paket 4 (freetextItems)", "Sobald Paket 4 geladen ist, kannst du hier Fachbegriffe anhand realistischer Aussagen frei eintippen (inkl. Tippfehler-Toleranz).");
       }
+      registerFtTracker();
+      const gt = window.zhawGameTracker;
+      const allIds = getFtAllIds();
+      const isErrMode = Boolean(gt && gt.getMode("ft") === "errors");
+      const barHtml = gt ? gt.renderBar({ gameId: "ft", allIds, allLabel: `Alle Begriffe (${all.length})` }) : "";
       const pool = getFtPool();
+
+      if (isErrMode && (pool.length === 0 || S.ftIdx >= pool.length)) {
+        return `<div class="card">${barHtml}${gt.renderErrDoneBanner({ gameId: "ft", allIds })}</div>`;
+      }
+
       if (S.ftIdx >= pool.length) S.ftIdx = Math.max(0, pool.length - 1);
       const it = pool[S.ftIdx];
       const blk = blockById(it.blockId);
 
       return `
         <div class="card">
-          ${navBar({ prevClick: "stepFt(-1)", skipClick: "stepFt(1)", shuffleClick: "shuffleFt()", canPrev: S.ftIdx > 0, canSkip: S.ftIdx < pool.length - 1, canShuffle: pool.length > 1, label: `Freitext ${S.ftIdx + 1} / ${pool.length}` })}
+          ${barHtml}
+          ${navBar({ prevClick: "stepFt(-1)", skipClick: "stepFt(1)", shuffleClick: "shuffleFt()", canPrev: S.ftIdx > 0, canSkip: S.ftIdx < pool.length - 1, canShuffle: !isErrMode && pool.length > 1, label: `Freitext ${S.ftIdx + 1} / ${pool.length}` })}
           <div class="row" style="justify-content:space-between;margin-bottom:10px;">
             <span class="pill" style="color:${esc(blk.color)};">${esc(blk.short)}</span>
-            <select onchange="S.ftBlock=this.value;S.ftIdx=0;UI.ftInput='';UI.ftRes=null;UI.ftHint=false;saveState();render()">
+            <select onchange="if(window.zhawGameTracker)window.zhawGameTracker.setMode('ft','all',getFtAllIds());S.ftBlock=this.value;S.ftIdx=0;UI.ftInput='';UI.ftRes=null;UI.ftHint=false;saveState();render()">
               <option value="all" ${S.ftBlock === "all" ? "selected" : ""}>Alle Blöcke (${all.length})</option>
               ${(D.blocks || []).map(b => `<option value="${esc(b.id)}" ${S.ftBlock === b.id ? "selected" : ""}>${esc(b.short)}</option>`).join("")}
             </select>
@@ -1909,7 +2235,7 @@
           <div class="row" style="margin-top:10px;">
             ${!UI.ftRes && it.hint ? `<button type="button" class="btn" onclick="UI.ftHint=!UI.ftHint;render()">${UI.ftHint ? "Hinweis ausblenden" : "Hinweis anzeigen"}</button>` : ""}
             ${!UI.ftRes ? `<button type="button" class="btn btn-primary" onclick="checkFt()">Prüfen</button>` : ""}
-            ${UI.ftRes && S.ftIdx < pool.length - 1 ? `<button type="button" class="btn btn-primary" onclick="stepFt(1)">Weiter →</button>` : ""}
+            ${UI.ftRes && (S.ftIdx < pool.length - 1 || isErrMode) ? `<button type="button" class="btn btn-primary" onclick="stepFt(1)">${isErrMode && S.ftIdx >= pool.length - 1 ? "Fehler-Runde auswerten →" : "Weiter →"}</button>` : ""}
           </div>
           ${UI.ftRes ? `
             <div class="${UI.ftRes.ok ? "fb-ok" : "fb-err"}">
@@ -1921,8 +2247,37 @@
     }
 
     // ==================== TAB 4: FALL- & PRAXISLABOR ====================
+    function getCaseAllIds() {
+      return (D.cases || []).map(c => c.id);
+    }
+    function registerCaseTracker() {
+      if (!window.zhawGameTracker) return;
+      window.zhawGameTracker.register("cases", {
+        getAllIds: getCaseAllIds,
+        onModeChange: () => {
+          S.caseIdx = 0;
+          initCaseRun(0);
+          saveState();
+          render();
+        },
+        onReset: () => {
+          xpGuard.resetScope("case1");
+          xpGuard.resetScope("case2");
+          S.caseIdx = 0;
+          S.caseDoneIds = [];
+          initCaseRun(0);
+          saveState();
+          render();
+        }
+      });
+    }
     function getCaseList() {
-      return applyOrder(D.cases || [], "cases");
+      const all = D.cases || [];
+      const gt = window.zhawGameTracker;
+      if (gt && gt.getMode("cases") === "errors") {
+        return gt.getActiveItems("cases", all, c => c.id).items;
+      }
+      return applyOrder(all, "cases");
     }
     function initCaseRun(idx) {
       UI.caseActiveIdx = idx;
@@ -1933,12 +2288,15 @@
       UI.caseHint = false;
       UI.caseStage1Done = false;
       UI.caseStage1Correct = false;
+      UI.caseHadError = false;
       UI.caseDeepAns = {};
     }
     function stepCase(delta) {
       const cases = getCaseList();
+      const isErr = Boolean(window.zhawGameTracker && window.zhawGameTracker.getMode("cases") === "errors");
+      const maxIdx = isErr ? cases.length : cases.length - 1;
       const next = S.caseIdx + delta;
-      if (next >= 0 && next < cases.length) {
+      if (next >= 0 && next <= maxIdx) {
         S.caseIdx = next;
         saveState();
         initCaseRun(S.caseIdx);
@@ -1947,6 +2305,7 @@
       }
     }
     function shuffleCases() {
+      if (window.zhawGameTracker && window.zhawGameTracker.getMode("cases") === "errors") return;
       const cases = getCaseList();
       if (!shuffleListOrder(cases, "cases", S.caseIdx)) return;
       S.caseIdx = 0;
@@ -1988,6 +2347,12 @@
       const hits = [...targets].filter(id => UI.caseSelIds.has(id)).length;
       const exact = UI.caseSelIds.size === targets.size && hits === targets.size;
       UI.caseStage1Correct = exact;
+      if (!exact) {
+        UI.caseHadError = true;
+        if (window.zhawGameTracker) window.zhawGameTracker.record("cases", c.id, false);
+      } else if (!(c.deepening || []).length && window.zhawGameTracker) {
+        window.zhawGameTracker.record("cases", c.id, true);
+      }
       const firstTry = xpGuard.claim("case1", c.id);
       if (firstTry && exact) {
         awardXp(25, "Falllabor (exakter Treffer)", { correctDelta: 1 });
@@ -2002,10 +2367,19 @@
     function pickCaseDeep(qi, oi) {
       const c = getCaseList()[S.caseIdx];
       if (!c || UI.caseDeepAns[qi] !== undefined) return;
-      const q = (c.deepening || [])[qi];
+      const deep = c.deepening || [];
+      const q = deep[qi];
       UI.caseDeepAns[qi] = oi;
+      const ok = oi === q.correctIndex;
+      if (!ok) {
+        UI.caseHadError = true;
+        if (window.zhawGameTracker) window.zhawGameTracker.record("cases", c.id, false);
+      }
+      if (deep.every((_, k) => UI.caseDeepAns[k] !== undefined) && window.zhawGameTracker) {
+        window.zhawGameTracker.record("cases", c.id, !UI.caseHadError);
+      }
       const firstTry = xpGuard.claim("case2", c.id + ":" + qi);
-      if (oi === q.correctIndex && firstTry) {
+      if (ok && firstTry) {
         awardXp(12, "Falllabor Vertiefung", { correctDelta: 1 });
       } else {
         suppressFallbackXp();
@@ -2017,22 +2391,34 @@
       const cases = getCaseList();
       const c = cases[S.caseIdx];
       if (!c) return;
+      const isErr = Boolean(window.zhawGameTracker && window.zhawGameTracker.getMode("cases") === "errors");
       const newlyDone = !S.caseDoneIds.includes(c.id);
       if (newlyDone) {
         S.caseDoneIds.push(c.id);
         awardXp(30, "Praxisfall abgeschlossen", { casesDelta: 1 });
       }
-      if (S.caseIdx < cases.length - 1) S.caseIdx++;
+      if (isErr || S.caseIdx < cases.length - 1) S.caseIdx++;
       saveState();
       initCaseRun(S.caseIdx);
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     function renderTab4() {
-      const cases = getCaseList();
-      if (!cases.length) {
+      const allCases = D.cases || [];
+      if (!allCases.length) {
         return emptyPackageCard("Fall- & Praxislabor (8 Vignetten)", "Paket 5 (cases)", "Sobald Paket 5 geladen ist, bearbeitest du hier 8 realitätsnahe Therapiesitzungs-Vignetten im 2-Stufen-Verfahren inkl. gelber Textbeleg-Markierung.");
       }
+      registerCaseTracker();
+      const gt = window.zhawGameTracker;
+      const allIds = getCaseAllIds();
+      const isErrMode = Boolean(gt && gt.getMode("cases") === "errors");
+      const barHtml = gt ? gt.renderBar({ gameId: "cases", allIds, allLabel: `Alle Fälle (${allCases.length})` }) : "";
+      const cases = getCaseList();
+
+      if (isErrMode && (cases.length === 0 || S.caseIdx >= cases.length)) {
+        return `<div class="card">${barHtml}${gt.renderErrDoneBanner({ gameId: "cases", allIds })}</div>`;
+      }
+
       if (S.caseIdx >= cases.length) S.caseIdx = Math.max(0, cases.length - 1);
       if (UI.caseActiveIdx !== S.caseIdx) initCaseRun(S.caseIdx);
       const c = cases[S.caseIdx];
@@ -2043,10 +2429,11 @@
 
       return `
         <div class="card">
-          ${navBar({ prevClick: "stepCase(-1)", skipClick: "stepCase(1)", shuffleClick: "shuffleCases()", canPrev: S.caseIdx > 0, canSkip: S.caseIdx < cases.length - 1, canShuffle: cases.length > 1, label: `Fall ${S.caseIdx + 1} / ${cases.length}` })}
+          ${barHtml}
+          ${navBar({ prevClick: "stepCase(-1)", skipClick: "stepCase(1)", shuffleClick: "shuffleCases()", canPrev: S.caseIdx > 0, canSkip: S.caseIdx < cases.length - 1, canShuffle: !isErrMode && cases.length > 1, label: `Fall ${S.caseIdx + 1} / ${cases.length}` })}
           <div class="row" style="justify-content:space-between;margin-bottom:10px;">
             <h2 class="h2">${esc(c.title)}</h2>
-            <span class="pill" style="background:#F0FDF4;color:#15803D;border-color:#BBF7D0;">✓ ${S.caseDoneIds.length} / ${cases.length} gelöst</span>
+            <span class="pill" style="background:#F0FDF4;color:#15803D;border-color:#BBF7D0;">✓ ${S.caseDoneIds.length} / ${allCases.length} gelöst</span>
           </div>
           <div class="lab-grid">
             <div>
@@ -2223,8 +2610,40 @@
       return tabsHtml + renderMcPool();
     }
 
+    function getSprintAllIds() {
+      return (D.sprintItems || []).map((x, i) => x.id || ("sp_" + i));
+    }
+    function registerSprintTracker() {
+      if (!window.zhawGameTracker) return;
+      window.zhawGameTracker.register("sprint", {
+        getAllIds: getSprintAllIds,
+        onModeChange: (mode) => {
+          xpGuard.resetScope("sprint");
+          S.sprintOnlyWrong = mode === "errors";
+          S.sprintIdx = 0;
+          UI.sprintPick = null;
+          UI.sprintHint = false;
+          saveState();
+          render();
+        },
+        onReset: () => {
+          xpGuard.resetScope("sprint");
+          S.sprintOnlyWrong = false;
+          S.sprintWrongIds = [];
+          S.sprintIdx = 0;
+          UI.sprintPick = null;
+          UI.sprintHint = false;
+          saveState();
+          render();
+        }
+      });
+    }
     function getSprintPool() {
-      const all = D.sprintItems || [];
+      const all = (D.sprintItems || []).map((x, i) => Object.assign({}, x, { _gtId: x.id || ("sp_" + i) }));
+      const gt = window.zhawGameTracker;
+      if (gt && gt.getMode("sprint") === "errors") {
+        return gt.getActiveItems("sprint", all, x => x._gtId).items;
+      }
       let pool = all;
       if (S.sprintOnlyWrong) {
         const w = all.filter(x => S.sprintWrongIds.includes(x.id));
@@ -2234,8 +2653,10 @@
     }
     function stepSprint(delta) {
       const pool = getSprintPool();
+      const isErr = Boolean(window.zhawGameTracker && window.zhawGameTracker.getMode("sprint") === "errors");
+      const maxIdx = isErr ? pool.length : pool.length - 1;
       const next = S.sprintIdx + delta;
-      if (next >= 0 && next < pool.length) {
+      if (next >= 0 && next <= maxIdx) {
         S.sprintIdx = next;
         UI.sprintPick = null;
         UI.sprintHint = false;
@@ -2244,6 +2665,7 @@
       }
     }
     function shuffleSprint() {
+      if (window.zhawGameTracker && window.zhawGameTracker.getMode("sprint") === "errors") return;
       const pool = getSprintPool();
       if (!shuffleListOrder(pool, "sprint", S.sprintIdx)) return;
       S.sprintIdx = 0;
@@ -2257,8 +2679,10 @@
       const it = getSprintPool()[S.sprintIdx];
       if (!it) return;
       UI.sprintPick = oi;
+      const ok = oi === it.correctIndex;
+      if (window.zhawGameTracker) window.zhawGameTracker.record("sprint", it._gtId || it.id || ("sp_" + S.sprintIdx), ok);
       const firstTry = xpGuard.claim("sprint", it.id || S.sprintIdx);
-      if (oi === it.correctIndex) {
+      if (ok) {
         S.sprintWrongIds = S.sprintWrongIds.filter(id => id !== it.id);
         if (firstTry) awardXp(12, "Ebenen-Sprint", { correctDelta: 1 });
         else suppressFallbackXp();
@@ -2274,7 +2698,17 @@
       if (!all.length) {
         return emptyPackageCard("Ebenen-Sprint", "Paket 6 (sprintItems)", "Sobald Paket 6 geladen ist, trainierst du hier die zentrale Querschnittsdimension im Voll-Deck-Sprint (Tasten 1–4).");
       }
+      registerSprintTracker();
+      const gt = window.zhawGameTracker;
+      const allIds = getSprintAllIds();
+      const isErrMode = Boolean(gt && gt.getMode("sprint") === "errors");
+      const barHtml = gt ? gt.renderBar({ gameId: "sprint", allIds, allLabel: `Alle Karten (${all.length})` }) : "";
       const pool = getSprintPool();
+
+      if (isErrMode && (pool.length === 0 || S.sprintIdx >= pool.length)) {
+        return `<div class="card">${barHtml}${gt.renderErrDoneBanner({ gameId: "sprint", allIds })}</div>`;
+      }
+
       if (S.sprintIdx >= pool.length) S.sprintIdx = Math.max(0, pool.length - 1);
       const it = pool[S.sprintIdx];
       const choices = (D.sprintMeta && D.sprintMeta.choices) || it.choices || [];
@@ -2282,10 +2716,10 @@
 
       return `
         <div class="card">
-          ${navBar({ prevClick: "stepSprint(-1)", skipClick: "stepSprint(1)", shuffleClick: "shuffleSprint()", canPrev: S.sprintIdx > 0, canSkip: S.sprintIdx < pool.length - 1, canShuffle: pool.length > 1, label: `Sprint ${S.sprintIdx + 1} / ${pool.length}` })}
+          ${barHtml}
+          ${navBar({ prevClick: "stepSprint(-1)", skipClick: "stepSprint(1)", shuffleClick: "shuffleSprint()", canPrev: S.sprintIdx > 0, canSkip: S.sprintIdx < pool.length - 1, canShuffle: !isErrMode && pool.length > 1, label: `Sprint ${S.sprintIdx + 1} / ${pool.length}` })}
           <div class="row" style="justify-content:space-between;margin-bottom:8px;">
             <span class="pill">${esc((D.sprintMeta && D.sprintMeta.title) || "Voll-Deck-Sprint")}</span>
-            ${S.sprintWrongIds.length ? `<button type="button" class="btn btn-sm ${S.sprintOnlyWrong ? "btn-primary" : ""}" onclick="xpGuard.resetScope('sprint');S.sprintOnlyWrong=!S.sprintOnlyWrong;S.sprintIdx=0;UI.sprintPick=null;saveState();render()">${S.sprintOnlyWrong ? "Alle zeigen" : "Nur Fehler (" + S.sprintWrongIds.length + ")"}</button>` : ""}
           </div>
           <p style="font-size:16px;font-weight:700;margin:0 0 12px;">${esc(it.prompt)}</p>
           ${UI.sprintHint && it.hint ? `<div class="hint-box">💡 ${esc(it.hint)}</div>` : ""}
@@ -2301,20 +2735,50 @@
           </div>
           <div class="row">
             ${!answered && it.hint ? `<button type="button" class="btn" onclick="UI.sprintHint=!UI.sprintHint;render()">Hinweis anzeigen</button>` : ""}
-            ${answered && S.sprintIdx < pool.length - 1 ? `<button type="button" class="btn btn-primary" onclick="stepSprint(1)">Weiter →</button>` : ""}
+            ${answered && (S.sprintIdx < pool.length - 1 || isErrMode) ? `<button type="button" class="btn btn-primary" onclick="stepSprint(1)">${isErrMode && S.sprintIdx >= pool.length - 1 ? "Fehler-Runde auswerten →" : "Weiter →"}</button>` : ""}
           </div>
           ${answered ? `<div class="${UI.sprintPick === it.correctIndex ? "fb-ok" : "fb-err"}"><b>${UI.sprintPick === it.correctIndex ? "✓ Richtig!" : "✗ Lösung: " + esc(choices[it.correctIndex])}</b>${it.explanation ? `<div style="margin-top:4px;">${esc(it.explanation)}</div>` : ""}</div>` : ""}
         </div>
       `;
     }
 
+    function getCompareAllIds() {
+      return (D.compareCards || []).map((c, i) => c.id || ("cmp_" + i));
+    }
+    function registerCompareTracker() {
+      if (!window.zhawGameTracker) return;
+      window.zhawGameTracker.register("compare", {
+        getAllIds: getCompareAllIds,
+        onModeChange: () => {
+          xpGuard.resetScope("cmp");
+          S.cmpIdx = 0;
+          UI.cmpPick = null;
+          saveState();
+          render();
+        },
+        onReset: () => {
+          xpGuard.resetScope("cmp");
+          S.cmpIdx = 0;
+          UI.cmpPick = null;
+          saveState();
+          render();
+        }
+      });
+    }
     function getCompareList() {
-      return applyOrder(D.compareCards || [], "compare");
+      const all = (D.compareCards || []).map((c, i) => Object.assign({}, c, { _gtId: c.id || ("cmp_" + i) }));
+      const gt = window.zhawGameTracker;
+      if (gt && gt.getMode("compare") === "errors") {
+        return gt.getActiveItems("compare", all, c => c._gtId).items;
+      }
+      return applyOrder(all, "compare");
     }
     function stepCompare(delta) {
       const all = getCompareList();
+      const isErr = Boolean(window.zhawGameTracker && window.zhawGameTracker.getMode("compare") === "errors");
+      const maxIdx = isErr ? all.length : all.length - 1;
       const next = S.cmpIdx + delta;
-      if (next >= 0 && next < all.length) {
+      if (next >= 0 && next <= maxIdx) {
         S.cmpIdx = next;
         UI.cmpPick = null;
         saveState();
@@ -2322,6 +2786,7 @@
       }
     }
     function shuffleCompare() {
+      if (window.zhawGameTracker && window.zhawGameTracker.getMode("compare") === "errors") return;
       const all = getCompareList();
       if (!shuffleListOrder(all, "compare", S.cmpIdx)) return;
       S.cmpIdx = 0;
@@ -2334,8 +2799,10 @@
       const c = getCompareList()[S.cmpIdx];
       if (!c) return;
       UI.cmpPick = oi;
+      const ok = oi === c.correctIndex;
+      if (window.zhawGameTracker) window.zhawGameTracker.record("compare", c._gtId || c.id || ("cmp_" + S.cmpIdx), ok);
       const firstTry = xpGuard.claim("cmp", c.id || S.cmpIdx);
-      if (oi === c.correctIndex && firstTry) {
+      if (ok && firstTry) {
         awardXp(15, "Modellvergleich", { correctDelta: 1 });
       } else {
         suppressFallbackXp();
@@ -2344,17 +2811,29 @@
       render();
     }
     function renderCompare() {
-      const all = getCompareList();
-      if (!all.length) {
+      const allRaw = D.compareCards || [];
+      if (!allRaw.length) {
         return emptyPackageCard("Modellvergleiche", "Paket 6 (compareCards)", "Sobald Paket 6 geladen ist, erscheinen hier aktive Quick-Checks, deren Vergleichsboxen erst nach deiner Antwort aufgeklappt werden.");
       }
+      registerCompareTracker();
+      const gt = window.zhawGameTracker;
+      const allIds = getCompareAllIds();
+      const isErrMode = Boolean(gt && gt.getMode("compare") === "errors");
+      const barHtml = gt ? gt.renderBar({ gameId: "compare", allIds, allLabel: `Alle Vergleiche (${allRaw.length})` }) : "";
+      const all = getCompareList();
+
+      if (isErrMode && (all.length === 0 || S.cmpIdx >= all.length)) {
+        return `<div class="card">${barHtml}${gt.renderErrDoneBanner({ gameId: "compare", allIds })}</div>`;
+      }
+
       if (S.cmpIdx >= all.length) S.cmpIdx = Math.max(0, all.length - 1);
       const c = all[S.cmpIdx];
       const answered = UI.cmpPick !== null;
 
       return `
         <div class="card">
-          ${navBar({ prevClick: "stepCompare(-1)", skipClick: "stepCompare(1)", shuffleClick: "shuffleCompare()", canPrev: S.cmpIdx > 0, canSkip: S.cmpIdx < all.length - 1, canShuffle: all.length > 1, label: `Vergleich ${S.cmpIdx + 1} / ${all.length}` })}
+          ${barHtml}
+          ${navBar({ prevClick: "stepCompare(-1)", skipClick: "stepCompare(1)", shuffleClick: "shuffleCompare()", canPrev: S.cmpIdx > 0, canSkip: S.cmpIdx < all.length - 1, canShuffle: !isErrMode && all.length > 1, label: `Vergleich ${S.cmpIdx + 1} / ${all.length}` })}
           <span class="pill" style="margin-bottom:8px;">${esc(c.topic)}</span>
           <p style="font-size:15.5px;font-weight:700;margin:6px 0 12px;">${esc(c.question)}</p>
           <div class="opt-list">
@@ -2376,7 +2855,7 @@
               </div>
               ${c.takeaway ? `<div style="margin-top:8px;font-weight:700;font-size:13px;">Merksatz: ${esc(c.takeaway)}</div>` : ""}
             </div>
-            ${S.cmpIdx < all.length - 1 ? `<div style="margin-top:10px;"><button type="button" class="btn btn-primary" onclick="stepCompare(1)">Weiter →</button></div>` : ""}
+            ${(S.cmpIdx < all.length - 1 || isErrMode) ? `<div style="margin-top:10px;"><button type="button" class="btn btn-primary" onclick="stepCompare(1)">${isErrMode && S.cmpIdx >= all.length - 1 ? "Fehler-Runde auswerten →" : "Weiter →"}</button></div>` : ""}
           ` : ""}
         </div>
       `;
@@ -2397,8 +2876,41 @@
       if (k === "a-") return "Typ A- (Negativ-Auswahl)";
       return "Typ A+ (Single Choice)";
     }
+    function getMcAllIds() {
+      return (D.examQuestions || []).map((q, i) => q.id || ("mc_" + i));
+    }
+    function registerMcTracker() {
+      if (!window.zhawGameTracker) return;
+      window.zhawGameTracker.register("mc", {
+        getAllIds: getMcAllIds,
+        onModeChange: (mode) => {
+          xpGuard.resetScope("mc");
+          S.mcOnlyWrong = mode === "errors";
+          S.mcIdx = 0;
+          resetMcTransient();
+          saveState();
+          render();
+        },
+        onReset: () => {
+          xpGuard.resetScope("mc");
+          S.mcBlock = "all";
+          S.mcType = "all";
+          S.mcOnlyWrong = false;
+          S.mcWrongIds = [];
+          S.mcIdx = 0;
+          resetMcTransient();
+          saveState();
+          render();
+        }
+      });
+    }
     function getMcPool() {
-      let pool = D.examQuestions || [];
+      const all = (D.examQuestions || []).map((q, i) => Object.assign({}, q, { _gtId: q.id || ("mc_" + i) }));
+      const gt = window.zhawGameTracker;
+      if (gt && gt.getMode("mc") === "errors") {
+        return gt.getActiveItems("mc", all, q => q._gtId).items;
+      }
+      let pool = all;
       if (S.mcBlock !== "all") pool = pool.filter(q => q.blockId === S.mcBlock);
       if (S.mcType !== "all") pool = pool.filter(q => normalizeMcType(q.type, q.question) === S.mcType);
       if (S.mcOnlyWrong) {
@@ -2416,8 +2928,10 @@
     }
     function stepMc(delta) {
       const pool = getMcPool();
+      const isErr = Boolean(window.zhawGameTracker && window.zhawGameTracker.getMode("mc") === "errors");
+      const maxIdx = isErr ? pool.length : pool.length - 1;
       const next = S.mcIdx + delta;
-      if (next >= 0 && next < pool.length) {
+      if (next >= 0 && next <= maxIdx) {
         S.mcIdx = next;
         resetMcTransient();
         saveState();
@@ -2425,6 +2939,7 @@
       }
     }
     function shuffleMc() {
+      if (window.zhawGameTracker && window.zhawGameTracker.getMode("mc") === "errors") return;
       const pool = getMcPool();
       if (!shuffleListOrder(pool, "mc", S.mcIdx)) return;
       S.mcIdx = 0;
@@ -2449,6 +2964,7 @@
       } else {
         score = UI.mcPick === q.correctIndex ? 1 : 0;
       }
+      if (window.zhawGameTracker) window.zhawGameTracker.record("mc", q._gtId || q.id || ("mc_" + S.mcIdx), score >= 1);
       const firstTry = xpGuard.claim("mc", q.id || S.mcIdx);
       if (score >= 1) {
         S.mcWrongIds = S.mcWrongIds.filter(id => id !== q.id);
@@ -2470,9 +2986,19 @@
       if (!all.length) {
         return emptyPackageCard("Prüfungsfragen-Pool (40 MC-Fragen)", "Paket 6 (examQuestions)", "Sobald Paket 6 geladen ist, trainierst du hier alle 40 realistischen ZHAW-Fragen in den Formaten A+/A-, Typ N und Kprim.");
       }
+      registerMcTracker();
+      const gt = window.zhawGameTracker;
+      const allIds = getMcAllIds();
+      const isErrMode = Boolean(gt && gt.getMode("mc") === "errors");
+      const barHtml = gt ? gt.renderBar({ gameId: "mc", allIds, allLabel: `Alle Fragen (${all.length})` }) : "";
       const pool = getMcPool();
+
+      if (isErrMode && (pool.length === 0 || S.mcIdx >= pool.length)) {
+        return `<div class="card">${barHtml}${gt.renderErrDoneBanner({ gameId: "mc", allIds })}</div>`;
+      }
+
       if (!pool.length) {
-        return `<div class="card"><p class="mut">Keine Fragen für diesen Filter.</p><button type="button" class="btn" onclick="S.mcBlock='all';S.mcType='all';S.mcOnlyWrong=false;S.mcIdx=0;resetMcTransient();render()">Filter zurücksetzen</button></div>`;
+        return `<div class="card">${barHtml}<p class="mut">Keine Fragen für diesen Filter.</p><button type="button" class="btn" onclick="S.mcBlock='all';S.mcType='all';S.mcOnlyWrong=false;S.mcIdx=0;resetMcTransient();render()">Filter zurücksetzen</button></div>`;
       }
       if (S.mcIdx >= pool.length) S.mcIdx = Math.max(0, pool.length - 1);
       const q = pool[S.mcIdx];
@@ -2559,28 +3085,28 @@
             <div style="font-weight:800;margin-bottom:4px;">${label}</div>
             <div>${esc(q.explanation || "")}</div>
           </div>
-          ${S.mcIdx < pool.length - 1 ? `<div style="margin-top:10px;"><button type="button" class="btn btn-primary" onclick="stepMc(1)">Weiter →</button></div>` : ""}
+          ${(S.mcIdx < pool.length - 1 || isErrMode) ? `<div style="margin-top:10px;"><button type="button" class="btn btn-primary" onclick="stepMc(1)">${isErrMode && S.mcIdx >= pool.length - 1 ? "Fehler-Runde auswerten →" : "Weiter →"}</button></div>` : ""}
         `;
       }
 
       return `
         <div class="card">
-          ${navBar({ prevClick: "stepMc(-1)", skipClick: "stepMc(1)", shuffleClick: "shuffleMc()", canPrev: S.mcIdx > 0, canSkip: S.mcIdx < pool.length - 1, canShuffle: pool.length > 1, label: `Frage ${S.mcIdx + 1} / ${pool.length}` })}
+          ${barHtml}
+          ${navBar({ prevClick: "stepMc(-1)", skipClick: "stepMc(1)", shuffleClick: "shuffleMc()", canPrev: S.mcIdx > 0, canSkip: S.mcIdx < pool.length - 1, canShuffle: !isErrMode && pool.length > 1, label: `Frage ${S.mcIdx + 1} / ${pool.length}` })}
           <div class="filter-bar">
             <span class="pill" style="color:${esc(blk.color)};">${esc(blk.short)}</span>
             <span class="pill">${esc(mcTypeBadge(q.type, q.question))}</span>
-            <select onchange="xpGuard.resetScope('mc');S.mcBlock=this.value;S.mcIdx=0;resetMcTransient();saveState();render()">
+            <select onchange="if(window.zhawGameTracker)window.zhawGameTracker.setMode('mc','all',getMcAllIds());xpGuard.resetScope('mc');S.mcBlock=this.value;S.mcOnlyWrong=false;S.mcIdx=0;resetMcTransient();saveState();render()">
               <option value="all" ${S.mcBlock === "all" ? "selected" : ""}>Alle Blöcke</option>
               ${(D.blocks || []).map(b => `<option value="${esc(b.id)}" ${S.mcBlock === b.id ? "selected" : ""}>${esc(b.short)}</option>`).join("")}
             </select>
-            <select onchange="xpGuard.resetScope('mc');S.mcType=this.value;S.mcIdx=0;resetMcTransient();saveState();render()">
+            <select onchange="if(window.zhawGameTracker)window.zhawGameTracker.setMode('mc','all',getMcAllIds());xpGuard.resetScope('mc');S.mcType=this.value;S.mcOnlyWrong=false;S.mcIdx=0;resetMcTransient();saveState();render()">
               <option value="all" ${S.mcType === "all" ? "selected" : ""}>Alle Formate</option>
               <option value="atyp" ${S.mcType === "atyp" ? "selected" : ""}>Typ A+</option>
               <option value="a-" ${S.mcType === "a-" ? "selected" : ""}>Typ A-</option>
               <option value="multi" ${S.mcType === "multi" ? "selected" : ""}>Typ N / Multi</option>
               <option value="kprim" ${S.mcType === "kprim" ? "selected" : ""}>Kprim</option>
             </select>
-            ${S.mcWrongIds.length ? `<button type="button" class="btn btn-sm ${S.mcOnlyWrong ? "btn-primary" : ""}" onclick="xpGuard.resetScope('mc');S.mcOnlyWrong=!S.mcOnlyWrong;S.mcIdx=0;resetMcTransient();saveState();render()">Nur Fehler (${S.mcWrongIds.length})</button>` : ""}
           </div>
           <p style="font-size:15.5px;font-weight:700;margin:0 0 10px;">${esc(q.question)}</p>
           ${UI.mcHint && q.hint ? `<div class="hint-box">💡 ${esc(q.hint)}</div>` : ""}
@@ -2591,21 +3117,67 @@
     }
 
     // ==================== 30ER-PRÜFUNGSMODUS + SUM-UP + VERLAUF ====================
+    function getExamTaskUid(t, i) {
+      if (!t) return "ex_" + i;
+      return t.uid || (t.kind + "_" + ((t.data && t.data.id) || i));
+    }
+    function getExamAllIds() {
+      const ex = S.activeExam;
+      return ex && ex.tasks ? ex.tasks.map((t, i) => getExamTaskUid(t, i)) : [];
+    }
+    function getActiveExamTasks() {
+      const ex = S.activeExam;
+      if (!ex || !ex.tasks) return [];
+      const gt = window.zhawGameTracker;
+      if (gt && gt.getMode("sim30") === "errors") {
+        const tagged = ex.tasks.map((t, i) => Object.assign({}, t, { uid: getExamTaskUid(t, i) }));
+        return gt.getActiveItems("sim30", tagged, x => x.uid).items;
+      }
+      return ex.tasks;
+    }
+    function getCurrentExamTask() {
+      const ex = S.activeExam;
+      if (!ex || !ex.tasks) return null;
+      const isErr = Boolean(window.zhawGameTracker && window.zhawGameTracker.getMode("sim30") === "errors");
+      if (isErr) return getActiveExamTasks()[UI.exErrIdx || 0] || null;
+      return ex.tasks[ex.idx] || null;
+    }
+    function registerSim30Tracker() {
+      if (!window.zhawGameTracker) return;
+      window.zhawGameTracker.register("sim30", {
+        getAllIds: getExamAllIds,
+        onModeChange: () => {
+          UI.exErrIdx = 0;
+          UI.exErrAns = {};
+          UI.exHintShown = false;
+          UI.exInput = "";
+          UI.exMulti = new Set();
+          UI.exKprim = {};
+          render();
+        },
+        onReset: () => {
+          UI.exErrIdx = 0;
+          UI.exErrAns = {};
+          startExam30();
+        }
+      });
+    }
     function buildExam30Pool() {
       const tasks = [];
-      (D.examQuestions || []).forEach(q => tasks.push({ kind: "mc", blockId: q.blockId, label: mcTypeBadge(q.type, q.question), data: q }));
-      (D.duels || []).forEach(d => tasks.push({ kind: "duel", blockId: d.blockId, label: "Abgrenzungs-Duell", data: d }));
-      (D.sprintItems || []).forEach(s => {
+      (D.examQuestions || []).forEach((q, i) => tasks.push({ uid: "mc_" + (q.id || i), kind: "mc", blockId: q.blockId, label: mcTypeBadge(q.type, q.question), data: q }));
+      (D.duels || []).forEach((d, i) => tasks.push({ uid: "duel_" + (d.id || i), kind: "duel", blockId: d.blockId, label: "Abgrenzungs-Duell", data: d }));
+      (D.sprintItems || []).forEach((s, i) => {
         const it = itemById(s.itemId);
-        tasks.push({ kind: "sprint", blockId: it ? it.blockId : "b1", label: "Sprint", data: s });
+        tasks.push({ uid: "sprint_" + (s.id || i), kind: "sprint", blockId: it ? it.blockId : "b1", label: "Sprint", data: s });
       });
-      (D.compareCards || []).forEach(c => tasks.push({ kind: "compare", blockId: "b4", label: "Vergleich", data: c }));
-      (D.freetextItems || []).forEach(f => tasks.push({ kind: "freetext", blockId: f.blockId, label: "Freitext", data: f }));
+      (D.compareCards || []).forEach((c, i) => tasks.push({ uid: "cmp_" + (c.id || i), kind: "compare", blockId: "b4", label: "Vergleich", data: c }));
+      (D.freetextItems || []).forEach((f, i) => tasks.push({ uid: "ft_" + (f.id || i), kind: "freetext", blockId: f.blockId, label: "Freitext", data: f }));
       return shuffle(tasks).slice(0, 30);
     }
     function startExam30() {
       const tasks = buildExam30Pool();
       if (!tasks.length) return;
+      if (window.zhawGameTracker) window.zhawGameTracker.reset("sim30");
       S.activeExam = {
         startedAt: Date.now(),
         tasks,
@@ -2614,6 +3186,8 @@
         hintsUsed: 0,
         finished: false
       };
+      UI.exErrIdx = 0;
+      UI.exErrAns = {};
       UI.exHintShown = false;
       UI.exInput = "";
       UI.exMulti = new Set();
@@ -2624,6 +3198,20 @@
     function stepExam30(delta) {
       const ex = S.activeExam;
       if (!ex) return;
+      const isErr = Boolean(window.zhawGameTracker && window.zhawGameTracker.getMode("sim30") === "errors");
+      if (isErr) {
+        const active = getActiveExamTasks();
+        const next = (UI.exErrIdx || 0) + delta;
+        if (next >= 0 && next <= active.length) {
+          UI.exErrIdx = next;
+          UI.exHintShown = false;
+          UI.exInput = "";
+          UI.exMulti = new Set();
+          UI.exKprim = {};
+          render();
+        }
+        return;
+      }
       const next = ex.idx + delta;
       if (next >= 0 && next < ex.tasks.length) {
         ex.idx = next;
@@ -2636,6 +3224,7 @@
       }
     }
     function shuffleExam30() {
+      if (window.zhawGameTracker && window.zhawGameTracker.getMode("sim30") === "errors") return;
       const ex = S.activeExam;
       if (!ex || !ex.tasks || ex.tasks.length < 2) return;
       const curTask = ex.tasks[ex.idx];
@@ -2664,8 +3253,23 @@
     }
     function recordExamAnswer(score, detail) {
       const ex = S.activeExam;
-      if (!ex || ex.answers[ex.idx]) return;
+      if (!ex) return;
+      const gt = window.zhawGameTracker;
+      const isErr = Boolean(gt && gt.getMode("sim30") === "errors");
+      if (isErr) {
+        if (!UI.exErrAns) UI.exErrAns = {};
+        const eIdx = UI.exErrIdx || 0;
+        if (UI.exErrAns[eIdx]) return;
+        const t = getActiveExamTasks()[eIdx];
+        UI.exErrAns[eIdx] = { score, detail };
+        if (gt && t) gt.record("sim30", getExamTaskUid(t, eIdx), score >= 1);
+        render();
+        return;
+      }
+      if (ex.answers[ex.idx]) return;
       ex.answers[ex.idx] = { score, detail };
+      const t = ex.tasks[ex.idx];
+      if (gt && t) gt.record("sim30", getExamTaskUid(t, ex.idx), score >= 1);
       saveState();
       render();
     }
@@ -2716,12 +3320,25 @@
           ${renderExamHistory()}
         `;
       }
-      if (ex.finished) {
+      registerSim30Tracker();
+      const gt = window.zhawGameTracker;
+      const allExamIds = getExamAllIds();
+      const isErrMode = Boolean(gt && gt.getMode("sim30") === "errors");
+      const barHtml = gt ? gt.renderBar({ gameId: "sim30", allIds: allExamIds, allLabel: `Alle Aufgaben (${ex.tasks.length})` }) : "";
+
+      if (isErrMode) {
+        const active = getActiveExamTasks();
+        const eIdx = UI.exErrIdx || 0;
+        if (active.length === 0 || eIdx >= active.length) {
+          return `<div class="card">${barHtml}${gt.renderErrDoneBanner({ gameId: "sim30", allIds: allExamIds })}</div>`;
+        }
+      } else if (ex.finished) {
         const last = S.examHistory[S.examHistory.length - 1];
         const prev = S.examHistory.length > 1 ? S.examHistory[S.examHistory.length - 2] : null;
         const delta = prev ? last.pct - prev.pct : null;
         return `
           <div class="card">
+            ${barHtml}
             <h2 class="h2">Auswertung · Versuch #${last.attempt}</h2>
             <div class="row" style="margin:12px 0;">
               <span class="pill" style="font-size:14px;padding:6px 12px;">🎯 ${last.earned} / ${last.total} Pkt. (${last.pct}%)</span>
@@ -2761,9 +3378,11 @@
         `;
       }
 
-      const t = ex.tasks[ex.idx];
-      const ans = ex.answers[ex.idx];
-      const answeredCount = Object.keys(ex.answers).length;
+      const activeTasks = isErrMode ? getActiveExamTasks() : ex.tasks;
+      const curIdx = isErrMode ? (UI.exErrIdx || 0) : ex.idx;
+      const t = activeTasks[curIdx];
+      const ans = isErrMode ? (UI.exErrAns && UI.exErrAns[curIdx]) : ex.answers[ex.idx];
+      const answeredCount = isErrMode ? Object.keys(UI.exErrAns || {}).length : Object.keys(ex.answers).length;
       const d = t.data;
       const choices = t.kind === "sprint" ? ((D.sprintMeta && D.sprintMeta.choices) || d.choices || []) : (d.options || []);
       const prompt = d.question || d.prompt || "";
@@ -2774,7 +3393,7 @@
       if (t.kind === "freetext") {
         taskBody = `
           <input type="text" style="width:100%;padding:10px 12px;font-size:14.5px;" placeholder="Fachbegriff eintippen..." value="${esc(UI.exInput)}" ${ans ? "disabled" : ""} oninput="UI.exInput=this.value" />
-          ${!ans ? `<div style="margin-top:10px;"><button type="button" class="btn btn-primary" onclick="const v=norm(UI.exInput);const tg=[S.activeExam.tasks[S.activeExam.idx].data.answer,...(S.activeExam.tasks[S.activeExam.idx].data.accepted||[])].map(norm);recordExamAnswer(tg.some(x=>v===x||(x.length>=5&&levenshtein(v,x)<=2))?1:0,v)">Prüfen</button></div>` : ""}
+          ${!ans ? `<div style="margin-top:10px;"><button type="button" class="btn btn-primary" onclick="const v=norm(UI.exInput);const ct=getCurrentExamTask();const tg=[ct.data.answer,...(ct.data.accepted||[])].map(norm);recordExamAnswer(tg.some(x=>v===x||(x.length>=5&&levenshtein(v,x)<=2))?1:0,v)">Prüfen</button></div>` : ""}
         `;
       } else if (isKprim) {
         const stmts = d.statements || [];
@@ -2789,14 +3408,14 @@
               </div>
             </div>
           `).join("")}
-          ${!ans ? `<button type="button" class="btn btn-primary" ${ready ? "" : "disabled"} onclick="const st=S.activeExam.tasks[S.activeExam.idx].data.statements;const h=st.filter((s,i)=>UI.exKprim[i]===s.isTrue).length;recordExamAnswer(h===4?1:h===3?0.5:0,h+'/4')">Prüfen</button>` : ""}
+          ${!ans ? `<button type="button" class="btn btn-primary" ${ready ? "" : "disabled"} onclick="const st=getCurrentExamTask().data.statements;const h=st.filter((s,i)=>UI.exKprim[i]===s.isTrue).length;recordExamAnswer(h===4?1:h===3?0.5:0,h+'/4')">Prüfen</button>` : ""}
         `;
       } else if (isMulti) {
         taskBody = `
           <div class="opt-list">
             ${choices.map((o, i) => `<button type="button" class="opt ${UI.exMulti.has(i) ? "sel" : ""}" ${ans ? "disabled" : ""} onclick="if(UI.exMulti.has(${i}))UI.exMulti.delete(${i});else UI.exMulti.add(${i});render()">${UI.exMulti.has(i) ? "☑ " : "☐ "}${esc(o)}</button>`).join("")}
           </div>
-          ${!ans ? `<button type="button" class="btn btn-primary" ${UI.exMulti.size ? "" : "disabled"} onclick="const e=new Set(S.activeExam.tasks[S.activeExam.idx].data.correctIndices||[]);recordExamAnswer(UI.exMulti.size===e.size&&[...e].every(x=>UI.exMulti.has(x))?1:0,'multi')">Prüfen</button>` : ""}
+          ${!ans ? `<button type="button" class="btn btn-primary" ${UI.exMulti.size ? "" : "disabled"} onclick="const e=new Set(getCurrentExamTask().data.correctIndices||[]);recordExamAnswer(UI.exMulti.size===e.size&&[...e].every(x=>UI.exMulti.has(x))?1:0,'multi')">Prüfen</button>` : ""}
         `;
       } else {
         taskBody = `
@@ -2807,7 +3426,7 @@
                 if (i === d.correctIndex) cls = "ok";
                 else if (i === ans.detail) cls = "bad";
               }
-              return `<button type="button" class="opt ${cls}" ${ans ? "disabled" : ""} onclick="recordExamAnswer(${i}===S.activeExam.tasks[S.activeExam.idx].data.correctIndex?1:0,${i})">${esc(o)}</button>`;
+              return `<button type="button" class="opt ${cls}" ${ans ? "disabled" : ""} onclick="recordExamAnswer(${i}===getCurrentExamTask().data.correctIndex?1:0,${i})">${esc(o)}</button>`;
             }).join("")}
           </div>
         `;
@@ -2815,18 +3434,19 @@
 
       return `
         <div class="card">
-          ${navBar({ prevClick: "stepExam30(-1)", skipClick: "stepExam30(1)", shuffleClick: "shuffleExam30()", canPrev: ex.idx > 0, canSkip: ex.idx < ex.tasks.length - 1, canShuffle: ex.tasks.length > 1, label: `Aufgabe ${ex.idx + 1} / ${ex.tasks.length}` })}
+          ${barHtml}
+          ${navBar({ prevClick: "stepExam30(-1)", skipClick: "stepExam30(1)", shuffleClick: "shuffleExam30()", canPrev: curIdx > 0, canSkip: curIdx < activeTasks.length - 1, canShuffle: !isErrMode && activeTasks.length > 1, label: `Aufgabe ${curIdx + 1} / ${activeTasks.length}` })}
           <div class="row" style="justify-content:space-between;margin-bottom:8px;">
             <div class="row"><span class="pill">${esc(t.label)}</span><span class="pill">${esc(blockById(t.blockId).short)}</span></div>
-            <span class="tx-xs mut">${answeredCount} / ${ex.tasks.length} beantwortet</span>
+            <span class="tx-xs mut">${answeredCount} / ${activeTasks.length} beantwortet</span>
           </div>
           <p style="font-size:15.5px;font-weight:700;margin:0 0 10px;">${esc(prompt)}</p>
           ${UI.exHintShown && d.hint ? `<div class="hint-box">💡 ${esc(d.hint)}</div>` : ""}
           ${taskBody}
           <div class="row" style="margin-top:10px;">
             ${!ans && d.hint && !UI.exHintShown ? `<button type="button" class="btn" onclick="UI.exHintShown=true;S.activeExam.hintsUsed++;saveState();render()">Hinweis anzeigen</button>` : ""}
-            ${ans && ex.idx < ex.tasks.length - 1 ? `<button type="button" class="btn btn-primary" onclick="stepExam30(1)">Weiter →</button>` : ""}
-            ${answeredCount >= ex.tasks.length || ex.idx === ex.tasks.length - 1 ? `<button type="button" class="btn btn-accent" onclick="finishExam30()">Prüfung auswerten ✓</button>` : ""}
+            ${ans && (curIdx < activeTasks.length - 1 || isErrMode) ? `<button type="button" class="btn btn-primary" onclick="stepExam30(1)">${isErrMode && curIdx >= activeTasks.length - 1 ? "Fehler-Runde auswerten →" : "Weiter →"}</button>` : ""}
+            ${!isErrMode && (answeredCount >= ex.tasks.length || ex.idx === ex.tasks.length - 1) ? `<button type="button" class="btn btn-accent" onclick="finishExam30()">Prüfung auswerten ✓</button>` : ""}
           </div>
           ${ans ? `<div class="${ans.score >= 1 ? "fb-ok" : ans.score > 0 ? "fb-warn" : "fb-err"}"><b>${ans.score >= 1 ? "✓ Richtig" : ans.score > 0 ? "~ Teilpunkt (0.5)" : "✗ Falsch"}</b>${d.explanation ? `<div style="margin-top:4px;">${esc(d.explanation)}</div>` : d.answer ? `<div style="margin-top:4px;">Lösung: ${esc(d.answer)}</div>` : ""}</div>` : ""}
         </div>

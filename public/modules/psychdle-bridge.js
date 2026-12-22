@@ -90,7 +90,11 @@
     'click',
     function (event) {
       var target = event.target;
-      if (target && typeof target.closest === 'function' && target.closest('.zhaw-nav-btn')) {
+      if (
+        target &&
+        typeof target.closest === 'function' &&
+        (target.closest('.zhaw-nav-btn') || target.closest('.zhaw-mastery-bar'))
+      ) {
         navXpSuppressUntil = Date.now() + 800;
       }
     },
@@ -254,6 +258,358 @@
       '</div>'
     );
   };
+
+  // Universal persistent per-game Mastery Tracker (Richtig / Falsch / Nur Falsche wiederholen / Zurücksetzen)
+  (function initZhawGameTracker() {
+    var STORAGE_KEY = 'psychdle_game_mastery_v1_' + moduleId;
+    var store = {};
+    var errQueues = {};
+    var handlers = {};
+
+    function loadStore() {
+      try {
+        var raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') store = parsed;
+        }
+      } catch (e) {
+        store = {};
+      }
+    }
+
+    function saveStore() {
+      if (isPreviewMode) return;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    loadStore();
+
+    function ensureGame(gameId) {
+      var k = String(gameId || 'default');
+      if (!store[k] || typeof store[k] !== 'object') {
+        store[k] = { correct: {}, wrong: {}, mode: 'all' };
+      }
+      if (!store[k].correct || typeof store[k].correct !== 'object') store[k].correct = {};
+      if (!store[k].wrong || typeof store[k].wrong !== 'object') store[k].wrong = {};
+      if (store[k].mode !== 'errors') store[k].mode = 'all';
+      return store[k];
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getStats(gameId, allIds) {
+      var g = ensureGame(gameId);
+      var correctIds = [];
+      var wrongIds = [];
+      var total = 0;
+
+      if (Array.isArray(allIds) && allIds.length > 0) {
+        total = allIds.length;
+        for (var i = 0; i < allIds.length; i++) {
+          var id = String(allIds[i]);
+          if (g.wrong[id]) wrongIds.push(id);
+          else if (g.correct[id]) correctIds.push(id);
+        }
+      } else {
+        Object.keys(g.wrong).forEach(function (id) {
+          if (g.wrong[id]) wrongIds.push(id);
+        });
+        Object.keys(g.correct).forEach(function (id) {
+          if (g.correct[id] && !g.wrong[id]) correctIds.push(id);
+        });
+      }
+
+      var openCount = total > 0 ? Math.max(0, total - correctIds.length) : 0;
+      return {
+        total: total,
+        correctCount: correctIds.length,
+        wrongCount: wrongIds.length,
+        openCount: openCount,
+        mode: g.mode === 'errors' ? 'errors' : 'all',
+        correctIds: correctIds,
+        wrongIds: wrongIds,
+      };
+    }
+
+    function record(gameId, itemId, isCorrect) {
+      if (itemId == null || itemId === '') return;
+      var g = ensureGame(gameId);
+      var id = String(itemId);
+      if (isCorrect) {
+        g.correct[id] = 1;
+        delete g.wrong[id];
+      } else {
+        g.wrong[id] = 1;
+        delete g.correct[id];
+      }
+      saveStore();
+    }
+
+    function setMode(gameId, mode, allIds) {
+      var g = ensureGame(gameId);
+      var nextMode = mode === 'errors' ? 'errors' : 'all';
+      g.mode = nextMode;
+      if (nextMode === 'errors') {
+        var st = getStats(gameId, allIds);
+        errQueues[gameId] = st.wrongIds.slice();
+      } else {
+        delete errQueues[gameId];
+      }
+      saveStore();
+      return nextMode;
+    }
+
+    function nextErrorRound(gameId, allIds) {
+      var g = ensureGame(gameId);
+      var st = getStats(gameId, allIds);
+      if (st.wrongIds.length === 0) {
+        g.mode = 'all';
+        delete errQueues[gameId];
+      } else {
+        g.mode = 'errors';
+        errQueues[gameId] = st.wrongIds.slice();
+      }
+      saveStore();
+      return errQueues[gameId] || [];
+    }
+
+    function reset(gameId) {
+      var g = ensureGame(gameId);
+      g.correct = {};
+      g.wrong = {};
+      g.mode = 'all';
+      delete errQueues[gameId];
+      saveStore();
+    }
+
+    function getActiveItems(gameId, allItems, getId) {
+      var list = Array.isArray(allItems) ? allItems : [];
+      var idFn =
+        typeof getId === 'function'
+          ? getId
+          : function (it, idx) {
+              return it && it.id != null ? String(it.id) : String(idx);
+            };
+      var idMap = Object.create(null);
+      var allIds = [];
+      for (var i = 0; i < list.length; i++) {
+        var id = String(idFn(list[i], i));
+        allIds.push(id);
+        idMap[id] = list[i];
+      }
+      var stats = getStats(gameId, allIds);
+      if (stats.mode !== 'errors') {
+        return {
+          items: list,
+          allIds: allIds,
+          isErrMode: false,
+          stats: stats,
+          doneErrors: false,
+        };
+      }
+      if (!Array.isArray(errQueues[gameId])) {
+        errQueues[gameId] = stats.wrongIds.slice();
+      }
+      var qIds = errQueues[gameId];
+      var errItems = [];
+      for (var q = 0; q < qIds.length; q++) {
+        if (idMap[qIds[q]] !== undefined) {
+          errItems.push(idMap[qIds[q]]);
+        }
+      }
+      if (errItems.length === 0 && stats.wrongIds.length > 0) {
+        errQueues[gameId] = stats.wrongIds.slice();
+        for (var q2 = 0; q2 < errQueues[gameId].length; q2++) {
+          if (idMap[errQueues[gameId][q2]] !== undefined) {
+            errItems.push(idMap[errQueues[gameId][q2]]);
+          }
+        }
+      }
+      return {
+        items: errItems,
+        allIds: allIds,
+        isErrMode: true,
+        stats: stats,
+        doneErrors: errItems.length === 0,
+      };
+    }
+
+    function register(gameId, cfg) {
+      handlers[String(gameId)] = cfg || {};
+    }
+
+    function renderBar(opts) {
+      var o = opts || {};
+      var gameId = String(o.gameId || 'default');
+      var stats = getStats(gameId, o.allIds);
+      var isErr = stats.mode === 'errors';
+      var allLabel = o.allLabel
+        ? String(o.allLabel)
+        : stats.total > 0
+        ? 'Alle (' + stats.total + ')'
+        : 'Alle Aufgaben';
+      var errDisabled = stats.wrongCount === 0 && !isErr ? ' disabled' : '';
+      var okText =
+        stats.total > 0
+          ? '✓ Richtig: ' + stats.correctCount + '/' + stats.total
+          : '✓ Richtig: ' + stats.correctCount;
+      var pct = stats.total > 0 ? Math.round((stats.correctCount / stats.total) * 100) : 0;
+      var progressHtml =
+        stats.total > 0 && !o.hideProgress
+          ? '<div class="zhaw-mastery-progress"><div class="zhaw-mastery-progress-fill" style="width:' +
+            pct +
+            '%"></div></div>'
+          : '';
+
+      return (
+        '<div class="zhaw-mastery-wrap" data-zhaw-mastery-game="' +
+        escapeHtml(gameId) +
+        '">' +
+        '<div class="zhaw-mastery-bar" role="region" aria-label="Lernfortschritt und Wiederholung">' +
+        '<div class="zhaw-mastery-modes">' +
+        '<button type="button" class="zhaw-mb-btn zhaw-mb-all' +
+        (!isErr ? ' is-active' : '') +
+        '" data-zhaw-mb-all="' +
+        escapeHtml(gameId) +
+        '" data-zhaw-role="mastery" data-zhaw-normalized="1">' +
+        escapeHtml(allLabel) +
+        '</button>' +
+        '<button type="button" class="zhaw-mb-btn zhaw-mb-err' +
+        (isErr ? ' is-active' : stats.wrongCount > 0 ? ' has-errors' : '') +
+        '"' +
+        errDisabled +
+        ' data-zhaw-mb-err="' +
+        escapeHtml(gameId) +
+        '" data-zhaw-role="mastery" data-zhaw-normalized="1">🔁 Nur Falsche wiederholen (' +
+        stats.wrongCount +
+        ')</button>' +
+        '</div>' +
+        '<div class="zhaw-mastery-stats">' +
+        '<span class="zhaw-mb-stat is-ok">' +
+        escapeHtml(okText) +
+        '</span>' +
+        '<span class="zhaw-mb-stat ' +
+        (stats.wrongCount > 0 ? 'is-bad' : 'is-zero') +
+        '">✗ Falsch: ' +
+        stats.wrongCount +
+        '</span>' +
+        '<button type="button" class="zhaw-mb-btn zhaw-mb-reset" data-zhaw-mb-reset="' +
+        escapeHtml(gameId) +
+        '" data-zhaw-role="mastery" data-zhaw-normalized="1" title="Fortschritt für dieses Spiel zurücksetzen">↺ Zurücksetzen</button>' +
+        '</div>' +
+        '</div>' +
+        progressHtml +
+        '</div>'
+      );
+    }
+
+    function renderErrDoneBanner(opts) {
+      var o = opts || {};
+      var gameId = String(o.gameId || 'default');
+      var stats = getStats(gameId, o.allIds);
+      if (stats.wrongCount > 0) {
+        return (
+          '<div class="zhaw-err-done-banner is-more">' +
+          '<div>' +
+          '<div class="zhaw-err-done-title">Fehler-Runde abgeschlossen – noch ' +
+          stats.wrongCount +
+          (stats.wrongCount === 1 ? ' Aufgabe' : ' Aufgaben') +
+          ' offen</div>' +
+          '<div class="zhaw-err-done-sub">Alles, was beim ersten Versuch richtig war, wurde aus der Fehlerliste entfernt.</div>' +
+          '</div>' +
+          '<div class="zhaw-err-done-actions">' +
+          '<button type="button" class="zhaw-mb-btn zhaw-mb-err is-active" data-zhaw-mb-next-err="' +
+          escapeHtml(gameId) +
+          '" data-zhaw-role="mastery" data-zhaw-normalized="1">🔁 Nächste Fehler-Runde (' +
+          stats.wrongCount +
+          ') →</button>' +
+          '<button type="button" class="zhaw-mb-btn zhaw-mb-all" data-zhaw-mb-all="' +
+          escapeHtml(gameId) +
+          '" data-zhaw-role="mastery" data-zhaw-normalized="1">Alle Aufgaben</button>' +
+          '</div>' +
+          '</div>'
+        );
+      }
+      return (
+        '<div class="zhaw-err-done-banner is-clean">' +
+        '<div>' +
+        '<div class="zhaw-err-done-title">🎉 Alle Fehler erfolgreich gemeistert!</div>' +
+        '<div class="zhaw-err-done-sub">Aktuell gibt es keine offenen Fehler mehr in diesem Spiel.</div>' +
+        '</div>' +
+        '<div class="zhaw-err-done-actions">' +
+        '<button type="button" class="zhaw-mb-btn zhaw-mb-all is-active" data-zhaw-mb-all="' +
+        escapeHtml(gameId) +
+        '" data-zhaw-role="mastery" data-zhaw-normalized="1">Zurück zu allen Aufgaben</button>' +
+        '<button type="button" class="zhaw-mb-btn zhaw-mb-reset" data-zhaw-mb-reset="' +
+        escapeHtml(gameId) +
+        '" data-zhaw-role="mastery" data-zhaw-normalized="1">↺ Neu beginnen</button>' +
+        '</div>' +
+        '</div>'
+      );
+    }
+
+    document.addEventListener('click', function (ev) {
+      var target = ev.target && ev.target.closest ? ev.target.closest('[data-zhaw-mb-all], [data-zhaw-mb-err], [data-zhaw-mb-reset], [data-zhaw-mb-next-err]') : null;
+      if (!target || target.disabled) return;
+      var gid, h;
+      if (target.hasAttribute('data-zhaw-mb-all')) {
+        gid = target.getAttribute('data-zhaw-mb-all');
+        h = handlers[gid] || {};
+        setMode(gid, 'all', typeof h.getAllIds === 'function' ? h.getAllIds() : null);
+        if (typeof h.onModeChange === 'function') h.onModeChange('all');
+        else if (typeof h.onRender === 'function') h.onRender();
+      } else if (target.hasAttribute('data-zhaw-mb-err')) {
+        gid = target.getAttribute('data-zhaw-mb-err');
+        h = handlers[gid] || {};
+        var allIds = typeof h.getAllIds === 'function' ? h.getAllIds() : null;
+        var st = getStats(gid, allIds);
+        if (st.wrongCount === 0) return;
+        setMode(gid, 'errors', allIds);
+        if (typeof h.onModeChange === 'function') h.onModeChange('errors');
+        else if (typeof h.onRender === 'function') h.onRender();
+      } else if (target.hasAttribute('data-zhaw-mb-next-err')) {
+        gid = target.getAttribute('data-zhaw-mb-next-err');
+        h = handlers[gid] || {};
+        nextErrorRound(gid, typeof h.getAllIds === 'function' ? h.getAllIds() : null);
+        if (typeof h.onModeChange === 'function') h.onModeChange(ensureGame(gid).mode);
+        else if (typeof h.onRender === 'function') h.onRender();
+      } else if (target.hasAttribute('data-zhaw-mb-reset')) {
+        gid = target.getAttribute('data-zhaw-mb-reset');
+        h = handlers[gid] || {};
+        reset(gid);
+        if (typeof h.onReset === 'function') h.onReset();
+        else if (typeof h.onModeChange === 'function') h.onModeChange('all');
+        else if (typeof h.onRender === 'function') h.onRender();
+      }
+    });
+
+    window.zhawGameTracker = {
+      record: record,
+      getStats: getStats,
+      getMode: function (gameId) {
+        return ensureGame(gameId).mode;
+      },
+      setMode: setMode,
+      nextErrorRound: nextErrorRound,
+      reset: reset,
+      getActiveItems: getActiveItems,
+      register: register,
+      renderBar: renderBar,
+      renderErrDoneBanner: renderErrDoneBanner,
+      getWrongIds: function (gameId, allIds) {
+        return getStats(gameId, allIds).wrongIds;
+      },
+    };
+  })();
 
   // 1. Update-safe localStorage interception (getItem + setItem) BEFORE module scripts run
   try {
@@ -579,7 +935,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=21';
+    themeLink.href = '/modules/zhaw-theme.css?v=22';
     themeLink.onload = function () {
       themeCssLoaded = true;
     };
@@ -840,7 +1196,7 @@
     if (!btn) return false;
     if (
       btn.matches(
-        '.ntab, .stab, .tab-btn, .nav-tab, .subtab-btn, [data-tab], .zhaw-task-nav-bar button, #ex-nx, #mnx, #hnx, #dnx, #tnx, #s-again, #l-next, #lnx, #t2-new, #lnew, #sort-reset-btn, #s-reset-done, #sort-mode-all, #sort-mode-err'
+        '.ntab, .stab, .tab-btn, .nav-tab, .subtab-btn, [data-tab], .zhaw-task-nav-bar button, .zhaw-mastery-bar button, #ex-nx, #mnx, #hnx, #dnx, #tnx, #s-again, #l-next, #lnx, #t2-new, #lnew, #sort-reset-btn, #s-reset-done, #sort-mode-all, #sort-mode-err'
       )
     ) {
       return true;
@@ -953,6 +1309,7 @@
     // Skip unified task nav buttons, answer option buttons, card tiles, tabs, and mindmap nodes
     if (
       btn.classList.contains('zhaw-nav-btn') ||
+      btn.classList.contains('zhaw-mb-btn') ||
       btn.classList.contains('opt') ||
       btn.classList.contains('choice-btn') ||
       btn.classList.contains('mm-node') ||

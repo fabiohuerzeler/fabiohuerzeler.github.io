@@ -4,12 +4,18 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  optimizeDeps: {
+    entries: ['index.html'],
+  },
   server: {
     port: 3000,
     host: '0.0.0.0',
     strictPort: true,
     allowedHosts: true,
     hmr: false,
+    watch: {
+      ignored: ['**/public/modules/**', '**/dist/**'],
+    },
   },
   preview: {
     port: 3000,

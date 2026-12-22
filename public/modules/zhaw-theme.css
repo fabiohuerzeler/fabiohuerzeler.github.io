@@ -2355,3 +2355,164 @@ button.kvt-kachel-bulb.is-open {
   font-size: 0.8rem;
   line-height: 1.5;
 }
+
+/* ============================================================================
+   Universal Per-Game Mastery Bar (Richtig / Falsch / Nur Falsche / Zurücksetzen)
+   ============================================================================ */
+.zhaw-mastery-wrap {
+  margin-bottom: 10px !important;
+  flex-shrink: 0 !important;
+}
+.zhaw-mastery-bar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding-bottom: 8px !important;
+  border-bottom: 1px solid #F1F5F9 !important;
+}
+.zhaw-mastery-modes,
+.zhaw-mastery-stats {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.zhaw-mb-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  min-height: 32px !important;
+  padding: 5px 11px !important;
+  border-radius: 10px !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  border: 1px solid #E2E8F0 !important;
+  background: #FFFFFF !important;
+  color: #334155 !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+  white-space: nowrap !important;
+}
+.zhaw-mb-btn:hover:not(:disabled) {
+  background: #F8FAFC !important;
+  border-color: #CBD5E1 !important;
+}
+.zhaw-mb-btn:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
+.zhaw-mb-all.is-active {
+  background: #005A9C !important;
+  border-color: #005A9C !important;
+  color: #FFFFFF !important;
+}
+.zhaw-mb-all.is-active:hover:not(:disabled) {
+  background: #004377 !important;
+}
+.zhaw-mb-err.has-errors {
+  background: #FFFBEB !important;
+  border-color: #FCD34D !important;
+  color: #92400E !important;
+}
+.zhaw-mb-err.has-errors:hover:not(:disabled) {
+  background: #FEF3C7 !important;
+}
+.zhaw-mb-err.is-active {
+  background: #D97706 !important;
+  border-color: #D97706 !important;
+  color: #FFFFFF !important;
+}
+.zhaw-mb-err.is-active:hover:not(:disabled) {
+  background: #B45309 !important;
+}
+.zhaw-mb-reset {
+  background: #FFF1F2 !important;
+  border-color: #FECDD3 !important;
+  color: #BE123C !important;
+}
+.zhaw-mb-reset:hover:not(:disabled) {
+  background: #FFE4E6 !important;
+  border-color: #FDA4AF !important;
+}
+.zhaw-mb-stat {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 30px !important;
+  padding: 4px 10px !important;
+  border-radius: 9px !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.zhaw-mb-stat.is-ok {
+  background: #ECFDF5 !important;
+  border: 1px solid #A7F3D0 !important;
+  color: #065F46 !important;
+}
+.zhaw-mb-stat.is-bad {
+  background: #FFF1F2 !important;
+  border: 1px solid #FECDD3 !important;
+  color: #9F1239 !important;
+}
+.zhaw-mb-stat.is-zero {
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #64748B !important;
+}
+.zhaw-mastery-progress {
+  width: 100% !important;
+  height: 5px !important;
+  margin-top: 6px !important;
+  background: #F1F5F9 !important;
+  border-radius: 999px !important;
+  overflow: hidden !important;
+}
+.zhaw-mastery-progress-fill {
+  height: 100% !important;
+  background: #10B981 !important;
+  border-radius: 999px !important;
+  transition: width 0.25s ease !important;
+}
+
+.zhaw-err-done-banner {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 12px 14px !important;
+  border-radius: 12px !important;
+  margin-top: 8px !important;
+}
+.zhaw-err-done-banner.is-more {
+  background: #FFFBEB !important;
+  border: 1px solid #FDE68A !important;
+  color: #78350F !important;
+}
+.zhaw-err-done-banner.is-clean {
+  background: #ECFDF5 !important;
+  border: 1px solid #A7F3D0 !important;
+  color: #065F46 !important;
+}
+.zhaw-err-done-title {
+  font-size: 0.86rem !important;
+  font-weight: 800 !important;
+}
+.zhaw-err-done-sub {
+  font-size: 0.76rem !important;
+  opacity: 0.9 !important;
+  margin-top: 2px !important;
+}
+.zhaw-err-done-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+

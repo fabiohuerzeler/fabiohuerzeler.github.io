@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=20" data-module="kvtdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=21" data-module="kvtdle"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KVTdle – PS1-4 KVT-Fallkonzeption & Nachweis</title>
@@ -3338,8 +3338,9 @@ function getDefList() {
     DEF_ORDER = DEFINITIONS.map((_, i) => i);
   }
   const ordered = DEF_ORDER.map(i => DEFINITIONS[i]);
-  if (DEF_MODE === "rep") {
-    return ordered.filter(d => STATE.defStatus[d.id] === "unsicher" || STATE.defStatus[d.id] === "wiederholen");
+  const gt = window.zhawGameTracker;
+  if (gt && gt.getMode("def") === "errors") {
+    return gt.getActiveItems("def", ordered, d => String(d.id)).items;
   }
   return ordered;
 }
@@ -3372,12 +3373,31 @@ function renderDefs() {
   const el = document.getElementById("kvt-defs-mount") || document.getElementById("view-defs");
   if (!el) return;
   if (!STATE.defDir) STATE.defDir = "fwd";
-  const curDefKey = `${DEF_MODE}:${STATE.defDir}:${STATE.defIdx}`;
+  const gt = window.zhawGameTracker;
+  const defAllIds = DEFINITIONS.map(d => String(d.id));
+  const isErrMode = gt && gt.getMode("def") === "errors";
+  if (gt) {
+    gt.register("def", {
+      getAllIds: () => defAllIds,
+      onModeChange: () => {
+        xpGuard.resetScope("def");
+        STATE.defIdx = 0; DEF_RESULT = null; DEF_HINT = false; DEF_INP = ""; DEF_CLOZE_VALS = [];
+        saveState(); renderDefs();
+      },
+      onReset: () => {
+        xpGuard.resetScope("def");
+        STATE.defStatus = {}; STATE.defIdx = 0; DEF_RESULT = null; DEF_RESET_ARMED = false; DEF_INP = ""; DEF_CLOZE_VALS = [];
+        saveState(); renderDefs();
+      }
+    });
+  }
+  const mBar = gt ? gt.renderBar({ gameId: "def", allIds: defAllIds, allLabel: `Alle ${DEFINITIONS.length} Konzepte` }) : "";
+  const curDefKey = `${isErrMode?"err":"all"}:${STATE.defDir}:${STATE.defIdx}`;
   const sameDef = el.dataset.defRenderedKey === curDefKey;
   const prevWinY = sameDef ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
   const isRev = STATE.defDir === "rev";
   const isCloze = STATE.defDir === "cloze";
-  const dirBar = `
+  const dirBar = mBar + `
     <div class="card" style="padding:0.75rem 1rem;margin-bottom:0.85rem;">
       <div class="flex-between" style="gap:0.5rem;">
         <span class="muted" style="font-size:0.78rem;font-weight:700;">Abfragerichtung:</span>
@@ -3391,24 +3411,23 @@ function renderDefs() {
   `;
   const list = getDefList();
   if (!list.length) {
-    el.innerHTML = dirBar + `
-      <div class="card">
-        <div class="flex-between">
-          <h2 style="margin:0;">Definitions-Check</h2>
-          <button class="primary sm" onclick="DEF_MODE='alle';renderDefs()">Alle ${DEFINITIONS.length} Konzepte anzeigen</button>
-        </div>
-        <p class="muted mt-1">Super! Aktuell gibt es keine Konzepte mit Status «Unsicher» oder «Wiederholen».</p>
-      </div>
-    `;
+    el.innerHTML = dirBar + (gt ? gt.renderErrDoneBanner({ gameId: "def", allIds: defAllIds }) : "");
     return;
   }
-  if (STATE.defIdx >= list.length) STATE.defIdx = 0;
+  if (STATE.defIdx >= list.length) {
+    if (isErrMode && gt) {
+      el.innerHTML = dirBar + gt.renderErrDoneBanner({ gameId: "def", allIds: defAllIds });
+      return;
+    }
+    STATE.defIdx = 0;
+  }
   const item = list[STATE.defIdx];
   const kObj = KACHELN.find(k => k.id === item.k);
   const st = STATE.defStatus[item.id] || "";
   const revObj = DEF_REV[item.id];
   const clozeSpec = isCloze && window.zhawCloze ? window.zhawCloze.build(item.model, item.keys) : null;
   const clozeRes = isCloze && DEF_RESULT && DEF_RESULT.clozeRes ? DEF_RESULT.clozeRes : null;
+  const errEndBtn = isErrMode && DEF_RESULT && STATE.defIdx === list.length - 1 ? `<button class="primary sm" onclick="STATE.defIdx=getDefList().length;DEF_RESULT=null;renderDefs()">Fehler-Runde auswerten →</button>` : "";
 
   const cardBody = isRev ? `
       <div class="flex-between">
@@ -3430,7 +3449,7 @@ function renderDefs() {
           <button class="sm status-btn ${st==='unsicher'?'active-unsicher':''}" onclick="setDefStatus('${item.id}','unsicher')">? Unsicher</button>
           <button class="sm status-btn ${st==='wiederholen'?'active-wiederholen':''}" onclick="setDefStatus('${item.id}','wiederholen')">! Wiederholen</button>
         </div>
-        ${DEF_RESULT && STATE.defIdx < list.length - 1 ? `<button class="primary sm" onclick="nextDef()">Nächstes Konzept →</button>` : ""}
+        ${DEF_RESULT && STATE.defIdx < list.length - 1 ? `<button class="primary sm" onclick="nextDef()">Nächstes Konzept →</button>` : errEndBtn}
       </div>
 
       ${DEF_RESULT ? `
@@ -3455,7 +3474,7 @@ function renderDefs() {
       <div class="flex-between mt-1">
         <div class="flex-row">
           ${!DEF_RESULT ? `<button class="primary" onclick="checkDefCloze()">Prüfen</button>` : ""}
-          ${DEF_RESULT && STATE.defIdx < list.length - 1 ? `<button class="primary sm" onclick="nextDef()">Nächstes Konzept →</button>` : ""}
+          ${DEF_RESULT && STATE.defIdx < list.length - 1 ? `<button class="primary sm" onclick="nextDef()">Nächstes Konzept →</button>` : errEndBtn}
         </div>
         <div class="status-btn-group">
           <button class="sm status-btn ${st==='sicher'?'active-sicher':''}" onclick="setDefStatus('${item.id}','sicher')">✓ Sicher</button>
@@ -3485,7 +3504,7 @@ function renderDefs() {
       <div class="flex-between mt-1">
         <div class="flex-row">
           <button class="primary" ${DEF_RESULT ? "disabled" : ""} onclick="checkDef()">Prüfen</button>
-          ${DEF_RESULT && STATE.defIdx < list.length - 1 ? `<button class="primary sm" onclick="nextDef()">Nächstes Konzept →</button>` : ""}
+          ${DEF_RESULT && STATE.defIdx < list.length - 1 ? `<button class="primary sm" onclick="nextDef()">Nächstes Konzept →</button>` : errEndBtn}
         </div>
         <div class="status-btn-group">
           <button class="sm status-btn ${st==='sicher'?'active-sicher':''}" onclick="setDefStatus('${item.id}','sicher')">✓ Sicher</button>
@@ -3505,17 +3524,6 @@ function renderDefs() {
   `;
 
   el.innerHTML = dirBar + `
-    <div class="flex-between mb-1">
-      <div class="flex-row">
-        <button class="sm ${DEF_MODE==='alle'?'primary':''}" onclick="xpGuard.resetScope('def');DEF_MODE='alle';STATE.defIdx=0;DEF_RESULT=null;DEF_HINT=false;DEF_INP='';DEF_CLOZE_VALS=[];renderDefs()">Alle (${DEFINITIONS.length})</button>
-        <button class="sm ${DEF_MODE==='rep'?'primary':''}" onclick="xpGuard.resetScope('def');DEF_MODE='rep';STATE.defIdx=0;DEF_RESULT=null;DEF_HINT=false;DEF_INP='';DEF_CLOZE_VALS=[];renderDefs()">Nur Unsichere &amp; Wiederholen</button>
-      </div>
-      <div class="flex-row">
-        <span class="stat-pill">Karte ${STATE.defIdx+1} / ${list.length}</span>
-        <button class="danger sm" onclick="resetDefs()">${DEF_RESET_ARMED?'Wirklich zurücksetzen?':'Status zurücksetzen'}</button>
-      </div>
-    </div>
-
     <div class="card">
       ${window.zhawTaskNav({ prevClick: "prevDef()", skipClick: "nextDef()", shuffleClick: "shuffleDefs()", canPrev: STATE.defIdx > 0, canSkip: STATE.defIdx < list.length - 1, canShuffle: list.length > 1, label: `Karte ${STATE.defIdx+1} / ${list.length}` })}
       ${cardBody}
@@ -3543,6 +3551,7 @@ function checkDefCloze() {
   if (autoSt === "sicher") { cls = "fb-ok"; addXP(true, firstTry ? 20 : 0, "Definitions-Check (Lückentext)", { correctDelta: firstTry ? 1 : 0 }); }
   else if (autoSt === "unsicher") { cls = "fb-warn"; const xp = firstTry ? 8 : 0; addXP(false, xp, "Definitions-Check (Lückentext · teilweise)", { allowPartial: xp > 0, correctDelta: 0 }); }
   else { addXP(false, 0); }
+  if (window.zhawGameTracker) window.zhawGameTracker.record("def", String(item.id), autoSt === "sicher");
   STATE.defStatus[item.id] = autoSt;
   DEF_RESULT = { clozeRes, cls, retry: !firstTry };
   saveState();
@@ -3567,6 +3576,7 @@ function checkDef() {
   if (pct >= 65) { cls = "fb-ok"; autoSt = "sicher"; addXP(true, firstTry ? 20 : 0, "Definitions-Check", { correctDelta: firstTry ? 1 : 0 }); }
   else if (pct >= 35) { cls = "fb-warn"; autoSt = "unsicher"; const xp = firstTry ? 8 : 0; addXP(false, xp, "Definitions-Check (teilweise)", { allowPartial: xp > 0, correctDelta: 0 }); }
   else { addXP(false, 0); }
+  if (window.zhawGameTracker) window.zhawGameTracker.record("def", String(item.id), autoSt === "sicher");
   STATE.defStatus[item.id] = autoSt;
   DEF_RESULT = { pct, hits, miss, cls, retry: !firstTry };
   saveState();
@@ -3613,18 +3623,19 @@ function checkDefRev() {
   if (autoSt === "sicher") { cls = "fb-ok"; lbl = "Sicher ✅"; addXP(true, firstTry ? 20 : 0, "Definitions-Check (Umgekehrt)", { correctDelta: firstTry ? 1 : 0 }); }
   else if (autoSt === "unsicher") { cls = "fb-warn"; lbl = "Unsicher ⚠️"; const xp = firstTry ? 8 : 0; addXP(false, xp, "Definitions-Check (Umgekehrt · teilweise)", { allowPartial: xp > 0, correctDelta: 0 }); }
   else { addXP(false, 0); }
+  if (window.zhawGameTracker) window.zhawGameTracker.record("def", String(item.id), autoSt === "sicher");
   STATE.defStatus[item.id] = autoSt;
   DEF_RESULT = { cls, lbl, tipUsed: DEF_HINT && autoSt === "unsicher", retry: !firstTry };
   saveState();
   renderDefs();
 }
 
-function setDefStatus(id, val) { suppressFallbackXp(); STATE.defStatus[id] = val; saveState(); renderDefs(); }
+function setDefStatus(id, val) { suppressFallbackXp(); STATE.defStatus[id] = val; if (window.zhawGameTracker) window.zhawGameTracker.record("def", String(id), val === "sicher"); saveState(); renderDefs(); }
 function nextDef() { const l=getDefList(); if (STATE.defIdx < l.length - 1) { STATE.defIdx++; DEF_RESULT=null; DEF_HINT=false; DEF_INP=""; DEF_CLOZE_VALS=[]; saveState(); renderDefs(); } }
 function prevDef() { if (STATE.defIdx > 0) { STATE.defIdx--; DEF_RESULT=null; DEF_HINT=false; DEF_INP=""; DEF_CLOZE_VALS=[]; saveState(); renderDefs(); } }
 function resetDefs() {
-  if (!DEF_RESET_ARMED) { DEF_RESET_ARMED = true; renderDefs(); return; }
   xpGuard.resetScope("def");
+  if (window.zhawGameTracker) window.zhawGameTracker.reset("def");
   STATE.defStatus = {}; STATE.defIdx = 0; DEF_RESULT = null; DEF_RESET_ARMED = false; DEF_INP = ""; DEF_CLOZE_VALS = [];
   saveState(); renderDefs();
 }
@@ -3642,14 +3653,28 @@ function initConnect(deckKey) {
   if (deckKey !== CON_JUST_CHECKED_DECK) CON_JUST_CHECKED_DECK = null;
   CON_DECK = deckKey;
   const pairs = CONNECT_DECKS[deckKey].pairs;
-  CON_LEFT = pairs.map((p, i) => ({ id:i, txt:p[0] }));
-  CON_RIGHT = shuffle(pairs.map((p, i) => ({ id:i, txt:p[1] })));
+  const gt = window.zhawGameTracker;
+  const gid = "connect_" + deckKey;
+  let items = pairs.map((p, i) => ({ id: i, left: p[0], right: p[1] }));
+  if (gt && gt.getMode(gid) === "errors") {
+    const wSet = new Set(gt.getWrongIds(gid, items.map(x => String(x.id))));
+    items = items.filter(x => wSet.has(String(x.id)));
+  }
+  CON_LEFT = items.map(x => ({ id: x.id, txt: x.left }));
+  CON_RIGHT = shuffle(items.map(x => ({ id: x.id, txt: x.right })));
   CON_SEL = null; CON_PAIRS = {}; CON_CHECKED = false;
 }
 function initSort(deckKey) {
   if (deckKey !== SORT_JUST_CHECKED_DECK) SORT_JUST_CHECKED_DECK = null;
   SORT_DECK = deckKey;
-  SORT_POOL = shuffle(SORT_DECKS[deckKey].items.map((it, i) => ({ ...it, id:i })));
+  const gt = window.zhawGameTracker;
+  const gid = "sort_" + deckKey;
+  let items = SORT_DECKS[deckKey].items.map((it, i) => ({ ...it, id: i }));
+  if (gt && gt.getMode(gid) === "errors") {
+    const wSet = new Set(gt.getWrongIds(gid, items.map(x => String(x.id))));
+    items = items.filter(x => wSet.has(String(x.id)));
+  }
+  SORT_POOL = shuffle(items);
   SORT_PLACED = {}; SORT_SEL = null; SORT_CHECKED = false;
 }
 
@@ -3657,8 +3682,9 @@ function renderSys() {
   const el = document.getElementById("view-sys");
   const sameSub = el.dataset.sysSub === SYS_SUB;
   const prevWinY = sameSub ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
-  if (!CON_LEFT.length) initConnect(CON_DECK);
-  if (!SORT_POOL.length) initSort(SORT_DECK);
+  const gt = window.zhawGameTracker;
+  if (!CON_LEFT.length && !(gt && gt.getMode("connect_" + CON_DECK) === "errors")) initConnect(CON_DECK);
+  if (!SORT_POOL.length && !(gt && gt.getMode("sort_" + SORT_DECK) === "errors")) initSort(SORT_DECK);
 
   let content = "";
   if (SYS_SUB === "connect") content = renderConnectHtml();
@@ -3703,7 +3729,22 @@ function shuffleConnectDecks() {
 function renderConnectHtml() {
   const keys = getConnectKeys();
   const dIdx = keys.indexOf(CON_DECK);
-  return `
+  const gt = window.zhawGameTracker;
+  const gid = "connect_" + CON_DECK;
+  const allIds = CONNECT_DECKS[CON_DECK].pairs.map((_, i) => String(i));
+  const isErrMode = gt && gt.getMode(gid) === "errors";
+  if (gt) {
+    gt.register(gid, {
+      getAllIds: () => allIds,
+      onModeChange: () => { initConnect(CON_DECK); renderSys(); },
+      onReset: () => { CON_JUST_CHECKED_DECK = null; initConnect(CON_DECK); renderSys(); }
+    });
+  }
+  const mBar = gt ? gt.renderBar({ gameId: gid, allIds, allLabel: "Alle Paare" }) : "";
+  if (isErrMode && !CON_LEFT.length) {
+    return mBar + gt.renderErrDoneBanner({ gameId: gid, allIds });
+  }
+  return mBar + `
     <div class="card">
       ${window.zhawTaskNav({ prevClick: "stepConnectDeck(-1)", skipClick: "stepConnectDeck(1)", shuffleClick: "shuffleConnectDecks()", canPrev: dIdx > 0, canSkip: dIdx < keys.length - 1, canShuffle: keys.length > 1, label: `Deck ${dIdx + 1} / ${keys.length}` })}
       <div class="flex-between">
@@ -3741,6 +3782,7 @@ function renderConnectHtml() {
           }).join("")}
         </div>
       </div>
+      ${CON_CHECKED && isErrMode && gt ? `<div class="mt-2">${gt.renderErrDoneBanner({ gameId: gid, allIds })}</div>` : ""}
     </div>
   `;
 }
@@ -3776,7 +3818,11 @@ function checkConnect() {
   CON_CHECKED = true;
   const isImmediateRetry = CON_JUST_CHECKED_DECK === CON_DECK;
   let ok = 0;
-  CON_LEFT.forEach(l => { if (CON_PAIRS[l.id] === l.id) ok++; });
+  CON_LEFT.forEach(l => {
+    const isRight = CON_PAIRS[l.id] === l.id;
+    if (isRight) ok++;
+    if (window.zhawGameTracker) window.zhawGameTracker.record("connect_" + CON_DECK, String(l.id), isRight);
+  });
   const allOk = ok === CON_LEFT.length;
   const xp = isImmediateRetry ? 0 : (ok * 5 + (allOk ? 10 : 0));
   CON_JUST_CHECKED_DECK = allOk ? null : CON_DECK;
@@ -3807,8 +3853,23 @@ function renderSortHtml() {
   const keys = getSortKeys();
   const dIdx = keys.indexOf(SORT_DECK);
   const deck = SORT_DECKS[SORT_DECK];
+  const gt = window.zhawGameTracker;
+  const gid = "sort_" + SORT_DECK;
+  const allIds = deck.items.map((_, i) => String(i));
+  const isErrMode = gt && gt.getMode(gid) === "errors";
+  if (gt) {
+    gt.register(gid, {
+      getAllIds: () => allIds,
+      onModeChange: () => { initSort(SORT_DECK); renderSys(); },
+      onReset: () => { SORT_JUST_CHECKED_DECK = null; initSort(SORT_DECK); renderSys(); }
+    });
+  }
+  const mBar = gt ? gt.renderBar({ gameId: gid, allIds, allLabel: "Alle Begriffe" }) : "";
+  if (isErrMode && !SORT_POOL.length) {
+    return mBar + gt.renderErrDoneBanner({ gameId: gid, allIds });
+  }
   const unplaced = SORT_POOL.filter(it => SORT_PLACED[it.id] === undefined);
-  return `
+  return mBar + `
     <div class="card">
       ${window.zhawTaskNav({ prevClick: "stepSortDeck(-1)", skipClick: "stepSortDeck(1)", shuffleClick: "shuffleSortDecks()", canPrev: dIdx > 0, canSkip: dIdx < keys.length - 1, canShuffle: keys.length > 1, label: `Deck ${dIdx + 1} / ${keys.length}` })}
       <div class="flex-between">
@@ -3820,7 +3881,7 @@ function renderSortHtml() {
         </div>
         <div class="flex-row">
           <button class="primary sm" onclick="checkSort()">Zuordnung prüfen</button>
-          <button class="sm" onclick="initSort(SORT_DECK);renderSys()">Zurücksetzen</button>
+          <button class="sm" onclick="initSort(SORT_DECK);renderSys()">Neu mischen</button>
         </div>
       </div>
       <p class="muted mt-1">Ziehe Karten per Drag &amp; Drop in die Kategorien ODER klicke erst eine Karte und dann die Ziel-Box an.</p>
@@ -3828,7 +3889,7 @@ function renderSortHtml() {
         ${unplaced.length ? unplaced.map(it => `
           <div class="sort-item ${SORT_SEL===it.id?'selected':''}" draggable="true"
             ondragstart="SORT_SEL=${it.id}" onclick="SORT_SEL=${it.id};renderSys()">${esc(it.t)}</div>
-        `).join("") : '<span class="muted">Alle Karten zugeordnet – jetzt prüfen!</span>'}
+        `).join("") : (SORT_CHECKED && isErrMode && gt ? gt.renderErrDoneBanner({ gameId: gid, allIds }) : '<span class="muted">Alle Karten zugeordnet – jetzt prüfen!</span>')}
       </div>
       <div class="sort-buckets">
         ${deck.buckets.map((bName, bIdx) => {
@@ -3863,7 +3924,11 @@ function checkSort() {
   SORT_CHECKED = true;
   const isImmediateRetry = SORT_JUST_CHECKED_DECK === SORT_DECK;
   let ok = 0;
-  SORT_POOL.forEach(it => { if (SORT_PLACED[it.id] === it.b) ok++; });
+  SORT_POOL.forEach(it => {
+    const isRight = SORT_PLACED[it.id] === it.b;
+    if (isRight) ok++;
+    if (window.zhawGameTracker) window.zhawGameTracker.record("sort_" + SORT_DECK, String(it.id), isRight);
+  });
   const allOk = ok === SORT_POOL.length;
   const xp = isImmediateRetry ? 0 : (ok * 4 + (allOk ? 10 : 0));
   SORT_JUST_CHECKED_DECK = allOk ? null : SORT_DECK;
@@ -3872,40 +3937,71 @@ function checkSort() {
 }
 
 let MAT_ORDER = null;
-function getMatItem(idx) {
+function getMatList() {
   if (!Array.isArray(MAT_ORDER) || MAT_ORDER.length !== MATRIX_ITEMS.length) MAT_ORDER = MATRIX_ITEMS.map((_, i) => i);
-  return MATRIX_ITEMS[MAT_ORDER[idx]];
+  const full = MAT_ORDER.map(origIdx => ({ origIdx, item: MATRIX_ITEMS[origIdx] }));
+  const gt = window.zhawGameTracker;
+  const gid = "mat_" + MAT_LVL;
+  if (gt && gt.getMode(gid) === "errors") {
+    return gt.getActiveItems(gid, full, x => String(x.origIdx)).items;
+  }
+  return full;
+}
+function getMatEntry(idx) {
+  const list = getMatList();
+  return list[idx] || null;
 }
 function stepMatrix(delta) {
+  const list = getMatList();
   const next = MAT_IDX + delta;
-  if (next >= 0 && next < MATRIX_ITEMS.length) { MAT_IDX = next; MAT_FB = null; renderSys(); }
+  if (next >= 0 && next < list.length) { MAT_IDX = next; MAT_FB = null; renderSys(); }
 }
 function shuffleMatrix() {
   if (!Array.isArray(MAT_ORDER) || MAT_ORDER.length !== MATRIX_ITEMS.length) MAT_ORDER = MATRIX_ITEMS.map((_, i) => i);
-  const cur = MAT_ORDER[MAT_IDX];
+  const entry = getMatEntry(MAT_IDX);
+  const cur = entry ? entry.origIdx : MAT_ORDER[0];
   MAT_ORDER = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(MAT_ORDER.slice(), cur) : shuffle(MAT_ORDER);
   MAT_IDX = 0; MAT_FB = null; renderSys();
 }
 
 function renderMatrixHtml() {
-  const it = getMatItem(MAT_IDX);
+  const gt = window.zhawGameTracker;
+  const gid = "mat_" + MAT_LVL;
+  const allIds = MATRIX_ITEMS.map((_, i) => String(i));
+  const isErrMode = gt && gt.getMode(gid) === "errors";
+  if (gt) {
+    gt.register(gid, {
+      getAllIds: () => allIds,
+      onModeChange: () => { xpGuard.resetScope("mat:" + MAT_LVL); MAT_IDX = 0; MAT_FB = null; renderSys(); },
+      onReset: () => { xpGuard.resetScope("mat:" + MAT_LVL); MAT_IDX = 0; MAT_FB = null; renderSys(); }
+    });
+  }
+  const mBar = gt ? gt.renderBar({ gameId: gid, allIds, allLabel: "Alle Aufgaben" }) : "";
+  const list = getMatList();
+  const lvlBar = `
+    <div class="card" style="padding:0.7rem 1rem;margin-bottom:0.85rem;">
+      <div class="flex-row">
+        <button class="sm ${MAT_LVL==='easy'?'primary':''}" onclick="MAT_LVL='easy';MAT_IDX=0;MAT_FB=null;renderSys()">Leicht (Kachel)</button>
+        <button class="sm ${MAT_LVL==='mid'?'primary':''}" onclick="MAT_LVL='mid';MAT_IDX=0;MAT_FB=null;renderSys()">Mittel (Modell/Theorie)</button>
+        <button class="sm ${MAT_LVL==='hard'?'primary':''}" onclick="MAT_LVL='hard';MAT_IDX=0;MAT_FB=null;renderSys()">Schwer (3-Spalten-Matrix)</button>
+      </div>
+    </div>
+  `;
+  if (!list.length || MAT_IDX >= list.length) {
+    if (isErrMode && gt) return mBar + lvlBar + gt.renderErrDoneBanner({ gameId: gid, allIds });
+    MAT_IDX = 0;
+  }
+  const entry = list[MAT_IDX];
+  const it = entry.item;
   const easyOpts = [...new Set(MATRIX_ITEMS.map(x => x.easy))];
   const midOpts = [...new Set(MATRIX_ITEMS.map(x => x.mid))];
   const h0 = [...new Set(MATRIX_ITEMS.map(x => x.hard[0]))];
   const h1 = [...new Set(MATRIX_ITEMS.map(x => x.hard[1]))];
   const h2 = [...new Set(MATRIX_ITEMS.map(x => x.hard[2]))];
 
-  return `
+  return mBar + lvlBar + `
     <div class="card">
-      ${window.zhawTaskNav({ prevClick: "stepMatrix(-1)", skipClick: "stepMatrix(1)", shuffleClick: "shuffleMatrix()", canPrev: MAT_IDX > 0, canSkip: MAT_IDX < MATRIX_ITEMS.length - 1, canShuffle: MATRIX_ITEMS.length > 1, label: `${MAT_IDX+1} / ${MATRIX_ITEMS.length}` })}
-      <div class="flex-between">
-        <div class="flex-row">
-          <button class="sm ${MAT_LVL==='easy'?'primary':''}" onclick="MAT_LVL='easy';MAT_FB=null;renderSys()">Leicht (Kachel)</button>
-          <button class="sm ${MAT_LVL==='mid'?'primary':''}" onclick="MAT_LVL='mid';MAT_FB=null;renderSys()">Mittel (Modell/Theorie)</button>
-          <button class="sm ${MAT_LVL==='hard'?'primary':''}" onclick="MAT_LVL='hard';MAT_FB=null;renderSys()">Schwer (3-Spalten-Matrix)</button>
-        </div>
-        <span class="stat-pill">${MAT_IDX+1} / ${MATRIX_ITEMS.length}</span>
-      </div>
+      ${window.zhawTaskNav({ prevClick: "stepMatrix(-1)", skipClick: "stepMatrix(1)", shuffleClick: "shuffleMatrix()", canPrev: MAT_IDX > 0, canSkip: MAT_IDX < list.length - 1, canShuffle: list.length > 1, label: `${MAT_IDX+1} / ${list.length}` })}
       <div class="spick-box mt-2">
         <div class="muted">Fall-Baustein / Intervention:</div>
         <h3 style="margin:0.25rem 0 0 0;">${esc(it.el)}</h3>
@@ -3929,34 +4025,43 @@ function renderMatrixHtml() {
       `}
 
       ${MAT_FB ? `<div class="fb-box ${MAT_FB.cls}">${MAT_FB.html}</div>` : ""}
-      <div class="mt-2"><button class="sm" onclick="MAT_IDX=(MAT_IDX+1)%MATRIX_ITEMS.length;MAT_FB=null;renderSys()">Nächstes Beispiel →</button></div>
+      <div class="mt-2"><button class="sm" onclick="${isErrMode && MAT_IDX === list.length - 1 ? "MAT_IDX=getMatList().length;MAT_FB=null;renderSys()" : "MAT_IDX=(MAT_IDX+1)%getMatList().length;MAT_FB=null;renderSys()"}">${isErrMode && MAT_IDX === list.length - 1 ? "Fehler-Runde auswerten →" : "Nächstes Beispiel →"}</button></div>
     </div>
   `;
 }
 function checkMatrixEasy(val) {
   if (MAT_FB) return;
-  const it = getMatItem(MAT_IDX);
+  const entry = getMatEntry(MAT_IDX);
+  if (!entry) return;
+  const it = entry.item;
   const ok = val === it.easy;
-  const firstTry = xpGuard.claim("mat:easy", MAT_ORDER[MAT_IDX]);
+  if (window.zhawGameTracker) window.zhawGameTracker.record("mat_easy", String(entry.origIdx), ok);
+  const firstTry = xpGuard.claim("mat:easy", entry.origIdx);
   addXP(ok, (ok && firstTry) ? 10 : 0, "Matrix-Trainer Leicht", { correctDelta: (ok && firstTry) ? 1 : 0 });
   MAT_FB = { cls: ok?"fb-ok":"fb-bad", html: ok ? (firstTry ? "<strong>Richtig!</strong> (+10 XP)" : "<strong>Richtig!</strong> (Korrektur · 0 XP)") : `<strong>Lösung:</strong> ${esc(it.easy)}` };
   renderSys();
 }
 function checkMatrixMid(val) {
   if (MAT_FB) return;
-  const it = getMatItem(MAT_IDX);
+  const entry = getMatEntry(MAT_IDX);
+  if (!entry) return;
+  const it = entry.item;
   const ok = val === it.mid;
-  const firstTry = xpGuard.claim("mat:mid", MAT_ORDER[MAT_IDX]);
+  if (window.zhawGameTracker) window.zhawGameTracker.record("mat_mid", String(entry.origIdx), ok);
+  const firstTry = xpGuard.claim("mat:mid", entry.origIdx);
   addXP(ok, (ok && firstTry) ? 15 : 0, "Matrix-Trainer Mittel", { correctDelta: (ok && firstTry) ? 1 : 0 });
   MAT_FB = { cls: ok?"fb-ok":"fb-bad", html: ok ? (firstTry ? "<strong>Richtig!</strong> (+15 XP)" : "<strong>Richtig!</strong> (Korrektur · 0 XP)") : `<strong>Lösung:</strong> ${esc(it.mid)}` };
   renderSys();
 }
 function checkMatrixHard() {
   if (MAT_FB) return;
-  const it = getMatItem(MAT_IDX);
+  const entry = getMatEntry(MAT_IDX);
+  if (!entry) return;
+  const it = entry.item;
   const vals = [document.getElementById("mh0").value, document.getElementById("mh1").value, document.getElementById("mh2").value];
   const okCount = vals.filter((v,i)=>v===it.hard[i]).length;
-  const firstTry = xpGuard.claim("mat:hard", MAT_ORDER[MAT_IDX]);
+  if (window.zhawGameTracker) window.zhawGameTracker.record("mat_hard", String(entry.origIdx), okCount === 3);
+  const firstTry = xpGuard.claim("mat:hard", entry.origIdx);
   const xp = firstTry ? (okCount * 8 + (okCount === 3 ? 6 : 0)) : 0;
   addXP(okCount===3, xp, `3-Spalten-Matrix (${okCount}/3)`, { allowPartial: xp > 0, correctDelta: (okCount === 3 && firstTry) ? 1 : 0 });
   MAT_FB = {
@@ -3985,28 +4090,52 @@ function renderDuel() {
 }
 
 let DUEL_ORDER = null;
-function getDuelItem(idx) {
+function getDuelList() {
   if (!Array.isArray(DUEL_ORDER) || DUEL_ORDER.length !== DUEL_ITEMS.length) DUEL_ORDER = DUEL_ITEMS.map((_, i) => i);
-  return DUEL_ITEMS[DUEL_ORDER[idx]];
+  const full = DUEL_ORDER.map(origIdx => ({ origIdx, item: DUEL_ITEMS[origIdx] }));
+  const gt = window.zhawGameTracker;
+  if (gt && gt.getMode("duel") === "errors") {
+    return gt.getActiveItems("duel", full, x => String(x.origIdx)).items;
+  }
+  return full;
 }
 function stepDuel(delta) {
+  const list = getDuelList();
   const next = DUEL_IDX + delta;
-  if (next >= 0 && next < DUEL_ITEMS.length) { DUEL_IDX = next; DUEL_PICKED = null; DUEL_HINT = false; renderDuel(); }
+  if (next >= 0 && next < list.length) { DUEL_IDX = next; DUEL_PICKED = null; DUEL_HINT = false; renderDuel(); }
 }
 function shuffleDuels() {
   if (!Array.isArray(DUEL_ORDER) || DUEL_ORDER.length !== DUEL_ITEMS.length) DUEL_ORDER = DUEL_ITEMS.map((_, i) => i);
-  const cur = DUEL_ORDER[DUEL_IDX];
+  const list = getDuelList();
+  const cur = list[DUEL_IDX] ? list[DUEL_IDX].origIdx : DUEL_ORDER[0];
   DUEL_ORDER = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(DUEL_ORDER.slice(), cur) : shuffle(DUEL_ORDER);
   DUEL_IDX = 0; DUEL_PICKED = null; DUEL_HINT = false; renderDuel();
 }
 
 function renderDuelCard() {
-  const it = getDuelItem(DUEL_IDX);
-  return `
+  const gt = window.zhawGameTracker;
+  const allIds = DUEL_ITEMS.map((_, i) => String(i));
+  const isErrMode = gt && gt.getMode("duel") === "errors";
+  if (gt) {
+    gt.register("duel", {
+      getAllIds: () => allIds,
+      onModeChange: () => { xpGuard.resetScope("duel"); DUEL_IDX = 0; DUEL_PICKED = null; DUEL_HINT = false; renderDuel(); },
+      onReset: () => { xpGuard.resetScope("duel"); DUEL_IDX = 0; DUEL_PICKED = null; DUEL_HINT = false; renderDuel(); }
+    });
+  }
+  const mBar = gt ? gt.renderBar({ gameId: "duel", allIds, allLabel: "Alle Duelle" }) : "";
+  const list = getDuelList();
+  if (!list.length || DUEL_IDX >= list.length) {
+    if (isErrMode && gt) return mBar + gt.renderErrDoneBanner({ gameId: "duel", allIds });
+    DUEL_IDX = 0;
+  }
+  const entry = list[DUEL_IDX];
+  const it = entry.item;
+  return mBar + `
     <div class="card">
-      ${window.zhawTaskNav({ prevClick: "stepDuel(-1)", skipClick: "stepDuel(1)", shuffleClick: "shuffleDuels()", canPrev: DUEL_IDX > 0, canSkip: DUEL_IDX < DUEL_ITEMS.length - 1, canShuffle: DUEL_ITEMS.length > 1, label: `Duell ${DUEL_IDX+1} / ${DUEL_ITEMS.length}` })}
+      ${window.zhawTaskNav({ prevClick: "stepDuel(-1)", skipClick: "stepDuel(1)", shuffleClick: "shuffleDuels()", canPrev: DUEL_IDX > 0, canSkip: DUEL_IDX < list.length - 1, canShuffle: list.length > 1, label: `Duell ${DUEL_IDX+1} / ${list.length}` })}
       <div class="flex-between">
-        <span class="slot-badge">Duell ${DUEL_IDX+1} / ${DUEL_ITEMS.length}: ${esc(it.pair[0])} vs. ${esc(it.pair[1])}</span>
+        <span class="slot-badge">Duell ${DUEL_IDX+1} / ${list.length}: ${esc(it.pair[0])} vs. ${esc(it.pair[1])}</span>
         <button class="xs" onclick="DUEL_HINT=!DUEL_HINT;renderDuel()">Hinweis einblenden</button>
       </div>
       <p style="font-size:1.02rem; font-weight:600; margin:0.8rem 0;">${esc(it.q)}</p>
@@ -4028,8 +4157,8 @@ function renderDuelCard() {
         </div>
       ` : ""}
       <div class="flex-between mt-2" style="border-top:1px solid var(--border); padding-top:0.75rem;">
-        <span class="muted" style="font-size:0.85rem;">Frage ${DUEL_IDX+1} von ${DUEL_ITEMS.length}</span>
-        <button class="primary sm" onclick="DUEL_IDX=(DUEL_IDX+1)%DUEL_ITEMS.length;if(DUEL_IDX===0)xpGuard.resetScope('duel');DUEL_PICKED=null;DUEL_HINT=false;renderDuel()">Weiter →</button>
+        <span class="muted" style="font-size:0.85rem;">Frage ${DUEL_IDX+1} von ${list.length}</span>
+        <button class="primary sm" onclick="${isErrMode && DUEL_IDX === list.length - 1 ? "DUEL_IDX=getDuelList().length;DUEL_PICKED=null;DUEL_HINT=false;renderDuel()" : "DUEL_IDX=(DUEL_IDX+1)%getDuelList().length;if(DUEL_IDX===0)xpGuard.resetScope('duel');DUEL_PICKED=null;DUEL_HINT=false;renderDuel()"}">${isErrMode && DUEL_IDX === list.length - 1 ? "Fehler-Runde auswerten →" : "Weiter →"}</button>
       </div>
     </div>
   `;
@@ -4038,9 +4167,13 @@ function renderDuelCard() {
 let DUEL_EARNED_XP = 0;
 function pickDuel(i) {
   if (DUEL_PICKED !== null) return;
+  const list = getDuelList();
+  const entry = list[DUEL_IDX];
+  if (!entry) return;
   DUEL_PICKED = i;
-  const ok = i === getDuelItem(DUEL_IDX).ans;
-  const firstTry = xpGuard.claim("duel", DUEL_ORDER[DUEL_IDX]);
+  const ok = i === entry.item.ans;
+  if (window.zhawGameTracker) window.zhawGameTracker.record("duel", String(entry.origIdx), ok);
+  const firstTry = xpGuard.claim("duel", entry.origIdx);
   DUEL_EARNED_XP = (ok && firstTry) ? 15 : 0;
   addXP(ok, DUEL_EARNED_XP, "Abgrenzungs-Duell", { correctDelta: (ok && firstTry) ? 1 : 0 });
   renderDuel();
@@ -4050,7 +4183,11 @@ let FT_ORDER = null;
 function getFreetextList() {
   if (!Array.isArray(FT_ORDER) || FT_ORDER.length !== FREETEXT_RECOG.length) FT_ORDER = FREETEXT_RECOG.map((_, i) => i);
   const ordered = FT_ORDER.map(i => FREETEXT_RECOG[i]);
-  return FT_MODE === "rep" ? ordered.filter(x => STATE.ftStatus[x.id] !== "sicher") : ordered;
+  const gt = window.zhawGameTracker;
+  if (gt && gt.getMode("ft") === "errors") {
+    return gt.getActiveItems("ft", ordered, x => String(x.id)).items;
+  }
+  return ordered;
 }
 function shuffleFreetext() {
   const list = getFreetextList();
@@ -4066,26 +4203,33 @@ function shuffleFreetext() {
 }
 
 function renderFreetextCard() {
+  const gt = window.zhawGameTracker;
+  const allIds = FREETEXT_RECOG.map(x => String(x.id));
+  const isErrMode = gt && gt.getMode("ft") === "errors";
+  if (gt) {
+    gt.register("ft", {
+      getAllIds: () => allIds,
+      onModeChange: () => { xpGuard.resetScope("ft"); FT_IDX = 0; FT_RES = null; renderDuel(); },
+      onReset: () => { xpGuard.resetScope("ft"); STATE.ftStatus = {}; FT_IDX = 0; FT_RES = null; saveState(); renderDuel(); }
+    });
+  }
+  const mBar = gt ? gt.renderBar({ gameId: "ft", allIds, allLabel: "Alle Konzepte" }) : "";
   const list = getFreetextList();
-  if (!list.length) return `<div class="card"><p>Alle Freitext-Konzepte sind sicher!</p><button class="primary sm" onclick="xpGuard.resetScope('ft');FT_MODE='alle';renderDuel()">Alle anzeigen</button></div>`;
-  if (FT_IDX >= list.length) FT_IDX = 0;
+  if (!list.length || FT_IDX >= list.length) {
+    if (isErrMode && gt) return mBar + gt.renderErrDoneBanner({ gameId: "ft", allIds });
+    FT_IDX = 0;
+  }
   const it = list[FT_IDX];
-  return `
+  return mBar + `
     <div class="card">
       ${window.zhawTaskNav({ prevClick: "prevFreetext()", skipClick: "nextFreetext()", shuffleClick: "shuffleFreetext()", canPrev: FT_IDX > 0, canSkip: FT_IDX < list.length - 1, canShuffle: list.length > 1, label: `${FT_IDX+1} / ${list.length}` })}
-      <div class="flex-between">
-        <div class="flex-row">
-          <button class="xs ${FT_MODE==='alle'?'primary':''}" onclick="xpGuard.resetScope('ft');FT_MODE='alle';FT_IDX=0;FT_RES=null;renderDuel()">Alle</button>
-          <button class="xs ${FT_MODE==='rep'?'primary':''}" onclick="xpGuard.resetScope('ft');FT_MODE='rep';FT_IDX=0;FT_RES=null;renderDuel()">Nur Offene/Wiederholen</button>
-        </div>
-        <span class="stat-pill">${FT_IDX+1} / ${list.length}</span>
-      </div>
       <p style="font-size:1.02rem; font-weight:600; margin:0.8rem 0;">${esc(it.desc)}</p>
       <div class="flex-row">
         <input type="text" id="ft-in" ${FT_RES ? "disabled" : ""} placeholder="Gesuchtes KVT-Konzept eintippen..." style="flex:1; min-width:220px;" onkeydown="if(event.key==='Enter')checkFreetext()">
         <button class="primary" ${FT_RES ? "disabled" : ""} onclick="checkFreetext()">Prüfen</button>
       </div>
       ${FT_RES ? `<div class="fb-box ${FT_RES.ok?'fb-ok':'fb-bad'}"><strong>${FT_RES.ok ? (FT_RES.retry ? 'Richtig erkannt! (Korrektur · 0 XP)' : 'Richtig erkannt! (+20 XP)') : 'Lösung:'}</strong> ${esc(it.ans)}</div>` : ""}
+      ${FT_RES && isErrMode && FT_IDX === list.length - 1 ? `<div class="mt-2"><button class="primary sm" onclick="FT_IDX=getFreetextList().length;FT_RES=null;renderDuel()">Fehler-Runde auswerten →</button></div>` : ""}
     </div>
   `;
 }
@@ -4103,6 +4247,7 @@ function checkFreetext() {
   const it = list[FT_IDX];
   const val = norm(document.getElementById("ft-in").value);
   const ok = it.syns.some(s => val === norm(s) || levenshtein(val, norm(s)) <= 2);
+  if (window.zhawGameTracker) window.zhawGameTracker.record("ft", String(it.id), ok);
   const firstTry = xpGuard.claim("ft", it.id);
   STATE.ftStatus[it.id] = ok ? "sicher" : "wiederholen";
   addXP(ok, (ok && firstTry) ? 20 : 0, "Freitext-Erkennung", { correctDelta: (ok && firstTry) ? 1 : 0 });
@@ -4188,9 +4333,18 @@ const KACHEL_SLOT_KEYS = {
 };
 
 let CASE_ORDER = null;
-function getOrderedCase(pos) {
+function getCaseList() {
   if (!Array.isArray(CASE_ORDER) || CASE_ORDER.length !== CASES.length) CASE_ORDER = CASES.map((_, i) => i);
-  return CASES[CASE_ORDER[pos]];
+  const full = CASE_ORDER.map(ci => CASES[ci]);
+  const gt = window.zhawGameTracker;
+  if (gt && gt.getMode("cases") === "errors") {
+    return gt.getActiveItems("cases", full, c => String(c.id)).items;
+  }
+  return full;
+}
+function getOrderedCase(pos) {
+  const list = getCaseList();
+  return list[pos] || list[0] || CASES[0];
 }
 function shuffleCases() {
   if (!Array.isArray(CASE_ORDER) || CASE_ORDER.length !== CASES.length) CASE_ORDER = CASES.map((_, i) => i);
@@ -4201,8 +4355,28 @@ function shuffleCases() {
 
 function renderCases() {
   const el = document.getElementById("view-cases");
-  const idx = getActiveCaseIdx();
-  const c = getOrderedCase(idx);
+  const gt = window.zhawGameTracker;
+  const caseAllIds = CASES.map(c => String(c.id));
+  const isErrMode = gt && gt.getMode("cases") === "errors";
+  if (gt) {
+    gt.register("cases", {
+      getAllIds: () => caseAllIds,
+      onModeChange: () => { CASE_SIM_IDX = null; STATE.caseIdx = 0; resetCaseWork(); saveState(); renderCases(); },
+      onReset: () => { xpGuard.resetScope("case1"); xpGuard.resetScope("case2"); STATE.caseDone = {}; CASE_SIM_IDX = null; STATE.caseIdx = 0; resetCaseWork(); saveState(); renderCases(); }
+    });
+  }
+  const mBar = gt ? gt.renderBar({ gameId: "cases", allIds: caseAllIds, allLabel: `Alle ${CASES.length} Fälle` }) : "";
+  const list = getCaseList();
+  let idx = getActiveCaseIdx();
+  if (!list.length || idx >= list.length) {
+    if (isErrMode && gt) {
+      el.innerHTML = mBar + gt.renderErrDoneBanner({ gameId: "cases", allIds: caseAllIds });
+      return;
+    }
+    idx = 0;
+    if (CASE_SIM_IDX !== null) CASE_SIM_IDX = 0; else STATE.caseIdx = 0;
+  }
+  const c = list[idx];
   const curCaseKey = String(c.id);
   const sameCase = el.dataset.caseRenderedKey === curCaseKey;
   const prevWinY = sameCase ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
@@ -4210,18 +4384,18 @@ function renderCases() {
   const prevTextTop = prevTextEl ? prevTextEl.scrollTop : 0;
   const prevRightEl = sameCase ? el.querySelector(".case-kacheln-panel") : null;
   const prevRightTop = prevRightEl ? prevRightEl.scrollTop : 0;
-  const pctSeq = Math.round(((idx + (STATE.caseDone[c.id]?1:0)) / CASES.length) * 100);
+  const pctSeq = Math.round(((idx + (STATE.caseDone[c.id]?1:0)) / list.length) * 100);
   const stage2Done = CASE_CHECKED && c.transfer.every((_, qi) => CASE_STAGE2[qi] !== undefined);
   const filledKachelnCount = KACHELN.filter(k => (KACHEL_SLOT_KEYS[k.id] || []).some(sk => (CASE_TEXTS[sk] || "").trim().length > 0)).length;
 
-  el.innerHTML = `
-    ${window.zhawTaskNav({ prevClick: "stepCase(-1)", skipClick: "stepCase(1)", shuffleClick: "shuffleCases()", canPrev: idx > 0, canSkip: idx < CASES.length - 1, canShuffle: CASES.length > 1, label: `Fall ${idx+1} / ${CASES.length}` })}
+  el.innerHTML = mBar + `
+    ${window.zhawTaskNav({ prevClick: "stepCase(-1)", skipClick: "stepCase(1)", shuffleClick: "shuffleCases()", canPrev: idx > 0, canSkip: idx < list.length - 1, canShuffle: list.length > 1, label: `Fall ${idx+1} / ${list.length}` })}
     <div class="flex-between mb-1">
       <div class="flex-row" style="gap:0.5rem; align-items:center;">
         ${CASE_SIM_IDX!==null ? `<button class="xs" onclick="CASE_SIM_IDX=null;resetCaseWork();renderCases()">← Zurück zur Sequenz</button>` : ""}
-        <span class="slot-badge">Fall ${idx+1} / ${CASES.length}</span>
+        <span class="slot-badge">Fall ${idx+1} / ${list.length}</span>
         <select onchange="STATE.caseIdx=parseInt(this.value,10);resetCaseWork();renderCases()" style="font-size:0.86rem; padding:0.35rem 0.6rem;">
-          ${CASE_ORDER.map((ci, i) => `<option value="${i}" ${i===idx?'selected':''}>${esc(CASES[ci].title)}</option>`).join("")}
+          ${list.map((cs, i) => `<option value="${i}" ${i===idx?'selected':''}>${esc(cs.title)}</option>`).join("")}
         </select>
         <span class="muted" style="font-size:0.82rem;">${esc(c.tag)}</span>
       </div>
@@ -4432,6 +4606,7 @@ function checkFullCase() {
   });
   const totalPct = Math.round(sum / KACHELN.length);
   CASE_CHECKED = true;
+  if (window.zhawGameTracker) window.zhawGameTracker.record("cases", String(c.id), totalPct >= 60);
   const firstTry = xpGuard.claim("case1", c.id);
   const newlyDone = !STATE.caseDone[c.id];
   STATE.caseDone[c.id] = { pct: totalPct, date: new Date().toLocaleDateString("de-CH") };
@@ -4458,9 +4633,10 @@ function answerCaseStage2(qi, oi) {
 }
 
 function stepCase(delta) {
+  const list = getCaseList();
   const cur = getActiveCaseIdx();
   const next = cur + delta;
-  if (next < 0 || next >= CASES.length) return;
+  if (next < 0 || next >= list.length) return;
   if (CASE_SIM_IDX !== null) CASE_SIM_IDX = next;
   else STATE.caseIdx = next;
   resetCaseWork();
@@ -4470,8 +4646,16 @@ function stepCase(delta) {
 }
 
 function advanceCase() {
-  if (CASE_SIM_IDX !== null) CASE_SIM_IDX = (CASE_SIM_IDX + 1) % CASES.length;
-  else STATE.caseIdx = (STATE.caseIdx + 1) % CASES.length;
+  const list = getCaseList();
+  const gt = window.zhawGameTracker;
+  const isErr = gt && gt.getMode("cases") === "errors";
+  if (isErr) {
+    if (CASE_SIM_IDX !== null) CASE_SIM_IDX += 1;
+    else STATE.caseIdx += 1;
+  } else {
+    if (CASE_SIM_IDX !== null) CASE_SIM_IDX = (CASE_SIM_IDX + 1) % list.length;
+    else STATE.caseIdx = (STATE.caseIdx + 1) % list.length;
+  }
   resetCaseWork();
   saveState();
   renderCases();
@@ -4506,32 +4690,58 @@ function renderSprint() {
 }
 
 let SPR_ORDER = null;
-function getSprintItem(idx) {
+function getSprintList() {
   if (!Array.isArray(SPR_ORDER) || SPR_ORDER.length !== SPRINT_DECK.length) SPR_ORDER = SPRINT_DECK.map((_, i) => i);
-  return SPRINT_DECK[SPR_ORDER[idx]];
+  const full = SPR_ORDER.map(origIdx => ({ origIdx, item: SPRINT_DECK[origIdx] }));
+  const gt = window.zhawGameTracker;
+  if (gt && gt.getMode("sprint") === "errors") {
+    return gt.getActiveItems("sprint", full, x => String(x.origIdx)).items;
+  }
+  return full;
+}
+function getSprintItem(idx) {
+  const list = getSprintList();
+  return list[idx] ? list[idx].item : null;
 }
 function stepSprint(delta) {
+  const list = getSprintList();
   const next = SPR_IDX + delta;
-  if (next >= 0 && next < SPRINT_DECK.length) { SPR_IDX = next; SPR_PICKED = null; SPR_HINT = false; renderSprint(); }
+  if (next >= 0 && next < list.length) { SPR_IDX = next; SPR_PICKED = null; SPR_HINT = false; renderSprint(); }
 }
 function shuffleSprint() {
   xpGuard.resetScope("sprint");
   if (!Array.isArray(SPR_ORDER) || SPR_ORDER.length !== SPRINT_DECK.length) SPR_ORDER = SPRINT_DECK.map((_, i) => i);
-  const cur = SPR_ORDER[SPR_IDX];
+  const list = getSprintList();
+  const cur = list[SPR_IDX] ? list[SPR_IDX].origIdx : SPR_ORDER[0];
   SPR_ORDER = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(SPR_ORDER.slice(), cur) : shuffle(SPR_ORDER);
   SPR_IDX = 0; SPR_PICKED = null; SPR_HINT = false; SPR_ERRORS = []; renderSprint();
 }
 
 function renderSprintDeckHtml() {
-  const it = getSprintItem(SPR_IDX);
-  return `
+  const gt = window.zhawGameTracker;
+  const allIds = SPRINT_DECK.map((_, i) => String(i));
+  const isErrMode = gt && gt.getMode("sprint") === "errors";
+  if (gt) {
+    gt.register("sprint", {
+      getAllIds: () => allIds,
+      onModeChange: () => { xpGuard.resetScope("sprint"); SPR_IDX = 0; SPR_PICKED = null; SPR_HINT = false; renderSprint(); },
+      onReset: () => { xpGuard.resetScope("sprint"); SPR_IDX = 0; SPR_PICKED = null; SPR_HINT = false; SPR_ERRORS = []; renderSprint(); }
+    });
+  }
+  const mBar = gt ? gt.renderBar({ gameId: "sprint", allIds, allLabel: "Alle Fragen" }) : "";
+  const list = getSprintList();
+  if (!list.length || SPR_IDX >= list.length) {
+    if (isErrMode && gt) return mBar + gt.renderErrDoneBanner({ gameId: "sprint", allIds });
+    SPR_IDX = 0;
+  }
+  const it = list[SPR_IDX].item;
+  return mBar + `
     <div class="card">
-      ${window.zhawTaskNav({ prevClick: "stepSprint(-1)", skipClick: "stepSprint(1)", shuffleClick: "shuffleSprint()", canPrev: SPR_IDX > 0, canSkip: SPR_IDX < SPRINT_DECK.length - 1, canShuffle: SPRINT_DECK.length > 1, label: `Sprint ${SPR_IDX+1} / ${SPRINT_DECK.length}` })}
+      ${window.zhawTaskNav({ prevClick: "stepSprint(-1)", skipClick: "stepSprint(1)", shuffleClick: "shuffleSprint()", canPrev: SPR_IDX > 0, canSkip: SPR_IDX < list.length - 1, canShuffle: list.length > 1, label: `Sprint ${SPR_IDX+1} / ${list.length}` })}
       <div class="flex-between">
-        <span class="slot-badge">Sprint ${SPR_IDX+1} / ${SPRINT_DECK.length} · Tasten 1-4 nutzbar</span>
+        <span class="slot-badge">Sprint ${SPR_IDX+1} / ${list.length} · Tasten 1-4 nutzbar</span>
         <div class="flex-row">
           <button class="xs" onclick="SPR_HINT=!SPR_HINT;renderSprint()">Hinweis</button>
-          ${SPR_ERRORS.length ? `<button class="xs amber" onclick="SPR_IDX=SPR_ERRORS.shift();SPR_PICKED=null;SPR_HINT=false;renderSprint()">Fehler wiederholen (${SPR_ERRORS.length})</button>` : ""}
         </div>
       </div>
       <h2 style="margin:0.8rem 0;">${esc(it.q)}</h2>
@@ -4544,8 +4754,8 @@ function renderSprintDeckHtml() {
         }).join("")}
       </div>
       <div class="flex-between mt-2" style="border-top:1px solid var(--border); padding-top:0.75rem;">
-        <span class="muted" style="font-size:0.85rem;">Karte ${SPR_IDX+1} von ${SPRINT_DECK.length}</span>
-        <button class="primary sm" onclick="SPR_IDX=(SPR_IDX+1)%SPRINT_DECK.length;if(SPR_IDX===0)xpGuard.resetScope('sprint');SPR_PICKED=null;SPR_HINT=false;renderSprint()">Weiter →</button>
+        <span class="muted" style="font-size:0.85rem;">Karte ${SPR_IDX+1} von ${list.length}</span>
+        <button class="primary sm" onclick="${isErrMode && SPR_IDX === list.length - 1 ? "SPR_IDX=getSprintList().length;SPR_PICKED=null;SPR_HINT=false;renderSprint()" : "SPR_IDX=(SPR_IDX+1)%getSprintList().length;if(SPR_IDX===0)xpGuard.resetScope('sprint');SPR_PICKED=null;SPR_HINT=false;renderSprint()"}">${isErrMode && SPR_IDX === list.length - 1 ? "Fehler-Runde auswerten →" : "Weiter →"}</button>
       </div>
     </div>
   `;
@@ -4553,10 +4763,14 @@ function renderSprintDeckHtml() {
 
 function pickSprint(i) {
   if (SPR_PICKED !== null) return;
-  const it = getSprintItem(SPR_IDX);
+  const list = getSprintList();
+  const entry = list[SPR_IDX];
+  if (!entry) return;
+  const it = entry.item;
   SPR_PICKED = i;
   const ok = i === it.ans;
-  const firstTry = xpGuard.claim("sprint", SPR_ORDER[SPR_IDX]);
+  if (window.zhawGameTracker) window.zhawGameTracker.record("sprint", String(entry.origIdx), ok);
+  const firstTry = xpGuard.claim("sprint", entry.origIdx);
   if (!ok && !SPR_ERRORS.includes(SPR_IDX)) SPR_ERRORS.push(SPR_IDX);
   addXP(ok, (ok && firstTry) ? 12 : 0, "Voll-Deck-Sprint", { correctDelta: (ok && firstTry) ? 1 : 0 });
   renderSprint();
@@ -4582,8 +4796,9 @@ function build30ExamPool() {
 
 function init30Exam() {
   xpGuard.resetScope("exam30");
+  if (window.zhawGameTracker) window.zhawGameTracker.reset("exam30");
   STATE.activeExam = {
-    qs: build30ExamPool(), idx: 0, answers: {}, hints: 0, showHint: false, sec: 0, done: false, shuffledOpts: {}
+    qs: build30ExamPool(), idx: 0, answers: {}, hints: 0, showHint: false, sec: 0, done: false, shuffledOpts: {}, errQueue: null
   };
   saveState();
   startExamTimer();
@@ -4602,28 +4817,51 @@ function startExamTimer() {
 }
 
 let CMP_ORDER = null;
-function getCompareItem(idx) {
+function getCompareList() {
   if (!Array.isArray(CMP_ORDER) || CMP_ORDER.length !== COMPARE_CARDS.length) CMP_ORDER = COMPARE_CARDS.map((_, i) => i);
-  return COMPARE_CARDS[CMP_ORDER[idx]];
+  const full = CMP_ORDER.map(origIdx => ({ origIdx, item: COMPARE_CARDS[origIdx] }));
+  const gt = window.zhawGameTracker;
+  if (gt && gt.getMode("compare") === "errors") {
+    return gt.getActiveItems("compare", full, x => String(x.origIdx)).items;
+  }
+  return full;
 }
 function stepCompare(delta) {
+  const list = getCompareList();
   const next = CMP_IDX + delta;
-  if (next >= 0 && next < COMPARE_CARDS.length) { CMP_IDX = next; CMP_PICKED = null; renderSprint(); }
+  if (next >= 0 && next < list.length) { CMP_IDX = next; CMP_PICKED = null; renderSprint(); }
 }
 function shuffleCompare() {
   if (!Array.isArray(CMP_ORDER) || CMP_ORDER.length !== COMPARE_CARDS.length) CMP_ORDER = COMPARE_CARDS.map((_, i) => i);
-  const cur = CMP_ORDER[CMP_IDX];
+  const list = getCompareList();
+  const cur = list[CMP_IDX] ? list[CMP_IDX].origIdx : CMP_ORDER[0];
   CMP_ORDER = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(CMP_ORDER.slice(), cur) : shuffle(CMP_ORDER);
   CMP_IDX = 0; CMP_PICKED = null; renderSprint();
 }
 
 function renderCompareHtml() {
-  const c = getCompareItem(CMP_IDX);
-  return `
+  const gt = window.zhawGameTracker;
+  const allIds = COMPARE_CARDS.map((_, i) => String(i));
+  const isErrMode = gt && gt.getMode("compare") === "errors";
+  if (gt) {
+    gt.register("compare", {
+      getAllIds: () => allIds,
+      onModeChange: () => { xpGuard.resetScope("cmp"); CMP_IDX = 0; CMP_PICKED = null; renderSprint(); },
+      onReset: () => { xpGuard.resetScope("cmp"); CMP_IDX = 0; CMP_PICKED = null; renderSprint(); }
+    });
+  }
+  const mBar = gt ? gt.renderBar({ gameId: "compare", allIds, allLabel: "Alle Vergleiche" }) : "";
+  const list = getCompareList();
+  if (!list.length || CMP_IDX >= list.length) {
+    if (isErrMode && gt) return mBar + gt.renderErrDoneBanner({ gameId: "compare", allIds });
+    CMP_IDX = 0;
+  }
+  const c = list[CMP_IDX].item;
+  return mBar + `
     <div class="card">
-      ${window.zhawTaskNav({ prevClick: "stepCompare(-1)", skipClick: "stepCompare(1)", shuffleClick: "shuffleCompare()", canPrev: CMP_IDX > 0, canSkip: CMP_IDX < COMPARE_CARDS.length - 1, canShuffle: COMPARE_CARDS.length > 1, label: `Vergleich ${CMP_IDX+1} / ${COMPARE_CARDS.length}` })}
+      ${window.zhawTaskNav({ prevClick: "stepCompare(-1)", skipClick: "stepCompare(1)", shuffleClick: "shuffleCompare()", canPrev: CMP_IDX > 0, canSkip: CMP_IDX < list.length - 1, canShuffle: list.length > 1, label: `Vergleich ${CMP_IDX+1} / ${list.length}` })}
       <div class="flex-between">
-        <span class="slot-badge">Vergleich ${CMP_IDX+1} / ${COMPARE_CARDS.length}: ${esc(c.title)}</span>
+        <span class="slot-badge">Vergleich ${CMP_IDX+1} / ${list.length}: ${esc(c.title)}</span>
       </div>
       <p style="font-weight:600; margin:0.75rem 0;">Quick-Check (ohne Spoiler): ${esc(c.q)}</p>
       <div class="choice-grid">
@@ -4638,6 +4876,7 @@ function renderCompareHtml() {
           <div class="compare-col"><strong>${esc(c.leftTitle)}</strong><ul>${c.left.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
           <div class="compare-col"><strong>${esc(c.rightTitle)}</strong><ul>${c.right.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
         </div>
+        ${isErrMode && CMP_IDX === list.length - 1 ? `<div class="mt-2"><button class="primary sm" onclick="CMP_IDX=getCompareList().length;CMP_PICKED=null;renderSprint()">Fehler-Runde auswerten →</button></div>` : ""}
       ` : `<p class="muted mt-1">Beantworte zuerst die Frage, um die Gegenüberstellung freizuschalten.</p>`}
     </div>
   `;
@@ -4645,16 +4884,30 @@ function renderCompareHtml() {
 
 function pickCompare(i) {
   if (CMP_PICKED !== null) return;
-  const c = getCompareItem(CMP_IDX);
+  const list = getCompareList();
+  const entry = list[CMP_IDX];
+  if (!entry) return;
+  const c = entry.item;
   CMP_PICKED = i;
   const ok = i === c.ans;
-  const firstTry = xpGuard.claim("cmp", CMP_ORDER[CMP_IDX]);
+  if (window.zhawGameTracker) window.zhawGameTracker.record("compare", String(entry.origIdx), ok);
+  const firstTry = xpGuard.claim("cmp", entry.origIdx);
   addXP(ok, (ok && firstTry) ? 15 : 0, "Vergleichskarte", { correctDelta: (ok && firstTry) ? 1 : 0 });
   renderSprint();
 }
 
+function getExam30ActiveIndices(ex) {
+  if (!ex || !ex.qs) return [];
+  const gt = window.zhawGameTracker;
+  if (gt && gt.getMode("exam30") === "errors" && Array.isArray(ex.errQueue)) {
+    return ex.errQueue;
+  }
+  return ex.qs.map((_, i) => i);
+}
+
 function renderExam30Html() {
   const ex = STATE.activeExam;
+  const gt = window.zhawGameTracker;
   let histHtml = "";
   if (STATE.examHistory.length) {
     histHtml = `
@@ -4686,7 +4939,29 @@ function renderExam30Html() {
     `;
   }
 
-  if (ex.done) {
+  const exAllIds = ex.qs.map((_, i) => String(i));
+  const isErrMode = gt && gt.getMode("exam30") === "errors";
+  if (gt) {
+    gt.register("exam30", {
+      getAllIds: () => exAllIds,
+      onModeChange: (mode) => {
+        if (mode === "errors") {
+          const w = gt.getWrongIds("exam30", exAllIds).map(Number);
+          ex.errQueue = shuffle(w);
+          w.forEach(qi => { delete ex.answers[qi]; });
+          ex.idx = 0; ex.done = false; ex.showHint = false;
+        } else {
+          ex.errQueue = null;
+          ex.idx = 0; ex.showHint = false;
+        }
+        saveState(); renderSprint();
+      },
+      onReset: () => init30Exam()
+    });
+  }
+  const mBar = gt ? gt.renderBar({ gameId: "exam30", allIds: exAllIds, allLabel: `Alle ${ex.qs.length} Aufgaben` }) : "";
+
+  if (ex.done && !isErrMode) {
     const byK = {};
     KACHELN.forEach(k => byK[k.id] = { ok:0, tot:0 });
     let right = 0;
@@ -4704,7 +4979,7 @@ function renderExam30Html() {
       }
     });
 
-    return `
+    return mBar + `
       <div class="card">
         <div class="flex-between">
           <h2 style="margin:0;">Sum-Up: ${right} / ${ex.qs.length} richtig (${pct}%)</h2>
@@ -4729,27 +5004,33 @@ function renderExam30Html() {
     `;
   }
 
-  const q = ex.qs[ex.idx];
-  const pk = ex.answers[ex.idx];
+  const activeIndices = getExam30ActiveIndices(ex);
+  if (!activeIndices.length || ex.idx >= activeIndices.length) {
+    if (isErrMode && gt) return mBar + gt.renderErrDoneBanner({ gameId: "exam30", allIds: exAllIds }) + histHtml;
+    ex.idx = 0;
+  }
+  const realIdx = activeIndices[ex.idx];
+  const q = ex.qs[realIdx];
+  const pk = ex.answers[realIdx];
   const kObj = KACHELN.find(k => k.id === q.k);
   if (!ex.shuffledOpts) ex.shuffledOpts = {};
-  if (!ex.shuffledOpts[ex.idx]) {
-    ex.shuffledOpts[ex.idx] = shuffle(q.opts.map((txt, i) => ({ text: txt, isCorrect: i === q.ans })));
+  if (!ex.shuffledOpts[realIdx]) {
+    ex.shuffledOpts[realIdx] = shuffle(q.opts.map((txt, i) => ({ text: txt, isCorrect: i === q.ans })));
     saveState();
   }
-  const curOpts = ex.shuffledOpts[ex.idx];
+  const curOpts = ex.shuffledOpts[realIdx];
 
-  return `
+  return mBar + `
     <div class="card">
-      ${window.zhawTaskNav({ prevClick: "stepExam30(-1)", skipClick: "stepExam30(1)", shuffleClick: "shuffleExam30()", canPrev: ex.idx > 0, canSkip: ex.idx < ex.qs.length - 1, canShuffle: ex.qs.length > 1, label: `Aufgabe ${ex.idx+1} / ${ex.qs.length}` })}
+      ${window.zhawTaskNav({ prevClick: "stepExam30(-1)", skipClick: "stepExam30(1)", shuffleClick: "shuffleExam30()", canPrev: ex.idx > 0, canSkip: ex.idx < activeIndices.length - 1, canShuffle: activeIndices.length > 1, label: `Aufgabe ${ex.idx+1} / ${activeIndices.length}` })}
       <div class="flex-between">
-        <span class="slot-badge">Aufgabe ${ex.idx+1} / ${ex.qs.length} · ${esc(q.type)} (Kachel ${kObj.num})</span>
+        <span class="slot-badge">Aufgabe ${ex.idx+1} / ${activeIndices.length} · ${esc(q.type)} (Kachel ${kObj.num})</span>
         <div class="flex-row">
           <span class="stat-pill" id="exam-timer">${fmtTime(ex.sec)}</span>
           <button class="xs" onclick="useExamHint()">Hinweis (${ex.hints})</button>
         </div>
       </div>
-      <div class="progress-bar mt-1"><div class="progress-fill" style="width:${Math.round((ex.idx+1)/ex.qs.length*100)}%"></div></div>
+      <div class="progress-bar mt-1"><div class="progress-fill" style="width:${Math.round((ex.idx+1)/activeIndices.length*100)}%"></div></div>
       <h3 style="margin:0.85rem 0;">${esc(q.q)}</h3>
       ${ex.showHint ? `<div class="hint-box mb-1">${esc(q.hint)}</div>` : ""}
       <div class="choice-grid">
@@ -4761,7 +5042,7 @@ function renderExam30Html() {
       </div>
       <div class="flex-between mt-2">
         <button class="danger sm" onclick="STATE.activeExam=null;saveState();renderSprint()">Prüfung abbrechen</button>
-        ${pk !== undefined ? `<button class="primary" onclick="nextExam30()">${ex.idx < ex.qs.length-1 ? 'Nächste Aufgabe →' : 'Auswertung anzeigen'}</button>` : ""}
+        ${pk !== undefined ? `<button class="primary" onclick="nextExam30()">${ex.idx < activeIndices.length-1 ? 'Nächste Aufgabe →' : (isErrMode ? 'Fehler-Runde auswerten' : 'Auswertung anzeigen')}</button>` : ""}
       </div>
     </div>
   `;
@@ -4770,14 +5051,21 @@ function renderExam30Html() {
 function stepExam30(delta) {
   const ex = STATE.activeExam;
   if (!ex) return;
+  const activeIndices = getExam30ActiveIndices(ex);
   const next = ex.idx + delta;
-  if (next >= 0 && next < ex.qs.length) {
+  if (next >= 0 && next < activeIndices.length) {
     ex.idx = next; ex.showHint = false; saveState(); renderSprint();
   }
 }
 function shuffleExam30() {
   const ex = STATE.activeExam;
   if (!ex || !ex.qs || ex.qs.length <= 1) return;
+  const gt = window.zhawGameTracker;
+  if (gt && gt.getMode("exam30") === "errors" && Array.isArray(ex.errQueue)) {
+    const cur = ex.errQueue[ex.idx];
+    ex.errQueue = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(ex.errQueue.slice(), cur) : shuffle(ex.errQueue);
+    ex.idx = 0; ex.showHint = false; saveState(); renderSprint(); return;
+  }
   const bundled = ex.qs.map((q, i) => ({ q, ans: ex.answers[i], opts: ex.shuffledOpts ? ex.shuffledOpts[i] : undefined }));
   const cur = bundled[ex.idx];
   const nextBundled = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(bundled.slice(), cur) : shuffle(bundled);
@@ -4798,23 +5086,35 @@ function useExamHint() {
 }
 function answerExam30(i) {
   const ex = STATE.activeExam;
-  if (!ex || ex.answers[ex.idx] !== undefined) return;
-  ex.answers[ex.idx] = i;
-  const curOpts = ex.shuffledOpts[ex.idx];
+  if (!ex) return;
+  const activeIndices = getExam30ActiveIndices(ex);
+  const realIdx = activeIndices[ex.idx];
+  if (realIdx === undefined || ex.answers[realIdx] !== undefined) return;
+  ex.answers[realIdx] = i;
+  const curOpts = ex.shuffledOpts[realIdx];
   const ok = Boolean(curOpts && curOpts[i] && curOpts[i].isCorrect);
-  const firstTry = xpGuard.claim("exam30", ex.qs[ex.idx].q);
+  if (window.zhawGameTracker) window.zhawGameTracker.record("exam30", String(realIdx), ok);
+  const firstTry = xpGuard.claim("exam30", ex.qs[realIdx].q);
   addXP(ok, (ok && firstTry) ? 15 : 0, "30er-Prüfung", { correctDelta: (ok && firstTry) ? 1 : 0 });
   saveState();
   renderSprint();
 }
 function nextExam30() {
   const ex = STATE.activeExam;
-  if (ex.idx < ex.qs.length - 1) {
+  const activeIndices = getExam30ActiveIndices(ex);
+  const gt = window.zhawGameTracker;
+  const isErrMode = gt && gt.getMode("exam30") === "errors";
+  if (ex.idx < activeIndices.length - 1) {
     ex.idx++; ex.showHint = false; saveState(); renderSprint();
+  } else if (isErrMode) {
+    ex.idx = activeIndices.length; ex.showHint = false; saveState(); renderSprint();
   } else {
     ex.done = true;
     let right = 0;
-    ex.qs.forEach((q, i) => { if (ex.answers[i] === q.ans) right++; });
+    ex.qs.forEach((q, i) => {
+      const curOpts = ex.shuffledOpts[i];
+      if (curOpts && curOpts[ex.answers[i]]?.isCorrect) right++;
+    });
     const pct = Math.round(right / ex.qs.length * 100);
     const bonusXp = Math.max(30, Math.min(120, Math.round(30 + pct * 0.9)));
     STATE.xp += bonusXp;
@@ -4836,9 +5136,12 @@ document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
   const n = parseInt(e.key, 10);
   if (n >= 1 && n <= 4 && CURRENT_VIEW === "sprint") {
-    if (SPRINT_SUB === "sprint" && SPR_PICKED === null && SPRINT_DECK[SPR_IDX].opts[n-1]) pickSprint(n-1);
-    if (SPRINT_SUB === "exam30" && STATE.activeExam && !STATE.activeExam.done && STATE.activeExam.answers[STATE.activeExam.idx] === undefined) {
-      if (STATE.activeExam.qs[STATE.activeExam.idx].opts[n-1]) answerExam30(n-1);
+    const curSp = getSprintItem(SPR_IDX);
+    if (SPRINT_SUB === "sprint" && SPR_PICKED === null && curSp && curSp.opts[n-1]) pickSprint(n-1);
+    if (SPRINT_SUB === "exam30" && STATE.activeExam && !STATE.activeExam.done) {
+      const act = getExam30ActiveIndices(STATE.activeExam);
+      const rIdx = act[STATE.activeExam.idx];
+      if (rIdx !== undefined && STATE.activeExam.answers[rIdx] === undefined && STATE.activeExam.qs[rIdx].opts[n-1]) answerExam30(n-1);
     }
   }
 });

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=20" data-module="freuddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=21" data-module="freuddle"></script>
 <script>
   try {
     let _fetch = window.fetch;
@@ -3340,7 +3340,46 @@ function buildCCQueue(mode) {
   return shuffle(pool);
 }
 
+function getCCAllIds() {
+  return CONCEPTS.map(c => c.id);
+}
+
+function updateCCMasteryBar() {
+  const slot = document.getElementById('cc-mastery-bar');
+  if (slot && window.zhawGameTracker) {
+    slot.innerHTML = window.zhawGameTracker.renderBar({ gameId: 'cc', allIds: getCCAllIds(), allLabel: `Alle Konzepte (${CONCEPTS.length})` });
+  }
+}
+
+function registerCCTracker() {
+  if (!window.zhawGameTracker) return;
+  window.zhawGameTracker.register('cc', {
+    getAllIds: getCCAllIds,
+    onModeChange: (mode) => {
+      xpGuard.resetScope('cc');
+      if (mode === 'errors') {
+        const active = window.zhawGameTracker.getActiveItems('cc', CONCEPTS, c => c.id);
+        state.ccQueue = active.items.map(c => c.id);
+      } else {
+        state.ccQueue = buildCCQueue(state.ccMode || 'all');
+      }
+      state.ccIndex = 0;
+      saveState();
+      renderConceptCheck();
+    },
+    onReset: () => {
+      xpGuard.resetScope('cc');
+      state.ccMode = 'all';
+      state.ccQueue = buildCCQueue('all');
+      state.ccIndex = 0;
+      saveState();
+      renderConceptCheck();
+    }
+  });
+}
+
 function ensureCCQueue() {
+  if (window.zhawGameTracker && window.zhawGameTracker.getMode('cc') === 'errors') return;
   if (!state.ccQueue || state.ccQueue.length === 0) {
     state.ccQueue = buildCCQueue(state.ccMode || 'all');
     state.ccIndex = 0;
@@ -3349,6 +3388,7 @@ function ensureCCQueue() {
 }
 
 function changeCCMode() {
+  if (window.zhawGameTracker) window.zhawGameTracker.setMode('cc', 'all', getCCAllIds());
   xpGuard.resetScope('cc');
   state.ccMode = document.getElementById('cc-mode').value;
   state.ccQueue = buildCCQueue(state.ccMode);
@@ -3358,9 +3398,10 @@ function changeCCMode() {
 }
 
 function resetCC() {
-  if (!confirm('Aktuelle Konzept-Check-Runde neu mischen und von vorne starten?')) return;
+  if (window.zhawGameTracker) window.zhawGameTracker.reset('cc');
   xpGuard.resetScope('cc');
-  state.ccQueue = buildCCQueue(state.ccMode || 'all');
+  state.ccMode = 'all';
+  state.ccQueue = buildCCQueue('all');
   state.ccIndex = 0;
   saveState();
   renderConceptCheck();
@@ -3443,18 +3484,30 @@ function toggleCCClozeHint(cid) {
 }
 
 function renderConceptCheck() {
+  registerCCTracker();
+  const gt = window.zhawGameTracker;
+  const allCCIds = getCCAllIds();
+  const isErrMode = Boolean(gt && gt.getMode('cc') === 'errors');
   document.getElementById('cc-mode').value = state.ccMode || 'all';
   if (!state.ccDir) state.ccDir = 'fwd';
   const isRev = state.ccDir === 'rev';
   const isCloze = state.ccDir === 'cloze';
-  ensureCCQueue();
+  if (isErrMode) {
+    const active = gt.getActiveItems('cc', CONCEPTS, c => c.id);
+    if (!state.ccQueue || state.ccQueue.length === 0) {
+      state.ccQueue = active.items.map(c => c.id);
+    }
+  } else {
+    ensureCCQueue();
+  }
   const body = document.getElementById('cc-body');
   ccRevTipUsed = false;
   ccClozeVals = [];
   ccClozeSpec = null;
   ccClozeHint = false;
 
-  const dirBar = `
+  const masteryHtml = gt ? `<div id="cc-mastery-bar">${gt.renderBar({ gameId: 'cc', allIds: allCCIds, allLabel: `Alle Konzepte (${CONCEPTS.length})` })}</div>` : '';
+  const dirBar = masteryHtml + `
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;margin-bottom:14px;border:1px solid var(--border);border-radius:12px;background:#F8FAFC;">
       <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">Abfragerichtung:</span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -3464,6 +3517,12 @@ function renderConceptCheck() {
       </div>
     </div>
   `;
+
+  if (isErrMode && (state.ccQueue.length === 0 || state.ccIndex >= state.ccQueue.length)) {
+    document.getElementById('cc-progress-text').textContent = 'Fehler-Runde ausgewertet';
+    body.innerHTML = dirBar + gt.renderErrDoneBanner({ gameId: 'cc', allIds: allCCIds });
+    return;
+  }
 
   if (state.ccQueue.length === 0) {
     document.getElementById('cc-progress-text').textContent = 'Alle Konzepte in diesem Filter sind bereits «Sicher»!';
@@ -3587,6 +3646,7 @@ function evaluateCCCloze(cid) {
     awardResult(false, 0);
   }
 
+  if (window.zhawGameTracker) { window.zhawGameTracker.record('cc', c.id, autoStatus === 'sicher'); updateCCMasteryBar(); }
   state.statuses[c.id] = autoStatus;
   saveState();
   evalBtn.disabled = true;
@@ -3659,6 +3719,7 @@ function evaluateCCRev(cid) {
     awardResult(false, 0);
   }
 
+  if (window.zhawGameTracker) { window.zhawGameTracker.record('cc', c.id, autoStatus === 'sicher'); updateCCMasteryBar(); }
   state.statuses[c.id] = autoStatus;
   saveState();
   evalBtn.disabled = true;
@@ -3722,6 +3783,7 @@ function evaluateCC(cid) {
     awardResult(false, 0);
   }
 
+  if (window.zhawGameTracker) { window.zhawGameTracker.record('cc', c.id, autoStatus === 'sicher'); updateCCMasteryBar(); }
   state.statuses[c.id] = autoStatus;
   saveState();
   evalBtn.disabled = true;
@@ -3755,6 +3817,7 @@ function evaluateCC(cid) {
 
 function overrideCCStatus(cid, st, btn) {
   suppressFallbackXp();
+  if (window.zhawGameTracker) { window.zhawGameTracker.record('cc', cid, st === 'sicher'); updateCCMasteryBar(); }
   state.statuses[cid] = st;
   saveState();
   const row = btn.parentElement;
@@ -3823,16 +3886,45 @@ function stepMatchRound(delta) {
   }
 }
 
+function getMatchAllIds() {
+  return MATCH_PAIRS.map(p => p.id);
+}
+
+function registerMatchTracker() {
+  if (!window.zhawGameTracker) return;
+  window.zhawGameTracker.register('match', {
+    getAllIds: getMatchAllIds,
+    onModeChange: () => {
+      matchHist = [];
+      matchHistIdx = -1;
+      initMatchRound();
+    },
+    onReset: () => {
+      matchHist = [];
+      matchHistIdx = -1;
+      initMatchRound();
+    }
+  });
+}
+
 function initMatchRound() {
+  registerMatchTracker();
   saveMatchSnap();
-  const flt = document.getElementById('match-filter').value;
+  const gt = window.zhawGameTracker;
+  const isErrMode = Boolean(gt && gt.getMode('match') === 'errors');
   let pool = MATCH_PAIRS.slice();
-  if (flt === 'sr') {
-    const srPool = pool.filter(p => state.statuses[p.conceptId] !== 'sicher');
-    if (srPool.length >= 6) pool = srPool;
-  } else if (flt !== 'all') {
-    const bPool = pool.filter(p => String(p.block) === flt);
-    if (bPool.length > 0) pool = bPool;
+  if (isErrMode) {
+    const wrongIds = new Set(gt.getWrongIds('match', getMatchAllIds()));
+    pool = MATCH_PAIRS.filter(p => wrongIds.has(p.id));
+  } else {
+    const flt = document.getElementById('match-filter').value;
+    if (flt === 'sr') {
+      const srPool = pool.filter(p => state.statuses[p.conceptId] !== 'sicher');
+      if (srPool.length >= 6) pool = srPool;
+    } else if (flt !== 'all') {
+      const bPool = pool.filter(p => String(p.block) === flt);
+      if (bPool.length > 0) pool = bPool;
+    }
   }
 
   matchPairsCurrent = shuffle(pool).slice(0, Math.min(6, pool.length));
@@ -3846,26 +3938,40 @@ function initMatchRound() {
 
   document.getElementById('match-hint').classList.add('hidden');
   document.getElementById('match-feedback').innerHTML = '';
-  document.getElementById('match-check-btn').disabled = false;
+  document.getElementById('match-check-btn').disabled = matchPairsCurrent.length === 0;
   renderMatchBoard();
 }
 
 function renderMatchBoard() {
+  registerMatchTracker();
+  const gt = window.zhawGameTracker;
+  const allIds = getMatchAllIds();
+  const isErrMode = Boolean(gt && gt.getMode('match') === 'errors');
   const prevWinY = window.scrollY || document.documentElement.scrollTop || 0;
   const navEl = document.getElementById('match-nav');
   if (navEl) {
-    navEl.innerHTML = window.zhawTaskNav({
+    const barHtml = gt ? gt.renderBar({ gameId: 'match', allIds, allLabel: `Alle Paare (${MATCH_PAIRS.length})` }) : '';
+    navEl.innerHTML = barHtml + window.zhawTaskNav({
       prevClick: "stepMatchRound(-1)",
       skipClick: "stepMatchRound(1)",
       shuffleClick: "shuffleMatchRound()",
       canPrev: matchHistIdx > 0,
-      canSkip: true,
-      canShuffle: true,
+      canSkip: !isErrMode || matchPairsCurrent.length > 0,
+      canShuffle: matchPairsCurrent.length > 0,
       label: `Runde ${Math.max(1, matchHistIdx + 1)}`
     });
   }
   const leftEl = document.getElementById('match-left');
   const rightEl = document.getElementById('match-right');
+  const boardEl = document.getElementById('match-board');
+
+  if (isErrMode && matchPairsCurrent.length === 0) {
+    if (boardEl) boardEl.classList.add('hidden');
+    document.getElementById('match-check-btn').disabled = true;
+    document.getElementById('match-feedback').innerHTML = gt.renderErrDoneBanner({ gameId: 'match', allIds });
+    return;
+  }
+  if (boardEl) boardEl.classList.remove('hidden');
 
   leftEl.innerHTML = matchPairsCurrent.map((p, li) => {
     const linked = matchLinks[li] !== undefined;
@@ -3992,6 +4098,7 @@ function checkMatch() {
   matchPairsCurrent.forEach((p, li) => {
     const ri = matchLinks[li];
     const ok = matchRightOrder[ri] === li;
+    if (window.zhawGameTracker) window.zhawGameTracker.record('match', p.id, ok);
     if (ok) hits++;
     else fixes.push(`<li><strong>${esc(p.left)}</strong> → ${esc(p.right)}</li>`);
   });
@@ -4001,10 +4108,15 @@ function checkMatch() {
   awardResult(allOk, earnedXp, `Linien-Verbinden (${hits}/${matchPairsCurrent.length})`, { allowPartial: true, correctDelta: hits });
   renderMatchBoard();
 
+  const isErrMode = Boolean(window.zhawGameTracker && window.zhawGameTracker.getMode('match') === 'errors');
+  const remWrong = window.zhawGameTracker ? window.zhawGameTracker.getStats('match', getMatchAllIds()).wrongCount : 0;
+  const nextLabel = isErrMode
+    ? (remWrong > 0 ? `Nächste Fehler-Runde (${remWrong}) →` : 'Fehler-Runde auswerten →')
+    : 'Nächste 6 Paare →';
   document.getElementById('match-feedback').innerHTML = `<div class="feedback-box ${allOk?'ok':(hits>=4?'warn':'bad')}">
     <strong>${hits} von ${matchPairsCurrent.length} Paaren korrekt!</strong> ${earnedXp > 0 ? '(+' + earnedXp + ' XP)' : ''}
     ${fixes.length > 0 ? `<ul style="margin:8px 0 0 18px;">${fixes.join('')}</ul>` : ''}
-    <div class="action-row"><button class="btn btn-primary btn-sm" onclick="initMatchRound()">Nächste 6 Paare →</button></div>
+    <div class="action-row"><button class="btn btn-primary btn-sm" onclick="initMatchRound()">${nextLabel}</button></div>
   </div>`;
 }
 
@@ -4017,13 +4129,43 @@ let sortChecked = false;
 let sortOrder = [];
 let sortJustCheckedDeck = null;
 
+function getSortGameId(deckKey) {
+  return 'sort_' + (deckKey || sortCurrentDeckKey);
+}
+function getSortAllIds(deckKey) {
+  const dk = SORT_DECKS[deckKey || sortCurrentDeckKey];
+  return dk ? dk.cards.map(c => c.id) : [];
+}
+function registerSortTracker(deckKey) {
+  if (!window.zhawGameTracker) return;
+  const k = deckKey || sortCurrentDeckKey;
+  const gid = getSortGameId(k);
+  window.zhawGameTracker.register(gid, {
+    getAllIds: () => getSortAllIds(k),
+    onModeChange: () => initSortDeck(),
+    onReset: () => {
+      sortJustCheckedDeck = null;
+      initSortDeck();
+    }
+  });
+}
+
 function initSortDeck() {
   sortInitialized = true;
   const nextKey = document.getElementById('sort-deck-select').value;
   if (nextKey !== sortJustCheckedDeck) sortJustCheckedDeck = null;
   sortCurrentDeckKey = nextKey;
+  registerSortTracker(sortCurrentDeckKey);
   const deck = SORT_DECKS[sortCurrentDeckKey];
-  sortOrder = shuffle(deck.cards.map(c => c.id));
+  const gt = window.zhawGameTracker;
+  const gid = getSortGameId(sortCurrentDeckKey);
+  const isErrMode = Boolean(gt && gt.getMode(gid) === 'errors');
+  if (isErrMode) {
+    const active = gt.getActiveItems(gid, deck.cards, c => c.id);
+    sortOrder = shuffle(active.items.map(c => c.id));
+  } else {
+    sortOrder = shuffle(deck.cards.map(c => c.id));
+  }
   sortPlacements = {};
   sortOrder.forEach(id => sortPlacements[id] = 'pool');
   sortSelectedCardId = null;
@@ -4045,12 +4187,19 @@ function stepSortDeck(delta) {
 }
 
 function renderSortBoard() {
+  registerSortTracker(sortCurrentDeckKey);
+  const gt = window.zhawGameTracker;
+  const gid = getSortGameId(sortCurrentDeckKey);
+  const deck = SORT_DECKS[sortCurrentDeckKey];
+  const allIds = deck.cards.map(c => c.id);
+  const isErrMode = Boolean(gt && gt.getMode(gid) === 'errors');
   const prevWinY = window.scrollY || document.documentElement.scrollTop || 0;
   const keys = sortDeckKeys;
   const dIdx = keys.indexOf(sortCurrentDeckKey);
   const navEl = document.getElementById('sort-nav');
   if (navEl) {
-    navEl.innerHTML = window.zhawTaskNav({
+    const barHtml = gt ? gt.renderBar({ gameId: gid, allIds, allLabel: `Alle Karten (${deck.cards.length})` }) : '';
+    navEl.innerHTML = barHtml + window.zhawTaskNav({
       prevClick: "stepSortDeck(-1)",
       skipClick: "stepSortDeck(1)",
       shuffleClick: "shuffleSortDecks()",
@@ -4060,11 +4209,18 @@ function renderSortBoard() {
       label: `Deck ${dIdx + 1} / ${keys.length}`
     });
   }
-  const deck = SORT_DECKS[sortCurrentDeckKey];
   const cardMap = Object.fromEntries(deck.cards.map(c => [c.id, c]));
+
+  if (isErrMode && sortOrder.length === 0) {
+    document.getElementById('sort-pool').innerHTML = '';
+    document.getElementById('sort-buckets').innerHTML = '';
+    document.getElementById('sort-feedback').innerHTML = gt.renderErrDoneBanner({ gameId: gid, allIds });
+    return;
+  }
 
   const renderCard = (cid) => {
     const c = cardMap[cid];
+    if (!c) return '';
     let cls = 'sort-card';
     if (sortChecked) {
       cls += (sortPlacements[cid] === c.bucket) ? ' correct' : ' wrong';
@@ -4139,32 +4295,45 @@ function showSortHint() {
 }
 
 function checkSort() {
-  if (sortChecked) return;
+  if (sortChecked || sortOrder.length === 0) return;
   const deck = SORT_DECKS[sortCurrentDeckKey];
-  const unplaced = deck.cards.filter(c => sortPlacements[c.id] === 'pool');
+  const cardMap = Object.fromEntries(deck.cards.map(c => [c.id, c]));
+  const activeCards = sortOrder.map(id => cardMap[id]).filter(Boolean);
+  const unplaced = activeCards.filter(c => sortPlacements[c.id] === 'pool');
   if (unplaced.length > 0) {
     document.getElementById('sort-feedback').innerHTML = `<div class="feedback-box warn">Es liegen noch ${unplaced.length} Karte(n) im Pool. Sortiere zuerst alle Karten ein.</div>`;
     return;
   }
   sortChecked = true;
+  const gid = getSortGameId(sortCurrentDeckKey);
   const isImmediateRetry = sortJustCheckedDeck === sortCurrentDeckKey;
   let hits = 0;
   let wrongs = [];
   const bMap = Object.fromEntries(deck.buckets.map(b => [b.id, b.title]));
-  deck.cards.forEach(c => {
-    if (sortPlacements[c.id] === c.bucket) hits++;
+  activeCards.forEach(c => {
+    const ok = sortPlacements[c.id] === c.bucket;
+    if (window.zhawGameTracker) window.zhawGameTracker.record(gid, c.id, ok);
+    if (ok) hits++;
     else wrongs.push(`<li><strong>${esc(c.text)}</strong> gehört in: <em>${esc(bMap[c.bucket])}</em></li>`);
   });
-  const allOk = hits === deck.cards.length;
+  const allOk = hits === activeCards.length;
   const earnedXp = isImmediateRetry ? 0 : (hits * 4 + (allOk ? 10 : 0));
   sortJustCheckedDeck = allOk ? null : sortCurrentDeckKey;
-  awardResult(allOk, earnedXp, `Kategorien-Sortierer (${hits}/${deck.cards.length})`, { allowPartial: earnedXp > 0, correctDelta: isImmediateRetry ? 0 : hits });
+  awardResult(allOk, earnedXp, `Kategorien-Sortierer (${hits}/${activeCards.length})`, { allowPartial: earnedXp > 0, correctDelta: isImmediateRetry ? 0 : hits });
   renderSortBoard();
 
-  document.getElementById('sort-feedback').innerHTML = `<div class="feedback-box ${allOk?'ok':(hits>=deck.cards.length*0.7?'warn':'bad')}">
-    <strong>${hits} von ${deck.cards.length} Karten richtig einsortiert!</strong> ${isImmediateRetry ? '(Korrektur · 0 XP)' : (earnedXp > 0 ? '(+' + earnedXp + ' XP)' : '')}
+  const isErrMode = Boolean(window.zhawGameTracker && window.zhawGameTracker.getMode(gid) === 'errors');
+  const remWrong = window.zhawGameTracker ? window.zhawGameTracker.getStats(gid, getSortAllIds(sortCurrentDeckKey)).wrongCount : 0;
+  const btnHtml = isErrMode
+    ? (remWrong > 0
+      ? `<button class="btn btn-primary btn-sm" onclick="window.zhawGameTracker.nextErrorRound('${gid}',getSortAllIds('${sortCurrentDeckKey}'));initSortDeck()">Nächste Fehler-Runde (${remWrong}) →</button>`
+      : `<button class="btn btn-primary btn-sm" onclick="window.zhawGameTracker.nextErrorRound('${gid}',getSortAllIds('${sortCurrentDeckKey}'));initSortDeck()">Fehler-Runde abschliessen →</button>`)
+    : `<button class="btn btn-primary btn-sm" onclick="initSortDeck()">Nochmals mischen</button>`;
+
+  document.getElementById('sort-feedback').innerHTML = `<div class="feedback-box ${allOk?'ok':(hits>=activeCards.length*0.7?'warn':'bad')}">
+    <strong>${hits} von ${activeCards.length} Karten richtig einsortiert!</strong> ${isImmediateRetry ? '(Korrektur · 0 XP)' : (earnedXp > 0 ? '(+' + earnedXp + ' XP)' : '')}
     ${wrongs.length > 0 ? `<ul style="margin:8px 0 0 18px;">${wrongs.join('')}</ul>` : ''}
-    <div class="action-row"><button class="btn btn-primary btn-sm" onclick="initSortDeck()">Nochmals mischen</button></div>
+    <div class="action-row">${btnHtml}</div>
   </div>`;
 }
 
@@ -4180,8 +4349,17 @@ let mxOrder = { 1: null, 2: null, 3: null };
 function getMxArr(lvl) {
   return lvl === 1 ? MATRIX_L1 : (lvl === 2 ? MATRIX_L2 : MATRIX_L3);
 }
+function getMxAllIds(lvl) {
+  return getMxArr(lvl).map((_, i) => `mx${lvl}_${i}`);
+}
 function getMxOrder(lvl) {
   const arr = getMxArr(lvl);
+  const gt = window.zhawGameTracker;
+  const gid = 'mx' + lvl;
+  if (gt && gt.getMode(gid) === 'errors') {
+    const active = gt.getActiveItems(gid, arr.map((item, i) => ({ item, idx: i, id: `mx${lvl}_${i}` })), x => x.id);
+    return active.items.map(x => x.idx);
+  }
   if (!mxOrder[lvl] || mxOrder[lvl].length !== arr.length) {
     mxOrder[lvl] = arr.map((_, i) => i);
   }
@@ -4190,33 +4368,73 @@ function getMxOrder(lvl) {
 function getMxItem(lvl, pos) {
   const arr = getMxArr(lvl);
   const ord = getMxOrder(lvl);
+  if (!ord.length) return null;
   const i = Math.max(0, Math.min(pos, ord.length - 1));
   return arr[ord[i]];
 }
+function updateMxMasteryBar(lvl) {
+  const slot = document.getElementById('mx-mastery-bar');
+  if (slot && window.zhawGameTracker) {
+    const arr = getMxArr(lvl);
+    slot.innerHTML = window.zhawGameTracker.renderBar({ gameId: 'mx' + lvl, allIds: getMxAllIds(lvl), allLabel: `Alle Stufe ${lvl} (${arr.length})` });
+  }
+}
+function registerMxTracker(lvl) {
+  if (!window.zhawGameTracker) return;
+  const gid = 'mx' + lvl;
+  window.zhawGameTracker.register(gid, {
+    getAllIds: () => getMxAllIds(lvl),
+    onModeChange: () => {
+      state.mxIdx[lvl] = 0;
+      saveState();
+      renderMatrix();
+    },
+    onReset: () => {
+      xpGuard.resetScope(gid);
+      state.mxIdx[lvl] = 0;
+      mxOrder[lvl] = null;
+      saveState();
+      renderMatrix();
+    }
+  });
+}
 
 function resetMatrix() {
-  if (!confirm('Fortschritt im 3-Stufen-Matrix-Trainer auf Aufgabe 1 zurücksetzen?')) return;
-  xpGuard.resetScope('mx1');
-  xpGuard.resetScope('mx2');
-  xpGuard.resetScope('mx3');
-  state.mxIdx = { 1: 0, 2: 0, 3: 0 };
-  mxOrder = { 1: null, 2: null, 3: null };
+  const lvl = state.mxLevel || 1;
+  if (window.zhawGameTracker) window.zhawGameTracker.reset('mx' + lvl);
+  xpGuard.resetScope('mx' + lvl);
+  state.mxIdx[lvl] = 0;
+  mxOrder[lvl] = null;
   saveState();
   renderMatrix();
 }
 
 function renderMatrix() {
   const lvl = state.mxLevel || 1;
+  registerMxTracker(lvl);
+  const gt = window.zhawGameTracker;
+  const gid = 'mx' + lvl;
+  const arr = getMxArr(lvl);
+  const allIds = getMxAllIds(lvl);
+  const isErrMode = Boolean(gt && gt.getMode(gid) === 'errors');
+  const ord = getMxOrder(lvl);
   [1,2,3].forEach(i => document.getElementById('mx-lvl-' + i).classList.toggle('active', i === lvl));
   const body = document.getElementById('mx-body');
+  const barHtml = gt ? `<div id="mx-mastery-bar">${gt.renderBar({ gameId: gid, allIds, allLabel: `Alle Stufe ${lvl} (${arr.length})` })}</div>` : '';
+
+  if (isErrMode && (ord.length === 0 || (state.mxIdx[lvl] || 0) >= ord.length)) {
+    document.getElementById('mx-subtitle').textContent = `Stufe ${lvl}: Fehler-Runde abgeschlossen`;
+    body.innerHTML = barHtml + gt.renderErrDoneBanner({ gameId: gid, allIds });
+    return;
+  }
 
   if (lvl === 1) {
-    const idx = Math.max(0, Math.min(state.mxIdx[1] || 0, MATRIX_L1.length - 1));
+    const idx = Math.max(0, Math.min(state.mxIdx[1] || 0, ord.length - 1));
     state.mxIdx[1] = idx;
-    const item = getMxItem(1, idx);
-    document.getElementById('mx-subtitle').textContent = `Stufe 1 (Leicht): Konzept/Kerngedanke → passende Epoche/Schule im Klartext (${idx+1} von ${MATRIX_L1.length})`;
-    body.innerHTML = `
-      ${window.zhawTaskNav({ prevClick: "prevMatrix(1)", skipClick: "skipMatrix(1)", shuffleClick: "shuffleMatrix(1)", canPrev: idx > 0, canSkip: idx < MATRIX_L1.length - 1, canShuffle: MATRIX_L1.length > 1, label: `${idx + 1} / ${MATRIX_L1.length}` })}
+    const item = arr[ord[idx]];
+    document.getElementById('mx-subtitle').textContent = `Stufe 1 (Leicht): Konzept/Kerngedanke → passende Epoche/Schule im Klartext (${idx+1} von ${ord.length})`;
+    body.innerHTML = barHtml + `
+      ${window.zhawTaskNav({ prevClick: "prevMatrix(1)", skipClick: "skipMatrix(1)", shuffleClick: "shuffleMatrix(1)", canPrev: idx > 0, canSkip: idx < ord.length - 1, canShuffle: !isErrMode && ord.length > 1, label: `${idx + 1} / ${ord.length}` })}
       <div class="check-prompt">
         <div style="font-size:0.8rem;font-weight:700;color:var(--text-light);">Welche Epoche, Theorie oder Autor:in wird hier beschrieben?</div>
         <div style="font-size:1.06rem;font-weight:700;margin-top:6px;color:var(--text);">${esc(item.q)}</div>
@@ -4231,13 +4449,13 @@ function renderMatrix() {
       <div id="mx-fb"></div>
     `;
   } else if (lvl === 2) {
-    const idx = Math.max(0, Math.min(state.mxIdx[2] || 0, MATRIX_L2.length - 1));
+    const idx = Math.max(0, Math.min(state.mxIdx[2] || 0, ord.length - 1));
     state.mxIdx[2] = idx;
-    const item = getMxItem(2, idx);
+    const item = arr[ord[idx]];
     const cols = ['Modell der Psyche', 'Krankheitsmodell', 'Behandlungstechnik'];
-    document.getElementById('mx-subtitle').textContent = `Stufe 2 (Mittel): Aussage aus TAB1–TAB6 → richtige Tabellen-Spalte wählen (${idx+1} von ${MATRIX_L2.length})`;
-    body.innerHTML = `
-      ${window.zhawTaskNav({ prevClick: "prevMatrix(2)", skipClick: "skipMatrix(2)", shuffleClick: "shuffleMatrix(2)", canPrev: idx > 0, canSkip: idx < MATRIX_L2.length - 1, canShuffle: MATRIX_L2.length > 1, label: `${idx + 1} / ${MATRIX_L2.length}` })}
+    document.getElementById('mx-subtitle').textContent = `Stufe 2 (Mittel): Aussage aus TAB1–TAB6 → richtige Tabellen-Spalte wählen (${idx+1} von ${ord.length})`;
+    body.innerHTML = barHtml + `
+      ${window.zhawTaskNav({ prevClick: "prevMatrix(2)", skipClick: "skipMatrix(2)", shuffleClick: "shuffleMatrix(2)", canPrev: idx > 0, canSkip: idx < ord.length - 1, canShuffle: !isErrMode && ord.length > 1, label: `${idx + 1} / ${ord.length}` })}
       <div class="check-prompt">
         <div style="font-size:0.8rem;font-weight:700;color:var(--text-light);">In welche der 3 Spalten der Übersichtstabellen (TAB1–TAB6) gehört diese Aussage?</div>
         <div style="font-size:1.06rem;font-weight:700;margin-top:6px;color:var(--text);">${esc(item.q)}</div>
@@ -4252,13 +4470,13 @@ function renderMatrix() {
       <div id="mx-fb"></div>
     `;
   } else {
-    const idx = Math.max(0, Math.min(state.mxIdx[3] || 0, MATRIX_L3.length - 1));
+    const idx = Math.max(0, Math.min(state.mxIdx[3] || 0, ord.length - 1));
     state.mxIdx[3] = idx;
-    const item = getMxItem(3, idx);
-    document.getElementById('mx-subtitle').textContent = `Stufe 3 (Schwer): Baue die vollständige Tabellen-Zeile aus 4 Dropdowns zusammen (${idx+1} von ${MATRIX_L3.length})`;
+    const item = arr[ord[idx]];
+    document.getElementById('mx-subtitle').textContent = `Stufe 3 (Schwer): Baue die vollständige Tabellen-Zeile aus 4 Dropdowns zusammen (${idx+1} von ${ord.length})`;
     const makeOpts = (arr) => '<option value="-1">– Bitte wählen –</option>' + arr.map((t, i) => `<option value="${i}">${esc(t)}</option>`).join('');
-    body.innerHTML = `
-      ${window.zhawTaskNav({ prevClick: "prevMatrix(3)", skipClick: "skipMatrix(3)", shuffleClick: "shuffleMatrix(3)", canPrev: idx > 0, canSkip: idx < MATRIX_L3.length - 1, canShuffle: MATRIX_L3.length > 1, label: `${idx + 1} / ${MATRIX_L3.length}` })}
+    body.innerHTML = barHtml + `
+      ${window.zhawTaskNav({ prevClick: "prevMatrix(3)", skipClick: "skipMatrix(3)", shuffleClick: "shuffleMatrix(3)", canPrev: idx > 0, canSkip: idx < ord.length - 1, canShuffle: !isErrMode && ord.length > 1, label: `${idx + 1} / ${ord.length}` })}
       <div class="check-prompt">
         <div style="font-size:0.8rem;font-weight:700;color:var(--text-light);">Konstruiere alle 4 Bausteine exakt gemäss den Übersichtstabellen:</div>
         <h3 style="margin-top:4px;">${esc(item.school)}</h3>
@@ -4298,8 +4516,10 @@ function renderMatrix() {
 function answerMatrixL1(oi) {
   const firstBtn = document.getElementById('mxl1-opt-0');
   if (!firstBtn || firstBtn.disabled) return;
-  const idx = state.mxIdx[1] % MATRIX_L1.length;
-  const item = getMxItem(1, idx);
+  const ord = getMxOrder(1);
+  const idx = Math.max(0, Math.min(state.mxIdx[1] || 0, ord.length - 1));
+  const origIdx = ord[idx];
+  const item = MATRIX_L1[origIdx];
   const chosen = item.opts[oi];
   const ok = chosen === item.a;
   item.opts.forEach((o, i) => {
@@ -4308,7 +4528,8 @@ function answerMatrixL1(oi) {
     if (o === item.a) b.classList.add('correct');
     else if (i === oi && !ok) b.classList.add('wrong');
   });
-  const firstTry = xpGuard.claim('mx1', getMxOrder(1)[idx]);
+  if (window.zhawGameTracker) { window.zhawGameTracker.record('mx1', 'mx1_' + origIdx, ok); updateMxMasteryBar(1); }
+  const firstTry = xpGuard.claim('mx1', origIdx);
   const xp = (ok && firstTry) ? 10 : 0;
   awardResult(ok, xp, 'Matrix Stufe 1', { correctDelta: (ok && firstTry) ? 1 : 0 });
   document.getElementById('mx-fb').innerHTML = `<div class="feedback-box ${ok?'ok':'bad'}">
@@ -4320,8 +4541,10 @@ function answerMatrixL1(oi) {
 function answerMatrixL2(chosen, oi) {
   const firstBtn = document.getElementById('mxl2-opt-0');
   if (!firstBtn || firstBtn.disabled) return;
-  const idx = state.mxIdx[2] % MATRIX_L2.length;
-  const item = getMxItem(2, idx);
+  const ord = getMxOrder(2);
+  const idx = Math.max(0, Math.min(state.mxIdx[2] || 0, ord.length - 1));
+  const origIdx = ord[idx];
+  const item = MATRIX_L2[origIdx];
   const cols = ['Modell der Psyche', 'Krankheitsmodell', 'Behandlungstechnik'];
   const ok = chosen === item.a;
   cols.forEach((o, i) => {
@@ -4330,7 +4553,8 @@ function answerMatrixL2(chosen, oi) {
     if (o === item.a) b.classList.add('correct');
     else if (i === oi && !ok) b.classList.add('wrong');
   });
-  const firstTry = xpGuard.claim('mx2', getMxOrder(2)[idx]);
+  if (window.zhawGameTracker) { window.zhawGameTracker.record('mx2', 'mx2_' + origIdx, ok); updateMxMasteryBar(2); }
+  const firstTry = xpGuard.claim('mx2', origIdx);
   const xp = (ok && firstTry) ? 15 : 0;
   awardResult(ok, xp, 'Matrix Stufe 2', { correctDelta: (ok && firstTry) ? 1 : 0 });
   document.getElementById('mx-fb').innerHTML = `<div class="feedback-box ${ok?'ok':'bad'}">
@@ -4342,8 +4566,10 @@ function answerMatrixL2(chosen, oi) {
 function checkMatrixL3() {
   const checkBtn = document.getElementById('mx3-check-btn');
   if (!checkBtn || checkBtn.disabled) return;
-  const idx = state.mxIdx[3] % MATRIX_L3.length;
-  const item = getMxItem(3, idx);
+  const ord = getMxOrder(3);
+  const idx = Math.max(0, Math.min(state.mxIdx[3] || 0, ord.length - 1));
+  const origIdx = ord[idx];
+  const item = MATRIX_L3[origIdx];
   const fields = ['era', 'author', 'illness', 'tech'];
   for (const f of fields) {
     if (Number(document.getElementById('sel-' + f).value) < 0) {
@@ -4371,8 +4597,9 @@ function checkMatrixL3() {
       msg.textContent = '✕ Richtig wäre: ' + MATRIX_L3_OPTS[f][item[f]];
     }
   });
-  const firstTry = xpGuard.claim('mx3', getMxOrder(3)[idx]);
+  const firstTry = xpGuard.claim('mx3', origIdx);
   const allOk = hits === 4;
+  if (window.zhawGameTracker) { window.zhawGameTracker.record('mx3', 'mx3_' + origIdx, allOk); updateMxMasteryBar(3); }
   const earnedXp = firstTry ? (hits * 7 + (allOk ? 8 : 0)) : 0;
   awardResult(allOk, earnedXp, `Matrix Stufe 3 (${hits}/4)`, { allowPartial: earnedXp > 0, correctDelta: (allOk && firstTry) ? 1 : 0 });
   document.getElementById('mx-fb').innerHTML = `<div class="feedback-box ${allOk?'ok':(hits>=2?'warn':'bad')}">
@@ -4389,7 +4616,7 @@ function prevMatrix(lvl) {
   }
 }
 function skipMatrix(lvl) {
-  const max = lvl === 1 ? MATRIX_L1.length : (lvl === 2 ? MATRIX_L2.length : MATRIX_L3.length);
+  const max = getMxOrder(lvl).length;
   if ((state.mxIdx[lvl] || 0) < max - 1) {
     state.mxIdx[lvl] = (state.mxIdx[lvl] || 0) + 1;
     saveState();
@@ -4397,6 +4624,8 @@ function skipMatrix(lvl) {
   }
 }
 function shuffleMatrix(lvl) {
+  const gt = window.zhawGameTracker;
+  if (gt && gt.getMode('mx' + lvl) === 'errors') return;
   const ord = getMxOrder(lvl);
   if (ord.length < 2) return;
   const cur = ord[Math.max(0, Math.min(state.mxIdx[lvl] || 0, ord.length - 1))];
@@ -4406,8 +4635,14 @@ function shuffleMatrix(lvl) {
   renderMatrix();
 }
 function nextMatrix(lvl) {
-  const max = lvl === 1 ? MATRIX_L1.length : (lvl === 2 ? MATRIX_L2.length : MATRIX_L3.length);
-  state.mxIdx[lvl] = ((state.mxIdx[lvl] || 0) + 1) % max;
+  const gt = window.zhawGameTracker;
+  const isErrMode = Boolean(gt && gt.getMode('mx' + lvl) === 'errors');
+  const max = getMxOrder(lvl).length;
+  if (isErrMode) {
+    state.mxIdx[lvl] = (state.mxIdx[lvl] || 0) + 1;
+  } else {
+    state.mxIdx[lvl] = max > 0 ? ((state.mxIdx[lvl] || 0) + 1) % max : 0;
+  }
   saveState();
   renderMatrix();
 }
@@ -5419,8 +5654,49 @@ function buildDuelQueue(mode) {
   return shuffle(DUELS.map(d => d.id));
 }
 
+function getDuelAllIds() {
+  return DUELS.map(d => d.id);
+}
+function updateDuelMasteryBar() {
+  const slot = document.getElementById('duel-mastery-bar');
+  if (slot && window.zhawGameTracker) {
+    slot.innerHTML = window.zhawGameTracker.renderBar({ gameId: 'duel', allIds: getDuelAllIds(), allLabel: `Alle Duelle (${DUELS.length})` });
+  }
+}
+function registerDuelTracker() {
+  if (!window.zhawGameTracker) return;
+  window.zhawGameTracker.register('duel', {
+    getAllIds: getDuelAllIds,
+    onModeChange: (mode) => {
+      xpGuard.resetScope('duel');
+      if (mode === 'errors') {
+        state.duelMode = 'wrong';
+        const active = window.zhawGameTracker.getActiveItems('duel', DUELS, d => d.id);
+        state.duelQueue = active.items.map(d => d.id);
+      } else {
+        state.duelMode = 'all';
+        state.duelQueue = buildDuelQueue('all');
+      }
+      state.duelIdx = 0;
+      saveState();
+      renderDuel();
+    },
+    onReset: () => {
+      xpGuard.resetScope('duel');
+      state.duelMode = 'all';
+      state.duelSolvedIds = [];
+      state.duelWrongIds = [];
+      state.duelQueue = buildDuelQueue('all');
+      state.duelIdx = 0;
+      saveState();
+      renderDuel();
+    }
+  });
+}
+
 function ensureDuelQueue() {
   ensureB2State();
+  if (window.zhawGameTracker && window.zhawGameTracker.getMode('duel') === 'errors') return;
   const validIds = new Set(DUELS.map(d => d.id));
   state.duelQueue = (state.duelQueue || []).filter(id => validIds.has(id));
   if (state.duelMode === 'all') {
@@ -5440,14 +5716,26 @@ function ensureDuelQueue() {
 function changeDuelMode() {
   ensureB2State();
   state.duelMode = document.getElementById('duel-mode').value;
-  state.duelQueue = buildDuelQueue(state.duelMode);
+  if (window.zhawGameTracker) {
+    if (state.duelMode === 'wrong') {
+      window.zhawGameTracker.setMode('duel', 'errors', getDuelAllIds());
+      const active = window.zhawGameTracker.getActiveItems('duel', DUELS, d => d.id);
+      state.duelQueue = active.items.map(d => d.id);
+    } else {
+      window.zhawGameTracker.setMode('duel', 'all', getDuelAllIds());
+      state.duelQueue = buildDuelQueue('all');
+    }
+  } else {
+    state.duelQueue = buildDuelQueue(state.duelMode);
+  }
   state.duelIdx = 0;
   saveState();
   renderDuel();
 }
 
 function resetDuels() {
-  if (!confirm('Alle Fortschritte bei den Abgrenzungs-Duellen zurücksetzen?')) return;
+  if (window.zhawGameTracker) window.zhawGameTracker.reset('duel');
+  xpGuard.resetScope('duel');
   state.duelMode = 'all';
   state.duelSolvedIds = [];
   state.duelWrongIds = [];
@@ -5458,19 +5746,37 @@ function resetDuels() {
 }
 
 function renderDuel() {
-  ensureDuelQueue();
-  document.getElementById('duel-mode').value = state.duelMode;
+  registerDuelTracker();
+  const gt = window.zhawGameTracker;
+  const allIds = getDuelAllIds();
+  const isErrMode = Boolean(gt && gt.getMode('duel') === 'errors');
+  if (isErrMode) {
+    const active = gt.getActiveItems('duel', DUELS, d => d.id);
+    if (!state.duelQueue || state.duelQueue.length === 0) {
+      state.duelQueue = active.items.map(d => d.id);
+    }
+  } else {
+    ensureDuelQueue();
+  }
+  document.getElementById('duel-mode').value = isErrMode ? 'wrong' : state.duelMode;
   const body = document.getElementById('duel-body');
+  const barHtml = gt ? `<div id="duel-mastery-bar">${gt.renderBar({ gameId: 'duel', allIds, allLabel: `Alle Duelle (${DUELS.length})` })}</div>` : '';
+
+  if (isErrMode && (state.duelQueue.length === 0 || state.duelIdx >= state.duelQueue.length)) {
+    document.getElementById('duel-progress-text').textContent = 'Fehler-Runde ausgewertet';
+    body.innerHTML = barHtml + gt.renderErrDoneBanner({ gameId: 'duel', allIds });
+    return;
+  }
 
   if (state.duelMode === 'wrong' && state.duelQueue.length === 0) {
     document.getElementById('duel-progress-text').textContent = 'Keine offenen Fehler vorhanden';
-    body.innerHTML = `<div class="feedback-box ok"><strong>Perfekt!</strong> Derzeit sind keine Fehler zur Wiederholung offen. Wechsle oben auf «Alle ${DUELS.length} Duelle», um eine neue Runde zu starten.</div>`;
+    body.innerHTML = barHtml + `<div class="feedback-box ok"><strong>Perfekt!</strong> Derzeit sind keine Fehler zur Wiederholung offen. Wechsle oben auf «Alle ${DUELS.length} Duelle», um eine neue Runde zu starten.</div>`;
     return;
   }
 
   if (state.duelIdx >= state.duelQueue.length) {
     document.getElementById('duel-progress-text').textContent = `Runde abgeschlossen (${state.duelQueue.length} Duelle)`;
-    body.innerHTML = `<div class="feedback-box ok">
+    body.innerHTML = barHtml + `<div class="feedback-box ok">
       <strong>Duell-Runde abgeschlossen!</strong> Gelöste Duelle insgesamt: ${state.duelSolvedIds.length} / ${DUELS.length}. Offene Fehler: ${state.duelWrongIds.length}.
       <div class="action-row">
         ${state.duelWrongIds.length > 0 ? `<button class="btn btn-primary" onclick="startDuelWrongMode()">Nur Fehler wiederholen (${state.duelWrongIds.length})</button>` : ''}
@@ -5486,7 +5792,7 @@ function renderDuel() {
   const optOrder = shuffle(d.options.map((_, i) => i));
   document.getElementById('duel-progress-text').textContent = `Duell ${state.duelIdx + 1} von ${state.duelQueue.length} · ${state.duelSolvedIds.length}/${DUELS.length} gemeistert`;
 
-  body.innerHTML = `
+  body.innerHTML = barHtml + `
     ${window.zhawTaskNav({ prevClick: "prevDuel()", skipClick: "skipDuel()", shuffleClick: "shuffleDuel()", canPrev: state.duelIdx > 0, canSkip: state.duelIdx < state.duelQueue.length - 1, canShuffle: state.duelQueue.length > 1, label: `Duell ${state.duelIdx + 1} / ${state.duelQueue.length}` })}
     <div class="check-prompt">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -5520,6 +5826,7 @@ function answerDuel(did, oi) {
     else if (i === oi && !ok) btn.classList.add('wrong');
   });
 
+  if (window.zhawGameTracker) { window.zhawGameTracker.record('duel', did, ok); updateDuelMasteryBar(); }
   const firstTry = xpGuard.claim('duel', did);
   if (ok) {
     if (!state.duelSolvedIds.includes(did)) state.duelSolvedIds.push(did);
@@ -5583,8 +5890,46 @@ function buildFTQueue(mode) {
   return shuffle(FREETEXT_ITEMS.map(x => x.id));
 }
 
+function getFTAllIds() {
+  return FREETEXT_ITEMS.map(x => x.id);
+}
+function updateFTMasteryBar() {
+  const slot = document.getElementById('ft-mastery-bar');
+  if (slot && window.zhawGameTracker) {
+    slot.innerHTML = window.zhawGameTracker.renderBar({ gameId: 'ft', allIds: getFTAllIds(), allLabel: `Alle Begriffe (${FREETEXT_ITEMS.length})` });
+  }
+}
+function registerFTTracker() {
+  if (!window.zhawGameTracker) return;
+  window.zhawGameTracker.register('ft', {
+    getAllIds: getFTAllIds,
+    onModeChange: (mode) => {
+      xpGuard.resetScope('ft');
+      if (mode === 'errors') {
+        const active = window.zhawGameTracker.getActiveItems('ft', FREETEXT_ITEMS, x => x.id);
+        state.ftQueue = active.items.map(x => x.id);
+      } else {
+        state.ftQueue = buildFTQueue(state.ftMode || 'all');
+      }
+      state.ftIdx = 0;
+      saveState();
+      renderFreetext();
+    },
+    onReset: () => {
+      xpGuard.resetScope('ft');
+      state.ftMode = 'all';
+      state.ftStatuses = {};
+      state.ftQueue = buildFTQueue('all');
+      state.ftIdx = 0;
+      saveState();
+      renderFreetext();
+    }
+  });
+}
+
 function ensureFTQueue() {
   ensureB2State();
+  if (window.zhawGameTracker && window.zhawGameTracker.getMode('ft') === 'errors') return;
   if (state.ftQueue.length === 0 && state.ftMode === 'all') {
     state.ftQueue = buildFTQueue('all');
     state.ftIdx = 0;
@@ -5594,6 +5939,7 @@ function ensureFTQueue() {
 
 function changeFTMode() {
   ensureB2State();
+  if (window.zhawGameTracker) window.zhawGameTracker.setMode('ft', 'all', getFTAllIds());
   xpGuard.resetScope('ft');
   state.ftMode = document.getElementById('ft-mode').value;
   state.ftQueue = buildFTQueue(state.ftMode);
@@ -5603,7 +5949,7 @@ function changeFTMode() {
 }
 
 function resetFT() {
-  if (!confirm('Alle Fortschritte und Lernstatus der Freitext-Erkennung zurücksetzen?')) return;
+  if (window.zhawGameTracker) window.zhawGameTracker.reset('ft');
   xpGuard.resetScope('ft');
   state.ftMode = 'all';
   state.ftStatuses = {};
@@ -5634,20 +5980,38 @@ function matchFreetext(userRaw, acceptList) {
 }
 
 function renderFreetext() {
-  ensureFTQueue();
+  registerFTTracker();
+  const gt = window.zhawGameTracker;
+  const allIds = getFTAllIds();
+  const isErrMode = Boolean(gt && gt.getMode('ft') === 'errors');
+  if (isErrMode) {
+    const active = gt.getActiveItems('ft', FREETEXT_ITEMS, x => x.id);
+    if (!state.ftQueue || state.ftQueue.length === 0) {
+      state.ftQueue = active.items.map(x => x.id);
+    }
+  } else {
+    ensureFTQueue();
+  }
   document.getElementById('ft-mode').value = state.ftMode;
   const body = document.getElementById('ft-body');
   const sicherCnt = Object.values(state.ftStatuses).filter(v => v === 'sicher').length;
+  const barHtml = gt ? `<div id="ft-mastery-bar">${gt.renderBar({ gameId: 'ft', allIds, allLabel: `Alle Begriffe (${FREETEXT_ITEMS.length})` })}</div>` : '';
+
+  if (isErrMode && (state.ftQueue.length === 0 || state.ftIdx >= state.ftQueue.length)) {
+    document.getElementById('ft-progress-text').textContent = 'Fehler-Runde ausgewertet';
+    body.innerHTML = barHtml + gt.renderErrDoneBanner({ gameId: 'ft', allIds });
+    return;
+  }
 
   if (state.ftQueue.length === 0) {
     document.getElementById('ft-progress-text').textContent = `Alle ${FREETEXT_ITEMS.length} Begriffe sind «Sicher»!`;
-    body.innerHTML = `<div class="feedback-box ok"><strong>Stark!</strong> Alle ${FREETEXT_ITEMS.length} Begriffe und Autor:innen sind als «Sicher» eingestuft. Wechsle oben auf «Alle 30 Elemente» für eine komplette neue Runde.</div>`;
+    body.innerHTML = barHtml + `<div class="feedback-box ok"><strong>Stark!</strong> Alle ${FREETEXT_ITEMS.length} Begriffe und Autor:innen sind als «Sicher» eingestuft. Wechsle oben auf «Alle 30 Elemente» für eine komplette neue Runde.</div>`;
     return;
   }
 
   if (state.ftIdx >= state.ftQueue.length) {
     document.getElementById('ft-progress-text').textContent = `Durchlauf beendet (${sicherCnt}/${FREETEXT_ITEMS.length} sicher)`;
-    body.innerHTML = `<div class="feedback-box ok">
+    body.innerHTML = barHtml + `<div class="feedback-box ok">
       <strong>Freitext-Runde abgeschlossen!</strong> Sicher erkannt: ${sicherCnt} von ${FREETEXT_ITEMS.length}.
       <div class="action-row">
         <button class="btn btn-primary" onclick="startFTSR()">Nur Unsichere &amp; Wiederholen repetieren</button>
@@ -5662,7 +6026,7 @@ function renderFreetext() {
   const b = BLOCKS.find(x => x.id === item.block);
   document.getElementById('ft-progress-text').textContent = `Aufgabe ${state.ftIdx + 1} von ${state.ftQueue.length} · ${sicherCnt}/${FREETEXT_ITEMS.length} sicher`;
 
-  body.innerHTML = `
+  body.innerHTML = barHtml + `
     ${window.zhawTaskNav({ prevClick: "prevFreetext()", skipClick: "skipFreetext()", shuffleClick: "shuffleFreetext()", canPrev: state.ftIdx > 0, canSkip: state.ftIdx < state.ftQueue.length - 1, canShuffle: state.ftQueue.length > 1, label: `${state.ftIdx + 1} / ${state.ftQueue.length}` })}
     <div class="check-prompt">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -5707,6 +6071,7 @@ function checkFreetext(fid) {
   } else {
     awardResult(false, 0);
   }
+  if (window.zhawGameTracker) { window.zhawGameTracker.record('ft', fid, st === 'sicher'); updateFTMasteryBar(); }
   state.ftStatuses[fid] = st;
   saveState();
 
@@ -5727,6 +6092,7 @@ function checkFreetext(fid) {
 
 function overrideFTStatus(fid, st, btn) {
   suppressFallbackXp();
+  if (window.zhawGameTracker) { window.zhawGameTracker.record('ft', fid, st === 'sicher'); updateFTMasteryBar(); }
   state.ftStatuses[fid] = st;
   saveState();
   Array.from(btn.parentElement.children).forEach(b => b.className = 'status-btn');
@@ -5766,55 +6132,103 @@ let caseOpenBlocks = new Set();
 let caseSearchTerm = '';
 
 let caseOrder = null;
+let caseHadError = false;
+function getCaseAllIds() {
+  return CASES.map(c => c.id);
+}
 function getCaseOrder() {
+  const gt = window.zhawGameTracker;
+  if (gt && gt.getMode('cases') === 'errors') {
+    const active = gt.getActiveItems('cases', CASES.map((c, i) => ({ c, i })), x => x.c.id);
+    return active.items.map(x => x.i);
+  }
   if (!caseOrder || caseOrder.length !== CASES.length) {
     caseOrder = CASES.map((_, i) => i);
   }
   return caseOrder;
 }
-
-function resetCases() {
-  if (!confirm('Möchtest du das Fall- & Therapielabor wieder bei Fall 1 von 12 beginnen?')) return;
-  xpGuard.resetScope('case1');
-  xpGuard.resetScope('case2');
-  state.caseIdx = 0;
-  caseOrder = null;
-  state.caseDoneIds = [];
+function clearCaseWorkingState() {
   caseSelectedIds = new Set();
   caseStage1Done = false;
   caseCheckedBlocks = new Set();
   caseStage2Answered = {};
   caseOpenBlocks = new Set();
   caseSearchTerm = '';
+  caseHadError = false;
+}
+function registerCaseTracker() {
+  if (!window.zhawGameTracker) return;
+  window.zhawGameTracker.register('cases', {
+    getAllIds: getCaseAllIds,
+    onModeChange: () => {
+      state.caseIdx = 0;
+      clearCaseWorkingState();
+      saveState();
+      renderCaseLab();
+    },
+    onReset: () => {
+      xpGuard.resetScope('case1');
+      xpGuard.resetScope('case2');
+      state.caseIdx = 0;
+      caseOrder = null;
+      state.caseDoneIds = [];
+      clearCaseWorkingState();
+      saveState();
+      renderCaseLab();
+    }
+  });
+}
+
+function resetCases() {
+  if (window.zhawGameTracker) window.zhawGameTracker.reset('cases');
+  xpGuard.resetScope('case1');
+  xpGuard.resetScope('case2');
+  state.caseIdx = 0;
+  caseOrder = null;
+  state.caseDoneIds = [];
+  clearCaseWorkingState();
   saveState();
   renderCaseLab();
 }
 
 function renderCaseLab() {
   ensureB2State();
+  registerCaseTracker();
+  const gt = window.zhawGameTracker;
+  const allCaseIds = getCaseAllIds();
+  const isErrMode = Boolean(gt && gt.getMode('cases') === 'errors');
+  const ord = getCaseOrder();
   const body = document.getElementById('case-body');
   const prevWinY = window.scrollY || document.documentElement.scrollTop || 0;
   const prevSheetEl = body ? (body.querySelector('.sheet-groups-scroll') || body.querySelector('.sheet-box')) : null;
   const prevSheetTop = prevSheetEl ? prevSheetEl.scrollTop : 0;
   const prevCaseKey = body ? body.dataset.caseRenderedKey : null;
-  const total = CASES.length;
+  const total = ord.length;
   const doneCnt = state.caseDoneIds.length;
-  const pct = Math.round((doneCnt / total) * 100);
+  const pct = CASES.length > 0 ? Math.round((doneCnt / CASES.length) * 100) : 0;
   document.getElementById('case-prog-fill').style.width = pct + '%';
+  const barHtml = gt ? `<div id="case-mastery-bar">${gt.renderBar({ gameId: 'cases', allIds: allCaseIds, allLabel: `Alle Fälle (${CASES.length})` })}</div>` : '';
+
+  if (isErrMode && (total === 0 || state.caseIdx >= total)) {
+    document.getElementById('case-progress-text').textContent = 'Fehler-Runde ausgewertet';
+    body.dataset.caseRenderedKey = 'err-done';
+    body.innerHTML = barHtml + gt.renderErrDoneBanner({ gameId: 'cases', allIds: allCaseIds });
+    return;
+  }
 
   if (state.caseIdx >= total) {
     document.getElementById('case-progress-text').textContent = `Alle ${total} Fälle abgeschlossen!`;
     document.getElementById('case-st1-pill').className = 'stage-pill done';
     document.getElementById('case-st2-pill').className = 'stage-pill done';
     body.dataset.caseRenderedKey = 'done';
-    body.innerHTML = `<div class="feedback-box ok">
+    body.innerHTML = barHtml + `<div class="feedback-box ok">
       <strong>Glückwunsch!</strong> Du hast alle ${total} klinisch-theoretischen Fälle sequenziell in beiden Stufen bearbeitet.
       <div class="action-row"><button class="btn btn-primary" onclick="resetCases()">Falllabor nochmals von Fall 1 starten</button></div>
     </div>`;
     return;
   }
 
-  const cs = CASES[getCaseOrder()[state.caseIdx]];
+  const cs = CASES[ord[state.caseIdx]];
   const curCaseKey = String(cs.id);
   const sameCase = prevCaseKey === curCaseKey;
   const s2Count = cs.stage2.length;
@@ -5957,8 +6371,8 @@ function renderCaseLab() {
     </div>`;
   });
 
-  body.innerHTML = `
-    ${window.zhawTaskNav({ prevClick: "prevCase()", skipClick: "skipCase()", shuffleClick: "shuffleCases()", canPrev: state.caseIdx > 0, canSkip: state.caseIdx < total - 1, canShuffle: total > 1, label: `Fall ${state.caseIdx + 1} / ${total}` })}
+  body.innerHTML = barHtml + `
+    ${window.zhawTaskNav({ prevClick: "prevCase()", skipClick: "skipCase()", shuffleClick: "shuffleCases()", canPrev: state.caseIdx > 0, canSkip: state.caseIdx < total - 1, canShuffle: !isErrMode && total > 1, label: `Fall ${state.caseIdx + 1} / ${total}` })}
     <div class="case-layout">
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -6060,6 +6474,10 @@ function checkCaseStage1(allowEmpty) {
   const extras = Array.from(caseSelectedIds).filter(id => !cs.targets.includes(id)).length;
   const good = hits >= Math.ceil(cs.targets.length * 0.6) && extras <= 2;
   const perfect = hits === cs.targets.length && extras === 0;
+  if (!good) {
+    caseHadError = true;
+    if (window.zhawGameTracker) window.zhawGameTracker.record('cases', cs.id, false);
+  }
   const earnedXp = firstTry ? (hits * 12 + (perfect ? 20 : 0)) : 0;
   awardResult(good, earnedXp, `Falllabor Stufe 1 (${hits}/${cs.targets.length})`, { allowPartial: earnedXp > 0, correctDelta: firstTry ? hits : 0 });
   renderCaseLab();
@@ -6071,7 +6489,14 @@ function answerCaseStage2(qi, oi) {
   caseStage2Answered[qi] = oi;
   const firstTry = xpGuard.claim('case2', cs.id + ':' + qi);
   const ok = oi === cs.stage2[qi].answer;
+  if (!ok) {
+    caseHadError = true;
+    if (window.zhawGameTracker) window.zhawGameTracker.record('cases', cs.id, false);
+  }
   const completesCase = Object.keys(caseStage2Answered).length === cs.stage2.length;
+  if (completesCase && window.zhawGameTracker) {
+    window.zhawGameTracker.record('cases', cs.id, !caseHadError);
+  }
   const newlyDone = completesCase && !state.caseDoneIds.includes(cs.id);
   if (newlyDone) {
     state.caseDoneIds.push(cs.id);
@@ -6084,12 +6509,7 @@ function answerCaseStage2(qi, oi) {
 
 function nextCase() {
   state.caseIdx++;
-  caseSelectedIds = new Set();
-  caseStage1Done = false;
-  caseCheckedBlocks = new Set();
-  caseStage2Answered = {};
-  caseOpenBlocks = new Set();
-  caseSearchTerm = '';
+  clearCaseWorkingState();
   saveState();
   renderCaseLab();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -6633,8 +7053,49 @@ function buildSprintQueue(mode) {
   return shuffle(SPRINT_DECK.map(x => x.id));
 }
 
+function getSprintAllIds() {
+  return SPRINT_DECK.map(x => x.id);
+}
+function updateSprintMasteryBar() {
+  const slot = document.getElementById('sprint-mastery-bar');
+  if (slot && window.zhawGameTracker) {
+    slot.innerHTML = window.zhawGameTracker.renderBar({ gameId: 'sprint', allIds: getSprintAllIds(), allLabel: `Alle Karten (${SPRINT_DECK.length})` });
+  }
+}
+function registerSprintTracker() {
+  if (!window.zhawGameTracker) return;
+  window.zhawGameTracker.register('sprint', {
+    getAllIds: getSprintAllIds,
+    onModeChange: (mode) => {
+      xpGuard.resetScope('sprint');
+      if (mode === 'errors') {
+        state.sprintMode = 'wrong';
+        const active = window.zhawGameTracker.getActiveItems('sprint', SPRINT_DECK, x => x.id);
+        state.sprintQueue = active.items.map(x => x.id);
+      } else {
+        state.sprintMode = 'all';
+        state.sprintQueue = buildSprintQueue('all');
+      }
+      state.sprintIdx = 0;
+      saveState();
+      renderSprint();
+    },
+    onReset: () => {
+      xpGuard.resetScope('sprint');
+      state.sprintMode = 'all';
+      state.sprintSolvedIds = [];
+      state.sprintWrongIds = [];
+      state.sprintQueue = buildSprintQueue('all');
+      state.sprintIdx = 0;
+      saveState();
+      renderSprint();
+    }
+  });
+}
+
 function ensureSprintQueue() {
   ensureB3State();
+  if (window.zhawGameTracker && window.zhawGameTracker.getMode('sprint') === 'errors') return;
   if (state.sprintQueue.length === 0 && state.sprintMode === 'all') {
     state.sprintQueue = buildSprintQueue('all');
     state.sprintIdx = 0;
@@ -6645,14 +7106,26 @@ function ensureSprintQueue() {
 function changeSprintMode() {
   ensureB3State();
   state.sprintMode = document.getElementById('sprint-mode').value;
-  state.sprintQueue = buildSprintQueue(state.sprintMode);
+  if (window.zhawGameTracker) {
+    if (state.sprintMode === 'wrong') {
+      window.zhawGameTracker.setMode('sprint', 'errors', getSprintAllIds());
+      const active = window.zhawGameTracker.getActiveItems('sprint', SPRINT_DECK, x => x.id);
+      state.sprintQueue = active.items.map(x => x.id);
+    } else {
+      window.zhawGameTracker.setMode('sprint', 'all', getSprintAllIds());
+      state.sprintQueue = buildSprintQueue('all');
+    }
+  } else {
+    state.sprintQueue = buildSprintQueue(state.sprintMode);
+  }
   state.sprintIdx = 0;
   saveState();
   renderSprint();
 }
 
 function resetSprint() {
-  if (!confirm('Voll-Deck-Sprint komplett zurücksetzen und alle 24 Karten neu mischen?')) return;
+  if (window.zhawGameTracker) window.zhawGameTracker.reset('sprint');
+  xpGuard.resetScope('sprint');
   state.sprintMode = 'all';
   state.sprintSolvedIds = [];
   state.sprintWrongIds = [];
@@ -6663,23 +7136,41 @@ function resetSprint() {
 }
 
 function renderSprint() {
-  ensureSprintQueue();
+  registerSprintTracker();
+  const gt = window.zhawGameTracker;
+  const allIds = getSprintAllIds();
+  const isErrMode = Boolean(gt && gt.getMode('sprint') === 'errors');
+  if (isErrMode) {
+    const active = gt.getActiveItems('sprint', SPRINT_DECK, x => x.id);
+    if (!state.sprintQueue || state.sprintQueue.length === 0) {
+      state.sprintQueue = active.items.map(x => x.id);
+    }
+  } else {
+    ensureSprintQueue();
+  }
   sprintAnswered = false;
-  document.getElementById('sprint-mode').value = state.sprintMode;
+  document.getElementById('sprint-mode').value = isErrMode ? 'wrong' : state.sprintMode;
   const body = document.getElementById('sprint-body');
   const qLen = state.sprintQueue.length;
   const pct = qLen > 0 ? Math.min(100, Math.round((state.sprintIdx / qLen) * 100)) : 100;
   document.getElementById('sprint-prog-fill').style.width = pct + '%';
+  const barHtml = gt ? `<div id="sprint-mastery-bar">${gt.renderBar({ gameId: 'sprint', allIds, allLabel: `Alle Karten (${SPRINT_DECK.length})` })}</div>` : '';
+
+  if (isErrMode && (qLen === 0 || state.sprintIdx >= qLen)) {
+    document.getElementById('sprint-progress-text').textContent = 'Fehler-Runde ausgewertet';
+    body.innerHTML = barHtml + gt.renderErrDoneBanner({ gameId: 'sprint', allIds });
+    return;
+  }
 
   if (state.sprintMode === 'wrong' && qLen === 0) {
     document.getElementById('sprint-progress-text').textContent = 'Keine offenen Sprint-Fehler!';
-    body.innerHTML = `<div class="feedback-box ok"><strong>Perfekt!</strong> Keine offenen Fehler im Sprint-Deck. Wechsle oben auf «Voll-Deck (alle 24 Karten)» für einen neuen Durchlauf.</div>`;
+    body.innerHTML = barHtml + `<div class="feedback-box ok"><strong>Perfekt!</strong> Keine offenen Fehler im Sprint-Deck. Wechsle oben auf «Voll-Deck (alle 24 Karten)» für einen neuen Durchlauf.</div>`;
     return;
   }
 
   if (state.sprintIdx >= qLen) {
     document.getElementById('sprint-progress-text').textContent = `Voll-Deck abgeschlossen (${qLen} Karten)`;
-    body.innerHTML = `<div class="feedback-box ok">
+    body.innerHTML = barHtml + `<div class="feedback-box ok">
       <strong>Sprint abgeschlossen!</strong> Gemeistert: ${state.sprintSolvedIds.length} / ${SPRINT_DECK.length} · Offene Fehler: ${state.sprintWrongIds.length}.
       <div class="action-row">
         ${state.sprintWrongIds.length > 0 ? `<button class="btn btn-primary" onclick="startSprintWrong()">Nur Fehler wiederholen (${state.sprintWrongIds.length})</button>` : ''}
@@ -6696,7 +7187,7 @@ function renderSprint() {
 
   document.getElementById('sprint-progress-text').textContent = `Karte ${state.sprintIdx + 1} von ${qLen} · ${state.sprintSolvedIds.length}/${SPRINT_DECK.length} gemeistert · Tastatur: 1–4`;
 
-  body.innerHTML = `
+  body.innerHTML = barHtml + `
     ${window.zhawTaskNav({ prevClick: "prevSprint()", skipClick: "skipSprint()", shuffleClick: "shuffleSprint()", canPrev: state.sprintIdx > 0, canSkip: state.sprintIdx < qLen - 1, canShuffle: qLen > 1, label: `Karte ${state.sprintIdx + 1} / ${qLen}` })}
     <div class="check-prompt">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -6731,6 +7222,7 @@ function answerSprint(oi) {
     else if (i === oi && !ok) btn.classList.add('wrong');
   });
 
+  if (window.zhawGameTracker) { window.zhawGameTracker.record('sprint', sid, Boolean(ok)); updateSprintMasteryBar(); }
   const firstTry = xpGuard.claim('sprint', sid);
   if (ok) {
     if (!state.sprintSolvedIds.includes(sid)) state.sprintSolvedIds.push(sid);
@@ -6794,8 +7286,49 @@ function buildWandelQueue(mode) {
   return shuffle(WANDEL_CARDS.map(w => w.id));
 }
 
+function getWandelAllIds() {
+  return WANDEL_CARDS.map(w => w.id);
+}
+function updateWandelMasteryBar() {
+  const slot = document.getElementById('wandel-mastery-bar');
+  if (slot && window.zhawGameTracker) {
+    slot.innerHTML = window.zhawGameTracker.renderBar({ gameId: 'wandel', allIds: getWandelAllIds(), allLabel: `Alle Wandelkarten (${WANDEL_CARDS.length})` });
+  }
+}
+function registerWandelTracker() {
+  if (!window.zhawGameTracker) return;
+  window.zhawGameTracker.register('wandel', {
+    getAllIds: getWandelAllIds,
+    onModeChange: (mode) => {
+      xpGuard.resetScope('wandel');
+      if (mode === 'errors') {
+        state.wandelMode = 'wrong';
+        const active = window.zhawGameTracker.getActiveItems('wandel', WANDEL_CARDS, w => w.id);
+        state.wandelQueue = active.items.map(w => w.id);
+      } else {
+        state.wandelMode = 'all';
+        state.wandelQueue = buildWandelQueue('all');
+      }
+      state.wandelIdx = 0;
+      saveState();
+      renderWandel();
+    },
+    onReset: () => {
+      xpGuard.resetScope('wandel');
+      state.wandelMode = 'all';
+      state.wandelSolvedIds = [];
+      state.wandelWrongIds = [];
+      state.wandelQueue = buildWandelQueue('all');
+      state.wandelIdx = 0;
+      saveState();
+      renderWandel();
+    }
+  });
+}
+
 function ensureWandelQueue() {
   ensureB3State();
+  if (window.zhawGameTracker && window.zhawGameTracker.getMode('wandel') === 'errors') return;
   if (state.wandelQueue.length === 0 && state.wandelMode === 'all') {
     state.wandelQueue = buildWandelQueue('all');
     state.wandelIdx = 0;
@@ -6807,14 +7340,25 @@ function changeWandelMode() {
   ensureB3State();
   xpGuard.resetScope('wandel');
   state.wandelMode = document.getElementById('wandel-mode').value;
-  state.wandelQueue = buildWandelQueue(state.wandelMode);
+  if (window.zhawGameTracker) {
+    if (state.wandelMode === 'wrong') {
+      window.zhawGameTracker.setMode('wandel', 'errors', getWandelAllIds());
+      const active = window.zhawGameTracker.getActiveItems('wandel', WANDEL_CARDS, w => w.id);
+      state.wandelQueue = active.items.map(w => w.id);
+    } else {
+      window.zhawGameTracker.setMode('wandel', 'all', getWandelAllIds());
+      state.wandelQueue = buildWandelQueue('all');
+    }
+  } else {
+    state.wandelQueue = buildWandelQueue(state.wandelMode);
+  }
   state.wandelIdx = 0;
   saveState();
   renderWandel();
 }
 
 function resetWandel() {
-  if (!confirm('Alle Fortschritte bei den Wandelkarten zurücksetzen?')) return;
+  if (window.zhawGameTracker) window.zhawGameTracker.reset('wandel');
   xpGuard.resetScope('wandel');
   state.wandelMode = 'all';
   state.wandelSolvedIds = [];
@@ -6826,19 +7370,37 @@ function resetWandel() {
 }
 
 function renderWandel() {
-  ensureWandelQueue();
-  document.getElementById('wandel-mode').value = state.wandelMode;
+  registerWandelTracker();
+  const gt = window.zhawGameTracker;
+  const allIds = getWandelAllIds();
+  const isErrMode = Boolean(gt && gt.getMode('wandel') === 'errors');
+  if (isErrMode) {
+    const active = gt.getActiveItems('wandel', WANDEL_CARDS, w => w.id);
+    if (!state.wandelQueue || state.wandelQueue.length === 0) {
+      state.wandelQueue = active.items.map(w => w.id);
+    }
+  } else {
+    ensureWandelQueue();
+  }
+  document.getElementById('wandel-mode').value = isErrMode ? 'wrong' : state.wandelMode;
   const body = document.getElementById('wandel-body');
+  const barHtml = gt ? `<div id="wandel-mastery-bar">${gt.renderBar({ gameId: 'wandel', allIds, allLabel: `Alle Wandelkarten (${WANDEL_CARDS.length})` })}</div>` : '';
+
+  if (isErrMode && (state.wandelQueue.length === 0 || state.wandelIdx >= state.wandelQueue.length)) {
+    document.getElementById('wandel-progress-text').textContent = 'Fehler-Runde ausgewertet';
+    body.innerHTML = barHtml + gt.renderErrDoneBanner({ gameId: 'wandel', allIds });
+    return;
+  }
 
   if (state.wandelMode === 'wrong' && state.wandelQueue.length === 0) {
     document.getElementById('wandel-progress-text').textContent = 'Keine offenen Fehler!';
-    body.innerHTML = `<div class="feedback-box ok"><strong>Top!</strong> Alle Wandelkarten ohne offene Fehler. Wechsle oben auf «Alle 10 Wandelkarten» für eine neue Runde.</div>`;
+    body.innerHTML = barHtml + `<div class="feedback-box ok"><strong>Top!</strong> Alle Wandelkarten ohne offene Fehler. Wechsle oben auf «Alle 10 Wandelkarten» für eine neue Runde.</div>`;
     return;
   }
 
   if (state.wandelIdx >= state.wandelQueue.length) {
     document.getElementById('wandel-progress-text').textContent = `Runde abgeschlossen (${state.wandelQueue.length} Karten)`;
-    body.innerHTML = `<div class="feedback-box ok">
+    body.innerHTML = barHtml + `<div class="feedback-box ok">
       <strong>Wandelkarten abgeschlossen!</strong> Gelöst: ${state.wandelSolvedIds.length}/${WANDEL_CARDS.length}.
       <div class="action-row">
         ${state.wandelWrongIds.length > 0 ? `<button class="btn btn-primary" onclick="startWandelWrong()">Nur Fehler wiederholen (${state.wandelWrongIds.length})</button>` : ''}
@@ -6854,7 +7416,7 @@ function renderWandel() {
   wandelCurrentOpts = shuffle(w.opts.map((t, i) => ({ text: t, isCorrect: i === w.answer })));
   document.getElementById('wandel-progress-text').textContent = `Wandelkarte ${state.wandelIdx + 1} von ${state.wandelQueue.length} · Vergleichskästchen erscheinen erst nach deiner Antwort`;
 
-  body.innerHTML = `
+  body.innerHTML = barHtml + `
     ${window.zhawTaskNav({ prevClick: "prevWandel()", skipClick: "skipWandel()", shuffleClick: "shuffleWandel()", canPrev: state.wandelIdx > 0, canSkip: state.wandelIdx < state.wandelQueue.length - 1, canShuffle: state.wandelQueue.length > 1, label: `Wandel ${state.wandelIdx + 1} / ${state.wandelQueue.length}` })}
     <div class="check-prompt">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -6886,6 +7448,7 @@ function answerWandel(wid, oi) {
     else if (i === oi && !ok) btn.classList.add('wrong');
   });
 
+  if (window.zhawGameTracker) { window.zhawGameTracker.record('wandel', wid, Boolean(ok)); updateWandelMasteryBar(); }
   const firstTry = xpGuard.claim('wandel', wid);
   if (ok) {
     if (!state.wandelSolvedIds.includes(wid)) state.wandelSolvedIds.push(wid);
@@ -6935,12 +7498,64 @@ function buildMCQueue() {
   return shuffle(list.map(x => x.id));
 }
 
+function getMCAllIds() {
+  return MC_POOL.map(x => x.id);
+}
+function updateMCMasteryBar() {
+  const slot = document.getElementById('mc-mastery-bar');
+  if (slot && window.zhawGameTracker) {
+    slot.innerHTML = window.zhawGameTracker.renderBar({ gameId: 'mc', allIds: getMCAllIds(), allLabel: `Alle Fragen (${MC_POOL.length})` });
+  }
+}
+function registerMCTracker() {
+  if (!window.zhawGameTracker) return;
+  window.zhawGameTracker.register('mc', {
+    getAllIds: getMCAllIds,
+    onModeChange: (mode) => {
+      xpGuard.resetScope('mc');
+      if (mode === 'errors') {
+        state.mcTypeFilter = 'wrong';
+        const active = window.zhawGameTracker.getActiveItems('mc', MC_POOL, x => x.id);
+        state.mcQueue = active.items.map(x => x.id);
+      } else {
+        if (state.mcTypeFilter === 'wrong') state.mcTypeFilter = 'all';
+        state.mcQueue = buildMCQueue();
+      }
+      state.mcIdx = 0;
+      saveState();
+      renderMC();
+    },
+    onReset: () => {
+      xpGuard.resetScope('mc');
+      state.mcTypeFilter = 'all';
+      state.mcBlockFilter = 'all';
+      state.mcSolvedIds = [];
+      state.mcWrongIds = [];
+      state.mcQueue = buildMCQueue();
+      state.mcIdx = 0;
+      saveState();
+      renderMC();
+    }
+  });
+}
+
 function rebuildMCQueue() {
   ensureB3State();
   xpGuard.resetScope('mc');
   state.mcTypeFilter = document.getElementById('mc-type-filter').value;
   state.mcBlockFilter = document.getElementById('mc-block-filter').value;
-  state.mcQueue = buildMCQueue();
+  if (window.zhawGameTracker) {
+    if (state.mcTypeFilter === 'wrong') {
+      window.zhawGameTracker.setMode('mc', 'errors', getMCAllIds());
+      const active = window.zhawGameTracker.getActiveItems('mc', MC_POOL, x => x.id);
+      state.mcQueue = active.items.map(x => x.id);
+    } else {
+      window.zhawGameTracker.setMode('mc', 'all', getMCAllIds());
+      state.mcQueue = buildMCQueue();
+    }
+  } else {
+    state.mcQueue = buildMCQueue();
+  }
   state.mcIdx = 0;
   saveState();
   renderMC();
@@ -6948,6 +7563,7 @@ function rebuildMCQueue() {
 
 function ensureMCQueue() {
   ensureB3State();
+  if (window.zhawGameTracker && window.zhawGameTracker.getMode('mc') === 'errors') return;
   if (state.mcQueue.length === 0 && state.mcTypeFilter === 'all' && state.mcBlockFilter === 'all') {
     state.mcQueue = buildMCQueue();
     state.mcIdx = 0;
@@ -6956,7 +7572,7 @@ function ensureMCQueue() {
 }
 
 function resetMC() {
-  if (!confirm('Alle Fortschritte im MC-Prüfungspool zurücksetzen?')) return;
+  if (window.zhawGameTracker) window.zhawGameTracker.reset('mc');
   xpGuard.resetScope('mc');
   state.mcTypeFilter = 'all';
   state.mcBlockFilter = 'all';
@@ -6969,20 +7585,38 @@ function resetMC() {
 }
 
 function renderMC() {
-  ensureMCQueue();
-  document.getElementById('mc-type-filter').value = state.mcTypeFilter;
+  registerMCTracker();
+  const gt = window.zhawGameTracker;
+  const allIds = getMCAllIds();
+  const isErrMode = Boolean(gt && gt.getMode('mc') === 'errors');
+  if (isErrMode) {
+    const active = gt.getActiveItems('mc', MC_POOL, x => x.id);
+    if (!state.mcQueue || state.mcQueue.length === 0) {
+      state.mcQueue = active.items.map(x => x.id);
+    }
+  } else {
+    ensureMCQueue();
+  }
+  document.getElementById('mc-type-filter').value = isErrMode ? 'wrong' : state.mcTypeFilter;
   document.getElementById('mc-block-filter').value = state.mcBlockFilter;
   const body = document.getElementById('mc-body');
+  const barHtml = gt ? `<div id="mc-mastery-bar">${gt.renderBar({ gameId: 'mc', allIds, allLabel: `Alle Fragen (${MC_POOL.length})` })}</div>` : '';
+
+  if (isErrMode && (state.mcQueue.length === 0 || state.mcIdx >= state.mcQueue.length)) {
+    document.getElementById('mc-progress-text').textContent = 'Fehler-Runde ausgewertet';
+    body.innerHTML = barHtml + gt.renderErrDoneBanner({ gameId: 'mc', allIds });
+    return;
+  }
 
   if (state.mcQueue.length === 0) {
     document.getElementById('mc-progress-text').textContent = 'Keine Fragen für diese Filterauswahl';
-    body.innerHTML = `<div class="feedback-box ok"><strong>Keine offenen Fragen</strong> in diesem Filter. Ändere oben den Format- oder Themenfilter.</div>`;
+    body.innerHTML = barHtml + `<div class="feedback-box ok"><strong>Keine offenen Fragen</strong> in diesem Filter. Ändere oben den Format- oder Themenfilter.</div>`;
     return;
   }
 
   if (state.mcIdx >= state.mcQueue.length) {
     document.getElementById('mc-progress-text').textContent = `Pool-Durchlauf beendet (${state.mcQueue.length} Fragen)`;
-    body.innerHTML = `<div class="feedback-box ok">
+    body.innerHTML = barHtml + `<div class="feedback-box ok">
       <strong>MC-Runde abgeschlossen!</strong> Gelöste Prüfungsfragen insgesamt: ${state.mcSolvedIds.length}/${MC_POOL.length} · Offene Fehler: ${state.mcWrongIds.length}.
       <div class="action-row">
         ${state.mcWrongIds.length > 0 ? `<button class="btn btn-primary" onclick="startMCWrong()">Nur Fehler wiederholen (${state.mcWrongIds.length})</button>` : ''}
@@ -6997,7 +7631,7 @@ function renderMC() {
   const b = BLOCKS.find(x => x.id === item.block);
   document.getElementById('mc-progress-text').textContent = `Frage ${state.mcIdx + 1} von ${state.mcQueue.length} · Format: ${item.type === 'kprim' ? 'Kprim (4 Aussagen R/F)' : 'A-Typ (Einfachauswahl)'}`;
 
-  const mcNav = window.zhawTaskNav({ prevClick: "prevMC()", skipClick: "skipMC()", shuffleClick: "shuffleMC()", canPrev: state.mcIdx > 0, canSkip: state.mcIdx < state.mcQueue.length - 1, canShuffle: state.mcQueue.length > 1, label: `Frage ${state.mcIdx + 1} / ${state.mcQueue.length}` });
+  const mcNav = barHtml + window.zhawTaskNav({ prevClick: "prevMC()", skipClick: "skipMC()", shuffleClick: "shuffleMC()", canPrev: state.mcIdx > 0, canSkip: state.mcIdx < state.mcQueue.length - 1, canShuffle: state.mcQueue.length > 1, label: `Frage ${state.mcIdx + 1} / ${state.mcQueue.length}` });
   if (item.type === 'atyp') {
     mcAtypShuffled = shuffle(item.opts.map((t, i) => ({ text: t, isCorrect: i === item.answer })));
     body.innerHTML = `
@@ -7072,6 +7706,7 @@ function answerMCAtyp(mid, oi) {
     if (o.isCorrect) btn.classList.add('correct');
     else if (i === oi && !ok) btn.classList.add('wrong');
   });
+  if (window.zhawGameTracker) { window.zhawGameTracker.record('mc', mid, Boolean(ok)); updateMCMasteryBar(); }
   const firstTry = xpGuard.claim('mc', mid);
   if (ok) {
     if (!state.mcSolvedIds.includes(mid)) state.mcSolvedIds.push(mid);
@@ -7111,6 +7746,7 @@ function checkMCKprim(mid) {
   const firstTry = xpGuard.claim('mc', mid);
   const pts = correctCnt === 4 ? 1.0 : (correctCnt === 3 ? 0.5 : 0.0);
   const fullOk = correctCnt === 4;
+  if (window.zhawGameTracker) { window.zhawGameTracker.record('mc', mid, fullOk); updateMCMasteryBar(); }
   if (fullOk) {
     if (!state.mcSolvedIds.includes(mid)) state.mcSolvedIds.push(mid);
     state.mcWrongIds = state.mcWrongIds.filter(x => x !== mid);
@@ -7269,8 +7905,37 @@ function openExamMode() {
   }
 }
 
+let examErrIdx = 0;
+function getExamAllIds() {
+  const ex = state.activeExam;
+  return ex && ex.tasks ? ex.tasks.map(t => t.uid) : [];
+}
+function updateExamMasteryBar() {
+  const slot = document.getElementById('exam-mastery-bar');
+  const ex = state.activeExam;
+  if (slot && ex && window.zhawGameTracker) {
+    slot.innerHTML = window.zhawGameTracker.renderBar({ gameId: 'exam', allIds: getExamAllIds(), allLabel: `Alle Aufgaben (${ex.tasks.length})` });
+  }
+}
+function registerExamTracker() {
+  if (!window.zhawGameTracker) return;
+  window.zhawGameTracker.register('exam', {
+    getAllIds: getExamAllIds,
+    onModeChange: () => {
+      examErrIdx = 0;
+      renderExamTask();
+    },
+    onReset: () => {
+      examErrIdx = 0;
+      startNew30Exam();
+    }
+  });
+}
+
 function startNew30Exam() {
   ensureB3State();
+  if (window.zhawGameTracker) window.zhawGameTracker.reset('exam');
+  examErrIdx = 0;
   xpGuard.resetScope('exam');
   state.activeExam = {
     startedAt: new Date().toISOString(),
@@ -7310,7 +7975,25 @@ function useExamHint() {
 function renderExamTask() {
   const ex = state.activeExam;
   if (!ex) { startNew30Exam(); return; }
-  if (ex.finished || ex.idx >= ex.tasks.length) {
+  registerExamTracker();
+  const gt = window.zhawGameTracker;
+  const allExamIds = getExamAllIds();
+  const isErrMode = Boolean(gt && gt.getMode('exam') === 'errors');
+  const body = document.getElementById('exam-body');
+  const barHtml = gt ? `<div id="exam-mastery-bar">${gt.renderBar({ gameId: 'exam', allIds: allExamIds, allLabel: `Alle Aufgaben (${ex.tasks.length})` })}</div>` : '';
+
+  let activeTasks = ex.tasks;
+  let activeIdx = ex.idx;
+  if (isErrMode) {
+    const active = gt.getActiveItems('exam', ex.tasks, t => t.uid);
+    activeTasks = active.items;
+    activeIdx = examErrIdx;
+    if (activeTasks.length === 0 || activeIdx >= activeTasks.length) {
+      document.getElementById('exam-subline').textContent = 'Fehler-Runde ausgewertet';
+      body.innerHTML = barHtml + gt.renderErrDoneBanner({ gameId: 'exam', allIds: allExamIds });
+      return;
+    }
+  } else if (ex.finished || ex.idx >= ex.tasks.length) {
     finishExamAndRenderSumUp();
     return;
   }
@@ -7321,27 +8004,26 @@ function renderExamTask() {
   examCurrentHint = '';
   examCurrentExpl = '';
 
-  const t = ex.tasks[ex.idx];
+  const t = activeTasks[activeIdx];
   const b = BLOCKS.find(x => x.id === t.block);
-  const pct = Math.round((ex.idx / ex.tasks.length) * 100);
+  const pct = Math.round((activeIdx / activeTasks.length) * 100);
   document.getElementById('exam-prog-fill').style.width = pct + '%';
   document.getElementById('exam-timer-pill').textContent = 'Zeit: ' + formatDuration(ex.elapsedSec || 0);
   document.getElementById('exam-hint-pill').textContent = 'Hinweise: ' + (ex.hintsUsed || 0);
-  document.getElementById('exam-subline').textContent = `Aufgabe ${ex.idx + 1} von ${ex.tasks.length} · Typ: ${EXAM_TYPE_LABELS[t.type]} · Block ${b.id}: ${b.short}`;
+  document.getElementById('exam-subline').textContent = `Aufgabe ${activeIdx + 1} von ${activeTasks.length} · Typ: ${EXAM_TYPE_LABELS[t.type]} · Block ${b.id}: ${b.short}`;
 
-  const body = document.getElementById('exam-body');
-  const examNav = window.zhawTaskNav({
+  const examNav = barHtml + window.zhawTaskNav({
     prevClick: "prevExamTask()",
     skipClick: "skipExamTask()",
     shuffleClick: "shuffleExamTasks()",
-    canPrev: ex.idx > 0,
-    canSkip: ex.idx < ex.tasks.length - 1,
-    canShuffle: ex.tasks.length > 1,
-    label: `Aufgabe ${ex.idx + 1} / ${ex.tasks.length}`
+    canPrev: activeIdx > 0,
+    canSkip: activeIdx < activeTasks.length - 1,
+    canShuffle: !isErrMode && ex.tasks.length > 1,
+    label: `Aufgabe ${activeIdx + 1} / ${activeTasks.length}`
   });
   const headerBadges = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
     <span class="b-tag b${t.block}-bg">${esc(b.title)}</span>
-    <span class="stat-pill" style="font-size:0.76rem;">Aufgabe ${ex.idx + 1}/30 · ${esc(EXAM_TYPE_LABELS[t.type])}</span>
+    <span class="stat-pill" style="font-size:0.76rem;">Aufgabe ${activeIdx + 1}/${activeTasks.length} · ${esc(EXAM_TYPE_LABELS[t.type])}</span>
   </div>`;
 
   if (t.type === 'atyp') {
@@ -7480,7 +8162,12 @@ function recordExamAnswer(points, xp, fbHtml) {
   if (examTaskSubmitted) return;
   examTaskSubmitted = true;
   const ex = state.activeExam;
-  const t = ex.tasks[ex.idx];
+  const gt = window.zhawGameTracker;
+  const isErrMode = Boolean(gt && gt.getMode('exam') === 'errors');
+  const activeTasks = isErrMode ? gt.getActiveItems('exam', ex.tasks, x => x.uid).items : ex.tasks;
+  const activeIdx = isErrMode ? examErrIdx : ex.idx;
+  const t = activeTasks[activeIdx];
+  if (gt && t) { gt.record('exam', t.uid, points >= 1); updateExamMasteryBar(); }
   const alreadyRecorded = ex.results.some(r => r.uid === t.uid);
   const firstTry = !alreadyRecorded && xpGuard.claim('exam', t.uid);
   const actualXp = firstTry ? xp : 0;
@@ -7491,9 +8178,12 @@ function recordExamAnswer(points, xp, fbHtml) {
   const typeLabel = EXAM_TYPE_LABELS[t.type] || '30er-Prüfung';
   awardResult(points >= 1, actualXp, `Prüfung · ${typeLabel}`, { allowPartial: actualXp > 0, correctDelta: (points >= 1 && firstTry) ? 1 : 0 });
 
-  const isLast = ex.idx + 1 >= ex.tasks.length;
+  const isLast = activeIdx + 1 >= activeTasks.length;
   const displayFb = firstTry ? fbHtml : fbHtml.replace(/\+\d+\s*XP/g, 'Korrektur · 0 XP');
-  document.getElementById('exam-fb').innerHTML = displayFb + `<div class="action-row"><button class="btn btn-primary" onclick="advanceExam()">${isLast ? 'Auswertung &amp; Sum-Up anzeigen →' : 'Nächste Aufgabe (' + (ex.idx + 2) + '/30) →'}</button></div>`;
+  const nextLabel = isErrMode
+    ? (isLast ? 'Fehler-Runde auswerten →' : `Nächste Fehler-Aufgabe (${activeIdx + 2}/${activeTasks.length}) →`)
+    : (isLast ? 'Auswertung &amp; Sum-Up anzeigen →' : `Nächste Aufgabe (${ex.idx + 2}/${ex.tasks.length}) →`);
+  document.getElementById('exam-fb').innerHTML = displayFb + `<div class="action-row"><button class="btn btn-primary" onclick="advanceExam()">${nextLabel}</button></div>`;
 }
 
 function submitExamChoice(oi) {
@@ -7552,7 +8242,11 @@ function submitExamFreetext(fid) {
 }
 
 function advanceExam() {
-  state.activeExam.idx++;
+  if (window.zhawGameTracker && window.zhawGameTracker.getMode('exam') === 'errors') {
+    examErrIdx++;
+  } else {
+    state.activeExam.idx++;
+  }
   saveState();
   renderExamTask();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -7790,46 +8484,37 @@ function shuffleMC() {
 function prevCase() {
   if (state.caseIdx > 0) {
     state.caseIdx--;
-    caseSelectedIds = new Set();
-    caseStage1Done = false;
-    caseCheckedBlocks = new Set();
-    caseStage2Answered = {};
-    caseOpenBlocks = new Set();
-    caseSearchTerm = '';
+    clearCaseWorkingState();
     saveState();
     renderCaseLab();
   }
 }
 function skipCase() {
-  if (state.caseIdx < CASES.length - 1) {
+  const total = getCaseOrder().length;
+  if (state.caseIdx < total - 1) {
     state.caseIdx++;
-    caseSelectedIds = new Set();
-    caseStage1Done = false;
-    caseCheckedBlocks = new Set();
-    caseStage2Answered = {};
-    caseOpenBlocks = new Set();
-    caseSearchTerm = '';
+    clearCaseWorkingState();
     saveState();
     renderCaseLab();
   }
 }
 function shuffleCases() {
+  if (window.zhawGameTracker && window.zhawGameTracker.getMode('cases') === 'errors') return;
   const ord = getCaseOrder();
   if (ord.length < 2) return;
   const cur = ord[Math.max(0, Math.min(state.caseIdx || 0, ord.length - 1))];
   window.zhawShuffleInPlace(ord, cur);
   state.caseIdx = 0;
-  caseSelectedIds = new Set();
-  caseStage1Done = false;
-  caseCheckedBlocks = new Set();
-  caseStage2Answered = {};
-  caseOpenBlocks = new Set();
-  caseSearchTerm = '';
+  clearCaseWorkingState();
   saveState();
   renderCaseLab();
 }
 function prevExamTask() {
   const ex = state.activeExam;
+  if (window.zhawGameTracker && window.zhawGameTracker.getMode('exam') === 'errors') {
+    if (examErrIdx > 0) { examErrIdx--; renderExamTask(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    return;
+  }
   if (ex && ex.idx > 0) {
     ex.idx--;
     saveState();
@@ -7839,6 +8524,11 @@ function prevExamTask() {
 }
 function skipExamTask() {
   const ex = state.activeExam;
+  if (window.zhawGameTracker && window.zhawGameTracker.getMode('exam') === 'errors') {
+    const active = window.zhawGameTracker.getActiveItems('exam', ex.tasks, t => t.uid).items;
+    if (examErrIdx < active.length - 1) { examErrIdx++; renderExamTask(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    return;
+  }
   if (ex && ex.idx < ex.tasks.length - 1) {
     ex.idx++;
     saveState();
