@@ -4117,9 +4117,28 @@ let CASE_STAGE2 = {};    // qIdx -> pickedOpt
 function getActiveCaseIdx() { return CASE_SIM_IDX !== null ? CASE_SIM_IDX : STATE.caseIdx; }
 
 let CASE_OPEN_KACHELN = new Set();
+let CASE_HINT_KACHELN = new Set();
+const KACHEL_EXAM_HINTS = {
+  k1: "In welcher Situation (S) tritt das Problemverhalten auf? Unterscheide dabei internale (innere Zustände, Gedanken, Drang) und externale (Ort, Zeit, Personen, Objekte, vorausgehende Konflikte) Bedingungen.",
+  k2: "Beschreibe die abhängige Reaktion (R) auf den vier Ebenen: Kognitionen, Gefühle, Physiologie und Handlungen.",
+  k3: "Welche kurzfristigen, langfristigen bzw. internen, externen Konsequenzen (C) bestehen aufgrund des Problemverhaltens bzw. welche Funktionalität hat das Verhalten?",
+  k4: "Welche Grundannahmen über die Person selbst und/oder über andere bzw. Bewältigungsstrategien auf Ebene der Organismusvariable (O) sind relevant für das Problemverhalten? Ordne die jeweilige Grundannahme mit einer dazugehörenden Bewältigungsstrategie und dem dahinterstehenden Grundbedürfnis.",
+  k5: "Welche personalen (ggf. auch biologischen, hereditären) Belastungsfaktoren könnten bei der Entstehung des Problemverhaltens relevant gewesen sein?",
+  k6: "Welche familiären bzw. sozialen Belastungsfaktoren könnten bei der Entstehung des Problemverhaltens relevant gewesen sein?",
+  k7: "Inwiefern könnten die Grundbedürfnisse (Bindung, Selbstwert, Kontrolle/Orientierung, Autonomie) der Person verletzt worden sein?",
+  k8: "Was könnte ein aktueller Auslöser der beschriebenen Symptomatik sein?",
+  k9: "Welche personalen und sozialen Ressourcen könnten in der Behandlung genützt werden? Leite zudem mögliche psychotherapeutische Interventionen aus den situativen und kontextuellen Problemanalysen ab, ordne sie der entsprechenden «Welle» («1.», «2.» oder «3.» Welle) zu und benenne jeweils das Behandlungsziel.",
+  k10: "Was sollte in der psychotherapeutischen Beziehungsgestaltung beachtet werden (schema- bzw. motivorientierte Beziehungsgestaltung)? Welche Rolle gilt es als Therapeutenperson unter Berücksichtigung der Veränderungsmotivation einzunehmen, um Widerstand im Therapieprozess zu vermeiden?"
+};
 function toggleCaseKachel(kid) {
   if (CASE_OPEN_KACHELN.has(kid)) CASE_OPEN_KACHELN.delete(kid);
   else CASE_OPEN_KACHELN.add(kid);
+  renderCases();
+}
+function toggleCaseKachelHint(kid, ev) {
+  if (ev) ev.stopPropagation();
+  if (CASE_HINT_KACHELN.has(kid)) CASE_HINT_KACHELN.delete(kid);
+  else CASE_HINT_KACHELN.add(kid);
   renderCases();
 }
 function expandAllCaseKacheln() {
@@ -4131,7 +4150,7 @@ function collapseAllCaseKacheln() {
   renderCases();
 }
 function resetCaseWork() {
-  CASE_PICKS = {}; CASE_TEXTS = {}; CASE_CHECKED = false; CASE_CHECKED_KACHELN = new Set(); CASE_SCORES = {}; CASE_STAGE2 = {}; CASE_OPEN_KACHELN = new Set();
+  CASE_PICKS = {}; CASE_TEXTS = {}; CASE_CHECKED = false; CASE_CHECKED_KACHELN = new Set(); CASE_SCORES = {}; CASE_STAGE2 = {}; CASE_OPEN_KACHELN = new Set(); CASE_HINT_KACHELN = new Set();
 }
 
 function highlightCaseText(txt, highlights) {
@@ -4242,6 +4261,7 @@ function renderCases() {
           const isKachelChecked = CASE_CHECKED || CASE_CHECKED_KACHELN.has(k.id);
           const filledCnt = sKeys.filter(sk => (CASE_TEXTS[sk] || "").trim().length > 0).length;
           const isOpen = CASE_OPEN_KACHELN.has(k.id);
+          const isHintOpen = CASE_HINT_KACHELN.has(k.id);
           const pillCls = sc >= 80 ? "ok" : sc >= 50 ? "warn" : "bad";
           const hitCnt = isKachelChecked
             ? sKeys.filter(sk => {
@@ -4250,15 +4270,23 @@ function renderCases() {
               }).length
             : 0;
           return `
-            <div class="case-kachel-box blk-${k.block}" style="${isOpen ? '' : 'padding-top:0.55rem;padding-bottom:0.55rem;'}">
-              <button type="button" onclick="toggleCaseKachel('${k.id}')" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;background:transparent;border:none;padding:0;cursor:pointer;text-align:left;color:inherit;font:inherit;">
-                <strong>${k.num}. ${esc(k.title)}</strong>
-                <span style="display:flex;align-items:center;gap:0.45rem;flex-shrink:0;">
-                  ${filledCnt > 0 && !isKachelChecked ? `<span style="font-size:0.74rem;font-weight:700;color:#005a9c;">${filledCnt}/${sKeys.length}</span>` : ""}
-                  ${isKachelChecked ? `<span class="zhaw-kachel-pill ${pillCls}">✓ ${sc}%</span>` : `<span class="slot-badge">${esc(k.slotBadge)}</span>`}
-                  <span style="font-size:0.78rem;color:#64748b;font-weight:700;">${isOpen ? "▲" : "▼"}</span>
-                </span>
-              </button>
+            <div class="case-kachel-box blk-${k.block}" style="${isOpen || isHintOpen ? '' : 'padding-top:0.55rem;padding-bottom:0.55rem;'}">
+              <div class="kvt-kachel-head">
+                <button type="button" class="kvt-kachel-toggle" onclick="toggleCaseKachel('${k.id}')">
+                  <strong>${k.num}. ${esc(k.title)}</strong>
+                  <span style="display:flex;align-items:center;gap:0.45rem;flex-shrink:0;">
+                    ${filledCnt > 0 && !isKachelChecked ? `<span style="font-size:0.74rem;font-weight:700;color:#005a9c;">${filledCnt}/${sKeys.length}</span>` : ""}
+                    ${isKachelChecked ? `<span class="zhaw-kachel-pill ${pillCls}">✓ ${sc}%</span>` : `<span class="slot-badge">${esc(k.slotBadge)}</span>`}
+                    <span style="font-size:0.78rem;color:#64748b;font-weight:700;">${isOpen ? "▲" : "▼"}</span>
+                  </span>
+                </button>
+                <button type="button" class="kvt-kachel-bulb ${isHintOpen ? "is-open" : ""}" onclick="toggleCaseKachelHint('${k.id}', event)" title="${isHintOpen ? "Erklärung / Leitfrage ausblenden" : "Erklärung / Leitfrage einblenden"}" aria-label="Erklärung ein- oder ausblenden" aria-expanded="${isHintOpen}">💡</button>
+              </div>
+              ${isHintOpen && KACHEL_EXAM_HINTS[k.id] ? `
+                <div class="kvt-kachel-hint">
+                  <strong>💡 Leitfrage:</strong> ${esc(KACHEL_EXAM_HINTS[k.id])}
+                </div>
+              ` : ""}
               ${isOpen ? `
                 <div class="slot-grid" style="margin-top:0.65rem;">
                   ${sKeys.map(sk => {

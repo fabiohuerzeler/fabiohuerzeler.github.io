@@ -2176,6 +2176,64 @@ button.zhaw-kachel-check-btn:hover {
   color: #7f1d1d;
 }
 
-
-
-
+/* KVTdle 10-Kacheln Leitfragen-Toggle (💡) */
+.kvt-kachel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+}
+button.kvt-kachel-toggle {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.6rem !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  min-height: 28px !important;
+  cursor: pointer !important;
+  text-align: left !important;
+  color: inherit !important;
+  font: inherit !important;
+  box-shadow: none !important;
+}
+button.kvt-kachel-bulb {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  font-size: 0.9rem !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease !important;
+}
+button.kvt-kachel-bulb:hover {
+  background: #fef9c3 !important;
+  border-color: #eab308 !important;
+}
+button.kvt-kachel-bulb.is-open {
+  background: #fef08a !important;
+  border-color: #ca8a04 !important;
+}
+.kvt-kachel-hint {
+  margin-top: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 9px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #78350f;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
