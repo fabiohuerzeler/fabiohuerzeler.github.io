@@ -5760,6 +5760,7 @@ function restartFTAll() {
 // ==================== TAB 4: SEQUENZIELLES FALL- & THERAPIELABOR ====================
 let caseSelectedIds = new Set();
 let caseStage1Done = false;
+let caseCheckedBlocks = new Set(); // einzeln geprüfte Themenblöcke (Oberkacheln)
 let caseStage2Answered = {}; // qIdx -> chosenOptIdx
 let caseOpenBlocks = new Set();
 let caseSearchTerm = '';
@@ -5781,6 +5782,7 @@ function resetCases() {
   state.caseDoneIds = [];
   caseSelectedIds = new Set();
   caseStage1Done = false;
+  caseCheckedBlocks = new Set();
   caseStage2Answered = {};
   caseOpenBlocks = new Set();
   caseSearchTerm = '';
@@ -5907,29 +5909,50 @@ function renderCaseLab() {
   const qNorm = caseSearchTerm.trim().toLowerCase();
   let sheetGroupsHtml = '';
   BLOCKS.forEach(b => {
-    const items = CONCEPTS.filter(c => c.block === b.id && (!qNorm || (c.title + ' ' + c.author + ' ' + c.summary).toLowerCase().includes(qNorm)));
+    const allBlockItems = CONCEPTS.filter(c => c.block === b.id);
+    const items = allBlockItems.filter(c => !qNorm || (c.title + ' ' + c.author + ' ' + c.summary).toLowerCase().includes(qNorm));
     if (items.length === 0) return;
     const isOpen = caseOpenBlocks.has(b.id) || qNorm.length > 0;
-    const selInBlock = items.filter(c => caseSelectedIds.has(c.id)).length;
+    const selInBlock = allBlockItems.filter(c => caseSelectedIds.has(c.id)).length;
+    const isBlkChecked = caseStage1Done || caseCheckedBlocks.has(b.id);
+    const blkTargets = allBlockItems.filter(c => cs.targets.includes(c.id));
+    const blkHits = blkTargets.filter(c => caseSelectedIds.has(c.id));
+    const blkMisses = blkTargets.filter(c => !caseSelectedIds.has(c.id));
+    const blkExtras = allBlockItems.filter(c => caseSelectedIds.has(c.id) && !cs.targets.includes(c.id));
+    const blkPillCls = (blkMisses.length === 0 && blkExtras.length === 0) ? 'ok' : (blkHits.length > 0 ? 'warn' : 'bad');
     sheetGroupsHtml += `<div class="sheet-group">
       <div class="sheet-group-head" onclick="toggleCaseBlock(${b.id})">
         <span style="display:flex;align-items:center;gap:6px;"><span class="b-tag b${b.id}-bg">B${b.id}</span> ${esc(b.short)}</span>
-        <span style="font-size:0.76rem;color:var(--text-light);">${selInBlock > 0 ? selInBlock + ' gewählt · ' : ''}${isOpen ? '▾' : '▸'}</span>
+        <span style="display:flex;align-items:center;gap:6px;font-size:0.76rem;color:var(--text-light);">
+          ${isBlkChecked
+            ? `<span class="zhaw-kachel-pill ${blkPillCls}">✓ ${blkHits.length}/${blkTargets.length}${blkExtras.length > 0 ? ` · ${blkExtras.length} zuviel` : ''}</span>`
+            : (selInBlock > 0 ? `<span>${selInBlock} gewählt</span>` : '')}
+          <span>${isOpen ? '▾' : '▸'}</span>
+        </span>
       </div>
       ${isOpen ? `<div class="sheet-group-body">
         ${items.map(c => {
           const isChk = caseSelectedIds.has(c.id);
           let cls = 'sheet-item';
-          if (caseStage1Done) {
+          if (isBlkChecked) {
             if (cs.targets.includes(c.id) && isChk) cls += ' res-hit';
             else if (cs.targets.includes(c.id) && !isChk) cls += ' res-miss';
             else if (!cs.targets.includes(c.id) && isChk) cls += ' res-extra';
           } else if (isChk) cls += ' checked';
           return `<label class="${cls}">
-            <input type="checkbox" ${isChk?'checked':''} ${caseStage1Done?'disabled':''} onchange="toggleCaseConcept('${c.id}')">
+            <input type="checkbox" ${isChk?'checked':''} ${isBlkChecked?'disabled':''} onchange="toggleCaseConcept('${c.id}')">
             <span>${esc(c.title)} <span style="color:var(--text-light);font-size:0.76rem;">(${esc(c.year)})</span></span>
           </label>`;
         }).join('')}
+        ${!isBlkChecked ? `<div class="zhaw-kachel-foot">
+          <span style="font-size:0.74rem;color:var(--text-light);">${selInBlock > 0 ? selInBlock + ' gewählt' : 'Keine in diesem Block gewählt'}</span>
+          <button type="button" class="zhaw-kachel-check-btn" onclick="checkCaseBlock(${b.id})">✓ Kachel prüfen</button>
+        </div>` : (!caseStage1Done ? `<div class="zhaw-kachel-res ${blkPillCls}">
+          <div><strong>✓ Block geprüft:</strong> ${blkTargets.length === 0
+            ? (blkExtras.length === 0 ? 'Kein Zielkonzept in diesem Block – korrekt ausgeschlossen!' : `Kein Zielkonzept in diesem Block (${blkExtras.length} zuviel gewählt).`)
+            : `${blkHits.length}/${blkTargets.length} erkannt · ${blkMisses.length} übersehen · ${blkExtras.length} zuviel.`}</div>
+          ${blkMisses.length > 0 ? `<div style="margin-top:3px;"><strong>Übersehen:</strong> ${blkMisses.map(c => esc(c.title)).join(', ')}</div>` : ''}
+        </div>` : '')}
       </div>` : ''}
     </div>`;
   });
@@ -5944,7 +5967,7 @@ function renderCaseLab() {
         </div>
         <div class="vignette-box">${vigHtml}</div>
         <div class="action-row">
-          <button class="btn btn-primary" ${caseStage1Done ? 'disabled' : ''} onclick="checkCaseStage1()">Stufe 1 prüfen (${caseSelectedIds.size} gewählt)</button>
+          <button class="btn btn-primary" ${caseStage1Done ? 'disabled' : ''} onclick="checkCaseStage1()">${caseCheckedBlocks.size > 0 ? `Stufe 1 abschliessen (${caseCheckedBlocks.size}/${BLOCKS.length} Blöcke geprüft)` : `Stufe 1 prüfen (${caseSelectedIds.size} gewählt)`}</button>
           <button class="btn btn-hint" onclick="document.getElementById('case-hint').classList.remove('hidden')">Hinweis einblenden</button>
         </div>
         <div id="case-hint" class="hint-box hidden"><strong>Hinweis:</strong> ${esc(cs.hint)}</div>
@@ -6006,19 +6029,32 @@ function collapseAllCaseBlocks() {
 
 function toggleCaseConcept(cid) {
   if (caseStage1Done) return;
+  const cObj = CONCEPTS.find(c => c.id === cid);
+  if (cObj && caseCheckedBlocks.has(cObj.block)) return;
   if (caseSelectedIds.has(cid)) caseSelectedIds.delete(cid);
   else caseSelectedIds.add(cid);
   renderCaseLab();
 }
 
-function checkCaseStage1() {
+function checkCaseBlock(bid) {
+  if (caseStage1Done || caseCheckedBlocks.has(bid)) return;
+  caseCheckedBlocks.add(bid);
+  caseOpenBlocks.add(bid);
+  if (BLOCKS.every(b => caseCheckedBlocks.has(b.id))) {
+    checkCaseStage1(true);
+    return;
+  }
+  renderCaseLab();
+}
+
+function checkCaseStage1(allowEmpty) {
   if (caseStage1Done) return;
-  if (caseSelectedIds.size === 0) {
-    alert('Wähle rechts im Konzeptbogen bitte mindestens ein passendes Konzept aus.');
+  if (!allowEmpty && caseSelectedIds.size === 0 && caseCheckedBlocks.size === 0) {
     return;
   }
   const cs = CASES[getCaseOrder()[state.caseIdx]];
   caseStage1Done = true;
+  caseCheckedBlocks = new Set(BLOCKS.map(b => b.id));
   const firstTry = xpGuard.claim('case1', cs.id);
   const hits = cs.targets.filter(id => caseSelectedIds.has(id)).length;
   const extras = Array.from(caseSelectedIds).filter(id => !cs.targets.includes(id)).length;
@@ -6050,6 +6086,7 @@ function nextCase() {
   state.caseIdx++;
   caseSelectedIds = new Set();
   caseStage1Done = false;
+  caseCheckedBlocks = new Set();
   caseStage2Answered = {};
   caseOpenBlocks = new Set();
   caseSearchTerm = '';
@@ -7755,6 +7792,7 @@ function prevCase() {
     state.caseIdx--;
     caseSelectedIds = new Set();
     caseStage1Done = false;
+    caseCheckedBlocks = new Set();
     caseStage2Answered = {};
     caseOpenBlocks = new Set();
     caseSearchTerm = '';
@@ -7767,6 +7805,7 @@ function skipCase() {
     state.caseIdx++;
     caseSelectedIds = new Set();
     caseStage1Done = false;
+    caseCheckedBlocks = new Set();
     caseStage2Answered = {};
     caseOpenBlocks = new Set();
     caseSearchTerm = '';
@@ -7782,6 +7821,7 @@ function shuffleCases() {
   state.caseIdx = 0;
   caseSelectedIds = new Set();
   caseStage1Done = false;
+  caseCheckedBlocks = new Set();
   caseStage2Answered = {};
   caseOpenBlocks = new Set();
   caseSearchTerm = '';

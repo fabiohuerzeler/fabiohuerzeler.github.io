@@ -4110,6 +4110,7 @@ let CASE_INPUT_MODE = "freitext"; // pool | freitext
 let CASE_PICKS = {};     // kachelId -> Set of indices
 let CASE_TEXTS = {};     // slotKey -> string
 let CASE_CHECKED = false;
+let CASE_CHECKED_KACHELN = new Set(); // einzeln geprüfte Oberkacheln (k1..k10)
 let CASE_SCORES = {};    // kachelId -> pct
 let CASE_STAGE2 = {};    // qIdx -> pickedOpt
 
@@ -4130,7 +4131,7 @@ function collapseAllCaseKacheln() {
   renderCases();
 }
 function resetCaseWork() {
-  CASE_PICKS = {}; CASE_TEXTS = {}; CASE_CHECKED = false; CASE_SCORES = {}; CASE_STAGE2 = {}; CASE_OPEN_KACHELN = new Set();
+  CASE_PICKS = {}; CASE_TEXTS = {}; CASE_CHECKED = false; CASE_CHECKED_KACHELN = new Set(); CASE_SCORES = {}; CASE_STAGE2 = {}; CASE_OPEN_KACHELN = new Set();
 }
 
 function highlightCaseText(txt, highlights) {
@@ -4238,15 +4239,23 @@ function renderCases() {
         ${KACHELN.map(k => {
           const sKeys = KACHEL_SLOT_KEYS[k.id];
           const sc = CASE_SCORES[k.id];
+          const isKachelChecked = CASE_CHECKED || CASE_CHECKED_KACHELN.has(k.id);
           const filledCnt = sKeys.filter(sk => (CASE_TEXTS[sk] || "").trim().length > 0).length;
           const isOpen = CASE_OPEN_KACHELN.has(k.id);
+          const pillCls = sc >= 80 ? "ok" : sc >= 50 ? "warn" : "bad";
+          const hitCnt = isKachelChecked
+            ? sKeys.filter(sk => {
+                const txt = norm(CASE_TEXTS[sk] || "");
+                return c.slots[sk].kw.some(w => txt.includes(norm(w)));
+              }).length
+            : 0;
           return `
             <div class="case-kachel-box blk-${k.block}" style="${isOpen ? '' : 'padding-top:0.55rem;padding-bottom:0.55rem;'}">
               <button type="button" onclick="toggleCaseKachel('${k.id}')" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;background:transparent;border:none;padding:0;cursor:pointer;text-align:left;color:inherit;font:inherit;">
                 <strong>${k.num}. ${esc(k.title)}</strong>
                 <span style="display:flex;align-items:center;gap:0.45rem;flex-shrink:0;">
-                  ${filledCnt > 0 && sc === undefined ? `<span style="font-size:0.74rem;font-weight:700;color:#005a9c;">${filledCnt}/${sKeys.length}</span>` : ""}
-                  <span class="slot-badge">${esc(k.slotBadge)} ${sc!==undefined ? `· ${sc}%` : ""}</span>
+                  ${filledCnt > 0 && !isKachelChecked ? `<span style="font-size:0.74rem;font-weight:700;color:#005a9c;">${filledCnt}/${sKeys.length}</span>` : ""}
+                  ${isKachelChecked ? `<span class="zhaw-kachel-pill ${pillCls}">✓ ${sc}%</span>` : `<span class="slot-badge">${esc(k.slotBadge)}</span>`}
                   <span style="font-size:0.78rem;color:#64748b;font-weight:700;">${isOpen ? "▲" : "▼"}</span>
                 </span>
               </button>
@@ -4255,16 +4264,27 @@ function renderCases() {
                   ${sKeys.map(sk => {
                     const sl = c.slots[sk];
                     const val = CASE_TEXTS[sk] || "";
+                    const slotOk = isKachelChecked && sl.kw.some(w => norm(val).includes(norm(w)));
                     return `
                       <div class="slot-field">
-                        <label>${esc(sl.l)}</label>
-                        <textarea rows="1" class="zhaw-autogrow-compact" ${CASE_CHECKED?'disabled':''}
+                        <label>${esc(sl.l)} ${isKachelChecked ? (slotOk ? '<span style="color:#15803d;">✓</span>' : '<span style="color:#b91c1c;">✕</span>') : ""}</label>
+                        <textarea rows="1" class="zhaw-autogrow-compact" ${isKachelChecked?'disabled':''}
                           oninput="CASE_TEXTS['${sk}']=this.value" placeholder="Stichpunkte...">${esc(val)}</textarea>
-                        ${CASE_CHECKED ? `<div class="muted" style="font-size:0.75rem; margin-top:2px;"><strong>Muster:</strong> ${esc(sl.m)}</div>` : ""}
+                        ${isKachelChecked ? `<div class="muted" style="font-size:0.75rem; margin-top:2px;"><strong>Muster:</strong> ${esc(sl.m)}</div>` : ""}
                       </div>
                     `;
                   }).join("")}
                 </div>
+                ${!isKachelChecked ? `
+                  <div class="zhaw-kachel-foot">
+                    <span class="muted" style="font-size:0.76rem;">${filledCnt}/${sKeys.length} Felder ausgefüllt</span>
+                    <button type="button" class="zhaw-kachel-check-btn" onclick="checkSingleCaseKachel('${k.id}')">✓ Kachel prüfen</button>
+                  </div>
+                ` : `
+                  <div class="zhaw-kachel-res ${pillCls}">
+                    <strong>✓ Kachel geprüft:</strong> ${hitCnt}/${sKeys.length} Felder erkannt (${sc}%). Die Musterlösungen siehst du direkt unter jedem Feld.
+                  </div>
+                `}
               ` : ""}
             </div>
           `;
@@ -4273,8 +4293,8 @@ function renderCases() {
         <div class="card">
           ${!CASE_CHECKED ? `
             <div class="flex-between">
-              <span class="muted">Stufe 1: Nachweis für alle 10 Kacheln auswerten</span>
-              <button class="emerald" onclick="checkFullCase()">Stufe 1: Nachweis prüfen</button>
+              <span class="muted">Stufe 1: ${CASE_CHECKED_KACHELN.size > 0 ? `${CASE_CHECKED_KACHELN.size}/${KACHELN.length} Kacheln einzeln geprüft · restliche gemeinsam auswerten` : "Nachweis für alle 10 Kacheln auswerten"}</span>
+              <button class="emerald" onclick="checkFullCase()">${CASE_CHECKED_KACHELN.size > 0 ? "Stufe 1: Restliche &amp; Gesamt prüfen" : "Stufe 1: Alle 10 Kacheln prüfen"}</button>
             </div>
           ` : `
             <h3 style="margin:0 0 0.5rem 0;">Stufe 1 Auswertung &amp; Kachel-Schwächenanalyse</h3>
@@ -4337,20 +4357,40 @@ function toggleCasePick(kid, oi) {
   renderCases();
 }
 
+function scoreSingleCaseKachel(c, kid) {
+  const keys = KACHEL_SLOT_KEYS[kid] || [];
+  if (!keys.length) return 0;
+  let slotHits = 0;
+  keys.forEach(sk => {
+    const txt = norm(CASE_TEXTS[sk] || "");
+    if (c.slots[sk].kw.some(w => txt.includes(norm(w)))) slotHits++;
+  });
+  return Math.round((slotHits / keys.length) * 100);
+}
+
+function checkSingleCaseKachel(kid) {
+  if (CASE_CHECKED || CASE_CHECKED_KACHELN.has(kid)) return;
+  const c = getOrderedCase(getActiveCaseIdx());
+  CASE_SCORES[kid] = scoreSingleCaseKachel(c, kid);
+  CASE_CHECKED_KACHELN.add(kid);
+  CASE_OPEN_KACHELN.add(kid);
+  if (KACHELN.every(k => CASE_CHECKED_KACHELN.has(k.id))) {
+    checkFullCase();
+    return;
+  }
+  renderCases();
+}
+
 function checkFullCase() {
   if (CASE_CHECKED) return;
   const c = getOrderedCase(getActiveCaseIdx());
   let sum = 0;
   KACHELN.forEach(k => {
-    let pct = 0;
-    const keys = KACHEL_SLOT_KEYS[k.id];
-    let slotHits = 0;
-    keys.forEach(sk => {
-      const txt = norm(CASE_TEXTS[sk] || "");
-      if (c.slots[sk].kw.some(w => txt.includes(norm(w)))) slotHits++;
-    });
-    pct = Math.round((slotHits / keys.length) * 100);
+    const pct = CASE_CHECKED_KACHELN.has(k.id) && CASE_SCORES[k.id] !== undefined
+      ? CASE_SCORES[k.id]
+      : scoreSingleCaseKachel(c, k.id);
     CASE_SCORES[k.id] = pct;
+    CASE_CHECKED_KACHELN.add(k.id);
     sum += pct;
   });
   const totalPct = Math.round(sum / KACHELN.length);

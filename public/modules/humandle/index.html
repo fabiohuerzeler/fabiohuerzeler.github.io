@@ -378,6 +378,7 @@
       caseActiveIdx: -1,
       caseSelIds: new Set(),
       caseOpenBlocks: new Set(),
+      caseCheckedBlocks: new Set(),
       caseSearch: "",
       caseHint: false,
       caseStage1Done: false,
@@ -1923,6 +1924,7 @@
       UI.caseActiveIdx = idx;
       UI.caseSelIds = new Set();
       UI.caseOpenBlocks = new Set();
+      UI.caseCheckedBlocks = new Set();
       UI.caseSearch = "";
       UI.caseHint = false;
       UI.caseStage1Done = false;
@@ -1959,10 +1961,25 @@
       });
       return html;
     }
-    function checkCaseStage1() {
+    function checkCaseBlock(bid) {
       const c = getCaseList()[S.caseIdx];
-      if (!c || UI.caseStage1Done || UI.caseSelIds.size === 0) return;
+      if (!c || UI.caseStage1Done) return;
+      if (!UI.caseCheckedBlocks) UI.caseCheckedBlocks = new Set();
+      UI.caseCheckedBlocks.add(bid);
+      UI.caseOpenBlocks.add(bid);
+      const allBlocks = D.blocks || [];
+      if (allBlocks.length && allBlocks.every(b => UI.caseCheckedBlocks.has(b.id))) {
+        checkCaseStage1(true);
+        return;
+      }
+      render();
+    }
+    function checkCaseStage1(allowEmpty) {
+      const c = getCaseList()[S.caseIdx];
+      if (!c || UI.caseStage1Done) return;
+      if (!allowEmpty && UI.caseSelIds.size === 0 && !(UI.caseCheckedBlocks && UI.caseCheckedBlocks.size > 0)) return;
       UI.caseStage1Done = true;
+      UI.caseCheckedBlocks = new Set((D.blocks || []).map(b => b.id));
       const targets = new Set(c.targetIds || []);
       const hits = [...targets].filter(id => UI.caseSelIds.has(id)).length;
       const exact = UI.caseSelIds.size === targets.size && hits === targets.size;
@@ -2105,12 +2122,16 @@
               <div class="card zhaw-lab-konzept-card" style="margin-bottom:0;">
                 <div class="row" style="justify-content:space-between;margin-bottom:8px;">
                   <span style="font-weight:800;font-size:14px;">Konzeptbogen (${UI.caseSelIds.size} gewählt)</span>
-                  <button type="button" class="btn btn-primary btn-sm" ${UI.caseStage1Done || UI.caseSelIds.size === 0 ? "disabled" : ""} onclick="checkCaseStage1()">Prüfen</button>
+                  <button type="button" class="btn btn-primary btn-sm" ${UI.caseStage1Done || (UI.caseSelIds.size === 0 && !(UI.caseCheckedBlocks && UI.caseCheckedBlocks.size > 0)) ? "disabled" : ""} onclick="checkCaseStage1()">Prüfen</button>
                 </div>
                 <div class="row" style="margin-bottom:8px;">
                   ${[...UI.caseSelIds].map(id => {
                     const it = itemById(id);
-                    return `<span class="chip">${esc(it ? it.name : id)}${!UI.caseStage1Done ? `<button type="button" onclick="UI.caseSelIds.delete('${esc(id)}');render()">×</button>` : ""}</span>`;
+                    const locked = UI.caseStage1Done || (it && UI.caseCheckedBlocks && UI.caseCheckedBlocks.has(it.blockId));
+                    const chipStyle = locked
+                      ? (targets.has(id) ? ' style="background:#ECFDF5;border-color:#86EFAC;color:#065F46;"' : ' style="background:#FFF1F2;border-color:#FDA4AF;color:#9F1239;"')
+                      : '';
+                    return `<span class="chip"${chipStyle}>${esc(it ? it.name : id)}${!locked ? `<button type="button" onclick="UI.caseSelIds.delete('${esc(id)}');render()">×</button>` : ""}</span>`;
                   }).join("") || `<span class="tx-xs mut">Wähle unten alle im Falltext belegten Konzepte aus.</span>`}
                 </div>
                 <input type="search" id="lab-search" style="width:100%;padding:7px 10px;font-size:13px;margin-bottom:8px;" placeholder="Konzept suchen..." value="${esc(UI.caseSearch)}" oninput="UI.caseSearch=this.value;renderPreserveFocus('lab-search')" />
@@ -2120,33 +2141,55 @@
                 </div>
                 <div class="zhaw-lab-konzept-scroll">
                 ${(D.blocks || []).map(b => {
-                  const bItems = (D.items || []).filter(it => it.blockId === b.id && (!q || norm(it.name + " " + it.shortDef).includes(q)));
+                  const allBItems = (D.items || []).filter(it => it.blockId === b.id);
+                  const bItems = allBItems.filter(it => !q || norm(it.name + " " + it.shortDef).includes(q));
                   if (!bItems.length) return "";
                   const open = UI.caseOpenBlocks.has(b.id) || q.length > 0;
+                  const isBlkChecked = UI.caseStage1Done || (UI.caseCheckedBlocks && UI.caseCheckedBlocks.has(b.id));
+                  const blkTargets = allBItems.filter(it => targets.has(it.id));
+                  const blkHits = blkTargets.filter(it => UI.caseSelIds.has(it.id));
+                  const blkMiss = blkTargets.filter(it => !UI.caseSelIds.has(it.id));
+                  const blkExtra = allBItems.filter(it => UI.caseSelIds.has(it.id) && !targets.has(it.id));
+                  const blkPerfect = blkMiss.length === 0 && blkExtra.length === 0;
+                  const blkPillCls = blkPerfect ? "ok" : (blkHits.length > 0 ? "warn" : "bad");
+                  const blkPillTxt = blkTargets.length === 0
+                    ? (blkExtra.length === 0 ? "✓ 0/0" : `✕ +${blkExtra.length}`)
+                    : `${blkPerfect ? "✓ " : ""}${blkHits.length}/${blkTargets.length}${blkExtra.length ? ` (+${blkExtra.length})` : ""}`;
+                  const blkSelCount = allBItems.filter(it => UI.caseSelIds.has(it.id)).length;
                   return `
                     <div class="lab-group">
                       <button type="button" class="lab-group-hd" onclick="if(UI.caseOpenBlocks.has('${esc(b.id)}'))UI.caseOpenBlocks.delete('${esc(b.id)}');else UI.caseOpenBlocks.add('${esc(b.id)}');render()">
                         <span><span style="color:${esc(b.color)};">●</span> ${esc(b.short)} (${bItems.length})</span>
-                        <span>${open ? "▲" : "▼"}</span>
+                        <span style="display:inline-flex;align-items:center;gap:6px;">
+                          ${isBlkChecked ? `<span class="zhaw-kachel-pill ${blkPillCls}">${blkPillTxt}</span>` : (blkSelCount ? `<span style="font-size:11px;font-weight:700;color:var(--pri);">${blkSelCount} gew.</span>` : "")}
+                          <span>${open ? "▲" : "▼"}</span>
+                        </span>
                       </button>
                       ${open ? `
                         <div class="lab-group-body">
                           ${bItems.map(it => {
                             const sel = UI.caseSelIds.has(it.id);
                             let cls = sel ? "sel" : "";
-                            if (UI.caseStage1Done) {
+                            if (isBlkChecked) {
                               if (sel && targets.has(it.id)) cls = "hit";
                               else if (!sel && targets.has(it.id)) cls = "miss";
                               else if (sel && !targets.has(it.id)) cls = "fp";
                             }
                             return `
-                              <div class="lab-item-row ${cls}" onclick="if(!UI.caseStage1Done){if(UI.caseSelIds.has('${esc(it.id)}'))UI.caseSelIds.delete('${esc(it.id)}');else UI.caseSelIds.add('${esc(it.id)}');render();}">
-                                <input type="checkbox" ${sel ? "checked" : ""} style="pointer-events:none;" />
+                              <div class="lab-item-row ${cls}" ${isBlkChecked ? 'style="cursor:default;"' : `onclick="if(UI.caseSelIds.has('${esc(it.id)}'))UI.caseSelIds.delete('${esc(it.id)}');else UI.caseSelIds.add('${esc(it.id)}');render();"`}>
+                                <input type="checkbox" ${sel ? "checked" : ""} ${isBlkChecked ? "disabled" : ""} style="pointer-events:none;" />
                                 <span>${esc(it.name)}</span>
                               </div>
                             `;
                           }).join("")}
                         </div>
+                        ${!isBlkChecked
+                          ? `<div class="zhaw-kachel-foot" style="padding:8px 10px;margin-top:0;"><button type="button" class="zhaw-kachel-check-btn" onclick="checkCaseBlock('${esc(b.id)}')">✓ Kachel prüfen</button></div>`
+                          : (!UI.caseStage1Done ? `<div class="zhaw-kachel-res ${blkPillCls}" style="margin:6px 10px 8px;">${
+                              blkPerfect
+                                ? (blkTargets.length === 0 ? "✓ Korrekt – kein Konzept aus dieser Kachel im Fall belegt." : `✓ Kachel perfekt: alle ${blkTargets.length} Konzepte erkannt.`)
+                                : `<strong>${blkHits.length}/${blkTargets.length} erkannt</strong>${blkMiss.length ? ` · Fehlend: ${blkMiss.map(x => esc(x.name)).join(", ")}` : ""}${blkExtra.length ? ` · Zu viel: ${blkExtra.map(x => esc(x.name)).join(", ")}` : ""}`
+                            }</div>` : "")}
                       ` : ""}
                     </div>
                   `;

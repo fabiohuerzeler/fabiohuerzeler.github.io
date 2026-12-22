@@ -3817,6 +3817,7 @@
   let vigRun = {
     sel: new Set(),
     checked: false,
+    checkedDoms: new Set(), // einzeln geprüfte AMDP-Bereiche (Oberkacheln)
     explAns: {}, // { 0: optIdx, 1: optIdx }
     openDoms: new Set(), // Standardmässig alle Bereiche eingeklappt
     search: ""
@@ -4599,10 +4600,11 @@
             : `<div class="flex flex-wrap gap-1.5">
                 ${selSorted.map(id => {
                   const s = SYM_MAP[id];
+                  const isDomLocked = vigRun.checked || (vigRun.checkedDoms && vigRun.checkedDoms.has(s.domain));
                   let cCls = "bg-indigo-600 text-white border-indigo-600";
-                  if (vigRun.checked) cCls = v.correct.includes(id) ? "bg-emerald-600 text-white border-emerald-600" : "bg-rose-600 text-white border-rose-600";
-                  return `<button data-vchip-rm="${id}" ${vigRun.checked ? "disabled" : ""} class="px-2.5 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 ${cCls}">
-                    <span>${s.id}. ${s.name}</span>${!vigRun.checked ? `<span class="opacity-75">×</span>` : ""}
+                  if (isDomLocked) cCls = v.correct.includes(id) ? "bg-emerald-600 text-white border-emerald-600" : "bg-rose-600 text-white border-rose-600";
+                  return `<button data-vchip-rm="${id}" ${isDomLocked ? "disabled" : ""} class="px-2.5 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 ${cCls}">
+                    <span>${s.id}. ${s.name}</span>${!isDomLocked ? `<span class="opacity-75">×</span>` : ""}
                   </button>`;
                 }).join("")}
               </div>`
@@ -4622,9 +4624,16 @@
 
           <div class="zhaw-amdp-vig-accordions space-y-2">
             ${DOMAINS.map(d => {
-              const syms = SYMPTOMS.filter(s => s.domain === d.id && (!searchQ || s.name.toLowerCase().includes(searchQ) || String(s.id) === searchQ));
+              const allDomSyms = SYMPTOMS.filter(s => s.domain === d.id);
+              const syms = allDomSyms.filter(s => !searchQ || s.name.toLowerCase().includes(searchQ) || String(s.id) === searchQ);
               if (searchQ && syms.length === 0) return "";
-              const selInDom = SYMPTOMS.filter(s => s.domain === d.id && vigRun.sel.has(s.id)).length;
+              const selInDom = allDomSyms.filter(s => vigRun.sel.has(s.id)).length;
+              const isDomChecked = vigRun.checked || (vigRun.checkedDoms && vigRun.checkedDoms.has(d.id));
+              const domCorrect = allDomSyms.filter(s => v.correct.includes(s.id));
+              const domHits = domCorrect.filter(s => vigRun.sel.has(s.id));
+              const domMissed = domCorrect.filter(s => !vigRun.sel.has(s.id));
+              const domExtras = allDomSyms.filter(s => vigRun.sel.has(s.id) && !v.correct.includes(s.id));
+              const domPillCls = (domMissed.length === 0 && domExtras.length === 0) ? "ok" : (domHits.length > 0 ? "warn" : "bad");
               const isOpen = searchQ ? true : vigRun.openDoms.has(d.id);
               return `
                 <div class="rounded-xl border bg-white overflow-hidden" style="border-color:${selInDom > 0 ? d.color : "#E2E8F0"};">
@@ -4635,26 +4644,42 @@
                       <span class="text-[11px] text-slate-400">(${d.range})</span>
                     </div>
                     <div class="flex items-center gap-2">
-                      ${selInDom > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold text-white" style="background:${d.color};">${selInDom} gewählt</span>` : ""}
+                      ${isDomChecked
+                        ? `<span class="zhaw-kachel-pill ${domPillCls}">✓ ${domHits.length}/${domCorrect.length}${domExtras.length > 0 ? ` · ${domExtras.length} zuviel` : ""}</span>`
+                        : (selInDom > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold text-white" style="background:${d.color};">${selInDom} gewählt</span>` : "")}
                       <span class="text-xs text-slate-400 font-bold">${isOpen ? "▲" : "▼"}</span>
                     </div>
                   </button>
                   ${isOpen ? `
-                    <div class="px-3.5 pb-3.5 pt-1 border-t border-slate-100 flex flex-wrap gap-1.5">
-                      ${syms.map(s => {
-                        const isSel = vigRun.sel.has(s.id);
-                        let bCls = isSel ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-400";
-                        if (vigRun.checked) {
-                          const isC = v.correct.includes(s.id);
-                          if (isC && isSel) bCls = "bg-emerald-600 text-white border-emerald-600";
-                          else if (isC && !isSel) bCls = "bg-amber-100 text-amber-900 border-amber-400";
-                          else if (!isC && isSel) bCls = "bg-rose-600 text-white border-rose-600";
-                          else bCls = "bg-slate-50 text-slate-400 border-slate-200";
-                        }
-                        return `<button data-vsym="${s.id}" ${vigRun.checked ? "disabled" : ""} class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center gap-1.5 ${bCls}">
-                          <span>${s.id}. ${s.name}</span>${srcBadge(s.source)}
-                        </button>`;
-                      }).join("")}
+                    <div class="px-3.5 pb-3.5 pt-1 border-t border-slate-100">
+                      <div class="flex flex-wrap gap-1.5">
+                        ${syms.map(s => {
+                          const isSel = vigRun.sel.has(s.id);
+                          let bCls = isSel ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-400";
+                          if (isDomChecked) {
+                            const isC = v.correct.includes(s.id);
+                            if (isC && isSel) bCls = "bg-emerald-600 text-white border-emerald-600";
+                            else if (isC && !isSel) bCls = "bg-amber-100 text-amber-900 border-amber-400";
+                            else if (!isC && isSel) bCls = "bg-rose-600 text-white border-rose-600";
+                            else bCls = "bg-slate-50 text-slate-400 border-slate-200";
+                          }
+                          return `<button data-vsym="${s.id}" ${isDomChecked ? "disabled" : ""} class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center gap-1.5 ${bCls}">
+                            <span>${s.id}. ${s.name}</span>${srcBadge(s.source)}
+                          </button>`;
+                        }).join("")}
+                      </div>
+                      ${!isDomChecked ? `
+                        <div class="zhaw-kachel-foot">
+                          <span class="text-xs text-slate-500">${selInDom > 0 ? `${selInDom} in diesem Bereich gewählt` : "Keine Symptome in diesem Bereich gewählt"}</span>
+                          <button type="button" data-vdom-check="${d.id}" class="zhaw-kachel-check-btn">✓ Kachel prüfen</button>
+                        </div>
+                      ` : (!vigRun.checked ? `
+                        <div class="zhaw-kachel-res ${domPillCls}">
+                          <div><strong>✓ Bereich geprüft:</strong> ${domCorrect.length === 0 ? (domExtras.length === 0 ? "Keine Symptome aus diesem Bereich im Fall – korrekt ausgeschlossen!" : `Keine Symptome aus diesem Bereich im Fall (${domExtras.length} zuviel markiert).`) : `${domHits.length}/${domCorrect.length} erkannt · ${domMissed.length} übersehen · ${domExtras.length} zuviel.`}</div>
+                          ${domMissed.length > 0 ? `<div style="margin-top:4px;"><strong>Übersehen:</strong> ${domMissed.map(s => `${s.id}. ${s.name}`).join(", ")}</div>` : ""}
+                          ${domExtras.length > 0 ? `<div style="margin-top:2px;"><strong>Zuviel:</strong> ${domExtras.map(s => `${s.id}. ${s.name}`).join(", ")}</div>` : ""}
+                        </div>
+                      ` : "")}
                     </div>
                   ` : ""}
                 </div>
@@ -4665,9 +4690,10 @@
 
         <!-- Auswerten Button / Ergebnis -->
         ${!vigRun.checked ? `
-          <div class="flex justify-end">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-slate-500">${vigRun.checkedDoms && vigRun.checkedDoms.size > 0 ? `${vigRun.checkedDoms.size}/${DOMAINS.length} Bereiche einzeln geprüft` : "Prüfe einzelne Bereiche direkt in der Kachel oder den gesamten Befund auf einmal."}</span>
             <button id="v-eval" class="px-6 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-extrabold hover:bg-teal-700 shadow-xs">
-              ✓ Befund prüfen
+              ✓ ${vigRun.checkedDoms && vigRun.checkedDoms.size > 0 ? "Gesamten Befund abschliessen" : "Gesamten Befund prüfen"}
             </button>
           </div>
         ` : `
@@ -4751,7 +4777,7 @@
     if (vp) vp.onclick = () => {
       if (S.vigIdx > 0) {
         S.vigIdx -= 1; saveS();
-        vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set(), search: "" };
+        vigRun = { sel: new Set(), checked: false, checkedDoms: new Set(), explAns: {}, openDoms: new Set(), search: "" };
         renderTab4();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -4760,7 +4786,7 @@
     if (vsk) vsk.onclick = () => {
       if (S.vigIdx < totalCases - 1) {
         S.vigIdx += 1; saveS();
-        vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set(), search: "" };
+        vigRun = { sel: new Set(), checked: false, checkedDoms: new Set(), explAns: {}, openDoms: new Set(), search: "" };
         renderTab4();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -4770,7 +4796,7 @@
       const cur = S.vigOrder[S.vigIdx];
       S.vigOrder = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(S.vigOrder.slice(), cur) : shuffle(S.vigOrder);
       S.vigIdx = 0; saveS();
-      vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set(), search: "" };
+      vigRun = { sel: new Set(), checked: false, checkedDoms: new Set(), explAns: {}, openDoms: new Set(), search: "" };
       renderTab4(); toast("Fälle gemischt 🔀");
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -4793,17 +4819,35 @@
     });
     sec.querySelectorAll("[data-vsym]").forEach(b => b.onclick = () => {
       const id = Number(b.dataset.vsym);
+      const symObj = SYM_MAP[id];
+      if (vigRun.checked || (symObj && vigRun.checkedDoms && vigRun.checkedDoms.has(symObj.domain))) return;
       if (vigRun.sel.has(id)) vigRun.sel.delete(id); else vigRun.sel.add(id);
       renderTab4Vignettes();
     });
     sec.querySelectorAll("[data-vchip-rm]").forEach(b => b.onclick = () => {
-      vigRun.sel.delete(Number(b.dataset.vchipRm)); renderTab4Vignettes();
+      const id = Number(b.dataset.vchipRm);
+      const symObj = SYM_MAP[id];
+      if (vigRun.checked || (symObj && vigRun.checkedDoms && vigRun.checkedDoms.has(symObj.domain))) return;
+      vigRun.sel.delete(id); renderTab4Vignettes();
+    });
+    sec.querySelectorAll("[data-vdom-check]").forEach(b => b.onclick = () => {
+      if (vigRun.checked) return;
+      const did = Number(b.dataset.vdomCheck);
+      if (!vigRun.checkedDoms) vigRun.checkedDoms = new Set();
+      vigRun.checkedDoms.add(did);
+      vigRun.openDoms.add(did);
+      if (DOMAINS.every(d => vigRun.checkedDoms.has(d.id))) {
+        const evalBtn = document.getElementById("v-eval");
+        if (evalBtn) { evalBtn.click(); return; }
+      }
+      renderTab4Vignettes();
     });
 
     const ev = document.getElementById("v-eval");
     if (ev) ev.onclick = () => {
       if (vigRun.checked) return;
       vigRun.checked = true;
+      vigRun.checkedDoms = new Set(DOMAINS.map(d => d.id));
       const h = v.correct.filter(id => vigRun.sel.has(id)).length;
       const extraWrong = [...vigRun.sel].filter(id => !v.correct.includes(id)).length;
       const perfect = h === v.correct.length && extraWrong === 0;
@@ -4854,7 +4898,7 @@
         if (window.psychdleAwardXp) window.psychdleAwardXp(45, "Fallvignette abgeschlossen", { casesDelta: 1 });
       }
       S.vigIdx += 1; saveS();
-      vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set(), search: "" };
+      vigRun = { sel: new Set(), checked: false, checkedDoms: new Set(), explAns: {}, openDoms: new Set(), search: "" };
       renderTab4();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -4865,7 +4909,7 @@
     xpGuard.resetScope("vigQ");
     S.vigIdx = 0; S.vigDoneIds = []; S.vigTotalHits = 0; S.vigTotalPossible = 0; S.vigExplHits = 0; S.vigExplTotal = 0;
     saveS();
-    vigRun = { sel: new Set(), checked: false, explAns: {}, openDoms: new Set(), search: "" };
+    vigRun = { sel: new Set(), checked: false, checkedDoms: new Set(), explAns: {}, openDoms: new Set(), search: "" };
     renderTab4(); toast("Alle 20 Fälle zurückgesetzt");
   }
 

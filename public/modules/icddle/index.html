@@ -2921,6 +2921,7 @@
     showHint: false,
     searchTerm: "",
     openGroups: new Set(),
+    checkedGroups: new Set(),
     deepAnswers: {},
     shuffledOrders: {}
   };
@@ -2954,6 +2955,7 @@
     labRun.showHint = false;
     labRun.searchTerm = "";
     labRun.openGroups = new Set();
+    labRun.checkedGroups = new Set();
     labRun.deepAnswers = {};
     labRun.shuffledOrders = {};
     const c = LAB_CASES_60[idx];
@@ -3099,13 +3101,23 @@
     const term = labRun.searchTerm.trim().toLowerCase();
 
     return LAB_GROUPS.map(g => {
-      const filteredDiags = LAB_DIAGNOSES.filter(d =>
-        d.group === g.id &&
-        (!term || d.code.toLowerCase().includes(term) || d.name.toLowerCase().includes(term))
+      const allGrpDiags = LAB_DIAGNOSES.filter(d => d.group === g.id);
+      const filteredDiags = allGrpDiags.filter(d =>
+        !term || d.code.toLowerCase().includes(term) || d.name.toLowerCase().includes(term)
       );
       if (filteredDiags.length === 0) return "";
       const isOpen = term.length > 0 || labRun.openGroups.has(g.id);
-      const countSelected = filteredDiags.filter(d => labRun.selectedIds.has(d.id)).length;
+      const countSelected = allGrpDiags.filter(d => labRun.selectedIds.has(d.id)).length;
+      const isGrpChecked = labRun.checkedStage1 || (labRun.checkedGroups && labRun.checkedGroups.has(g.id));
+      const grpTargets = allGrpDiags.filter(d => targetSet.has(d.id));
+      const grpHits = grpTargets.filter(d => labRun.selectedIds.has(d.id));
+      const grpMiss = grpTargets.filter(d => !labRun.selectedIds.has(d.id));
+      const grpExtra = allGrpDiags.filter(d => labRun.selectedIds.has(d.id) && !targetSet.has(d.id));
+      const grpPerfect = grpMiss.length === 0 && grpExtra.length === 0;
+      const grpPillCls = grpPerfect ? "ok" : (grpHits.length > 0 ? "warn" : "bad");
+      const grpPillTxt = grpTargets.length === 0
+        ? (grpExtra.length === 0 ? "✓ 0/0" : `✕ +${grpExtra.length}`)
+        : `${grpPerfect ? "✓ " : ""}${grpHits.length}/${grpTargets.length}${grpExtra.length ? ` (+${grpExtra.length})` : ""}`;
 
       return `
         <div class="lab-grp">
@@ -3115,7 +3127,7 @@
               <span>${labEsc(g.name)}</span>
             </span>
             <span class="lab-grp-right">
-              ${countSelected > 0 ? `<strong style="color:#4F46E5;">${countSelected} gewählt</strong>` : ""}
+              ${isGrpChecked ? `<span class="zhaw-kachel-pill ${grpPillCls}">${grpPillTxt}</span>` : (countSelected > 0 ? `<strong style="color:#4F46E5;">${countSelected} gewählt</strong>` : "")}
               <span>(${filteredDiags.length})</span>
               <span>${isOpen ? "▲" : "▼"}</span>
             </span>
@@ -3125,7 +3137,7 @@
               ${filteredDiags.map(d => {
                 const isSel = labRun.selectedIds.has(d.id);
                 let rowCls = "lab-diag-row";
-                if (labRun.checkedStage1) {
+                if (isGrpChecked) {
                   if (isSel && targetSet.has(d.id)) rowCls += " st-hit";
                   else if (!isSel && targetSet.has(d.id)) rowCls += " st-miss";
                   else if (isSel && !targetSet.has(d.id)) rowCls += " st-wrong";
@@ -3134,8 +3146,8 @@
                   rowCls += " sel";
                 }
                 return `
-                  <div data-lab-diag="${labEsc(d.id)}" class="${rowCls}">
-                    <input type="checkbox" ${isSel ? "checked" : ""} ${labRun.checkedStage1 ? "disabled" : ""} />
+                  <div data-lab-diag="${labEsc(d.id)}" class="${rowCls}" ${isGrpChecked ? 'style="cursor:default;"' : ""}>
+                    <input type="checkbox" ${isSel ? "checked" : ""} ${isGrpChecked ? "disabled" : ""} />
                     <div class="lab-diag-body">
                       <span>
                         <code class="lab-diag-code">${labEsc(d.code)}</code>
@@ -3148,6 +3160,13 @@
                   </div>
                 `;
               }).join("")}
+              ${!isGrpChecked
+                ? `<div class="zhaw-kachel-foot" style="padding:8px 10px;margin-top:0;"><button type="button" class="zhaw-kachel-check-btn" data-lab-grp-check="${labEsc(g.id)}">✓ Kachel prüfen</button></div>`
+                : (!labRun.checkedStage1 ? `<div class="zhaw-kachel-res ${grpPillCls}" style="margin:6px 10px 8px;">${
+                    grpPerfect
+                      ? (grpTargets.length === 0 ? "✓ Korrekt – keine Diagnose aus dieser Gruppe gesucht." : `✓ Kachel perfekt: ${grpHits.map(x => labEsc(x.code + " " + x.name)).join(", ")} erkannt.`)
+                      : `<strong>${grpHits.length}/${grpTargets.length} erkannt</strong>${grpMiss.length ? ` · Fehlend: ${grpMiss.map(x => labEsc(x.code + " " + x.name)).join(", ")}` : ""}${grpExtra.length ? ` · Zu viel: ${grpExtra.map(x => labEsc(x.code + " " + x.name)).join(", ")}` : ""}`
+                  }</div>` : "")}
             </div>
           ` : ""}
         </div>
@@ -3170,8 +3189,29 @@
       row.onclick = () => {
         if (labRun.checkedStage1) return;
         const id = row.dataset.labDiag;
+        const diagObj = LAB_DIAGNOSES.find(x => x.id === id);
+        if (diagObj && labRun.checkedGroups && labRun.checkedGroups.has(diagObj.group)) return;
         if (labRun.selectedIds.has(id)) labRun.selectedIds.delete(id);
         else labRun.selectedIds.add(id);
+        rT5LabCases();
+      };
+    });
+    container.querySelectorAll("[data-lab-grp-check]").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        if (labRun.checkedStage1) return;
+        const gid = btn.dataset.labGrpCheck;
+        if (!labRun.checkedGroups) labRun.checkedGroups = new Set();
+        labRun.checkedGroups.add(gid);
+        labRun.openGroups.add(gid);
+        if (LAB_GROUPS.every(g => labRun.checkedGroups.has(g.id))) {
+          const chkBtn = document.getElementById("labCheckBtn");
+          if (chkBtn) {
+            chkBtn.disabled = false;
+            chkBtn.click();
+            return;
+          }
+        }
         rT5LabCases();
       };
     });
@@ -4786,14 +4826,19 @@
         })
       : labHighlightVignette(c, labRun.checkedStage1);
 
+    const labTargetSet = new Set(c.targetIds || []);
     const selectedChips = labRun.selectedIds.size === 0
       ? '<span style="font-size:0.74rem;color:#94A3B8;font-style:italic;padding:0 2px;">Noch keine Diagnose gewählt. Wähle im Bogen unten aus.</span>'
       : Array.from(labRun.selectedIds).map(id => {
           const d = LAB_DIAGNOSES.find(x => x.id === id);
+          const locked = labRun.checkedStage1 || (d && labRun.checkedGroups && labRun.checkedGroups.has(d.group));
+          const chipStyle = locked
+            ? (labTargetSet.has(id) ? ' style="background:#ECFDF5;border-color:#86EFAC;color:#065F46;"' : ' style="background:#FFF1F2;border-color:#FDA4AF;color:#9F1239;"')
+            : '';
           return `
-            <span class="lab-chip">
+            <span class="lab-chip"${chipStyle}>
               ${d ? labEsc(d.code + " " + d.name) : labEsc(id)}
-              ${!labRun.checkedStage1 ? `<button data-lab-rm="${labEsc(id)}" class="lab-chip-rm" title="Entfernen">×</button>` : ""}
+              ${!locked ? `<button data-lab-rm="${labEsc(id)}" class="lab-chip-rm" title="Entfernen">×</button>` : ""}
             </span>
           `;
         }).join("");
@@ -4878,7 +4923,7 @@
         <div class="lab-sidebar">
           <div class="lab-side-head">
             <h3 class="lab-side-title">📑 ICD-10 Diagnosebogen (61 Einträge)</h3>
-            <button id="labCheckBtn" ${labRun.checkedStage1 || labRun.selectedIds.size === 0 ? "disabled" : ""} class="lab-check-btn">
+            <button id="labCheckBtn" ${labRun.checkedStage1 || (labRun.selectedIds.size === 0 && !(labRun.checkedGroups && labRun.checkedGroups.size > 0)) ? "disabled" : ""} class="lab-check-btn">
               Diagnose prüfen
             </button>
           </div>
@@ -4948,7 +4993,10 @@
     sec.querySelectorAll("[data-lab-rm]").forEach(btn => {
       btn.onclick = () => {
         if (labRun.checkedStage1) return;
-        labRun.selectedIds.delete(btn.dataset.labRm);
+        const rmId = btn.dataset.labRm;
+        const d = LAB_DIAGNOSES.find(x => x.id === rmId);
+        if (d && labRun.checkedGroups && labRun.checkedGroups.has(d.group)) return;
+        labRun.selectedIds.delete(rmId);
         rT5LabCases();
       };
     });
@@ -4997,8 +5045,10 @@
     const checkBtn = document.getElementById("labCheckBtn");
     if (checkBtn) {
       checkBtn.onclick = () => {
-        if (labRun.selectedIds.size === 0 || labRun.checkedStage1) return;
+        if (labRun.checkedStage1) return;
+        if (labRun.selectedIds.size === 0 && !(labRun.checkedGroups && labRun.checkedGroups.size > 0)) return;
         labRun.checkedStage1 = true;
+        labRun.checkedGroups = new Set(LAB_GROUPS.map(g => g.id));
         const targetSet = new Set(c.targetIds);
         labRun.stage1Correct =
           labRun.selectedIds.size === targetSet.size &&
