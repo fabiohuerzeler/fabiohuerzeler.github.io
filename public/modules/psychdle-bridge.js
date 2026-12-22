@@ -473,6 +473,12 @@
     if (event.origin !== window.location.origin) return;
     var data = event.data;
     if (!data || typeof data !== 'object') return;
+    if (data.type === 'PSYCHDLE_TRIGGER_NEXT_ON_ENTER' && data.moduleId === moduleId) {
+      if (typeof window.zhawTriggerNextOnEnter === 'function') {
+        window.zhawTriggerNextOnEnter();
+      }
+      return;
+    }
     if (data.type === 'PSYCHDLE_SWITCH_TAB' && data.moduleId === moduleId && typeof data.tabId === 'string') {
       var targetSub = typeof data.subIndex === 'number' ? data.subIndex : null;
       switchModuleTab(data.tabId, targetSub);
@@ -854,11 +860,11 @@
 
     // Next control: Weiter → / Neue Runde → (all post-solution advance controls across all 6 modules)
     if (
-      /^(nächste|nächstes|nächster|weiter)(\s+(frage|karte|duell|fall|aufgabe|vignette|konzept|begriff|symptom|diagnose|aussage|beispiel|wandelkarte|prüfungsfrage|6 paare|schule konstruieren))?(\s*\([^)]+\))?\s*(→|›|>)?$/i.test(lower) ||
-      /^(weiter|nächste)\s*(→|›|>)$/i.test(lower) ||
-      /^neue\s+runde\s*(→|›|>)?$/i.test(lower)
+      /^(nächste|nächstes|nächster|weiter)(\s+(frage|karte|duell|fall|aufgabe|vignette|konzept|begriff|symptom|diagnose|aussage|beispiel|wandelkarte|prüfungsfrage|6 paare|schule konstruieren))?(\s*(→|›|>))?(\s*\([^)]+\))?\s*(→|›|>)?$/i.test(lower) ||
+      /^(weiter|nächste)\s*(\(enter\))?\s*(→|›|>)$/i.test(lower) ||
+      /^neue\s+(runde|8\s+karten)\s*(→|›|>)$/i.test(lower)
     ) {
-      if (!/^neue\s+runde/i.test(lower)) {
+      if (!/^neue\s+/i.test(lower)) {
         btn.textContent = 'Weiter →';
       }
       btn.classList.add('zhaw-ctrl-next');
@@ -867,8 +873,12 @@
       return 'next';
     }
 
-    // End-of-exam / summary evaluation button shown after the final question is answered
-    if (/^auswertung(\s*(&|und)\s*sum-up)?\s*anzeigen\s*(→|›|>)?$/i.test(lower)) {
+    // End-of-exam / end-of-case / summary evaluation buttons shown after checking
+    if (
+      /^(abschluss-)?auswertung(\s*(&|und)\s*sum-up)?\s*(anzeigen|abschliessen)\s*(→|›|>|✓)?$/i.test(lower) ||
+      /^(fall|falllabor)\s+abschliessen(\s*(&|und)\s*nächster\s+fall)?\s*(→|›|>|✓)?$/i.test(lower) ||
+      /^alle\s+\d+\s+fälle\s+abgeschlossen/i.test(lower)
+    ) {
       btn.classList.add('zhaw-ctrl-next');
       btn.dataset.zhawRole = 'next';
       btn.dataset.zhawNormalized = '1';
@@ -3807,5 +3817,156 @@
     } catch (e) {}
 
     window.zhawAutoGrow = fitAll;
+  })();
+
+  // =====================================================================
+  // 11. Global Enter-to-Weiter Shortcut (nach dem Prüfen in allen 6 Modulen)
+  //     Sobald eine Aufgabe/Runde geprüft wurde und ein aktiver «Weiter»-
+  //     Button sichtbar ist, löst die Enter-Taste diesen direkt aus.
+  // =====================================================================
+  (function initEnterToNext() {
+    if (window.__zhawEnterToNextInit) return;
+    window.__zhawEnterToNextInit = true;
+
+    function isVisibleAndEnabled(el) {
+      if (!el || !el.isConnected) return false;
+      if (el.disabled || el.getAttribute('aria-disabled') === 'true') return false;
+      var cs;
+      try {
+        cs = window.getComputedStyle(el);
+      } catch (e) {
+        return false;
+      }
+      if (!cs || cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0' || cs.pointerEvents === 'none') {
+        return false;
+      }
+      var rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return false;
+      // Walk ancestors to guard against hidden tab containers / opacity:0 parents
+      var cur = el.parentElement;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        try {
+          var pcs = window.getComputedStyle(cur);
+          if (pcs && (pcs.display === 'none' || pcs.visibility === 'hidden' || pcs.opacity === '0')) return false;
+        } catch (e) {}
+        cur = cur.parentElement;
+      }
+      return true;
+    }
+
+    function isOverlayOpen() {
+      var overlays = document.querySelectorAll(
+        '#cmodal.open, #confirm-modal:not(.hidden), .modal.open, .modal-bg.open, .zhaw-ann-pop, [role="dialog"], [aria-modal="true"]'
+      );
+      for (var i = 0; i < overlays.length; i++) {
+        var ov = overlays[i];
+        if (!ov || !ov.isConnected) continue;
+        try {
+          var cs = window.getComputedStyle(ov);
+          if (cs && cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0') {
+            var r = ov.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) return true;
+          }
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    function isEditableElement(el) {
+      if (!el || el.nodeType !== 1) return false;
+      if (el.disabled || el.readOnly || el.getAttribute('aria-disabled') === 'true') return false;
+      var tag = el.tagName;
+      if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      if (tag === 'INPUT') {
+        var t = (el.type || 'text').toLowerCase();
+        if (t !== 'button' && t !== 'submit' && t !== 'reset') return true;
+      }
+      if (el.isContentEditable) return true;
+      return false;
+    }
+
+    function matchesNextLabel(rawText) {
+      var lower = String(rawText || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!lower || lower.length > 80) return false;
+      if (/^alle\s+\d+\s+fälle\s+abgeschlossen/i.test(lower)) return true;
+      if (/überspringen|zurück|prüfen|auswerten|hinweis|tipp|originalquelle|neu mischen/i.test(lower)) {
+        if (!/^(abschluss-)?auswertung(\s*(&|und)\s*sum-up)?\s*(anzeigen|abschliessen)/i.test(lower)) {
+          return false;
+        }
+      }
+      return (
+        /^(nächste|nächstes|nächster|weiter)(\s+(frage|karte|duell|fall|aufgabe|vignette|konzept|begriff|symptom|diagnose|aussage|beispiel|wandelkarte|prüfungsfrage|6 paare|schule konstruieren))?(\s*(→|›|>))?(\s*\([^)]+\))?\s*(→|›|>)?$/i.test(lower) ||
+        /^(weiter|nächste)\s*(\(enter\))?\s*(→|›|>)$/i.test(lower) ||
+        /^neue\s+(runde|8\s+karten)\s*(→|›|>)$/i.test(lower) ||
+        /^(abschluss-)?auswertung(\s*(&|und)\s*sum-up)?\s*(anzeigen|abschliessen)\s*(→|›|>|✓)?$/i.test(lower) ||
+        /^(fall|falllabor)\s+abschliessen(\s*(&|und)\s*nächster\s+fall)?\s*(→|›|>|✓)?$/i.test(lower)
+      );
+    }
+
+    function isInsideIgnoredZone(btn) {
+      if (!btn || typeof btn.closest !== 'function') return false;
+      return Boolean(
+        btn.closest('.zhaw-task-nav, #cmodal, #confirm-modal, .modal, .modal-bg, .zhaw-ann-pop, [role="dialog"], [aria-modal="true"]')
+      );
+    }
+
+    function findActiveNextButton() {
+      if (!document.body) return null;
+      // 1. Prefer explicitly classified post-check Weiter buttons
+      var tagged = document.body.querySelectorAll('button[data-zhaw-role="next"], button.zhaw-ctrl-next');
+      for (var i = 0; i < tagged.length; i++) {
+        var b = tagged[i];
+        if (!isInsideIgnoredZone(b) && isVisibleAndEnabled(b)) return b;
+      }
+      // 2. Fallback scan for freshly rendered Weiter buttons before MutationObserver normalization
+      var allBtns = document.body.querySelectorAll('button');
+      for (var j = 0; j < allBtns.length; j++) {
+        var btn = allBtns[j];
+        if (isInsideIgnoredZone(btn)) continue;
+        if (!isVisibleAndEnabled(btn)) continue;
+        if (matchesNextLabel(btn.textContent)) return btn;
+      }
+      return null;
+    }
+
+    function triggerNext() {
+      if (isOverlayOpen()) return false;
+      if (isEditableElement(document.activeElement)) return false;
+      var nextBtn = findActiveNextButton();
+      if (!nextBtn) return false;
+      try {
+        nextBtn.click();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Capture phase runs BEFORE any input/document/window bubble listener:
+    // - If user is typing in an active input/textarea (e.g. pressing Enter to submit),
+    //   isEditableElement returns true AND no Weiter button exists yet -> event passes through normally.
+    // - Once checked and Weiter is visible & enabled, Enter triggers Weiter exactly ONCE
+    //   and stops propagation so module-specific Enter listeners (Sprint/Zeitkriterien/S-F-SF) never double-fire.
+    window.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.isComposing || e.repeat) return;
+      if (isOverlayOpen()) return;
+      if (isEditableElement(e.target) || isEditableElement(document.activeElement)) return;
+
+      var nextBtn = findActiveNextButton();
+      if (!nextBtn) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') {
+        e.stopImmediatePropagation();
+      }
+      try {
+        nextBtn.click();
+      } catch (err) {}
+    }, true);
+
+    window.zhawTriggerNextOnEnter = triggerNext;
   })();
 })();

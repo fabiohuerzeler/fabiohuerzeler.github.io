@@ -346,10 +346,44 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
     bootTargetTabRef.current = bootTab;
     const savedSub = readSavedSubTab(mod.id, bootTab);
     const subParam = savedSub !== null ? `&sub=${savedSub}` : '';
-    return `${mod.iframeSrc}?tab=${encodeURIComponent(bootTab)}${subParam}&v=38`;
+    return `${mod.iframeSrc}?tab=${encodeURIComponent(bootTab)}${subParam}&v=39`;
   }, [mod.id, mod.iframeSrc, firstModeId, iframeVersion]);
 
   const showOverviewLayer = activeTab === 'overview' || pendingRevealFromOverview;
+
+  // If keyboard focus sits on the parent window (e.g. after closing a popup or switching tabs),
+  // forward plain Enter to the active module iframe so Enter still triggers «Weiter →».
+  useEffect(() => {
+    if (!isActive || showOverviewLayer) return;
+    const onParentKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing || e.repeat) {
+        return;
+      }
+      // Do not hijack Enter if any React dialog/modal is open
+      if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
+      const activeEl = document.activeElement;
+      const iframeEl = iframeRef.current;
+      // Only forward when focus is on body/html or the iframe itself (never hijack links/buttons/inputs in header)
+      if (
+        activeEl &&
+        activeEl !== document.body &&
+        activeEl !== document.documentElement &&
+        activeEl !== iframeEl
+      ) {
+        return;
+      }
+      try {
+        iframeEl?.contentWindow?.postMessage(
+          { type: 'PSYCHDLE_TRIGGER_NEXT_ON_ENTER', moduleId: mod.id },
+          window.location.origin,
+        );
+      } catch {
+        // Ignore cross-frame timing issues
+      }
+    };
+    window.addEventListener('keydown', onParentKeyDown);
+    return () => window.removeEventListener('keydown', onParentKeyDown);
+  }, [isActive, showOverviewLayer, mod.id]);
 
   return (
     <div
