@@ -2297,6 +2297,7 @@
       // Tab 2
       connSub: "lines",
       linesFilter: "all",
+      sort: { mode: "all", correctIds: [], wrongIds: [], round: 1, score: 0, streak: 0, mistakes: 0, cards: [] },
       // Tab 3
       duelSub: "duel",
       duelIdx: 0,
@@ -2330,6 +2331,11 @@
         const p = JSON.parse(raw);
         S = { ...defaultState(), ...p };
         S.defCheck = { ...defaultState().defCheck, ...(p.defCheck || {}) };
+        S.sort = { ...defaultState().sort, ...(p.sort || {}) };
+        if (!Array.isArray(S.sort.correctIds)) S.sort.correctIds = [];
+        if (!Array.isArray(S.sort.wrongIds)) S.sort.wrongIds = [];
+        if (!Array.isArray(S.sort.cards)) S.sort.cards = [];
+        if (!["all", "errors"].includes(S.sort.mode)) S.sort.mode = "all";
         S.ft = { ...defaultState().ft, ...(p.ft || {}) };
         S.sfsf = { ...defaultState().sfsf, ...(p.sfsf || {}) };
         S.exam = { ...defaultState().exam, ...(p.exam || {}) };
@@ -3285,17 +3291,117 @@
     linesIdx = linesHist.length - 1;
   }
 
-  function initSort() {
-    sortG = { cards: shuffle(SYMPTOMS).slice(0, 8).map(s => ({ sym: s, placed: false, missed: false })), selCard: null, mistakes: 0, score: sortG.score || 0, streak: sortG.streak || 0, fb: "" };
-    sortHist = sortHist.slice(0, sortIdx + 1);
-    sortHist.push(sortG);
-    sortIdx = sortHist.length - 1;
+  function ensureSortState() {
+    if (!S.sort || typeof S.sort !== "object") S.sort = defaultState().sort;
+    if (!Array.isArray(S.sort.correctIds)) S.sort.correctIds = [];
+    if (!Array.isArray(S.sort.wrongIds)) S.sort.wrongIds = [];
+    if (!Array.isArray(S.sort.cards)) S.sort.cards = [];
+    if (!["all", "errors"].includes(S.sort.mode)) S.sort.mode = "all";
+    if (typeof S.sort.round !== "number" || S.sort.round < 1) S.sort.round = 1;
+    if (typeof S.sort.score !== "number") S.sort.score = 0;
+    if (typeof S.sort.streak !== "number") S.sort.streak = 0;
+    if (typeof S.sort.mistakes !== "number") S.sort.mistakes = 0;
+  }
+
+  function syncSortToState() {
+    ensureSortState();
+    S.sort.score = sortG.score || 0;
+    S.sort.streak = sortG.streak || 0;
+    S.sort.mistakes = sortG.mistakes || 0;
+    S.sort.cards = (sortG.cards || []).map(c => ({ id: c.sym.id, placed: Boolean(c.placed), missed: Boolean(c.missed) }));
+    saveS();
+  }
+
+  function restoreSortFromState() {
+    ensureSortState();
+    const symById = new Map(SYMPTOMS.map(s => [s.id, s]));
+    const restoredCards = S.sort.cards
+      .map(c => {
+        const sym = symById.get(c.id);
+        return sym ? { sym, placed: Boolean(c.placed), missed: Boolean(c.missed) } : null;
+      })
+      .filter(Boolean);
+    if (restoredCards.length > 0) {
+      sortG = {
+        cards: restoredCards,
+        selCard: null,
+        mistakes: S.sort.mistakes || 0,
+        score: S.sort.score || 0,
+        streak: S.sort.streak || 0,
+        fb: ""
+      };
+      sortHist = [sortG];
+      sortIdx = 0;
+      return true;
+    }
+    return false;
+  }
+
+  function initSort(forcedMode, isReset = false) {
+    ensureSortState();
+    if (forcedMode === "all" || forcedMode === "errors") {
+      S.sort.mode = forcedMode;
+    }
+    const correctSet = new Set(S.sort.correctIds);
+    const wrongSet = new Set(S.sort.wrongIds);
+
+    let pool = [];
+    if (S.sort.mode === "errors") {
+      pool = SYMPTOMS.filter(s => wrongSet.has(s.id));
+    } else {
+      pool = SYMPTOMS.filter(s => !correctSet.has(s.id));
+    }
+
+    const picked = S.sort.mode === "errors" ? shuffle(pool) : shuffle(pool).slice(0, 8);
+    if (!isReset && sortG.cards.length > 0) {
+      S.sort.round = (S.sort.round || 1) + 1;
+    }
+    sortG = {
+      cards: picked.map(s => ({ sym: s, placed: false, missed: false })),
+      selCard: null,
+      mistakes: 0,
+      score: S.sort.score || 0,
+      streak: S.sort.streak || 0,
+      fb: ""
+    };
+    if (isReset) {
+      sortHist = [sortG];
+      sortIdx = 0;
+    } else {
+      sortHist = sortHist.slice(0, sortIdx + 1);
+      sortHist.push(sortG);
+      sortIdx = sortHist.length - 1;
+    }
+    syncSortToState();
+  }
+
+  function resetSortAll() {
+    openConfirm(
+      "Bereichs-Sortierer zurücksetzen?",
+      "Alle gemerkten richtigen und falschen Begriffe werden gelöscht und du beginnst wieder bei 0 von 100.",
+      () => {
+        xpGuard.resetScope("sort");
+        S.sort = defaultState().sort;
+        sortG = { cards: [], selCard: null, mistakes: 0, score: 0, streak: 0, fb: "" };
+        sortHist = [];
+        sortIdx = -1;
+        initSort("all", true);
+        renderSort();
+        toast("Bereichs-Sortierer zurückgesetzt ↺");
+      }
+    );
   }
 
   function renderTab2() {
     const sec = document.getElementById("sec-connect");
     if (!linesG.left.length) initLines();
-    if (!sortG.cards.length) initSort();
+    ensureSortState();
+    if (!sortG.cards.length && !restoreSortFromState()) {
+      const hasRemaining = S.sort.mode === "errors"
+        ? S.sort.wrongIds.length > 0
+        : S.sort.correctIds.length < SYMPTOMS.length;
+      if (hasRemaining) initSort(S.sort.mode, true);
+    }
 
     sec.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -3309,8 +3415,10 @@
               <option value="all" ${S.linesFilter === "all" ? "selected" : ""}>Alle 100 Symptome</option>
               <option value="review" ${S.linesFilter === "review" ? "selected" : ""}>Nur Unsichere / Wdh. / Offene</option>
             </select>
-          ` : ""}
-          <button id="t2-new" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">↻ Neue Runde</button>
+            <button id="t2-new" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">↻ Neue Runde</button>
+          ` : `
+            <button id="t2-new" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">↻ Neue Runde</button>
+          `}
         </div>
       </div>
       <div id="t2-body"></div>
@@ -3319,7 +3427,7 @@
     document.getElementById("t2-s").onclick = () => { S.connSub = "sort"; saveS(); renderTab2(); };
     const flt = document.getElementById("t2-flt");
     if (flt) flt.onchange = e => { S.linesFilter = e.target.value; saveS(); initLines(); renderTab2(); };
-    document.getElementById("t2-new").onclick = () => { if (S.connSub === "lines") initLines(); else initSort(); renderTab2(); };
+    document.getElementById("t2-new").onclick = () => { if (S.connSub === "lines") initLines(); else initSort(S.sort.mode); renderTab2(); };
     if (S.connSub === "lines") renderLines(); else renderSort();
   }
 
@@ -3422,24 +3530,101 @@
   }
 
   function renderSort() {
+    ensureSortState();
     const prevY = window.scrollY || document.documentElement.scrollTop || 0;
     const body = document.getElementById("t2-body");
     const rem = sortG.cards.filter(c => !c.placed);
+    const totalSyms = SYMPTOMS.length;
+    const correctCnt = S.sort.correctIds.length;
+    const wrongCnt = S.sort.wrongIds.length;
+    const openCnt = Math.max(0, totalSyms - correctCnt);
+    const isErrMode = S.sort.mode === "errors";
+    const pctMastered = Math.round((correctCnt / totalSyms) * 100);
+
+    let doneBannerHtml = "";
+    if (rem.length === 0) {
+      if (isErrMode) {
+        if (wrongCnt > 0) {
+          doneBannerHtml = `
+            <div class="w-full p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-extrabold text-amber-950">Runde beendet – noch ${wrongCnt} ${wrongCnt === 1 ? "Begriff" : "Begriffe"} nicht beim ersten Versuch richtig.</div>
+                <div class="text-xs text-amber-800 mt-0.5">Begriffe, die du beim 1. Versuch richtig hattest, wurden aus der Fehlerliste entfernt.</div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="s-again" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">🔁 Nächste Fehler-Runde (${wrongCnt}) →</button>
+                ${openCnt > 0 ? `<button id="s-to-all" class="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-bold hover:bg-amber-100">Alle offenen (${openCnt})</button>` : ""}
+              </div>
+            </div>`;
+        } else {
+          doneBannerHtml = `
+            <div class="w-full p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-extrabold text-emerald-900">🎉 Alle Fehler beim ersten Versuch richtig einsortiert!</div>
+                <div class="text-xs text-emerald-800 mt-0.5">Aktuell gibt es keine offenen Fehler mehr (${correctCnt}/${totalSyms} gemeistert).</div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${openCnt > 0
+                  ? `<button id="s-to-all" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Weiter mit offenen Begriffen (${openCnt}) →</button>`
+                  : `<button id="s-reset-done" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">↺ Neu beginnen</button>`
+                }
+              </div>
+            </div>`;
+        }
+      } else if (openCnt === 0) {
+        doneBannerHtml = `
+          <div class="w-full p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-extrabold text-emerald-900">🏆 Alle ${totalSyms} AMDP-Symptome beim ersten Versuch richtig einsortiert!</div>
+              <div class="text-xs text-emerald-800 mt-0.5">Du hast den gesamten Bereichs-Sortierer gemeistert.</div>
+            </div>
+            <button id="s-reset-done" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">↺ Zurücksetzen &amp; neu beginnen</button>
+          </div>`;
+      } else {
+        const nextBatch = Math.min(8, openCnt);
+        doneBannerHtml = `
+          <div class="w-full p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-extrabold text-emerald-900">🎉 Runde abgeschlossen! (${correctCnt}/${totalSyms} beim 1. Versuch richtig)</div>
+              <div class="text-xs text-emerald-800 mt-0.5">${wrongCnt > 0 ? `Noch ${wrongCnt} ${wrongCnt === 1 ? "Begriff" : "Begriffe"} in der Fehlerliste · ${openCnt} insgesamt noch offen.` : `Alle bisherigen Begriffe sitzen – noch ${openCnt} offen.`}</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${wrongCnt > 0 ? `<button id="s-to-err" class="px-3.5 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold hover:bg-amber-200">🔁 Nur Falsche wiederholen (${wrongCnt})</button>` : ""}
+              <button id="s-again" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Nächste ${nextBatch} Karten →</button>
+            </div>
+          </div>`;
+      }
+    }
+
     body.innerHTML = `
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
-        ${window.zhawTaskNav({ prevId: "sort-prev", skipId: "sort-skip", shuffleId: "sort-shuf", canPrev: sortIdx > 0, canSkip: true, label: `Runde ${sortIdx + 1}` })}
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="sort-mode-all" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${!isErrMode ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}">📦 Offene Begriffe (${openCnt})</button>
+            <button type="button" id="sort-mode-err" ${wrongCnt === 0 && !isErrMode ? "disabled" : ""} class="px-3 py-1.5 rounded-xl text-xs font-bold border transition disabled:opacity-45 disabled:cursor-not-allowed ${isErrMode ? "bg-amber-600 text-white border-amber-600" : wrongCnt > 0 ? "bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100" : "bg-white text-slate-500 border-slate-200"}">🔁 Nur Falsche wiederholen (${wrongCnt})</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">✓ Richtig: ${correctCnt}/${totalSyms}</span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${wrongCnt > 0 ? "bg-rose-50 text-rose-800 border-rose-200" : "bg-slate-50 text-slate-500 border-slate-200"} border">✗ Falsch: ${wrongCnt}</span>
+            <button type="button" id="sort-reset-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition">↺ Zurücksetzen</button>
+          </div>
+        </div>
+
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-emerald-500 transition-all duration-300" style="width:${pctMastered}%"></div>
+        </div>
+
+        ${window.zhawTaskNav({ prevId: "sort-prev", skipId: "sort-skip", shuffleId: "sort-shuf", canPrev: sortIdx > 0, canSkip: openCnt > 0 || (isErrMode && wrongCnt > 0), canShuffle: sortG.cards.length > 1 || openCnt > 0, label: isErrMode ? `Fehler-Runde (${sortG.cards.length} Begriffe)` : `Runde ${S.sort.round}` })}
+
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="text-xs sm:text-sm text-slate-600">Ziehe jede Karte per <strong>Drag &amp; Drop</strong> in den richtigen Bereich – oder <strong>Karte anklicken → Bereich anklicken</strong>.</p>
-          <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">Punkte: ${sortG.score} · 🔥 ${sortG.streak} · Fehler: ${sortG.mistakes}</span>
+          <p class="text-xs sm:text-sm text-slate-600">Ziehe jede Karte per <strong>Drag &amp; Drop</strong> in den richtigen Bereich – oder <strong>Karte anklicken → Bereich anklicken</strong>.${isErrMode ? ' <span class="text-amber-800 font-semibold">(Modus: Nur Falsche – beim 1. Versuch richtig = entfernt)</span>' : ""}</p>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">Punkte: ${sortG.score} · 🔥 ${sortG.streak} · Rundenfehler: ${sortG.mistakes}</span>
         </div>
         ${sortG.fb ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold">${sortG.fb}</div>` : ""}
         <div class="flex flex-wrap gap-2">
           ${rem.length === 0
-            ? `<div class="w-full p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
-                 <span class="text-sm font-extrabold text-emerald-900">🎉 Alle 8 Symptome richtig einsortiert!</span>
-                 <button id="s-again" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Neue 8 Karten →</button>
-               </div>`
-            : rem.map(c => `<div draggable="true" data-sc="${c.sym.id}" class="cursor-grab select-none px-3.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold transition ${sortG.selCard === c.sym.id ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-400"}">${c.sym.name} <span class="opacity-70 text-[10px]">(${c.sym.source})</span></div>`).join("")
+            ? doneBannerHtml
+            : rem.map(c => `<div draggable="true" data-sc="${c.sym.id}" class="cursor-grab select-none px-3.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold transition ${sortG.selCard === c.sym.id ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : c.missed ? "bg-rose-50 text-rose-900 border-rose-300 hover:border-rose-400" : "bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-400"}">${c.sym.name} <span class="opacity-70 text-[10px]">(${c.sym.source})</span></div>`).join("")
           }
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -3450,7 +3635,10 @@
                 <div class="flex justify-between text-[10px] font-extrabold" style="color:${d.color};"><span>Bereich ${d.id}</span><span>${d.range}</span></div>
                 <div class="text-xs font-extrabold text-slate-900">${d.short}</div>
                 <div class="mt-auto space-y-1">
-                  ${here.map(h => `<div class="px-2 py-1 rounded bg-white border border-emerald-300 text-[11px] font-bold text-emerald-800">✓ ${h.sym.id}. ${h.sym.name}</div>`).join("")}
+                  ${here.map(h => h.missed
+                    ? `<div class="px-2 py-1 rounded bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-900">↺ ${h.sym.id}. ${h.sym.name}</div>`
+                    : `<div class="px-2 py-1 rounded bg-white border border-emerald-300 text-[11px] font-bold text-emerald-800">✓ ${h.sym.id}. ${h.sym.name}</div>`
+                  ).join("")}
                 </div>
               </div>
             `;
@@ -3459,13 +3647,27 @@
       </div>
     `;
     restoreWinScroll(prevY);
+
+    const btnAll = document.getElementById("sort-mode-all");
+    if (btnAll) btnAll.onclick = () => { if (S.sort.mode !== "all" || rem.length === 0) { initSort("all"); renderSort(); } };
+    const btnErr = document.getElementById("sort-mode-err");
+    if (btnErr) btnErr.onclick = () => { if (S.sort.wrongIds.length > 0) { initSort("errors"); renderSort(); } };
+    const btnReset = document.getElementById("sort-reset-btn");
+    if (btnReset) btnReset.onclick = resetSortAll;
+    const btnResetDone = document.getElementById("s-reset-done");
+    if (btnResetDone) btnResetDone.onclick = resetSortAll;
+    const btnToAll = document.getElementById("s-to-all");
+    if (btnToAll) btnToAll.onclick = () => { initSort("all"); renderSort(); };
+    const btnToErr = document.getElementById("s-to-err");
+    if (btnToErr) btnToErr.onclick = () => { if (S.sort.wrongIds.length > 0) { initSort("errors"); renderSort(); } };
+
     const sp = document.getElementById("sort-prev");
-    if (sp) sp.onclick = () => { if (sortIdx > 0) { sortIdx--; sortG = sortHist[sortIdx]; renderSort(); } };
+    if (sp) sp.onclick = () => { if (sortIdx > 0) { sortIdx--; sortG = sortHist[sortIdx]; syncSortToState(); renderSort(); } };
     const ss = document.getElementById("sort-skip");
-    if (ss) ss.onclick = () => { if (sortIdx < sortHist.length - 1) { sortIdx++; sortG = sortHist[sortIdx]; } else { initSort(); } renderSort(); };
+    if (ss) ss.onclick = () => { if (sortIdx < sortHist.length - 1) { sortIdx++; sortG = sortHist[sortIdx]; syncSortToState(); } else { initSort(S.sort.mode); } renderSort(); };
     const ssh = document.getElementById("sort-shuf");
-    if (ssh) ssh.onclick = () => { initSort(); renderSort(); toast("Neue Karten gemischt 🔀"); };
-    const ag = document.getElementById("s-again"); if (ag) ag.onclick = () => { initSort(); renderSort(); };
+    if (ssh) ssh.onclick = () => { initSort(S.sort.mode); renderSort(); toast("Neue Karten gemischt 🔀"); };
+    const ag = document.getElementById("s-again"); if (ag) ag.onclick = () => { initSort(S.sort.mode); renderSort(); };
     body.querySelectorAll("[data-sc]").forEach(el => {
       const id = Number(el.dataset.sc);
       el.onclick = () => { sortG.selCard = sortG.selCard === id ? null : id; renderSort(); };
@@ -3481,29 +3683,39 @@
   }
 
   function handleSort(symId, domId) {
+    ensureSortState();
     const c = sortG.cards.find(x => x.sym.id === symId && !x.placed);
     if (!c) return;
     if (c.sym.domain === domId) {
       c.placed = true; sortG.selCard = null; sortG.fb = "";
       const allDone = sortG.cards.every(x => x.placed);
-      const itemXp = c.missed ? 0 : 6;
-      const bonusXp = (allDone && sortG.mistakes === 0) ? 15 : 0;
-      const totalXp = itemXp + bonusXp;
       if (!c.missed) {
+        if (!S.sort.correctIds.includes(c.sym.id)) S.sort.correctIds.push(c.sym.id);
+        S.sort.wrongIds = S.sort.wrongIds.filter(id => id !== c.sym.id);
         sortG.score += 10;
         sortG.streak++;
+      } else {
+        if (!S.sort.wrongIds.includes(c.sym.id)) S.sort.wrongIds.push(c.sym.id);
+        S.sort.correctIds = S.sort.correctIds.filter(id => id !== c.sym.id);
       }
+      const firstTryXp = !c.missed && xpGuard.claim("sort", c.sym.id);
+      const itemXp = firstTryXp ? 6 : 0;
+      const bonusXp = (allDone && sortG.mistakes === 0 && firstTryXp) ? 15 : 0;
+      const totalXp = itemXp + bonusXp;
       if (totalXp > 0 && window.psychdleAwardXp) {
-        window.psychdleAwardXp(totalXp, bonusXp > 0 ? "Bereichs-Sortierer fehlerfrei abgeschlossen" : "Bereichs-Sortierer", { correctDelta: c.missed ? 0 : 1 });
+        window.psychdleAwardXp(totalXp, bonusXp > 0 ? "Bereichs-Sortierer fehlerfrei abgeschlossen" : "Bereichs-Sortierer", { correctDelta: firstTryXp ? 1 : 0 });
       } else {
         suppressFallbackXp();
       }
-      toast(c.missed ? `✓ ${c.sym.name} (korrigiert · 0 XP)` : `✓ ${c.sym.name} (+10 Pkt.)`, c.missed ? "info" : "success");
+      toast(c.missed ? `↺ ${c.sym.name} (gemerkt für Fehler-Runde · 0 XP)` : `✓ ${c.sym.name} (+10 Pkt.)`, c.missed ? "info" : "success");
     } else {
       c.missed = true;
+      if (!S.sort.wrongIds.includes(c.sym.id)) S.sort.wrongIds.push(c.sym.id);
+      S.sort.correctIds = S.sort.correctIds.filter(id => id !== c.sym.id);
       sortG.mistakes++; sortG.streak = 0;
       sortG.fb = `❌ «${c.sym.name}» gehört nicht in Bereich ${domId}. Hinweis: ${c.sym.def}`;
     }
+    syncSortToState();
     renderSort();
   }
 
@@ -5125,6 +5337,9 @@
   function renderExam() {
     ensureExam();
     const body = document.getElementById("t5-body"), ex = S.exam, total = ex.queue.length;
+    const curExamKey = ex.idx < total ? `${ex.cat}:${ex.idx}:${ex.queue[ex.idx]}` : "done";
+    const sameQ = body && body.dataset.examRenderedKey === curExamKey;
+    const prevY = sameQ ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
     const uniqueCats = [...new Set(EXAM_QS.map(x => x.cat))];
     const cats = uniqueCats.length > 1 ? ["Alle", ...uniqueCats] : uniqueCats;
     const catCount = c => c === "Alle" ? EXAM_QS.length : EXAM_QS.filter(x => x.cat === c).length;
@@ -5160,6 +5375,7 @@
           </div>
         </div>
       `;
+      body.dataset.examRenderedKey = curExamKey;
       bindExamBar(body);
       const r2 = document.getElementById("ex-re2"); if (r2) r2.onclick = repeatExamErr;
       document.getElementById("ex-ag").onclick = () => resetExam(ex.cat);
@@ -5282,7 +5498,7 @@
         ${!ex.answered ? `
           <div class="ex-bet mt-3">
             <div class="ex-row">
-              <span class="text-xs text-slate-500 font-medium">${filledCount} von ${matchData.rows.length} zugeordnet.</span>
+              <span id="ex-match-count" class="text-xs text-slate-500 font-medium">${filledCount} von ${matchData.rows.length} zugeordnet.</span>
               ${q.hint ? `<button type="button" id="ex-hint-btn" class="ex-btn ex-btn-sm ex-btn-hint">${ex.showHint ? "Hinweis ausblenden" : "💡 Hinweis"}</button>` : ""}
             </div>
             <button type="button" id="ex-check-match" ${!allFilled ? "disabled" : ""} class="ex-btn ex-btn-p">✓ Zuordnung prüfen</button>
@@ -5334,7 +5550,7 @@
         ${!ex.answered ? `
           <div class="ex-bet mt-3">
             <div class="ex-row">
-              <span class="text-xs text-slate-500 font-medium">${filledCount} von ${q.gaps.length} Lücken ausgefüllt.</span>
+              <span id="ex-cloze-count" class="text-xs text-slate-500 font-medium">${filledCount} von ${q.gaps.length} Lücken ausgefüllt.</span>
               ${q.hint ? `<button type="button" id="ex-hint-btn" class="ex-btn ex-btn-sm ex-btn-hint">${ex.showHint ? "Hinweis ausblenden" : "💡 Hinweis"}</button>` : ""}
             </div>
             <button type="button" id="ex-check-cloze" ${!allFilled ? "disabled" : ""} class="ex-btn ex-btn-p">✓ Lückentext prüfen</button>
@@ -5380,6 +5596,8 @@
         ${feedbackBanner}
       </div>
     `;
+    body.dataset.examRenderedKey = curExamKey;
+    if (sameQ) restoreWinScroll(prevY);
 
     bindExamBar(body);
     const clearAnswerState = () => {
@@ -5463,13 +5681,17 @@
       };
     } else if (q.type === "match") {
       const matchData = ex.shuffledOpts[ex.idx];
+      const chkMatchBtn = document.getElementById("ex-check-match");
+      const matchCountEl = document.getElementById("ex-match-count");
       body.querySelectorAll("[data-msel]").forEach(selEl => selEl.onchange = e => {
         if (ex.answered) return;
         if (!ex.matchSel || typeof ex.matchSel !== "object") ex.matchSel = {};
         ex.matchSel[Number(selEl.dataset.msel)] = e.target.value;
-        saveS(); renderExam();
+        saveS();
+        const filled = matchData.rows.filter(r => Boolean(ex.matchSel[r.idx])).length;
+        if (matchCountEl) matchCountEl.textContent = `${filled} von ${matchData.rows.length} zugeordnet.`;
+        if (chkMatchBtn) chkMatchBtn.disabled = filled !== matchData.rows.length;
       });
-      const chkMatchBtn = document.getElementById("ex-check-match");
       if (chkMatchBtn) chkMatchBtn.onclick = () => {
         if (ex.answered) return;
         const mSel = ex.matchSel || {};
@@ -5492,13 +5714,17 @@
         saveS(); renderExam();
       };
     } else if (q.type === "cloze") {
+      const chkClozeBtn = document.getElementById("ex-check-cloze");
+      const clozeCountEl = document.getElementById("ex-cloze-count");
       body.querySelectorAll("[data-csel]").forEach(selEl => selEl.onchange = e => {
         if (ex.answered) return;
         if (!ex.clozeSel || typeof ex.clozeSel !== "object") ex.clozeSel = {};
         ex.clozeSel[Number(selEl.dataset.csel)] = e.target.value;
-        saveS(); renderExam();
+        saveS();
+        const filled = q.gaps.filter((_, gi) => Boolean(ex.clozeSel[gi])).length;
+        if (clozeCountEl) clozeCountEl.textContent = `${filled} von ${q.gaps.length} Lücken ausgefüllt.`;
+        if (chkClozeBtn) chkClozeBtn.disabled = filled !== q.gaps.length;
       });
-      const chkClozeBtn = document.getElementById("ex-check-cloze");
       if (chkClozeBtn) chkClozeBtn.onclick = () => {
         if (ex.answered) return;
         const cSel = ex.clozeSel || {};

@@ -3372,6 +3372,9 @@ function renderDefs() {
   const el = document.getElementById("kvt-defs-mount") || document.getElementById("view-defs");
   if (!el) return;
   if (!STATE.defDir) STATE.defDir = "fwd";
+  const curDefKey = `${DEF_MODE}:${STATE.defDir}:${STATE.defIdx}`;
+  const sameDef = el.dataset.defRenderedKey === curDefKey;
+  const prevWinY = sameDef ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
   const isRev = STATE.defDir === "rev";
   const isCloze = STATE.defDir === "cloze";
   const dirBar = `
@@ -3518,9 +3521,13 @@ function renderDefs() {
       ${cardBody}
     </div>
   `;
+  el.dataset.defRenderedKey = curDefKey;
+  if (sameDef && (window.scrollY || document.documentElement.scrollTop || 0) !== prevWinY) {
+    try { window.scrollTo({ top: prevWinY, behavior: "instant" }); } catch { window.scrollTo(0, prevWinY); }
+  }
 
   if (isCloze && clozeSpec && !DEF_RESULT && window.zhawCloze) {
-    window.zhawCloze.bind(el, DEF_CLOZE_VALS, null, checkDefCloze, { autofocus: true });
+    window.zhawCloze.bind(el, DEF_CLOZE_VALS, null, checkDefCloze, { autofocus: !sameDef });
   }
 }
 
@@ -4478,6 +4485,10 @@ let EXAM_TIMER = null;
 
 function renderSprint() {
   const el = document.getElementById("view-sprint");
+  if (!el) return;
+  const curSprKey = `${SPRINT_SUB}:${SPRINT_SUB === "sprint" ? SPR_IDX : SPRINT_SUB === "compare" ? CMP_IDX : (STATE.exam ? STATE.exam.idx : "idle")}`;
+  const sameSpr = el.dataset.sprRenderedKey === curSprKey;
+  const prevWinY = sameSpr ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
   el.innerHTML = `
     <div class="flex-row mb-1">
       <button class="sm ${SPRINT_SUB==='sprint'?'primary':''}" onclick="SPRINT_SUB='sprint';renderSprint()">1. Voll-Deck-Sprint (${SPRINT_DECK.length})</button>
@@ -4486,6 +4497,10 @@ function renderSprint() {
     </div>
     ${SPRINT_SUB === "sprint" ? renderSprintDeckHtml() : SPRINT_SUB === "compare" ? renderCompareHtml() : renderExam30Html()}
   `;
+  el.dataset.sprRenderedKey = curSprKey;
+  if (sameSpr && (window.scrollY || document.documentElement.scrollTop || 0) !== prevWinY) {
+    try { window.scrollTo({ top: prevWinY, behavior: "instant" }); } catch { window.scrollTo(0, prevWinY); }
+  }
 }
 
 let SPR_ORDER = null;

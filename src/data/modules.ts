@@ -92,7 +92,7 @@ export const MODULES: ModuleConfig[] = [
     itemLabel: 'Diagnosen',
     totalCases: 61,
     caseLabel: 'Diagnose-Fälle',
-    modesCount: 6,
+    modesCount: 5,
     highlights: ['61 ICD-10 Codes', '61 Diagnose-Fälle', 'Zeitkriterien & ICD-11'],
     modes: [
       {
@@ -104,20 +104,12 @@ export const MODULES: ModuleConfig[] = [
         subTabs: ['🗺️ Übersicht', '✍️ ICD-10 Kriterien-Check (1–61)'],
       },
       {
-        id: 'matrix',
-        emoji: '🧩',
-        label: 'Matrix-Trainer',
-        description: 'ICD-10 Codes, Kategorien und Subtypen in drei Schwierigkeitsstufen sicher beherrschen.',
-        category: 'ueben',
-        subTabs: ['🟢 Leicht · Gruppenname', '🟡 Mittel · Gruppencode', '🔴 Schwer · Code-Baukasten'],
-      },
-      {
         id: 'connect',
         emoji: '🔗',
         label: 'Verbinden & Zuordnen',
-        description: 'Diagnosen, Leitsymptome und Gruppen verknüpfen und korrekt einsortieren.',
+        description: 'Diagnosen, Leitsymptome und Gruppen verknüpfen, einsortieren und im 3-Stufen-Matrix-Trainer sicher beherrschen.',
         category: 'ueben',
-        subTabs: ['🔗 Linien-Verbinden (6 Paare)', '📦 Cluster-Sortierer (Persönlichkeitsstörungen)', '⚗️ F1-Matrix-Trainer'],
+        subTabs: ['🔗 Linien-Verbinden (6 Paare)', '📦 Cluster-Sortierer (Persönlichkeitsstörungen)', '🧩 Matrix-Trainer'],
       },
       {
         id: 'duel',

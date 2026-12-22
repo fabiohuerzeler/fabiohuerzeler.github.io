@@ -1261,7 +1261,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       const q = query(
         collection(db, 'leaderboard'),
         where('isPublic', '==', true),
-        limit(200),
+        limit(500),
       );
       const snap = await getDocs(q);
       const currentWeek = getIsoWeekId();
@@ -1287,8 +1287,8 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         .filter((e) => e.weeklyXp > 0 || e.uid === uid)
         .sort((a, b) => b.weeklyXp - a.weeklyXp || a.uid.localeCompare(b.uid));
 
-      setLeaderboardAllTime(sortedAll.slice(0, 20));
-      setLeaderboardWeekly(sortedWeek.slice(0, 20));
+      setLeaderboardAllTime(sortedAll);
+      setLeaderboardWeekly(sortedWeek);
 
       const allIdx = sortedAll.findIndex((e) => e.uid === uid);
       const weekIdx = sortedWeek.findIndex((e) => e.uid === uid);

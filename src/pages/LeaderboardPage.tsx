@@ -34,7 +34,7 @@ export function LeaderboardPage() {
       <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium text-slate-500">
-            ZHAW VZ25 · Top 20 · Nur Pseudonym &amp; Punkte (keine E-Mail-Adressen)
+            ZHAW VZ25 · {!profile.isGuest && entries.length > 0 ? `${entries.length} Teilnehmende` : 'Alle Teilnehmenden'} · Nur Pseudonym &amp; Punkte (keine E-Mail-Adressen)
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Rangliste
@@ -147,7 +147,7 @@ export function LeaderboardPage() {
                 Anmelden für die gemeinsame ZHAW-Rangliste
               </h2>
               <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
-                Aus Datenschutzgründen sehen nur angemeldete Studierende die Top-20-Rangliste. Beim Login wählst du ein freies Pseudonym – deine E-Mail bleibt vollständig verborgen.
+                Aus Datenschutzgründen sehen nur angemeldete Studierende die gemeinsame Rangliste. Beim Login wählst du ein freies Pseudonym – deine E-Mail bleibt vollständig verborgen.
               </p>
               <button
                 type="button"
