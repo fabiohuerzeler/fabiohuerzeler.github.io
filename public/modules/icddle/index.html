@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=14" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=17" data-module="icddle"></script>
   <script src="/modules/icddle/lab60-data.js?v=2"></script>
   <script src="/modules/icddle/exam61-data.js"></script>
   <script src="/modules/icddle/data/icd10-full-f00-f19.js"></script>
@@ -12,7 +12,7 @@
   <script src="/modules/icddle/data/icd10-full-profiles.js"></script>
   <script src="/modules/icddle/data/icd10-amdp-bridge.js?v=11"></script>
   <script src="/modules/icddle/data/icd10-family-explorer.js?v=13"></script>
-  <script src="/modules/icddle/icd10-full-tool.js?v=14"></script>
+  <script src="/modules/icddle/icd10-full-tool.js?v=15"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ICDdle beta · Interaktiver ICD-10 Diagnosetrainer (KP1 ZHAW)</title>
@@ -4452,14 +4452,14 @@
           </div>
         ` : ""}
 
-        <div class="g2" style="margin-top:10px;">
+        <div class="g2" style="margin-top:10px;align-items:start;">
           <div>
             <label class="tx-xs bld mut" style="display:block;margin-bottom:4px;">Falltitel / Kürzel</label>
             <input id="fd-title" type="text" value="${labEsc(freeIcd.title)}" placeholder="z. B. Realer Fall, Übungsfall Skript..." />
           </div>
           <div>
             <label class="tx-xs bld mut" style="display:block;margin-bottom:4px;">Kurze Fallnotizen (optional)</label>
-            <input id="fd-notes" type="text" value="${labEsc(freeIcd.notes)}" placeholder="Alter, Auslöser, zentrale Aussagen, Besonderheiten..." />
+            <textarea id="fd-notes" rows="1" class="zhaw-autogrow-compact" placeholder="Alter, Auslöser, zentrale Aussagen, Besonderheiten...">${labEsc(freeIcd.notes)}</textarea>
           </div>
         </div>
       </div>

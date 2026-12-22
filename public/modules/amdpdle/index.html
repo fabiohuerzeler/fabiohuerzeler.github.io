@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=14" data-module="amdpdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=17" data-module="amdpdle"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMDPdle beta · Psychischer Befund (KP1 ZHAW)</title>
@@ -2951,7 +2951,7 @@
 
     const sym = SYM_MAP[dc.queue[dc.idx]], dom = DOM_MAP[sym.domain];
     const pct = Math.round((dc.idx / total) * 100);
-    const clozeSpec = isCloze && window.zhawCloze ? window.zhawCloze.build(sym.def, sym.keywords) : null;
+    const clozeSpec = isCloze && window.zhawCloze ? window.zhawCloze.build(sym.def, sym.keywords, { includeExtras: false }) : null;
     const clozeRes = isCloze && dc.checked && clozeSpec ? (dc.clozeRes || window.zhawCloze.grade(clozeSpec, dc.clozeVals)) : null;
 
     let resHtml = "";
@@ -4276,8 +4276,8 @@
                                   <button type="button" data-fasev="${s.id}" data-val="${v}"
                                     class="px-2 py-0.5 rounded-lg text-[11px] font-bold border transition ${entry.sev === v ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300"}">${lbl}</button>
                                 `).join("")}
-                                <input type="text" data-fanote="${s.id}" value="${escHtmlAmdp(entry.note || "")}" placeholder="Kurze Beleg-Notiz / Zitat..."
-                                  class="flex-1 min-w-[150px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                                <textarea rows="1" data-fanote="${s.id}" placeholder="Kurze Beleg-Notiz / Zitat..."
+                                  class="zhaw-autogrow-sm flex-1 min-w-[150px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400">${escHtmlAmdp(entry.note || "")}</textarea>
                               </div>
                             ` : ""}
                           </div>

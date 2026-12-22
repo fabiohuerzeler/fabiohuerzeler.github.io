@@ -1782,8 +1782,8 @@ button.zhaw-ann-pop-btn.danger {
 .zhaw-cloze-slot {
   position: relative;
   display: inline-flex;
-  align-items: baseline;
-  vertical-align: baseline;
+  align-items: stretch;
+  vertical-align: middle;
   max-width: 100%;
   margin: 0 3px;
 }
@@ -1793,24 +1793,64 @@ button.zhaw-ann-pop-btn.danger {
   bottom: calc(100% + 9px);
   left: 50%;
   transform: translateX(-50%) translateY(4px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   width: max-content;
-  max-width: min(270px, 78vw);
-  padding: 7px 11px;
-  border-radius: 9px;
+  max-width: min(295px, 82vw);
+  padding: 8px 26px 9px 11px;
+  border-radius: 10px;
   background: #0f172a;
   color: #f8fafc;
   font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.38;
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.42;
   text-align: left;
   white-space: normal;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.26);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  z-index: 60;
+  z-index: 70;
   transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+}
+
+.zhaw-cloze-tip-head {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #fde68a;
+  letter-spacing: 0.01em;
+}
+
+.zhaw-cloze-tip-txt {
+  color: #f8fafc;
+}
+
+button.zhaw-cloze-tip-x {
+  position: absolute !important;
+  top: 5px !important;
+  right: 6px !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #cbd5e1 !important;
+  font-size: 0.85rem !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}
+button.zhaw-cloze-tip-x:hover {
+  background: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
 }
 
 .zhaw-cloze-tip::after {
@@ -1844,25 +1884,23 @@ button.zhaw-ann-pop-btn.danger {
   margin-left: 0;
 }
 
-.zhaw-cloze-slot:hover .zhaw-cloze-tip,
-.zhaw-cloze-slot:focus-within .zhaw-cloze-tip {
+.zhaw-cloze-slot.tip-open .zhaw-cloze-tip {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
   transform: translateX(-50%) translateY(0);
 }
-.zhaw-cloze-slot.tip-align-left:hover .zhaw-cloze-tip,
-.zhaw-cloze-slot.tip-align-left:focus-within .zhaw-cloze-tip,
-.zhaw-cloze-slot.tip-align-right:hover .zhaw-cloze-tip,
-.zhaw-cloze-slot.tip-align-right:focus-within .zhaw-cloze-tip {
+.zhaw-cloze-slot.tip-open.tip-align-left .zhaw-cloze-tip,
+.zhaw-cloze-slot.tip-open.tip-align-right .zhaw-cloze-tip {
   transform: translateX(0) translateY(0);
 }
 
 input.zhaw-cloze-inp {
   display: inline-block !important;
-  vertical-align: baseline !important;
-  min-width: 82px !important;
-  max-width: 100% !important;
-  padding: 3px 9px !important;
+  vertical-align: middle !important;
+  min-width: 78px !important;
+  max-width: calc(100% - 28px) !important;
+  padding: 3px 8px !important;
   margin: 0 !important;
   height: auto !important;
   min-height: 30px !important;
@@ -1873,8 +1911,9 @@ input.zhaw-cloze-inp {
   color: #0f172a !important;
   background: #ffffff !important;
   border: 1.5px solid #94a3b8 !important;
+  border-right: none !important;
   border-bottom: 2.5px solid #005a9c !important;
-  border-radius: 8px !important;
+  border-radius: 8px 0 0 8px !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
   box-sizing: border-box !important;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
@@ -1891,7 +1930,39 @@ input.zhaw-cloze-inp:focus {
   outline: none !important;
   border-color: #005a9c !important;
   background: #f0f7fc !important;
-  box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.16) !important;
+  box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.14) !important;
+}
+
+button.zhaw-cloze-bulb {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 26px !important;
+  min-width: 26px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #f8fafc !important;
+  border: 1.5px solid #94a3b8 !important;
+  border-left: 1px solid #cbd5e1 !important;
+  border-bottom: 2.5px solid #005a9c !important;
+  border-radius: 0 8px 8px 0 !important;
+  font-size: 0.78rem !important;
+  line-height: 1 !important;
+  color: #64748b !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease !important;
+}
+button.zhaw-cloze-bulb:hover {
+  background: #fef9c3 !important;
+  border-color: #f59e0b !important;
+  border-bottom-color: #d97706 !important;
+}
+.zhaw-cloze-slot.tip-open button.zhaw-cloze-bulb {
+  background: #fef3c7 !important;
+  border-color: #d97706 !important;
+  border-bottom-color: #b45309 !important;
 }
 
 .zhaw-cloze-extras {
@@ -1980,12 +2051,40 @@ input.zhaw-cloze-inp:focus {
   input.zhaw-cloze-inp {
     font-size: 0.86rem !important;
     min-width: 72px !important;
-    max-width: calc(100% - 4px) !important;
+    max-width: calc(100% - 28px) !important;
   }
   .zhaw-cloze-extra-item {
     width: 100%;
     justify-content: space-between;
   }
+}
+
+/* =====================================================================
+   Auto-Growing Free-Text Fields (Falllabore & Nachweis-Kacheln)
+   Verhindert internes Scrollen in Kacheln bei viel Text.
+   ===================================================================== */
+textarea:not([data-no-autogrow="1"]) {
+  overflow-y: hidden !important;
+  resize: none !important;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+textarea.zhaw-autogrow-compact {
+  display: block;
+  width: 100%;
+  min-height: 40px !important;
+  line-height: 1.45 !important;
+  padding: 8px 11px !important;
+  overflow-y: hidden !important;
+  resize: none !important;
+}
+
+textarea.zhaw-autogrow-sm {
+  min-height: 32px !important;
+  line-height: 1.38 !important;
+  overflow-y: hidden !important;
+  resize: none !important;
 }
 
 

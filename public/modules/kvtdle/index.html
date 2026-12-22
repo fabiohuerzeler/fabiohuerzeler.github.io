@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=14" data-module="kvtdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=17" data-module="kvtdle"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KVTdle – PS1-4 KVT-Fallkonzeption & Nachweis</title>
@@ -386,9 +386,9 @@
   .case-kachel-box.blk-situativ { border-left: 4px solid var(--situativ); }
   .case-kachel-box.blk-kontext { border-left: 4px solid var(--kontext); }
   .case-kachel-box.blk-therapie { border-left: 4px solid var(--therapie); }
-  .slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.55rem; margin-top: 0.5rem; }
+  .slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.55rem; margin-top: 0.5rem; align-items: start; }
   .slot-field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.2rem; }
-  .slot-field input, .slot-field textarea { width: 100%; font-size: 0.86rem; padding: 0.45rem 0.6rem; }
+  .slot-field input, .slot-field textarea { width: 100%; font-size: 0.86rem; padding: 0.45rem 0.6rem; line-height: 1.45; }
 
   .pool-chip {
     display: inline-flex; align-items: center; gap: 0.35rem;
@@ -3182,8 +3182,8 @@ function renderMindmapHtml() {
         </g>
         <g id="kvt-mm-tip">${initTip}</g>
       </svg>
-      <div id="kvt-mm-below">${renderKvtMmBelowHtml()}</div>
     </div>
+    <div id="kvt-mm-below">${renderKvtMmBelowHtml()}</div>
   `;
 }
 
@@ -4258,8 +4258,8 @@ function renderCases() {
                     return `
                       <div class="slot-field">
                         <label>${esc(sl.l)}</label>
-                        <input type="text" value="${esc(val)}" ${CASE_CHECKED?'disabled':''}
-                          oninput="CASE_TEXTS['${sk}']=this.value" placeholder="Stichpunkte...">
+                        <textarea rows="1" class="zhaw-autogrow-compact" ${CASE_CHECKED?'disabled':''}
+                          oninput="CASE_TEXTS['${sk}']=this.value" placeholder="Stichpunkte...">${esc(val)}</textarea>
                         ${CASE_CHECKED ? `<div class="muted" style="font-size:0.75rem; margin-top:2px;"><strong>Muster:</strong> ${esc(sl.m)}</div>` : ""}
                       </div>
                     `;

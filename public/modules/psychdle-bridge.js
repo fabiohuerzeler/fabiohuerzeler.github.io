@@ -573,7 +573,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=15';
+    themeLink.href = '/modules/zhaw-theme.css?v=17';
     themeLink.onload = function () {
       themeCssLoaded = true;
     };
@@ -2860,275 +2860,367 @@
       return matches.slice(0, maxCount || 3);
     }
 
+    // Rich domain-specific semantic clue rules: explain WHAT is asked without leaking the word
+    var SEMANTIC_CLUES = [
+      // Zeitkriterien & exakte Zeitdauern
+      [/\b10 minuten\b/, '⏱️ Zeitgrenze', 'AMDP-Zeitgrenze zwischen Merkfähigkeit (kurz) und Gedächtnis (lang)'],
+      [/\b4 tage\b/, '⏱️ Zeitkriterium', 'Kurze Mindestdauer in Tagen (Typisch für Hypomanie)'],
+      [/\b1 woche\b/, '⏱️ Zeitkriterium', 'Mindestdauer in Wochen (oder stationäre Aufnahme erforderlich)'],
+      [/\b2 wochen\b/, '⏱️ Zeitkriterium', 'Wie viele Wochen müssen die Symptome mindestens anhalten?'],
+      [/\b1 monat\b/, '⏱️ Zeitkriterium', 'Wie lange (in Monaten) muss die Symptomatik mindestens bestehen?'],
+      [/\b3 monate\b/, '⏱️ Zeitkriterium', 'Mindestdauer in Monaten (Vierteljahr)'],
+      [/\b6 monate\b/, '⏱️ Zeitkriterium', 'Mindestdauer in Monaten (ein halbes Jahr)'],
+      [/\b2 jahre\b/, '⏱️ Zeitkriterium', 'Langzeit-Mindestdauer in Jahren für chronische Verläufe'],
+      [/\b(tag|tage|tagen|woche|wochen|monat|monate|monaten|jahr|jahre|jahren|stund\w*|minut\w*|mindestdauer|zeitraum)\b/, '⏱️ Zeitkriterium', 'Gesuchte Zeitdauer bzw. Zeiteinheit für dieses Kriterium'],
+
+      // Anzahl Haupt-/Zusatzsymptome & Episoden
+      [/\b\d+\s+(von\s+\d+\s+)?hauptsymptom/, '🔢 Hauptsymptome', 'Wie viele der zentralen Hauptsymptome sind mindestens erforderlich?'],
+      [/\b\d+\s+(von\s+\d+\s+)?(zusatzsymptom|nebensymptom)/, '🔢 Zusatzsymptome', 'Wie viele Zusatzsymptome müssen mindestens vorliegen?'],
+      [/\b\d+\s*(\-|–|bis)\s*\d+\s+symptom/, '🔢 Gesamtsymptome', 'Wie viele Symptome insgesamt (Haupt- + Zusatzsymptome) sind gefordert?'],
+      [/\b\d+\s+\w*\s*episod/, '🔢 Episodenanzahl', 'Wie viele Episoden müssen mindestens aufgetreten sein?'],
+      [/\b\d+\s+(stuf|eben|well|phas|saeul|schritt)/, '🔢 Stufen / Ebenen', 'Wie viele Stufen, Ebenen oder Phasen umfasst dieses Modell?'],
+
+      // Spezifische Ausschlüsse & Abgrenzungen
+      [/\b(kein|keine|ohne)\b.*\borganisch\w*\b/, '🚫 Ausschluss', 'Medizinische Befunde reichen als körperliche Ursache nicht aus'],
+      [/\b(kein|keine|ohne)\b.*\bvortaeusch\w*\b/, '🚫 Abgrenzung', 'Beschwerden werden nicht absichtlich hergestellt oder simuliert'],
+      [/\b(kein|keine|ohne)\b.*\bpsychos\w*\b/, '🚫 Ausschluss', 'Schwere Realitätsverkennung (Wahn/Halluzinationen) darf hier nicht vorliegen'],
+      [/\b(kein|keine|ohne)\b.*\beinbruch\b/, '🚫 Funktionsniveau', 'Massive Beeinträchtigung in Beruf oder Alltag fehlt hier ausdrücklich'],
+      [/\b(kein|keine|ohne)\b.*\breiz\b/, '🚫 Wahrnehmung', 'Sinneseindruck entsteht, obwohl in der Aussenwelt kein Auslöser vorhanden ist'],
+      [/\b(kein|keine|ohne)\b.*\bzusammenhang\b/, '🚫 Denkablauf', 'Antwort oder Gedankengang hat keinen logischen Bezug zum vorherigen Inhalt'],
+      [/\b(kein|keine|ohne)\b.*\bgrund\b/, '🚫 Auslöser fehlt', 'Geschieht unvermittelt, ohne erkennbare äussere oder innere Ursache'],
+      [/\b(kein|keine|ohne)\b.*\b(suizid|toetung)/, '🚫 Abgrenzung', 'Selbstschädigung erfolgt ausdrücklich ohne Todeswunsch'],
+      [/\b(kein|keine|keinen|nicht|ohne|ausschluss\w*|vortaeusch\w*|unabhaeng\w*)\b/, '🚫 Ausschluss', 'Ausschlusskriterium: Was darf hier ausdrücklich nicht vorliegen?'],
+
+      // Cluster & Diagnostik-Typen
+      [/\bcluster\s*[abc]\b/, '📋 Cluster', 'Einordnung in eine der drei Persönlichkeitsstörungs-Gruppen (A, B oder C)'],
+      [/\bfruehere?\s+manie\b/, '🔄 Vorgeschichte', 'Welche gegensätzliche Stimmungsepisode muss bereits früher aufgetreten sein?'],
+      [/\berste\s+episode\b/, '⏱️ Verlauf', 'Verlaufsmerkmal: Erstmaliges Auftreten (im Unterschied zu wiederkehrend)'],
+      [/\bbipolar\w*\b/, '🔄 Verlaufstyp', 'Störungstyp mit Wechsel zwischen depressiven und manischen/hypomanen Phasen'],
+      [/\brezidivier\w*\b/, '🔄 Verlaufstyp', 'Verlaufsform mit wiederholtem Auftreten derselben Episodenart'],
+      [/\bchronisch\w*|persistier\w*|anhaltend\w*|dauerhaft\w*\b/, '⏱️ Langzeitverlauf', 'Zeitmerkmal für einen über sehr lange Zeit bestehenden Zustand'],
+      [/\bakut\w*|ploetzlich\w*\b/, '⏱️ Beginn', 'Zeitmerkmal für ein rasches, unvermitteltes Einsetzen'],
+      [/\bremiss\w*|intervall\w*\b/, '⏱️ Verlauf', 'Phase zwischen zwei Episoden bzw. Abklingen der Beschwerden'],
+
+      // Schweregrad & Art der Störung
+      [/\b(leicht|mittelgradig|schwer|mild|subsyndrom)\w*\b/, '📊 Schweregrad', 'Abstufung, wie stark ausgeprägt die Episode bzw. Störung ist'],
+      [/\bquantitativ\w*\b/, '📊 Art der Störung', 'Betrifft das Ausmass bzw. den Grad (mehr oder weniger stark ausgeprägt)'],
+      [/\bqualitativ\w*\b/, '📊 Art der Störung', 'Betrifft die Beschaffenheit (inhaltlich verändert/getrübt statt nur mehr/weniger)'],
+      [/\bsubjektiv\w*\b/, '👁️ Perspektive', 'Nur von der betroffenen Person selbst innerlich erlebt (nicht von aussen sichtbar)'],
+      [/\bbeobachtbar\w*|objektiv\w*\b/, '👁️ Perspektive', 'Von aussen durch die untersuchende Person direkt feststellbar'],
+
+      // Psychopathologie: Bewusstsein, Orientierung, Gedächtnis, Denken, Wahrnehmung, Ich
+      [/\bwachheit\b/, '🧠 Bewusstsein', 'Zustand geistiger Munterkeit und voller Ansprechbarkeit'],
+      [/\bvigilanz\b/, '🧠 Bewusstsein', 'Medizinischer Fachbegriff für das Ausmass der Wachheit bzw. Weckbarkeit'],
+      [/\bbenommen\w*\b/, '🧠 Bewusstsein', 'Leichteste Stufe verminderter Wachheit mit verlangsamtem Denken'],
+      [/\b(somnolenz|schlaefrig\w*)\b/, '🧠 Bewusstsein', 'Ausgeprägte Schläfrigkeit, aus der die Person aber leicht weckbar ist'],
+      [/\bsopor\b/, '🧠 Bewusstsein', 'Tiefer Schlafzustand, aus dem erst starke Reize kurzzeitig wecken'],
+      [/\bkoma\b/, '🧠 Bewusstsein', 'Tiefste Stufe der Bewusstlosigkeit, überhaupt nicht mehr weckbar'],
+      [/\b(klarheit|verwirrt\w*|unklar\w*|truebung)\b/, '🧠 Bewusstsein', 'Wie geordnet und klar Eindrücke und Zusammenhänge erfasst werden'],
+      [/\b(einengung|tunnel\w*|fokussiert\w*)\b/, '🧠 Bewusstsein', 'Aufmerksamkeitsfeld zieht sich stark auf einen einzelnen Ausschnitt zusammen'],
+      [/\b(datum|wochentag|jahreszeit|uhrzeit)\b/, '🧭 Orientierung', 'Bestandteil der zeitlichen Orientierung im AMDP-Befund'],
+      [/\b(aufenthaltsort|ort|stadt|gebaeude|klinik)\b/, '🧭 Orientierung', 'Bestandteil der örtlichen Orientierung (wo man sich befindet)'],
+      [/\b(autobiograf\w*|geburtstag|alter|name)\b/, '🧭 Orientierung', 'Persönliche biografische Angabe zur Orientierung über die eigene Person'],
+      [/\bkonkretismus|sprichwort\w*\b/, '🧠 Auffassung', 'Wörtliches statt übertragenes Verstehen von bildhaften Redewendungen'],
+      [/\b(aufmerksamkeit|ausdauer|konzentrat\w*)\b/, '🧠 Kognition', 'Fähigkeit, geistig über längere Zeit bei einer Sache zu bleiben'],
+      [/\b(amnesie|luecken|speichern|abrufen|merken|behalten|zeitgitter|raumorientierung)\b/, '🧠 Gedächtnis', 'Funktion des Einprägens, Speicherns oder Abrufens von Erinnerungen'],
+      [/\b(konfabulat\w*|einfaelle|erfunden|fuellen)\b/, '🧠 Gedächtnis', 'Erinnerungslücken werden unbewusst mit wechselnden Einfällen überbrückt'],
+      [/\b(paramnes\w*|deja|jamais|verfaelschung|erinnerungstaeuschung)\b/, '🧠 Gedächtnis', 'Inhaltliche Verzerrung oder Täuschung von Erinnerungen'],
+      [/\b(flashback\w*|intrusion\w*)\b/, '🧠 Wiedererleben', 'Plötzliches, unwillkürliches Aufblitzen belastender Erinnerungsbilder'],
+      [/\b(gebremst|zaeh|schleppend|langsam|tempo|sprechtempo|blockiert)\b/, '🧠 Denktempo', 'Verlangsamter oder zäh empfundener Fluss von Gedanken bzw. Sprache'],
+      [/\b(nebensaechlich|wesentlich|weitschweifig|detail)\b/, '🧠 Denkabgrenzung', 'Unterscheidung zwischen Kernthema und unwichtigen Nebensächlichkeiten'],
+      [/\b(haften|persever\w*|wiederhol\w*|verhaftet|umfang)\b/, '🧠 Denkflexibilität', 'Festkleben an denselben Worten oder stark begrenzten Themen'],
+      [/\b(ergebnislos|kreisen|gruebel\w*|sorgen)\b/, '🧠 Grübeln', 'Immer wiederkehrendes, zu keiner Lösung kommendes Gedankenkreisen'],
+      [/\b(ideenflucht|hoelzchen|stoeckchen|sprunghaft|druck)\b/, '🧠 Denkfluss', 'Überfülle oder rasches Wegspringen von Gedanken ohne klares Ziel'],
+      [/\b(abbruch|abreissen|gesperrt|faden)\b/, '🧠 Denkfluss', 'Plötzliches, unerklärliches Abreissen eines zuvor flüssigen Gedankens'],
+      [/\b(inkohaer\w*|zerfahren\w*|bruchstueck\w*|wortsalat|unverstaendlich\w*)\b/, '🧠 Sprachlogik', 'Sätze verlieren jeden nachvollziehbaren inneren Zusammenhang'],
+      [/\b(neologism\w*|wortneubildung\w*|neuschoepfung\w*|unkonventionell)\b/, '🧠 Sprache', 'Neu erfundene Wörter oder ganz eigenwillige Wortbedeutungen'],
+      [/\b(ueberzeugung|unverrueckbar|korrigierbar|wahn\w*|bizarr|intrige)\b/, '🧠 Realitätsprüfung', 'Realitätsferne, nicht korrigierbare Fehlannahme trotz Gegenbeweisen'],
+      [/\b(halluzin\w*|stimmen|kommentier\w*|dialogisier\w*|trugwahrnehm\w*)\b/, '👁️ Wahrnehmung', 'Trugwahrnehmung ohne entsprechenden äusseren Reiz'],
+      [/\b(illusion\w*|fehlinterpret\w*)\b/, '👁️ Wahrnehmung', 'Verfälschtes Deuten eines tatsächlich vorhandenen äusseren Reizes'],
+      [/\b(derealisat\w*|depersonalisat\w*|unwirklich\w*|entfremd\w*|dissoziat\w*)\b/, '🧩 Entfremdung', 'Umwelt oder eigene Person wirken fremd, unwirklich oder abgetrennt'],
+      [/\b(fremd|von aussen|gemacht|gesteuert|eingebung|entzug|ausbreitung)\b/, '🧩 Ich-Grenzen', 'Erleben, dass eigene Gedanken/Handlungen von aussen beeinflusst oder gelenkt werden'],
+      [/\b(zwang\w*|aufdrang|aufdraeng\w*|unsinnig|repetitiv|kompulsion|obsession)\b/, '🔁 Zwang', 'Wiederkehrender, als unvernünftig erlebter Gedanke oder Handlungsdrang'],
+      [/\b(widerstand)\b/, '🛡️ Gegenkraft', 'Innere Abwehr, mit der sich die Person gegen einen Impuls oder Gedanken wehrt'],
+      [/\b(vermeidung|vermeid\w*|flucht)\b/, '🏃 Bewältigung', 'Aktives Umgehen gefürchteter Reize, Orte oder Situationen'],
+      [/\b(stupor|kataton\w*|starr\w*|mutis\w*)\b/, '🧬 Motorik', 'Extreme Bewegungs- oder Sprachhemmung bei erhaltenem Bewusstsein'],
+      [/\b(antrieb\w*|initiative|energie|kraft|erschoepf\w*|mued\w*)\b/, '⚡ Antrieb', 'Inneres Aktivitäts- und Energieniveau zum Anpacken von Handlungen'],
+      [/\b(drang|impuls\w*)\b/, '⚡ Impuls', 'Starker innerer Druck, sofort einem Handlungsimpuls nachzugeben'],
+
+      // Affekte, Emotionen & Somatik
+      [/\b(stimmung\w*|depress\w*|manisch\w*|hypoman\w*|euphor\w*|traurig\w*|freud\w*)\b/, '❤️ Stimmung', 'Grundlegende emotionale Tönung (gedrückt, gehoben oder freudlos)'],
+      [/\b(affekt\w*|gefuehl\w*|emotion\w*|ambival\w*|parathym\w*|labil\w*)\b/, '❤️ Affekt', 'Aktuelle Gefühlsregung, deren Beweglichkeit oder Stimmigkeit'],
+      [/\b(angst\w*|aengst\w*|panik\w*|phob\w*|furcht|befuerchtung\w*)\b/, '❤️ Angst', 'Intensives Bedrohungs- oder Furchterleben'],
+      [/\b(schuld\w*|scham|hoffnung\w*|verzweifl\w*|hilflos\w*|leer\w*)\b/, '❤️ Gefühlsinhalt', 'Belastendes emotionales Erleben (z. B. Wertlosigkeit, Ohnmacht, Ausweglosigkeit)'],
+      [/\b(gereizt\w*|wut|aggressiv\w*|feindselig\w*|misstrau\w*|argwohn|eifersucht)\b/, '❤️ Ärger / Misstrauen', 'Abwehrende, angreifende oder misstrauisch-angespannte Haltung'],
+      [/\b(anspannung|spannung\w*|stress|erregung|hyperarousal|unruh\w*|zitter\w*)\b/, '⚡ Erregung', 'Innerer Druckzustand oder körperlich-nervöse Überaktivierung'],
+      [/\b(organsystem\w*|organ\w*|koerper\w*|somat\w*|vegetat\w*|physiolog\w*)\b/, '🧬 Körperlich', 'Physische Funktionsbereiche oder unwillkürliche Körperreaktionen'],
+      [/\b(schlaf\w*|appetit\w*|gewicht\w*|libido|schmerz\w*|herz\w*|atem\w*|schwindel|erbrech\w*|bmi)\b/, '🧬 Vegetativ', 'Körpernahe Grundfunktion bzw. leibliche Beschwerde'],
+      [/\b(substanz\w*|alkohol\w*|drogen\w*|entzug\w*|toleranz|intoxik\w*)\b/, '🧪 Substanz', 'Bezug zu psychoaktiven Stoffen (Konsum, Gewöhnung oder Absetzen)'],
+      [/\b(suizid\w*|selbstverletz\w*|selbstbeschaedig\w*|ritzen)\b/, '⚠️ Selbstgefährdung', 'Gegen das eigene Leben oder den eigenen Körper gerichtetes Verhalten'],
+
+      // KVT / Lernpsychologie / SORKC
+      [/\b(internal\w*)\b/, '↕️ Quelle (innen)', 'Herkunft aus dem Inneren der Person (Gedanken, Gefühle, Körperzustand)'],
+      [/\b(external\w*)\b/, '↕️ Quelle (aussen)', 'Herkunft aus der äusseren Umgebung oder dem Verhalten anderer'],
+      [/\b(kurzfrist\w*|unmittelbar\w*)\b/, '⏱️ Zeitperspektive', 'Wirkung tritt direkt und sofort nach dem Verhalten ein'],
+      [/\b(langfrist\w*)\b/, '⏱️ Zeitperspektive', 'Spätfolge, die erst über längere Zeit hinweg entsteht'],
+      [/\b(positiv\w*)\b/, '↕️ Vorzeichen', 'Hinzufügen eines Reizes (oder angenehme Bewertung)'],
+      [/\b(negativ\w*)\b/, '↕️ Vorzeichen', 'Wegfall/Entfernen eines Reizes (oder unangenehme Bewertung)'],
+      [/\b(verstaerk\w*)\b/, '🛠️ Lernprinzip', 'Konsequenz, die die Häufigkeit eines Verhaltens erhöht'],
+      [/\b(bestraf\w*)\b/, '🛠️ Lernprinzip', 'Konsequenz, die die Auftretenswahrscheinlichkeit eines Verhaltens senkt'],
+      [/\b(loesch\w*)\b/, '🛠️ Lernprinzip', 'Verhalten nimmt ab, weil die bisherige Verstärkung ausbleibt'],
+      [/\b(entfern\w*|wegfall\w*)\b/, '↕️ Mechanismus', 'Ein Reiz wird weggenommen oder beendet'],
+      [/\b(zunehm\w*|zunahm\w*|steig\w*|erhoeh\w*|gesteig\w*)\b/, '↕️ Richtung', 'Etwas nimmt zu, wird häufiger oder stärker'],
+      [/\b(abnahm\w*|abnehm\w*|sink\w*|vermind\w*|reduzier\w*|verarmt\w*)\b/, '↕️ Richtung', 'Etwas nimmt ab, wird schwächer oder seltener'],
+      [/\b(ausloes\w*)\b/, '⚙️ Faktor', 'Reiz oder Ereignis, das eine Reaktion in Gang setzt'],
+      [/\b(aufrechterhalt\w*)\b/, '⚙️ Faktor', 'Mechanismus, der dafür sorgt, dass ein Problem bestehen bleibt'],
+      [/\b(konsequenz\w*|funktional\w*|funktion\w*)\b/, '⚙️ SORKC-Ebene', 'Nachfolgende Wirkung bzw. Zweck eines Verhaltens'],
+      [/\b(kontingenz\w*|regelhaft\w*)\b/, '⚙️ Zusammenhang', 'Verlässliche, gesetzmässige Kopplung zwischen Verhalten und Folge'],
+      [/\b(exposit\w*|konfront\w*|habituat\w*|desensibil\w*)\b/, '🛠️ KVT-Technik', 'Gezielte Annäherung an angstauslösende Reize zur Gewöhnung'],
+      [/\b(sokrat\w*|umstruktur\w*|kognitiv\w*|schema\w*|grundannahm\w*)\b/, '🛠️ Kognitive Ebene', 'Zentrale Überzeugungsmuster oder deren gezielte Überprüfung'],
+      [/\b(akzeptanz|achtsam\w*|skill\w*|validier\w*)\b/, '🛠️ 3. Welle', 'Wertfreies Annehmen, Präsenz im Moment oder konkrete Regulationsfertigkeit'],
+      [/\b(stimulus\w*|selbstmanagement|psychoeduk\w*|modelllern\w*|shaping|chaining|token|rollenspiel)\b/, '🛠️ Intervention', 'Spezifische verhaltenstherapeutische Methode oder Übung'],
+
+      // Psychodynamik / FREUDdle
+      [/\b(konflikt\w*)\b/, '🧩 Psychodynamik', 'Innerseelischer Gegensatz zwischen widerstreitenden Wünschen, Geboten oder Ängsten'],
+      [/\b(abwehr\w*|verdraeng\w*|projektion\w*|spalt\w*|regress\w*|fixier\w*|kompromiss\w*|sublimier\w*|rationalisier\w*)\b/, '🧩 Abwehr', 'Unbewusster Schutzmechanismus des Ichs gegen belastende Gefühle oder Konflikte'],
+      [/\b(unbewusst\w*)\b/, '🧩 Topik', 'Psychischer Bereich ausserhalb der bewussten Zugänglichkeit'],
+      [/\b(vorbewusst\w*)\b/, '🧩 Topik', 'Inhalte, die nicht gerade im Fokus stehen, aber leicht erinnerbar sind'],
+      [/\b(bewusst\w*)\b/, '🧩 Topik', 'Psychischer Bereich, der aktuell klar wahrgenommen und reflektiert wird'],
+      [/\b(uebertragung\w*)\b/, '🛠️ Beziehung', 'Frühere Beziehungsmuster werden unbewusst auf die Therapeut:in übertragen'],
+      [/\b(gegenuebertragung\w*)\b/, '🛠️ Beziehung', 'Gefühle und Resonanzen, die in der Therapeut:in ausgelöst werden'],
+      [/\b(deut\w*)\b/, '🛠️ PSA-Technik', 'Intervention, die unbewusste Zusammenhänge behutsam in Worte fasst'],
+      [/\b(abstinenz|neutralit\w*|setting|grundregel|assoziat\w*)\b/, '🛠️ Rahmen / Regel', 'Zentrale methodische oder organisatorische Regel im psychoanalytischen Verfahren'],
+      [/\b(hypnose|kathars\w*|abreagier\w*)\b/, '🕰️ Frühphase', 'Frühe Behandlungsmethode zur Lösung abgespaltener Affekte (vor der freien Assoziation)'],
+      [/\b(mentalisier\w*)\b/, '🧩 Struktur', 'Fähigkeit, eigene und fremde innere Zustände (Gefühle, Absichten) nachzuvollziehen'],
+      [/\b(traumarbeit|verdichtung|verschiebung|symbol\w*|manifest\w*|latent\w*)\b/, '🌙 Traumlehre', 'Mechanismus oder Ebene der psychoanalytischen Traumdeutung'],
+      [/\b(oral\w*|anal\w*|phallisch\w*|latenz\w*|genital\w*|oedip\w*)\b/, '🔄 Entwicklungsphase', 'Psychosexuelle Entwicklungsstufe nach Freud'],
+      [/\b(kindheit\w*|fruehkind\w*|biograf\w*)\b/, '🕰️ Biografie', 'Frühe Lebensphase bzw. prägende Erfahrungen der Vergangenheit'],
+      [/\b(metapsycholog\w*|naturwissenschaft\w*|neurophysiolog\w*|kausal\w*)\b/, '🔬 Wissenschaftstheorie', 'Wissenschaftstheoretische Einordnung oder Erklärungsansatz der Psychoanalyse'],
+      [/\b(trieb\w*|es|ich|ueber ich|objekt\w*|bindung\w*|struktur\w*)\b/, '🧩 Instanz / Modell', 'Grundbaustein der psychodynamischen Persönlichkeits- oder Beziehungstheorie'],
+
+      // Humanistisch / HUMANdle
+      [/\b(empath\w*)\b/, '🛠️ Basisvariable', 'Einfühlendes Verstehen der inneren Erlebenswelt des Gegenübers'],
+      [/\b(kongruenz\w*)\b/, '🛠️ Basisvariable', 'Echtheit und Stimmigkeit zwischen innerem Erleben und äusserem Auftreten'],
+      [/\b(wertschaetz\w*)\b/, '🛠️ Basisvariable', 'Bedingungsfreie, wohlwollende Annahme der Person'],
+      [/\b(als ob)\b/, '🛠️ Empathie-Grenze', 'Wichtige Qualität beim Mitfühlen: sich hineinversetzen, ohne die eigene Grenze zu verlieren'],
+      [/\b(inkongruenz\w*)\b/, '⚙️ Störungsmodell', 'Spannungszustand durch Widerspruch zwischen Selbstbild und tatsächlicher Erfahrung'],
+      [/\b(aktualisier\w*)\b/, '⚙️ Menschenbild', 'Angeborene Wachstumstendenz zur Entfaltung eigener Potenziale'],
+      [/\b(menschenbild\w*|haltung\w*)\b/, '🧭 Grundhaltung', 'Grundlegende Sicht auf den Menschen bzw. innere therapeutische Einstellung'],
+      [/\b(heterogen\w*|homogen\w*|vielfalt|einheitlich\w*)\b/, '📊 Vielfalt', 'Wie stark sich Strömungen oder Merkmale voneinander unterscheiden bzw. gleichen'],
+      [/\b(autonomie|selbstbestimm\w*)\b/, '🧭 Grundbedürfnis', 'Bedürfnis nach Eigenständigkeit, Wahlfreiheit und Selbstbestimmung'],
+      [/\b(selbstwert\w*|wert\w*)\b/, '🧭 Grundbedürfnis', 'Bedürfnis nach Anerkennung, eigener Bedeutsamkeit und Wertgefühl'],
+      [/\b(kontrolle|orientier\w*)\b/, '🧭 Grundbedürfnis', 'Bedürfnis nach Übersicht, Vorhersagbarkeit und Einflussmöglichkeit'],
+      [/\b(verbalisier\w*|spiegel\w*|fokus|dialog|machtverzicht)\b/, '🛠️ Humanist. Praxis', 'Gesprächs- oder Haltungsprinzip der humanistischen Psychotherapie'],
+      [/\b(dodo|pap s|effektstaerk\w*|metaanalys\w*|wirksamkeit\w*|evidenz\w*)\b/, '📈 Empirie', 'Empirischer Forschungsbefund, Studie oder Wirksamkeitskennwert'],
+
+      // Systemisch / SYSTEMdle
+      [/\b(autopoies\w*|selbsterzeug\w*)\b/, '⚙️ Systemtheorie', 'Prinzip der eigenständigen Selbsterzeugung und Selbsterhaltung lebender Systeme'],
+      [/\b(homoeostas\w*|gleichgewicht)\b/, '⚙️ Systemtheorie', 'Tendenz eines Systems, einen bestehenden Zustand stabil zu halten'],
+      [/\b(kybernetik|steuermann\w*|rueckkoppl\w*)\b/, '⚙️ Systemtheorie', 'Lehre von Steuerung, Regelung und Rückmeldeschleifen'],
+      [/\b(zirkul\w*|wechselwirk\w*)\b/, '⚙️ Systemprinzip', 'Wechselseitige Beeinflussung statt einseitiger Ursache-Wirkung-Kette'],
+      [/\b(ursache\w*)\b/, '↔️ Kausalität', 'Auslösender Grund am Anfang einer linearen Erklärungskette'],
+      [/\b(wirkung\w*)\b/, '↔️ Kausalität', 'Ergebnis oder Folge, die auf einen Auslöser zurückgeführt wird'],
+      [/\b(viabilit\w*|konstruktiv\w*)\b/, '⚙️ Erkenntnis', 'Leitidee: Nicht «absolut wahr», sondern im Kontext «brauchbar/gangbar»'],
+      [/\b(grenz\w*|subsystem\w*|umwelt\w*|netzwerk\w*)\b/, '⚙️ Systemstruktur', 'Struktureller Baustein, wie Bereiche innerhalb und ausserhalb eines Systems geordnet sind'],
+      [/\b(hypothes\w*|reframing|wunderfrag\w*|genogramm|skulptur\w*|joining|paradox\w*|ressourc\w*)\b/, '🛠️ Syst. Methode', 'Typische systemische Fragetechnik, Intervention oder Arbeitsweise'],
+
+      // Personen & Jahreszahlen
+      [/\b(18\d\d|19\d\d|20\d\d)\b/, '📅 Jahreszahl', 'Historische Jahreszahl bzw. zeitliche Einordnung'],
+      [/\b(freud|rogers|perls|beck|ellis|bandura|pavlov|skinner|linehan|hayes|grawe|kanfer|watzlawick|luhmann|maturana|varela|minuchin|selvini|shazer|bateson|klein|winnicott|bowlby|kohut|kernberg|jung|adler|breuer|gendlin|greenberg|yalom|frankl|moreno|kriz|wampold|strauss|meichenbaum|young|kabat|segal|watson|thorndike|wolpe|seligman|fischer|riedesser|anna|charcot|bleuler|kraepelin|jaspers|schneider)\b/, '👤 Person', 'Name einer prägenden Autorin, eines Begründers oder einer Fallperson'],
+
+      // Häufige allgemeine Begriffe mit präziser Umschreibung
+      [/\bmultiple\w*\b/, '🔢 Vielzahl', 'Eigenschaft dafür, dass viele verschiedene Beschwerden gleichzeitig auftreten'],
+      [/\bwechselnd\w*\b/, '🔄 Dynamik', 'Eigenschaft dafür, dass Beschwerden sich laufend verändern oder verlagern'],
+      [/\bstabil\w*|instabil\w*\b/, '🔄 Beständigkeit', 'Wie gleichmässig oder schwankend ein Zustand über die Zeit bleibt'],
+      [/\bgleichzeitig\w*\b/, '⏱️ Zeitbezug', 'Zwei Vorgänge laufen parallel im selben Moment ab'],
+      [/\bspontan\w*\b/, '⚡ Auslösung', 'Entsteht von selbst ohne erkennbaren äusseren Anstoss'],
+      [/\b(uebertrieben\w*|unangemessen\w*)\b/, '📊 Bewertung', 'Wird im Verhältnis zum Anlass als deutlich zu stark eingeschätzt'],
+      [/\b(beziehung\w*|buendnis|allianz|sozial\w*|eltern|andere|umfeld|person\w*)\b/, '🤝 Soziales', 'Zwischenmenschliche Verbindung, Bezugspersonen oder soziales Umfeld'],
+      [/\b(alltag\w*|beruf\w*)\b/, '🏠 Alltag', 'Konkrete Auswirkungen auf die tägliche Lebensführung oder Arbeit'],
+      [/\b(gedank\w*|denken|kognit\w*)\b/, '🧠 Gedanklich', 'Mentale Ebene: innere Vorstellungen, Bewertungen oder Denkprozess'],
+      [/\b(handlung\w*|verhalten\w*|motor\w*|bewegung\w*|gestik|ausdruck)\b/, '🏃 Verhalten', 'Äusserlich sichtbare Aktivität, Motorik oder Ausdrucksform'],
+      [/\b(verstehen|bedeutung\w*|zusammenhang\w*|sinn\w*|erfassen)\b/, '💡 Sinn-Ebene', 'Geistiges Erfassen von Bedeutung, Logik oder Verknüpfungen'],
+      [/\b(situation\w*|kontext\w*)\b/, '📍 Kontext', 'Konkreter äusserer Rahmen oder aktuelle Begebenheit'],
+      [/\b(erfahrung\w*|erleben|selbst\w*|identitaet\w*)\b/, '🪞 Erleben', 'Persönliches inneres Erleben, Selbstbild oder gemachte Erfahrung'],
+      [/\b(real\w*|realitaet\w*|falsch\w*|taeusch\w*)\b/, '🔍 Wirklichkeit', 'Bezug zu den objektiven Tatsachen (echt vs. verzerrt)'],
+      [/\b(kritik\w*|einsicht\w*|urteil\w*)\b/, '🔍 Einschätzung', 'Fähigkeit zur realistischen Prüfung bzw. Anerkennung der Lage'],
+      [/\b(anpassung\w*|flexib\w*)\b/, '🔄 Anpassung', 'Fähigkeit, sich auf veränderte Anforderungen einzustellen'],
+      [/\b(vertrauen\w*)\b/, '🤝 Sicherheit', 'Gefühl, sich auf sich selbst oder andere verlassen zu können'],
+      [/\b(zukunft\w*)\b/, '⏱️ Perspektive', 'Blick nach vorn (Erwartungen oder Perspektive)'],
+      [/\b(therapietheor\w*|stoerungstheor\w*)\b/, '📚 Theorieebene', 'Übergeordneter theoretischer Rahmen zu Entstehung oder Behandlung von Problemen'],
+      [/\b(symptom\w*|krank\w*|stoerung\w*)\b/, '🩺 Klinisch', 'Bezeichnung für Krankheitszeichen oder klinische Beeinträchtigung'],
+      [/\b(psychisch\w*|seelisch\w*)\b/, '🧠 Seelisch', 'Betrifft die seelische Ebene (im Gegensatz zum rein Körperlichen)'],
+      [/\b(prozess\w*|entwicklung\w*|phase\w*)\b/, '🔄 Ablauf', 'Dynamischer Verlauf oder Entwicklungsabschnitt über Zeit'],
+      [/\b(ziel\w*|motiv\w*|beduerfnis\w*)\b/, '🎯 Ausrichtung', 'Innerer Beweggrund oder angestrebter Endzustand'],
+      [/\b(modell\w*|theor\w*|prinzip\w*|regel\w*|faktor\w*|element\w*|ebene\w*|struktur\w*)\b/, '⚙️ Konzept', 'Theoretischer Baustein, Grundsatz oder Ordnungsprinzip'],
+      [/\b(unangenehm\w*|belastend\w*|leid\w*)\b/, '❤️ Qualität', 'Wird emotional als belastend, schmerzhaft oder aversiv erlebt']
+    ];
+
+    function sanitizeClueLeak(clue, answer, kw) {
+      var ansWords = normKey(answer).split(' ').filter(function (w) { return w.length >= 5; });
+      var kwWords = normKey(kw).split(' ').filter(function (w) { return w.length >= 5; });
+      var forbidden = ansWords.concat(kwWords);
+      var clueNormTokens = normKey(clue).split(' ');
+      for (var i = 0; i < forbidden.length; i++) {
+        if (clueNormTokens.indexOf(forbidden[i]) !== -1) return false;
+      }
+      return true;
+    }
+
+    function buildContextClue(answer, kw, beforeText, afterText, sectionLabel, inText) {
+      var trimmed = String(answer || '').trim();
+      var lower = trimmed.toLowerCase();
+      var words = trimmed.split(/\s+/).filter(Boolean);
+      var wCount = words.length;
+      var bef = normKey(String(beforeText || '').slice(-38));
+      var aft = normKey(String(afterText || '').slice(0, 38));
+
+      // German case-based POS detection ONLY for real inline sentence text (extra keywords are stored lowercase)
+      var isInlineAdj = inText && wCount === 1 && /^[a-zäöü]/.test(trimmed) && /(bar|lich|haft|ig|isch|los|voll|end|nd|sam|iv|ell|al|er|en|e)$/.test(lower);
+      var isInlineVerb = inText && wCount === 1 && /^[a-zäöü]/.test(trimmed) && /(en|ern|eln)$/.test(lower);
+      var isExtraNoun = !inText && wCount === 1 && /(ung|heit|keit|taet|tät|ion|ik|ie|schaft|ismus|theorie|modell|ebene|ebenen|bild|analyse|therapie|stoerung|störung|regel|phase|stufe|prozess|prinzip|system|faktor|kriterium|kriterien|technik|methode|form|art|begriff|zustand|bereich)$/.test(lower);
+      var isExtraAdj = !inText && wCount === 1 && !isExtraNoun && /(bar|lich|haft|ig|isch|los|voll|sam|iv|ell|al)$/.test(lower);
+
+      if (/(^|\s)(ohne|kein|keine|keinen|nicht)$/.test(bef)) {
+        return { shortLabel: '🚫 Ausschluss', tooltip: 'Was darf hier laut Definition ausdrücklich nicht vorliegen?' };
+      }
+      if (/(^|\s)(durch|mittels|per|anhand)$/.test(bef)) {
+        return { shortLabel: '⚙️ Mittel / Weg', tooltip: 'Wodurch wird das Beschriebene ausgelöst, erreicht oder umgesetzt?' };
+      }
+      if (/(^|\s)(fuehrt zu|fuehren zu|bewirkt|ermoeglicht|dient|zur|zum)$/.test(bef)) {
+        return { shortLabel: '🎯 Folge / Zweck', tooltip: 'Welche Wirkung, Folge oder welcher Zweck entsteht hier?' };
+      }
+      if (/(^|\s)(zwischen)$/.test(bef)) {
+        return { shortLabel: '↔️ Verhältnis', tooltip: 'Welche Pole, Ebenen oder Beteiligten stehen hier im Verhältnis?' };
+      }
+      if (/(^|\s)(vs|statt|gegenueber|abgrenzung)$/.test(bef)) {
+        return { shortLabel: '⚖️ Gegenpol', tooltip: 'Wovon wird das Konzept an dieser Stelle direkt abgegrenzt?' };
+      }
+      if (/(^|\s)(z b|wie|etwa|beispielsweise)$/.test(bef)) {
+        return { shortLabel: '📌 Beispiel', tooltip: 'Welches konkrete Beispiel nennt die Definition an dieser Stelle?' };
+      }
+      if (/(^|\s)(als)$/.test(bef)) {
+        return { shortLabel: '🏷️ Einordnung', tooltip: 'Als was wird dieses Phänomen hier charakterisiert oder erlebt?' };
+      }
+      if (/(^|\s)(mind|mindestens|ueber|seit)$/.test(bef)) {
+        return { shortLabel: '🔢 Schwellenwert', tooltip: 'Welche Mindestanzahl, Grenze oder Zeitspanne ist hier gefordert?' };
+      }
+      if (/(^|\s)(in verschiedenen|in mehreren|auf verschiedenen)$/.test(bef)) {
+        return { shortLabel: '📍 Bereiche', tooltip: 'In welchen konkreten Bereichen oder Ebenen tritt dies auf?' };
+      }
+      if (/^(wird|werden|ist|sind|kann|koennen|fuehrt|bewirkt|zeigt|bleibt)/.test(aft) && wCount === 1) {
+        return { shortLabel: '🧩 Kernbegriff', tooltip: 'Welcher zentrale Begriff ist hier das handelnde bzw. beschriebene Thema?' };
+      }
+      if (wCount >= 2) {
+        return {
+          shortLabel: '🔑 ' + wCount + '-Wort-Begriff',
+          tooltip: 'Formulierung aus ' + wCount + ' Wörtern, die dieses Merkmal präzise auf den Punkt bringt'
+        };
+      }
+      if (isInlineVerb && !isInlineAdj) {
+        return { shortLabel: '⚡ Vorgang', tooltip: 'Verb / Tätigkeit: Was geschieht oder wird in diesem Schritt getan?' };
+      }
+      if (isInlineAdj || isExtraAdj) {
+        return { shortLabel: '✨ Eigenschaft', tooltip: 'Eigenschaftswort: Wie ist dieses Merkmal näher beschaffen?' };
+      }
+      if (!inText) {
+        if (isExtraNoun) {
+          return { shortLabel: '📚 Fachbegriff', tooltip: 'Zentraler theoretischer Fachbegriff aus der offenen Abfrage zu diesem Thema' };
+        }
+        return { shortLabel: '🔑 Kernbegriff', tooltip: 'Zusätzlicher Schlüsselbegriff aus der offenen Abfrage zu diesem Thema' };
+      }
+      if (sectionLabel && sanitizeClueLeak(sectionLabel, answer, kw)) {
+        return { shortLabel: '🔑 ' + sectionLabel, tooltip: 'Zentrales Hauptwort im Abschnitt «' + sectionLabel + '», das den Kernpunkt benennt' };
+      }
+      return { shortLabel: '🔑 Kernbegriff', tooltip: 'Zentrales Hauptwort, das diesen Aspekt der Definition auf den Punkt bringt' };
+    }
+
     function classifyHint(kw, answer, beforeText, afterText, sectionLabel, inText) {
       var nk = normKey(kw);
       var na = normKey(answer);
       var combined = (nk + ' ' + na).trim();
-      var bef = normKey(String(beforeText || '').slice(-42));
-      var aft = normKey(String(afterText || '').slice(0, 42));
+      var aft = normKey(String(afterText || '').slice(0, 40));
       var sec = normKey(sectionLabel || '');
       var hasNum = /\b\d+\b/.test(combined);
       var isYear = /\b(18\d\d|19\d\d|20\d\d)\b/.test(combined);
 
-      // 1. Anzahl / Haupt- oder Zusatzsymptome
-      if (/hauptsymptom/.test(combined) || (hasNum && !isYear && /^hauptsymptom/.test(aft))) {
-        if (hasNum) {
-          return {
-            shortLabel: '🔢 Hauptsymptome',
-            tooltip: '🔢 Wie viele Hauptsymptome sind mindestens erforderlich?'
-          };
+      // Context-coupled numeric checks (e.g. "2" before "Hauptsymptomen" or "Wochen")
+      if (hasNum && !isYear) {
+        if (/^hauptsymptom/.test(aft)) {
+          return { shortLabel: '🔢 Hauptsymptome', tooltip: 'Wie viele der zentralen Hauptsymptome sind mindestens erforderlich?' };
         }
-        return {
-          shortLabel: '🩺 Hauptsymptom',
-          tooltip: '🩺 Gesucht: Zentrales Hauptsymptom dieser Störung'
-        };
-      }
-      if (/zusatzsymptom|nebensymptom/.test(combined) || (hasNum && !isYear && /^(zusatz|neben)/.test(aft))) {
-        return {
-          shortLabel: '🔢 Zusatzsymptome',
-          tooltip: '🔢 Wie viele Zusatzsymptome sind mindestens erforderlich?'
-        };
-      }
-      if (hasNum && !isYear && (/episod/.test(combined) || /^(\w+\s+)?episod/.test(aft))) {
-        return {
-          shortLabel: '🔢 Anzahl Episoden',
-          tooltip: '🔢 Wie viele Episoden bzw. Phasen sind mindestens erforderlich?'
-        };
+        if (/^(zusatz|neben)/.test(aft)) {
+          return { shortLabel: '🔢 Zusatzsymptome', tooltip: 'Wie viele Zusatzsymptome müssen mindestens vorliegen?' };
+        }
+        if (/^(tag|woche|monat|jahr|stund|minut)/.test(aft) || sec === 'zeitkriterium') {
+          return { shortLabel: '⏱️ Zeitkriterium', tooltip: 'Welche Mindestdauer bzw. welcher Zeitraum ist hier gefordert?' };
+        }
       }
 
-      // 2. Zeitkriterium / Mindestdauer / zeitlicher Verlauf
-      var hasTimeUnit = /\b(tag|tage|tagen|woche|wochen|monat|monate|monaten|jahr|jahre|jahren|stund\w*|minut\w*|mindestdauer|zeitraum)\b/.test(combined);
-      var hasTimeWord = /\b(chronisch\w*|akut\w*|episod\w*|rezidivier\w*|anhaltend\w*|persistier\w*|dauerhaft\w*|voruebergehend\w*|kurzfrist\w*|langfrist\w*|unmittelbar\w*|zeitlich\w*|verlauf\w*|remiss\w*|intervall\w*|kindheit|jugend\w*|frueh\w*|spaet\w*|datum|wochentag|jahreszeit|uhrzeit|zeit)\b/.test(combined);
-      if (sec === 'zeitkriterium' || hasTimeUnit || (hasNum && !isYear && /^(tag|woche|monat|jahr|stund|minut)/.test(aft))) {
-        if (nk === 'zeitkriterium' || na === 'zeitkriterium') {
-          return {
-            shortLabel: '⏱️ Zeitliche Bedingung',
-            tooltip: '⏱️ Gesucht: Fachbegriff für die zeitliche Mindestbedingung'
-          };
+      // Check dedicated semantic rules first (making sure the clue does not leak the answer word)
+      for (var i = 0; i < SEMANTIC_CLUES.length; i++) {
+        if (SEMANTIC_CLUES[i][0].test(combined)) {
+          var candTip = SEMANTIC_CLUES[i][2];
+          if (sanitizeClueLeak(candTip, answer, kw)) {
+            return { shortLabel: SEMANTIC_CLUES[i][1], tooltip: candTip };
+          }
         }
-        if (/^(tage?n?|wochen?|monate?n?|jahre?n?|stunden?|minuten?)$/.test(na)) {
-          return {
-            shortLabel: '⏱️ Zeitkriterium',
-            tooltip: '⏱️ Zeitkriterium? Gesucht: Zeiteinheit bzw. Dauer'
-          };
-        }
-        return {
-          shortLabel: '⏱️ Zeitkriterium',
-          tooltip: '⏱️ Zeitkriterium? Mindestdauer oder Zeitraum (z. B. Tage, Wochen, Monate, Jahre)'
-        };
-      }
-      if (hasTimeWord) {
-        if (moduleId === 'amdpdle' && /\b(datum|wochentag|jahreszeit|uhrzeit|zeit)\b/.test(combined)) {
-          return {
-            shortLabel: '⏱️ Zeit-Orientierung',
-            tooltip: '⏱️ Zeitliche Angabe oder Orientierungskriterium?'
-          };
-        }
-        return {
-          shortLabel: '⏱️ Verlauf / Zeitbezug',
-          tooltip: '⏱️ Zeitlicher Verlauf, Beginn, Dauer oder Zeitperspektive?'
-        };
       }
 
-      // 3. Ausschlusskriterium / Verneinung / Abgrenzung (before Schweregrad so "KEIN schwerer Einbruch" stays Ausschluss!)
-      if (/\b(kein|keine|keinen|keiner|keines|keinem|nicht|ohne|ausschluss\w*|vortaeusch\w*|unabhaeng\w*|abgrenz\w*|differential\w*|unerklaer\w*)\b/.test(combined) || /(^|\s)(ohne|kein|keine|keinen|nicht)$/.test(bef)) {
-        return {
-          shortLabel: '🚫 Ausschlusskriterium',
-          tooltip: '🚫 Ausschlusskriterium oder Abgrenzung (was nicht vorliegen darf)?'
-        };
-      }
+      // Fallback: rich grammatical + surrounding-clause context clue
+      return buildContextClue(answer, kw, beforeText, afterText, sectionLabel, inText);
+    }
 
-      // 4. Schweregrad / Ausprägung / Intensität
-      if (/\b(leicht\w*|mittel\w*|schwer\w*|mild\w*|subsyndrom\w*|grad|auspraeg\w*|intensit\w*|extrem\w*|massiv\w*|stark\w*|schwach\w*|quantitativ\w*|qualitativ\w*|uebermaess\w*|deutlich\w*)\b/.test(combined)) {
-        if (nk === 'schweregrad' || na === 'schweregrad') {
-          return {
-            shortLabel: '📊 Ausprägung',
-            tooltip: '📊 Gesucht: Begriff für das Ausmass bzw. die Intensitätsstufe'
-          };
+    function deduplicateItemHints(blanks) {
+      var usedFinal = {};
+      for (var i = 0; i < blanks.length; i++) {
+        var b = blanks[i];
+        var base = b.tooltip || '';
+        if (!usedFinal[base]) {
+          usedFinal[base] = true;
+          continue;
         }
-        return {
-          shortLabel: '📊 Schweregrad',
-          tooltip: '📊 Schweregrad, Ausprägung oder Intensität?'
-        };
-      }
-
-      // 5. Jahreszahl / Person / Studie / Empirie
-      if (isYear) {
-        return {
-          shortLabel: '📅 Jahreszahl',
-          tooltip: '📅 Gesucht: Historische Jahreszahl oder zeitliche Einordnung'
-        };
-      }
-      if (/\b(dodo|pap s|effektstaerk\w*|metaanalys\w*|wirksamkeit\w*|evidenz\w*)\b/.test(combined)) {
-        return {
-          shortLabel: '📈 Empirie / Befund',
-          tooltip: '📈 Gesucht: Empirischer Befund, Studie oder Forschungskennwert'
-        };
-      }
-      if (/\b(freud|rogers|perls|beck|ellis|bandura|pavlov|skinner|linehan|hayes|grawe|kanfer|watzlawick|luhmann|maturana|varela|minuchin|selvini|shazer|bateson|klein|winnicott|bowlby|kohut|kernberg|jung|adler|breuer|gendlin|greenberg|yalom|frankl|moreno|kriz|wampold|strauss|meichenbaum|young|kabat|segal|watson|thorndike|wolpe|seligman|fischer|riedesser|anna|charcot|bleuler|kraepelin|jaspers|schneider|emigration)\b/.test(combined)) {
-        return {
-          shortLabel: '👤 Person / Schule',
-          tooltip: '👤 Gesucht: Autor:in, Begründer:in oder historische Bezugsperson'
-        };
-      }
-
-      // 6. Anzahl / Stufen / Häufigkeit / Menge
-      if (hasNum) {
-        if (/\b(stuf\w*|eben\w*|well\w*|phas\w*|schritt\w*|saeul\w*|faktor\w*|prinzip\w*|dimension\w*|instanz\w*)\b/.test(combined + ' ' + aft)) {
-          return {
-            shortLabel: '🔢 Anzahl / Stufe',
-            tooltip: '🔢 Wie viele Stufen, Ebenen, Wellen oder Phasen?'
-          };
+        var words = String(b.answer || '').trim().split(/\s+/).filter(Boolean);
+        var candidates = [];
+        if (words.length >= 2) {
+          candidates.push(base + ' (' + words.length + '-Wort-Ausdruck)');
         }
-        return {
-          shortLabel: '🔢 Mindestanzahl',
-          tooltip: '🔢 Wie viele Merkmale, Symptome oder Einheiten sind gefragt?'
-        };
-      }
-      if (/\b(multipl\w*|mehrer\w*|wechselnd\w*|wiederholt\w*|haeufig\w*|selten\w*|einzel\w*|beid\w*|isoliert\w*|generalisiert\w*|umschrieben\w*|zusaetzlich\w*)\b/.test(combined) || /(^|\s)(mind|mindestens)$/.test(bef)) {
-        if (/^haeufig/.test(na)) {
-          return {
-            shortLabel: '🔢 Umfang / Ausmass',
-            tooltip: '🔢 Gesucht: Begriff für Anzahl, Rate oder Verteilung'
-          };
+        if (b.inText && /^[a-zäöü]/.test(String(b.answer || '').trim())) {
+          candidates.push(base + ' (Eigenschaft / Vorgang)');
         }
-        return {
-          shortLabel: '🔢 Häufigkeit / Umfang',
-          tooltip: '🔢 Anzahl, Häufigkeit, Verteilung oder Umfang?'
-        };
-      }
-
-      // 7. Richtung / Veränderung / Pol / Valenz
-      if (/\b(zunehm\w*|zunahm\w*|abnahm\w*|abnehm\w*|sink\w*|steig\w*|erhoeh\w*|vermind\w*|gesteig\w*|gesenk\w*|reduzier\w*|entfern\w*|hinzufueg\w*|wegfall\w*|positiv\w*|negativ\w*|intern\w*|extern\w*|primaer\w*|sekundaer\w*|offen\w*|verdeckt\w*|direkt\w*|indirekt\w*|intrapsych\w*|interperson\w*)\b/.test(combined)) {
-        return {
-          shortLabel: '↕️ Richtung / Pol',
-          tooltip: '↕️ Veränderungsrichtung, Pol oder Ausrichtung (z. B. Zu-/Abnahme, innen/aussen, +/-)?'
-        };
-      }
-
-      // 8. Therapeutische Technik / Intervention / Haltung / Setting
-      if (sec === 'technik' || /\b(therap\w*|intervent\w*|technik\w*|method\w*|uebung\w*|exposit\w*|konfront\w*|verstaerk\w*|loesch\w*|habituat\w*|desensibil\w*|sokrat\w*|umstruktur\w*|akzeptanz\w*|achtsam\w*|skill\w*|deut\w*|uebertrag\w*|gegenuebertrag\w*|abstinenz\w*|neutralit\w*|assoziat\w*|setting|empath\w*|kongruenz\w*|wertschaetz\w*|verbalisier\w*|zirkulaer\w*|reframing|skulptur\w*|genogramm|wunderfrag\w*|joining|hypothes\w*|paradox\w*|ressourc\w*|haltung\w*|bezieh\w*|buendnis\w*|allianz\w*|validier\w*|spiegel\w*|dialog\w*|traumdeut\w*|grundregel|training\w*|stimulus\w*|selbstmanagement|psychoeduk\w*|machtverzicht|verhaltensanalys\w*|funktionsanalys\w*|modelllern\w*|bestraf\w*|kontingenz\w*|shaping|chaining|token|entspann\w*|rollenspiel|beratung\w*)\b/.test(combined)) {
-        if (na === 'setting' || na === 'haltung' || na === 'technik' || na === 'intervention') {
-          return {
-            shortLabel: '🛠️ Therapie-Konzept',
-            tooltip: '🛠️ Therapeutisches Rahmenkonzept, Vorgehen oder Grundprinzip?'
-          };
+        if (b.sectionLabel && sanitizeClueLeak(b.sectionLabel, b.answer, b.kw)) {
+          candidates.push(base + ' (Abschnitt: ' + b.sectionLabel + ')');
         }
-        return {
-          shortLabel: '🛠️ Technik / Haltung',
-          tooltip: '🛠️ Therapeutische Technik, Intervention, Haltung oder Setting-Regel?'
-        };
-      }
+        candidates.push(base + ' (weiterer Teilaspekt, Lücke ' + (b.idx + 1) + ')');
 
-      // 9. Körperlich / Vegetativ / Verhalten / Somatisch
-      if (/\b(koerper\w*|somat\w*|organ\w*|vegetat\w*|schlaf\w*|appetit\w*|schmerz\w*|herz\w*|atem\w*|schwindel\w*|mued\w*|erschoepf\w*|libido\w*|gewicht\w*|motor\w*|kataton\w*|starr\w*|unruh\w*|zitter\w*|ritzen|selbstverletz\w*|suizid\w*|substanz\w*|alkohol\w*|drogen\w*|entzug\w*|toleranz\w*|intoxik\w*|erbrech\w*|bmi|zellmembran|biolog\w*|neuron\w*|nerven\w*|physiolog\w*)\b/.test(combined)) {
-        return {
-          shortLabel: '🧬 Körper / Verhalten',
-          tooltip: '🧬 Körperliches, vegetatives, motorisches oder Verhaltensmerkmal?'
-        };
-      }
-
-      // 10. Affekt / Stimmung / Emotion / Angst
-      if (/\b(stimmung\w*|affekt\w*|gefuehl\w*|emotion\w*|freud\w*|interess\w*|antrieb\w*|angst\w*|aengst\w*|panik\w*|phob\w*|traurig\w*|depress\w*|manisch\w*|hypoman\w*|euphor\w*|gereizt\w*|wut|scham|schuld\w*|hoffnung\w*|leer\w*|verzweifl\w*|ambival\w*|parathym\w*|labil\w*|misstrau\w*|furcht|sorge\w*|gruebel\w*|stress\w*|spannung\w*|erleichter\w*)\b/.test(combined)) {
-        if (na === 'affekt' || na === 'stimmung' || na === 'emotion') {
-          return {
-            shortLabel: '❤️ Gefühlsbereich',
-            tooltip: '❤️ Gesucht: Fachbegriff für Gefühls-, Erlebens- oder Gemütslage'
-          };
+        var chosen = candidates[candidates.length - 1];
+        for (var c = 0; c < candidates.length; c++) {
+          if (!usedFinal[candidates[c]]) {
+            chosen = candidates[c];
+            break;
+          }
         }
-        return {
-          shortLabel: '❤️ Affekt / Stimmung',
-          tooltip: '❤️ Affekt-, Stimmungs-, Emotions- oder Antriebsmerkmal?'
-        };
+        b.tooltip = chosen;
+        usedFinal[chosen] = true;
       }
-
-      // 11. Kognition / Denken / Wahrnehmung / Bewusstsein / Orientierung
-      if (/\b(wahn\w*|halluzin\w*|psychot\w*|denken|denk\w*|gedank\w*|ideenflucht|logorrhoe|sperr\w*|hemm\w*|zwang\w*|bewusst\w*|vigilanz\w*|wach\w*|schlaefrig\w*|somnolenz|sopor|koma|orientier\w*|ort|stadt|person|situation|gedaechtnis\w*|merkfaehig\w*|konzentrat\w*|aufmerksam\w*|wahrnehm\w*|illusion\w*|derealisat\w*|depersonalisat\w*|dissoziat\w*|fremd\w*|eingebung|ausbreit\w*|stimme\w*|kommentier\w*|bipolar\w*|schizo\w*|persoenlich\w*|identitaet\w*|realitaet\w*|einsicht\w*|kritik\w*|urteil\w*|kompulsion\w*|obsession\w*|flashback\w*|intrusion\w*|vermeid\w*|hyperarousal|uebererreg\w*)\b/.test(combined)) {
-        if (na === 'denken' || na === 'wahrnehmung' || na === 'bewusstsein' || na === 'orientierung') {
-          return {
-            shortLabel: '🧠 Kognitiver Bereich',
-            tooltip: '🧠 Gesucht: Psychopathologischer Funktionsbereich / Befundkategorie'
-          };
-        }
-        return {
-          shortLabel: '🧠 Kognition / Symptom',
-          tooltip: '🧠 Psychopathologisches Merkmal (Denken, Wahrnehmung, Bewusstsein, Orientierung)?'
-        };
-      }
-
-      // 12. Modell / Mechanismus / Theorie / Systembegriff
-      if (sec === 'psyche') {
-        return {
-          shortLabel: '🧩 Psychemodell',
-          tooltip: '🧩 Gesucht: Kernbegriff des psychischen Modells'
-        };
-      }
-      if (sec === 'krankheit') {
-        return {
-          shortLabel: '🩺 Krankheitsmodell',
-          tooltip: '🩺 Kernbegriff zur Störungsentstehung oder Psychopathologie?'
-        };
-      }
-      if (/\b(konflikt\w*|abwehr\w*|verdraeng\w*|projektion\w*|spalt\w*|fixier\w*|regress\w*|kompromiss\w*|trieb\w*|es|ich|ueber ich|unbewusst\w*|vorbewusst\w*|objekt\w*|bindung\w*|schema\w*|grundannahm\w*|konditionier\w*|lern\w*|funktional\w*|ausloes\w*|konsequenz\w*|sorkc|inkongruenz\w*|aktualisier\w*|selbstkonzept\w*|selbst\w*|autopoies\w*|homoeostas\w*|rueckkoppl\w*|zirkul\w*|viabilit\w*|konstruktiv\w*|kybernetik\w*|steuermann\w*|system\w*|grenz\w*|kommunikat\w*|beduerfnis\w*|ursach\w*|entsteh\w*|aufrechterhalt\w*|modell\w*|theor\w*|prinzip\w*|effekt\w*|faktor\w*|struktur\w*|prozess\w*|ebene\w*|regel\w*|bedeutung\w*|zeichen\w*|netzwerk\w*|wechselwirk\w*|handlung\w*|kontext\w*|umwelt\w*|beobacht\w*|unterschied\w*|information\w*|sinn\w*|wert\w*|ziel\w*|motiv\w*|erwartung\w*|bewert\w*|attribution\w*|kontroll\w*|erfahr\w*|erleb\w*|entwicklung\w*|phase\w*)\b/.test(combined)) {
-        return {
-          shortLabel: '⚙️ Modell / Mechanismus',
-          tooltip: '⚙️ Wirkmechanismus, Störungsmodell oder theoretischer Kernbegriff?'
-        };
-      }
-
-      // 13. Smart module-aware fallback
-      if (!inText) {
-        if (moduleId === 'amdpdle') {
-          return {
-            shortLabel: '🩺 Kernbegriff / Synonym',
-            tooltip: '🩺 Weiterer psychopathologischer Kernbegriff oder Synonym aus der offenen Abfrage?'
-          };
-        }
-        if (moduleId === 'icddle') {
-          return {
-            shortLabel: '📋 Zusatzkriterium',
-            tooltip: '📋 Weiteres Diagnosekriterium oder Merkmal aus der offenen Abfrage?'
-          };
-        }
-        return {
-          shortLabel: '🔑 Kernbegriff',
-          tooltip: '🔑 Weiterer gesuchter Kernbegriff aus der offenen Abfrage?'
-        };
-      }
-      if (String(answer || '').indexOf(' ') !== -1) {
-        return {
-          shortLabel: '🔑 Kernformulierung',
-          tooltip: '🔑 Mehrwort-Kriterium oder Kernformulierung an dieser Textstelle?'
-        };
-      }
-      if (moduleId === 'icddle') {
-        return {
-          shortLabel: '📋 Diagnosekriterium',
-          tooltip: '📋 Diagnosekriterium oder Leitsymptom an dieser Textstelle?'
-        };
-      }
-      if (moduleId === 'amdpdle') {
-        return {
-          shortLabel: '🩺 Klinisches Merkmal',
-          tooltip: '🩺 Psychopathologisches Merkmal oder Fachbegriff an dieser Textstelle?'
-        };
-      }
-      return {
-        shortLabel: '🔑 Fachbegriff',
-        tooltip: '🔑 Zentraler Fachbegriff oder Schlüsselwort an dieser Textstelle?'
-      };
     }
 
     /**
      * Build a Cloze specification from one string OR an array of paragraph objects [{ label?, text, optional? }]
-     * and a list of keywords. Guarantees 100% parity: spec.total === non-empty keywords.length!
+     * and a list of keywords.
+     * opts.includeExtras (default true; false in AMDPdle so free-text synonym helpers don't spawn extra blanks).
      */
-    function build(textOrSections, keywords) {
+    function build(textOrSections, keywords, opts) {
+      var o = opts || {};
+      var includeExtras = typeof o.includeExtras === 'boolean'
+        ? o.includeExtras
+        : (moduleId !== 'amdpdle');
+
       var rawSections = Array.isArray(textOrSections)
         ? textOrSections.filter(function (s) { return s && String(s.text || '').trim(); })
         : [{ label: '', text: String(textOrSections || '').trim(), optional: false }];
 
-      // Preserve exact count of non-empty keywords so Lückentext always has the same number of blanks as open mode
+      // Preserve exact count of non-empty keywords
       var kwList = [];
       (Array.isArray(keywords) ? keywords : []).forEach(function (k) {
         var clean = String(k || '').trim();
@@ -3179,8 +3271,9 @@
         activeSections = [secData[0]];
       }
 
-      // Only fall back to extracted nouns if the item itself had zero keywords defined
-      if (kwList.length === 0 && activeSections.length) {
+      var inlineCount = activeSections.reduce(function (acc, sd) { return acc + sd.hits.length; }, 0);
+      // Fallback to extracted nouns only if zero blanks would otherwise exist
+      if ((kwList.length === 0 || (!includeExtras && inlineCount === 0)) && activeSections.length) {
         var fallbacks = extractFallbackNouns(activeSections[0].text, 3);
         fallbacks.forEach(function (fb) {
           activeSections[0].hits.push(fb);
@@ -3209,6 +3302,7 @@
             start: h.start,
             end: h.end,
             inText: true,
+            sectionLabel: sd.label || '',
             shortLabel: hintInfo.shortLabel,
             tooltip: hintInfo.tooltip
           };
@@ -3226,27 +3320,32 @@
         };
       });
 
-      // Add every remaining unmatched keyword as a supplemental blank so spec.total === kwList.length
+      // Add remaining unmatched keywords as supplemental blanks when includeExtras is true
       var extraBlanks = [];
-      orderedKws
-        .filter(function (entry) { return !entry.matched; })
-        .sort(function (a, b) { return a.origOrder - b.origOrder; })
-        .forEach(function (entry) {
-          var idx = blanks.length;
-          var hintInfo = classifyHint(entry.kw, entry.kw, '', '', '', false);
-          var extraObj = {
-            idx: idx,
-            kw: entry.kw,
-            answer: entry.kw,
-            start: -1,
-            end: -1,
-            inText: false,
-            shortLabel: hintInfo.shortLabel,
-            tooltip: hintInfo.tooltip
-          };
-          blanks.push(extraObj);
-          extraBlanks.push(extraObj);
-        });
+      if (includeExtras) {
+        orderedKws
+          .filter(function (entry) { return !entry.matched; })
+          .sort(function (a, b) { return a.origOrder - b.origOrder; })
+          .forEach(function (entry) {
+            var idx = blanks.length;
+            var hintInfo = classifyHint(entry.kw, entry.kw, '', '', '', false);
+            var extraObj = {
+              idx: idx,
+              kw: entry.kw,
+              answer: entry.kw,
+              start: -1,
+              end: -1,
+              inText: false,
+              sectionLabel: '',
+              shortLabel: hintInfo.shortLabel,
+              tooltip: hintInfo.tooltip
+            };
+            blanks.push(extraObj);
+            extraBlanks.push(extraObj);
+          });
+      }
+
+      deduplicateItemHints(blanks);
 
       return {
         blanks: blanks,
@@ -3392,23 +3491,29 @@
       var showInitials = !!o.showInitials;
       var headBadge = checked && res
         ? '<span class="zhaw-cloze-meta ' + (res.ratio >= 0.65 ? 'ok' : res.ratio >= 0.3 ? 'warn' : 'bad') + '">Erkannt: ' + res.hits + '/' + res.total + ' (' + res.pct + '%)</span>'
-        : '<span class="zhaw-cloze-meta">' + spec.total + (spec.total === 1 ? ' Lücke' : ' Lücken') + ' · Hover = Hinweis · Enter = weiter</span>';
+        : '<span class="zhaw-cloze-meta">' + spec.total + (spec.total === 1 ? ' Lücke' : ' Lücken') + ' · 💡 = Tipp · Enter = weiter</span>';
 
       function renderBlankSlot(b) {
         var uv = String(vals[b.idx] || '');
         if (!checked) {
-          var chW = Math.max(10, Math.min(34, b.answer.length + 2));
+          var chW = Math.max(9, Math.min(32, b.answer.length + 2));
           var ph = showInitials ? makeInitialHint(b.answer) : (b.inText ? ('Lücke ' + (b.idx + 1)) : ('Begriff ' + (b.idx + 1)));
-          var tipText = b.tooltip || '🔑 Gesucht: Zentraler Fachbegriff';
+          var tipText = b.tooltip || 'Zentraler Begriff zu diesem Punkt der Definition';
           return (
-            '<span class="zhaw-cloze-slot">' +
+            '<span class="zhaw-cloze-slot" data-cloze-slot="' + b.idx + '">' +
             '<input type="text" class="zhaw-cloze-inp" data-cloze-idx="' + b.idx + '"' +
             ' value="' + escHtml(uv) + '"' +
             ' placeholder="' + escHtml(ph) + '"' +
             ' style="width:' + chW + 'ch"' +
             ' autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"' +
-            ' aria-label="Lücke ' + (b.idx + 1) + ' von ' + spec.total + ': ' + escHtml(tipText) + '" />' +
-            '<span class="zhaw-cloze-tip" role="tooltip">' + escHtml(tipText) + '</span>' +
+            ' aria-label="Lücke ' + (b.idx + 1) + ' von ' + spec.total + '" />' +
+            '<button type="button" class="zhaw-cloze-bulb" data-cloze-bulb="' + b.idx + '"' +
+            ' aria-label="Tipp zu Lücke ' + (b.idx + 1) + ' anzeigen" aria-expanded="false" title="Tipp anzeigen">💡</button>' +
+            '<span class="zhaw-cloze-tip" role="tooltip">' +
+            '<span class="zhaw-cloze-tip-head">' + escHtml(b.shortLabel || '💡 Hinweis') + '</span>' +
+            '<span class="zhaw-cloze-tip-txt">' + escHtml(tipText) + '</span>' +
+            '<button type="button" class="zhaw-cloze-tip-x" aria-label="Tipp schliessen">×</button>' +
+            '</span>' +
             '</span>'
           );
         }
@@ -3479,7 +3584,7 @@
         var bounds = box ? box.getBoundingClientRect() : { left: 8, right: window.innerWidth - 8 };
         var slotRect = slot.getBoundingClientRect();
         var center = slotRect.left + slotRect.width / 2;
-        var halfTip = Math.min(135, (tip.offsetWidth || 220) / 2);
+        var halfTip = Math.min(148, (tip.offsetWidth || 250) / 2);
         if (center - halfTip < Math.max(8, bounds.left + 4)) {
           slot.classList.add('tip-align-left');
         } else if (center + halfTip > Math.min(window.innerWidth - 8, bounds.right - 4)) {
@@ -3488,19 +3593,68 @@
       } catch (e) {}
     }
 
+    function closeAllTips(scope) {
+      var target = scope || document;
+      var openSlots = target.querySelectorAll('.zhaw-cloze-slot.tip-open');
+      for (var i = 0; i < openSlots.length; i++) {
+        openSlots[i].classList.remove('tip-open');
+        var btn = openSlots[i].querySelector('.zhaw-cloze-bulb');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    var globalClozeDismissBound = false;
+    function ensureGlobalTipDismiss() {
+      if (globalClozeDismissBound) return;
+      globalClozeDismissBound = true;
+      document.addEventListener('click', function (ev) {
+        if (ev.target && typeof ev.target.closest === 'function' && ev.target.closest('.zhaw-cloze-slot')) {
+          return;
+        }
+        closeAllTips(document);
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') closeAllTips(document);
+      });
+    }
+
     function bind(container, valuesArr, onChange, onSubmit, opts) {
       var o = opts || {};
       var root = (container && container.querySelector) ? (container.querySelector('[data-zhaw-cloze-root="1"]') || container) : null;
       if (!root) return;
+      ensureGlobalTipDismiss();
+
+      // Bind clickable lightbulb hint toggles (never auto-open on hover or focus!)
+      var bulbs = Array.prototype.slice.call(root.querySelectorAll('button.zhaw-cloze-bulb'));
+      bulbs.forEach(function (btn) {
+        btn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var slot = btn.closest('.zhaw-cloze-slot');
+          if (!slot) return;
+          var willOpen = !slot.classList.contains('tip-open');
+          closeAllTips(root);
+          if (willOpen) {
+            slot.classList.add('tip-open');
+            btn.setAttribute('aria-expanded', 'true');
+            positionTooltip(slot);
+          }
+        });
+      });
+
+      var closeBtns = Array.prototype.slice.call(root.querySelectorAll('button.zhaw-cloze-tip-x'));
+      closeBtns.forEach(function (xBtn) {
+        xBtn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          closeAllTips(root);
+        });
+      });
+
       var inputs = Array.prototype.slice.call(root.querySelectorAll('input.zhaw-cloze-inp'));
       if (!inputs.length) return;
       inputs.forEach(function (inp, pos) {
         var idx = parseInt(inp.getAttribute('data-cloze-idx') || String(pos), 10);
-        var slot = inp.closest('.zhaw-cloze-slot');
-        if (slot) {
-          slot.addEventListener('mouseenter', function () { positionTooltip(slot); });
-          inp.addEventListener('focus', function () { positionTooltip(slot); });
-        }
         inp.addEventListener('input', function () {
           if (Array.isArray(valuesArr)) valuesArr[idx] = inp.value;
           if (typeof onChange === 'function') onChange(idx, inp.value);
@@ -3508,6 +3662,7 @@
         inp.addEventListener('keydown', function (ev) {
           if (ev.key !== 'Enter') return;
           ev.preventDefault();
+          closeAllTips(root);
           if (ev.ctrlKey || ev.metaKey || pos >= inputs.length - 1) {
             if (typeof onSubmit === 'function') onSubmit();
           } else {
@@ -3534,5 +3689,123 @@
       normKey: normKey,
       classifyHint: classifyHint
     };
+  })();
+
+  // =====================================================================
+  // 10. Universal Auto-Grow Textareas (Falllabore & Freitext-Kacheln)
+  //     Textfelder und ihre Kacheln wachsen automatisch mit dem Text,
+  //     damit man bei viel Text nicht innerhalb der Kachel scrollen muss.
+  // =====================================================================
+  (function initAutoGrowTextareas() {
+    if (window.__zhawAutoGrowInit) return;
+    window.__zhawAutoGrowInit = true;
+
+    function getScrollAncestors(el) {
+      var list = [];
+      var cur = el ? el.parentElement : null;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        try {
+          var cs = window.getComputedStyle(cur);
+          var oy = cs ? cs.overflowY : '';
+          if ((oy === 'auto' || oy === 'scroll') && cur.scrollHeight > cur.clientHeight) {
+            list.push({ el: cur, top: cur.scrollTop });
+          }
+        } catch (e) {}
+        cur = cur.parentElement;
+      }
+      return list;
+    }
+
+    function fitTextarea(ta) {
+      if (!ta || ta.tagName !== 'TEXTAREA') return;
+      if (ta.getAttribute('data-no-autogrow') === '1') return;
+      // Skip hidden textareas so we never collapse them to 0px
+      if (ta.offsetParent === null && ta.clientWidth === 0) return;
+
+      var cs = null;
+      try { cs = window.getComputedStyle(ta); } catch (e) {}
+      var isBorderBox = !cs || cs.boxSizing === 'border-box';
+      var borderY = isBorderBox && cs
+        ? (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0)
+        : 0;
+      var minH = cs ? (parseFloat(cs.minHeight) || 0) : 0;
+
+      var winX = window.scrollX || window.pageXOffset || 0;
+      var winY = window.scrollY || window.pageYOffset || 0;
+      var anc = getScrollAncestors(ta);
+
+      ta.style.overflowY = 'hidden';
+      ta.style.height = 'auto';
+      var nextH = Math.ceil(Math.max(minH, ta.scrollHeight + borderY));
+      if (nextH > 0) {
+        ta.style.height = nextH + 'px';
+      }
+
+      for (var i = 0; i < anc.length; i++) {
+        if (anc[i].el.scrollTop !== anc[i].top) anc[i].el.scrollTop = anc[i].top;
+      }
+      if ((window.scrollY || window.pageYOffset || 0) !== winY) {
+        try { window.scrollTo(winX, winY); } catch (e) {}
+      }
+    }
+
+    function fitAll(root) {
+      var scope = (root && root.querySelectorAll) ? root : document;
+      var list = scope.querySelectorAll('textarea');
+      for (var i = 0; i < list.length; i++) {
+        fitTextarea(list[i]);
+      }
+    }
+
+    var rafId = 0;
+    function scheduleFitAll() {
+      if (rafId) return;
+      rafId = (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+        rafId = 0;
+        fitAll(document);
+      });
+    }
+
+    document.addEventListener('input', function (ev) {
+      if (ev.target && ev.target.tagName === 'TEXTAREA') {
+        fitTextarea(ev.target);
+      }
+    }, true);
+
+    window.addEventListener('resize', scheduleFitAll, { passive: true });
+    window.addEventListener('load', scheduleFitAll);
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', scheduleFitAll);
+    } else {
+      scheduleFitAll();
+    }
+
+    try {
+      var mo = new MutationObserver(function (mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          var m = mutations[i];
+          if (m.addedNodes && m.addedNodes.length) {
+            for (var j = 0; j < m.addedNodes.length; j++) {
+              var n = m.addedNodes[j];
+              if (n.nodeType === 1 && (n.tagName === 'TEXTAREA' || (n.querySelector && n.querySelector('textarea')))) {
+                scheduleFitAll();
+                return;
+              }
+            }
+          }
+        }
+      });
+      var startObserve = function () {
+        if (document.body) {
+          mo.observe(document.body, { childList: true, subtree: true });
+          scheduleFitAll();
+        }
+      };
+      if (document.body) startObserve();
+      else document.addEventListener('DOMContentLoaded', startObserve);
+    } catch (e) {}
+
+    window.zhawAutoGrow = fitAll;
   })();
 })();

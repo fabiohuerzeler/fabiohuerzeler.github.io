@@ -4117,15 +4117,15 @@
       resetBtnHtml +
       "</div></div>" +
       savedDrawerHtml +
-      '<div class="g2" style="gap:10px;">' +
+      '<div class="g2" style="gap:10px;align-items:start;">' +
       '<div><label class="tx-xs bld" style="color:#475569;display:block;margin-bottom:3px;" for="ifd-title">Falltitel / Kürzel (optional)</label>' +
       '<input id="ifd-title" type="text" value="' +
       esc(state.caseTitle) +
       '" placeholder="z.B. Fall · Frau S., 38 J. (AMDP / Erstgespräch)" /></div>' +
       '<div><label class="tx-xs bld" style="color:#475569;display:block;margin-bottom:3px;" for="ifd-notes">Kurze Fallnotizen / Befundkontext</label>' +
-      '<input id="ifd-notes" type="text" value="' +
+      '<textarea id="ifd-notes" rows="1" class="zhaw-autogrow-compact" placeholder="z.B. Seit 4 Wochen, somatisch unauffällig, Selbstbericht + Fremdanamnese...">' +
       esc(state.caseNotes) +
-      '" placeholder="z.B. Seit 4 Wochen, somatisch unauffällig, Selbstbericht + Fremdanamnese..." /></div>' +
+      "</textarea></div>" +
       "</div></div>" +
       // MAIN 2-COLUMN WORKSPACE
       '<div class="fd-grid">' +
