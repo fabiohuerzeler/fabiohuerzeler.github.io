@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=21" data-module="amdpdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=26" data-module="amdpdle"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMDPdle beta · Psychischer Befund (KP1 ZHAW)</title>
@@ -2289,7 +2289,8 @@
       symStatus: {}, // { [id]: 'sicher' | 'unsicher' | 'wiederholen' }
       // Tab 1
       mmSub: "overview",
-      mmLayout: "radial",
+      mmLayout: "grid",
+      mmLayoutV3: true,
       mmArea: 4,
       mmSearch: "",
       mmFilter: "alle",
@@ -2330,6 +2331,7 @@
       if (raw) {
         const p = JSON.parse(raw);
         S = { ...defaultState(), ...p };
+        if (!p.mmLayoutV3) { S.mmLayout = "grid"; S.mmLayoutV3 = true; }
         S.defCheck = { ...defaultState().defCheck, ...(p.defCheck || {}) };
         S.sort = { ...defaultState().sort, ...(p.sort || {}) };
         if (!Array.isArray(S.sort.correctIds)) S.sort.correctIds = [];
@@ -2532,42 +2534,189 @@
       </g>`;
     }
 
+    function amdpSourceFull(src) {
+      if (src === "S") return "S · Selbstbeurteilung (subjektiver Bericht der Patient:in)";
+      if (src === "F") return "F · Fremdbeurteilung (Beobachtung im Gespräch/Verhalten)";
+      return "SF · Selbst- & Fremdbeurteilung (Bericht oder Beobachtung)";
+    }
+
+    function openAmdpStudio(domId, symId) {
+      const dSyms = SYMPTOMS.filter(s => s.domain === domId);
+      const target = symId != null ? SYM_MAP[symId] : dSyms[0];
+      if (!target) return;
+      S.mmLayout = "grid";
+      window.__amdpStudioSymId = target.id;
+      renderTab1Overview();
+      if (window.zhawConceptStudio && window.zhawConceptStudio.scrollToStudioTop) {
+        window.zhawConceptStudio.scrollToStudioTop();
+      }
+    }
+    window.openAmdpStudio = openAmdpStudio;
+
+    function closeAmdpStudio() {
+      window.__amdpStudioSymId = null;
+      renderTab1Overview();
+    }
+    window.closeAmdpStudio = closeAmdpStudio;
+
+    function amdpSetStAndSync(id, v) {
+      setSymStatus(id, S.symStatus[id] === v ? "offen" : v);
+      renderTab1Overview();
+    }
+    window.amdpSetStAndSync = amdpSetStAndSync;
+
+    function getAmdpStudioQuestions(sObj) {
+      const studio = window.zhawConceptStudio;
+      if (!studio) return [];
+      const sameDom = SYMPTOMS.filter(s => s.domain === sObj.domain);
+      const matched = [];
+      if (Array.isArray(DUELS)) {
+        const direct = DUELS.find(du => du.ans === sObj.id);
+        if (direct && Array.isArray(direct.opts)) {
+          const optLabels = direct.opts.map(oid => {
+            const o = SYM_MAP[oid];
+            return o ? `${o.id}. ${o.name} (${o.source})` : String(oid);
+          });
+          const cIdx = direct.opts.indexOf(direct.ans);
+          if (cIdx >= 0) {
+            matched.push({
+              id: "amdp_duel_" + sObj.id,
+              badge: "Klinisches Abgrenzungs-Duell",
+              prompt: "Welches AMDP-Symptom zeigt sich in diesem klinischen Befund am ehesten?",
+              quote: direct.quote,
+              options: optLabels,
+              correctIndex: cIdx,
+              hint: sObj.distinction || "Achte auf die präzise AMDP-Definition und die Erhebungsquelle (S / F / SF).",
+              explanation: direct.why
+            });
+          }
+        }
+      }
+      // Also add S / F / SF Beurteilungs-Check (3 balanced options!)
+      const srcOpts = [
+        "S – Nur Selbstbeurteilung (Bericht der Patient:in)",
+        "F – Nur Fremdbeurteilung (Beobachtung im Gespräch)",
+        "SF – Selbst- oder Fremdbeurteilung (beides möglich)"
+      ];
+      const srcIdx = sObj.source === "S" ? 0 : sObj.source === "F" ? 1 : 2;
+      matched.push({
+        id: "amdp_src_" + sObj.id,
+        badge: "Erhebungsquelle (S / F / SF)",
+        prompt: `Wie wird «${sObj.id}. ${sObj.name}» gemäss AMDP erhoben?`,
+        options: srcOpts,
+        correctIndex: srcIdx,
+        hint: "Überlege, ob das Symptom rein innerlich erlebt wird (S), objektiv beobachtbar ist (F) oder über beides erfasst wird (SF).",
+        explanation: `${sObj.id}. ${sObj.name} wird als ${amdpSourceFull(sObj.source)} erfasst.`
+      });
+
+      return studio.buildQuestionsForConcept({
+        concept: sObj,
+        allItems: SYMPTOMS,
+        sameBlockItems: sameDom,
+        matchedQuestions: matched,
+        getName: x => `${x.id}. ${x.name}`,
+        getDef: x => x.def,
+        getExample: () => ""
+      });
+    }
+
+    function renderAmdpStudioHtml(sObj, opts) {
+      const studio = window.zhawConceptStudio;
+      const dom = DOM_MAP[sObj.domain];
+      const domSyms = SYMPTOMS.filter(s => s.domain === sObj.domain);
+      const st = S.symStatus[sObj.id] || "offen";
+      const isRadial = opts && opts.mode === "radial";
+      const isPreview = Boolean(opts && opts.isPreview);
+
+      const blockItems = domSyms.map(s => ({
+        id: s.id,
+        tabLabel: `${s.id}. ${s.name}`,
+        fullTitle: `${s.id}. ${s.name} (${s.source})`,
+        status: S.symStatus[s.id] || "offen",
+        onclick: isRadial
+          ? `amdpMmSelectLeaf(${dom.id},${s.id})`
+          : `openAmdpStudio(${dom.id},${s.id})`
+      }));
+
+      const tiles = [
+        {
+          label: "📋 Erhebungsquelle",
+          text: amdpSourceFull(sObj.source),
+          tone: sObj.source === "S" ? "indigo" : sObj.source === "F" ? "teal" : "amber"
+        }
+      ];
+      if (sObj.distinction) {
+        tiles.push({ label: "⚖️ Klinische Abgrenzung", text: sObj.distinction, tone: "amber" });
+      }
+
+      const examples = [];
+      if (sObj.statement) {
+        examples.push({ title: "Klinisches Fall- & Zitatbeispiel anzeigen", text: sObj.statement });
+      }
+      const matchDuel = Array.isArray(DUELS) ? DUELS.find(du => du.ans === sObj.id) : null;
+      if (matchDuel && matchDuel.quote && matchDuel.quote !== sObj.statement) {
+        examples.push({
+          title: "Befundvignette & Differenzierung anzeigen (" + matchDuel.pair + ")",
+          text: matchDuel.quote + (matchDuel.why ? " — Einordnung: " + matchDuel.why : "")
+        });
+      }
+
+      return studio.renderStudio({
+        quizKey: "amdp_" + sObj.id,
+        activeId: sObj.id,
+        blockTitle: `${dom.id}. ${dom.name} (${dom.range})`,
+        source: `AMDP Nr. ${sObj.id} · ${sObj.source}`,
+        color: dom.color,
+        bg: dom.bg,
+        bd: dom.border,
+        isPreview,
+        backLabel: isRadial ? `← Alle in ${dom.short}` : "← Zurück zur Übersicht",
+        backOnclick: isRadial ? `amdpMmPinDom(${dom.id})` : "closeAmdpStudio()",
+        blockItems,
+        kicker: `AMDP #${sObj.id}`,
+        metaItems: [`Bereich ${dom.id}: ${dom.short}`, `Erhebung: ${sObj.source}`],
+        title: `${sObj.id}. ${sObj.name}`,
+        leadLabel: "AMDP-Definition",
+        lead: sObj.def,
+        tiles,
+        points: [],
+        keywords: sObj.keywords || [],
+        examples,
+        status: st,
+        statusButtons: [
+          { val: "sicher", label: "Sicher ✅", onclick: `amdpSetStAndSync(${sObj.id},'sicher')` },
+          { val: "unsicher", label: "Unsicher ⚠️", onclick: `amdpSetStAndSync(${sObj.id},'unsicher')` },
+          { val: "wiederholen", label: "Wdh. 🔁", onclick: `amdpSetStAndSync(${sObj.id},'wiederholen')` }
+        ],
+        questions: getAmdpStudioQuestions(sObj)
+      });
+    }
+
     function renderAmdpRadBelowHtml() {
       const { effDom, effSym, isPreview } = amdpEffState();
       if (!effDom) return "";
       const dom = DOM_MAP[effDom];
       if (!dom) return "";
-      const previewBadge = isPreview ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">👁️ Vorschau · Klick zum Fixieren</span>` : "";
       if (effSym != null) {
         const sObj = SYMPTOMS.find(s => s.id === effSym);
-        if (sObj) {
-          return `
-            <div class="bg-white rounded-2xl border-2 p-4 sm:p-5 shadow-xs" style="border-color:${dom.color};${isPreview ? "border-style:dashed;" : ""}">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full" style="background:${dom.bg};color:${dom.color};">${dom.id}. ${dom.name}</span>
-                  ${previewBadge}
-                  <button type="button" onclick="amdpMmPinDom(${dom.id})" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">← Alle in ${dom.short}</button>
-                </div>
-                ${srcBadge(sObj.source)}
-              </div>
-              ${renderSymCard(sObj)}
-            </div>
-          `;
-        }
+        if (sObj) return renderAmdpStudioHtml(sObj, { mode: "radial", isPreview });
       }
       const domSyms = SYMPTOMS.filter(s => s.domain === effDom);
+      const previewNote = isPreview ? `<span class="zhaw-studio-preview-note">Vorschau · Klick zum Fixieren</span>` : "";
       return `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs" style="border-top:4px solid ${dom.color};">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-base font-extrabold" style="color:${dom.color};">${dom.id}. ${dom.name} (${dom.range})</h3>
-              ${previewBadge}
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs" style="border-top:3.5px solid ${dom.color};">
+          <div class="zhaw-ov-head">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h3 class="zhaw-ov-title" style="color:${dom.color};">${dom.id}. ${dom.name} (${dom.range})</h3>
+                ${previewNote}
+              </div>
+              <div class="zhaw-ov-sub">${domSyms.length} Symptome · Klicke auf eine Karte für Abgrenzung, Fallbeispiel &amp; Mini-Check</div>
             </div>
-            <span class="text-xs text-slate-400">${domSyms.length} Symptome · Klicke auf einen Knoten zum Fixieren</span>
+            ${domSyms.length ? `<button type="button" onclick="amdpMmSelectLeaf(${dom.id},${domSyms[0].id})" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">Studio öffnen →</button>` : ""}
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            ${domSyms.map(renderSymCard).join("")}
+          <div class="zhaw-concept-grid">
+            ${domSyms.map(s => renderSymCard(s, false)).join("")}
           </div>
         </div>
       `;
@@ -2576,7 +2725,8 @@
     function bindAmdpBelowStatusButtons() {
       const below = document.getElementById("amdp-mm-below");
       if (!below) return;
-      below.querySelectorAll("[data-stid]").forEach(b => b.onclick = () => {
+      below.querySelectorAll("[data-stid]").forEach(b => b.onclick = (e) => {
+        e.stopPropagation();
         const id = Number(b.dataset.stid), val = b.dataset.stval;
         setSymStatus(id, S.symStatus[id] === val ? "offen" : val);
         renderTab1Overview();
@@ -2818,104 +2968,104 @@
         </div>
         <div id="amdp-mm-below" class="space-y-4">${renderAmdpRadBelowHtml()}</div>
       ` : (() => {
-        const ovOpen = window.__amdpOvOpenDoms || (window.__amdpOvOpenDoms = new Set());
-        const forceOpen = Boolean(q || flt !== "alle");
-        const domSections = DOMAINS.map(d => {
-          const items = filtered.filter(s => s.domain === d.id);
-          if (items.length === 0) return "";
-          const isOpen = forceOpen || ovOpen.has(d.id);
-          const sicherCnt = items.filter(s => S.symStatus[s.id] === "sicher").length;
-          return `
-            <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
-              <button type="button" data-ovdom="${d.id}" class="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-50 transition" style="background:${isOpen ? d.bg : "#F8FAFC"};">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="w-3 h-3 rounded-full shrink-0" style="background:${d.color};"></span>
-                  <span class="text-sm font-extrabold text-slate-900 truncate">${d.id}. ${d.name}</span>
-                  <span class="text-xs font-semibold text-slate-500 shrink-0">(${d.range})</span>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/90 text-slate-700 border border-slate-200">${sicherCnt}/${items.length} sicher</span>
-                  <span class="text-xs font-bold text-slate-400">${isOpen ? "▲" : "▼"}</span>
-                </div>
-              </button>
-              ${isOpen ? `
-                <div class="p-3.5 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3">
-                  ${items.map(renderSymCard).join("")}
-                </div>
-              ` : ""}
-            </div>
-          `;
-        }).join("");
-        return `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-800">Symptome (${filtered.length} von 100)</h3>
-              <span class="text-xs text-slate-400">Status wird automatisch gespeichert</span>
-            </div>
-            ${filtered.length > 0 ? `
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="mm-ov-open-all" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Alles ausklappen</button>
-                <button type="button" id="mm-ov-close-all" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Alles einklappen</button>
-              </div>
-            ` : ""}
-          </div>
-          ${filtered.length === 0 ? `<p class="text-sm text-slate-400 py-6 text-center">Keine Treffer für diesen Filter.</p>` : `
-            <div class="space-y-2.5">${domSections}</div>
-          `}
-        </div>
-      `;
+        // Open Concept Studio directly inside Kachel-Ansicht
+        if (window.__amdpStudioSymId != null) {
+          const sel = SYM_MAP[window.__amdpStudioSymId];
+          if (sel) return renderAmdpStudioHtml(sel, { mode: "grid", isPreview: false });
+        }
+        const filteredSet = new Set(filtered.map(s => s.id));
+        const isFiltering = Boolean(q || flt !== "alle");
+        const groups = DOMAINS.map((d, idx) => {
+          const allDomItems = SYMPTOMS.filter(s => s.domain === d.id);
+          const domHit = Boolean(q && flt === "alle" && (d.name + " " + d.short + " " + d.range).toLowerCase().includes(q));
+          const visItems = isFiltering
+            ? (domHit ? allDomItems : allDomItems.filter(s => filteredSet.has(s.id)))
+            : allDomItems;
+          if (isFiltering && !visItems.length) return null;
+          return {
+            id: "dom_" + d.id,
+            title: `${d.id}. ${d.name}`,
+            meta: d.range,
+            color: d.color,
+            bg: d.bg,
+            bd: d.border,
+            openByDefault: idx < 2,
+            totalCount: allDomItems.length,
+            doneCount: allDomItems.filter(s => S.symStatus[s.id] === "sicher").length,
+            items: visItems.map(s => ({
+              title: `${s.id}. ${s.name}`,
+              rightBadgeHtml: srcBadge(s.source),
+              desc: s.def,
+              catLabel: `${d.id}. ${d.short}`,
+              status: S.symStatus[s.id] || "offen",
+              onclick: `openAmdpStudio(${d.id},${s.id})`,
+              statusButtons: [
+                { val: "sicher", label: "Sicher ✅", onclick: `amdpSetStAndSync(${s.id},'sicher')` },
+                { val: "unsicher", label: "Unsicher ⚠️", onclick: `amdpSetStAndSync(${s.id},'unsicher')` },
+                { val: "wiederholen", label: "Wdh. 🔁", onclick: `amdpSetStAndSync(${s.id},'wiederholen')` }
+              ]
+            }))
+          };
+        }).filter(Boolean);
+
+        return window.zhawConceptStudio
+          ? window.zhawConceptStudio.renderAccordionBoard({
+              boardId: "amdpdle_ov_board",
+              heading: `Symptome (${filtered.length} von ${SYMPTOMS.length})`,
+              subtitle: "Status wird automatisch gespeichert · Symptom anklicken für Detailansicht & Mini-Check",
+              columns: 2,
+              autoOpen: isFiltering,
+              emptyText: "Keine passenden AMDP-Symptome oder Bereiche für diesen Filter.",
+              groups
+            })
+          : "";
       })()}
     `;
 
     const inp = document.getElementById("mm-search");
     inp.oninput = e => {
       S.mmSearch = e.target.value;
+      window.__amdpStudioSymId = null;
       renderTab1Overview();
       const el = document.getElementById("mm-search");
       el.focus(); el.setSelectionRange(el.value.length, el.value.length);
     };
-    body.querySelectorAll("[data-mmf]").forEach(b => b.onclick = () => { S.mmFilter = b.dataset.mmf; renderTab1Overview(); });
-    document.getElementById("mm-layout-btn").onclick = () => { S.mmLayout = S.mmLayout === "radial" ? "grid" : "radial"; saveS(); renderTab1Overview(); };
-    const ovOpenBtn = document.getElementById("mm-ov-open-all");
-    if (ovOpenBtn) ovOpenBtn.onclick = () => { window.__amdpOvOpenDoms = new Set(DOMAINS.map(d => d.id)); renderTab1Overview(); };
-    const ovCloseBtn = document.getElementById("mm-ov-close-all");
-    if (ovCloseBtn) ovCloseBtn.onclick = () => { window.__amdpOvOpenDoms = new Set(); renderTab1Overview(); };
-    body.querySelectorAll("[data-ovdom]").forEach(b => b.onclick = () => {
-      const id = Number(b.dataset.ovdom);
-      const ovOpen = window.__amdpOvOpenDoms || (window.__amdpOvOpenDoms = new Set());
-      if (ovOpen.has(id)) ovOpen.delete(id); else ovOpen.add(id);
-      renderTab1Overview();
-    });
-    body.querySelectorAll("[data-stid]").forEach(b => b.onclick = () => {
+    body.querySelectorAll("[data-mmf]").forEach(b => b.onclick = () => { S.mmFilter = b.dataset.mmf; window.__amdpStudioSymId = null; renderTab1Overview(); });
+    document.getElementById("mm-layout-btn").onclick = () => { S.mmLayout = S.mmLayout === "radial" ? "grid" : "radial"; window.__amdpStudioSymId = null; saveS(); renderTab1Overview(); };
+    body.querySelectorAll("[data-stid]").forEach(b => b.onclick = (e) => {
+      e.stopPropagation();
       const id = Number(b.dataset.stid), val = b.dataset.stval;
       setSymStatus(id, S.symStatus[id] === val ? "offen" : val);
       renderTab1Overview();
     });
   }
 
-  function renderSymCard(s) {
+  function renderSymCard(s, fromGrid) {
     const d = DOM_MAP[s.domain], st = S.symStatus[s.id] || "offen";
     const isSel = window.__amdpMm && window.__amdpMm.activeSym === s.id;
-    return `
-      <div class="rounded-xl p-3.5 border flex flex-col justify-between gap-2.5 ${isSel ? "ring-2 ring-sky-600" : ""}" style="background:${d.bg};border-color:${d.border};">
-        <div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-sm font-extrabold text-slate-900">${s.id}. ${s.name}</span>
-            ${srcBadge(s.source)}
-          </div>
-          <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">${s.def}</p>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-900/5">
-          <span class="text-[11px] font-bold" style="color:${d.color};">${d.id}. ${d.short}</span>
-          <div class="flex gap-1">
-            ${[["sicher","Sicher ✅","bg-emerald-600 text-white border-emerald-600"],["unsicher","Unsicher ⚠️","bg-amber-500 text-white border-amber-500"],["wiederholen","Wdh. 🔁","bg-rose-600 text-white border-rose-600"]].map(([v,l,ac]) => `
-              <button data-stid="${s.id}" data-stval="${v}" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${st === v ? ac : "bg-white/80 text-slate-600 border-slate-200 hover:bg-white"}">${l}</button>
-            `).join("")}
-          </div>
-        </div>
-      </div>
-    `;
+    const clickExpr = fromGrid
+      ? `openAmdpStudio(${d.id},${s.id})`
+      : `amdpMmSelectLeaf(${d.id},${s.id})`;
+    if (window.zhawConceptStudio) {
+      return window.zhawConceptStudio.renderConceptCard({
+        color: d.color,
+        bg: d.bg,
+        bd: d.border,
+        selected: isSel,
+        kicker: `Nr. ${s.id} · ${d.short}`,
+        rightBadgeHtml: srcBadge(s.source),
+        title: `${s.id}. ${s.name}`,
+        desc: s.def,
+        status: st,
+        onclick: clickExpr,
+        statusButtons: [
+          { val: "sicher", label: "Sicher ✅", onclick: `amdpSetStAndSync(${s.id},'sicher')` },
+          { val: "unsicher", label: "Unsicher ⚠️", onclick: `amdpSetStAndSync(${s.id},'unsicher')` },
+          { val: "wiederholen", label: "Wdh. 🔁", onclick: `amdpSetStAndSync(${s.id},'wiederholen')` }
+        ]
+      });
+    }
+    return "";
   }
 
   function renderTab1DefCheck() {

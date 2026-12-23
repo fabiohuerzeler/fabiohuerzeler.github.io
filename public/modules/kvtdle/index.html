@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=21" data-module="kvtdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=26" data-module="kvtdle"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KVTdle – PS1-4 KVT-Fallkonzeption & Nachweis</title>
@@ -242,7 +242,7 @@
   }
   .block-dot { width: 10px; height: 10px; border-radius: 50%; }
   .kachel-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 0.85rem;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0.85rem;
   }
   .kachel-card {
     background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
@@ -911,10 +911,10 @@ const KACHELN = [
         quiz: {
           q: "Warum gilt Bindung in der 3a. Welle / Konsistenztheorie als Primärbedürfnis?",
           opts: [
-            "Weil Bindung entwicklungspsychologisch das einzige Bedürfnis in der Kindheit ist",
-            "Weil eine feinfühlige Bezugsperson neben Bindung auch Selbstwert-, Kontroll- und Autonomieerfahrungen ermöglicht",
-            "Weil Bindung im Unterschied zu anderen Bedürfnissen rein durch Bestrafung entsteht",
-            "Weil Bindungserfahrungen völlig unabhängig von Schemata abgespeichert werden"
+            "Weil Bindung entwicklungspsychologisch das einzige Grundbedürfnis in der Kindheit bleibt",
+            "Weil feinfühlige Bezugspersonen auch Selbstwert-, Kontroll- und Autonomieerfahrungen bahnen",
+            "Weil Bindung im Unterschied zu anderen Grundbedürfnissen rein durch Bestrafung entsteht",
+            "Weil frühe Bindungserfahrungen völlig unabhängig von späteren Schemata gespeichert werden"
           ],
           ans: 1,
           hint: "Ko-Regulation durch primäre Bezugspersonen bildet die Basis für alle anderen Bedürfnisse."
@@ -2654,7 +2654,7 @@ function start30ExamFromStart() {
    TAB 1: 10-KACHEL-BOARD & KACHEL-DETAIL-STUDIO
    ========================================================================= */
 let BOARD_SUB = "overview"; // overview | defs
-let BOARD_MODE = "mindmap"; // mindmap | grid
+let BOARD_MODE = "grid"; // grid | mindmap
 let BOARD_FILTER = "alle";
 let BOARD_SEARCH = "";
 let ACTIVE_KACHEL = null;
@@ -2737,10 +2737,10 @@ function renderBoard() {
                       </div>
                       <div class="muted" style="font-size:0.82rem;">${esc(k.summary)}</div>
                       <div class="chip-row">
-                        ${k.subapps.map(s => {
+                        ${k.subapps.map((s, si) => {
                           const st = STATE.subStatus[s.id];
                           const dot = st==="sicher" ? "✅ " : st==="unsicher" ? "⚠️ " : st==="wiederholen" ? "🔁 " : "";
-                          return `<span class="chip" style="background:rgba(255,255,255,0.85);">${dot}${esc(s.title)}</span>`;
+                          return `<button type="button" class="chip" style="background:rgba(255,255,255,0.92);cursor:pointer;border:1px solid rgba(15,23,42,0.08);" onclick="event.stopPropagation();openKachelSub('${k.id}',${si})">${dot}${esc(s.title)}</button>`;
                         }).join("")}
                       </div>
                       <div class="progress-wrap" style="margin-top:auto; width:100%;">
@@ -2855,26 +2855,35 @@ const KVT_BLK_STYLE = {
   therapie: { color:"#059669", bg:"#ecfdf5", bd:"#a7f3d0" }
 };
 
+function kvtStatusButtons(subId) {
+  return [
+    { val: "sicher", label: "Sicher ✅", onclick: `setSubStatus('${subId}','sicher')` },
+    { val: "unsicher", label: "Unsicher ⚠️", onclick: `setSubStatus('${subId}','unsicher')` },
+    { val: "wiederholen", label: "Wdh. 🔁", onclick: `setSubStatus('${subId}','wiederholen')` }
+  ];
+}
+
 function renderKvtSubCard(k, sub, si) {
+  const studio = window.zhawConceptStudio;
   const bs = KVT_BLK_STYLE[k.block] || { color:"#005a9c", bg:"#f0f9ff", bd:"#bae6fd" };
   const st = STATE.subStatus[sub.id] || "offen";
-  const isSel = KVT_MM.activeK === k.id && KVT_MM.activeSub === si;
+  if (studio && typeof studio.renderConceptCard === "function") {
+    return studio.renderConceptCard({
+      title: `${k.num}.${si + 1} ${sub.title}`,
+      kicker: `Kachel ${k.num} · ${k.title}`,
+      desc: (sub.def && sub.def[0]) ? sub.def[0] : k.summary,
+      color: bs.color,
+      bg: bs.bg,
+      bd: bs.bd,
+      status: st,
+      selected: KVT_MM.activeK === k.id && KVT_MM.activeSub === si,
+      onclick: `kvtMmSelectSub('${k.id}',${si})`,
+      statusButtons: kvtStatusButtons(sub.id)
+    });
+  }
   return `
-    <div style="background:${bs.bg};border:1px solid ${isSel ? "#005a9c" : bs.bd};border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;${isSel ? "box-shadow:0 0 0 2px rgba(0,90,156,0.22);" : ""}">
-      <div style="cursor:pointer;" onclick="kvtMmSelectSub('${k.id}',${si})">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-          <span style="font-weight:800;font-size:0.88rem;color:#0f172a;">${k.num}.${si + 1} ${esc(sub.title)}</span>
-          <button type="button" class="xs" onclick="event.stopPropagation();openKachelSub('${k.id}',${si})" style="flex-shrink:0;">Öffnen →</button>
-        </div>
-        ${sub.def && sub.def.length ? `<p style="margin:6px 0 0 0;font-size:0.78rem;color:#334155;line-height:1.45;">${esc(sub.def[0])}</p>` : ""}
-      </div>
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding-top:8px;border-top:1px solid rgba(15,23,42,0.07);">
-        <span style="font-size:0.72rem;font-weight:700;color:${bs.color};">Kachel ${k.num}</span>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;">
-          ${[["sicher","Sicher ✅","#16a34a"],["unsicher","Unsicher ⚠️","#d97706"],["wiederholen","Wdh. 🔁","#dc2626"]].map(([v,l,c]) =>
-            `<button type="button" onclick="event.stopPropagation();setSubStatus('${sub.id}','${v}')" style="padding:4px 8px;border-radius:8px;font-size:0.7rem;font-weight:700;border:1px solid ${st===v?c:"#cbd5e1"};background:${st===v?c:"rgba(255,255,255,0.85)"};color:${st===v?"#ffffff":"#475569"};cursor:pointer;">${l}</button>`).join("")}
-        </div>
-      </div>
+    <div style="background:${bs.bg};border:1px solid ${bs.bd};border-radius:12px;padding:12px 14px;cursor:pointer;" onclick="kvtMmSelectSub('${k.id}',${si})">
+      <div style="font-weight:800;font-size:0.88rem;color:#0f172a;">${k.num}.${si + 1} ${esc(sub.title)}</div>
     </div>
   `;
 }
@@ -2885,50 +2894,80 @@ function renderKvtMmBelowHtml() {
   const k = KACHELN.find(x => x.id === effK);
   if (!k) return "";
   const bs = KVT_BLK_STYLE[k.block] || { color:"#005a9c", bg:"#f0f9ff", bd:"#bae6fd" };
-  const previewBadge = isPreview ? `<span style="font-size:0.72rem;font-weight:700;padding:2px 9px;border-radius:999px;background:#e0f2fe;color:#075985;border:1px solid #bae6fd;">👁️ Vorschau · Klick zum Fixieren</span>` : "";
+  const studio = window.zhawConceptStudio;
+  const previewBadge = isPreview ? `<span class="zhaw-studio-preview-note">Vorschau · Klick zum Fixieren</span>` : "";
 
   if (effSub !== null) {
     const sub = k.subapps[effSub] || k.subapps[0];
     const st = STATE.subStatus[sub.id] || "offen";
+    if (studio && typeof studio.renderStudio === "function") {
+      const blockItems = k.subapps.map((s, idx) => ({
+        id: s.id,
+        tabLabel: `${k.num}.${idx + 1} ${s.title}`,
+        fullTitle: `${k.num}.${idx + 1} ${s.title}`,
+        status: STATE.subStatus[s.id] || "offen",
+        onclick: `kvtMmSelectSub('${k.id}',${idx})`
+      }));
+      const questions = sub.quiz ? [{
+        id: "kvt_mm_q_" + sub.id,
+        badge: "Mini-Check · Kachel " + k.num,
+        prompt: sub.quiz.q,
+        options: sub.quiz.opts,
+        correctIndex: sub.quiz.ans,
+        hint: sub.quiz.hint || "",
+        explanation: sub.quiz.hint || "Vergleiche mit dem Folien-Spickzettel links."
+      }] : [];
+      return studio.renderStudio({
+        quizKey: `kvtdle::mm_${sub.id}`,
+        color: bs.color,
+        bg: bs.bg,
+        bd: bs.bd,
+        backLabel: `← Alle in Kachel ${k.num}`,
+        backOnclick: `kvtMmPinKachel('${k.id}')`,
+        blockTitle: `Kachel ${k.num} · ${k.title}`,
+        source: k.slotBadge,
+        kicker: `KACHEL ${k.num}`,
+        metaItems: [k.blockName, k.slotBadge],
+        isPreview,
+        blockItems,
+        activeId: sub.id,
+        title: `${k.num}.${effSub + 1} ${sub.title}`,
+        lead: k.summary,
+        leadLabel: "Kontext im KVT-Konsistenzmodell",
+        points: sub.def || [],
+        pointsTitle: `Folien-Spickzettel: ${sub.title}`,
+        exampleTitle: "Referenzbeispiel «Sara» anzeigen (optional)",
+        exampleText: sub.sara || "",
+        status: st,
+        statusButtons: kvtStatusButtons(sub.id),
+        questions
+      });
+    }
     return `
       <div style="margin-top:0.9rem;padding:1.1rem 1.25rem;border-radius:14px;border:2px ${isPreview ? "dashed" : "solid"} ${bs.color};background:#ffffff;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0.6rem;">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:0.76rem;font-weight:800;padding:3px 10px;border-radius:999px;background:${bs.bg};color:${bs.color};">Kachel ${k.num} · ${esc(k.title)}</span>
-            ${previewBadge}
-            <button type="button" class="xs" onclick="kvtMmPinKachel('${k.id}')">← Alle in Kachel ${k.num}</button>
-          </div>
-          <button type="button" class="sm primary" onclick="openKachelSub('${k.id}',${effSub})">Unterapp öffnen →</button>
-        </div>
         <h3 style="margin:0.35rem 0 0.5rem 0;font-size:1.08rem;color:#0f172a;">${k.num}.${effSub + 1} ${esc(sub.title)}</h3>
-        <div style="background:${bs.bg};border:1px solid ${bs.bd};border-radius:11px;padding:10px 14px;margin-bottom:0.75rem;">
-          <ul style="margin:0 0 0 1.1rem;font-size:0.84rem;color:#1e293b;line-height:1.5;">${sub.def.map(d => `<li>${esc(d)}</li>`).join("")}</ul>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;border-top:1px solid #e2e8f0;">
-          <span style="font-size:0.76rem;font-weight:700;color:#64748b;">Selbstcheck-Status:</span>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            ${[["sicher","Sicher ✅","#16a34a"],["unsicher","Unsicher ⚠️","#d97706"],["wiederholen","Wdh. 🔁","#dc2626"]].map(([v,l,c]) =>
-              `<button type="button" onclick="setSubStatus('${sub.id}','${v}')" style="padding:5px 10px;border-radius:9px;font-size:0.74rem;font-weight:700;border:1px solid ${st===v?c:"#cbd5e1"};background:${st===v?c:"#ffffff"};color:${st===v?"#ffffff":"#475569"};cursor:pointer;">${l}</button>`).join("")}
-          </div>
-        </div>
       </div>
     `;
   }
 
   return `
-    <div style="margin-top:0.9rem;padding:1.1rem 1.25rem;border-radius:14px;border:1px solid #e2e8f0;border-top:4px solid ${bs.color};background:#ffffff;">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0.65rem;">
-        <div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <h3 style="margin:0;font-size:1rem;color:${bs.color};">Kachel ${k.num} · ${esc(k.title)}</h3>
+    <div class="zhaw-studio" style="--zk-color:${bs.color};--zk-bg:${bs.bg};--zk-bd:${bs.bd};margin-top:0.95rem;">
+      <div class="zhaw-studio-topbar">
+        <div class="zhaw-studio-top-left">
+          <div class="zhaw-studio-crumb">
+            <strong>Kachel ${k.num} · ${esc(k.title)}</strong>
+            <span>·</span>
+            <span>${k.subapps.length} Unterapps · ${esc(k.blockName)}</span>
             ${previewBadge}
           </div>
-          <div class="muted" style="font-size:0.78rem;margin-top:2px;">${k.subapps.length} Unterapps · Klicke auf einen Knoten zum Fixieren</div>
         </div>
-        <button type="button" class="sm primary" onclick="openKachel('${k.id}')">Kachel öffnen →</button>
+        <button type="button" class="sm primary" onclick="openKachel('${k.id}')">Kachel-Studio öffnen →</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 300px),1fr));gap:10px;">
-        ${k.subapps.map((sub, si) => renderKvtSubCard(k, sub, si)).join("")}
+      <div style="padding:1rem 1.2rem 1.2rem;">
+        <p style="margin:0 0 0.85rem;font-size:0.88rem;color:#475569;line-height:1.5;">${esc(k.summary)}</p>
+        <div class="zhaw-concept-grid">
+          ${k.subapps.map((sub, si) => renderKvtSubCard(k, sub, si)).join("")}
+        </div>
       </div>
     </div>
   `;
@@ -3220,6 +3259,34 @@ function renderKachelStudio(el) {
   const st = STATE.subStatus[sub.id] || "";
   const qst = ensureSubQuizState(sub);
 
+  const blockPalette = k.block === "kontext"
+    ? { color: "#d97706", bg: "#fffbeb", bd: "#fde68a" }
+    : k.block === "therapie"
+      ? { color: "#059669", bg: "#ecfdf5", bd: "#a7f3d0" }
+      : { color: "#4f46e5", bg: "#eef2ff", bd: "#c7d2fe" };
+
+  const subnavHtml = window.zhawConceptStudio && window.zhawConceptStudio.renderSubnavDropdown
+    ? window.zhawConceptStudio.renderSubnavDropdown({
+        items: k.subapps.map((s, i) => ({
+          id: i,
+          tabLabel: s.title,
+          status: STATE.subStatus[s.id] || "",
+          onclick: `ACTIVE_SUB_IDX=${i};renderBoard()`
+        })),
+        activeId: ACTIVE_SUB_IDX,
+        label: "Unterapp wählen:",
+        ariaLabel: "Unterapps in dieser Kachel",
+        color: blockPalette.color,
+        bg: blockPalette.bg,
+        bd: blockPalette.bd,
+        includeStepper: true
+      })
+    : `<div class="subtab-bar">${k.subapps.map((s, i) => `
+          <button class="subtab-btn ${i===ACTIVE_SUB_IDX?'active':''}" onclick="ACTIVE_SUB_IDX=${i};renderBoard()">
+            ${STATE.subStatus[s.id]==='sicher'?'✓ ':''}${esc(s.title)}
+          </button>
+        `).join("")}</div>`;
+
   el.innerHTML = `
     <div class="flex-between mb-1">
       <button class="sm" onclick="ACTIVE_KACHEL=null;renderBoard()">← Zurück zum 10-Kachel-Board</button>
@@ -3230,13 +3297,7 @@ function renderKachelStudio(el) {
       <h2 style="margin:0.15rem 0 0.35rem 0;">${esc(k.title)}</h2>
       <p class="muted" style="margin:0;">${esc(k.summary)}</p>
 
-      <div class="subtab-bar">
-        ${k.subapps.map((s, i) => `
-          <button class="subtab-btn ${i===ACTIVE_SUB_IDX?'active':''}" onclick="ACTIVE_SUB_IDX=${i};renderBoard()">
-            ${STATE.subStatus[s.id]==='sicher'?'✓ ':''}${esc(s.title)}
-          </button>
-        `).join("")}
-      </div>
+      ${subnavHtml}
 
       <div class="studio-grid">
         <div>

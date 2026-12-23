@@ -935,7 +935,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=22';
+    themeLink.href = '/modules/zhaw-theme.css?v=30';
     themeLink.onload = function () {
       themeCssLoaded = true;
     };
@@ -1003,6 +1003,8 @@
   }
 
   var lastViewportSig = '';
+  var lastSortPoolSig = '';
+  var lastSortPoolLockPx = 0;
   function syncViewportStage() {
     if (!document.documentElement || !document.body) return;
     var vwPx = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
@@ -1153,14 +1155,74 @@
         nextStageCard.removeAttribute('data-zhaw-sort-stage');
       }
       setCssVarIfChanged(nextStageCard, '--zhaw-stage-h', nextStageH);
+      if (nextIsSortStage) {
+        var sortPool = nextStageCard.querySelector('.sort-pool, [data-zhaw-sort-pool="1"]');
+        var sortGrid = nextStageCard.querySelector('.sort-buckets, [data-zhaw-sort-grid="1"]');
+        if (sortPool && sortGrid) {
+          var activeDeckBtn = nextStageCard.querySelector(
+            '.tab.on, .deck-btn.active, .btn-primary[data-deck], .btn-accent, .btn.on, .subtab.on, .chip.on, .chip.active, .pill.active, .seg-btn.active'
+          );
+          var navLbl = nextStageCard.querySelector('.zhaw-task-nav-label');
+          var modeOn = nextStageCard.querySelector('.zhaw-gt-tab.on');
+          var poolRect = sortPool.getBoundingClientRect();
+          var deckSig = [
+            nextStageCard.id || '',
+            navLbl ? String(navLbl.textContent || '').trim() : '',
+            activeDeckBtn ? String(activeDeckBtn.textContent || '').trim().slice(0, 32) : '',
+            modeOn ? String(modeOn.textContent || '').trim().slice(0, 24) : '',
+            Math.round(poolRect.width / 16),
+            Math.round(vhPx / 20),
+          ].join('|');
+          var poolItems = sortPool.querySelectorAll(
+            '.sort-card, .sort-item, .dcard, [data-sc], [data-ic], [data-cc]'
+          ).length;
+          var placedItems = sortGrid.querySelectorAll(
+            '.sort-card, .sort-item, .dcard, [data-sc], [data-ic], [data-cc]'
+          ).length;
+          var hasSortFeedback = Boolean(
+            nextStageCard.querySelector('#sort-feedback:not(:empty), .fb-ok, .fb-warn')
+          );
+          if (deckSig !== lastSortPoolSig) {
+            lastSortPoolSig = deckSig;
+            lastSortPoolLockPx = 0;
+            removeCssVarIfSet(sortPool, '--zhaw-pool-min-h');
+          }
+          if (poolItems > 0) {
+            var stageHNum = parseInt(nextStageH, 10) || vhPx;
+            var maxPoolH = Math.max(120, Math.round(stageHNum * 0.58));
+            if (placedItems === 0 || lastSortPoolLockPx === 0) {
+              removeCssVarIfSet(sortPool, '--zhaw-pool-min-h');
+              var natH = Math.min(maxPoolH, Math.ceil(sortPool.scrollHeight));
+              lastSortPoolLockPx = Math.max(42, natH);
+            } else {
+              var curNeed = Math.min(maxPoolH, Math.ceil(sortPool.scrollHeight));
+              if (curNeed > lastSortPoolLockPx) {
+                lastSortPoolLockPx = curNeed;
+              }
+            }
+            setCssVarIfChanged(sortPool, '--zhaw-pool-min-h', lastSortPoolLockPx + 'px');
+          } else if (hasSortFeedback) {
+            removeCssVarIfSet(sortPool, '--zhaw-pool-min-h');
+          } else if (lastSortPoolLockPx > 0) {
+            setCssVarIfChanged(sortPool, '--zhaw-pool-min-h', lastSortPoolLockPx + 'px');
+          }
+        }
+      } else {
+        lastSortPoolSig = '';
+        lastSortPoolLockPx = 0;
+      }
       if (document.documentElement.getAttribute('data-zhaw-locked-stage') !== '1') {
         document.documentElement.setAttribute('data-zhaw-locked-stage', '1');
       }
     } else if (hasVisibleMindmap && vwPx >= 640) {
+      lastSortPoolSig = '';
+      lastSortPoolLockPx = 0;
       if (document.documentElement.getAttribute('data-zhaw-locked-stage') !== '1') {
         document.documentElement.setAttribute('data-zhaw-locked-stage', '1');
       }
     } else if (document.documentElement.hasAttribute('data-zhaw-locked-stage')) {
+      lastSortPoolSig = '';
+      lastSortPoolLockPx = 0;
       document.documentElement.removeAttribute('data-zhaw-locked-stage');
     }
 
@@ -1953,7 +2015,23 @@
       gameCard.appendChild(fallbackBar);
     }
 
-    // C. Also provide a clean Originalquellen durchsuchen button inside active radial mindmap detail panels
+    // C. Also provide a clean Originalquellen durchsuchen button inside active Concept Studios & radial mindmap detail panels
+    var visibleStudios = document.body.querySelectorAll('.zhaw-studio');
+    for (var vs = 0; vs < visibleStudios.length; vs++) {
+      var stBox = visibleStudios[vs];
+      if (!isBranchVisible(stBox)) continue;
+      if (stBox.querySelector('button[data-zhaw-role="source"]')) continue;
+      var stFoot = stBox.querySelector('.zhaw-studio-footer');
+      if (stFoot) {
+        stFoot.appendChild(createSourceButton(stBox));
+      } else {
+        var stRow = document.createElement('div');
+        stRow.className = 'zhaw-mm-source-row';
+        stRow.appendChild(createSourceButton(stBox));
+        stBox.appendChild(stRow);
+      }
+    }
+
     var mmDetailIds = [
       'amdp-mm-below',
       'icd-mm-below',
@@ -1986,12 +2064,19 @@
       var uCard = universalCards[u];
       if (!isBranchVisible(uCard)) continue;
       if (uCard.style && uCard.style.textAlign === 'center') continue;
-      // Skip nested cards inside another card, multi-card tile grids, or radial mindmap detail panels (handled by Strategy C)
+      // Skip nested cards inside another card, multi-card tile grids, studio shells, or radial mindmap detail panels (handled by Strategy C)
       if (
-        uCard.parentElement &&
-        uCard.parentElement.closest(
-          '.card, .ex-card, .check-card, .panel, .kachel-grid, .concept-grid, .grid-blocks, .mm-below, #amdp-mm-below, #icd-mm-below, #kvt-mm-below, #mindmap-detail, #humandle-mm-below, #systemdle-mm-below'
-        )
+        uCard.classList.contains('zhaw-kachel-tile') ||
+        uCard.classList.contains('zhaw-kv-card') ||
+        uCard.classList.contains('zhaw-kv-shell') ||
+        uCard.classList.contains('zhaw-ov-card') ||
+        uCard.classList.contains('zhaw-ccard') ||
+        uCard.classList.contains('zhaw-studio') ||
+        uCard.querySelector('.zhaw-kachel-board, .zhaw-kv-shell, .zhaw-studio') ||
+        (uCard.parentElement &&
+          uCard.parentElement.closest(
+            '.card, .ex-card, .check-card, .panel, .kachel-grid, .concept-grid, .grid-blocks, .zhaw-kachel-board, .zhaw-kv-shell, .zhaw-kv-card, .zhaw-ov-grid, .zhaw-ov-card, .zhaw-concept-grid, .zhaw-studio, .zhaw-fc-deck, .mm-below, #amdp-mm-below, #icd-mm-below, #kvt-mm-below, #mindmap-detail, #humandle-mm-below, #systemdle-mm-below'
+          ))
       ) {
         continue;
       }
@@ -2095,13 +2180,37 @@
       kTile.appendChild(kRow);
     }
 
-    // E3. Individual Symptom / ICD-10 / Concept tile cards across AMDPdle, ICDdle, FREUDdle, HUMANdle, SYSTEMdle
+    // E3. Individual Overview Cards (.zhaw-ov-card) across AMDPdle, ICDdle, FREUDdle, HUMANdle, SYSTEMdle
+    var ovCards = document.body.querySelectorAll('.zhaw-ov-card');
+    for (var oc = 0; oc < ovCards.length; oc++) {
+      var oCard = ovCards[oc];
+      if (!isBranchVisible(oCard)) continue;
+      oCard.setAttribute('data-zhaw-tile-card', '1');
+      if (oCard.querySelector('button[data-zhaw-role="source"]')) continue;
+      var srcSlot = oCard.querySelector('.zhaw-ov-card-src');
+      var srcBtn = createSourceButton(oCard, {
+        compact: true,
+        extraClass: 'zhaw-ctrl-source--tile',
+        title: 'Originalquellen zu diesem Begriff durchsuchen',
+      });
+      if (srcSlot) {
+        srcSlot.appendChild(srcBtn);
+      } else {
+        var oRow = document.createElement('div');
+        oRow.className = 'zhaw-tile-source-row';
+        oRow.appendChild(srcBtn);
+        oCard.appendChild(oRow);
+      }
+    }
+
+    // E4. Fallback for legacy Symptom / ICD-10 / Concept tile cards
     var statusAnchorBtns = document.body.querySelectorAll(
       'button[data-stid][data-stval="sicher"], button[onclick*="icdMmSetSt("][onclick*="\'sicher\'"], button[onclick*="setConceptStatus("][onclick*="\'sicher\'"], button[onclick*="setItemStatus("][onclick*="\'sicher\'"]'
     );
     for (var sa = 0; sa < statusAnchorBtns.length; sa++) {
       var sBtn = statusAnchorBtns[sa];
       if (!isBranchVisible(sBtn)) continue;
+      if (sBtn.closest('.zhaw-ov-card, .zhaw-studio')) continue;
       // Find enclosing multi-card grid (Kachel-Ansicht accordion grid or Mindmap domain grid)
       var tileGrid = sBtn.closest('.grid, .grid-2, [style*="grid-template-columns"]');
       if (!tileGrid) continue;
@@ -4612,5 +4721,1907 @@
     }, true);
 
     window.zhawTriggerNextOnEnter = triggerNext;
+  })();
+
+  // =====================================================================
+  // 12. Shared Visual Kachel-Board & Concept Studio Engine (All 6 Modules)
+  //     - Pictorial Block Kacheln & 100% Clickable Concept Cards
+  //     - 2-Column Concept Studio with Top Reiter Tabs, Scannable Points,
+  //       Visual Aspect Tiles, Collapsible Reference Example (<details>)
+  //       & Randomized Anti-Smoking-Gun Mini-Check
+  // =====================================================================
+  (function initZhawConceptStudio() {
+    if (window.zhawConceptStudio) return;
+
+    var quizState = Object.create(null); // conceptKey -> { qIdx, picked, showHint, order }
+    var quizRegistry = Object.create(null); // conceptKey -> { questions, accentColor, label }
+    var accState = Object.create(null); // boardKey -> { openMap: { groupId: bool } }
+    var studioXpGuard = typeof window.psychdleCreateGuard === 'function' ? window.psychdleCreateGuard() : null;
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    var ICONS = {
+      network: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.8 7.2L6.2 15.8M13.2 7.2l4.6 8.6M7.5 18h9"/></svg>',
+      compass: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+      brain: '<svg viewBox="0 0 24 24"><path d="M9.5 4a3.5 3.5 0 0 0-3.5 3.5c0 .4.07.78.2 1.13A3.5 3.5 0 0 0 5 11.5c0 1.24.64 2.33 1.61 2.95A3.2 3.2 0 0 0 9.5 19.5H12V4H9.5z"/><path d="M14.5 4a3.5 3.5 0 0 1 3.5 3.5c0 .4-.07.78-.2 1.13A3.5 3.5 0 0 1 19 11.5c0 1.24-.64 2.33-1.61 2.95A3.2 3.2 0 0 1 14.5 19.5H12V4h2.5z"/></svg>',
+      layers: '<svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>',
+      heart: '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+      chat: '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+      eye: '<svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+      clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
+      scale: '<svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M6 7l-3 7h6l-3-7zm12 0l-3 7h6l-3-7zM8 21h8"/></svg>',
+      sparkles: '<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>',
+      users: '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      book: '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+      shield: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      pulse: '<svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+      puzzle: '<svg viewBox="0 0 24 24"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 2c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02z"/></svg>',
+      target: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>'
+    };
+    var ICON_KEYS = Object.keys(ICONS);
+
+    function iconSvg(key, fallbackIdx) {
+      if (key && ICONS[key]) return ICONS[key];
+      return ICONS[ICON_KEYS[(Number(fallbackIdx) || 0) % ICON_KEYS.length]];
+    }
+
+    function pickIconForText(text, idx) {
+      var s = String(text || '').toLowerCase();
+      if (/system|kybernetik|vernetz|kopplung/.test(s)) return 'network';
+      if (/konstrukt|wahrnehm|erkenn|bewusst/.test(s)) return 'eye';
+      if (/kommunik|gespräch|frage|dialog|sprache|bezieh/.test(s)) return 'chat';
+      if (/schulen|geschichte|ursprung|histor|klassik|freud|theorie|grundlag/.test(s)) return 'book';
+      if (/haltung|menschenbild|ethik|wert|empathie|person|human/.test(s)) return 'heart';
+      if (/diagnost|klassif|kriter|zeit|verlauf|icd/.test(s)) return 'clock';
+      if (/interven|method|technik|setting|praxis|skulptur|übung/.test(s)) return 'puzzle';
+      if (/affekt|stimmung|angst|depression|antrieb|psychomot/.test(s)) return 'pulse';
+      if (/wahn|ich-stör|denken|gedächtnis|orientier|kognit|psyche/.test(s)) return 'brain';
+      if (/familie|gruppe|paar|sozial|team|organis/.test(s)) return 'users';
+      if (/abgrenz|vergleich|konflikt|spannung|dynamik/.test(s)) return 'scale';
+      if (/schutz|abwehr|widerstand|bindung|trauma|stabil/.test(s)) return 'shield';
+      return ICON_KEYS[(Number(idx) || 0) % ICON_KEYS.length];
+    }
+
+    // -----------------------------------------------------------------
+    // Curated ZHAW Glossary for Schlüsselbegriffe Lernkärtchen
+    // -----------------------------------------------------------------
+    var TERM_GLOSSARY = {
+      'behandlung des systems': 'Haltung der Kybernetik 1. Ordnung: Therapeut:in greift von aussen steuernd, reparierend und defizitorientiert ein.',
+      'handeln im system': 'Haltung der Kybernetik 2. Ordnung: Therapeut:in ist Teil des Systems, arbeitet intersubjektiv, ressourcenorientiert und respektiert Autonomie.',
+      'heteronomie': 'Fremdbestimmung: Verhalten und Veränderung werden als von aussen instruierbar und steuerbar gedacht (Kybernetik 1. Ordnung).',
+      'autonomie': 'Selbstbestimmung und Selbstorganisation lebender Systeme: Veränderung entsteht im System selbst, nicht durch äussere Instruktion.',
+      'verstörungen': 'Gezielte Impulse (Perturbationen) statt starrer Instruktionen, die das System anregen, eigene neue Muster zu entwickeln.',
+      'perturbation': 'Anstoss bzw. Verstörung von aussen, dessen Wirkung allein von der inneren Struktur des Systems bestimmt wird.',
+      'probabel': 'Wahrscheinlich statt sicher planbar: Entwicklungsprozesse in nicht-trivialen Systemen lassen sich nicht linear vorhersagen.',
+      'autopoiese': 'Selbsterzeugung und Selbsterhaltung lebender Systeme (Maturana & Varela): Das System produziert seine eigenen Elemente selbst.',
+      'selbstorganisation': 'Fähigkeit komplexer Systeme, ohne äussere Zentralsteuerung spontan geordnete Muster und Übergänge hervorzubringen.',
+      'strukturelle kopplung': 'Wechselseitige Anpassung zwischen System und Umwelt ohne direkte Instruktion (Koevolution).',
+      'strukturdeterminiertheit': 'Was ein äusserer Impuls auslöst, hängt von der aktuellen inneren Struktur des Systems ab, nicht vom Reiz allein.',
+      'viabilität': 'Gangbarkeit bzw. Nützlichkeit einer Sichtweise (von Glasersfeld) – entscheidend ist, ob sie funktioniert, nicht ob sie «objektiv wahr» ist.',
+      'konstruktivismus': 'Erkenntnistheorie: Wirklichkeit wird durch Beobachter:innen aktiv konstruiert statt passiv abgebildet.',
+      'kybernetik 1. ordnung': 'Lehre von Steuerung und Regelung beobachteter Systeme (Soll-Ist-Abgleich, Rückkopplung, Beobachter steht aussen).',
+      'kybernetik 2. ordnung': 'Kybernetik beobachtender Systeme (von Foerster): Beobachter:in ist selbst Teil des Systems und ko-konstruiert Wirklichkeit.',
+      'nicht-triviale maschine': 'System mit veränderlichem innerem Zustand (von Foerster): geschichtsabhängig, analytisch unbestimmbar und nicht vorhersagbar.',
+      'triviale maschine': 'Vorhersagbares Reiz-Reaktions-System mit konstantem Zusammenhang zwischen Input und Output.',
+      'zirkularität': 'Wechselseitige Beeinflussung in Rückkopplungsschleifen statt einfacher linearer Ursache-Wirkungs-Ketten.',
+      'allparteilichkeit': 'Wertschätzende, bewegliche Parteinahme für die Perspektive jedes einzelnen Systemmitglieds nacheinander.',
+      'neutralität': 'Systemische Grundhaltung (Mailänder Modell): keine Bewertung von «Schuld» oder «richtig/falsch», offen für alle Sichtweisen.',
+      'hypothesenbildung': 'Vorläufige, prüfbare und nützliche Annahmen über Muster und Bedeutungen – ersetzen starre Wahrheitsdiagnosen.',
+      'reframing': 'Umdeutung eines Verhaltens oder Symptoms in einen neuen, sinnvollen und ressourcenorientierten Bedeutungsrahmen.',
+      'positive konnotation': 'Wertschätzende Würdigung der ursprünglich sinnvollen Schutz- oder Beziehungsfunktion eines Problemverhaltens.',
+      'zirkuläres fragen': 'Fragen über Dritte («Was würde X sagen, woran man merkt…?»), um Beziehungsmuster und Unterschiede sichtbar zu machen.',
+      'wunderfrage': 'Lösungsorientierte Intervention (de Shazer): öffnet konkrete Vorstellungen einer erwünschten Zukunft ohne das Problem.',
+      'skalierungsfrage': 'Einschätzung von Zustand, Zuversicht oder Fortschritt auf einer Skala (z. B. 0–10), um kleine Unterschiede greifbar zu machen.',
+      'genogramm': 'Grafische Darstellung von Familienstruktur, Beziehungen, Mustern und Lebensereignissen über mehrere Generationen.',
+      'skulpturverfahren': 'Räumlich-körperliche Darstellung von Nähe, Distanz, Macht und Rollen im System (IST- und SOLL-Zustand).',
+      'systemdiagnostik': 'Mehrdimensionale Erfassung von Struktur, Dynamik, Lebenszyklus und Mehrgenerationenmustern statt reiner Defizitliste.',
+      'auftragsklärung': 'Systematische Klärung von Anlass, Anliegen, Auftrag und Kontrakt/Abmachung (4 A’s) zu Beginn der Zusammenarbeit.',
+      'synergetik': 'Theorie der Selbstorganisation komplexer Systeme (Haken & Schiepek) mit Phasenübergängen und 8 generischen Prinzipien.',
+      'kairos': 'Günstiger Zeitpunkt bzw. zeitliche Passung, in dem das System besonders empfänglich für einen Veränderungsimpuls ist.',
+      'symmetriebrechung': 'Moment in einem instabilen Übergangszustand, in dem kleine Anstösse den Ausschlag für ein neues Muster geben.',
+      'sozialer kontext': 'Einbettung von Erleben und Symptomen in Beziehungen, Regeln und Umweltbedingungen statt isolierter Betrachtung.',
+      'interaktionen': 'Wechselseitige kommunikative Abläufe zwischen Systemmitgliedern, die Muster aufrechterhalten oder verändern.',
+      'lösungsversuche': 'Bisherige Bewältigungsstrategien, die gut gemeint sind, das Problem aber ungewollt stabilisieren können.',
+      'erzählungen': 'Subjektive Bedeutungs- und Lebensgeschichten (Narrative), die Wahrnehmung und Handlungsspielräume prägen.',
+      'aktualisierungstendenz': 'Angeborenes menschliches Grundstreben nach Wachstum, Entfaltung, Autonomie und Selbstregulation (Carl Rogers).',
+      'kongruenz': 'Echtheit und Transparenz der Therapeut:in: Übereinstimmung zwischen innerem Erleben, Bewusstsein und Kommunikation.',
+      'inkongruenz': 'Spannung bzw. Widerspruch zwischen dem eigenen organismischen Erleben und dem bewussten Selbstkonzept (Quelle psychischer Störungen nach Rogers).',
+      'empathie': 'Einfühlendes Verstehen der inneren Bezugswelt der Klient:in «als ob» es die eigene wäre – ohne die Grenze zu verlieren.',
+      'wertschätzung': 'Bedingungsfreie positive Beachtung und Akzeptanz der Person unabhängig von einzelnen Verhaltensweisen.',
+      'selbstkonzept': 'Organisiertes Bild von sich selbst, geprägt durch eigene Erfahrungen und verinnerlichte Bewertungsbedingungen.',
+      'bewertungsbedingungen': 'Verinnerlichte Bedingungen («Ich bin nur wertvoll, wenn…»), die zu Selbstentfremdung und Inkongruenz führen.',
+      'abstraktionsebenen': 'Unterscheidung zwischen Menschenbild/Theorie (Ebene I), Grundhaltung (Ebene II) und konkreten Verhaltensanweisungen/Techniken (Ebene III).',
+      'ebene ii': 'Ebene der therapeutischen Grundhaltung (Empathie, Wertschätzung, Kongruenz) als zentraler Wirkfaktor.',
+      'haltung': 'Innere professionelle Ausrichtung der Therapeut:in, die wichtiger ist als isolierte Einzeltechniken.',
+      'verhaltensanweisungen': 'Konkrete Gesprächstechniken auf Ebene III, die nur eingebettet in eine echte Grundhaltung wirken.',
+      'verbalisierung': 'Einfühlsames Spiegeln und In-Worte-Fassen der emotionalen Erlebnisinhalte der Klient:in (VEE).',
+      'übertragung': 'Unbewusstes Wiedererleben früher Beziehungsmuster und Gefühle gegenüber der Therapeut:in im Hier und Jetzt.',
+      'gegenübertragung': 'Emotionale, körperliche und gedankliche Reaktionen der Therapeut:in auf die Patient:in – wichtiges diagnostisches Instrument.',
+      'widerstand': 'Unbewusste Schutzkräfte gegen schmerzhafte Einsichten oder Veränderungen im therapeutischen Prozess.',
+      'verdrängung': 'Reifer Abwehrmechanismus: Ausblenden belastender Konflikte, Wünsche oder Erinnerungen aus dem Bewusstsein.',
+      'spaltung': 'Unreifer Abwehrmechanismus: Rigide Trennung von Selbst- und Objektrepräsentanzen in «nur gut» vs. «nur böse».',
+      'projektion': 'Zuschreibung eigener abgewehrter Impulse, Gefühle oder Eigenschaften an andere Personen.',
+      'mentalisierung': 'Fähigkeit, eigenes und fremdes Verhalten anhand innerer mentaler Zustände (Gefühle, Absichten, Wünsche) zu verstehen.',
+      'triebmodell': 'Freuds frühes Modell psychischer Energie (Libido/Aggression) und psychosexueller Entwicklungsphasen.',
+      'strukturmodell': 'Freuds Instanzenmodell aus Es (Triebe), Ich (Realitätsprüfung/Vermittlung) und Über-Ich (Gewissen/Ideale).',
+      'selbstbeurteilung': 'AMDP-Merkmal «S»: Erfassung ausschliesslich über die subjektive Schilderung der Patient:in.',
+      'fremdbeurteilung': 'AMDP-Merkmal «F»: Erfassung ausschliesslich über die direkte Beobachtung durch die Untersuchende.',
+      'zeitkriterium': 'Mindestdauer von Symptomen, die gemäss ICD-10/ICD-11 für eine sichere Diagnosestellung erfüllt sein muss.',
+      'differentialdiagnose': 'Systematische Abgrenzung ähnlicher Störungsbilder anhand von Leitsymptomen, Verlauf und Ausschlusskriterien.',
+      '2 grundheuristiken': 'Die beiden systemischen Grundheuristiken: «Erfasse komplex – handle einfach» und «Komplexität zuerst erweitern, dann fokussieren».',
+      'erfasse komplex handle einfach': 'Systemische Grundheuristik: Zunächst vielfältige Perspektiven und Muster erfassen, dann mit einer gezielten, klaren Intervention ansetzen.',
+      'therapeutische beziehung': 'Kooperative Arbeitsbeziehung auf Augenhöhe als zentraler allgemeiner Wirkfaktor (sichere Basis, Passung, Zielkonsens).',
+      'destabilisierung': 'Generisches Prinzip (Haken & Schiepek): Gezielte Erhöhung von Fluktuationen, um starre, dysfunktionale Muster in Bewegung zu bringen.',
+      'restabilisierung': 'Generisches Prinzip (Haken & Schiepek): Neue, funktionale Muster nach dem Phasenübergang im Alltag verankern und generalisieren.',
+      'in- und up-position': 'Spannungsfeld therapeutischer Haltung: Gleichzeitig teilnehmend «im System» (In) und reflektierend-steuernd «über dem Prozess» (Up).',
+      'differenzierungsgrad': 'Bowen: Fähigkeit einer Person, Denken und Fühlen zu unterscheiden und in Beziehungen eigenständig statt verschmolzen zu bleiben.',
+      'niedriger differenzierungsgrad': 'Bowen: Starke emotionale Verschmelzung (Fusion) oder abrupter Kontaktabbruch (Cut-off) unter Stress, erhöhte Triangulierungsneigung.',
+      'deutschsprachiger raum': 'Entwicklung der Systemischen Therapie im DACH-Raum (u. a. Helm Stierlin / Heidelberger Schule, Jürgen Kriz, Arist von Schlippe).',
+      'inhaltsaspekt': '2. Axiom nach Watzlawick: Die sachliche Information («Was» gesagt wird), die stets durch den Beziehungsaspekt bestimmt wird.',
+      'widersprüchliche botschaften': 'Kernmerkmal der Double-Bind-Situation: Unvereinbare Aussagen auf Inhalts- und Beziehungsebene ohne Möglichkeit zur Metakommunikation.',
+      'lösung 1. ordnung': 'MRI-Ansatz: Veränderung innerhalb der bestehenden Systemregeln («mehr desselben»), die das Problem oft ungewollt stabilisiert.',
+      'lösung 2. ordnung': 'MRI-Ansatz: Veränderung der zugrunde liegenden Systemregeln oder Perspektive selbst – echter qualitativer Musterwechsel.',
+      '5 phasen': 'Klassischer Ablauf einer Mailänder Sitzung: Vorsitzung, Sitzung, Zwischensitzung (Team-Reflexion), Schlussintervention und Nachsitzung.',
+      'dekonstruktion': 'Narrativer Ansatz: Problemgesättigte, einengende Lebensgeschichten hinterfragen und verborgene Ausnahmen («unique outcomes») sichtbar machen.',
+      'externalisierung': 'Narrativer Ansatz (White & Epston): Das Problem sprachlich von der Person trennen («Die Person ist nicht das Problem, das Problem ist das Problem»).',
+      'loth und von schlippe': 'Autoren des systemischen Kooperations- und Auftragsklärungsmodells (Anlass, Anliegen, Auftrag, Abmachung/Kontrakt).',
+      'cliens': 'Lateinische Wurzel von «Klient:in» (Schützling/Auftraggeber:in) – betont aktive Partnerschaft statt passiver Patient:innenrolle.',
+      '3-4 generationen': 'Standardumfang eines klinischen Genogramms, um transgenerationale Muster, Loyalitäten und Lebensereignisse sichtbar zu machen.',
+      'harte und weiche informationen': 'Genogrammarbeit: Harte Daten (Geburts-, Heirats-, Todesdaten, Berufe) ergänzt um weiche Daten (Beziehungsqualität, Konflikte, Ressourcen).',
+      'oben und unten': 'Skulpturverfahren: Räumliche Höhenunterschiede (Stehen vs. Knien/Sitzen) machen Macht-, Hierarchie- und Abhängigkeitsverhältnisse sichtbar.',
+      'hellinger distanzierung': 'Klare Abgrenzung systemischer Fachverbände von Bert Hellingers Familienstellen wegen fehlender Empirie, Dogmatismus und fehlender Transparenz.',
+      'mehrpersonensetting nach innen': 'Arbeit mit inneren Anteilen: Übertragung familientherapeutischer Fertigkeiten auf innere Stimmen und Teilpersönlichkeiten.',
+      '6-8 familien': 'Typische Gruppengrösse in der Multifamilientherapie (MFT nach Eia Asen) für gegenseitiges Modelllernen und Entlastung.',
+      'wechselwirkung': 'Zirkuläre gegenseitige Beeinflussung der Elemente eines Systems statt einseitiger linearer Ursache-Wirkungs-Ketten.',
+      'störungstheorie': 'Erklärungsmodell einer psychotherapeutischen Schule, wie psychisches Leid entsteht und aufrechterhalten wird (fundiert auf dem Menschenbild).',
+      'dritte kraft': 'Historische Bezeichnung für die Humanistische Psychologie (neben Psychoanalyse als 1. Kraft und Behaviorismus als 2. Kraft).',
+      'machtverzicht': 'Humanistische Grundhaltung: Bewusster Verzicht auf Expert:innen-Dominanz zugunsten von Begegnung auf Augenhöhe und Selbstbestimmung.',
+      'emigration': 'Verlust prägender humanistischer/gestaltpsychologischer Impulse im deutschsprachigen Raum durch Verfolgung und Emigration in der NS-Zeit.',
+      'cuijpers': 'Psychotherapieforscher: Meta-Analysen zur Wirksamkeit von Psychotherapie (u. a. NNT, Vergleich der Therapieverfahren, Spontanremission).',
+      'hardy': 'Psychotherapieforscherin: Empirische Befunde zu therapeutischer Beziehung, Prozessforschung und Wirkfaktoren.',
+      'dodo-bird': 'Dodo-Bird-Verdikt (Luborsky/Wampold): «Alle haben gewonnen und alle verdienen Preise» – ähnliche Gesamtwirksamkeit evidenzbasierter Verfahren.',
+      'pap-s': 'Praxisstudie Ambulante Psychotherapie Schweiz (von Wyl et al.): Naturalistische Versorgungsstudie zur Wirksamkeit ambulanter Psychotherapie.',
+      'effektstärke': 'Statistisches Mass (z. B. Cohen’s d / Hedges’ g) für die Grösse eines Therapieeffekts unabhängig von der Stichprobengrösse.',
+      'symbolisierung': 'Personzentrierte Theorie (Rogers): Genaue, unverzerrte Integration von organismischem Erleben ins bewusste Selbstkonzept.',
+      'nachsymbolisierung': 'Nachträgliches sprachliches und emotionales Erfassen zuvor verzerrter oder verleugneter Erfahrungen im Therapieprozess.',
+      'kreativität': 'Psychodrama (Moreno): Spontane, neue Antwort auf eine alte oder neue Situation – Gegenteil von erstarrter «Kulturkonserve».',
+      'erwärmungsphase': '1. Phase im Psychodrama: Vertrauensaufbau, Themenfindung und Einstimmung der Gruppe und der Protagonist:in.',
+      'aktionsphase': '2. Phase im Psychodrama: Szenische Darstellung auf der Bühne mit Techniken wie Rollentausch, Doppeln und Spiegeln.',
+      'noogene neurose': 'Existenzanalyse/Logotherapie (Frankl): Psychisches Leiden infolge von Sinnkrise, Wertkonflikt oder existenziellem Vakuum.',
+      'existenzielles vakuum': 'Frankl: Gefühl innerer Leere und Sinnlosigkeit, das entsteht, wenn weder Instinkte noch Traditionen noch eigener Sinn Halt geben.',
+      'murky zone': 'Focusing (Gendlin): Der noch unscharfe, körperlich spürbare Übergangsbereich («Felt Sense»), aus dem neue Bedeutung entsteht.',
+      'self-leadership': 'Arbeit mit inneren Anteilen: Führung durch ein mitfühlendes, ruhiges Selbst, das zwischen inneren Stimmen vermittelt.',
+      'no bad parts': 'Grundhaltung der Teilearbeit: Selbst belastende oder destruktiv wirkende innere Anteile verfolgen ursprünglich eine gute Schutzabsicht.',
+      'high-ee': 'High Expressed Emotion: Hohe Kritik, Feindseligkeit oder emotionales Überengagement im familiären Umfeld – Prädiktor für Rückfallrisiko.',
+      'unbewusst': 'Psychoanalyse: Psychische Inhalte, Konflikte und Wünsche ausserhalb des bewussten Zugangs, die dennoch Erleben und Symptome steuern.',
+      'kompromiss': 'Freud: Ein Symptom entsteht als Kompromissbildung zwischen verdrängtem Wunsch/Triebimpuls und der Abwehr des Ich.',
+      'konversion': 'Umsetzung eines unbewussten psychischen Konflikts oder eingeklemmten Affekts in ein körperliches Symptom ohne organischen Befund.',
+      'abreaktion': 'Kathartische Methode (Breuer & Freud): Nachträgliche emotionale Entladung eines zuvor «eingeklemmten» traumatischen Affekts.',
+      'übertragung': 'Unbewusste Wiederbelebung früher Beziehungserfahrungen und Affekte in der aktuellen Beziehung zur Therapeut:in.',
+      'gegenübertragung': 'Gesamtheit der bewussten und unbewussten emotionalen Reaktionen der Therapeut:in auf die Patient:in (heute zentrales diagnostisches Instrument).',
+      'mentalisation': 'Fähigkeit (Fonagy), eigenes und fremdes Verhalten anhand innerer mentaler Zustände (Gefühle, Wünsche, Überzeugungen) zu verstehen.',
+      'selbstorganisation': 'Spontane Herausbildung neuer, geordneter Muster in komplexen offenen Systemen aus dem Zusammenspiel der Elemente ohne zentrale Steuerung von aussen.',
+      'ordnungsparameter': 'Langsam veränderliche Makrogrössen (Muster / Attraktoren), die das Verhalten vieler schnell veränderlicher Systemelemente bündeln.',
+      'emergenz': 'Entstehung qualitativ neuer Eigenschaften oder Muster auf der Makroebene (bottom-up), die sich nicht aus einzelnen Elementen allein vorhersagen lassen.',
+      'versklavungsprinzip': 'Rückwirkung der Ordnungsparameter auf die einzelnen Elemente (top-down), wodurch ein stabiles Muster aufrechterhalten wird (zirkuläre Kausalität).',
+      'kontrollparameter': 'Einflussgrössen und Veränderungsimpulse von aussen (z. B. Energie, Motivation, Ressourcen), die ein System an einen Instabilitätspunkt führen können.',
+      'phasenübergänge': 'Qualitativer Wechsel von einem stabilen Attraktor über eine Phase der Instabilität hin zu einem neuen stabilen Muster (vgl. Kippbild Ente / Kaninchen).',
+      'steuermannskunst': 'Ursprüngliche Bedeutung von Kybernetik (griech. kybernetike): Lehre von der Steuerung und Regelung komplexer Systeme durch Rückkopplung.',
+      'regelkreis': 'Geschlossener Rückkopplungsmechanismus (Soll-Ist-Vergleich), über den ein System Abweichungen erkennt und ausgleicht (z. B. Thermostat).',
+      'beobachter': 'In der Kybernetik 2. Ordnung ist die beobachtende Person stets Teil des beobachteten Systems und konstruiert Wirklichkeit aktiv mit.',
+      'beobachtung der beobachtung': 'Kernprinzip der Kybernetik 2. Ordnung (Heinz von Foerster): Untersucht wird nicht das System allein, sondern das Gesamtsystem aus beobachtetem System und Beobachter:in.',
+      'homöostase': 'Tendenz eines Systems, durch negative Rückkopplung einen stabilen Gleichgewichtszustand aufrechtzuerhalten (selbst bei dysfunktionalen Mustern).',
+      'beziehungssystem': 'Das für Problem und Lösung relevante soziale Netzwerk (Familie, Partnerschaft, Team), das mental oder real in die Therapie einbezogen wird.',
+      'passung': 'Stimmigkeit zwischen Anliegen, Lebenswelt der Klient:innen und therapeutischem Angebot — zentraler allgemeiner Wirkfaktor.'
+    };
+
+    // Format German keyword nicely (avoid all-lowercase tags like "behandlung des systems" or "pap-s")
+    function formatTermTitle(raw) {
+      var s = String(raw || '').trim();
+      if (!s) return '';
+      var lowerWords = { des: 1, der: 1, die: 1, das: 1, im: 1, in: 1, am: 1, an: 1, auf: 1, für: 1, mit: 1, von: 1, vom: 1, zu: 1, zum: 1, zur: 1, und: 1, oder: 1, als: 1, bei: 1, nach: 1, über: 1, unter: 1, vs: 1 };
+      var upperWords = { icd: 1, 'icd-10': 1, 'icd-11': 1, amdp: 1, kvt: 1, sorkc: 1, vee: 1, ptbs: 1, adhs: 1, i: 1, ii: 1, iii: 1, iv: 1, st: 1, sf: 1, eq: 1, iq: 1, 'pap-s': 1, ee: 1, mri: 1, smart: 1, nnt: 1, eft: 1, hpt: 1, apa: 1, gwg: 1, opd: 1, psa: 1, mft: 1 };
+      return s.split(/\s+/).map(function (w, idx) {
+        var lw = w.toLowerCase();
+        if (upperWords[lw]) return lw.toUpperCase();
+        if (idx > 0 && lowerWords[lw]) return lw;
+        // Handle hyphenated words cleanly (e.g. "dodo-bird" -> "Dodo-Bird", "high-ee" -> "High-EE", "self-leadership" -> "Self-Leadership")
+        if (w.indexOf('-') !== -1 && !/^\d/.test(w)) {
+          return w.split('-').map(function (seg, si) {
+            if (!seg) return '';
+            var lseg = seg.toLowerCase();
+            if (upperWords[lseg]) return lseg.toUpperCase();
+            if (si > 0 && (lseg === 'und' || lseg === 'oder' || lseg === 'ob')) return lseg;
+            if (/[A-ZÄÖÜ]/.test(seg)) return seg;
+            return seg.charAt(0).toUpperCase() + seg.slice(1);
+          }).join('-');
+        }
+        // Preserve already mixed-case tokens (e.g. "SORKC", "ICD-11", "Verstörungen")
+        if (/[A-ZÄÖÜ]/.test(w)) return w;
+        return w.charAt(0).toUpperCase() + w.slice(1);
+      }).join(' ');
+    }
+
+    // Clean typography helper: replace ASCII -> with → and add wrap-friendly spaces around long slash-compounds
+    function prettyTypography(raw) {
+      return String(raw || '')
+        .replace(/\s*->\s*/g, ' → ')
+        .replace(/([A-Za-zÄÖÜäöüß]{5,})\/([A-Za-zÄÖÜäöüß]{5,})/g, '$1 / $2');
+    }
+
+    function protectAbbrevs(str) {
+      return String(str || '')
+        .replace(/\b(z\.\s*B|bzw|ca|Dr|Prof|etc|vgl|vs|v\.\s*a|u\.\s*a|d\.\s*h|sog|inkl|exkl|Nr|S|Jh|Mio|Mrd|Abb|Tab|griech|lat|dt|engl|franz|psych|syst|therap)\./gi, function (m) {
+          return m.replace(/\./g, '\uE000');
+        })
+        .replace(/(\d+)\.(?=\s*(?:Jh|Ordnung|Kraft|Termin|Block|Semester|Welle|Phase|Stufe|Schritt|Ebene|Jahr|Monat|Woche|Tag|Aufl|Gen|Hälfte|Teil|und|bis|-))/gi, '$1\uE000');
+    }
+
+    function restoreAbbrevs(str) {
+      return String(str || '').replace(/\uE000/g, '.');
+    }
+
+    // Parenthesis- & guillemet-aware sentence splitter (NEVER breaks open/close parentheses!)
+    function splitSentencesSafe(rawText) {
+      var safe = protectAbbrevs(String(rawText || '').replace(/\s+/g, ' ').trim());
+      if (!safe) return [];
+      var out = [];
+      var cur = '';
+      var parDepth = 0;
+      var inGuillemet = false;
+      for (var i = 0; i < safe.length; i++) {
+        var ch = safe[i];
+        if (ch === '(') parDepth++;
+        else if (ch === ')' && parDepth > 0) parDepth--;
+        else if (ch === '«') inGuillemet = true;
+        else if (ch === '»') inGuillemet = false;
+        cur += ch;
+        if (parDepth === 0 && !inGuillemet && (ch === '.' || ch === '!' || ch === '?')) {
+          var next1 = safe[i + 1];
+          var next2 = safe[i + 2];
+          var restAfter = safe.slice(i + 2);
+          // Do NOT split right before a continuing numbered item like "(2) ..." or "(3) ..."
+          var isNextEnum = /^\(\s*\d{1,2}\s*\)/.test(restAfter);
+          if (next1 === ' ' && next2 && /[A-ZÄÖÜ«„(0-9]/.test(next2) && !isNextEnum) {
+            if (cur.trim()) out.push(restoreAbbrevs(cur.trim()));
+            cur = '';
+            i++; // consume separating space
+          }
+        }
+      }
+      if (cur.trim()) out.push(restoreAbbrevs(cur.trim()));
+      return out;
+    }
+
+    // Parenthesis- & guillemet-aware semicolon splitter (NEVER splits inside "(griech. ...; Haken)")
+    function splitTopLevelSemicolons(str) {
+      var s = String(str || '');
+      var parts = [];
+      var cur = '';
+      var parDepth = 0;
+      var inGuillemet = false;
+      for (var i = 0; i < s.length; i++) {
+        var ch = s[i];
+        if (ch === '(') parDepth++;
+        else if (ch === ')' && parDepth > 0) parDepth--;
+        else if (ch === '«') inGuillemet = true;
+        else if (ch === '»') inGuillemet = false;
+        if (parDepth === 0 && !inGuillemet && ch === ';') {
+          if (cur.trim()) parts.push(cur.trim());
+          cur = '';
+          continue;
+        }
+        cur += ch;
+      }
+      if (cur.trim()) parts.push(cur.trim());
+      return parts;
+    }
+
+    // Extract complete, UNCUT contextual explanation for any Schlüsselbegriff (Glossary -> Complete context sentence -> Role fallback)
+    function explainKeyword(rawTerm, ctxText, conceptTitle, conceptLead) {
+      var term = String(rawTerm || '').trim();
+      var key = term.toLowerCase();
+      if (TERM_GLOSSARY[key]) return prettyTypography(TERM_GLOSSARY[key]);
+
+      // Partial match in glossary for close singular/plural forms
+      var gKeys = Object.keys(TERM_GLOSSARY);
+      for (var g = 0; g < gKeys.length; g++) {
+        var gk = gKeys[g];
+        if (key.length >= 6 && (gk === key || (gk.length >= 6 && (key.indexOf(gk) !== -1 || gk.indexOf(key) !== -1)))) {
+          return prettyTypography(TERM_GLOSSARY[gk]);
+        }
+      }
+
+      // Contextual search inside concept's own text (parenthesis- & ordinal-safe, NEVER truncated with "...")
+      var full = String(ctxText || '').replace(/\s+/g, ' ').trim();
+      if (full) {
+        var rawSents = splitSentencesSafe(full);
+        var sents = [];
+        for (var rs = 0; rs < rawSents.length; rs++) {
+          var subS = splitTopLevelSemicolons(rawSents[rs]);
+          for (var ss = 0; ss < subS.length; ss++) {
+            if (subS[ss].trim()) sents.push(subS[ss].trim());
+          }
+        }
+
+        var needles = [key];
+        if (key.length > 6) needles.push(key.slice(0, key.length - 2));
+        for (var n = 0; n < needles.length; n++) {
+          var nd = needles[n];
+          for (var si = 0; si < sents.length; si++) {
+            if (sents[si].toLowerCase().indexOf(nd) !== -1 && sents[si].length >= 20) {
+              // If the matched sentence is an inline numbered list "(1) ... (2) ...", pull ONLY the matching item!
+              var numList = extractInlineNumberedList(sents[si]);
+              if (numList && numList.items.length >= 2) {
+                for (var ni = 0; ni < numList.items.length; ni++) {
+                  var nIt = numList.items[ni];
+                  var combined = nIt.title && nIt.sub ? (nIt.title + ': ' + nIt.sub) : (nIt.title || nIt.sub);
+                  if (combined.toLowerCase().indexOf(nd) !== -1) {
+                    var niceItem = prettyTypography(combined);
+                    if (numList.intro && niceItem.length < 75) {
+                      niceItem = prettyTypography(numList.intro) + ' — ' + niceItem;
+                    }
+                    niceItem = niceItem.charAt(0).toUpperCase() + niceItem.slice(1);
+                    return /[.!?»"]$/.test(niceItem) ? niceItem : (niceItem + '.');
+                  }
+                }
+                // Keyword was in the intro of the numbered list: join items cleanly with " · " (zero "(1)/(2)")
+                var joinedItems = numList.items.map(function (it) {
+                  return it.title && it.sub ? (it.title + ' (' + it.sub + ')') : (it.title || it.sub);
+                }).join(' · ');
+                var niceJoined = prettyTypography((numList.intro ? numList.intro + ': ' : '') + joinedItems);
+                return /[.!?»"]$/.test(niceJoined) ? niceJoined : (niceJoined + '.');
+              }
+
+              var hit = prettyTypography(sents[si]);
+              // If the sentence contains a parenthetical definition right after the term, extract cleanly
+              var idx = hit.toLowerCase().indexOf(nd);
+              var after = hit.slice(idx);
+              var parM = after.match(/^[^.!?()]{0,45}\(([^)]{8,180})\)/);
+              if (parM && parM[1]) {
+                var pDef = parM[1].trim().replace(/\.$/, '');
+                return formatTermTitle(term) + ': ' + pDef.charAt(0).toUpperCase() + pDef.slice(1) + '.';
+              }
+              // Return the COMPLETE sentence — NEVER chop off mid-sentence with "..."!
+              var cleaned = hit.charAt(0).toUpperCase() + hit.slice(1);
+              return /[.!?»"]$/.test(cleaned) ? cleaned : (cleaned + '.');
+            }
+          }
+        }
+      }
+
+      // Clean complete fallback anchored in the concept's Kerngedanke (also uncut & without inline (1)/(2)!)
+      if (conceptLead) {
+        var leadNum = extractInlineNumberedList(conceptLead);
+        var cleanLead = leadNum && leadNum.items.length >= 2
+          ? prettyTypography((leadNum.intro ? leadNum.intro + ': ' : '') + leadNum.items.map(function (it) { return it.title && it.sub ? (it.title + ': ' + it.sub) : (it.title || it.sub); }).join(' · '))
+          : prettyTypography(String(conceptLead).trim());
+        return 'Prüfungsbegriff zu «' + (conceptTitle || 'diesem Konzept') + '»: ' + cleanLead;
+      }
+      return 'Prüfungsrelevanter Schlüsselbegriff zum Thema «' + (conceptTitle || 'Konzept') + '».';
+    }
+
+    // -----------------------------------------------------------------
+    // SMART STRUCTURED SPICKZETTEL PARSER
+    // Eliminates ugly inline (1)...(2)... prose, open parentheses & dense walls!
+    // -----------------------------------------------------------------
+    // Split text on top-level commas (outside parentheses & guillemets) + final " und " / " sowie "
+    function splitTopLevelCommas(str) {
+      var parts = [];
+      var cur = '';
+      var parDepth = 0;
+      var inGuillemet = false;
+      for (var i = 0; i < str.length; i++) {
+        var ch = str[i];
+        if (ch === '(') parDepth++;
+        else if (ch === ')' && parDepth > 0) parDepth--;
+        else if (ch === '«') inGuillemet = true;
+        else if (ch === '»') inGuillemet = false;
+
+        if (parDepth === 0 && !inGuillemet && ch === ',') {
+          if (cur.trim()) parts.push(cur.trim());
+          cur = '';
+          continue;
+        }
+        cur += ch;
+      }
+      if (cur.trim()) parts.push(cur.trim());
+
+      // Also split final " X sowie Y" or " X und Y" outside parentheses & guillemets
+      if (parts.length >= 2) {
+        var last = parts[parts.length - 1];
+        var conjs = [' sowie ', ' und '];
+        for (var ci = 0; ci < conjs.length; ci++) {
+          var conj = conjs[ci];
+          var cLen = conj.length;
+          var splitIdx = -1;
+          parDepth = 0;
+          inGuillemet = false;
+          for (var j = 0; j <= last.length - cLen; j++) {
+            var c2 = last[j];
+            if (c2 === '(') parDepth++;
+            else if (c2 === ')' && parDepth > 0) parDepth--;
+            else if (c2 === '«') inGuillemet = true;
+            else if (c2 === '»') inGuillemet = false;
+            if (parDepth === 0 && !inGuillemet && last.slice(j, j + cLen).toLowerCase() === conj) {
+              var leftPart = last.slice(0, j).trim();
+              var rightPart = last.slice(j + cLen).trim();
+              var minSide = conj === ' sowie ' ? 10 : 16;
+              if (leftPart.length >= minSide && rightPart.length >= minSide) {
+                splitIdx = j;
+                break;
+              }
+            }
+          }
+          if (splitIdx !== -1) {
+            parts[parts.length - 1] = last.slice(0, splitIdx).trim();
+            parts.push(last.slice(splitIdx + cLen).trim());
+            break;
+          }
+        }
+      }
+      return parts;
+    }
+
+    // Parse a numbered item string into { title, sub } cleanly (no messy trailing parentheses)
+    function splitTitleAndDetail(raw) {
+      var s = String(raw || '').replace(/^[\s,;:–—-]+/, '').replace(/[\s,;]+$/, '').replace(/\s+(?:und|sowie)\s*$/i, '').replace(/\.$/, '').trim();
+      // Case 1: "Stabilität (Sicherheit, Ressourcen, Rahmen vor Veränderung)"
+      var parenEnd = s.match(/^([^()]{2,64}?)\s*\(([^()]{6,})\)\s*$/);
+      if (parenEnd) {
+        return { title: parenEnd[1].trim(), sub: parenEnd[2].trim() };
+      }
+      // Case 2: "Holistisch: Der Mensch ist mehr als..." (never split gender colons like Patient:innen)
+      var colonM = s.match(/:\s+/);
+      var colonIdx = colonM ? colonM.index : -1;
+      if (colonIdx > 1 && colonIdx <= 48 && s.indexOf('http') !== 0) {
+        var head = s.slice(0, colonIdx).trim();
+        var rest = s.slice(colonIdx + colonM[0].length).trim();
+        if (rest.length >= 8 && head.split(/\s+/).length <= 6) {
+          return { title: head, sub: rest };
+        }
+      }
+      // Case 3: "Title – Detail" or "Title — Detail"
+      var dashM = s.match(/^([^–—]{3,48}?)\s+[–—]\s+(.{8,})$/);
+      if (dashM) {
+        return { title: dashM[1].trim(), sub: dashM[2].trim() };
+      }
+      return { title: '', sub: s };
+    }
+
+    // Try extracting inline numbered list: "(1) ... (2) ..." OR "1) ... 2) ..." OR "1. ... 2. ..."
+    function extractInlineNumberedList(text) {
+      var s = String(text || '').trim();
+      var patterns = [
+        { re: /\(\s*(\d{1,2})\s*\)\s*/g, kind: 'paren' },
+        { re: /(?:^|[\s:;])(\d{1,2})\)\s+/g, kind: 'rparen' },
+        { re: /(?:^|(?<=[.!?:\s]))(\d{1,2})\.\s+(?=[A-ZÄÖÜ«„])/g, kind: 'dot' }
+      ];
+
+      function parenDepthAt(str, pos) {
+        var d = 0;
+        for (var k = 0; k < pos; k++) {
+          if (str[k] === '(') d++;
+          else if (str[k] === ')' && d > 0) d--;
+        }
+        return d;
+      }
+
+      for (var p = 0; p < patterns.length; p++) {
+        var re = patterns[p].re;
+        var kind = patterns[p].kind;
+        re.lastIndex = 0;
+        var matches = [];
+        var m;
+        while ((m = re.exec(s)) !== null) {
+          // Never treat closing parenthesis like "(Kybernetik 1)" or "(2. Ordnung)" as a numbered list marker!
+          if (kind !== 'paren' && parenDepthAt(s, m.index + 1) > 0) continue;
+          var num = parseInt(m[1], 10);
+          if (matches.length === 0 && num !== 1) continue;
+          if (matches.length > 0 && num !== matches[matches.length - 1].num + 1) continue;
+          matches.push({
+            num: num,
+            start: m.index,
+            bodyStart: m.index + m[0].length
+          });
+        }
+        if (matches.length >= 2) {
+          var intro = s.slice(0, matches[0].start).replace(/[:–—\s]+$/, '').trim();
+          var items = [];
+          for (var i = 0; i < matches.length; i++) {
+            var endIdx = i + 1 < matches.length ? matches[i + 1].start : s.length;
+            var chunk = s.slice(matches[i].bodyStart, endIdx);
+            var parsed = splitTitleAndDetail(chunk);
+            items.push({ num: matches[i].num, title: parsed.title, sub: parsed.sub });
+          }
+          return { intro: intro, items: items };
+        }
+      }
+
+      // Pattern 4: Roman-numeral labeled enumerations ("Ebene I ..., Ebene II ..., Ebene III ..., Ebene IV ...")
+      var romanMap = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 };
+      var romRe = /\b(Ebene|Stufe|Phase|Typ)\s+(I|II|III|IV|V|VI)\b/g;
+      var romMatches = [];
+      var rm;
+      while ((rm = romRe.exec(s)) !== null) {
+        var rNum = romanMap[rm[2]];
+        if (!rNum) continue;
+        if (romMatches.length === 0 && rNum !== 1) continue;
+        if (romMatches.length > 0 && rNum !== romMatches[romMatches.length - 1].num + 1) continue;
+        romMatches.push({ num: rNum, label: rm[1] + ' ' + rm[2], start: rm.index, bodyStart: rm.index + rm[0].length });
+      }
+      if (romMatches.length >= 3) {
+        var rIntro = s.slice(0, romMatches[0].start).replace(/[:–—,\s]+$/, '').trim();
+        var rItems = [];
+        for (var ri = 0; ri < romMatches.length; ri++) {
+          var rEnd = ri + 1 < romMatches.length ? romMatches[ri + 1].start : s.length;
+          var rBody = s.slice(romMatches[ri].bodyStart, rEnd)
+            .replace(/^[\s,:–—-]+/, '')
+            .replace(/[\s,;]+$/, '')
+            .replace(/\s+(?:und|sowie)\s*$/i, '')
+            .replace(/\.$/, '')
+            .trim();
+          rItems.push({ num: romMatches[ri].num, title: romMatches[ri].label, sub: rBody });
+        }
+        return { intro: rIntro, items: rItems };
+      }
+
+      return null;
+    }
+
+    // Try breaking a dense single paragraph (>145 chars) into a crisp heading + short bullet list
+    function parseDenseSentenceToGroup(sent) {
+      var s = String(sent || '').trim();
+      if (s.length < 140) return null;
+
+      // Pattern A: "In der Ersten Kybernetik («Behandlung des Systems»: ...) gelten A, B, C und D."
+      // or "Topic (gloss): A, B, C und D."
+      var colonIdx = -1;
+      var parD = 0;
+      for (var i = 0; i < s.length; i++) {
+        if (s[i] === '(') parD++;
+        else if (s[i] === ')' && parD > 0) parD--;
+        else if (parD === 0 && s[i] === ':' && s[i + 1] === ' ') {
+          colonIdx = i;
+          break;
+        }
+      }
+
+      if (colonIdx > 8 && colonIdx < 130) {
+        var headRaw = s.slice(0, colonIdx).trim();
+        var bodyRaw = s.slice(colonIdx + 1).trim().replace(/\.$/, '');
+        var clauses = splitTopLevelCommas(bodyRaw);
+        if (clauses.length >= 3) {
+          var gMatch = headRaw.match(/^([^(]+?)\s*\(([^)]+)\)(.*)$/);
+          var title = headRaw;
+          var gloss = '';
+          if (gMatch) {
+            title = (gMatch[1].trim() + (gMatch[3] ? ' ' + gMatch[3].trim() : '')).trim();
+            gloss = gMatch[2].trim();
+          }
+          return { title: title, gloss: gloss, bullets: clauses };
+        }
+      }
+
+      // Pattern B: "In der X (gloss) gelten/sind/umfasst/unterscheidet man A, B, C und D."
+      var verbSplit = s.match(/^(.{12,115}?)\s+(gelten|sind|umfasst|umfassen|gehören|kennzeichnen|unterscheidet man|zeigt sich|zeigen sich|prägt|prägen|bestehen aus)\s+(.{60,})$/i);
+      if (verbSplit) {
+        var vClauses = splitTopLevelCommas(verbSplit[3].replace(/\.$/, ''));
+        if (vClauses.length >= 3) {
+          var vh = verbSplit[1].trim();
+          var vg = '';
+          var gm2 = vh.match(/^([^(]+?)\s*\(([^)]+)\)\s*$/);
+          if (gm2) {
+            vh = gm2[1].trim();
+            vg = gm2[2].trim();
+          }
+          return { title: vh, gloss: vg, bullets: vClauses };
+        }
+      }
+
+      return null;
+    }
+
+    // Parenthesis-safe array splitter kept exported for compatibility
+    function splitToPoints(rawText, maxPoints) {
+      var txt = String(rawText || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return [];
+      var sents = splitSentencesSafe(txt);
+      // Only collapse whole-text numbered list when the text is one single numbered block (not multi-sentence mix)
+      if (sents.length === 1) {
+        var numList = extractInlineNumberedList(txt);
+        if (numList && numList.items.length >= 2) {
+          return numList.items.map(function (it) {
+            return it.title ? (it.title + ': ' + it.sub) : it.sub;
+          });
+        }
+      }
+      var rawParts = [];
+      for (var si = 0; si < sents.length; si++) {
+        var sentItem = sents[si];
+        // Never break a sentence containing an inline numbered list "(1) ...; (2) ..." across separate units
+        if (extractInlineNumberedList(sentItem)) {
+          rawParts.push(sentItem);
+          continue;
+        }
+        var sc = splitTopLevelSemicolons(sentItem);
+        for (var j = 0; j < sc.length; j++) {
+          if (sc[j].trim()) rawParts.push(sc[j].trim());
+        }
+      }
+      var limit = maxPoints || 6;
+      var merged = [];
+      for (var i = 0; i < rawParts.length; i++) {
+        if (merged.length > 0 && rawParts[i].length < 28) {
+          merged[merged.length - 1] += ' ' + rawParts[i];
+        } else {
+          merged.push(rawParts[i]);
+        }
+      }
+      return merged.slice(0, limit);
+    }
+
+    // Format Kerngedanke box cleanly (ZERO raw "(1) ... (2) ..." inline prose!)
+    function renderLeadHtml(leadText) {
+      var clean = prettyTypography(String(leadText || '').replace(/\s+/g, ' ').trim());
+      if (!clean) return '';
+      var numList = extractInlineNumberedList(clean);
+      if (numList && numList.items.length >= 2) {
+        return (
+          (numList.intro ? '<p class="zhaw-studio-lead-text">' + esc(numList.intro) + '</p>' : '') +
+          '<ol class="zhaw-lead-list">' +
+            numList.items.map(function (it) {
+              var body = it.title
+                ? '<strong>' + esc(prettyTypography(it.title)) + ':</strong> ' + esc(prettyTypography(it.sub))
+                : esc(prettyTypography(it.sub));
+              return '<li><span class="zhaw-lead-num">' + it.num + '</span><span>' + body + '</span></li>';
+            }).join('') +
+          '</ol>'
+        );
+      }
+      return '<p class="zhaw-studio-lead-text">' + esc(clean) + '</p>';
+    }
+
+    // Format a single short bullet point nicely (bold lead-in, consistent explanations in bullet lists)
+    function formatPointHtml(point, enrichBareTerm) {
+      var s = prettyTypography(String(point || '').trim());
+      var parsed = splitTitleAndDetail(s);
+      if (parsed.title && parsed.sub) {
+        return '<strong>' + esc(parsed.title) + ':</strong> ' + esc(parsed.sub);
+      }
+      // If inside a concept bullet list and this bullet is a bare single term (e.g. "Selbstorganisation"), enrich from glossary or bold consistently
+      if (enrichBareTerm && s.length <= 42 && s.indexOf('(') === -1 && s.indexOf(':') === -1) {
+        var gk = s.toLowerCase().replace(/\.$/, '');
+        if (TERM_GLOSSARY[gk]) {
+          return '<strong>' + esc(s.replace(/\.$/, '')) + ':</strong> ' + esc(prettyTypography(TERM_GLOSSARY[gk]));
+        }
+        return '<strong>' + esc(s) + '</strong>';
+      }
+      // Move a long trailing parenthetical (>24 chars) onto a clean subtle second line
+      var trailPar = s.match(/^(.{25,}?)\s*\(([^()]{24,})\)\.?\s*$/);
+      if (trailPar) {
+        return esc(trailPar[1].trim()) + '<span class="zhaw-studio-point-gloss">' + esc(trailPar[2].trim()) + '</span>';
+      }
+      return esc(s);
+    }
+
+    // Render a numbered item list as either a crisp 2-column grid or uniform vertical rows
+    function renderNumItemsBlock(intro, items) {
+      var parts = [];
+      if (intro) {
+        parts.push('<p class="zhaw-sp-intro">' + esc(prettyTypography(intro)) + '</p>');
+      }
+      var useGrid = items.length >= 3 && items.every(function (it) { return (it.title.length + it.sub.length) <= 148; });
+      if (useGrid) {
+        parts.push('<div class="zhaw-sp-numgrid">');
+        items.forEach(function (it) {
+          parts.push(
+            '<div class="zhaw-sp-numcard">' +
+              '<span class="zhaw-sp-num">' + it.num + '</span>' +
+              '<div class="zhaw-sp-numbody">' +
+                (it.title ? '<div class="zhaw-sp-numtitle">' + esc(prettyTypography(it.title)) + '</div>' : '') +
+                (it.sub ? '<div class="zhaw-sp-numsub">' + esc(prettyTypography(it.sub)) + '</div>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        });
+        parts.push('</div>');
+      } else {
+        parts.push('<ul class="zhaw-studio-points">');
+        items.forEach(function (it) {
+          var rowText = it.title
+            ? '<strong>' + esc(prettyTypography(it.title)) + ':</strong> ' + esc(prettyTypography(it.sub))
+            : esc(prettyTypography(it.sub));
+          parts.push(
+            '<li class="zhaw-studio-point">' +
+              '<span class="zhaw-sp-num">' + it.num + '</span>' +
+              '<span class="zhaw-studio-point-text">' + rowText + '</span>' +
+            '</li>'
+          );
+        });
+        parts.push('</ul>');
+      }
+      return parts.join('');
+    }
+
+    // Render Structured Spickzettel HTML (Numbered Grids + Clause Groups + Clean Short Points, ZERO 1-2-1 resets!)
+    function renderStructuredSpickzettel(detailsText, explicitPoints) {
+      var units = [];
+      if (Array.isArray(explicitPoints) && explicitPoints.length) {
+        for (var ep = 0; ep < explicitPoints.length; ep++) {
+          var epStr = String(explicitPoints[ep] || '').replace(/\s+/g, ' ').trim();
+          if (epStr) units.push(epStr);
+        }
+      } else {
+        var raw = String(detailsText || '').replace(/\s+/g, ' ').trim();
+        if (!raw) return '';
+        units = splitSentencesSafe(raw);
+      }
+
+      if (!units.length) return '';
+
+      // Fast-path: if we already have >= 4 compact "Title: Sub" items (e.g., Haken & Schiepek 8 Prinzipien), show crisp 2-col grid
+      if (units.length >= 4 && units.every(function (u) { return u.length <= 152 && !extractInlineNumberedList(u) && !parseDenseSentenceToGroup(u); })) {
+        var parsedAll = units.map(function (u, i) {
+          var sp = splitTitleAndDetail(u);
+          return { num: i + 1, title: sp.title, sub: sp.sub };
+        });
+        var titledCount = parsedAll.filter(function (x) { return Boolean(x.title); }).length;
+        if (titledCount >= Math.ceil(units.length * 0.6)) {
+          return '<div class="zhaw-sp-wrap">' + renderNumItemsBlock('', parsedAll) + '</div>';
+        }
+      }
+
+      // Pre-scan: does this Spickzettel contain an explicit extracted numbered list?
+      // If yes, standalone extra points use subtle accent dots (•) so numbering NEVER resets 1, 2, 1!
+      var hasExtractedNumBlock = units.some(function (u) {
+        var n = extractInlineNumberedList(u);
+        return Boolean(n && n.items.length >= 2);
+      });
+
+      var blocks = [];
+      var plainQueue = [];
+      var plainCounter = 0;
+
+      function flushPlain() {
+        if (!plainQueue.length) return;
+        blocks.push(
+          '<ul class="zhaw-studio-points">' +
+          plainQueue.map(function (pt) {
+            plainCounter++;
+            var marker = hasExtractedNumBlock
+              ? '<span class="zhaw-sp-dot" aria-hidden="true"></span>'
+              : '<span class="zhaw-sp-num">' + plainCounter + '</span>';
+            return (
+              '<li class="zhaw-studio-point">' +
+                marker +
+                '<span class="zhaw-studio-point-text">' + formatPointHtml(pt, false) + '</span>' +
+              '</li>'
+            );
+          }).join('') +
+          '</ul>'
+        );
+        plainQueue = [];
+      }
+
+      function processUnit(unitStr) {
+        var st = String(unitStr || '').trim();
+        if (!st) return;
+
+        // 1. Inline numbered list inside this unit? (e.g. "(1) ... (2) ... (3) ...")
+        var subNum = extractInlineNumberedList(st);
+        if (subNum && subNum.items.length >= 2) {
+          var intro = subNum.intro || '';
+          // If the intro before (1) itself contains earlier sentences, process those earlier sentences first
+          if (intro.length > 145) {
+            var introSents = splitSentencesSafe(intro);
+            if (introSents.length > 1) {
+              for (var is = 0; is < introSents.length - 1; is++) {
+                processUnit(introSents[is]);
+              }
+              intro = introSents[introSents.length - 1];
+            }
+          }
+          flushPlain();
+          blocks.push(renderNumItemsBlock(intro, subNum.items));
+          return;
+        }
+
+        // 2. Dense multi-clause group (e.g., Kybernetik 1 vs. Kybernetik 2, Synergetik Zentrale Konzepte)
+        var grp = parseDenseSentenceToGroup(st);
+        if (grp) {
+          flushPlain();
+          blocks.push(
+            '<div class="zhaw-sp-group">' +
+              '<div class="zhaw-sp-group-head">' +
+                '<span class="zhaw-sp-group-title">' + esc(prettyTypography(grp.title)) + '</span>' +
+                (grp.gloss ? '<span class="zhaw-sp-group-gloss">· ' + esc(prettyTypography(grp.gloss)) + '</span>' : '') +
+              '</div>' +
+              '<ul class="zhaw-sp-sublist">' +
+                grp.bullets.map(function (b) {
+                  var cap = b.charAt(0).toUpperCase() + b.slice(1);
+                  return '<li>' + formatPointHtml(cap, true) + '</li>';
+                }).join('') +
+              '</ul>' +
+            '</div>'
+          );
+          return;
+        }
+
+        // 3. Top-level semicolon-separated clauses (>100 chars, NEVER splitting inside parentheses!)
+        if (st.indexOf(';') !== -1 && st.length > 100) {
+          var scParts = splitTopLevelSemicolons(st);
+          if (scParts.length >= 2) {
+            for (var sc = 0; sc < scParts.length; sc++) {
+              var piece = scParts[sc];
+              var capPiece = piece.charAt(0).toUpperCase() + piece.slice(1);
+              var pieceGrp = parseDenseSentenceToGroup(capPiece);
+              if (pieceGrp) {
+                processUnit(capPiece);
+              } else {
+                plainQueue.push(capPiece);
+              }
+            }
+            return;
+          }
+        }
+
+        plainQueue.push(st);
+      }
+
+      for (var ui = 0; ui < units.length; ui++) {
+        processUnit(units[ui]);
+      }
+      flushPlain();
+
+      return '<div class="zhaw-sp-wrap">' + blocks.join('') + '</div>';
+    }
+
+    // Strict Anti-Smoking-Gun Length Balance Check
+    function isLengthBalanced(options, correctIndex) {
+      if (!Array.isArray(options) || options.length < 2) return false;
+      if (correctIndex < 0 || correctIndex >= options.length) return false;
+      var lens = options.map(function (o) { return String(o || '').trim().length; });
+      var ansLen = lens[correctIndex];
+      if (!ansLen) return false;
+      var others = lens.filter(function (_, i) { return i !== correctIndex; });
+      var avgOther = others.reduce(function (a, b) { return a + b; }, 0) / others.length;
+      var maxOther = Math.max.apply(null, others);
+      var minOther = Math.min.apply(null, others);
+      var avgAll = lens.reduce(function (a, b) { return a + b; }, 0) / lens.length;
+      var ratio = ansLen / Math.max(1, avgOther);
+
+      if (avgAll >= 34) {
+        if (ratio > 1.32 || ratio < 0.72) return false;
+        if (ansLen > maxOther * 1.24) return false;
+        if (ansLen < minOther * 0.72) return false;
+        return true;
+      }
+      if (ratio > 1.62 || ratio < 0.56) return false;
+      if (ansLen > maxOther * 1.48 && ansLen - maxOther > 14) return false;
+      return true;
+    }
+
+    // Pick N distractors whose character lengths closely match correctText (anti-smoking-gun)
+    function pickBalancedDistractors(correctText, poolTexts, count) {
+      var want = count || 2;
+      var target = String(correctText || '').trim();
+      var targetNorm = target.toLowerCase();
+      var targetLen = target.length;
+      var seen = Object.create(null);
+      seen[targetNorm] = true;
+
+      var cands = [];
+      for (var i = 0; i < (poolTexts || []).length; i++) {
+        var t = String(poolTexts[i] || '').trim();
+        if (!t) continue;
+        var k = t.toLowerCase();
+        if (seen[k]) continue;
+        seen[k] = true;
+        cands.push({ text: t, diff: Math.abs(t.length - targetLen) });
+      }
+      cands.sort(function (a, b) { return a.diff - b.diff; });
+      var topSlice = cands.slice(0, Math.min(cands.length, Math.max(want * 3, 6)));
+      if (typeof window.zhawShuffleInPlace === 'function' && topSlice.length > 1) {
+        window.zhawShuffleInPlace(topSlice);
+      }
+      topSlice.sort(function (a, b) { return (a.diff - b.diff) * 0.65 + (Math.random() - 0.5) * 14; });
+      return topSlice.slice(0, want).map(function (x) { return x.text; });
+    }
+
+    function redactAnswer(text, answerName) {
+      var out = String(text || '');
+      var ans = String(answerName || '').trim();
+      if (!ans || ans.length < 4) return out;
+      var parts = ans.split(/[:–—(]/).map(function (p) { return p.trim(); }).filter(function (p) { return p.length >= 5; });
+      if (parts.indexOf(ans) === -1) parts.unshift(ans);
+      for (var i = 0; i < parts.length; i++) {
+        try {
+          var re = new RegExp(parts[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+          out = out.replace(re, '«…»');
+        } catch (e) {}
+      }
+      return out;
+    }
+
+    function clipSentence(text, maxLen) {
+      var s = String(text || '').replace(/\s+/g, ' ').trim();
+      if (s.length <= maxLen) return s;
+      var cut = s.slice(0, maxLen - 1);
+      var sp = cut.lastIndexOf(' ');
+      if (sp > maxLen * 0.6) cut = cut.slice(0, sp);
+      return cut.replace(/[,;:\-–]+$/, '') + '…';
+    }
+
+    function buildQuestionsForConcept(cfg) {
+      var c = cfg.concept;
+      var allItems = cfg.allItems || [];
+      var sameBlock = cfg.sameBlockItems || allItems;
+      var getName = cfg.getName || function (it) { return it.name || it.title || ''; };
+      var getDef = cfg.getDef || function (it) { return it.shortDef || it.summary || it.def || ''; };
+      var getExample = cfg.getExample || function (it) { return it.example || ''; };
+      var cName = String(getName(c) || '').trim();
+      var cDef = String(getDef(c) || '').trim();
+      var cEx = String(getExample(c) || '').trim();
+      var out = [];
+
+      var explicit = cfg.matchedQuestions || [];
+      for (var i = 0; i < explicit.length; i++) {
+        var q = explicit[i];
+        if (!q || !Array.isArray(q.options) || q.options.length < 2) continue;
+        if (isLengthBalanced(q.options, q.correctIndex)) {
+          out.push(q);
+        }
+      }
+
+      if (cDef && cDef.length >= 28) {
+        var targetStmt = clipSentence(cDef, 138);
+        var siblingDefs = [];
+        for (var s = 0; s < sameBlock.length; s++) {
+          if (sameBlock[s] === c) continue;
+          var sd = String(getDef(sameBlock[s]) || '').trim();
+          if (sd && sd.length >= 24) siblingDefs.push(clipSentence(sd, 138));
+        }
+        if (siblingDefs.length < 4) {
+          for (var a = 0; a < allItems.length; a++) {
+            if (allItems[a] === c) continue;
+            var ad = String(getDef(allItems[a]) || '').trim();
+            if (ad && ad.length >= 24) siblingDefs.push(clipSentence(ad, 138));
+          }
+        }
+        var dOpts = pickBalancedDistractors(targetStmt, siblingDefs, 2);
+        if (dOpts.length === 2) {
+          var stmtOpts = [targetStmt, dOpts[0], dOpts[1]];
+          if (isLengthBalanced(stmtOpts, 0)) {
+            out.push({
+              id: 'def_' + String(c.id || cName),
+              badge: 'Kernverständnis',
+              prompt: 'Welche Aussage beschreibt «' + cName + '» am treffendsten?',
+              options: stmtOpts,
+              correctIndex: 0,
+              hint: c.hint || 'Achte auf die präzisen Schlüsselbegriffe und grenze das Konzept sauber von verwandten Nachbarkonzepten ab.',
+              explanation: cName + ': ' + cDef
+            });
+          }
+        }
+      }
+
+      if (cEx && cEx.length >= 28 && cName) {
+        var cleanEx = redactAnswer(cEx, cName);
+        var sibNames = [];
+        for (var s2 = 0; s2 < sameBlock.length; s2++) {
+          if (sameBlock[s2] === c) continue;
+          var sn = String(getName(sameBlock[s2]) || '').trim();
+          if (sn) sibNames.push(sn);
+        }
+        if (sibNames.length < 4) {
+          for (var a2 = 0; a2 < allItems.length; a2++) {
+            if (allItems[a2] === c) continue;
+            var an = String(getName(allItems[a2]) || '').trim();
+            if (an) sibNames.push(an);
+          }
+        }
+        var nDists = pickBalancedDistractors(cName, sibNames, 2);
+        if (nDists.length === 2) {
+          var nameOpts = [cName, nDists[0], nDists[1]];
+          if (isLengthBalanced(nameOpts, 0)) {
+            out.push({
+              id: 'ex_' + String(c.id || cName),
+              badge: 'Praxistransfer',
+              prompt: 'Welches Konzept passt am ehesten zu diesem Fallbeispiel?',
+              quote: cleanEx,
+              options: nameOpts,
+              correctIndex: 0,
+              hint: c.hint || 'Prüfe, welcher Mechanismus oder welche Intervention im Beispiel im Zentrum steht.',
+              explanation: 'Das Beispiel illustriert «' + cName + '»: ' + cDef
+            });
+          }
+        }
+      }
+
+      if (!out.length && explicit.length) {
+        out.push(explicit[0]);
+      }
+      return out;
+    }
+
+    function ensureQuizEntry(key, questions) {
+      var qs = Array.isArray(questions) ? questions : [];
+      if (!qs.length) return null;
+      var st = quizState[key];
+      if (!st || st.qIdx >= qs.length) {
+        var order = qs[0].options.map(function (_, i) { return i; });
+        if (typeof window.zhawShuffleInPlace === 'function') {
+          window.zhawShuffleInPlace(order);
+        } else {
+          order.sort(function () { return Math.random() - 0.5; });
+        }
+        st = { qIdx: 0, picked: null, showHint: false, order: order };
+        quizState[key] = st;
+      } else if (!Array.isArray(st.order) || st.order.length !== qs[st.qIdx].options.length) {
+        var ord2 = qs[st.qIdx].options.map(function (_, i) { return i; });
+        if (typeof window.zhawShuffleInPlace === 'function') {
+          window.zhawShuffleInPlace(ord2);
+        }
+        st.order = ord2;
+      }
+      return st;
+    }
+
+    function renderQuizInnerHtml(key) {
+      var reg = quizRegistry[key];
+      if (!reg || !reg.questions || !reg.questions.length) {
+        return '<div class="zhaw-sq-head"><span class="zhaw-sq-title">🎯 Mini-Check</span></div><p class="zhaw-sq-sub">Für dieses Konzept ist aktuell kein Mini-Check hinterlegt.</p>';
+      }
+      var qs = reg.questions;
+      var st = ensureQuizEntry(key, qs);
+      var q = qs[st.qIdx];
+      var answered = st.picked !== null;
+      var isOk = answered && st.picked === q.correctIndex;
+      var letters = ['A', 'B', 'C', 'D'];
+
+      var optsHtml = st.order.map(function (origIdx, posIdx) {
+        var cls = 'zhaw-sq-opt';
+        if (answered) {
+          if (origIdx === q.correctIndex) cls += ' is-correct';
+          else if (origIdx === st.picked) cls += ' is-wrong';
+          else cls += ' is-dim';
+        }
+        return (
+          '<button type="button" class="' + cls + '" data-zhaw-sq-pick="' + esc(key) + '" data-zhaw-sq-orig="' + origIdx + '"' +
+          (answered ? ' disabled' : '') + '>' +
+          '<span class="zhaw-sq-opt-ltr">' + (letters[posIdx] || String(posIdx + 1)) + '</span>' +
+          '<span>' + esc(q.options[origIdx]) + '</span>' +
+          '</button>'
+        );
+      }).join('');
+
+      var hintHtml = '';
+      if (q.hint && !answered) {
+        hintHtml = st.showHint
+          ? '<div class="zhaw-sq-hint-box"><strong>Hinweis:</strong> ' + esc(q.hint) + '</div>'
+          : '<button type="button" class="zhaw-sq-hint-btn" data-zhaw-sq-hint="' + esc(key) + '">💡 Hinweis anzeigen</button>';
+      }
+
+      var fbHtml = '';
+      if (answered) {
+        var nextLabel = qs.length > 1 ? '↻ Nächste Frage (' + ((st.qIdx + 1) % qs.length + 1) + '/' + qs.length + ')' : '↺ Nochmal mischen';
+        fbHtml =
+          '<div class="zhaw-sq-fb ' + (isOk ? 'is-ok' : 'is-bad') + '">' +
+          '<div class="zhaw-sq-fb-title">' + (isOk ? '✓ Richtig!' : '✗ Nicht ganz — richtig ist: ' + esc(q.options[q.correctIndex])) + '</div>' +
+          (q.explanation ? '<div>' + esc(q.explanation) + '</div>' : '') +
+          '<div class="zhaw-sq-fb-actions">' +
+          '<button type="button" class="zhaw-sq-refresh" data-zhaw-sq-next="' + esc(key) + '">' + nextLabel + '</button>' +
+          '</div>' +
+          '</div>';
+      }
+
+      var topRefreshLabel = qs.length > 1 ? '↻ Frage ' + (st.qIdx + 1) + '/' + qs.length : '↺ Mischen';
+
+      return (
+        '<div class="zhaw-sq-head">' +
+          '<div>' +
+            '<div class="zhaw-sq-title">🎯 Mini-Prüfungsfrage</div>' +
+            (q.badge ? '<div class="zhaw-sq-sub">' + esc(q.badge) + ' · randomisiert</div>' : '<div class="zhaw-sq-sub">Randomisierte Kurzprüfung</div>') +
+          '</div>' +
+          '<button type="button" class="zhaw-sq-refresh" data-zhaw-sq-next="' + esc(key) + '" title="Neue Frage oder Optionen neu mischen">' + topRefreshLabel + '</button>' +
+        '</div>' +
+        '<p class="zhaw-sq-prompt">' + esc(q.prompt) + '</p>' +
+        (q.quote ? '<div class="zhaw-sq-quote">«' + esc(q.quote) + '»</div>' : '') +
+        hintHtml +
+        '<div class="zhaw-sq-opts">' + optsHtml + '</div>' +
+        fbHtml
+      );
+    }
+
+    function closeAllDropdowns(exceptWrap) {
+      var openWraps = document.querySelectorAll('.zhaw-dd-wrap.is-open');
+      for (var di = 0; di < openWraps.length; di++) {
+        if (exceptWrap && openWraps[di] === exceptWrap) continue;
+        openWraps[di].classList.remove('is-open');
+        var trig = openWraps[di].querySelector('[data-zhaw-dd-toggle]');
+        if (trig) trig.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') closeAllDropdowns(null);
+    });
+
+    // Delegated click handler for Mini-Checks, Lernkärtchen Flashcards, Accordions & Subnav Dropdowns
+    document.addEventListener('click', function (ev) {
+      var ddToggle = ev.target && ev.target.closest ? ev.target.closest('[data-zhaw-dd-toggle]') : null;
+      if (ddToggle) {
+        var wrap = ddToggle.closest('.zhaw-dd-wrap');
+        if (!wrap) return;
+        var willOpen = !wrap.classList.contains('is-open');
+        closeAllDropdowns(willOpen ? wrap : null);
+        wrap.classList.toggle('is-open', willOpen);
+        ddToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (willOpen) {
+          var actOpt = wrap.querySelector('.zhaw-dd-opt.is-active');
+          if (actOpt && typeof actOpt.scrollIntoView === 'function') {
+            try { actOpt.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+          }
+        }
+        return;
+      }
+
+      var ddOpt = ev.target && ev.target.closest ? ev.target.closest('[data-zhaw-dd-opt]') : null;
+      if (ddOpt) {
+        closeAllDropdowns(null);
+        return;
+      }
+
+      if (!(ev.target && ev.target.closest && ev.target.closest('.zhaw-dd-wrap'))) {
+        closeAllDropdowns(null);
+      }
+
+      var target = ev.target && ev.target.closest
+        ? ev.target.closest('[data-zhaw-sq-pick],[data-zhaw-sq-hint],[data-zhaw-sq-next],[data-zhaw-fc-toggle],[data-zhaw-fc-all],[data-zhaw-acc-toggle],[data-zhaw-acc-all]')
+        : null;
+      if (!target) return;
+
+      // 1. Mini-Check actions
+      if (target.hasAttribute('data-zhaw-sq-pick')) {
+        var key = target.getAttribute('data-zhaw-sq-pick');
+        var origIdx = Number(target.getAttribute('data-zhaw-sq-orig'));
+        var reg = quizRegistry[key];
+        if (!reg || !reg.questions || !reg.questions.length) return;
+        var st = ensureQuizEntry(key, reg.questions);
+        if (st.picked !== null) return;
+        st.picked = origIdx;
+        var q = reg.questions[st.qIdx];
+        var ok = origIdx === q.correctIndex;
+        var xpKey = key + '::' + (q.id || st.qIdx);
+        var firstTry = studioXpGuard ? studioXpGuard.claim('studio_quiz', xpKey) : true;
+        if (ok && firstTry && typeof window.psychdleAwardXp === 'function') {
+          window.psychdleAwardXp(4, 'Konzept-Studio Mini-Check richtig', { correctDelta: 1 });
+        } else if (!firstTry && typeof window.psychdleSuppressFallbackXp === 'function') {
+          window.psychdleSuppressFallbackXp();
+        }
+        var box = target.closest('.zhaw-studio-quiz');
+        if (box) box.innerHTML = renderQuizInnerHtml(key);
+        return;
+      }
+
+      if (target.hasAttribute('data-zhaw-sq-hint')) {
+        var hKey = target.getAttribute('data-zhaw-sq-hint');
+        var hReg = quizRegistry[hKey];
+        if (!hReg) return;
+        var hSt = ensureQuizEntry(hKey, hReg.questions);
+        hSt.showHint = true;
+        var hBox = target.closest('.zhaw-studio-quiz');
+        if (hBox) hBox.innerHTML = renderQuizInnerHtml(hKey);
+        return;
+      }
+
+      if (target.hasAttribute('data-zhaw-sq-next')) {
+        var nKey = target.getAttribute('data-zhaw-sq-next');
+        var nReg = quizRegistry[nKey];
+        if (!nReg || !nReg.questions || !nReg.questions.length) return;
+        var nSt = ensureQuizEntry(nKey, nReg.questions);
+        var nextIdx = (nSt.qIdx + 1) % nReg.questions.length;
+        var ord = nReg.questions[nextIdx].options.map(function (_, i) { return i; });
+        if (typeof window.zhawShuffleInPlace === 'function') {
+          window.zhawShuffleInPlace(ord);
+        }
+        quizState[nKey] = { qIdx: nextIdx, picked: null, showHint: false, order: ord };
+        var nBox = target.closest('.zhaw-studio-quiz');
+        if (nBox) nBox.innerHTML = renderQuizInnerHtml(nKey);
+        return;
+      }
+
+      // 2. Interactive Schlüsselbegriffe Lernkärtchen flip
+      if (target.hasAttribute('data-zhaw-fc-toggle')) {
+        var flipped = target.classList.toggle('is-flipped');
+        target.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+        var front = target.querySelector('.zhaw-fc-front');
+        var back = target.querySelector('.zhaw-fc-back');
+        if (front) front.style.display = flipped ? 'none' : '';
+        if (back) back.style.display = flipped ? '' : 'none';
+        return;
+      }
+
+      if (target.hasAttribute('data-zhaw-fc-all')) {
+        var deck = target.closest('.zhaw-fc-deck');
+        if (!deck) return;
+        var cards = deck.querySelectorAll('.zhaw-fc-card');
+        var anyUnflipped = false;
+        for (var ci = 0; ci < cards.length; ci++) {
+          if (!cards[ci].classList.contains('is-flipped')) { anyUnflipped = true; break; }
+        }
+        for (var cj = 0; cj < cards.length; cj++) {
+          cards[cj].classList.toggle('is-flipped', anyUnflipped);
+          cards[cj].setAttribute('aria-pressed', anyUnflipped ? 'true' : 'false');
+          var f = cards[cj].querySelector('.zhaw-fc-front');
+          var b = cards[cj].querySelector('.zhaw-fc-back');
+          if (f) f.style.display = anyUnflipped ? 'none' : '';
+          if (b) b.style.display = anyUnflipped ? '' : 'none';
+        }
+        target.textContent = anyUnflipped ? 'Alle zuklappen' : 'Alle umdrehen';
+        return;
+      }
+
+      // 3. KVTdle-Style Accordion Toggle / Expand All / Collapse All
+      if (target.hasAttribute('data-zhaw-acc-toggle')) {
+        var boardId = target.getAttribute('data-zhaw-board') || 'default';
+        var gid = target.getAttribute('data-zhaw-acc-toggle');
+        var acc = target.closest('.zhaw-kv-acc');
+        if (!acc) return;
+        var body = acc.querySelector('.zhaw-kv-acc-body');
+        var chev = target.querySelector('.zhaw-kv-acc-chev');
+        var isNowOpen = target.getAttribute('aria-expanded') !== 'true';
+        target.setAttribute('aria-expanded', isNowOpen ? 'true' : 'false');
+        if (body) body.style.display = isNowOpen ? '' : 'none';
+        if (chev) chev.textContent = isNowOpen ? '▲' : '▼';
+        if (!accState[boardId]) accState[boardId] = Object.create(null);
+        accState[boardId][gid] = isNowOpen;
+        if (isNowOpen && typeof injectSourceButtons === 'function') {
+          try { injectSourceButtons(); } catch (e) {}
+        }
+        return;
+      }
+
+      if (target.hasAttribute('data-zhaw-acc-all')) {
+        var action = target.getAttribute('data-zhaw-acc-all');
+        var bId = target.getAttribute('data-zhaw-board') || 'default';
+        var shell = target.closest('.zhaw-kv-shell');
+        if (!shell) return;
+        var openAll = action === 'open';
+        if (!accState[bId]) accState[bId] = Object.create(null);
+        var accBtns = shell.querySelectorAll('.zhaw-kv-acc-btn');
+        for (var ai = 0; ai < accBtns.length; ai++) {
+          var ab = accBtns[ai];
+          var agid = ab.getAttribute('data-zhaw-acc-toggle');
+          ab.setAttribute('aria-expanded', openAll ? 'true' : 'false');
+          accState[bId][agid] = openAll;
+          var aBox = ab.closest('.zhaw-kv-acc');
+          var aBody = aBox ? aBox.querySelector('.zhaw-kv-acc-body') : null;
+          var aChev = ab.querySelector('.zhaw-kv-acc-chev');
+          if (aBody) aBody.style.display = openAll ? '' : 'none';
+          if (aChev) aChev.textContent = openAll ? '▲' : '▼';
+        }
+        if (openAll && typeof injectSourceButtons === 'function') {
+          try { injectSourceButtons(); } catch (e) {}
+        }
+      }
+    });
+
+    function statusNorm(s) {
+      var v = String(s || '').toLowerCase();
+      if (v === 'sicher') return 'sicher';
+      if (v === 'unsicher') return 'unsicher';
+      if (v === 'wiederholen') return 'wiederholen';
+      return 'offen';
+    }
+
+    function statusGlyph(s) {
+      var st = statusNorm(s);
+      if (st === 'sicher') return '✅ ';
+      if (st === 'unsicher') return '⚠️ ';
+      if (st === 'wiederholen') return '🔁 ';
+      return '';
+    }
+
+    // Render Single KVTdle-Benchmark Pastel Kachel Card (Zero Truncation!)
+    function renderKvCardHtml(b) {
+      var items = b.items || [];
+      var total = b.totalCount != null ? b.totalCount : items.length;
+      var sicher = b.doneCount != null ? b.doneCount : items.filter(function (it) { return statusNorm(it.status) === 'sicher'; }).length;
+      var pct = total ? Math.round((sicher / total) * 100) : 0;
+      var color = b.color || '#005a9c';
+      var bg = b.bg || '#f0f9ff';
+      var bd = b.bd || '#bae6fd';
+      var badgeTxt = b.badge || (total + ' ' + (b.itemNoun || 'Konzepte'));
+
+      var chipsHtml = items.map(function (it) {
+        var dot = statusGlyph(it.status);
+        var itemClick = it.onclick ? ' onclick="event.stopPropagation();' + it.onclick + '"' : ' onclick="event.stopPropagation();"';
+        return (
+          '<button type="button" class="zhaw-kv-chip"' + itemClick + '>' +
+            dot + esc(it.label) +
+          '</button>'
+        );
+      }).join('');
+
+      return (
+        '<div class="zhaw-kv-card" role="button" tabindex="0" style="--zk-color:' + esc(color) + ';--zk-bg:' + esc(bg) + ';--zk-bd:' + esc(bd) + ';"' +
+        (b.onclick ? ' onclick="' + b.onclick + '"' : '') +
+        ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}">' +
+          '<div class="zhaw-kv-card-top">' +
+            '<div>' +
+              '<div class="zhaw-kv-kicker">' + esc(b.kicker || '') + '</div>' +
+              '<h3 class="zhaw-kv-title">' + esc(b.title) + '</h3>' +
+            '</div>' +
+            '<span class="zhaw-kv-badge">' + esc(badgeTxt) + '</span>' +
+          '</div>' +
+          (b.desc ? '<p class="zhaw-kv-desc">' + esc(b.desc) + '</p>' : '') +
+          (items.length ? '<div class="zhaw-kv-chips">' + chipsHtml + '</div>' : '') +
+          '<div class="zhaw-kv-foot">' +
+            '<div class="zhaw-kv-foot-row">' +
+              '<span>' + esc(b.progressLabel || 'Konzepte sicher') + '</span>' +
+              '<span>' + sicher + '/' + total + '</span>' +
+            '</div>' +
+            '<div class="zhaw-kv-bar"><div class="zhaw-kv-bar-fill" style="width:' + pct + '%;"></div></div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    // Render KVTdle-Benchmark Kachel-Board (supports grouped accordions OR flat array)
+    function renderKachelBoard(input) {
+      // Backwards-compatible: if an array of block tiles is passed directly, wrap cleanly
+      var cfg = Array.isArray(input)
+        ? { boardId: moduleId + '_board', heading: 'Kacheln', totalAll: input.length, groups: [{ id: 'all', title: '', cards: input, openByDefault: true }] }
+        : (input || {});
+
+      var boardId = cfg.boardId || (moduleId + '_board');
+      var groups = (cfg.groups || []).filter(function (g) { return g && g.cards && g.cards.length > 0; });
+      var totalShown = 0;
+      for (var gi = 0; gi < groups.length; gi++) totalShown += groups[gi].cards.length;
+      var totalAll = cfg.totalAll || totalShown;
+      var baseHeading = cfg.heading || 'Kacheln';
+      var heading = baseHeading.indexOf('(') !== -1 ? baseHeading : (baseHeading + ' (' + totalShown + ' von ' + totalAll + ')');
+      var hasAccordions = groups.length > 1 || (groups.length === 1 && Boolean(groups[0].title));
+
+      if (!groups.length) {
+        return '<div class="zhaw-kv-shell" data-zhaw-no-stage="1"><p style="margin:1.25rem 0;text-align:center;color:#64748b;font-size:0.86rem;">' + esc(cfg.emptyText || 'Keine Treffer für diesen Filter.') + '</p></div>';
+      }
+
+      var saved = accState[boardId] || Object.create(null);
+      var bodyHtml = '';
+
+      if (hasAccordions) {
+        bodyHtml = groups.map(function (g, idx) {
+          var isOpen = cfg.autoOpen
+            ? true
+            : (saved[g.id] !== undefined ? Boolean(saved[g.id]) : (g.openByDefault !== undefined ? Boolean(g.openByDefault) : idx === 0));
+          var dotColor = g.color || '#005a9c';
+          var noun = g.cards.length === 1 ? (cfg.unitSingular || 'Kachel') : (cfg.unitPlural || 'Kacheln');
+          return (
+            '<div class="zhaw-kv-acc">' +
+              '<button type="button" class="zhaw-kv-acc-btn" aria-expanded="' + (isOpen ? 'true' : 'false') + '" data-zhaw-board="' + esc(boardId) + '" data-zhaw-acc-toggle="' + esc(g.id) + '">' +
+                '<span class="zhaw-kv-acc-left">' +
+                  '<span class="zhaw-kv-acc-dot" style="background:' + esc(dotColor) + ';"></span>' +
+                  '<span>' + esc(g.title) + '</span>' +
+                  '<span class="zhaw-kv-acc-count">(' + g.cards.length + ' ' + esc(noun) + ')</span>' +
+                '</span>' +
+                '<span class="zhaw-kv-acc-chev">' + (isOpen ? '▲' : '▼') + '</span>' +
+              '</button>' +
+              '<div class="zhaw-kv-acc-body" style="' + (isOpen ? '' : 'display:none;') + '">' +
+                '<div class="zhaw-kv-grid" data-count="' + g.cards.length + '">' +
+                  g.cards.map(renderKvCardHtml).join('') +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      } else {
+        bodyHtml = '<div class="zhaw-kv-grid" data-count="' + groups[0].cards.length + '">' + groups[0].cards.map(renderKvCardHtml).join('') + '</div>';
+      }
+
+      return (
+        '<div class="zhaw-kv-shell" data-zhaw-no-stage="1">' +
+          '<div class="zhaw-kv-head">' +
+            '<h3 class="zhaw-kv-head-title">' + esc(heading) + '</h3>' +
+            (hasAccordions
+              ? '<div class="zhaw-kv-head-actions">' +
+                  '<button type="button" class="zhaw-kv-ctrl-btn" data-zhaw-board="' + esc(boardId) + '" data-zhaw-acc-all="open">Alles ausklappen</button>' +
+                  '<button type="button" class="zhaw-kv-ctrl-btn" data-zhaw-board="' + esc(boardId) + '" data-zhaw-acc-all="close">Alles einklappen</button>' +
+                '</div>'
+              : '') +
+          '</div>' +
+          bodyHtml +
+        '</div>'
+      );
+    }
+
+    // Render Single Individual Clickable Kachel Card inside an Accordion Dropdown
+    function renderOvCardHtml(it, grp) {
+      var color = it.color || (grp && grp.color) || '#005a9c';
+      var bg = it.bg || (grp && grp.bg) || '#f8fafc';
+      var bd = it.bd || (grp && grp.bd) || '#e2e8f0';
+      var st = statusNorm(it.status);
+      var statusBtns = (it.statusButtons || []).map(function (sb) {
+        var active = st === sb.val;
+        var cls = 'zhaw-st-mini' + (active ? ' is-' + sb.val : '');
+        var attr = sb.dataAttrs ? ' ' + sb.dataAttrs : '';
+        var clk = sb.onclick ? ' onclick="event.stopPropagation();' + sb.onclick + '"' : ' onclick="event.stopPropagation();"';
+        return '<button type="button" class="' + cls + '"' + attr + clk + '>' + sb.label + '</button>';
+      }).join('');
+
+      var rightBadge = it.rightBadgeHtml
+        ? '<span class="zhaw-ov-card-rbadge">' + it.rightBadgeHtml + '</span>'
+        : (it.rightTag ? '<span class="zhaw-ov-card-rbadge"><span class="zhaw-ov-card-tag">' + esc(it.rightTag) + '</span></span>' : '');
+
+      var badgesRow = it.badgesHtml
+        ? '<div class="zhaw-ov-card-badges">' + it.badgesHtml + '</div>'
+        : '';
+
+      return (
+        '<div class="zhaw-ov-card" role="button" tabindex="0" style="--zk-color:' + esc(color) + ';--zk-bg:' + esc(bg) + ';--zk-bd:' + esc(bd) + ';"' +
+        (it.onclick ? ' onclick="' + it.onclick + '"' : '') +
+        ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}">' +
+          '<div class="zhaw-ov-card-body">' +
+            '<div class="zhaw-ov-card-top">' +
+              '<h4 class="zhaw-ov-card-title">' + esc(it.title) + '</h4>' +
+              rightBadge +
+            '</div>' +
+            badgesRow +
+            (it.desc ? '<p class="zhaw-ov-card-desc">' + esc(prettyTypography(it.desc)) + '</p>' : '') +
+          '</div>' +
+          '<div class="zhaw-ov-card-foot">' +
+            '<div class="zhaw-ov-card-meta-row">' +
+              '<span class="zhaw-ov-card-cat">' + esc(it.catLabel || '') + '</span>' +
+              (statusBtns ? '<div class="zhaw-ccard-sts">' + statusBtns + '</div>' : '') +
+            '</div>' +
+            '<div class="zhaw-ov-card-subfoot">' +
+              '<span class="zhaw-ov-card-open">Detailansicht &amp; Mini-Check →</span>' +
+              '<span class="zhaw-ov-card-src"></span>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    // Render Unified Accordion Dropdown Board where each Block/Category is a Dropdown
+    // and expanding it reveals its sub-items as full-width clickable individual Kacheln!
+    function renderAccordionBoard(cfg) {
+      cfg = cfg || {};
+      var boardId = cfg.boardId || (moduleId + '_ov_board');
+      var groups = (cfg.groups || []).filter(function (g) { return g && g.items && g.items.length > 0; });
+      var heading = cfg.heading || 'Übersicht';
+      var subtitle = cfg.subtitle !== undefined ? cfg.subtitle : 'Status wird automatisch gespeichert · Karte anklicken für Detailansicht';
+      var cols = cfg.columns === 2 ? 2 : 3;
+
+      if (!groups.length) {
+        return '<div class="zhaw-kv-shell" data-zhaw-no-stage="1"><p style="margin:1.25rem 0;text-align:center;color:#64748b;font-size:0.86rem;">' + esc(cfg.emptyText || 'Keine Treffer für diesen Filter.') + '</p></div>';
+      }
+
+      var saved = accState[boardId] || Object.create(null);
+      var bodyHtml = groups.map(function (g, idx) {
+        var isOpen = cfg.autoOpen
+          ? true
+          : (saved[g.id] !== undefined ? Boolean(saved[g.id]) : (g.openByDefault !== undefined ? Boolean(g.openByDefault) : idx === 0));
+        var dotColor = g.color || '#005a9c';
+        var total = g.totalCount != null ? g.totalCount : g.items.length;
+        var done = g.doneCount != null ? g.doneCount : g.items.filter(function (x) { return statusNorm(x.status) === 'sicher'; }).length;
+        var isDoneAll = total > 0 && done >= total;
+        var metaText = g.meta ? ' <span class="zhaw-kv-acc-count">(' + esc(g.meta) + ')</span>' : '';
+
+        return (
+          '<div class="zhaw-kv-acc">' +
+            '<button type="button" class="zhaw-kv-acc-btn" aria-expanded="' + (isOpen ? 'true' : 'false') + '" data-zhaw-board="' + esc(boardId) + '" data-zhaw-acc-toggle="' + esc(g.id) + '">' +
+              '<span class="zhaw-kv-acc-left">' +
+                '<span class="zhaw-kv-acc-dot" style="background:' + esc(dotColor) + ';"></span>' +
+                '<span>' + esc(g.title) + '</span>' +
+                metaText +
+              '</span>' +
+              '<span class="zhaw-kv-acc-right">' +
+                '<span class="zhaw-kv-acc-stat' + (isDoneAll ? ' is-complete' : '') + '">' + done + '/' + total + ' sicher</span>' +
+                '<span class="zhaw-kv-acc-chev">' + (isOpen ? '▲' : '▼') + '</span>' +
+              '</span>' +
+            '</button>' +
+            '<div class="zhaw-kv-acc-body" style="' + (isOpen ? '' : 'display:none;') + '">' +
+              '<div class="zhaw-ov-grid" data-cols="' + cols + '" data-count="' + g.items.length + '">' +
+                g.items.map(function (it) { return renderOvCardHtml(it, g); }).join('') +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      return (
+        '<div class="zhaw-kv-shell" data-zhaw-no-stage="1">' +
+          '<div class="zhaw-kv-head">' +
+            '<div class="zhaw-ov-head-left">' +
+              '<h3 class="zhaw-kv-head-title">' + esc(heading) + '</h3>' +
+              (subtitle ? '<p class="zhaw-ov-sub">' + esc(subtitle) + '</p>' : '') +
+            '</div>' +
+            '<div class="zhaw-kv-head-actions">' +
+              '<button type="button" class="zhaw-kv-ctrl-btn" data-zhaw-board="' + esc(boardId) + '" data-zhaw-acc-all="open">Alles ausklappen</button>' +
+              '<button type="button" class="zhaw-kv-ctrl-btn" data-zhaw-board="' + esc(boardId) + '" data-zhaw-acc-all="close">Alles einklappen</button>' +
+            '</div>' +
+          '</div>' +
+          bodyHtml +
+        '</div>'
+      );
+    }
+
+    function scrollToStudioTop() {
+      setTimeout(function () {
+        var el = document.querySelector('.zhaw-studio');
+        if (el && typeof el.scrollIntoView === 'function') {
+          var rect = el.getBoundingClientRect();
+          if (rect.top < 0 || rect.top > window.innerHeight * 0.45) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      }, 20);
+    }
+
+    // Render Single Clickable Concept Card (Search & Radial Block Preview)
+    function renderConceptCard(c) {
+      var color = c.color || '#005a9c';
+      var bg = c.bg || '#f0f9ff';
+      var bd = c.bd || '#bae6fd';
+      var st = statusNorm(c.status);
+      var statusBtns = (c.statusButtons || []).map(function (sb) {
+        var active = st === sb.val;
+        var cls = 'zhaw-st-mini' + (active ? ' is-' + sb.val : '');
+        var attr = sb.dataAttrs ? ' ' + sb.dataAttrs : '';
+        var clk = sb.onclick ? ' onclick="event.stopPropagation();' + sb.onclick + '"' : ' onclick="event.stopPropagation();"';
+        return '<button type="button" class="' + cls + '"' + attr + clk + '>' + sb.label + '</button>';
+      }).join('');
+
+      return (
+        '<div class="zhaw-ccard' + (c.selected ? ' is-selected' : '') + '" role="button" tabindex="0" style="--zk-color:' + esc(color) + ';--zk-bg:' + esc(bg) + ';--zk-bd:' + esc(bd) + ';"' +
+        (c.onclick ? ' onclick="' + c.onclick + '"' : '') +
+        ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}">' +
+          '<div>' +
+            '<div class="zhaw-ccard-kicker">' +
+              '<span>' + esc(c.kicker || '') + '</span>' +
+              (c.rightBadgeHtml || (c.rightMeta ? '<span style="font-family:DM Sans,sans-serif;color:#64748b;font-weight:700;">' + esc(c.rightMeta) + '</span>' : '')) +
+            '</div>' +
+            '<h4 class="zhaw-ccard-title">' + esc(c.title) + '</h4>' +
+            (c.desc ? '<p class="zhaw-ccard-desc">' + esc(c.desc) + '</p>' : '') +
+          '</div>' +
+          '<div class="zhaw-ccard-foot">' +
+            '<span class="zhaw-ccard-cta">Details &amp; Mini-Check →</span>' +
+            (statusBtns ? '<div class="zhaw-ccard-sts">' + statusBtns + '</div>' : '') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    // Render Interactive Schlüsselbegriffe Lernkärtchen Deck under Mini-Prüfungsfrage
+    function renderFlashcardsDeck(keywords, ctxText, conceptTitle, conceptLead) {
+      var list = (keywords || []).filter(Boolean).slice(0, 8);
+      if (!list.length) return '';
+
+      var cardsHtml = list.map(function (rawKw) {
+        var termObj = typeof rawKw === 'object' && rawKw !== null
+          ? { term: formatTermTitle(rawKw.term || rawKw.label || ''), def: rawKw.def || '' }
+          : { term: formatTermTitle(rawKw), def: '' };
+        if (!termObj.term) return '';
+        var defText = termObj.def || explainKeyword(rawKw, ctxText, conceptTitle, conceptLead);
+        return (
+          '<button type="button" class="zhaw-fc-card" data-zhaw-fc-toggle="1" aria-pressed="false">' +
+            '<span class="zhaw-fc-front">' +
+              '<span class="zhaw-fc-term" style="display:block;margin-bottom:8px;">' + esc(termObj.term) + '</span>' +
+              '<span class="zhaw-fc-cue"><span>Lernkärtchen</span><span>Umdrehen ↻</span></span>' +
+            '</span>' +
+            '<span class="zhaw-fc-back" style="display:none;">' +
+              '<span class="zhaw-fc-term" style="display:block;margin-bottom:4px;">' + esc(termObj.term) + '</span>' +
+              '<span class="zhaw-fc-def" style="display:block;">' + esc(defText) + '</span>' +
+            '</span>' +
+          '</button>'
+        );
+      }).filter(Boolean).join('');
+
+      if (!cardsHtml) return '';
+
+      return (
+        '<div class="zhaw-fc-deck">' +
+          '<div class="zhaw-fc-head">' +
+            '<div>' +
+              '<div class="zhaw-fc-title">🃏 Schlüsselbegriffe · Lernkärtchen</div>' +
+              '<div class="zhaw-fc-sub">Antippen zum Umdrehen &amp; Prüfen (' + list.length + ')</div>' +
+            '</div>' +
+            '<button type="button" class="zhaw-sq-refresh" data-zhaw-fc-all="1">Alle umdrehen</button>' +
+          '</div>' +
+          '<div class="zhaw-fc-grid">' + cardsHtml + '</div>' +
+        '</div>'
+      );
+    }
+
+    // Unified Sub-Navigation Dropdown Bar (used by all 6 modules: AMDPdle, ICDdle, SYSTEMdle, HUMANdle, FREUDdle, KVTdle)
+    function renderSubnavDropdown(opts) {
+      opts = opts || {};
+      var items = Array.isArray(opts.items) ? opts.items : [];
+      if (items.length <= 1) return '';
+
+      var color = opts.color || '#005a9c';
+      var bg = opts.bg || '#f0f9ff';
+      var bd = opts.bd || '#bae6fd';
+      var activeIdx = 0;
+      for (var i = 0; i < items.length; i++) {
+        if (String(items[i].id) === String(opts.activeId)) {
+          activeIdx = i;
+          break;
+        }
+      }
+      var activeItem = items[activeIdx] || items[0];
+      var activeLabel = activeItem.tabLabel || activeItem.label || activeItem.title || '';
+      var activeSt = statusGlyph(activeItem.status).trim();
+      var doneCount = 0;
+      for (var j = 0; j < items.length; j++) {
+        if (statusNorm(items[j].status) === 'sicher') doneCount++;
+      }
+
+      var prevItem = activeIdx > 0 ? items[activeIdx - 1] : null;
+      var nextItem = activeIdx < items.length - 1 ? items[activeIdx + 1] : null;
+
+      var optionsHtml = items.map(function (it, idx) {
+        var isAct = idx === activeIdx;
+        var lbl = it.tabLabel || it.label || it.title || '';
+        var stIcon = statusGlyph(it.status).trim();
+        return (
+          '<button type="button" role="option" aria-selected="' + (isAct ? 'true' : 'false') + '" class="zhaw-dd-opt' + (isAct ? ' is-active' : '') + '" data-zhaw-dd-opt="1"' +
+          (it.onclick ? ' onclick="' + it.onclick + '"' : '') + '>' +
+            '<span class="zhaw-dd-opt-idx">' + (idx + 1) + '.</span>' +
+            (stIcon ? '<span class="zhaw-dd-opt-st">' + stIcon + '</span>' : '') +
+            '<span class="zhaw-dd-opt-lbl">' + esc(lbl) + '</span>' +
+            (isAct ? '<span class="zhaw-dd-opt-chk">✓</span>' : '') +
+          '</button>'
+        );
+      }).join('');
+
+      var rightParts = [];
+      if (opts.includeStepper) {
+        rightParts.push(
+          '<div class="zhaw-studio-stepper">' +
+            '<button type="button" class="zhaw-studio-step-btn"' + (prevItem && prevItem.onclick ? ' onclick="' + prevItem.onclick + '"' : ' disabled') + ' title="Vorheriger Eintrag">‹</button>' +
+            '<span class="zhaw-studio-step-pos">' + (activeIdx + 1) + ' / ' + items.length + '</span>' +
+            '<button type="button" class="zhaw-studio-step-btn"' + (nextItem && nextItem.onclick ? ' onclick="' + nextItem.onclick + '"' : ' disabled') + ' title="Nächster Eintrag">›</button>' +
+          '</div>'
+        );
+      } else {
+        rightParts.push('<span class="zhaw-dd-prog">' + doneCount + ' / ' + items.length + ' sicher</span>');
+      }
+
+      return (
+        '<div class="zhaw-dd-bar" style="--zk-color:' + esc(color) + ';--zk-bg:' + esc(bg) + ';--zk-bd:' + esc(bd) + ';">' +
+          '<div class="zhaw-dd-main">' +
+            '<span class="zhaw-dd-lbl">' + esc(opts.label || 'Auswahl im Block:') + '</span>' +
+            '<div class="zhaw-dd-wrap">' +
+              '<button type="button" class="zhaw-dd-trigger" data-zhaw-dd-toggle="1" aria-haspopup="listbox" aria-expanded="false">' +
+                '<span class="zhaw-dd-trigger-left">' +
+                  '<span class="zhaw-dd-pos">' + (activeIdx + 1) + ' / ' + items.length + '</span>' +
+                  (activeSt ? '<span class="zhaw-dd-trigger-st">' + activeSt + '</span>' : '') +
+                  '<span class="zhaw-dd-trigger-txt">' + esc(activeLabel) + '</span>' +
+                '</span>' +
+                '<span class="zhaw-dd-chev" aria-hidden="true">' +
+                  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>' +
+                '</span>' +
+              '</button>' +
+              '<div class="zhaw-dd-menu" role="listbox" aria-label="' + esc(opts.ariaLabel || 'Einträge im Block') + '">' +
+                '<div class="zhaw-dd-menu-head">' +
+                  '<span>' + esc(opts.menuTitle || ('Alle ' + items.length + ' Einträge')) + '</span>' +
+                  '<span>' + doneCount + '/' + items.length + ' sicher</span>' +
+                '</div>' +
+                '<div class="zhaw-dd-list">' + optionsHtml + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="zhaw-dd-right">' + rightParts.join('') + '</div>' +
+        '</div>'
+      );
+    }
+
+    // Render Complete 2-Column Concept Studio
+    function renderStudio(cfg) {
+      var color = cfg.color || '#005a9c';
+      var bg = cfg.bg || '#f0f9ff';
+      var bd = cfg.bd || '#bae6fd';
+      var blockItems = cfg.blockItems || [];
+      var activeIdx = -1;
+      for (var i = 0; i < blockItems.length; i++) {
+        if (String(blockItems[i].id) === String(cfg.activeId)) {
+          activeIdx = i;
+          break;
+        }
+      }
+      var prevItem = activeIdx > 0 ? blockItems[activeIdx - 1] : null;
+      var nextItem = activeIdx >= 0 && activeIdx < blockItems.length - 1 ? blockItems[activeIdx + 1] : null;
+
+      var qKey = String(cfg.quizKey || (moduleId + '::' + cfg.activeId));
+      quizRegistry[qKey] = {
+        questions: cfg.questions || [],
+        accentColor: color
+      };
+
+      // Clean Sub-Navigation Dropdown Selector (replaces cluttered multi-row pill walls)
+      var tabsHtml = renderSubnavDropdown({
+        items: blockItems,
+        activeId: cfg.activeId,
+        label: cfg.dropdownLabel || 'Thema wählen:',
+        ariaLabel: 'Konzepte im Block',
+        color: color,
+        bg: bg,
+        bd: bd,
+        includeStepper: false
+      });
+
+      var metaParts = [];
+      if (cfg.kicker) metaParts.push('<span>' + esc(cfg.kicker) + '</span>');
+      if (cfg.metaItems && cfg.metaItems.length) {
+        cfg.metaItems.forEach(function (m) {
+          if (!m) return;
+          if (metaParts.length) metaParts.push('<span class="zhaw-studio-kicker-sep">·</span>');
+          metaParts.push('<span class="zhaw-studio-kicker-meta">' + esc(m) + '</span>');
+        });
+      }
+
+      var tilesHtml = (cfg.tiles && cfg.tiles.length)
+        ? '<div class="zhaw-studio-tiles">' +
+          cfg.tiles.map(function (t) {
+            var valHtml = t.html;
+            if (!valHtml) {
+              var rawT = String(t.text || '');
+              var tNum = extractInlineNumberedList(rawT);
+              if (tNum && tNum.items.length >= 2) {
+                valHtml =
+                  (tNum.intro ? '<div style="margin-bottom:6px;font-weight:600;">' + esc(tNum.intro) + '</div>' : '') +
+                  '<div style="display:flex;flex-direction:column;gap:5px;">' +
+                    tNum.items.map(function (it) {
+                      return (
+                        '<div style="display:flex;align-items:flex-start;gap:7px;">' +
+                          '<span class="zhaw-sp-num" style="width:19px;height:19px;font-size:0.68rem;">' + it.num + '</span>' +
+                          '<span>' + (it.title ? '<strong>' + esc(it.title) + ':</strong> ' : '') + esc(it.sub) + '</span>' +
+                        '</div>'
+                      );
+                    }).join('') +
+                  '</div>';
+              } else {
+                valHtml = esc(rawT);
+              }
+            }
+            return (
+              '<div class="zhaw-studio-tile' + (t.tone ? ' tone-' + esc(t.tone) : '') + '">' +
+                '<div class="zhaw-studio-tile-head">' + esc(t.label) + '</div>' +
+                '<div class="zhaw-studio-tile-val">' + valHtml + '</div>' +
+              '</div>'
+            );
+          }).join('') +
+          '</div>'
+        : '';
+
+      // Structured Spickzettel (smartly parsed — zero inline (1)(2) prose walls!)
+      var spHtml = renderStructuredSpickzettel(cfg.detailsText || '', Array.isArray(cfg.points) ? cfg.points : null);
+      var pointsSectionHtml = spHtml
+        ? '<div>' +
+            '<h4 class="zhaw-studio-sec-title">' + esc(cfg.pointsTitle || 'Folien-Spickzettel & Strukturpunkte') + '</h4>' +
+            spHtml +
+          '</div>'
+        : '';
+
+      // Collapsible Reference Example(s)
+      var refs = Array.isArray(cfg.examples)
+        ? cfg.examples.filter(function (ex) { return ex && ex.text; })
+        : (cfg.exampleText ? [{ title: cfg.exampleTitle || 'Praxis- & Referenzbeispiel anzeigen', text: cfg.exampleText }] : []);
+      var refHtml = refs.map(function (ex) {
+        return (
+          '<details class="zhaw-studio-ref">' +
+            '<summary><span>' + esc(ex.title || 'Praxis- & Referenzbeispiel anzeigen') + '</span><span class="zhaw-studio-ref-chev">▶</span></summary>' +
+            '<div class="zhaw-studio-ref-body">' + esc(ex.text) + '</div>' +
+          '</details>'
+        );
+      }).join('');
+
+      // Interactive Schlüsselbegriffe Lernkärtchen placed directly UNDER Mini-Prüfungsfrage in right column!
+      var ctxBlob = [
+        cfg.lead || '',
+        cfg.detailsText || '',
+        Array.isArray(cfg.points) ? cfg.points.join(' ') : '',
+        (cfg.tiles || []).map(function (t) { return (t.label || '') + ': ' + (t.text || ''); }).join(' '),
+        refs.map(function (r) { return r.text; }).join(' ')
+      ].join(' ');
+      var flashcardsHtml = renderFlashcardsDeck(cfg.keywords || [], ctxBlob, cfg.title || '', cfg.lead || '');
+
+      var curSt = statusNorm(cfg.status);
+      var statusButtonsHtml = (cfg.statusButtons || []).map(function (sb) {
+        var active = curSt === sb.val;
+        var cls = 'zhaw-studio-st-btn' + (active ? ' is-' + sb.val : '');
+        var attr = sb.dataAttrs ? ' ' + sb.dataAttrs : '';
+        var clk = sb.onclick ? ' onclick="' + sb.onclick + '"' : '';
+        return '<button type="button" class="' + cls + '"' + attr + clk + '>' + sb.label + '</button>';
+      }).join('');
+
+      var stepperHtml = blockItems.length > 1
+        ? '<div class="zhaw-studio-stepper">' +
+            '<button type="button" class="zhaw-studio-step-btn"' + (prevItem && prevItem.onclick ? ' onclick="' + prevItem.onclick + '"' : ' disabled') + ' title="Vorheriges Konzept">‹</button>' +
+            '<span class="zhaw-studio-step-pos">' + (activeIdx + 1) + ' / ' + blockItems.length + '</span>' +
+            '<button type="button" class="zhaw-studio-step-btn"' + (nextItem && nextItem.onclick ? ' onclick="' + nextItem.onclick + '"' : ' disabled') + ' title="Nächstes Konzept">›</button>' +
+          '</div>'
+        : '';
+
+      return (
+        '<div class="zhaw-studio' + (cfg.isPreview ? ' is-preview' : '') + '" style="--zk-color:' + esc(color) + ';--zk-bg:' + esc(bg) + ';--zk-bd:' + esc(bd) + ';">' +
+          '<div class="zhaw-studio-topbar">' +
+            '<div class="zhaw-studio-top-left">' +
+              (cfg.backOnclick ? '<button type="button" class="zhaw-studio-back" onclick="' + cfg.backOnclick + '">' + esc(cfg.backLabel || '← Zurück zur Übersicht') + '</button>' : '') +
+              '<div class="zhaw-studio-crumb">' +
+                '<strong>' + esc(cfg.blockTitle || '') + '</strong>' +
+                (cfg.source ? '<span>·</span><span>' + esc(cfg.source) + '</span>' : '') +
+                (cfg.isPreview ? '<span class="zhaw-studio-preview-note">Vorschau · Klick zum Fixieren</span>' : '') +
+              '</div>' +
+            '</div>' +
+            stepperHtml +
+          '</div>' +
+          tabsHtml +
+          '<div class="zhaw-studio-grid">' +
+            '<div class="zhaw-studio-sheet">' +
+              '<div class="zhaw-studio-hero">' +
+                (metaParts.length ? '<div class="zhaw-studio-kicker-row">' + metaParts.join('') + '</div>' : '') +
+                '<h2 class="zhaw-studio-title">' + esc(cfg.title || '') + '</h2>' +
+              '</div>' +
+              (cfg.lead ? (
+                '<div class="zhaw-studio-lead">' +
+                  '<div class="zhaw-studio-lead-ic">' + iconSvg(cfg.leadIcon || 'target') + '</div>' +
+                  '<div class="zhaw-studio-lead-body">' +
+                    '<div class="zhaw-studio-lead-label">' + esc(cfg.leadLabel || 'Kerngedanke') + '</div>' +
+                    renderLeadHtml(cfg.lead) +
+                  '</div>' +
+                '</div>'
+              ) : '') +
+              tilesHtml +
+              pointsSectionHtml +
+              refHtml +
+              '<div class="zhaw-studio-footer">' +
+                '<div class="zhaw-studio-status-grp">' +
+                  '<span class="zhaw-studio-status-lbl">Selbstcheck:</span>' +
+                  statusButtonsHtml +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="zhaw-studio-side">' +
+              '<aside class="zhaw-studio-quiz" data-zhaw-sq-key="' + esc(qKey) + '">' +
+                renderQuizInnerHtml(qKey) +
+              '</aside>' +
+              flashcardsHtml +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    window.zhawConceptStudio = {
+      iconSvg: iconSvg,
+      pickIconForText: pickIconForText,
+      splitToPoints: splitToPoints,
+      renderStructuredSpickzettel: renderStructuredSpickzettel,
+      formatTermTitle: formatTermTitle,
+      explainKeyword: explainKeyword,
+      isLengthBalanced: isLengthBalanced,
+      pickBalancedDistractors: pickBalancedDistractors,
+      redactAnswer: redactAnswer,
+      clipSentence: clipSentence,
+      buildQuestionsForConcept: buildQuestionsForConcept,
+      renderKachelBoard: renderKachelBoard,
+      renderAccordionBoard: renderAccordionBoard,
+      renderConceptCard: renderConceptCard,
+      renderSubnavDropdown: renderSubnavDropdown,
+      renderStudio: renderStudio,
+      scrollToStudioTop: scrollToStudioTop
+    };
   })();
 })();

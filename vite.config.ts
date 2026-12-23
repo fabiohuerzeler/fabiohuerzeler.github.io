@@ -13,8 +13,11 @@ export default defineConfig({
     strictPort: true,
     allowedHosts: true,
     hmr: false,
+    fs: {
+      deny: ['.private-admin-sources', '**/.private-admin-sources/**'],
+    },
     watch: {
-      ignored: ['**/public/modules/**', '**/dist/**'],
+      ignored: ['**/public/modules/**', '**/dist/**', '**/.private-admin-sources/**'],
     },
   },
   preview: {

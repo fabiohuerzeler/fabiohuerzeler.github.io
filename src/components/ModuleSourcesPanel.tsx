@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FileImage, FileText, FolderOpen, Trash2, Upload } from 'lucide-react';
+import { FileImage, FileText, FolderOpen, RefreshCw, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { MODULES, MODULE_MAP } from '../data/modules';
 import { useSourceViewer } from '../context/SourceViewerContext';
 import type { ModuleId } from '../types/platform';
@@ -33,7 +33,14 @@ export function ModuleSourcesPanel({
     removeSource,
     updateKeywords,
     updateSourceRole,
+    isAdminSourcesSyncAvailable,
+    adminSyncState,
+    adminSyncedCount,
+    adminSyncError,
+    syncAdminSourcesNow,
   } = useSourceViewer();
+
+  const totalLocalSources = Object.values(sourcesByModule).reduce((sum, list) => sum + list.length, 0);
 
   const mod = MODULE_MAP[moduleId] ?? MODULES[0];
   const moduleSources = sortSourcesByPriority(sourcesByModule[moduleId] ?? []);
@@ -142,6 +149,31 @@ export function ModuleSourcesPanel({
           </button>
         </div>
       </div>
+
+      {isAdminSourcesSyncAvailable ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#005A9C]/20 bg-[#005A9C]/5 px-3.5 py-2.5 text-xs text-slate-800">
+          <div className="flex min-w-0 items-center gap-2">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#005A9C]" />
+            <span className="truncate">
+              <strong className="font-semibold text-[#005A9C]">Nur Admin:</strong>{' '}
+              {adminSyncState === 'syncing'
+                ? 'Skript-Textindex wird privat für deinen Admin-Workspace synchronisiert…'
+                : adminSyncState === 'error'
+                  ? adminSyncError || 'Synchronisation fehlgeschlagen.'
+                  : `${adminSyncedCount} von ${totalLocalSources} Skripten privat für die Inhaltsprüfung verfügbar (für andere Accounts gesperrt).`}
+            </span>
+          </div>
+          <button
+            type="button"
+            disabled={adminSyncState === 'syncing'}
+            onClick={() => void syncAdminSourcesNow()}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#005A9C]/30 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#005A9C] transition-colors hover:bg-[#005A9C]/10 disabled:opacity-50 cursor-pointer"
+          >
+            <RefreshCw className={`h-3 w-3 ${adminSyncState === 'syncing' ? 'animate-spin' : ''}`} />
+            <span>{adminSyncState === 'syncing' ? 'Synchronisiert…' : 'Jetzt synchronisieren'}</span>
+          </button>
+        </div>
+      ) : null}
 
       {indexing ? (
         <div className="mt-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-700">

@@ -1,6 +1,9 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { auth } from '../firebase';
+import { usePlatform } from './PlatformContext';
 import type { ModuleId } from '../types/platform';
 import {
+  classifySourceOrigin,
   deleteSourceRecord,
   expandIncomingSourceFiles,
   indexUploadedFile,
@@ -11,6 +14,8 @@ import {
   type LocalSourceMeta,
   type SourceOriginType,
 } from '../utils/pdfSourceStore';
+
+const ADMIN_EMAIL = 'fabio.huerzeler@gmail.com';
 
 export interface SourceLookupRequest {
   moduleId: ModuleId;
@@ -66,6 +71,11 @@ interface SourceViewerContextValue {
   updateKeywords: (id: string, moduleId: ModuleId, keywords: string) => Promise<void>;
   updateSourceRole: (id: string, moduleId: ModuleId, role: SourceOriginType) => Promise<void>;
   getModuleSourceCount: (moduleId: ModuleId) => number;
+  isAdminSourcesSyncAvailable: boolean;
+  adminSyncState: 'idle' | 'syncing' | 'synced' | 'error';
+  adminSyncedCount: number;
+  adminSyncError: string | null;
+  syncAdminSourcesNow: () => Promise<void>;
 }
 
 const SourceViewerContext = createContext<SourceViewerContextValue | null>(null);
@@ -82,11 +92,125 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
   const [pendingOverviewSources, setPendingOverviewSources] =
     useState<PendingOverviewSources | null>(null);
 
+  const { profile, authReady } = usePlatform();
+  const currentUser = auth?.currentUser ?? null;
+  const isAdmin = Boolean(
+    authReady &&
+      !profile.isGuest &&
+      currentUser &&
+      currentUser.email?.trim().toLowerCase() === ADMIN_EMAIL &&
+      currentUser.emailVerified === true,
+  );
+
   const [sourcesByModule, setSourcesByModule] = useState<Record<string, LocalSourceMeta[]>>({});
   const [isLoadingStore, setIsLoadingStore] = useState(true);
   const [indexing, setIndexing] = useState<IndexingProgress | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadNote, setUploadNote] = useState<string | null>(null);
+
+  const [adminSyncState, setAdminSyncState] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
+  const [adminSyncedCount, setAdminSyncedCount] = useState(0);
+  const [adminSyncError, setAdminSyncError] = useState<string | null>(null);
+  const autoSyncedUidRef = useRef<string | null>(null);
+
+  const getAdminIdToken = useCallback(async (): Promise<string | null> => {
+    const user = auth?.currentUser ?? null;
+    if (!isAdmin || !user) return null;
+    try {
+      return await user.getIdToken();
+    } catch {
+      return null;
+    }
+  }, [isAdmin]);
+
+  const upsertSingleAdminSource = useCallback(
+    async (src: LocalSourceMeta, tokenOverride?: string): Promise<boolean> => {
+      const token = tokenOverride ?? (await getAdminIdToken());
+      if (!token) return false;
+      const res = await fetch('/api/admin/sources/upsert', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          id: src.id,
+          moduleId: src.moduleId,
+          name: src.name,
+          mimeType: src.mimeType,
+          sizeBytes: src.sizeBytes,
+          pageCount: src.pageCount,
+          addedAt: src.addedAt,
+          keywords: src.keywords,
+          sourceRole: classifySourceOrigin(src),
+          pagesText: src.pagesText,
+        }),
+      });
+      return res.ok;
+    },
+    [getAdminIdToken],
+  );
+
+  const deleteSingleAdminSource = useCallback(
+    async (moduleId: ModuleId, sourceId: string): Promise<void> => {
+      const token = await getAdminIdToken();
+      if (!token) return;
+      await fetch(`/api/admin/sources/${encodeURIComponent(moduleId)}/${encodeURIComponent(sourceId)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    },
+    [getAdminIdToken],
+  );
+
+  const syncAdminSourcesNow = useCallback(async () => {
+    if (!isAdmin) return;
+    const token = await getAdminIdToken();
+    if (!token) return;
+
+    setAdminSyncState('syncing');
+    setAdminSyncError(null);
+    try {
+      const allLocal = await listAllSourcesMeta();
+      const listRes = await fetch('/api/admin/sources', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!listRes.ok) {
+        throw new Error('Admin-Synchronisation nicht autorisiert.');
+      }
+      const data = (await listRes.json()) as {
+        items?: Array<{ id: string; moduleId: string; keywords: string; sourceRole: string }>;
+      };
+      const remoteMap = new Map<string, { keywords: string; sourceRole: string }>();
+      for (const item of data.items ?? []) {
+        remoteMap.set(`${item.moduleId}::${item.id}`, {
+          keywords: item.keywords || '',
+          sourceRole: item.sourceRole || 'skript',
+        });
+      }
+
+      let synced = 0;
+      for (const src of allLocal) {
+        const key = `${src.moduleId}::${src.id}`;
+        const existing = remoteMap.get(key);
+        const desiredRole = classifySourceOrigin(src);
+        if (existing && existing.keywords === (src.keywords || '') && existing.sourceRole === desiredRole) {
+          synced += 1;
+          continue;
+        }
+        const ok = await upsertSingleAdminSource(src, token);
+        if (ok) synced += 1;
+      }
+
+      setAdminSyncedCount(synced);
+      setAdminSyncState('synced');
+    } catch (err) {
+      setAdminSyncState('error');
+      setAdminSyncError(
+        err instanceof Error ? err.message : 'Admin-Sync fehlgeschlagen.',
+      );
+    }
+  }, [getAdminIdToken, isAdmin, upsertSingleAdminSource]);
 
   const refreshAllSources = useCallback(async () => {
     try {
@@ -107,6 +231,21 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     void refreshAllSources();
   }, [refreshAllSources]);
+
+  useEffect(() => {
+    if (!isAdmin || isLoadingStore || !currentUser?.uid) {
+      if (!isAdmin) {
+        autoSyncedUidRef.current = null;
+        setAdminSyncState('idle');
+        setAdminSyncedCount(0);
+        setAdminSyncError(null);
+      }
+      return;
+    }
+    if (autoSyncedUidRef.current === currentUser.uid) return;
+    autoSyncedUidRef.current = currentUser.uid;
+    void syncAdminSourcesNow();
+  }, [currentUser?.uid, isAdmin, isLoadingStore, syncAdminSourcesNow]);
 
   const openSourceLookup = useCallback((req: SourceLookupRequest) => {
     setUploadError(null);
@@ -259,31 +398,46 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
         if (options?.autoSwitchToViewer) {
           setActiveView('viewer');
         }
+        if (isAdmin) {
+          void syncAdminSourcesNow();
+        }
       }
 
       return added;
     },
-    [],
+    [isAdmin, syncAdminSourcesNow],
   );
 
-  const removeSource = useCallback(async (id: string, moduleId: ModuleId) => {
-    await deleteSourceRecord(id);
-    setSourcesByModule((prev) => ({
-      ...prev,
-      [moduleId]: (prev[moduleId] ?? []).filter((s) => s.id !== id),
-    }));
-    setLookupNonce((n) => n + 1);
-  }, []);
+  const removeSource = useCallback(
+    async (id: string, moduleId: ModuleId) => {
+      await deleteSourceRecord(id);
+      setSourcesByModule((prev) => ({
+        ...prev,
+        [moduleId]: (prev[moduleId] ?? []).filter((s) => s.id !== id),
+      }));
+      setLookupNonce((n) => n + 1);
+      if (isAdmin) {
+        void deleteSingleAdminSource(moduleId, id).then(() => syncAdminSourcesNow());
+      }
+    },
+    [deleteSingleAdminSource, isAdmin, syncAdminSourcesNow],
+  );
 
-  const updateKeywords = useCallback(async (id: string, moduleId: ModuleId, keywords: string) => {
-    const updated = await updateSourceKeywordsRecord(id, keywords);
-    if (!updated) return;
-    setSourcesByModule((prev) => ({
-      ...prev,
-      [moduleId]: (prev[moduleId] ?? []).map((s) => (s.id === id ? updated : s)),
-    }));
-    setLookupNonce((n) => n + 1);
-  }, []);
+  const updateKeywords = useCallback(
+    async (id: string, moduleId: ModuleId, keywords: string) => {
+      const updated = await updateSourceKeywordsRecord(id, keywords);
+      if (!updated) return;
+      setSourcesByModule((prev) => ({
+        ...prev,
+        [moduleId]: (prev[moduleId] ?? []).map((s) => (s.id === id ? updated : s)),
+      }));
+      setLookupNonce((n) => n + 1);
+      if (isAdmin) {
+        void upsertSingleAdminSource(updated);
+      }
+    },
+    [isAdmin, upsertSingleAdminSource],
+  );
 
   const updateSourceRole = useCallback(
     async (id: string, moduleId: ModuleId, role: SourceOriginType) => {
@@ -294,8 +448,11 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
         [moduleId]: (prev[moduleId] ?? []).map((s) => (s.id === id ? updated : s)),
       }));
       setLookupNonce((n) => n + 1);
+      if (isAdmin) {
+        void upsertSingleAdminSource(updated);
+      }
     },
-    [],
+    [isAdmin, upsertSingleAdminSource],
   );
 
   const getModuleSourceCount = useCallback(
@@ -338,6 +495,11 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       updateKeywords,
       updateSourceRole,
       getModuleSourceCount,
+      isAdminSourcesSyncAvailable: isAdmin,
+      adminSyncState,
+      adminSyncedCount,
+      adminSyncError,
+      syncAdminSourcesNow,
     }),
     [
       isOpen,
@@ -366,6 +528,11 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       updateKeywords,
       updateSourceRole,
       getModuleSourceCount,
+      isAdmin,
+      adminSyncState,
+      adminSyncedCount,
+      adminSyncError,
+      syncAdminSourcesNow,
     ],
   );
 

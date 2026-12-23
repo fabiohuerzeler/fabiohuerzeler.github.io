@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=21" data-module="freuddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=26" data-module="freuddle"></script>
 <script>
   try {
     let _fetch = window.fetch;
@@ -2816,37 +2816,203 @@ function switchSub(tab, sub) {
 }
 
 // ==================== TAB 1A: EINHEITLICHE ÜBERSICHT (RADIAL + KACHEL) ====================
-let freudOvLayout = 'radial'; // 'radial' | 'grid'
+let freudOvLayout = 'grid'; // 'grid' | 'radial'
 let freudOvFilter = 'alle';
 let freudOvSearch = '';
+let freudGridSubMode = 'board'; // 'board' | 'cards'
+let freudStudioConceptId = null;
 
 function esc(str) {
-  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(str == null ? '' : str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-function renderFreudCard(c, clickable) {
+function openFreudStudio(blockId, conceptId) {
+  const bItems = CONCEPTS.filter(c => c.block === blockId);
+  const target = conceptId ? CONCEPTS.find(c => c.id === conceptId) : bItems[0];
+  if (!target) return;
+  freudStudioConceptId = target.id;
+  freudOvLayout = 'grid';
+  renderOverview();
+  if (window.zhawConceptStudio && window.zhawConceptStudio.scrollToStudioTop) {
+    window.zhawConceptStudio.scrollToStudioTop();
+  }
+}
+window.openFreudStudio = openFreudStudio;
+
+function closeFreudStudio() {
+  freudStudioConceptId = null;
+  renderOverview();
+}
+window.closeFreudStudio = closeFreudStudio;
+
+function getFreudStudioQuestions(c) {
+  const studio = window.zhawConceptStudio;
+  if (!studio) return [];
+  const sameBlock = CONCEPTS.filter(x => x.block === c.block);
+  const needles = [c.title, c.author, ...(c.keywords || [])]
+    .map(x => String(x || '').toLowerCase().trim())
+    .filter(x => x.length >= 4);
+
+  const matched = [];
+  if (typeof DUELS !== 'undefined' && Array.isArray(DUELS)) {
+    DUELS.forEach(du => {
+      if (du.block !== c.block) return;
+      const cIdx = Array.isArray(du.options) ? du.options.indexOf(du.answer) : -1;
+      if (cIdx < 0) return;
+      const hay = [du.pairTitle, du.scenario, ...(du.options || []), du.explanation].join(' ').toLowerCase();
+      const score = needles.reduce((acc, n) => acc + (hay.includes(n) ? 1 : 0), 0);
+      if (score > 0) {
+        matched.push({
+          _score: score,
+          id: 'fduel_' + du.id,
+          badge: 'Theorien-Duell · Block ' + c.block,
+          prompt: du.scenario,
+          options: du.options,
+          correctIndex: cIdx,
+          hint: du.hint,
+          explanation: du.explanation
+        });
+      }
+    });
+  }
+  matched.sort((a, b) => b._score - a._score);
+
+  // Add a balanced treatment-technique / illness-model check if distinct & rich
+  if (c.technique && c.technique.length >= 30 && !/^—/.test(c.technique.trim())) {
+    const targetTech = studio.clipSentence(c.technique, 132);
+    const poolTech = CONCEPTS
+      .filter(x => x.id !== c.id && x.technique && x.technique.length >= 24 && !/^—/.test(x.technique.trim()))
+      .map(x => studio.clipSentence(x.technique, 132));
+    const dists = studio.pickBalancedDistractors(targetTech, poolTech, 2);
+    if (dists.length === 2 && studio.isLengthBalanced([targetTech, dists[0], dists[1]], 0)) {
+      matched.push({
+        _score: 0.5,
+        id: 'ftech_' + c.id,
+        badge: 'Behandlungstechnik',
+        prompt: 'Welche Behandlungstechnik gehört typischerweise zu «' + c.title + '»?',
+        options: [targetTech, dists[0], dists[1]],
+        correctIndex: 0,
+        hint: c.hint || 'Überlege, welches therapeutische Vorgehen aus dem zugehörigen Krankheitsmodell folgt.',
+        explanation: c.title + ' — Behandlungstechnik: ' + c.technique
+      });
+    }
+  }
+
+  return studio.buildQuestionsForConcept({
+    concept: c,
+    allItems: CONCEPTS,
+    sameBlockItems: sameBlock,
+    matchedQuestions: matched.slice(0, 3),
+    getName: x => x.title,
+    getDef: x => x.summary,
+    getExample: () => ''
+  });
+}
+
+function renderFreudStudioHtml(c, opts) {
+  const studio = window.zhawConceptStudio;
+  const b = BLOCKS.find(x => x.id === c.block) || BLOCKS[0];
+  const bItems = CONCEPTS.filter(x => x.block === c.block);
+  const st = state.statuses[c.id] || 'offen';
+  const isRadial = opts && opts.mode === 'radial';
+  const isPreview = Boolean(opts && opts.isPreview);
+
+  const blockItems = bItems.map(x => ({
+    id: x.id,
+    tabLabel: x.title,
+    fullTitle: x.title + ' (' + x.year + ')',
+    status: state.statuses[x.id] || 'offen',
+    onclick: isRadial
+      ? `selectMMConcept('${x.id}',${b.id})`
+      : `openFreudStudio(${b.id},'${x.id}')`
+  }));
+
+  // Visual 3-pillar psychodynamic triad cards!
+  const tiles = [];
+  if (c.psycheModel) tiles.push({ label: '🧠 Modell der Psyche', text: c.psycheModel, tone: 'indigo' });
+  if (c.illnessModel) tiles.push({ label: '⚡ Krankheitsmodell', text: c.illnessModel, tone: 'rose' });
+  if (c.technique) tiles.push({ label: '🛋️ Behandlungstechnik', text: c.technique, tone: 'teal' });
+
+  // Find a matching clinical scenario from DUELS as collapsible reference example
+  const examples = [];
+  if (typeof DUELS !== 'undefined' && Array.isArray(DUELS)) {
+    const needles = [c.title, c.author, ...(c.keywords || [])].map(x => String(x || '').toLowerCase()).filter(x => x.length >= 4);
+    let bestDuel = null, bestScore = 0;
+    DUELS.forEach(du => {
+      if (du.block !== c.block) return;
+      const hay = [du.pairTitle, du.scenario, ...(du.options || []), du.explanation].join(' ').toLowerCase();
+      const sc = needles.reduce((acc, n) => acc + (hay.includes(n) ? 1 : 0), 0);
+      if (sc > bestScore) { bestScore = sc; bestDuel = du; }
+    });
+    if (bestDuel && bestDuel.scenario) {
+      examples.push({
+        title: 'Klinisches Referenzbeispiel anzeigen (' + bestDuel.pairTitle + ')',
+        text: bestDuel.scenario + (bestDuel.explanation ? ' — Einordnung: ' + bestDuel.explanation : '')
+      });
+    }
+  }
+  if (c.hint) {
+    examples.push({ title: 'Prüfungs-Merkhilfe anzeigen', text: c.hint });
+  }
+
+  return studio.renderStudio({
+    quizKey: 'freud_' + c.id,
+    activeId: c.id,
+    blockTitle: b.title || b.short,
+    source: c.source || '',
+    color: b.color,
+    bg: b.bg,
+    bd: b.bd,
+    isPreview,
+    backLabel: isRadial ? '← Alle in ' + b.short : '← Zurück zur Übersicht',
+    backOnclick: isRadial ? `pinMMBlock(${b.id})` : 'closeFreudStudio()',
+    blockItems,
+    kicker: c.year || ('Block ' + b.id),
+    metaItems: [c.author, c.depth].filter(Boolean),
+    title: c.title,
+    leadLabel: 'Kerngedanke',
+    lead: c.summary,
+    tiles,
+    points: [],
+    keywords: c.keywords || [],
+    examples,
+    status: st,
+    statusButtons: [
+      { val: 'sicher', label: 'Sicher ✅', onclick: `setConceptStatus('${c.id}','sicher')` },
+      { val: 'unsicher', label: 'Unsicher ⚠️', onclick: `setConceptStatus('${c.id}','unsicher')` },
+      { val: 'wiederholen', label: 'Wdh. 🔁', onclick: `setConceptStatus('${c.id}','wiederholen')` }
+    ],
+    questions: getFreudStudioQuestions(c)
+  });
+}
+
+function renderFreudCard(c, clickable, fromGrid) {
   const b = BLOCKS.find(x => x.id === c.block) || BLOCKS[0];
   const st = state.statuses[c.id] || 'offen';
   const isSel = selectedMMConceptId === c.id;
-  return `
-    <div style="background:${b.bg};border:1px solid ${isSel ? '#005a9c' : b.bd};border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;${isSel ? 'box-shadow:0 0 0 2px rgba(0,90,156,0.22);' : ''}">
-      <div ${clickable ? `style="cursor:pointer;" onclick="selectMMConcept('${c.id}',${b.id})"` : ''}>
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-          <span style="font-weight:800;font-size:0.88rem;color:#0f172a;line-height:1.35;">${esc(c.title)}</span>
-          <span style="font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.85);color:${b.color};border:1px solid ${b.bd};white-space:nowrap;">${esc(c.year)}</span>
-        </div>
-        <div style="font-size:0.74rem;color:#64748b;margin-top:3px;font-weight:600;">${esc(c.author)} · ${esc(c.source)}</div>
-        <p style="font-size:0.8rem;color:#334155;margin:6px 0 0 0;line-height:1.5;">${esc(c.summary)}</p>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding-top:8px;border-top:1px solid rgba(15,23,42,0.07);">
-        <span style="font-size:0.72rem;font-weight:700;color:${b.color};">${b.id}. ${esc(b.short)}</span>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;">
-          ${[['sicher','Sicher ✅','#16a34a'],['unsicher','Unsicher ⚠️','#d97706'],['wiederholen','Wdh. 🔁','#dc2626']].map(([v,l,col]) =>
-            `<button type="button" onclick="event.stopPropagation();setConceptStatus('${c.id}','${v}')" style="padding:4px 8px;border-radius:8px;font-size:0.7rem;font-weight:700;border:1px solid ${st===v?col:'#cbd5e1'};background:${st===v?col:'rgba(255,255,255,0.85)'};color:${st===v?'#ffffff':'#475569'};cursor:pointer;">${l}</button>`).join('')}
-        </div>
-      </div>
-    </div>
-  `;
+  const clickExpr = fromGrid
+    ? `openFreudStudio(${b.id},'${c.id}')`
+    : `selectMMConcept('${c.id}',${b.id})`;
+  if (window.zhawConceptStudio) {
+    return window.zhawConceptStudio.renderConceptCard({
+      color: b.color,
+      bg: b.bg,
+      bd: b.bd,
+      selected: isSel,
+      kicker: `B${b.id} · ${b.short}`,
+      rightMeta: c.year || c.depth,
+      title: c.title,
+      desc: c.summary,
+      status: st,
+      onclick: clickExpr,
+      statusButtons: [
+        { val: 'sicher', label: 'Sicher ✅', onclick: `setConceptStatus('${c.id}','sicher')` },
+        { val: 'unsicher', label: 'Unsicher ⚠️', onclick: `setConceptStatus('${c.id}','unsicher')` },
+        { val: 'wiederholen', label: 'Wdh. 🔁', onclick: `setConceptStatus('${c.id}','wiederholen')` }
+      ]
+    });
+  }
+  return '';
 }
 
 function renderOverview() {
@@ -2864,20 +3030,9 @@ function renderOverview() {
 
   const showRadial = freudOvLayout === 'radial' && !q && flt === 'alle';
 
-  wrap.innerHTML = `
-    <div class="panel" style="display:flex;flex-direction:column;gap:12px;margin-bottom:14px;">
-      <input type="text" id="ov-search" value="${esc(freudOvSearch)}" placeholder="🔍 Alle ${CONCEPTS.length} Konzepte durchsuchen (Begriff, Autor:in, Theorie, Jahr)..." style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid #cbd5e1;font-size:0.88rem;" />
-      <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
-        ${[['alle','Alle'],['offen','Offen'],['sicher','Sicher ✅'],['unsicher','Unsicher ⚠️'],['wiederholen','Wdh. 🔁']].map(([k,l]) => `
-          <button type="button" data-fov-flt="${k}" style="padding:7px 13px;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid ${flt===k?'#005a9c':'#e2e8f0'};background:${flt===k?'#005a9c':'#f8fafc'};color:${flt===k?'#ffffff':'#475569'};">${l}</button>
-        `).join('')}
-        <button type="button" id="fov-layout-btn" style="padding:7px 13px;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid #99f6e4;background:#f0fdfa;color:#115e59;">
-          ${freudOvLayout === 'radial' ? '⊞ Kachel-Ansicht' : '🕸️ Radial-Mindmap'}
-        </button>
-      </div>
-    </div>
-
-    ${showRadial ? `
+  let contentHtml = '';
+  if (showRadial) {
+    contentHtml = `
       <div class="panel">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
           <span style="font-size:0.8rem;color:#64748b;">Klicke auf einen Bereich oder Knoten zum Fixieren (erneuter Klick oder Zentrum hebt Auswahl auf) · Hovern zeigt eine Vorschau.</span>
@@ -2890,62 +3045,84 @@ function renderOverview() {
         <svg id="mindmap-svg" data-zhaw-mindmap="1" viewBox="0 0 1120 680" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;margin:0 auto;" onmouseleave="freudMmHoverClearNow()" onclick="if(event.target===this)freudMmReset()"></svg>
       </div>
       <div id="mindmap-detail" style="display:none;margin-top:14px;"></div>
-    ` : (() => {
-      const ovOpen = window.__freudOvOpenBlocks || (window.__freudOvOpenBlocks = new Set());
-      const forceOpen = Boolean(q || flt !== 'alle');
-      const blkSections = BLOCKS.map(b => {
-        const items = filtered.filter(c => c.block === b.id);
-        if (items.length === 0) return '';
-        const isOpen = forceOpen || ovOpen.has(b.id);
-        const sicherCnt = items.filter(c => state.statuses[c.id] === 'sicher').length;
-        return `
-          <div style="border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;background:#ffffff;">
-            <button type="button" data-fovblk="${b.id}" style="width:100%;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;border:none;background:${isOpen ? '#f0f7ff' : '#f8fafc'};">
-              <span style="display:flex;align-items:center;gap:8px;min-width:0;">
-                <span class="b-tag b${b.id}-bg">B${b.id}</span>
-                <span style="font-size:0.88rem;font-weight:800;color:#0f172a;">${esc(b.name || b.short)}</span>
-              </span>
-              <span style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                <span style="padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:700;background:#ffffff;color:#334155;border:1px solid #e2e8f0;">${sicherCnt}/${items.length} sicher</span>
-                <span style="font-size:0.75rem;font-weight:700;color:#64748b;">${isOpen ? '▲' : '▼'}</span>
-              </span>
-            </button>
-            ${isOpen ? `
-              <div style="padding:12px;border-top:1px solid #f1f5f9;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 320px),1fr));gap:12px;">
-                ${items.map(c => renderFreudCard(c, false)).join('')}
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-      return `
-      <div class="panel">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-          <div>
-            <h3 style="margin:0;font-size:0.95rem;color:#0f172a;">Konzepte (${filtered.length} von ${CONCEPTS.length})</h3>
-            <span style="font-size:0.78rem;color:#94a3b8;">Status wird automatisch gespeichert</span>
-          </div>
-          ${filtered.length > 0 ? `
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" id="fov-open-all" class="btn btn-sm">Alles ausklappen</button>
-              <button type="button" id="fov-close-all" class="btn btn-sm">Alles einklappen</button>
-            </div>
-          ` : ''}
-        </div>
-        ${filtered.length === 0 ? `<p style="text-align:center;color:#94a3b8;padding:24px 0;font-size:0.88rem;">Keine Treffer für diesen Filter.</p>` : `
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            ${blkSections}
-          </div>
-        `}
-      </div>
     `;
-    })()}
+  } else if (freudStudioConceptId) {
+    const sel = CONCEPTS.find(x => x.id === freudStudioConceptId);
+    if (sel) {
+      contentHtml = renderFreudStudioHtml(sel, { mode: 'grid', isPreview: false });
+    }
+  }
+
+  if (!showRadial && !contentHtml) {
+    const filteredSet = new Set(filtered.map(c => c.id));
+    const isFiltering = Boolean(q || flt !== 'alle');
+    const groups = BLOCKS.map((b, idx) => {
+      const allBlockItems = CONCEPTS.filter(c => c.block === b.id);
+      const blockHit = Boolean(q && flt === 'alle' && (b.title + ' ' + b.short).toLowerCase().includes(q));
+      const visItems = isFiltering
+        ? (blockHit ? allBlockItems : allBlockItems.filter(c => filteredSet.has(c.id)))
+        : allBlockItems;
+      if (isFiltering && !visItems.length) return null;
+      return {
+        id: 'freud_blk_' + b.id,
+        title: b.title || b.short,
+        meta: `${allBlockItems.length} Konzepte`,
+        color: b.color,
+        bg: b.bg,
+        bd: b.bd,
+        openByDefault: idx === 0,
+        totalCount: allBlockItems.length,
+        doneCount: allBlockItems.filter(c => state.statuses[c.id] === 'sicher').length,
+        items: visItems.map(c => ({
+          title: c.title,
+          rightTag: c.year || c.depth || '',
+          badgesHtml: c.author ? `<span class="zhaw-ov-card-tag">${esc(c.author)}</span>` : '',
+          desc: c.summary,
+          catLabel: `B${b.id} · ${b.short}`,
+          status: state.statuses[c.id] || 'offen',
+          onclick: `openFreudStudio(${b.id},'${c.id}')`,
+          statusButtons: [
+            { val: 'sicher', label: 'Sicher ✅', onclick: `setConceptStatus('${c.id}','sicher')` },
+            { val: 'unsicher', label: 'Unsicher ⚠️', onclick: `setConceptStatus('${c.id}','unsicher')` },
+            { val: 'wiederholen', label: 'Wdh. 🔁', onclick: `setConceptStatus('${c.id}','wiederholen')` }
+          ]
+        }))
+      };
+    }).filter(Boolean);
+
+    contentHtml = window.zhawConceptStudio
+      ? window.zhawConceptStudio.renderAccordionBoard({
+          boardId: 'freuddle_ov_board',
+          heading: `Konzepte (${filtered.length} von ${CONCEPTS.length})`,
+          subtitle: 'Status wird automatisch gespeichert · Konzept anklicken für Detailansicht & Mini-Check',
+          columns: 3,
+          autoOpen: isFiltering,
+          emptyText: 'Keine passenden Konzepte oder Kacheln für diesen Filter.',
+          groups
+        })
+      : '';
+  }
+
+  wrap.innerHTML = `
+    <div class="panel" style="display:flex;flex-direction:column;gap:12px;margin-bottom:14px;">
+      <input type="text" id="ov-search" value="${esc(freudOvSearch)}" placeholder="🔍 Alle ${CONCEPTS.length} Konzepte durchsuchen (Begriff, Autor:in, Theorie, Jahr)..." style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid #cbd5e1;font-size:0.88rem;" />
+      <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
+        ${[['alle','Alle'],['offen','Offen'],['sicher','Sicher ✅'],['unsicher','Unsicher ⚠️'],['wiederholen','Wdh. 🔁']].map(([k,l]) => `
+          <button type="button" data-fov-flt="${k}" style="padding:7px 13px;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid ${flt===k?'#005a9c':'#e2e8f0'};background:${flt===k?'#005a9c':'#f8fafc'};color:${flt===k?'#ffffff':'#475569'};">${l}</button>
+        `).join('')}
+        <button type="button" id="fov-layout-btn" style="padding:7px 13px;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid #99f6e4;background:#f0fdfa;color:#115e59;">
+          ${freudOvLayout === 'radial' ? '⊞ Kachel-Ansicht' : '🕸️ Radial-Mindmap'}
+        </button>
+      </div>
+    </div>
+    ${contentHtml}
   `;
 
   const inp = document.getElementById('ov-search');
   if (inp) {
     inp.oninput = e => {
       freudOvSearch = e.target.value;
+      freudStudioConceptId = null;
       renderOverview();
       const x = document.getElementById('ov-search');
       if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); }
@@ -2953,29 +3130,15 @@ function renderOverview() {
   }
   wrap.querySelectorAll('[data-fov-flt]').forEach(b => b.onclick = () => {
     freudOvFilter = b.dataset.fovFlt;
+    freudStudioConceptId = null;
     renderOverview();
   });
   const lb = document.getElementById('fov-layout-btn');
   if (lb) lb.onclick = () => {
     freudOvLayout = freudOvLayout === 'radial' ? 'grid' : 'radial';
+    freudStudioConceptId = null;
     renderOverview();
   };
-  const fovOpen = document.getElementById('fov-open-all');
-  if (fovOpen) fovOpen.onclick = () => {
-    window.__freudOvOpenBlocks = new Set(BLOCKS.map(b => b.id));
-    renderOverview();
-  };
-  const fovClose = document.getElementById('fov-close-all');
-  if (fovClose) fovClose.onclick = () => {
-    window.__freudOvOpenBlocks = new Set();
-    renderOverview();
-  };
-  wrap.querySelectorAll('[data-fovblk]').forEach(btn => btn.onclick = () => {
-    const bid = Number(btn.dataset.fovblk);
-    const ovOpen = window.__freudOvOpenBlocks || (window.__freudOvOpenBlocks = new Set());
-    if (ovOpen.has(bid)) ovOpen.delete(bid); else ovOpen.add(bid);
-    renderOverview();
-  });
 
   if (showRadial) {
     renderMindmap();
@@ -3257,18 +3420,21 @@ function renderMindmapBelow() {
   const b = BLOCKS.find(x => x.id === effBlock);
   const items = CONCEPTS.filter(c => c.block === effBlock);
   if (!b) return;
-  const previewBadge = isPreview ? `<span style="font-size:0.72rem;font-weight:700;padding:2px 9px;border-radius:999px;background:#e0f2fe;color:#075985;border:1px solid #bae6fd;">👁️ Vorschau · Klick zum Fixieren</span>` : '';
+  const previewNote = isPreview ? `<span class="zhaw-studio-preview-note">Vorschau · Klick zum Fixieren</span>` : '';
   el.innerHTML = `
-    <div class="panel" style="border-top:4px solid ${b.color};">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <h3 style="margin:0;font-size:1rem;color:${b.color};">${esc(b.title)}</h3>
-          ${previewBadge}
+    <div class="panel" style="border-top:3.5px solid ${b.color};">
+      <div class="zhaw-ov-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3 class="zhaw-ov-title" style="color:${b.color};">${esc(b.title)}</h3>
+            ${previewNote}
+          </div>
+          <div class="zhaw-ov-sub">${items.length} Konzepte · Klicke auf eine Karte für das 3-Säulen-Modell &amp; Mini-Check</div>
         </div>
-        <span style="font-size:0.78rem;color:#94a3b8;">${items.length} Konzepte · Klicke auf einen Knoten zum Fixieren</span>
+        ${items.length ? `<button type="button" class="btn btn-sm" onclick="selectMMConcept('${items[0].id}',${b.id})">Studio öffnen →</button>` : ''}
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 320px),1fr));gap:12px;">
-        ${items.map(c => renderFreudCard(c, true)).join('')}
+      <div class="zhaw-concept-grid">
+        ${items.map(c => renderFreudCard(c, true, false)).join('')}
       </div>
     </div>
   `;
@@ -3280,43 +3446,7 @@ function renderMindmapDetail(cid, isPreview) {
   if (!cid) { renderMindmapBelow(); return; }
   el.style.display = '';
   const c = CONCEPTS.find(x => x.id === cid) || CONCEPTS[0];
-  const b = BLOCKS.find(x => x.id === c.block) || BLOCKS[0];
-  const st = state.statuses[c.id] || 'offen';
-  const previewBadge = isPreview ? `<span style="font-size:0.72rem;font-weight:700;padding:2px 9px;border-radius:999px;background:#e0f2fe;color:#075985;border:1px solid #bae6fd;">👁️ Vorschau · Klick zum Fixieren</span>` : '';
-
-  el.innerHTML = `
-    <div class="panel" style="border:2px ${isPreview ? 'dashed' : 'solid'} ${b.color};">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:0.76rem;font-weight:800;padding:3px 10px;border-radius:999px;background:${b.bg};color:${b.color};">${esc(b.title)}</span>
-          ${previewBadge}
-          <button type="button" class="btn btn-sm" onclick="pinMMBlock(${c.block})">← Alle in ${esc(b.short)}</button>
-        </div>
-        <span style="font-size:0.78rem;color:#64748b;font-weight:700;">${esc(c.year)}</span>
-      </div>
-      <h3 style="margin:0 0 6px;color:#0f172a;font-size:1.12rem;">${esc(c.title)}</h3>
-      <div class="concept-meta" style="margin-bottom:10px;">
-        <span class="meta-chip">${esc(c.author)}</span>
-        <span class="meta-chip">${esc(c.depth)}</span>
-        <span class="meta-chip">${esc(c.source)}</span>
-      </div>
-      <div style="background:${b.bg};border:1px solid ${b.bd};border-radius:11px;padding:12px 14px;margin-bottom:12px;">
-        <p style="font-size:0.88rem;color:#1e293b;margin:0 0 10px;line-height:1.55;">${esc(c.summary)}</p>
-        <div class="concept-tri" style="margin:0;">
-          <div><strong>Modell der Psyche:</strong> ${esc(c.psycheModel)}</div>
-          <div><strong>Krankheitsmodell:</strong> ${esc(c.illnessModel)}</div>
-          <div><strong>Behandlungstechnik:</strong> ${esc(c.technique)}</div>
-        </div>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;border-top:1px solid #e2e8f0;">
-        <span style="font-size:0.76rem;font-weight:700;color:#64748b;">Selbstcheck-Status:</span>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          ${[['sicher','Sicher ✅','#16a34a'],['unsicher','Unsicher ⚠️','#d97706'],['wiederholen','Wdh. 🔁','#dc2626']].map(([v,l,col]) =>
-            `<button type="button" onclick="setConceptStatus('${c.id}','${v}')" style="padding:5px 10px;border-radius:9px;font-size:0.74rem;font-weight:700;border:1px solid ${st===v?col:'#cbd5e1'};background:${st===v?col:'#ffffff'};color:${st===v?'#ffffff':'#475569'};cursor:pointer;">${l}</button>`).join('')}
-        </div>
-      </div>
-    </div>
-  `;
+  el.innerHTML = renderFreudStudioHtml(c, { mode: 'radial', isPreview });
 }
 
 // ==================== TAB 1C: KONZEPT-CHECK (SPACED REPETITION) ====================

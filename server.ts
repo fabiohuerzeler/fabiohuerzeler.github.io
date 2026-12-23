@@ -33,6 +33,15 @@ function getExamServices(): Promise<ExamServices> {
   return examServicesPromise;
 }
 
+type AdminSourcesService = typeof import('./server/adminSourcesService.ts');
+let adminSourcesPromise: Promise<AdminSourcesService> | null = null;
+function getAdminSourcesService(): Promise<AdminSourcesService> {
+  if (!adminSourcesPromise) {
+    adminSourcesPromise = import('./server/adminSourcesService.ts');
+  }
+  return adminSourcesPromise;
+}
+
 function formatUpstreamError(err: unknown): { status: number; message: string } {
   const obj = typeof err === 'object' && err !== null ? (err as Record<string, unknown>) : {};
   const rawStatus = Number(obj.statusCode || obj.status || 0);
@@ -68,6 +77,72 @@ function formatUpstreamError(err: unknown): { status: number; message: string } 
 
 async function startServer() {
   const app = express();
+
+  // Defense-in-depth: never serve private admin source storage over any static or Vite route
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    let decoded = req.path;
+    try {
+      decoded = decodeURIComponent(req.path);
+    } catch {
+      // Keep raw path
+    }
+    if (decoded.toLowerCase().includes('.private-admin-sources')) {
+      res.status(404).end();
+      return;
+    }
+    next();
+  });
+
+  // Strictly Admin-only Originalquellen text-index sync routes (verified via Firebase ID token)
+  const adminJsonParser = express.json({ limit: '6mb' });
+
+  app.get('/api/admin/sources', async (req: Request, res: Response) => {
+    try {
+      const svc = await getAdminSourcesService();
+      const authResult = await svc.verifyAdminFirebaseToken(req.headers.authorization);
+      if (!authResult.ok) {
+        res.status(authResult.status).json({ error: authResult.error });
+        return;
+      }
+      const items = svc.listAdminSources();
+      res.json({ items });
+    } catch {
+      res.status(500).json({ error: 'Admin-Quellenstatus konnte nicht geladen werden.' });
+    }
+  });
+
+  app.post('/api/admin/sources/upsert', adminJsonParser, async (req: Request, res: Response) => {
+    try {
+      const svc = await getAdminSourcesService();
+      const authResult = await svc.verifyAdminFirebaseToken(req.headers.authorization);
+      if (!authResult.ok) {
+        res.status(authResult.status).json({ error: authResult.error });
+        return;
+      }
+      const meta = svc.upsertAdminSource(req.body);
+      res.json({ ok: true, item: meta });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Quelle konnte nicht synchronisiert werden.';
+      res.status(400).json({ error: msg });
+    }
+  });
+
+  app.delete('/api/admin/sources/:moduleId/:sourceId', async (req: Request, res: Response) => {
+    try {
+      const svc = await getAdminSourcesService();
+      const authResult = await svc.verifyAdminFirebaseToken(req.headers.authorization);
+      if (!authResult.ok) {
+        res.status(authResult.status).json({ error: authResult.error });
+        return;
+      }
+      const deleted = svc.deleteAdminSource(req.params.moduleId, req.params.sourceId);
+      res.json({ ok: true, deleted });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Quelle konnte nicht entfernt werden.';
+      res.status(400).json({ error: msg });
+    }
+  });
+
   app.use(express.json({ limit: '256kb' }));
 
   app.get('/api/health', (_req: Request, res: Response) => {

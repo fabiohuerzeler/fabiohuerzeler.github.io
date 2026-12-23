@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=21" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=26" data-module="icddle"></script>
   <script src="/modules/icddle/lab60-data.js?v=2"></script>
   <script src="/modules/icddle/exam61-data.js"></script>
   <script src="/modules/icddle/data/icd10-full-f00-f19.js"></script>
@@ -1553,7 +1553,7 @@
   function defS() {
     return {
       tab:"mindmap", streak:0, st:{},
-      mmSub:"ov", mmLay:"rad", mmGrp:"demenz", mmSel:58, mmQ:"", mmB:"all", mmL:"all", mmS:"all",
+      mmSub:"ov", mmLay:"list", mmLayV3:true, mmGrp:"demenz", mmSel:58, mmQ:"", mmB:"all", mmL:"all", mmS:"all",
       ck:{ blk:"all", dir:"fwd", q:[], i:0, r:1, inp:"", done:false, auto:null, tip:false },
       // TAB 2: MATRIX-TRAINER (4 Modi)
       mxSub:"easy",
@@ -1582,7 +1582,7 @@
       if (r) {
         const p = JSON.parse(r);
         S = { ...defS(), ...p };
-        if (!p.mmLayV2) { S.mmLay = "rad"; S.mmLayV2 = true; }
+        if (!p.mmLayV3) { S.mmLay = "list"; S.mmLayV3 = true; }
         ["ck","mxE","mxM","mxH","ft","ts","mc"].forEach(k => S[k] = { ...defS()[k], ...(p[k]||{}) });
         // Einmalige Migration von 60 -> 61 Diagnosen (F21 Schizotype Störung nahtlos ergänzen, ohne Fortschritt zu verlieren)
         if (!p.v61Migrated) {
@@ -1720,61 +1720,172 @@
       </g>`;
     }
 
-    function renderIcdCard(item) {
-      const g = GMAP[item.groupId], st = S.st[item.id] || "offen";
-      const isSel = ICD_MM.activeItem === item.id;
-      return `
-        <div style="background:${g.bg};border:1px solid ${isSel ? "#005A9C" : g.bd};border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;${isSel ? "box-shadow:0 0 0 2px rgba(0,90,156,0.22);" : ""}">
-          <div style="cursor:pointer;" onclick="icdMmSelectLeaf('${g.id}',${item.id})">
-            <div class="bet" style="gap:8px;align-items:flex-start;">
-              <span class="bld" style="font-size:0.86rem;color:#0F172A;">${item.code} · ${item.name}</span>
-              <div class="row" style="gap:4px;flex-shrink:0;">${lbdg(item.level)}<span class="bdg b-tm">⏱️ ${item.time}</span></div>
-            </div>
-            <p class="tx-xs mt2" style="color:#334155;line-height:1.5;">${item.summary}</p>
-          </div>
-          <div class="bet" style="padding-top:8px;border-top:1px solid rgba(15,23,42,0.07);gap:8px;">
-            <span style="font-size:0.72rem;font-weight:700;color:${g.color};">${g.code} · ${g.short} (B${g.block})</span>
-            <div class="row" style="gap:4px;">
-              ${[["sicher","Sicher ✅","#16A34A"],["unsicher","Unsicher ⚠️","#D97706"],["wiederholen","Wdh. 🔁","#DC2626"]].map(([v,l,c]) =>
-                `<button type="button" onclick="event.stopPropagation();icdMmSetSt(${item.id},'${v}')" style="padding:4px 8px;border-radius:8px;font-size:0.7rem;font-weight:700;border:1px solid ${st===v?c:"#CBD5E1"};background:${st===v?c:"rgba(255,255,255,0.85)"};color:${st===v?"#FFFFFF":"#475569"};cursor:pointer;">${l}</button>`).join("")}
-            </div>
-          </div>
-        </div>
-      `;
+    function openIcdStudio(groupId, itemId) {
+      const grpItems = ITEMS.filter(d => d.groupId === groupId).sort((a, b) => labCompareCodes(a.code, b.code));
+      const target = itemId != null ? IMAP[itemId] : grpItems[0];
+      if (!target) return;
+      S.mmLay = "list";
+      window.__icdStudioItemId = target.id;
+      rT1Ov();
+      if (window.zhawConceptStudio && window.zhawConceptStudio.scrollToStudioTop) {
+        window.zhawConceptStudio.scrollToStudioTop();
+      }
+    }
+    window.openIcdStudio = openIcdStudio;
+
+    function closeIcdStudio() {
+      window.__icdStudioItemId = null;
+      rT1Ov();
+    }
+    window.closeIcdStudio = closeIcdStudio;
+
+    function getIcdStudioQuestions(item) {
+      const studio = window.zhawConceptStudio;
+      if (!studio) return [];
+      const sameGrp = ITEMS.filter(d => d.groupId === item.groupId);
+      const matched = [];
+      if (Array.isArray(DUELS)) {
+        const direct = DUELS.find(du => du.a === item.code);
+        if (direct && Array.isArray(direct.o)) {
+          const optLabels = direct.o.map(code => {
+            const x = CMAP[code];
+            return x ? `${x.code} · ${x.name}` : code;
+          });
+          const cIdx = direct.o.indexOf(direct.a);
+          if (cIdx >= 0) {
+            matched.push({
+              id: "icd_duel_" + item.id,
+              badge: "Differentialdiagnostik-Duell",
+              prompt: "Welche ICD-10-Diagnose trifft auf diese klinische Vignette am ehesten zu?",
+              quote: direct.q,
+              options: optLabels,
+              correctIndex: cIdx,
+              hint: `Prüfe Zeitkriterium (${item.time}) und Leitsymptome.`,
+              explanation: direct.w
+            });
+          }
+        }
+      }
+      // Balanced ICD-11 comparison question when ICD-11 change text is substantial
+      if (item.icd11 && item.icd11.length >= 24) {
+        const target11 = studio.clipSentence(item.icd11, 132);
+        const pool11 = ITEMS
+          .filter(x => x.id !== item.id && x.icd11 && x.icd11.length >= 20)
+          .map(x => studio.clipSentence(x.icd11, 132));
+        const d11 = studio.pickBalancedDistractors(target11, pool11, 2);
+        if (d11.length === 2 && studio.isLengthBalanced([target11, d11[0], d11[1]], 0)) {
+          matched.push({
+            id: "icd11_" + item.id,
+            badge: "ICD-10 → ICD-11 Wandel",
+            prompt: `Welche Änderung gilt beim Übergang zur ICD-11 für ${item.code} (${item.name})?`,
+            options: [target11, d11[0], d11[1]],
+            correctIndex: 0,
+            hint: "Vergleiche Strukturwandel, neue Kapitel/Codes und veränderte Zeit- oder Subtypkriterien.",
+            explanation: `${item.code} → ICD-11: ${item.icd11}`
+          });
+        }
+      }
+      return studio.buildQuestionsForConcept({
+        concept: item,
+        allItems: ITEMS,
+        sameBlockItems: sameGrp,
+        matchedQuestions: matched,
+        getName: x => `${x.code} · ${x.name}`,
+        getDef: x => x.summary,
+        getExample: () => ""
+      });
     }
 
-    function renderIcdSingleCard(item, isPreview) {
+    function renderIcdCard(item, fromGrid) {
       const g = GMAP[item.groupId], st = S.st[item.id] || "offen";
-      const previewBadge = isPreview ? `<span style="font-size:0.72rem;font-weight:700;padding:2px 9px;border-radius:999px;background:#E0F2FE;color:#075985;border:1px solid #BAE6FD;">👁️ Vorschau · Klick zum Fixieren</span>` : "";
-      return `
-        <div class="card" style="border:2px ${isPreview ? "dashed" : "solid"} ${g.color};">
-          <div class="bet mb2">
-            <div class="row">
-              <span class="bdg" style="background:${g.bg};color:${g.color};">${g.code} · ${g.name} (Block ${item.block})</span>
-              ${lbdg(item.level)}
-              ${previewBadge}
-              <button type="button" class="btn btn-sm" onclick="icdMmPinGrp('${g.id}')">← Alle in ${g.short}</button>
-            </div>
-            <span class="bdg b-tm">⏱️ ${item.time}</span>
-          </div>
-          <h2 class="bld mb3" style="font-size:1.12rem;color:#0F172A;">${item.code} – ${item.name}</h2>
-          <div style="background:${g.bg};border:1px solid ${g.bd};border-radius:11px;padding:12px;margin-bottom:10px;">
-            <div class="tx-xs bld" style="color:${g.color};text-transform:uppercase;">ICD-10 Kriterien / Erscheinungsbild</div>
-            <p class="tx-sm mt2" style="color:#1E293B;">${item.summary}</p>
-          </div>
-          <div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:11px;padding:12px;margin-bottom:14px;">
-            <div class="tx-xs bld" style="color:#3730A3;text-transform:uppercase;">🔄 Änderungen in der ICD-11</div>
-            <p class="tx-sm mt2" style="color:#1E1B4B;">${item.icd11}</p>
-          </div>
-          <div class="bet" style="padding-top:10px;border-top:1px solid var(--bd);">
-            <span class="tx-xs bld mut">Selbstcheck-Status:</span>
-            <div class="row" style="gap:5px;">
-              ${[["sicher","Sicher ✅","#16A34A"],["unsicher","Unsicher ⚠️","#D97706"],["wiederholen","Wdh. 🔁","#DC2626"]].map(([v,l,c]) =>
-                `<button type="button" onclick="icdMmSetSt(${item.id},'${v}')" style="padding:5px 10px;border-radius:9px;font-size:0.74rem;font-weight:700;border:1px solid ${st===v?c:"#CBD5E1"};background:${st===v?c:"#FFFFFF"};color:${st===v?"#FFFFFF":"#475569"};cursor:pointer;">${l}</button>`).join("")}
-            </div>
-          </div>
-        </div>
-      `;
+      const isSel = ICD_MM.activeItem === item.id;
+      const clickExpr = fromGrid
+        ? `openIcdStudio('${g.id}',${item.id})`
+        : `icdMmSelectLeaf('${g.id}',${item.id})`;
+      if (window.zhawConceptStudio) {
+        return window.zhawConceptStudio.renderConceptCard({
+          color: g.color,
+          bg: g.bg,
+          bd: g.bd,
+          selected: isSel,
+          kicker: `${item.code} · ${g.short}`,
+          rightBadgeHtml: `<span class="bdg b-tm" style="font-size:0.68rem;">⏱️ ${icdEsc(item.time)}</span>`,
+          title: `${item.code} – ${item.name}`,
+          desc: item.summary,
+          status: st,
+          onclick: clickExpr,
+          statusButtons: [
+            { val: "sicher", label: "Sicher ✅", onclick: `icdMmSetSt(${item.id},'sicher')` },
+            { val: "unsicher", label: "Unsicher ⚠️", onclick: `icdMmSetSt(${item.id},'unsicher')` },
+            { val: "wiederholen", label: "Wdh. 🔁", onclick: `icdMmSetSt(${item.id},'wiederholen')` }
+          ]
+        });
+      }
+      return "";
+    }
+
+    function renderIcdSingleCard(item, isPreview, mode) {
+      const studio = window.zhawConceptStudio;
+      const g = GMAP[item.groupId], st = S.st[item.id] || "offen";
+      const grpItems = ITEMS.filter(d => d.groupId === item.groupId).sort((a, b) => labCompareCodes(a.code, b.code));
+      const isRadial = mode !== "grid";
+
+      const blockItems = grpItems.map(d => ({
+        id: d.id,
+        tabLabel: `${d.code} · ${d.name}`,
+        fullTitle: `${d.code} – ${d.name}`,
+        status: S.st[d.id] || "offen",
+        onclick: isRadial
+          ? `icdMmSelectLeaf('${g.id}',${d.id})`
+          : `openIcdStudio('${g.id}',${d.id})`
+      }));
+
+      const tiles = [
+        { label: "⏱️ Zeitkriterium", text: item.time || "Kein festes Zeitkriterium", tone: "amber" },
+        { label: "🔄 Änderungen in der ICD-11", text: item.icd11 || "Siehe Vorlesungsfolien", tone: "indigo" }
+      ];
+
+      const examples = [];
+      if (item.quote) {
+        examples.push({ title: "Klinisches Fall- & Zitatbeispiel anzeigen", text: item.quote });
+      }
+      const matchDuel = Array.isArray(DUELS) ? DUELS.find(du => du.a === item.code) : null;
+      if (matchDuel && matchDuel.q) {
+        examples.push({
+          title: "Differentialdiagnostik-Vignette anzeigen (" + matchDuel.p + ")",
+          text: matchDuel.q + (matchDuel.w ? " — Einordnung: " + matchDuel.w : "")
+        });
+      }
+
+      return studio.renderStudio({
+        quizKey: "icd_" + item.id,
+        activeId: item.id,
+        blockTitle: `${g.code} · ${g.name}`,
+        source: `KP1 Block ${item.block}`,
+        color: g.color,
+        bg: g.bg,
+        bd: g.bd,
+        isPreview: Boolean(isPreview),
+        backLabel: isRadial ? `← Alle in ${g.short}` : "← Zurück zur Übersicht",
+        backOnclick: isRadial ? `icdMmPinGrp('${g.id}')` : "closeIcdStudio()",
+        blockItems,
+        kicker: item.code,
+        metaItems: [`Block ${item.block}`, item.level === "kriterien" ? "Volle Kriterien" : "Nur Erscheinungsbild / Logik"],
+        title: `${item.code} – ${item.name}`,
+        leadLabel: "ICD-10 Kriterien & Erscheinungsbild",
+        lead: item.summary,
+        tiles,
+        points: [],
+        keywords: item.kw || [],
+        examples,
+        status: st,
+        statusButtons: [
+          { val: "sicher", label: "Sicher ✅", onclick: `icdMmSetSt(${item.id},'sicher')` },
+          { val: "unsicher", label: "Unsicher ⚠️", onclick: `icdMmSetSt(${item.id},'unsicher')` },
+          { val: "wiederholen", label: "Wdh. 🔁", onclick: `icdMmSetSt(${item.id},'wiederholen')` }
+        ],
+        questions: getIcdStudioQuestions(item)
+      });
     }
 
     function renderIcdRadBelowHtml() {
@@ -1782,23 +1893,26 @@
       if (!effGrp) return "";
       if (effItem != null) {
         const it = IMAP[effItem];
-        if (it) return renderIcdSingleCard(it, isPreview);
+        if (it) return renderIcdSingleCard(it, isPreview, "radial");
       }
       const g = GMAP[effGrp];
       const grpItems = ITEMS.filter(d => d.groupId === effGrp).sort((a, b) => labCompareCodes(a.code, b.code));
       if (!g) return "";
-      const previewBadge = isPreview ? `<span style="font-size:0.72rem;font-weight:700;padding:2px 9px;border-radius:999px;background:#E0F2FE;color:#075985;border:1px solid #BAE6FD;">👁️ Vorschau · Klick zum Fixieren</span>` : "";
+      const previewNote = isPreview ? `<span class="zhaw-studio-preview-note">Vorschau · Klick zum Fixieren</span>` : "";
       return `
-        <div class="card" style="border-top:4px solid ${g.color};">
-          <div class="bet mb2">
-            <div class="row" style="gap:8px;">
-              <h3 class="bld" style="font-size:1rem;color:${g.color};">${g.code} · ${g.name} (Block ${g.block})</h3>
-              ${previewBadge}
+        <div class="card" style="border-top:3.5px solid ${g.color};">
+          <div class="zhaw-ov-head">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h3 class="zhaw-ov-title" style="color:${g.color};">${g.code} · ${g.name} (Block ${g.block})</h3>
+                ${previewNote}
+              </div>
+              <div class="zhaw-ov-sub">${grpItems.length} Diagnosen · nach Code sortiert · Klicke auf eine Karte für ICD-11, Beispiel &amp; Mini-Check</div>
             </div>
-            <span class="tx-xs mut">${grpItems.length} Einträge · nach Code sortiert · Klicke auf einen Knoten zum Fixieren</span>
+            ${grpItems.length ? `<button type="button" class="btn btn-sm" onclick="icdMmSelectLeaf('${g.id}',${grpItems[0].id})">Studio öffnen →</button>` : ""}
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 320px),1fr));gap:12px;margin-top:10px;">
-            ${grpItems.map(renderIcdCard).join("")}
+          <div class="zhaw-concept-grid">
+            ${grpItems.map(it => renderIcdCard(it, false)).join("")}
           </div>
         </div>
       `;
@@ -2046,71 +2160,68 @@
         </div>
         <div id="icd-mm-below">${renderIcdRadBelowHtml()}</div>
       ` : (() => {
-        const ovOpen = window.__icdOvOpenGroups || (window.__icdOvOpenGroups = new Set());
-        const forceOpen = Boolean(q || S.mmS !== "all");
+        if (window.__icdStudioItemId != null) {
+          const sel = IMAP[window.__icdStudioItemId];
+          if (sel) return renderIcdSingleCard(sel, false, "grid");
+        }
+        const filteredSet = new Set(filtered.map(d => d.id));
+        const isFiltering = Boolean(q || S.mmS !== "all");
         const sortedGroups = [...GROUPS].sort((a, b) => labCompareCodes(a.code, b.code));
-        const grpSections = sortedGroups.map(g => {
-          const items = filtered.filter(d => d.groupId === g.id);
-          if (!items.length) return "";
-          const isOpen = forceOpen || ovOpen.has(g.id);
-          const sicherCnt = items.filter(d => S.st[d.id] === "sicher").length;
-          return `
-            <div style="border:1px solid #E2E8F0;border-radius:14px;overflow:hidden;background:#FFFFFF;">
-              <button type="button" data-icdovgrp="${g.id}" style="width:100%;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;border:none;background:${isOpen ? g.bg : "#F8FAFC"};">
-                <span style="display:flex;align-items:center;gap:9px;min-width:0;">
-                  <span style="width:10px;height:10px;border-radius:999px;background:${g.color};flex-shrink:0;"></span>
-                  <span class="bld" style="font-size:0.88rem;color:#0F172A;">${icdEsc(g.code)} · ${icdEsc(g.name)}</span>
-                </span>
-                <span class="row" style="gap:8px;flex-shrink:0;">
-                  <span style="padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:700;background:#FFFFFF;color:#334155;border:1px solid #E2E8F0;">${sicherCnt}/${items.length} sicher</span>
-                  <span style="font-size:0.75rem;font-weight:700;color:#64748B;">${isOpen ? "▲" : "▼"}</span>
-                </span>
-              </button>
-              ${isOpen ? `
-                <div style="padding:12px;border-top:1px solid #F1F5F9;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 320px),1fr));gap:12px;">
-                  ${items.map(renderIcdCard).join("")}
-                </div>
-              ` : ""}
-            </div>
-          `;
-        }).join("");
-        return `
-        <div class="card">
-          <div class="bet mb3" style="flex-wrap:wrap;gap:8px;">
-            <div>
-              <h3 class="bld" style="font-size:0.94rem;color:#0F172A;">ICD-10 Einträge (${filtered.length} von ${ITEMS.length}) · nach Code sortiert</h3>
-              <span class="tx-xs mut">Status wird automatisch gespeichert</span>
-            </div>
-            ${filtered.length ? `
-              <div class="row" style="gap:6px;">
-                <button type="button" id="icd-ov-open-all" class="btn btn-sm">Alles ausklappen</button>
-                <button type="button" id="icd-ov-close-all" class="btn btn-sm">Alles einklappen</button>
-              </div>
-            ` : ""}
-          </div>
-          ${!filtered.length ? `<p class="tx-sm mut" style="text-align:center;padding:24px;">Keine Treffer für diesen Filter.</p>` : `
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              ${grpSections}
-            </div>
-          `}
-        </div>
-      `;
+        const groups = sortedGroups.map((g, idx) => {
+          const allGrpItems = ITEMS.filter(d => d.groupId === g.id).sort((a, b) => labCompareCodes(a.code, b.code));
+          const grpHit = Boolean(q && S.mmS === "all" && (g.name + " " + g.code + " " + g.short).toLowerCase().includes(q));
+          const visItems = isFiltering
+            ? (grpHit ? allGrpItems : allGrpItems.filter(d => filteredSet.has(d.id)))
+            : allGrpItems;
+          if (isFiltering && !visItems.length) return null;
+          return {
+            id: "icd_grp_" + g.id,
+            title: `${g.code} · ${g.name}`,
+            color: g.color,
+            bg: g.bg,
+            bd: g.bd,
+            openByDefault: idx === 0,
+            totalCount: allGrpItems.length,
+            doneCount: allGrpItems.filter(d => S.st[d.id] === "sicher").length,
+            items: visItems.map(d => {
+              const lvlBadge = lbdg(d.level);
+              const tmBadge = d.time
+                ? `<span class="bdg b-tm" style="font-size:0.69rem;">⏱️ ${icdEsc(d.time)}</span>`
+                : "";
+              return {
+                title: `${d.code} · ${d.name}`,
+                badgesHtml: lvlBadge + tmBadge,
+                desc: d.summary,
+                catLabel: `${g.code} · ${g.short} (B${d.block})`,
+                status: S.st[d.id] || "offen",
+                onclick: `openIcdStudio('${g.id}',${d.id})`,
+                statusButtons: [
+                  { val: "sicher", label: "Sicher ✅", onclick: `icdMmSetSt(${d.id},'sicher')` },
+                  { val: "unsicher", label: "Unsicher ⚠️", onclick: `icdMmSetSt(${d.id},'unsicher')` },
+                  { val: "wiederholen", label: "Wdh. 🔁", onclick: `icdMmSetSt(${d.id},'wiederholen')` }
+                ]
+              };
+            })
+          };
+        }).filter(Boolean);
+
+        return window.zhawConceptStudio
+          ? window.zhawConceptStudio.renderAccordionBoard({
+              boardId: "icddle_ov_board",
+              heading: `ICD-10 Einträge (${filtered.length} von ${ITEMS.length}) · nach Code sortiert`,
+              subtitle: "Status wird automatisch gespeichert · Diagnose anklicken für Detailansicht & Mini-Check",
+              columns: 3,
+              autoOpen: isFiltering,
+              emptyText: "Keine passenden ICD-10 Diagnosen oder Gruppen für diesen Filter.",
+              groups
+            })
+          : "";
       })()}`;
 
     const mq = document.getElementById("mq");
-    mq.oninput = e => { S.mmQ=e.target.value; rT1Ov(); const x=document.getElementById("mq"); x.focus(); x.setSelectionRange(x.value.length,x.value.length); };
-    b.querySelectorAll("[data-msf]").forEach(x => x.onclick = () => { S.mmS=x.dataset.msf; rT1Ov(); });
-    document.getElementById("mlay").onclick = () => { S.mmLay=S.mmLay==="rad"?"list":"rad"; saveS(); rT1Ov(); };
-    const ovOpenAll = document.getElementById("icd-ov-open-all");
-    if (ovOpenAll) ovOpenAll.onclick = () => { window.__icdOvOpenGroups = new Set(GROUPS.map(g => g.id)); rT1Ov(); };
-    const ovCloseAll = document.getElementById("icd-ov-close-all");
-    if (ovCloseAll) ovCloseAll.onclick = () => { window.__icdOvOpenGroups = new Set(); rT1Ov(); };
-    b.querySelectorAll("[data-icdovgrp]").forEach(btn => btn.onclick = () => {
-      const gid = btn.dataset.icdovgrp;
-      const ovOpen = window.__icdOvOpenGroups || (window.__icdOvOpenGroups = new Set());
-      if (ovOpen.has(gid)) ovOpen.delete(gid); else ovOpen.add(gid);
-      rT1Ov();
-    });
+    mq.oninput = e => { S.mmQ=e.target.value; window.__icdStudioItemId=null; rT1Ov(); const x=document.getElementById("mq"); x.focus(); x.setSelectionRange(x.value.length,x.value.length); };
+    b.querySelectorAll("[data-msf]").forEach(x => x.onclick = () => { S.mmS=x.dataset.msf; window.__icdStudioItemId=null; rT1Ov(); });
+    document.getElementById("mlay").onclick = () => { S.mmLay=S.mmLay==="rad"?"list":"rad"; window.__icdStudioItemId=null; saveS(); rT1Ov(); };
   }
 
   function mkCkQ(blk) { return shuf(ITEMS.filter(d => blk==="all"||String(d.block)===blk).map(d => d.id)); }

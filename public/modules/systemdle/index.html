@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SYSTEMdle — Systemische Ansätze (PS1-2 · ZHAW)</title>
-  <script src="/modules/psychdle-bridge.js?v=21" data-module="systemdle"></script>
-  <script src="./data.js?v=2"></script>
+  <script src="/modules/psychdle-bridge.js?v=26" data-module="systemdle"></script>
+  <script src="./data.js?v=4"></script>
   <style>
     :root {
       color-scheme: light;
@@ -342,7 +342,7 @@
 
     // Transient UI state (not persisted)
     const UI = {
-      ovLayout: "radial",
+      ovLayout: "grid",
       search: "",
       blockFilter: "all",
       depthFilter: "all",
@@ -544,37 +544,178 @@
       return tabsHtml + renderOverview();
     }
 
-    function renderHumandleCard(it, clickable) {
+    function openSystemdleStudio(blockId, itemId) {
+      const bItems = (D.items || []).filter(it => it.blockId === blockId);
+      const target = itemId ? itemById(itemId) : bItems[0];
+      if (!target) return;
+      UI.studioBlockId = target.blockId;
+      UI.studioItemId = target.id;
+      UI.ovLayout = "grid";
+      render();
+      if (window.zhawConceptStudio && window.zhawConceptStudio.scrollToStudioTop) {
+        window.zhawConceptStudio.scrollToStudioTop();
+      }
+    }
+    window.openSystemdleStudio = openSystemdleStudio;
+
+    function closeSystemdleStudio() {
+      UI.studioBlockId = null;
+      UI.studioItemId = null;
+      render();
+    }
+    window.closeSystemdleStudio = closeSystemdleStudio;
+
+    function getSystemdleStudioQuestions(sel) {
+      const studio = window.zhawConceptStudio;
+      if (!studio) return [];
+      const allItems = D.items || [];
+      const sameBlock = allItems.filter(it => it.blockId === sel.blockId);
+      const needles = [sel.name, ...(sel.keywords || []), ...(sel.synonyms || [])]
+        .map(x => norm(x))
+        .filter(x => x.length >= 4);
+      const matched = [];
+      (D.duels || []).forEach(du => {
+        if (du.blockId !== sel.blockId) return;
+        const hay = norm([du.prompt, ...(du.options || []), du.explanation].join(" "));
+        const score = needles.reduce((acc, n) => acc + (hay.includes(n) ? 1 : 0), 0);
+        if (score > 0 && Array.isArray(du.options) && du.options.length >= 2) {
+          matched.push({
+            _score: score,
+            id: "duel_" + du.id,
+            badge: "Fall-Duell · " + (blockById(sel.blockId).short || "Block"),
+            prompt: du.prompt,
+            options: du.options,
+            correctIndex: du.correctIndex,
+            hint: du.hint,
+            explanation: du.explanation
+          });
+        }
+      });
+      (D.examQuestions || []).forEach(eq => {
+        if (eq.blockId !== sel.blockId || eq.type === "kprim") return;
+        const hay = norm([eq.question || eq.stem, ...(eq.options || []), eq.explanation].join(" "));
+        const score = needles.reduce((acc, n) => acc + (hay.includes(n) ? 1 : 0), 0);
+        if (score > 0 && Array.isArray(eq.options) && eq.options.length >= 3) {
+          matched.push({
+            _score: score + 0.2,
+            id: "exq_" + eq.id,
+            badge: "Prüfungsfrage (A-Typ)",
+            prompt: eq.question || eq.stem,
+            options: eq.options,
+            correctIndex: eq.correctIndex,
+            hint: eq.hint,
+            explanation: eq.explanation
+          });
+        }
+      });
+      matched.sort((a, b) => b._score - a._score);
+      return studio.buildQuestionsForConcept({
+        concept: sel,
+        allItems,
+        sameBlockItems: sameBlock,
+        matchedQuestions: matched.slice(0, 3),
+        getName: it => it.name,
+        getDef: it => it.shortDef,
+        getExample: it => it.example || ""
+      });
+    }
+
+    function renderSystemdleStudioHtml(sel, opts) {
+      const studio = window.zhawConceptStudio;
+      const selBlk = blockById(sel.blockId);
+      const bItems = (D.items || []).filter(it => it.blockId === sel.blockId);
+      const selSt = S.statuses[sel.id] || "open";
+      const isRadial = opts && opts.mode === "radial";
+      const isPreview = Boolean(opts && opts.isPreview);
+
+      const blockItems = bItems.map(it => ({
+        id: it.id,
+        tabLabel: it.name,
+        fullTitle: (it.code ? it.code + " · " : "") + it.name,
+        status: S.statuses[it.id] || "open",
+        onclick: isRadial
+          ? `systemdleMmSelectLeaf('${esc(selBlk.id)}','${esc(it.id)}')`
+          : `openSystemdleStudio('${esc(selBlk.id)}','${esc(it.id)}')`
+      }));
+
+      const examples = [];
+      if (sel.example) {
+        examples.push({ title: "Praxis- & Referenzbeispiel anzeigen", text: sel.example });
+      }
+      if (sel.hint) {
+        examples.push({ title: "Prüfungs-Merkhilfe & Abgrenzung anzeigen", text: sel.hint });
+      }
+
+      return studio.renderStudio({
+        quizKey: "sys_" + sel.id,
+        activeId: sel.id,
+        blockTitle: selBlk.title || selBlk.short,
+        source: sel.source || "",
+        color: selBlk.color,
+        bg: selBlk.bg,
+        bd: selBlk.bd,
+        isPreview,
+        backLabel: isRadial ? "← Alle in " + (selBlk.short || "Block") : "← Zurück zur Übersicht",
+        backOnclick: isRadial ? `systemdleMmPinBlock('${esc(selBlk.id)}')` : "closeSystemdleStudio()",
+        blockItems,
+        kicker: sel.code || selBlk.short,
+        metaItems: [
+          sel.depth === "ueberblick" ? "Überblick" : "Kernwissen",
+          selBlk.subtitle || ""
+        ].filter(Boolean),
+        title: sel.name,
+        leadLabel: "Kerngedanke (Prüfungsfokus)",
+        lead: sel.shortDef,
+        pointsTitle: "Folien-Spickzettel & Strukturpunkte",
+        detailsText: sel.details || "",
+        keywords: sel.keywords || [],
+        examples,
+        status: selSt,
+        statusButtons: [
+          { val: "sicher", label: "Sicher ✅", onclick: `setItemStatus('${esc(sel.id)}','sicher',false)` },
+          { val: "unsicher", label: "Unsicher ⚠️", onclick: `setItemStatus('${esc(sel.id)}','unsicher',false)` },
+          { val: "wiederholen", label: "Wdh. 🔁", onclick: `setItemStatus('${esc(sel.id)}','wiederholen',false)` }
+        ],
+        questions: getSystemdleStudioQuestions(sel)
+      });
+    }
+
+    function renderHumandleCard(it, clickable, fromGrid) {
       const blk = blockById(it.blockId);
       const st = S.statuses[it.id] || "open";
       const isSel = MM_H.activeItem === it.id;
-      return `
-        <div style="background:${blk.bg};border:1px solid ${isSel ? "#005A9C" : blk.bd};border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;${isSel ? "box-shadow:0 0 0 2px rgba(0,90,156,0.22);" : ""}">
-          <div ${clickable ? `style="cursor:pointer;" onclick="systemdleMmSelectLeaf('${esc(blk.id)}','${esc(it.id)}')"` : ""}>
-            <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;">
-              <span style="font-weight:800;font-size:14px;color:#0F172A;line-height:1.35;">${it.code ? esc(it.code) + " · " : ""}${esc(it.name)}</span>
-              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.85);color:${esc(blk.color)};border:1px solid ${blk.bd};white-space:nowrap;">${it.depth === "ueberblick" ? "Überblick" : "Kernwissen"}</span>
-            </div>
-            <p style="font-size:12.8px;color:#334155;margin:6px 0 0 0;line-height:1.5;">${esc(it.shortDef)}</p>
-          </div>
-          <div class="row" style="justify-content:space-between;align-items:center;gap:6px;padding-top:8px;border-top:1px solid rgba(15,23,42,0.07);">
-            <span style="font-size:11.5px;font-weight:700;color:${esc(blk.color)};">${esc(blk.short)}</span>
-            <div class="row" style="gap:4px;">
-              ${[["sicher","Sicher ✅","#16A34A"],["unsicher","Unsicher ⚠️","#D97706"],["wiederholen","Wdh. 🔁","#DC2626"]].map(([v,l,c]) =>
-                `<button type="button" onclick="event.stopPropagation();setItemStatus('${esc(it.id)}','${v}',false)" style="padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;border:1px solid ${st===v?c:"#CBD5E1"};background:${st===v?c:"rgba(255,255,255,0.85)"};color:${st===v?"#FFFFFF":"#475569"};cursor:pointer;">${l}</button>`).join("")}
-            </div>
-          </div>
-        </div>
-      `;
+      const clickExpr = fromGrid
+        ? `openSystemdleStudio('${esc(blk.id)}','${esc(it.id)}')`
+        : `systemdleMmSelectLeaf('${esc(blk.id)}','${esc(it.id)}')`;
+      if (window.zhawConceptStudio) {
+        return window.zhawConceptStudio.renderConceptCard({
+          color: blk.color,
+          bg: blk.bg,
+          bd: blk.bd,
+          selected: isSel,
+          kicker: (it.code ? it.code + " · " : "") + blk.short,
+          rightMeta: it.depth === "ueberblick" ? "Überblick" : "Kernwissen",
+          title: it.name,
+          desc: it.shortDef,
+          status: st,
+          onclick: clickExpr,
+          statusButtons: [
+            { val: "sicher", label: "Sicher ✅", onclick: `setItemStatus('${esc(it.id)}','sicher',false)` },
+            { val: "unsicher", label: "Unsicher ⚠️", onclick: `setItemStatus('${esc(it.id)}','unsicher',false)` },
+            { val: "wiederholen", label: "Wdh. 🔁", onclick: `setItemStatus('${esc(it.id)}','wiederholen',false)` }
+          ]
+        });
+      }
+      return "";
     }
 
     function renderOverview() {
       const items = D.items || [];
       if (!items.length) {
         return emptyPackageCard(
-          "44 Kernkonzepte bereit für Paket 2",
+          "Konzepte werden geladen",
           "Paket 2 (items)",
-          "Sobald Paket 2 (Kernkonzepte) geladen ist, erscheinen hier alle durchsuchbaren Karten, die Radial-Mindmap und der Definitions-Check."
+          "Sobald die Kernkonzepte geladen sind, erscheinen hier das Kachel-Board, die Radial-Mindmap und der Definitions-Check."
         );
       }
 
@@ -590,12 +731,12 @@
 
       const filterBar = `
         <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-          <input type="text" id="ov-search" placeholder="🔍 Alle ${items.length} Konzepte durchsuchen (Name, Definition, Code)..." value="${esc(UI.search)}" oninput="UI.search=this.value;renderPreserveFocus('ov-search')" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid #CBD5E1;font-size:14px;" />
+          <input type="text" id="ov-search" placeholder="🔍 Alle ${items.length} Konzepte durchsuchen (Name, Definition, Code)..." value="${esc(UI.search)}" oninput="UI.search=this.value;UI.studioItemId=null;renderPreserveFocus('ov-search')" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid #CBD5E1;font-size:14px;" />
           <div class="row" style="gap:7px;">
             ${[["all","Alle"],["open","Offen"],["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([k,l]) => `
-              <button type="button" onclick="UI.statusFilter='${k}';render()" style="padding:7px 13px;border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid ${flt===k?"#005A9C":"#E2E8F0"};background:${flt===k?"#005A9C":"#F8FAFC"};color:${flt===k?"#FFFFFF":"#475569"};">${l}</button>
+              <button type="button" onclick="UI.statusFilter='${k}';UI.studioItemId=null;render()" style="padding:7px 13px;border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid ${flt===k?"#005A9C":"#E2E8F0"};background:${flt===k?"#005A9C":"#F8FAFC"};color:${flt===k?"#FFFFFF":"#475569"};">${l}</button>
             `).join("")}
-            <button type="button" onclick="UI.ovLayout=UI.ovLayout==='radial'?'grid':'radial';render()" style="padding:7px 13px;border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid #99F6E4;background:#F0FDFA;color:#115E59;">
+            <button type="button" onclick="UI.ovLayout=UI.ovLayout==='radial'?'grid':'radial';UI.studioItemId=null;render()" style="padding:7px 13px;border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid #99F6E4;background:#F0FDFA;color:#115E59;">
               ${UI.ovLayout === "radial" ? "⊞ Kachel-Ansicht" : "🕸️ Radial-Mindmap"}
             </button>
           </div>
@@ -606,55 +747,66 @@
         return filterBar + renderMindmap();
       }
 
-      if (!UI.ovOpenBlocks) UI.ovOpenBlocks = new Set();
-      const forceOpen = Boolean(q || flt !== "all");
-      const blkSections = (D.blocks || []).map(b => {
-        const bItems = filtered.filter(it => it.blockId === b.id);
-        if (!bItems.length) return "";
-        const isOpen = forceOpen || UI.ovOpenBlocks.has(b.id);
-        const sicherCnt = bItems.filter(it => S.statuses[it.id] === "sicher").length;
-        return `
-          <div style="border:1px solid #E2E8F0;border-radius:14px;overflow:hidden;background:#FFFFFF;">
-            <button type="button" onclick="if(!UI.ovOpenBlocks)UI.ovOpenBlocks=new Set();if(UI.ovOpenBlocks.has('${esc(b.id)}'))UI.ovOpenBlocks.delete('${esc(b.id)}');else UI.ovOpenBlocks.add('${esc(b.id)}');render()" style="width:100%;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;border:none;background:${isOpen ? (b.bg || "#F0F7FF") : "#F8FAFC"};">
-              <span style="display:flex;align-items:center;gap:8px;min-width:0;">
-                <span style="width:10px;height:10px;border-radius:999px;background:${esc(b.color || "#005A9C")};flex-shrink:0;"></span>
-                <span style="font-size:14px;font-weight:800;color:#0F172A;">${esc(b.name || b.short)}</span>
-              </span>
-              <span class="row" style="gap:8px;flex-shrink:0;">
-                <span style="padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:#FFFFFF;color:#334155;border:1px solid #E2E8F0;">${sicherCnt}/${bItems.length} sicher</span>
-                <span style="font-size:12px;font-weight:700;color:#64748B;">${isOpen ? "▲" : "▼"}</span>
-              </span>
-            </button>
-            ${isOpen ? `
-              <div class="grid-2" style="padding:12px;border-top:1px solid #F1F5F9;">
-                ${bItems.map(it => renderHumandleCard(it, false)).join("")}
-              </div>
-            ` : ""}
-          </div>
-        `;
-      }).join("");
+      // Open Concept Studio directly inside Kachel-Ansicht
+      if (UI.studioItemId) {
+        const sel = itemById(UI.studioItemId);
+        if (sel) {
+          return filterBar + renderSystemdleStudioHtml(sel, { mode: "grid", isPreview: false });
+        }
+      }
 
-      return filterBar + `
-        <div class="card">
-          <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-            <div>
-              <h3 class="h3" style="margin:0;font-size:15px;">Konzepte (${filtered.length} von ${items.length})</h3>
-              <span class="tx-xs mut">Status wird automatisch gespeichert</span>
-            </div>
-            ${filtered.length ? `
-              <div class="row" style="gap:6px;">
-                <button type="button" class="btn btn-sm" onclick="UI.ovOpenBlocks=new Set((D.blocks||[]).map(b=>b.id));render()">Alles ausklappen</button>
-                <button type="button" class="btn btn-sm" onclick="UI.ovOpenBlocks=new Set();render()">Alles einklappen</button>
-              </div>
-            ` : ""}
-          </div>
-          ${!filtered.length ? `<p class="mut" style="text-align:center;padding:24px 0;">Keine Treffer für diesen Filter.</p>` : `
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              ${blkSections}
-            </div>
-          `}
-        </div>
-      `;
+      const filteredSet = new Set(filtered.map(it => it.id));
+      const isFiltering = Boolean(q || flt !== "all");
+      const allBlocks = D.blocks || [];
+      const hrIds = new Set(["b4", "b5", "b6", "b7", "b8"]);
+      const groups = allBlocks.map((rawB, idx) => {
+        const b = blockById(rawB.id);
+        const allBlockItems = items.filter(it => it.blockId === b.id);
+        const blockHit = Boolean(q && flt === "all" && norm([b.title, b.short, b.summary, rawB.subtitle].join(" ")).includes(q));
+        const visItems = isFiltering
+          ? (blockHit ? allBlockItems : allBlockItems.filter(it => filteredSet.has(it.id)))
+          : allBlockItems;
+        if (isFiltering && !visItems.length) return null;
+        const lecturerTag = hrIds.has(b.id) ? "Hartmann-Riemer" : "Andrea Rey";
+        const rawTitle = b.title || b.short;
+        const cleanTitle = /^\d+\.\s/.test(rawTitle) ? rawTitle : (rawB.num ? `${rawB.num}. ${rawTitle}` : rawTitle);
+        return {
+          id: "sys_blk_" + b.id,
+          title: cleanTitle,
+          meta: `${allBlockItems.length} Konzepte · ${lecturerTag}`,
+          color: b.color,
+          bg: b.bg,
+          bd: b.bd,
+          openByDefault: idx === 0,
+          totalCount: allBlockItems.length,
+          doneCount: allBlockItems.filter(it => S.statuses[it.id] === "sicher").length,
+          items: visItems.map(it => ({
+            title: it.name,
+            rightTag: it.depth === "ueberblick" ? "Überblick" : "Kernwissen",
+            desc: it.shortDef,
+            catLabel: b.short || b.title,
+            status: S.statuses[it.id] || "open",
+            onclick: `openSystemdleStudio('${esc(b.id)}','${esc(it.id)}')`,
+            statusButtons: [
+              { val: "sicher", label: "Sicher ✅", onclick: `setItemStatus('${esc(it.id)}','sicher',false)` },
+              { val: "unsicher", label: "Unsicher ⚠️", onclick: `setItemStatus('${esc(it.id)}','unsicher',false)` },
+              { val: "wiederholen", label: "Wdh. 🔁", onclick: `setItemStatus('${esc(it.id)}','wiederholen',false)` }
+            ]
+          }))
+        };
+      }).filter(Boolean);
+
+      return filterBar + (window.zhawConceptStudio
+        ? window.zhawConceptStudio.renderAccordionBoard({
+            boardId: "systemdle_ov_board",
+            heading: `Konzepte (${filtered.length} von ${items.length})`,
+            subtitle: "Status wird automatisch gespeichert · Konzept anklicken für Detailansicht & Mini-Check",
+            columns: 3,
+            autoOpen: isFiltering,
+            emptyText: "Keine passenden Konzepte oder Kacheln für diesen Filter.",
+            groups
+          })
+        : "");
     }
 
     function toggleBlockFilter(id) {
@@ -709,52 +861,29 @@
     function renderSystemdleBelowHtml() {
       const { effBlock, effItem, isPreview } = sysEffState();
       if (!effBlock) return "";
-      const previewBadge = isPreview ? `<span class="pill" style="background:#E0F2FE;color:#075985;border-color:#BAE6FD;">👁️ Vorschau · Klick zum Fixieren</span>` : "";
       if (effItem) {
         const sel = itemById(effItem);
         if (!sel) return "";
-        const selBlk = blockById(sel.blockId);
-        const selSt = S.statuses[sel.id] || "open";
-        return `
-          <div class="card" style="margin-top:12px;border:2px ${isPreview ? "dashed" : "solid"} ${esc(selBlk.color)};">
-            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-              <div class="row">
-                <span class="pill" style="background:${selBlk.bg};color:${esc(selBlk.color)};border-color:${selBlk.bd};">${esc(selBlk.title)}</span>
-                ${previewBadge}
-                <button type="button" class="btn btn-sm" onclick="systemdleMmPinBlock('${esc(selBlk.id)}')">← Alle in ${esc(selBlk.short)}</button>
-              </div>
-              ${sel.source ? `<span class="tx-xs mut">${esc(sel.source)}</span>` : ""}
-            </div>
-            <h3 class="h3" style="margin:0 0 8px;">${sel.code ? esc(sel.code) + " · " : ""}${esc(sel.name)}</h3>
-            <div style="background:${selBlk.bg};border:1px solid ${selBlk.bd};border-radius:11px;padding:12px 14px;margin-bottom:12px;">
-              <p style="margin:0 0 6px;font-size:13.8px;color:#0F172A;">${esc(sel.shortDef)}</p>
-              ${sel.details ? `<p style="margin:0 0 6px;font-size:13px;color:#334155;">${esc(sel.details)}</p>` : ""}
-              ${sel.example ? `<p style="margin:0;font-size:12.6px;font-style:italic;color:#475569;">Beispiel: ${esc(sel.example)}</p>` : ""}
-            </div>
-            <div class="row" style="justify-content:space-between;padding-top:10px;border-top:1px solid #E2E8F0;">
-              <span class="tx-xs mut" style="font-weight:700;">Selbstcheck-Status:</span>
-              <div class="row" style="gap:5px;">
-                ${[["sicher","Sicher ✅","#16A34A"],["unsicher","Unsicher ⚠️","#D97706"],["wiederholen","Wdh. 🔁","#DC2626"]].map(([v,l,c]) =>
-                  `<button type="button" onclick="setItemStatus('${esc(sel.id)}','${v}',false)" style="padding:5px 10px;border-radius:9px;font-size:12px;font-weight:700;border:1px solid ${selSt===v?c:"#CBD5E1"};background:${selSt===v?c:"#FFFFFF"};color:${selSt===v?"#FFFFFF":"#475569"};cursor:pointer;">${l}</button>`).join("")}
-              </div>
-            </div>
-          </div>
-        `;
+        return renderSystemdleStudioHtml(sel, { mode: "radial", isPreview });
       }
       const blk = blockById(effBlock);
       const bItems = (D.items || []).filter(it => it.blockId === effBlock);
       if (!blk) return "";
+      const previewNote = isPreview ? `<span class="zhaw-studio-preview-note">Vorschau · Klick zum Fixieren</span>` : "";
       return `
-        <div class="card" style="margin-top:12px;border-top:4px solid ${esc(blk.color)};">
-          <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-            <div class="row" style="gap:8px;">
-              <h3 class="h3" style="margin:0;color:${esc(blk.color)};">${esc(blk.title)}</h3>
-              ${previewBadge}
+        <div class="card" style="margin-top:12px;border-top:3.5px solid ${esc(blk.color)};">
+          <div class="zhaw-ov-head">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h3 class="zhaw-ov-title" style="color:${esc(blk.color)};">${esc(blk.title)}</h3>
+                ${previewNote}
+              </div>
+              <div class="zhaw-ov-sub">${bItems.length} Konzepte · Klicke auf eine Karte für den Folien-Spickzettel &amp; Mini-Check</div>
             </div>
-            <span class="tx-xs mut">${bItems.length} Konzepte · Klicke auf einen Knoten zum Fixieren</span>
+            ${bItems.length ? `<button type="button" class="btn btn-sm" onclick="systemdleMmSelectLeaf('${esc(blk.id)}','${esc(bItems[0].id)}')">Studio öffnen →</button>` : ""}
           </div>
-          <div class="grid-2">
-            ${bItems.map(it => renderHumandleCard(it, true)).join("")}
+          <div class="zhaw-concept-grid">
+            ${bItems.map(it => renderHumandleCard(it, true, false)).join("")}
           </div>
         </div>
       `;
@@ -884,7 +1013,7 @@
       const blocks = D.blocks || [];
       const items = D.items || [];
       if (!items.length) {
-        return emptyPackageCard("Radial-Mindmap", "Paket 2 (items)", "Die interaktive Radial-Mindmap aller 8 Blöcke und 64 Konzepte wird automatisch generiert, sobald Paket 2 geladen ist.");
+        return emptyPackageCard("Radial-Mindmap", "Paket 2 (items)", "Die interaktive Radial-Mindmap aller 8 Blöcke und 60 Konzepte wird automatisch generiert, sobald Paket 2 geladen ist.");
       }
       const { effBlock: initEffBlock, effItem: initEffItem } = sysEffState();
       const mmGeo = typeof window.zhawMindmapLayout === "function"
@@ -1149,7 +1278,7 @@
     function renderDefCheck() {
       const items = D.items || [];
       if (!items.length) {
-        return emptyPackageCard("Definitions- & Konzept-Check", "Paket 2 (items)", "Sobald Paket 2 geladen ist, kannst du alle 64 Konzepte aktiv in eigenen Worten abrufen und per Spaced Repetition trainieren.");
+        return emptyPackageCard("Definitions- & Konzept-Check", "Paket 2 (items)", "Sobald Paket 2 geladen ist, kannst du alle 60 Konzepte aktiv in eigenen Worten abrufen und per Spaced Repetition trainieren.");
       }
       ensureDefTracker();
       const gt = window.zhawGameTracker;
@@ -2507,7 +2636,7 @@
           <button type="button" class="stab ${sub === "sprint" ? "active" : ""}" onclick="setSub('tab5','sprint')">⚡ Ebenen-Sprint</button>
           <button type="button" class="stab ${sub === "compare" ? "active" : ""}" onclick="setSub('tab5','compare')">⚖️ Modellvergleiche</button>
           <button type="button" class="stab ${sub === "exam" ? "active" : ""}" onclick="setSub('tab5','exam')">📝 Prüfungsfragen-Pool</button>
-          <button type="button" class="stab ${sub === "sim30" ? "active" : ""}" onclick="setSub('tab5','sim30')">🎓 30er-Prüfung &amp; Verlauf</button>
+          <button type="button" class="stab ${sub === "sim30" ? "active" : ""}" onclick="setSub('tab5','sim30')">🎓 24er-Moodle-Prüfung &amp; Verlauf</button>
         </div>
       `;
       if (sub === "sprint") return tabsHtml + renderSprint();
@@ -3096,16 +3225,19 @@
       });
     }
     function buildExam30Pool() {
-      const tasks = [];
-      (D.examQuestions || []).forEach((q, i) => tasks.push({ kind: "mc", _gtId: "mc:" + (q.id || i), blockId: q.blockId, label: mcTypeBadge(q.type, q.question), data: q }));
-      (D.duels || []).forEach((d, i) => tasks.push({ kind: "duel", _gtId: "duel:" + (d.id || i), blockId: d.blockId, label: "Abgrenzungs-Duell", data: d }));
-      (D.sprintItems || []).forEach((s, i) => {
-        const it = itemById(s.itemId);
-        tasks.push({ kind: "sprint", _gtId: "sprint:" + (s.id || i), blockId: it ? it.blockId : "b1", label: "Sprint", data: s });
-      });
-      (D.compareCards || []).forEach((c, i) => tasks.push({ kind: "compare", _gtId: "compare:" + (c.id || i), blockId: "b4", label: "Vergleich", data: c }));
-      (D.freetextItems || []).forEach((f, i) => tasks.push({ kind: "freetext", _gtId: "freetext:" + (f.id || i), blockId: f.blockId, label: "Freitext", data: f }));
-      return shuffle(tasks).slice(0, 30);
+      const hrBlocks = new Set(["b4", "b5", "b6", "b7", "b8"]);
+      const allMc = (D.examQuestions || []).map((q, i) => ({
+        kind: "mc",
+        _gtId: "mc:" + (q.id || i),
+        blockId: q.blockId,
+        label: mcTypeBadge(q.type, q.question),
+        data: q
+      }));
+      const hrAtyp = shuffle(allMc.filter(t => hrBlocks.has(t.blockId) && t.data.type !== "kprim")).slice(0, 10);
+      const hrKprim = shuffle(allMc.filter(t => hrBlocks.has(t.blockId) && t.data.type === "kprim")).slice(0, 6);
+      const reyAtyp = shuffle(allMc.filter(t => !hrBlocks.has(t.blockId) && t.data.type !== "kprim")).slice(0, 5);
+      const reyKprim = shuffle(allMc.filter(t => !hrBlocks.has(t.blockId) && t.data.type === "kprim")).slice(0, 3);
+      return shuffle([...hrAtyp, ...hrKprim, ...reyAtyp, ...reyKprim]);
     }
     function startExam30() {
       const tasks = buildExam30Pool();
@@ -3229,7 +3361,7 @@
       const pct = Math.round((earned / Math.max(1, total)) * 100);
       const sec = Math.max(1, Math.round((Date.now() - ex.startedAt) / 1000));
       const xp = Math.round(earned * 5) + (pct >= 80 ? 40 : 15);
-      awardXp(xp, `30er-Prüfung abgeschlossen (${pct}%)`, { correctDelta: Math.round(earned) });
+      awardXp(xp, `24er-Moodle-Prüfung abgeschlossen (${pct}%)`, { correctDelta: Math.round(earned) });
       S.examHistory.push({
         attempt: S.examHistory.length + 1,
         date: new Date().toLocaleDateString("de-CH"),
@@ -3241,16 +3373,16 @@
     function renderSim30() {
       const avail = buildExam30Pool().length;
       if (!avail) {
-        return emptyPackageCard("30-Aufgaben-Prüfungsmodus", "Paket 4–6", "Sobald Prüfungsaufgaben geladen sind, startet hier der gemischte 30-Aufgaben-Prüfungsmodus mit Schwächenanalyse und Verlaufsvergleich.");
+        return emptyPackageCard("24-Fragen-Moodle-Prüfungssimulation", "Paket 4–6", "Sobald Prüfungsaufgaben geladen sind, startet hier die echte 24-Fragen-Moodle-Prüfung (16 Hartmann-Riemer + 8 Andrea Rey) mit Schwächenanalyse.");
       }
       ensureSim30Tracker();
       const ex = S.activeExam;
       if (!ex) {
         return `
           <div class="card">
-            <h2 class="h2">🎓 30-Aufgaben-Prüfungssimulation</h2>
-            <p class="mut">Zieht bis zu ${avail} gemischte Aufgaben aus allen verfügbaren Aufgabentypen und Blöcken — mit Schwächenanalyse pro Block &amp; Format sowie Vergleich mit früheren Versuchen.</p>
-            <button type="button" class="btn btn-accent" onclick="startExam30()">Prüfung starten (${avail} Aufgaben)</button>
+            <h2 class="h2">🎓 24-Fragen-Moodle-Prüfungssimulation (Original-Gewichtung)</h2>
+            <p class="mut">Simuliert die echte ZHAW-Moodle-Prüfung mit exakt ${avail} gemischten MC-Fragen: <strong>16 Fragen Hartmann-Riemer</strong> (10 A-Typ + 6 Kprim, inkl. Original-Mentimeter &amp; 🎯 Lernziele) und <strong>8 Fragen Andrea Rey</strong> (5 A-Typ + 3 Kprim) — mit Schwächenanalyse pro Block &amp; Format sowie Verlaufsvergleich.</p>
+            <button type="button" class="btn btn-accent" onclick="startExam30()">Moodle-Prüfung starten (${avail} MC-Fragen)</button>
           </div>
           ${renderExamHistory()}
         `;
