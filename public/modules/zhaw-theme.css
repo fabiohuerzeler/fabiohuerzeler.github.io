@@ -1284,10 +1284,14 @@ nav[data-zhaw-hoisted-subtabs="1"],
   [data-zhaw-mm-card="1"] > svg,
   svg[data-zhaw-mindmap="1"],
   .mindmap-svg,
-  svg:not(#conn-svg):not(#lsvg):not(.match-svg):not(.connect-svg) {
+  svg#mindmap-svg {
     max-width: 100% !important;
     height: auto !important;
     min-height: 280px !important;
+  }
+
+  .zhaw-ctrl-source--toolbar {
+    margin-left: 0 !important;
   }
 
   .zhaw-task-nav-bar {

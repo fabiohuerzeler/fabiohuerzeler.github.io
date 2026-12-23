@@ -935,7 +935,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=30';
+    themeLink.href = '/modules/zhaw-theme.css?v=31';
     themeLink.onload = function () {
       themeCssLoaded = true;
     };
