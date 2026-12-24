@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=26" data-module="kvtdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=28" data-module="kvtdle"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KVTdle – PS1-4 KVT-Fallkonzeption & Nachweis</title>
@@ -3100,6 +3100,20 @@ function openKachelSub(kid, si) {
   ACTIVE_SUB_IDX = si || 0;
   renderBoard();
 }
+window.zhawOpenDeepItem = function (key, subapp1) {
+  if (!key) {
+    ACTIVE_KACHEL = null;
+    window.zhawDeepItemState = null;
+    renderBoard();
+    return;
+  }
+  const k = String(key).trim().toLowerCase();
+  const found = KACHELN.find(x => String(x.id).toLowerCase() === k || String(x.num) === k);
+  if (found) {
+    const subIdx = Math.max(0, Math.min(found.subapps.length - 1, (Number(subapp1) || 1) - 1));
+    openKachelSub(found.id, subIdx);
+  }
+};
 
 function wrapKvtLabel(str) {
   if (str.length <= 20) return [str];
@@ -3256,6 +3270,7 @@ function openKachel(kid) {
 function renderKachelStudio(el) {
   const k = ACTIVE_KACHEL;
   const sub = k.subapps[ACTIVE_SUB_IDX] || k.subapps[0];
+  window.zhawDeepItemState = { item: k.id, subapp: ACTIVE_SUB_IDX + 1 };
   const st = STATE.subStatus[sub.id] || "";
   const qst = ensureSubQuizState(sub);
 

@@ -17,6 +17,7 @@ import { LevelUpModal } from './LevelUpModal';
 import { PseudonymModal } from './PseudonymModal';
 import { SourceViewerPopup } from './SourceViewerPopup';
 import { ToastStack } from './ToastStack';
+import { findModuleByPathname } from '../utils/deepLinks';
 
 const NAV_ITEMS: Array<{
   to: string;
@@ -57,31 +58,31 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const activeModule = MODULES.find((m) => m.route === location.pathname) ?? null;
-  const isModuleRoute = activeModule !== null || MODULE_PATHS.includes(location.pathname);
+  const activeModule = findModuleByPathname(location.pathname);
+  const isModuleRoute = activeModule !== null;
 
-  // Remember last active module route so returning to «Module» from Hub/Rangliste/Feedback/Profil lands at the exact same module
+  // Remember full last active module URL (including tab/subtab/item/question) so returning to «Module» lands at the exact same spot
   useEffect(() => {
     if (activeModule) {
       try {
-        localStorage.setItem('psychdle_last_module_route_v1', activeModule.route);
+        localStorage.setItem('psychdle_last_module_route_v1', `${location.pathname}${location.search}`);
       } catch {}
     }
-  }, [activeModule]);
+  }, [activeModule, location.pathname, location.search]);
 
   // Only collapse drawer automatically when navigating away to a non-module route (Hub, Profil, etc.)
   useEffect(() => {
-    if (!MODULE_PATHS.includes(location.pathname)) {
+    if (!isModuleRoute) {
       closeBarImmediate();
     }
-  }, [location.pathname, closeBarImmediate]);
+  }, [isModuleRoute, closeBarImmediate]);
 
   const handleModuleNavClick = () => {
     if (!isModuleRoute) {
       let targetRoute = MODULES[0]?.route ?? '/amdpdle';
       try {
         const saved = localStorage.getItem('psychdle_last_module_route_v1');
-        if (saved && MODULE_PATHS.includes(saved)) {
+        if (saved && findModuleByPathname(saved.split('?')[0] ?? saved)) {
           targetRoute = saved;
         }
       } catch {}

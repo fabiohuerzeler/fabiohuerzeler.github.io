@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=26" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=28" data-module="icddle"></script>
   <script src="/modules/icddle/lab60-data.js?v=2"></script>
   <script src="/modules/icddle/exam61-data.js"></script>
   <script src="/modules/icddle/data/icd10-full-f00-f19.js"></script>
@@ -1738,58 +1738,114 @@
       rT1Ov();
     }
     window.closeIcdStudio = closeIcdStudio;
+    window.zhawOpenDeepItem = function (key) {
+      if (!key) { closeIcdStudio(); return; }
+      const k = String(key).trim().toLowerCase();
+      const target = ITEMS.find(d => String(d.code).toLowerCase() === k || String(d.id) === k);
+      if (target) openIcdStudio(target.groupId, target.id);
+    };
 
     function getIcdStudioQuestions(item) {
       const studio = window.zhawConceptStudio;
       if (!studio) return [];
       const sameGrp = ITEMS.filter(d => d.groupId === item.groupId);
       const matched = [];
-      if (Array.isArray(DUELS)) {
-        const direct = DUELS.find(du => du.a === item.code);
-        if (direct && Array.isArray(direct.o)) {
-          const optLabels = direct.o.map(code => {
-            const x = CMAP[code];
-            return x ? `${x.code} · ${x.name}` : code;
-          });
-          const cIdx = direct.o.indexOf(direct.a);
-          if (cIdx >= 0) {
-            matched.push({
-              id: "icd_duel_" + item.id,
-              badge: "Differentialdiagnostik-Duell",
-              prompt: "Welche ICD-10-Diagnose trifft auf diese klinische Vignette am ehesten zu?",
-              quote: direct.q,
-              options: optLabels,
-              correctIndex: cIdx,
-              hint: `Prüfe Zeitkriterium (${item.time}) und Leitsymptome.`,
-              explanation: direct.w
-            });
+
+      // 1. Within-Tab Zeit- / Verlaufskriterium-Check (100% strictly about THIS diagnosis!)
+      const rawTime = String(item.time || "").trim();
+      if (rawTime) {
+        const durationPool = [
+          "≥ 4 Tage",
+          "≥ 1 Woche",
+          "≥ 2 Wochen",
+          "≥ 1 Monat",
+          "≥ 6 Monate",
+          "≥ 2 Jahre",
+          "Beginn Min.–Std., Dauer ≤ 3 Tage",
+          "Latenz Wo.–Mon., Dauer > 1 Monat",
+          "Beginn ≤ 1 Mon., Dauer meist ≤ 6 Mon.",
+          "≥ 2 Episoden (je ≥ 2 Wo.)",
+          "≥ 2×/Woche über 3 Monate",
+          "Mehrere Attacken in ~1 Monat",
+          "Mehrere Wochen / Monate",
+          "Meist 2–3 Tage",
+          "Rückgang meist ≤ 1 Monat",
+          "> 6 Monate, Beginn < 65 J.",
+          "> 6 Monate, Beginn > 65 J."
+        ];
+        const coursePool = [
+          "Akut",
+          "Anhaltend",
+          "Langdauernd",
+          "Überdauernd",
+          "Nach Absetzen/Reduktion",
+          "Nachweislicher Schaden",
+          "Überdauernd (Cluster A)",
+          "Überdauernd (Cluster B)",
+          "Überdauernd (Cluster C)",
+          "Stabil, Beginn späte Kindheit/Adoleszenz"
+        ];
+        const lowT = rawTime.toLowerCase();
+        const isCourse = /^(akut|anhaltend|langdauernd|überdauernd|nach\s|nachweislich|stabil)/i.test(rawTime);
+        const basePool = isCourse ? coursePool : durationPool;
+        // Filter out semantically overlapping options (e.g. "≥ 4 Tage" vs "≥ 4 Tage (aktuell)" or "> 6 Monate" vs "Typisch ≥ 6 Monate")
+        const coreTokens = lowT.replace(/[^a-z0-9äöüß\s]/g, " ").split(/\s+/).filter(w => w.length >= 3 || /^\d+$/.test(w));
+        const filteredPool = basePool.filter(cand => {
+          const cl = cand.toLowerCase();
+          if (cl === lowT) return false;
+          if (cl.includes(lowT) || lowT.includes(cl)) return false;
+          // Avoid same number + same unit (e.g. "2 jahre" vs "typisch ≥ 2 jahre", "1 monat" vs "≥ 1 monat (fast ständig!)")
+          const numUnitM = lowT.match(/(\d+)\s*(tag|woche|wo\.|monat|mon\.|jahr|j\.)/i);
+          if (numUnitM) {
+            const cNumM = cl.match(/(\d+)\s*(tag|woche|wo\.|monat|mon\.|jahr|j\.)/i);
+            if (cNumM && cNumM[1] === numUnitM[1] && cNumM[2].slice(0, 2) === numUnitM[2].slice(0, 2)) return false;
           }
-        }
-      }
-      // Balanced ICD-11 comparison question when ICD-11 change text is substantial
-      if (item.icd11 && item.icd11.length >= 24) {
-        const target11 = studio.clipSentence(item.icd11, 132);
-        const pool11 = ITEMS
-          .filter(x => x.id !== item.id && x.icd11 && x.icd11.length >= 20)
-          .map(x => studio.clipSentence(x.icd11, 132));
-        const d11 = studio.pickBalancedDistractors(target11, pool11, 2);
-        if (d11.length === 2 && studio.isLengthBalanced([target11, d11[0], d11[1]], 0)) {
+          // Avoid Cluster A/B/C ambiguity only when item is NOT a Cluster item
+          if (!/cluster/i.test(lowT) && /cluster/i.test(cl)) return false;
+          if (/cluster/i.test(lowT) && !/cluster/i.test(cl)) return false;
+          return true;
+        });
+        const dTimes = studio.pickBalancedDistractors(rawTime, filteredPool, 2);
+        if (dTimes.length === 2) {
           matched.push({
-            id: "icd11_" + item.id,
-            badge: "ICD-10 → ICD-11 Wandel",
-            prompt: `Welche Änderung gilt beim Übergang zur ICD-11 für ${item.code} (${item.name})?`,
-            options: [target11, d11[0], d11[1]],
+            id: "icd_time_" + item.id,
+            isWithinTab: true,
+            badge: "Zeit- & Verlaufskriterium",
+            prompt: `Welches Zeit- bzw. Verlaufskriterium gilt gemäss ICD-10 für ${item.code} (${item.name})?`,
+            options: [rawTime, dTimes[0], dTimes[1]],
             correctIndex: 0,
-            hint: "Vergleiche Strukturwandel, neue Kapitel/Codes und veränderte Zeit- oder Subtypkriterien.",
-            explanation: `${item.code} → ICD-11: ${item.icd11}`
+            hint: "Prüfe die genaue Mindestdauer oder Verlaufsform gemäss ICD-10 für diese spezifische Diagnose.",
+            explanation: `${item.code} (${item.name}): Zeit- bzw. Verlaufskriterium = ${rawTime}.`
           });
         }
       }
+
+      // 2. Within-Tab Psychose- / Funktionskriterium-Check when explicitly part of this diagnosis's summary
+      const sumStr = String(item.summary || "");
+      if (/KEINE\s+Psychose/i.test(sumStr) && !/mit\s+psychot/i.test(item.name || "")) {
+        matched.push({
+          id: "icd_psy_" + item.id,
+          isWithinTab: true,
+          badge: "Diagnostisches Kriterium",
+          prompt: `Welche Aussage zu psychotischen Symptomen gilt für ${item.code} (${item.name})?`,
+          options: [
+            "Es dürfen keine psychotischen Symptome vorliegen.",
+            "Psychotische Symptome sind zwingendes Hauptkriterium.",
+            "Psychotische Symptome bestimmen nur die Episode ab Monat 6."
+          ],
+          correctIndex: 0,
+          hint: "Achte auf die Ausschlusskriterien im Erscheinungsbild dieser Diagnose.",
+          explanation: `${item.code} (${item.name}): ${sumStr}`
+        });
+      }
+
       return studio.buildQuestionsForConcept({
         concept: item,
         allItems: ITEMS,
         sameBlockItems: sameGrp,
         matchedQuestions: matched,
+        detailsText: item.summary || "",
+        keywords: item.kw || [],
         getName: x => `${x.code} · ${x.name}`,
         getDef: x => x.summary,
         getExample: () => ""

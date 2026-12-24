@@ -42,6 +42,7 @@ import { ExamTopicOverview } from './ExamTopicOverview';
 
 interface ExamLiveGeneratorPanelProps {
   moduleId: ModuleId;
+  onModuleChange?: (nextModuleId: ModuleId) => void;
   onOpenModuleSources?: (targetModuleId: ModuleId) => void;
 }
 
@@ -75,6 +76,7 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
 
 export function ExamLiveGeneratorPanel({
   moduleId,
+  onModuleChange,
   onOpenModuleSources,
 }: ExamLiveGeneratorPanelProps) {
   const { getModuleSourceCount, sourcesByModule } = useSourceViewer();
@@ -366,6 +368,7 @@ export function ExamLiveGeneratorPanel({
     setSelectedConcepts([]);
     setConceptSearch('');
     setExpandedBlockIds([]);
+    onModuleChange?.(nextModuleId);
   };
 
   const handleSelectBlock = (nextBlockId: string) => {

@@ -12,12 +12,14 @@ import { LeaderboardPage } from './pages/LeaderboardPage';
 import { ModulePage } from './pages/ModulePage';
 import { ProfilePage } from './pages/ProfilePage';
 import type { ModuleId } from './types/platform';
+import { findModuleByPathname } from './utils/deepLinks';
 
 function readLastVisitedModuleId(): ModuleId | null {
   try {
     const savedRoute = localStorage.getItem('psychdle_last_module_route_v1');
     if (savedRoute) {
-      const found = MODULES.find((m) => m.route === savedRoute);
+      const pathOnly = savedRoute.split('?')[0] ?? savedRoute;
+      const found = findModuleByPathname(pathOnly);
       if (found) return found.id;
     }
   } catch {}
@@ -26,7 +28,7 @@ function readLastVisitedModuleId(): ModuleId | null {
 
 function AppRoutes() {
   const location = useLocation();
-  const activeModule = MODULES.find((m) => m.route === location.pathname) ?? null;
+  const activeModule = findModuleByPathname(location.pathname);
 
   // Keep visited ModulePage iframes persistently mounted so switching to Rangliste/Hub/Profil
   // and returning via «Module» is 0ms instant with zero reload and zero white blank-space flash.
@@ -56,7 +58,7 @@ function AppRoutes() {
       <Routes>
         <Route path="/" element={<HubPage />} />
         {MODULES.map((mod) => (
-          <Route key={mod.id} path={mod.route} element={null} />
+          <Route key={mod.id} path={`${mod.route}/*`} element={null} />
         ))}
         <Route path="/pruefungsfragen-generator" element={<ExamGeneratorPage />} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />

@@ -838,6 +838,13 @@
     if (data.type === 'PSYCHDLE_SWITCH_TAB' && data.moduleId === moduleId && typeof data.tabId === 'string') {
       var targetSub = typeof data.subIndex === 'number' ? data.subIndex : null;
       switchModuleTab(data.tabId, targetSub);
+    } else if (data.type === 'PSYCHDLE_DEEP_NAV' && data.moduleId === moduleId && typeof data.tabId === 'string') {
+      var deepSub = typeof data.subIndex === 'number' ? data.subIndex : null;
+      applyDeepNavigation(data.tabId, deepSub, {
+        item: data.item !== undefined ? data.item : null,
+        subapp: typeof data.subapp === 'number' ? data.subapp : null,
+        q: typeof data.q === 'number' ? data.q : null,
+      });
     } else if (
       data.type === 'PSYCHDLE_SELECT_SUBTAB' &&
       data.moduleId === moduleId &&
@@ -853,6 +860,7 @@
         window.scrollTo({ top: 0, behavior: 'instant' });
         window.setTimeout(function () {
           syncSubTabs(true);
+          syncDeepState(true);
         }, 25);
       }
     } else if (data.type === 'PSYCHDLE_REQUEST_SUBTABS' && data.moduleId === moduleId) {
@@ -2380,10 +2388,203 @@
     });
   }
 
+  // 2c. Universal Deep-Link Capture & Restore (Detailansicht items, KVTdle subapps, Mini-Prüfungsfragen, and all game/quiz/case question numbers)
+  var lastDeepStateJson = '';
+  var isApplyingDeepLink = false;
+  var deepUnlockTimer = null;
+
+  function findVisibleTaskNavBar() {
+    var bars = document.querySelectorAll('.zhaw-task-nav-bar');
+    for (var i = 0; i < bars.length; i++) {
+      if (isBranchVisible(bars[i])) return bars[i];
+    }
+    return null;
+  }
+
+  function parseTaskNavPos(bar) {
+    if (!bar) return null;
+    var posEl = bar.querySelector('.zhaw-nav-pos');
+    if (!posEl) return null;
+    var txt = (posEl.textContent || '').trim();
+    var frac = txt.match(/^(\d+)\s*\/\s*(\d+)$/);
+    if (frac) {
+      return { cur: parseInt(frac[1], 10), total: parseInt(frac[2], 10) };
+    }
+    var rnd = txt.match(/runde\s*(\d+)/i);
+    if (rnd) {
+      return { cur: parseInt(rnd[1], 10), total: 999 };
+    }
+    return null;
+  }
+
+  function collectDeepState() {
+    var item = null;
+    var subapp = null;
+    var q = null;
+
+    // 1. Active Concept Studio Detailansicht (AMDPdle, ICDdle, SYSTEMdle, HUMANdle, FREUDdle)
+    var studios = document.querySelectorAll('.zhaw-studio[data-zhaw-studio-item]');
+    var activeStudio = null;
+    for (var s = 0; s < studios.length; s++) {
+      if (isBranchVisible(studios[s])) {
+        activeStudio = studios[s];
+        break;
+      }
+    }
+    if (activeStudio) {
+      var rawItem = activeStudio.getAttribute('data-zhaw-studio-item');
+      if (rawItem) item = rawItem;
+      var qBox = activeStudio.querySelector('.zhaw-studio-quiz[data-zhaw-sq-key]');
+      if (qBox && window.zhawConceptStudio && typeof window.zhawConceptStudio.getQuizIndex === 'function') {
+        var qIdx = window.zhawConceptStudio.getQuizIndex(qBox.getAttribute('data-zhaw-sq-key'));
+        if (typeof qIdx === 'number' && qIdx > 0) {
+          q = qIdx + 1;
+        }
+      }
+      return { item: item, subapp: subapp, q: q };
+    }
+
+    // 2. Active KVTdle Kachel-Studio
+    if (window.zhawDeepItemState && window.zhawDeepItemState.item) {
+      var kvtStudio = document.querySelector('#view-board .studio-grid');
+      if (kvtStudio && isBranchVisible(kvtStudio)) {
+        return {
+          item: String(window.zhawDeepItemState.item),
+          subapp:
+            typeof window.zhawDeepItemState.subapp === 'number' && window.zhawDeepItemState.subapp >= 1
+              ? window.zhawDeepItemState.subapp
+              : 1,
+          q: null,
+        };
+      }
+    }
+
+    // 3. Any active Game / Quiz / Case / Duel / Sprint / Matrix with .zhaw-task-nav-bar
+    var navBar = findVisibleTaskNavBar();
+    var pos = parseTaskNavPos(navBar);
+    if (pos && pos.cur >= 1) {
+      q = pos.cur;
+    }
+
+    return { item: item, subapp: subapp, q: q };
+  }
+
+  function syncDeepState(forcePost) {
+    if (isPreviewMode || isApplyingDeepLink) return;
+    try {
+      var st = collectDeepState();
+      var json = JSON.stringify(st);
+      if (forcePost || json !== lastDeepStateJson) {
+        lastDeepStateJson = json;
+        postToParent({
+          type: 'PSYCHDLE_DEEP_STATE',
+          moduleId: moduleId,
+          item: st.item,
+          subapp: st.subapp,
+          q: st.q,
+        });
+      }
+    } catch (e) {}
+  }
+
+  function stepTaskNavToTarget(targetQ) {
+    if (!(typeof targetQ === 'number' && targetQ >= 1)) return;
+    var guard = 0;
+    while (guard < 160) {
+      guard++;
+      var bar = findVisibleTaskNavBar();
+      var pos = parseTaskNavPos(bar);
+      if (!bar || !pos) break;
+      var clamped = pos.total && pos.total < 999 ? Math.min(targetQ, pos.total) : targetQ;
+      if (pos.cur === clamped) break;
+      var btn = clamped > pos.cur ? bar.querySelector('.zhaw-nav-skip') : bar.querySelector('.zhaw-nav-prev');
+      if (!btn || btn.disabled || typeof btn.click !== 'function') break;
+      var beforeCur = pos.cur;
+      btn.click();
+      var afterPos = parseTaskNavPos(findVisibleTaskNavBar());
+      if (!afterPos || afterPos.cur === beforeCur) break;
+    }
+  }
+
+  function applyDeepTarget(target, onDone) {
+    target = target || {};
+    var hasItemSpec = target.item !== undefined;
+    var hasQSpec = typeof target.q === 'number' && target.q >= 1;
+    if (!hasItemSpec && !hasQSpec) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+
+    isApplyingDeepLink = true;
+    if (deepUnlockTimer) window.clearTimeout(deepUnlockTimer);
+    deepUnlockTimer = window.setTimeout(function () {
+      isApplyingDeepLink = false;
+      syncDeepState(true);
+    }, 900);
+
+    try {
+      if (hasItemSpec && typeof window.zhawOpenDeepItem === 'function') {
+        if (target.item) {
+          window.zhawOpenDeepItem(String(target.item), target.subapp || 1);
+        } else {
+          // Only close if a studio is currently open
+          var hasOpenStudio =
+            Boolean(document.querySelector('.zhaw-studio[data-zhaw-studio-item]')) ||
+            Boolean(window.zhawDeepItemState && window.zhawDeepItemState.item);
+          if (hasOpenStudio) {
+            window.zhawOpenDeepItem(null, null);
+          }
+        }
+      }
+    } catch (e) {}
+
+    window.setTimeout(function () {
+      try {
+        if (hasQSpec) {
+          var studios = document.querySelectorAll('.zhaw-studio[data-zhaw-studio-item]');
+          var activeStudio = null;
+          for (var s = 0; s < studios.length; s++) {
+            if (isBranchVisible(studios[s])) {
+              activeStudio = studios[s];
+              break;
+            }
+          }
+          if (activeStudio) {
+            var qBox = activeStudio.querySelector('.zhaw-studio-quiz[data-zhaw-sq-key]');
+            if (qBox && window.zhawConceptStudio && typeof window.zhawConceptStudio.setQuizIndex === 'function') {
+              window.zhawConceptStudio.setQuizIndex(qBox.getAttribute('data-zhaw-sq-key'), target.q - 1);
+            }
+          } else {
+            stepTaskNavToTarget(target.q);
+          }
+        }
+        normalizeControls();
+        syncSubTabs(false);
+        syncViewportStage();
+      } catch (e) {}
+
+      if (deepUnlockTimer) {
+        window.clearTimeout(deepUnlockTimer);
+        deepUnlockTimer = null;
+      }
+      isApplyingDeepLink = false;
+      syncDeepState(true);
+      if (typeof onDone === 'function') onDone();
+    }, 55);
+  }
+
+  function applyDeepNavigation(tabId, subIndex, target) {
+    isApplyingDeepLink = true;
+    switchModuleTab(tabId, subIndex);
+    window.setTimeout(function () {
+      applyDeepTarget(target);
+    }, typeof subIndex === 'number' ? 60 : 25);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     injectUnifiedStyles();
 
-    // Determine initial requested tab & sub-tab from query string (?tab=...&sub=...)
+    // Determine initial requested tab, sub-tab, item, subapp & question from query string
     var params = new URLSearchParams(window.location.search);
     var requestedTab = params.get('tab') || DEFAULT_FIRST_TAB[moduleId];
     var rawSubParam = params.get('sub');
@@ -2391,16 +2592,43 @@
       rawSubParam !== null && rawSubParam !== '' && !isNaN(Number(rawSubParam))
         ? Math.max(0, parseInt(rawSubParam, 10))
         : null;
+    var requestedItem = params.get('item');
+    var rawSubapp = params.get('subapp');
+    var requestedSubapp =
+      rawSubapp !== null && rawSubapp !== '' && !isNaN(Number(rawSubapp))
+        ? Math.max(1, parseInt(rawSubapp, 10))
+        : null;
+    var rawQ = params.get('q');
+    var requestedQ =
+      rawQ !== null && rawQ !== '' && !isNaN(Number(rawQ))
+        ? Math.max(1, parseInt(rawQ, 10))
+        : null;
+    var hasBootDeepTarget = Boolean(requestedItem || requestedQ);
 
     // Wait one tick so module's own DOMContentLoaded boot finishes first (while body is cloaked)
     window.setTimeout(function () {
       hookInternalTabFunctions();
+      if (hasBootDeepTarget) isApplyingDeepLink = true;
       switchModuleTab(requestedTab, requestedSub);
       normalizeControls();
       syncSubTabs(true);
       syncViewportStage();
 
-      // Observe DOM updates inside the module so dynamically rendered cards & sub-tabs stay synced
+      if (hasBootDeepTarget) {
+        window.setTimeout(function () {
+          applyDeepTarget({
+            item: requestedItem || undefined,
+            subapp: requestedSubapp,
+            q: requestedQ,
+          });
+        }, requestedSub !== null ? 65 : 20);
+      } else {
+        window.setTimeout(function () {
+          syncDeepState(true);
+        }, 60);
+      }
+
+      // Observe DOM updates inside the module so dynamically rendered cards, sub-tabs & deep URLs stay synced
       if (typeof MutationObserver !== 'undefined' && document.body) {
         var rafScheduled = false;
         var observer = new MutationObserver(function () {
@@ -2411,6 +2639,7 @@
             rafScheduled = false;
             normalizeControls();
             syncSubTabs(false);
+            syncDeepState(false);
             syncViewportStage();
             restoreScrollLockIfActive();
           });
@@ -4793,28 +5022,200 @@
     // Curated ZHAW Glossary for Schlüsselbegriffe Lernkärtchen
     // -----------------------------------------------------------------
     var TERM_GLOSSARY = {
+      // --- SYSTEMdle: Grundlagen, Kybernetik, Systemtheorie & Konstruktivismus ---
+      'kybernetik': 'Lehre von Steuerung, Regelung und Rückkopplung in dynamischen Systemen (Norbert Wiener, Macy-Konferenzen 1946–1953).',
+      'kybernetik 1': 'Kybernetik beobachteter Systeme: Fokus auf Steuerung, Soll-Ist-Abgleich und äussere Korrektur durch aussenstehende Beobachter:innen.',
+      'kybernetik 2': 'Kybernetik beobachtender Systeme (Heinz von Foerster): Beobachter:in ist selbst Teil des Systems und ko-konstruiert Wirklichkeit.',
+      'kybernetik 1. ordnung': 'Lehre von Steuerung und Regelung beobachteter Systeme (Soll-Ist-Abgleich, Rückkopplung, Beobachter steht aussen).',
+      'kybernetik 2. ordnung': 'Kybernetik beobachtender Systeme (von Foerster): Beobachter:in ist selbst Teil des Systems und ko-konstruiert Wirklichkeit.',
+      'bertalanffy': 'Ludwig von Bertalanffy: Begründer der Allgemeinen Systemtheorie; beschrieb offene lebende Systeme im ständigen Austausch mit ihrer Umwelt.',
+      'kommunikationstheorien': 'Theorien menschlicher Kommunikation (u. a. Bateson, Watzlawick): Fokus auf Beziehungsebene, Rückkopplung, Axiome und paradoxe Muster.',
+      'luhmann': 'Niklas Luhmann: Begründer der Soziologischen Systemtheorie; sieht soziale Systeme als autopoietische, selbstreferenzielle Kommunikationssysteme.',
+      'maturana': 'Humberto Maturana: Biologe und Mitbegründer der Autopoiese-Theorie (mit Varela); prägte strukturelle Kopplung und Strukturdeterminiertheit.',
+      'varela': 'Francisco Varela: Neurobiologe und Mitbegründer von Autopoiese und Embodiment; betonte die verkörperte Kognition lebender Systeme.',
+      'von glasersfeld': 'Ernst von Glasersfeld: Hauptvertreter des Radikalen Konstruktivismus; ersetzte «objektive Wahrheit» durch Viabilität (Gangbarkeit).',
+      'bateson': 'Gregory Bateson: Anthropologe und Systempionier; prägte Double-Bind-Theorie, zirkuläre Kommunikation und «Information als Unterschied, der einen Unterschied macht».',
+      'korzybski': 'Alfred Korzybski: Begründer der Allgemeinen Semantik; prägte den Leitsatz «Die Landkarte ist nicht die Landschaft» (Unterscheidung von Modell und Realität).',
+      'spencer-brown': 'George Spencer-Brown: Mathematiker («Laws of Form»); analysierte Erkenntnis als Ziehen einer Unterscheidung («Draw a distinction») samt blindem Fleck.',
+      'shannon': 'Claude Shannon: Begründer der mathematischen Informationstheorie (Sender-Empfänger-Kanal); unterscheidet sich vom systemischen Bedeutungsmodell.',
+      'argyris': 'Chris Argyris: Organisationsforscher; beschrieb die «Leiter der Schlussfolgerungen» (7 Stufen von Rohdaten zu Überzeugungen und Handlungen).',
+      'schiepek': 'Günter Schiepek: Klinischer Psychologe und Synergetik-Forscher; übertrug mit Hermann Haken die 8 generischen Prinzipien auf Psychotherapie.',
+      'satir': 'Virginia Satir: Pionierin der erlebnisorientierten Familientherapie; entwickelte Familienskulptur, Selbstwertfokus und 4 Stress-Kommunikationsmuster.',
+      'stierlin': 'Helm Stierlin: Begründer der Heidelberger Schule; prägte Konzepte wie Delegation, bezogene Individuation und Mehrgenerationenperspektive.',
+      'erickson': 'Milton H. Erickson: Begründer der modernen Hypnotherapie; inspirierte lösungs- und ressourcenorientierte sowie hypnosystemische Ansätze.',
+      'jelloushek': 'Hans Jelloushek: Systemischer Paartherapeut; betonte das Verständnis der «Hintergrundebene» hinter akuten Paarkonflikten.',
+      'eia asen': 'Eia Asen: Pionier der Multifamilientherapie (MFT); arbeitet mit 6–8 Familien gleichzeitig zur Aktivierung von Modelllernen und Selbsthilfe.',
+      'mcgoldrick': 'Monica McGoldrick: Wegbereiterin der klinischen Genogrammarbeit; systematisierte Symbole und Mehrgenerationen-Analyse.',
+      'hildenbrand': 'Bruno Hildenbrand: Systemischer Soziologe und Therapeut; prägte im deutschsprachigen Raum die klinisch-rekonstruktive Genogrammarbeit.',
+      'richardson': 'Harry B. Richardson: Verfasste 1945 «Patients Have Families» – ein früher Meilenstein, der die Familie als relevanten Kontext von Krankheit beschrieb.',
+      'descartes': 'René Descartes: Begründer des neuzeitlichen Dualismus (Subjekt vs. Objekt); dient im Konstruktivismus als Kontrastfolie zur Beobachterabhängigkeit.',
       'behandlung des systems': 'Haltung der Kybernetik 1. Ordnung: Therapeut:in greift von aussen steuernd, reparierend und defizitorientiert ein.',
       'handeln im system': 'Haltung der Kybernetik 2. Ordnung: Therapeut:in ist Teil des Systems, arbeitet intersubjektiv, ressourcenorientiert und respektiert Autonomie.',
       'heteronomie': 'Fremdbestimmung: Verhalten und Veränderung werden als von aussen instruierbar und steuerbar gedacht (Kybernetik 1. Ordnung).',
       'autonomie': 'Selbstbestimmung und Selbstorganisation lebender Systeme: Veränderung entsteht im System selbst, nicht durch äussere Instruktion.',
       'verstörungen': 'Gezielte Impulse (Perturbationen) statt starrer Instruktionen, die das System anregen, eigene neue Muster zu entwickeln.',
       'perturbation': 'Anstoss bzw. Verstörung von aussen, dessen Wirkung allein von der inneren Struktur des Systems bestimmt wird.',
+      'irritation': 'Systemischer Anstoss von aussen, der ein autopoietisches System anregt, eigenständig neue Lösungen zu erzeugen statt Instruktionen zu befolgen.',
       'probabel': 'Wahrscheinlich statt sicher planbar: Entwicklungsprozesse in nicht-trivialen Systemen lassen sich nicht linear vorhersagen.',
       'autopoiese': 'Selbsterzeugung und Selbsterhaltung lebender Systeme (Maturana & Varela): Das System produziert seine eigenen Elemente selbst.',
+      'selbsterzeugung': 'Kernprinzip der Autopoiese: Lebende und soziale Systeme erzeugen die Bestandteile, aus denen sie bestehen, laufend selbst.',
       'selbstorganisation': 'Fähigkeit komplexer Systeme, ohne äussere Zentralsteuerung spontan geordnete Muster und Übergänge hervorzubringen.',
       'strukturelle kopplung': 'Wechselseitige Anpassung zwischen System und Umwelt ohne direkte Instruktion (Koevolution).',
       'strukturdeterminiertheit': 'Was ein äusserer Impuls auslöst, hängt von der aktuellen inneren Struktur des Systems ab, nicht vom Reiz allein.',
       'viabilität': 'Gangbarkeit bzw. Nützlichkeit einer Sichtweise (von Glasersfeld) – entscheidend ist, ob sie funktioniert, nicht ob sie «objektiv wahr» ist.',
+      'gangbarkeit': 'Deutsche Übersetzung von Viabilität (von Glasersfeld): Eine Konstruktion bewährt sich, wenn sie im Erleben und Handeln passend funktioniert.',
+      'schlüssel-schloss': 'Metapher des Radikalen Konstruktivismus (von Glasersfeld): Wissen passt zur Realität wie ein Schlüssel zum Schloss – es zeigt Gangbarkeit, kein Abbild.',
+      'radikaler konstruktivismus': 'Erkenntnistheorie (von Glasersfeld, von Foerster): Wirklichkeit wird durch Beobachter:innen aktiv konstruiert und anhand ihrer Viabilität geprüft.',
       'konstruktivismus': 'Erkenntnistheorie: Wirklichkeit wird durch Beobachter:innen aktiv konstruiert statt passiv abgebildet.',
-      'kybernetik 1. ordnung': 'Lehre von Steuerung und Regelung beobachteter Systeme (Soll-Ist-Abgleich, Rückkopplung, Beobachter steht aussen).',
-      'kybernetik 2. ordnung': 'Kybernetik beobachtender Systeme (von Foerster): Beobachter:in ist selbst Teil des Systems und ko-konstruiert Wirklichkeit.',
+      'wahrgebung': 'Gegenbegriff zur «Wahrnehmung» (von Foerster): Wir nehmen Realität nicht passiv auf, sondern «geben» ihr durch Unterscheidungen aktiv Bedeutung.',
+      'wahrnehmung': 'Im Konstruktivismus kein passives Abbilden der Aussenwelt, sondern aktives Errechnen und Konstruieren durch das Nervensystem.',
+      'er-rechnen von realität': 'Heinz von Foerster: Realität wird nicht abgebildet, sondern im geschlossenen neuronalen Netzwerk aktiv berechnet und erzeugt.',
+      'beobachterabhängigkeit': 'Jede Aussage über ein System hängt untrennbar von der Perspektive und den Unterscheidungen der beobachtenden Person ab.',
+      'kippbild': 'Mehrdeutige Figur (z. B. Ente/Kaninchen): Veranschaulicht Beobachterabhängigkeit und sprunghafte Phasenübergänge zwischen Attraktoren.',
+      'geschlossenes netzwerk': 'Operationale Geschlossenheit des Nervensystems: Es verarbeitet nur eigene interne Zustandsänderungen ohne direkten Zugang zur Aussenwelt.',
+      'sensomotorischer zirkel': 'Zirkuläre Rückkopplung zwischen Wahrnehmung und Handlung, aus der stabile Eigenverhalten und Wirklichkeitsmodelle entstehen.',
+      'eigenverhalten': 'Stabile, wiederkehrende Muster, die durch wiederholte rekursive Operationen eines geschlossenen Systems entstehen (von Foerster).',
+      'kein direkter zugang': 'Konstruktivistische Grundannahme: Lebende Systeme haben keinen unvermittelten Zugang zu einer «objektiven» Umwelt an sich.',
+      'innengesteuert': 'Merkmal strukturdeterminierter Systeme: Veränderungen werden von der inneren Systemstruktur gesteuert, nicht linear von aussen bestimmt.',
+      'keine instruktion': 'Autopoietische Systeme lassen sich nicht direkt instruieren; Therapie bietet Verstörungen und Kontexte für Selbstorganisation.',
+      'destruktive interaktion': 'Einwirkung von aussen, die so stark ist, dass sie die Autopoiese bzw. strukturelle Integrität eines Systems zerstört.',
+      'map is not the territory': 'Alfred Korzybski: Unsere mentalen Modelle, Diagnosen und Landkarten sind stets Vereinfachungen und niemals die ganze Wirklichkeit selbst.',
+      'landkarte': 'Metapher für mentale Modelle und Theorien: Sie helfen zur Orientierung, sind aber niemals identisch mit der realen Landschaft.',
+      'landschaft': 'Metapher für die komplexe gelebte Wirklichkeit, die jede theoretische «Landkarte» oder Diagnose übersteigt.',
+      'festigkeitsgrade': 'Konstruktivistische Differenzierung: Nicht alles ist beliebig veränderbar – soziale und biologische Konstruktionen haben unterschiedliche Stabilität.',
+      'koevolutive einheit': 'System und Umwelt entwickeln sich in dauerhafter wechselseitiger Anpassung gemeinsam weiter (Maturana & Varela).',
+      'embodiment': 'Wechselseitige Einheit von Körper, Erleben und Kognition: Psychische Prozesse sind untrennbar verkörpert.',
+      'koevolution': 'Gemeinsame, wechselseitig gekoppelte Entwicklung von System und Umwelt bzw. von Interaktionspartnern über die Zeit.',
+      'variation': 'Erster Evolutionsmechanismus (auch in Therapie): Erzeugen neuer Ideen, Perspektiven und Verhaltensalternativen.',
+      'selektion': 'Zweiter Evolutionsmechanismus: Auswahl jener neuen Muster und Lösungen, die sich im Systemkontext als nützlich (viabel) erweisen.',
+      'retention': 'Dritter Evolutionsmechanismus: Stabilisierung und Verankerung bewährter neuer Muster im Alltag (vgl. Restabilisierung).',
+      'retrospektiv': 'Rückblickend erschliessbar: Komplexe Entwicklungsverläufe lassen sich im Nachhinein erklären, aber nicht exakt vorausberechnen.',
+      'signal': 'Physikalischer Impuls im Sender-Empfänger-Modell (Shannon), der erst durch die Bedeutungszuschreibung der Empfänger:in zu Information wird.',
+      'bedeutungszuschreibung': 'Aktive Sinngebung durch das empfangende System: Kommunikation überträgt keine fertigen Bedeutungen, sondern löst interne Konstruktionen aus.',
+      'draw a distinction': 'Spencer-Brown: Jede Beobachtung beginnt damit, eine Grenze zu ziehen und etwas zu bezeichnen, während anderes unbezeichnet bleibt.',
+      'markierte seite': 'Spencer-Brown: Die aktiv bezeichnete und fokussierte Seite einer Unterscheidung (im Kontrast zum unmarkierten Hintergrund).',
+      'blinder fleck': 'Jede Beobachtung nutzt eine Unterscheidung, die sie im Moment des Beobachtens selbst nicht sehen kann (nur durch Beobachtung 2. Ordnung).',
+      're-entry': 'Spencer-Brown / Luhmann: Wiedereintritt einer Unterscheidung in das durch sie Unterschiedene (Selbstreflexion eines Systems).',
+      '7 stufen': 'Leiter der Schlussfolgerungen (Chris Argyris): Weg von beobachtbaren Rohdaten über Auswahl und Interpretation bis zu Überzeugungen und Handeln.',
+      'dichte beschreibung': 'Beobachtung nah an konkreten, sinnlich wahrnehmbaren Daten und Handlungen statt vorschneller abstrakter Etikettierungen.',
+      'verdünnen': 'Gegenbewegung zur voreiligen Interpretation: Abstrakte Urteile wieder auf konkrete Beobachtungen und Daten zurückführen.',
+      'ausschlussverhältnis': 'Luhmann: Psychische Systeme (Bewusstsein/Gedanken) und soziale Systeme (Kommunikation) sind operational getrennt und bilden füreinander Umwelt.',
+      'sach- sozial- zeitdimension': 'Luhmanns drei Sinndimensionen jeder Kommunikation: Worüber (sachlich), zwischen wem (sozial) und wann/wie lange (zeitlich).',
+      'interaktion organisation gesellschaft': 'Luhmanns drei Ebenen sozialer Systeme: Interaktion (Anwesenheit), Organisation (Mitgliedschaft/Entscheidungen) und Gesellschaft (alle Kommunikationen).',
       'nicht-triviale maschine': 'System mit veränderlichem innerem Zustand (von Foerster): geschichtsabhängig, analytisch unbestimmbar und nicht vorhersagbar.',
       'triviale maschine': 'Vorhersagbares Reiz-Reaktions-System mit konstantem Zusammenhang zwischen Input und Output.',
+      'innerer zustand': 'Bei nicht-trivialen Systemen verändert jede Operation den inneren Zustand, sodass gleicher Input später anderen Output erzeugt.',
+      'vergangenheitsabhängig': 'Eigenschaft nicht-trivialer Systeme: Frühere Erfahrungen prägen dauerhaft die aktuellen Reaktionsmöglichkeiten.',
+      'unvoraussagbar': 'Nicht-triviale Systeme entziehen sich exakter Vorhersage; Therapie arbeitet daher mit Wahrscheinlichkeiten (probabel) und Feedback.',
+      'transcomputational': 'Komplexität lebender und sozialer Systeme übersteigt prinzipiell jede rechnerische Berechenbarkeit (von Foerster).',
+      'synthetisch determiniert': 'Nicht-triviale Maschinen folgen zwar internen Regeln, sind aber von aussen analytisch nicht vollständig rekonstruierbar.',
+      'paradoxien': 'Selbstbezügliche Widersprüche in Kommunikation oder Logik, die in der Systemtherapie produktiv zur Musterunterbrechung genutzt werden können.',
+      'reflexivität': 'Fähigkeit eines Systems oder einer Therapeut:in, das eigene Beobachten, Denken und Handeln selbst zum Gegenstand zu machen.',
       'zirkularität': 'Wechselseitige Beeinflussung in Rückkopplungsschleifen statt einfacher linearer Ursache-Wirkungs-Ketten.',
+      'rückkopplung': 'Zirkuläre Rückmeldung von Systemwirkungen an den Ausgangspunkt: stabilisierend (negativ/Homöostase) oder verstärkend (positiv/Eskalation).',
+      'interpunktion': 'Watzlawicks 3. Axiom: Subjektive Gliederung endloser Kommunikationsschleifen in «Ursache» und «Wirkung» (Henne-Ei-Konflikt).',
+      'henne-ei': 'Alltagsmetapher für unterschiedliche Interpunktion in Beziehungen: Beide Seiten erleben das eigene Verhalten als Reaktion auf das Gegenüber.',
+      'eigenschaftszuschreibung': 'Verdinglichung von Verhalten als feste Persönlichkeitseigenschaft statt Sicht auf relationale Muster im Kontext.',
+      'relationen': 'Systemischer Fokus auf Beziehungen und Muster zwischen Personen statt auf isolierte Eigenschaften Einzelner.',
+      'choreografie': 'Metapher für wiederkehrende, aufeinander abgestimmte Interaktionsabläufe in Familien oder Paaren.',
+      'möglichkeitsraum': 'Spektrum an denk- und handlungsfähigen Optionen eines Systems, das durch systemische Therapie gezielt erweitert wird.',
+      'entropie': 'Tendenz geschlossener Systeme zu Unordnung und Energieverlust; offene lebende Systeme wirken ihr durch Stoff- und Informationsaustausch entgegen.',
+      'negentropie': 'Aufbau und Erhalt geordneter Strukturen in offenen Systemen durch Austausch mit der Umwelt (Schrödinger / Bertalanffy).',
+      'bio-psycho-sozial': 'Ganzheitliches Modell von Gesundheit und Krankheit aus biologischen, psychischen und sozialen Wechselwirkungen.',
+      'positivismus': 'Wissenschaftstheoretische Haltung, die von einer objektiv messbaren, beobachterunabhängigen Wirklichkeit ausgeht.',
+      'interpretativismus': 'Wissenschaftstheoretische Haltung: Soziale Wirklichkeit entsteht durch subjektive Bedeutungsgebung und wird verstehend erschlossen.',
+      'informed consent': 'Informierte Einwilligung der Klient:in auf Basis transparenter Aufklärung über Ziele, Vorgehen, Risiken und Alternativen.',
+      'schizophrenogene mutter': 'Historisch überholtes, pathologisierendes Konzept (1940er/50er), von dem sich die moderne Systemtherapie klar distanziert.',
+      'konstruktivistische wende': 'Übergang in den 1980er-Jahren von Kybernetik 1 (Steuerung/Intervention) zu Kybernetik 2 (Ko-Konstruktion, Haltung, Dialog).',
+      'emotionale wende': 'Neuere Öffnung der Systemischen Therapie für Bindung, Emotionen, Körpererleben und erlebnisorientiertes Arbeiten.',
+      'selbstwert': 'Bei Virginia Satir zentraler Schlüssel für psychische Gesundheit und kongruente Kommunikation statt stressbedingter Schutzmuster.',
+      'beschwichtigen': 'Satirs Stressmuster: Eigene Bedürfnisse verleugnen, um Harmonie zu sichern und Ablehnung zu vermeiden.',
+      'beschuldigen': 'Satirs Stressmuster: Andere angreifen und dominieren, um eigene Verletzlichkeit und Angst zu überdecken.',
+      'rationalisieren': 'Satirs Stressmuster («Computer»): Gefühle ausblenden und rein sachlich-intellektuell argumentieren, um Kontrolle zu behalten.',
+      'ablenken': 'Satirs Stressmuster («Irrelevant»): Thema wechseln oder clownesk ausweichen, um Spannung und Schmerz nicht spüren zu müssen.',
+      'lebendes bild': 'Grundprinzip der Familienskulptur (Satir): Innere Beziehungserfahrungen werden räumlich-körperlich dargestellt.',
+      'ist-skulptur': 'Räumliche Darstellung der aktuell erlebten Nähe, Distanz, Hierarchie und Dynamik im System.',
+      'wunsch-skulptur': 'Räumliche Darstellung eines erwünschten Zielzustands (SOLL-Bild) zur Aktivierung von Veränderungsenergie.',
+      'simultan-skulptur': 'Skulpturvariante, bei der mehrere Systemmitglieder gleichzeitig ihre erlebte Position im Raum einnehmen.',
+      'stellvertreter': 'Personen oder Figuren, die abwesende Systemmitglieder oder innere Anteile in einer Aufstellung/Skulptur repräsentieren.',
+      'distanzierter coach': 'Bowens therapeutische Haltung: Ruhige, emotional differenzierte Präsenz ohne sich in Familiendreiecke ziehen zu lassen.',
+      'emotionale fusion': 'Bowen: Starke unreflektierte emotionale Verschmelzung in Beziehungen bei niedrigem Differenzierungsgrad.',
+      'emotionaler cut-off': 'Bowen: Abrupter innerer oder äusserer Kontaktabbruch zur Herkunftsfamilie als scheinbare Lösung gegen Verschmelzung.',
+      'triangulation': 'Einbezug einer dritten Person (oft eines Kindes) zur Spannungsabfuhr in einem ungelösten Konflikt zwischen zwei Personen.',
+      'beziehungsethik': 'Boszormenyi-Nagy: Zentrale Dimension von Fairness, Vertrauen und ausgewogenem Geben und Nehmen über Generationen.',
+      'beziehungskonten': 'Boszormenyi-Nagy: Inneres Gleichgewicht von Verdiensten und Verpflichtungen zwischen Familienmitgliedern.',
+      'mehrparteilichkeit': 'Boszormenyi-Nagy: Aktive, faire Parteinahme für die berechtigten Anliegen aller – auch abwesender – Familienmitglieder.',
+      'loyalitätskonflikt': 'Innere Zerrissenheit (oft bei Kindern), wenn die Treue zu einer Bezugsperson als Verrat an einer anderen erlebt wird.',
+      'unsichtbare loyalitäten': 'Unbewusste, tief wirkende Verpflichtungen gegenüber der Herkunftsfamilie, die aktuelle Beziehungen und Symptome steuern.',
+      'sündenbock': 'Systemmitglied, auf das Konflikte und Spannungen des Gesamtsystems verschoben werden, um andere Beziehungen zu entlasten.',
+      'parentifizierung': 'Rollenumkehr: Ein Kind übernimmt dauerhaft emotionale oder praktische Elternaufgaben für überforderte Eltern.',
+      'destruktive legitimität': 'Boszormenyi-Nagy: Aus erlittenem Unrecht abgeleitete innere «Berechtigung», nun selbst andere (oft Unschuldige) zu schädigen.',
+      'delegation': 'Helm Stierlin: Unausgesprochene elterliche Aufträge an Kinder, unerfüllte Lebenswünsche oder Konflikte der Eltern zu erfüllen.',
+      'bezogene individuation': 'Helm Stierlin: Reifen zur eigenständigen Person bei gleichzeitiger Erhaltung tragfähiger familiärer Verbundenheit.',
+      'beziehungsaspekt': '2. Axiom nach Watzlawick: Definiert, wie die Beziehung zwischen den Sprechenden verstanden wird, und bestimmt den Inhaltsaspekt.',
+      'digital': '4. Axiom nach Watzlawick: Sprachlich-symbolische Kommunikation (Worte, Begriffe) – präzise für Inhalte, aber beziehungsarm.',
+      'analog': '4. Axiom nach Watzlawick: Nonverbale und paraverbale Kommunikation (Mimik, Tonfall, Haltung) – zentral für die Beziehungsebene.',
+      'symmetrisch': '5. Axiom nach Watzlawick: Gleichberechtigte Beziehung auf Augenhöhe mit Risiko wechselseitiger Konkurrenz-Eskalation.',
+      'komplementär': '5. Axiom nach Watzlawick: Sich ergänzende ungleiche Positionen (z. B. dominant/nachgebend) mit Risiko starrer Verfestigung.',
+      'zwickmühle': 'Double-Bind-Situation: Widersprüchliche Botschaften auf verschiedenen Ebenen, aus denen kein Ausweg durch Metakommunikation möglich ist.',
+      'metakommunikationsverbot': 'Kernbedingung des Double-Bind: Der offensichtliche Widerspruch darf in der Beziehung nicht angesprochen oder verlassen werden.',
+      'brief therapy center': 'Palo-Alto-Forschungszentrum (MRI, u. a. Watzlawick, Weakland, Fisch): Fokus auf dysfunktionale Lösungsversuche und Kurzzeittherapie.',
+      'paradoxe intervention': 'Strategische Intervention (z. B. Symptomverschreibung), die Widerstand umlenkt und starre Muster unterbricht.',
+      'gegenparadoxon': 'Mailänder Schule: Therapeutische Intervention, die eine paradoxe Familiendynamik durch eine wertschätzende Umdeutung auflöst.',
+      'überengagement': 'Komponente von High Expressed Emotion (EE): Überfürsorgliche, grenzüberschreitende emotionale Verstrickung von Angehörigen.',
+      'hierarchien': 'Strukturelle Familientherapie (Minuchin): Klare Generationsgrenzen und Führungsverantwortung der Eltern gegenüber Kindern.',
+      'grenzen': 'Minuchin: Regeln, wer wie an einem Subsystem teilnimmt – ideal sind klare Grenzen statt diffuser (Verstrickung) oder starrer (Loslösung).',
+      'subsysteme': 'Minuchin: Funktionelle Teileinheiten einer Familie (z. B. Paar-, Eltern-, Geschwistersubsystem) mit eigenen Aufgaben.',
+      'allianzen': 'Minuchin: Funktionale, offene Verbündung zweier Systemmitglieder auf Basis gemeinsamer Interessen (ohne gegen Dritte zu arbeiten).',
+      'koalitionen': 'Minuchin: Problematische (oft verdeckte) Verbündung zweier Personen gegen ein drittes Systemmitglied (z. B. Elternteil + Kind gegen anderen Elternteil).',
+      'joining': 'Minuchin: Wertschätzendes Anknüpfen und Eingliedern der Therapeut:in in die Sprache und Kultur der Familie als Basis für Interventionen.',
+      'family mapping': 'Minuchin: Strukturelle Skizze von Grenzen, Subsystemen, Hierarchien, Allianzen und Koalitionen in der Familie.',
+      'enactment': 'Aktive szenische Inszenierung eines typischen Interaktions- oder Beziehungsmusters direkt in der Therapiesitzung (Minuchin bzw. Psychodynamik).',
+      'boundary making': 'Minuchin: Gezielte Intervention zur Klärung diffuser oder Lockerung starrer Grenzen zwischen Subsystemen.',
+      'unbalancing': 'Minuchin: Bewusste zeitweise Parteinahme der Therapeut:in, um erstarrte Macht- und Rollenmuster im System aufzubrechen.',
+      'hypothetisieren': 'Mailänder Prinzip (neben Zirkularität und Neutralität): Bilden vorläufiger, prüfbarer und nützlicher Annahmen statt starrer Diagnosen.',
+      'einwegspiegel': 'Setting der Mailänder Schule: Hinter dem Spiegel beobachtendes Team unterstützt die Therapeut:in mit Rückmeldungen und Hypothesen.',
+      'solution talk': 'Lösungsfokussierte Gesprächsführung (de Shazer & Berg): Fokus auf Ressourcen, Ausnahmen und gewünschte Zukunft statt «Problem Talk».',
+      'ausnahmen': 'Lösungsorientierter Ansatz: Situationen, in denen das Problem nicht oder schwächer auftrat – zeigen bereits vorhandene Kompetenzen.',
+      'skalierungsfragen': 'Einschätzung von Zustand, Zuversicht oder Fortschritt auf einer Skala (z. B. 0–10), um kleine Schritte messbar zu machen.',
+      'hypnosystemisch': 'Integrativer Ansatz nach Gunther Schmidt: Verbindet Ericksons Hypnotherapie mit systemischem Denken (Fokus auf Aufmerksamkeitslenkung).',
+      'problemgesättigte erzählungen': 'Narrativer Ansatz (White & Epston): Einseitige, verfestigte Lebensgeschichten, die Ressourcen und Ausnahmen ausblenden.',
+      'trialog': 'Gleichberechtigter Austausch zwischen Psychiatrie-Erfahrenen, Angehörigen und Fachpersonen auf Augenhöhe.',
+      'open dialogue': 'Finnischer netzwerkorientierter Ansatz (Jaakko Seikkula) bei akuten Psychosen: sofortige Hilfe, Einbezug des Netzwerks, Dialogizität und Toleranz für Unsicherheit.',
+      'recovery': 'Genesungskonzept: Selbstbestimmtes, sinnvolles Leben mit oder trotz psychischer Erkrankung statt blosser Symptomfreiheit.',
+      'sympa': 'Projekt «Systemische Therapie in der Psychiatrie» (Schweitzer et al.): Einführung systemischer Prinzipien in stationäre Psychiatrie-Teams.',
+      'kooperationsmodell': 'Systemisches Rahmenmodell (Loth & von Schlippe) zur strukturierten Klärung von Zusammenarbeit, Zielen und Verantwortung.',
+      'metastabilität': 'Zustand scheinbarer Stabilität, bei dem ein System nahe am Übergang steht und schon kleine Anstösse Musterwandel auslösen können.',
+      'instabilität': 'Synergetische Übergangsphase (Fluktuation), in der alte Muster brüchig werden und Selbstorganisation neue Ordnung ermöglicht.',
+      'sichere basis': 'Verlässliche, vertrauensvolle therapeutische Beziehung (vgl. Bindungstheorie & Prinzip 1 Stabilität) als Voraussetzung für Veränderung.',
+      'patiens': 'Lateinische Wurzel von «Patient:in» (der/die Erduldende) – in der Systemtherapie kontrastiert mit dem aktiven Begriff «Cliens».',
+      'pacing': 'Wertschätzendes Abholen und Spiegeln der aktuellen Sichtweise und Sprache der Klient:in vor dem «Leading» (neue Impulse).',
+      'anlass': '1. A der Auftragsklärung: Konkreter äusserer Auslöser («Warum gerade jetzt?»), der zur Kontaktaufnahme geführt hat.',
+      'anliegen': '2. A der Auftragsklärung: Persönlicher Wunsch bzw. subjektives Ziel der Klient:in («Was soll sich verändern?»).',
+      'auftrag': '3. A der Auftragsklärung: Konkrete Arbeitsbitte der Klient:in an die Therapeut:in («Wobei genau soll ich Sie unterstützen?»).',
+      'abmachung': '4. A der Auftragsklärung (Kontrakt): Verbindliche, gegenseitige Vereinbarung über Ziele, Setting, Frequenz und Rahmen.',
+      'kontrakt': 'Verbindliche Arbeitsvereinbarung (4. A) über Ziel, Setting, Grenzen und Zusammenarbeit zwischen Klient:in und Therapeut:in.',
+      'verflüssigung': 'Systemische Technik, starre Eigenschaftszuschreibungen («Er ist depressiv») wieder in beobachtbare Prozesse und Kontexte aufzulösen.',
+      'problembesitzer': 'Klärung, wer tatsächlich unter einem Problem leidet und Veränderung wünscht (oft nicht identisch mit dem «Symptomträger»).',
+      'annäherungsziele': 'Positiv formulierte Ziele («Was soll stattdessen da sein?»), die handlungsleitender und motivierender sind als reine Vermeidungsziele.',
+      'vermeidungsziele': 'Negativ formulierte Ziele («Weniger Angst haben»), die Aufmerksamkeit ungewollt auf das Problem fixieren und in Annäherungsziele übersetzt werden.',
+      'smart': 'Kriterien gut formulierter Ziele: Spezifisch, Messbar, Attraktiv/Akzeptiert, Realistisch und Terminiert.',
+      'problemtrance': 'Hypnosystemischer Begriff (Gunther Schmidt): Einengende innere Fokussierung auf Defizite und Ohnmacht, die das Problem verstärkt.',
+      'ressourceninterview': 'Strukturierte Erfassung individueller, sozialer und biografischer Stärken als Gegengewicht zur defizitorientierten Anamnese.',
+      'wirklichkeitskonstruktionen': 'Systemische Fragen, die bisherige Sichtweisen, Muster und Bedeutungen im System erkunden und bewusst machen.',
+      'möglichkeitskonstruktionen': 'Systemische Fragen (z. B. Wunderfrage, Hypothetische Fragen), die neue Perspektiven und Zukunftsoptionen eröffnen.',
+      'verschlimmerungsfragen': 'Paradox-systemische Frage («Was müssten Sie tun, damit es noch schlimmer wird?»), um Problem-aufrechterhaltende Muster und Eigenmacht sichtbar zu machen.',
+      'fast': 'Family System Test (Gehring): Standardisiertes Figurenverfahren zur Erfassung von familiärer Kohäsion und Hierarchie (IST-, IDEAL-, Konfliktbild).',
+      'fsplay': 'Systembrett / Familienbrett mit Holzfiguren zur visuellen Darstellung von Nähe, Distanz, Blickrichtungen und Grössenverhältnissen.',
+      'stühlearbeit': 'Erlebnisorientierte Methode zur Externalisierung und Dialogführung zwischen verschiedenen inneren Anteilen oder Bezugspersonen.',
+      'fraktal': 'Selbstähnlichkeit auf verschiedenen Systemebenen: Ähnliche Konflikt- oder Beziehungsmuster zeigen sich sowohl innen als auch in Beziehungen.',
+      'hintergrundebene': 'Paartherapie (Jelloushek): Tiefere biografische Verletzungen, Bindungswünsche und Loyalitäten hinter wiederkehrenden Oberflächenstreits.',
+      'modelllernen': 'Zentraler Wirkmechanismus in der Multifamilientherapie (Asen): Familien beobachten Lösungsstrategien anderer Familien und probieren sie selbst aus.',
       'allparteilichkeit': 'Wertschätzende, bewegliche Parteinahme für die Perspektive jedes einzelnen Systemmitglieds nacheinander.',
       'neutralität': 'Systemische Grundhaltung (Mailänder Modell): keine Bewertung von «Schuld» oder «richtig/falsch», offen für alle Sichtweisen.',
       'hypothesenbildung': 'Vorläufige, prüfbare und nützliche Annahmen über Muster und Bedeutungen – ersetzen starre Wahrheitsdiagnosen.',
       'reframing': 'Umdeutung eines Verhaltens oder Symptoms in einen neuen, sinnvollen und ressourcenorientierten Bedeutungsrahmen.',
+      'positives umdeuten': 'Reframing bzw. positive Konnotation: Ein problematisches Verhalten wird in seiner ursprünglich schützenden oder sinnvollen Funktion gewürdigt.',
       'positive konnotation': 'Wertschätzende Würdigung der ursprünglich sinnvollen Schutz- oder Beziehungsfunktion eines Problemverhaltens.',
       'zirkuläres fragen': 'Fragen über Dritte («Was würde X sagen, woran man merkt…?»), um Beziehungsmuster und Unterschiede sichtbar zu machen.',
       'wunderfrage': 'Lösungsorientierte Intervention (de Shazer): öffnet konkrete Vorstellungen einer erwünschten Zukunft ohne das Problem.',
@@ -4824,42 +5225,19 @@
       'systemdiagnostik': 'Mehrdimensionale Erfassung von Struktur, Dynamik, Lebenszyklus und Mehrgenerationenmustern statt reiner Defizitliste.',
       'auftragsklärung': 'Systematische Klärung von Anlass, Anliegen, Auftrag und Kontrakt/Abmachung (4 A’s) zu Beginn der Zusammenarbeit.',
       'synergetik': 'Theorie der Selbstorganisation komplexer Systeme (Haken & Schiepek) mit Phasenübergängen und 8 generischen Prinzipien.',
-      'kairos': 'Günstiger Zeitpunkt bzw. zeitliche Passung, in dem das System besonders empfänglich für einen Veränderungsimpuls ist.',
-      'symmetriebrechung': 'Moment in einem instabilen Übergangszustand, in dem kleine Anstösse den Ausschlag für ein neues Muster geben.',
+      'stabilität': '1. Generisches Prinzip (Haken & Schiepek): Sicherheit, Struktur, Vertrauen und Ressourcen als Basis vor jeder Destabilisierung.',
+      'sinnbezug': '3. Generisches Prinzip (Haken & Schiepek): Veränderung gelingt nur, wenn sie mit persönlichen Werten, Zielen und Kohärenz verknüpft ist.',
+      'kairos': 'Günstiger Zeitpunkt bzw. zeitliche Passung (6. Generisches Prinzip), in dem das System besonders empfänglich für einen Veränderungsimpuls ist.',
+      'symmetriebrechung': '7. Generisches Prinzip: Moment im instabilen Übergang, in dem kleine Anstösse den Ausschlag für ein neues funktionales Muster geben.',
+      'destabilisierung': '5. Generisches Prinzip (Haken & Schiepek): Gezielte Erhöhung von Fluktuationen, um starre, dysfunktionale Muster in Bewegung zu bringen.',
+      'restabilisierung': '8. Generisches Prinzip (Haken & Schiepek): Neue, funktionale Muster nach dem Phasenübergang im Alltag verankern und generalisieren.',
       'sozialer kontext': 'Einbettung von Erleben und Symptomen in Beziehungen, Regeln und Umweltbedingungen statt isolierter Betrachtung.',
       'interaktionen': 'Wechselseitige kommunikative Abläufe zwischen Systemmitgliedern, die Muster aufrechterhalten oder verändern.',
       'lösungsversuche': 'Bisherige Bewältigungsstrategien, die gut gemeint sind, das Problem aber ungewollt stabilisieren können.',
       'erzählungen': 'Subjektive Bedeutungs- und Lebensgeschichten (Narrative), die Wahrnehmung und Handlungsspielräume prägen.',
-      'aktualisierungstendenz': 'Angeborenes menschliches Grundstreben nach Wachstum, Entfaltung, Autonomie und Selbstregulation (Carl Rogers).',
-      'kongruenz': 'Echtheit und Transparenz der Therapeut:in: Übereinstimmung zwischen innerem Erleben, Bewusstsein und Kommunikation.',
-      'inkongruenz': 'Spannung bzw. Widerspruch zwischen dem eigenen organismischen Erleben und dem bewussten Selbstkonzept (Quelle psychischer Störungen nach Rogers).',
-      'empathie': 'Einfühlendes Verstehen der inneren Bezugswelt der Klient:in «als ob» es die eigene wäre – ohne die Grenze zu verlieren.',
-      'wertschätzung': 'Bedingungsfreie positive Beachtung und Akzeptanz der Person unabhängig von einzelnen Verhaltensweisen.',
-      'selbstkonzept': 'Organisiertes Bild von sich selbst, geprägt durch eigene Erfahrungen und verinnerlichte Bewertungsbedingungen.',
-      'bewertungsbedingungen': 'Verinnerlichte Bedingungen («Ich bin nur wertvoll, wenn…»), die zu Selbstentfremdung und Inkongruenz führen.',
-      'abstraktionsebenen': 'Unterscheidung zwischen Menschenbild/Theorie (Ebene I), Grundhaltung (Ebene II) und konkreten Verhaltensanweisungen/Techniken (Ebene III).',
-      'ebene ii': 'Ebene der therapeutischen Grundhaltung (Empathie, Wertschätzung, Kongruenz) als zentraler Wirkfaktor.',
-      'haltung': 'Innere professionelle Ausrichtung der Therapeut:in, die wichtiger ist als isolierte Einzeltechniken.',
-      'verhaltensanweisungen': 'Konkrete Gesprächstechniken auf Ebene III, die nur eingebettet in eine echte Grundhaltung wirken.',
-      'verbalisierung': 'Einfühlsames Spiegeln und In-Worte-Fassen der emotionalen Erlebnisinhalte der Klient:in (VEE).',
-      'übertragung': 'Unbewusstes Wiedererleben früher Beziehungsmuster und Gefühle gegenüber der Therapeut:in im Hier und Jetzt.',
-      'gegenübertragung': 'Emotionale, körperliche und gedankliche Reaktionen der Therapeut:in auf die Patient:in – wichtiges diagnostisches Instrument.',
-      'widerstand': 'Unbewusste Schutzkräfte gegen schmerzhafte Einsichten oder Veränderungen im therapeutischen Prozess.',
-      'verdrängung': 'Reifer Abwehrmechanismus: Ausblenden belastender Konflikte, Wünsche oder Erinnerungen aus dem Bewusstsein.',
-      'spaltung': 'Unreifer Abwehrmechanismus: Rigide Trennung von Selbst- und Objektrepräsentanzen in «nur gut» vs. «nur böse».',
-      'projektion': 'Zuschreibung eigener abgewehrter Impulse, Gefühle oder Eigenschaften an andere Personen.',
-      'mentalisierung': 'Fähigkeit, eigenes und fremdes Verhalten anhand innerer mentaler Zustände (Gefühle, Absichten, Wünsche) zu verstehen.',
-      'triebmodell': 'Freuds frühes Modell psychischer Energie (Libido/Aggression) und psychosexueller Entwicklungsphasen.',
-      'strukturmodell': 'Freuds Instanzenmodell aus Es (Triebe), Ich (Realitätsprüfung/Vermittlung) und Über-Ich (Gewissen/Ideale).',
-      'selbstbeurteilung': 'AMDP-Merkmal «S»: Erfassung ausschliesslich über die subjektive Schilderung der Patient:in.',
-      'fremdbeurteilung': 'AMDP-Merkmal «F»: Erfassung ausschliesslich über die direkte Beobachtung durch die Untersuchende.',
-      'zeitkriterium': 'Mindestdauer von Symptomen, die gemäss ICD-10/ICD-11 für eine sichere Diagnosestellung erfüllt sein muss.',
-      'differentialdiagnose': 'Systematische Abgrenzung ähnlicher Störungsbilder anhand von Leitsymptomen, Verlauf und Ausschlusskriterien.',
       '2 grundheuristiken': 'Die beiden systemischen Grundheuristiken: «Erfasse komplex – handle einfach» und «Komplexität zuerst erweitern, dann fokussieren».',
       'erfasse komplex handle einfach': 'Systemische Grundheuristik: Zunächst vielfältige Perspektiven und Muster erfassen, dann mit einer gezielten, klaren Intervention ansetzen.',
       'therapeutische beziehung': 'Kooperative Arbeitsbeziehung auf Augenhöhe als zentraler allgemeiner Wirkfaktor (sichere Basis, Passung, Zielkonsens).',
-      'destabilisierung': 'Generisches Prinzip (Haken & Schiepek): Gezielte Erhöhung von Fluktuationen, um starre, dysfunktionale Muster in Bewegung zu bringen.',
-      'restabilisierung': 'Generisches Prinzip (Haken & Schiepek): Neue, funktionale Muster nach dem Phasenübergang im Alltag verankern und generalisieren.',
       'in- und up-position': 'Spannungsfeld therapeutischer Haltung: Gleichzeitig teilnehmend «im System» (In) und reflektierend-steuernd «über dem Prozess» (Up).',
       'differenzierungsgrad': 'Bowen: Fähigkeit einer Person, Denken und Fühlen zu unterscheiden und in Beziehungen eigenständig statt verschmolzen zu bleiben.',
       'niedriger differenzierungsgrad': 'Bowen: Starke emotionale Verschmelzung (Fusion) oder abrupter Kontaktabbruch (Cut-off) unter Stress, erhöhte Triangulierungsneigung.',
@@ -4880,34 +5258,7 @@
       'mehrpersonensetting nach innen': 'Arbeit mit inneren Anteilen: Übertragung familientherapeutischer Fertigkeiten auf innere Stimmen und Teilpersönlichkeiten.',
       '6-8 familien': 'Typische Gruppengrösse in der Multifamilientherapie (MFT nach Eia Asen) für gegenseitiges Modelllernen und Entlastung.',
       'wechselwirkung': 'Zirkuläre gegenseitige Beeinflussung der Elemente eines Systems statt einseitiger linearer Ursache-Wirkungs-Ketten.',
-      'störungstheorie': 'Erklärungsmodell einer psychotherapeutischen Schule, wie psychisches Leid entsteht und aufrechterhalten wird (fundiert auf dem Menschenbild).',
-      'dritte kraft': 'Historische Bezeichnung für die Humanistische Psychologie (neben Psychoanalyse als 1. Kraft und Behaviorismus als 2. Kraft).',
-      'machtverzicht': 'Humanistische Grundhaltung: Bewusster Verzicht auf Expert:innen-Dominanz zugunsten von Begegnung auf Augenhöhe und Selbstbestimmung.',
-      'emigration': 'Verlust prägender humanistischer/gestaltpsychologischer Impulse im deutschsprachigen Raum durch Verfolgung und Emigration in der NS-Zeit.',
-      'cuijpers': 'Psychotherapieforscher: Meta-Analysen zur Wirksamkeit von Psychotherapie (u. a. NNT, Vergleich der Therapieverfahren, Spontanremission).',
-      'hardy': 'Psychotherapieforscherin: Empirische Befunde zu therapeutischer Beziehung, Prozessforschung und Wirkfaktoren.',
-      'dodo-bird': 'Dodo-Bird-Verdikt (Luborsky/Wampold): «Alle haben gewonnen und alle verdienen Preise» – ähnliche Gesamtwirksamkeit evidenzbasierter Verfahren.',
-      'pap-s': 'Praxisstudie Ambulante Psychotherapie Schweiz (von Wyl et al.): Naturalistische Versorgungsstudie zur Wirksamkeit ambulanter Psychotherapie.',
-      'effektstärke': 'Statistisches Mass (z. B. Cohen’s d / Hedges’ g) für die Grösse eines Therapieeffekts unabhängig von der Stichprobengrösse.',
-      'symbolisierung': 'Personzentrierte Theorie (Rogers): Genaue, unverzerrte Integration von organismischem Erleben ins bewusste Selbstkonzept.',
-      'nachsymbolisierung': 'Nachträgliches sprachliches und emotionales Erfassen zuvor verzerrter oder verleugneter Erfahrungen im Therapieprozess.',
-      'kreativität': 'Psychodrama (Moreno): Spontane, neue Antwort auf eine alte oder neue Situation – Gegenteil von erstarrter «Kulturkonserve».',
-      'erwärmungsphase': '1. Phase im Psychodrama: Vertrauensaufbau, Themenfindung und Einstimmung der Gruppe und der Protagonist:in.',
-      'aktionsphase': '2. Phase im Psychodrama: Szenische Darstellung auf der Bühne mit Techniken wie Rollentausch, Doppeln und Spiegeln.',
-      'noogene neurose': 'Existenzanalyse/Logotherapie (Frankl): Psychisches Leiden infolge von Sinnkrise, Wertkonflikt oder existenziellem Vakuum.',
-      'existenzielles vakuum': 'Frankl: Gefühl innerer Leere und Sinnlosigkeit, das entsteht, wenn weder Instinkte noch Traditionen noch eigener Sinn Halt geben.',
-      'murky zone': 'Focusing (Gendlin): Der noch unscharfe, körperlich spürbare Übergangsbereich («Felt Sense»), aus dem neue Bedeutung entsteht.',
-      'self-leadership': 'Arbeit mit inneren Anteilen: Führung durch ein mitfühlendes, ruhiges Selbst, das zwischen inneren Stimmen vermittelt.',
-      'no bad parts': 'Grundhaltung der Teilearbeit: Selbst belastende oder destruktiv wirkende innere Anteile verfolgen ursprünglich eine gute Schutzabsicht.',
       'high-ee': 'High Expressed Emotion: Hohe Kritik, Feindseligkeit oder emotionales Überengagement im familiären Umfeld – Prädiktor für Rückfallrisiko.',
-      'unbewusst': 'Psychoanalyse: Psychische Inhalte, Konflikte und Wünsche ausserhalb des bewussten Zugangs, die dennoch Erleben und Symptome steuern.',
-      'kompromiss': 'Freud: Ein Symptom entsteht als Kompromissbildung zwischen verdrängtem Wunsch/Triebimpuls und der Abwehr des Ich.',
-      'konversion': 'Umsetzung eines unbewussten psychischen Konflikts oder eingeklemmten Affekts in ein körperliches Symptom ohne organischen Befund.',
-      'abreaktion': 'Kathartische Methode (Breuer & Freud): Nachträgliche emotionale Entladung eines zuvor «eingeklemmten» traumatischen Affekts.',
-      'übertragung': 'Unbewusste Wiederbelebung früher Beziehungserfahrungen und Affekte in der aktuellen Beziehung zur Therapeut:in.',
-      'gegenübertragung': 'Gesamtheit der bewussten und unbewussten emotionalen Reaktionen der Therapeut:in auf die Patient:in (heute zentrales diagnostisches Instrument).',
-      'mentalisation': 'Fähigkeit (Fonagy), eigenes und fremdes Verhalten anhand innerer mentaler Zustände (Gefühle, Wünsche, Überzeugungen) zu verstehen.',
-      'selbstorganisation': 'Spontane Herausbildung neuer, geordneter Muster in komplexen offenen Systemen aus dem Zusammenspiel der Elemente ohne zentrale Steuerung von aussen.',
       'ordnungsparameter': 'Langsam veränderliche Makrogrössen (Muster / Attraktoren), die das Verhalten vieler schnell veränderlicher Systemelemente bündeln.',
       'emergenz': 'Entstehung qualitativ neuer Eigenschaften oder Muster auf der Makroebene (bottom-up), die sich nicht aus einzelnen Elementen allein vorhersagen lassen.',
       'versklavungsprinzip': 'Rückwirkung der Ordnungsparameter auf die einzelnen Elemente (top-down), wodurch ein stabiles Muster aufrechterhalten wird (zirkuläre Kausalität).',
@@ -4918,16 +5269,366 @@
       'beobachter': 'In der Kybernetik 2. Ordnung ist die beobachtende Person stets Teil des beobachteten Systems und konstruiert Wirklichkeit aktiv mit.',
       'beobachtung der beobachtung': 'Kernprinzip der Kybernetik 2. Ordnung (Heinz von Foerster): Untersucht wird nicht das System allein, sondern das Gesamtsystem aus beobachtetem System und Beobachter:in.',
       'homöostase': 'Tendenz eines Systems, durch negative Rückkopplung einen stabilen Gleichgewichtszustand aufrechtzuerhalten (selbst bei dysfunktionalen Mustern).',
+      'innensicht': 'Phänomenologischer Fokus (Rogers): Verstehen der subjektiven Erlebniswelt von innen statt rein objektivierender Aussendiagnostik.',
+      'subjektive realität': 'Innerer Bezugsrahmen (Rogers): Die gesamte bewusste Erlebniswelt einer Person als massgebliche Grundlage therapeutischen Verstehens.',
+      'selbstheilung': 'Vertrauen der Humanistischen Psychotherapie in die organismischen Selbstregulations- und Wachstumskräfte unter förderlichen Beziehungsbedingungen.',
+      'zielvereinbarungen': 'CAVE zur Nicht-Direktivität: Gemeinsame Zielvereinbarungen und Interventionsangebote sind mit Nicht-Direktivität ausdrücklich vereinbar.',
+      'selbstverantwortung': 'Existenzielle Grundannahme: Menschen tragen trotz äusserer Bedingungen Verantwortung für ihre Stellungnahme, Wahl und Sinngebung.',
+      'sinneswahrnehmungen': 'Einer der vier zentralen Aspekte subjektiven Erlebens (neben Gefühlen, Körperempfindungen und Gedanken).',
+      'körperempfindungen': 'Leibliche Resonanzen als einer der vier Aspekte subjektiven Erlebens und Grundlage des Felt Sense.',
+      'psychoanalyse': 'Erste Kraft der Psychotherapie (Sigmund Freud): Fokus auf Unbewusstes, intrapsychische Konflikte, Abwehr und Übertragung.',
       'beziehungssystem': 'Das für Problem und Lösung relevante soziale Netzwerk (Familie, Partnerschaft, Team), das mental oder real in die Therapie einbezogen wird.',
-      'passung': 'Stimmigkeit zwischen Anliegen, Lebenswelt der Klient:innen und therapeutischem Angebot — zentraler allgemeiner Wirkfaktor.'
+      'passung': 'Stimmigkeit zwischen Anliegen, Lebenswelt der Klient:innen und therapeutischem Angebot – zentraler allgemeiner Wirkfaktor.',
+
+      // --- HUMANdle: Humanistische Psychotherapie, Rogers, Gestalt, Psychodrama, Existenz, EFT, Focusing ---
+      'heterogenität': 'Theoretische Vielfalt der humanistischen Verfahren in ihren jeweiligen Störungs- und Therapietheorien.',
+      'homogenität': 'Paradigmatisch-methodische Gemeinsamkeit der humanistischen Verfahren auf Basis desselben Menschenbildes und ähnlicher Grundhaltungen.',
+      'menschenbild': 'Grundlegende philosophisch-anthropologische Annahmen über den Menschen (in der HPT: ganzheitlich, sozial, selbstreflexiv, selbstbestimmt, sinnorientiert).',
+      'störungstheorie': 'Erklärungsmodell einer psychotherapeutischen Schule, wie psychisches Leid entsteht und aufrechterhalten wird (fundiert auf dem Menschenbild).',
+      'therapietheorie': 'Konzeption, über welche Wirkprinzipien, Haltungen und Prozesse Veränderung und Heilung in der Therapie entstehen.',
+      'holistisch': 'Bugentals 1. Grundannahme: Der Mensch ist mehr als die Summe seiner Teile und wird in seiner subjektiven Gesamtheit erfasst.',
+      'selbstreflexiv': 'Bugentals 3. Grundannahme: Der Mensch lebt bewusst reflektierend und macht sich seine Welt sprachlich und symbolisch verständlich.',
+      'selbstbestimmt': 'Bugentals 4. Grundannahme: Grundsätzliche Entscheidungs- und Wahlfreiheit trotz und angesichts begrenzender Lebensumstände.',
+      'sinnorientiert': 'Bugentals 5. Grundannahme: Grundlegendes menschliches Streben nach sinnvollem, kongruentem und kohärentem Erleben.',
+      'selbstentfremdung': 'Humanistisches Krisenverständnis: Abspaltung vom eigenen organismischen Erleben und blockierte Potenzialentfaltung.',
+      'nicht-direktiv': 'Therapeutische Haltung (Rogers): Die Klient:in bestimmt Themen, Tempo und Richtung; die Therapeut:in lenkt nicht mit Expert:innen-Vorgaben.',
+      'nicht-direktivität': 'Vertrauen in die Selbstheilungskräfte der Klient:in: Verzicht auf dirigistische Führung zugunsten förderlicher Beziehungsbedingungen.',
+      'hier und jetzt': 'Humanistischer Erlebnis-Fokus: Unmittelbare Wahrnehmung aktueller Gefühle, Körperempfindungen und Beziehungsmuster in der Gegenwart.',
+      'salutogenese': 'Perspektive auf Gesundheitserhalt, Ressourcen und Entwicklungspotenziale (Antonovsky) statt einseitiger Pathogenese/Defizitsuche.',
+      'dritte kraft': 'Historische Bezeichnung für die Humanistische Psychologie (neben Psychoanalyse als 1. Kraft und Behaviorismus als 2. Kraft).',
+      'machtverzicht': 'Humanistische Grundhaltung: Bewusster Verzicht auf Expert:innen-Dominanz zugunsten von Begegnung auf Augenhöhe und Selbstbestimmung.',
+      'emigration': 'Verlust prägender humanistischer/gestaltpsychologischer Impulse im deutschsprachigen Raum durch Verfolgung und Emigration in der NS-Zeit.',
+      'human potential': 'Human Potential Movement (1960er USA): Gesellschaftliche Bewegung zur Entfaltung menschlicher Kreativität, Begegnung und Selbsterfahrung.',
+      'encounter': 'Intensive humanistische Gruppenform (u. a. Rogers), in der offene, kongruente Begegnung und persönliches Wachstum im Zentrum stehen.',
+      'ahp': 'Association for Humanistic Psychology (gegründet 1961/1963 u. a. von Maslow, Rogers, Bühler) als organisatorische Heimat der «Dritten Kraft».',
+      'maslow': 'Abraham Maslow: Mitbegründer der Humanistischen Psychologie; bekannt für Bedürfnispyramide, Selbstverwirklichung und Gipfelerfahrungen.',
+      'rogers': 'Carl R. Rogers: Begründer der Personzentrierten Psychotherapie; formulierte Aktualisierungstendenz sowie Empathie, Wertschätzung und Kongruenz.',
+      'bühler': 'Charlotte Bühler: Pionierin der Humanistischen Psychologie und Entwicklungspsychologie; erforschte Lebenslauf, Intentionalität und Sinnorientierung.',
+      'berliner schule': 'Gestaltpsychologische Forschungstradition (Wertheimer, Köhler, Koffka, Lewin), die das holistische Prinzip «Das Ganze ist mehr als die Summe seiner Teile» prägte.',
+      'tausch': 'Reinhard Tausch: Pionier der Gesprächspsychotherapie im deutschsprachigen Raum; übertrug und erforschte Rogers’ Ansatz empirisch.',
+      'gesprächspsychotherapie': 'Deutschsprachige Bezeichnung für Carl Rogers’ Personzentrierte Psychotherapie (geprägt durch Tausch und die GwG).',
+      'gwg': 'Gesellschaft für Personzentrierte Psychotherapie und Beratung (gegründet 1970) als bedeutender Fachverband im deutschsprachigen Raum.',
+      'cuijpers': 'Pim Cuijpers: Psychotherapieforscher; Meta-Analysen zur Wirksamkeit von Psychotherapie (u. a. NNT, Verfahrensvergleiche, Spontanremission).',
+      'hardy': 'Gillian Hardy: Psychotherapieforscherin; empirische Befunde zur therapeutischen Beziehung, Prozessforschung und Wirkfaktoren.',
+      'elliott': 'Robert Elliott: Führender Forscher zur Wirksamkeit humanistischer und erlebnisorientierter Therapien (Meta-Analysen mit hohen Prä-Post-Effektstärken).',
+      'dodo-bird': 'Dodo-Bird-Verdikt (Luborsky/Wampold): «Alle haben gewonnen und alle verdienen Preise» – ähnliche Gesamtwirksamkeit evidenzbasierter Verfahren.',
+      'pap-s': 'Praxisstudie Ambulante Psychotherapie Schweiz (von Wyl et al.): Naturalistische Versorgungsstudie zur Wirksamkeit ambulanter Psychotherapie.',
+      'effektstärke': 'Statistisches Mass (z. B. Cohen’s d / Hedges’ g) für die Grösse eines Therapieeffekts unabhängig von der Stichprobengrösse.',
+      'nnt': 'Number Needed to Treat: Anzahl Personen, die behandelt werden müssen, damit eine zusätzliche Person gesundet (niedriger Wert = höhere Wirksamkeit).',
+      'spontanremission': 'Besserung psychischer Beschwerden über die Zeit auch ohne formale Psychotherapie – wichtiger Vergleichsmassstab in der Wirksamkeitsforschung.',
+      'allegiance': 'Forschungsbias durch die theoretische Überzeugung der Studienautor:innen: Verfahren schneiden oft besser ab, wenn Forschende ihnen nahestehen.',
+      'manualtreue': 'Adhärenz an ein standardisiertes Therapiemanual; in der Prozessforschung oft schwächer wirksam als Allianz, Empathie und Flexibilität.',
+      'care-pathway': '1. Wirkpfad im Kontextuellen Modell (Wampold): Heilende Wirkung einer empathischen, vertrauensvollen und echten therapeutischen Beziehung.',
+      'expectancy-pathway': '2. Wirkpfad im Kontextuellen Modell (Wampold): Plausibles Erklärungsmodell weckt Hoffnung, Sinn und realistische Besserungserwartung.',
+      'specific-pathway': '3. Wirkpfad im Kontextuellen Modell (Wampold): Stimmige therapeutische Handlungen führen zu konkreten, gesundheitsfördernden Alltagserfahrungen.',
+      'zielkonsens': 'Gemeinsame Übereinstimmung von Klient:in und Therapeut:in über Therapieziele und Vorgehen – empirisch stark belegter Wirkfaktor.',
+      'allianz': 'Therapeutische Arbeitsbeziehung aus emotionaler Bindung, Zielkonsens und Einigkeit über Aufgaben (Bordin).',
+      'adhärenz': 'Grad der Übereinstimmung des therapeutischen Handelns mit einem definierten Manual oder Behandlungsprotokoll.',
+      'aktualisierungstendenz': 'Angeborenes menschliches Grundstreben nach Wachstum, Entfaltung, Autonomie und Selbstregulation (Carl Rogers).',
+      'selbstaktualisierung': 'Teilbereich der Aktualisierungstendenz (Rogers), der auf die Erhaltung und Entfaltung des bewussten Selbstkonzepts gerichtet ist.',
+      'kartoffel': 'Rogers’ berühmte Metapher: Selbst im dunklen Keller treiben Kartoffeln zarte Triebe zum Licht – Sinnbild der unzerstörbaren Aktualisierungstendenz.',
+      'kongruenz': 'Echtheit und Transparenz der Therapeut:in: Übereinstimmung zwischen innerem Erleben, Bewusstsein und Kommunikation.',
+      'inkongruenz': 'Spannung bzw. Widerspruch zwischen dem eigenen organismischen Erleben und dem bewussten Selbstkonzept (Quelle psychischer Störungen nach Rogers).',
+      'empathie': 'Einfühlendes Verstehen der inneren Bezugswelt der Klient:in «als ob» es die eigene wäre – ohne die Grenze zu verlieren.',
+      'als-ob': 'Präzisierung von Empathie (Rogers): Sich tief einfühlen, «als ob» man die andere Person wäre, ohne die eigene Identität und Grenze zu verlieren.',
+      'wertschätzung': 'Bedingungsfreie positive Beachtung und Akzeptanz der Person unabhängig von einzelnen Verhaltensweisen.',
+      'selbstkonzept': 'Organisiertes Bild von sich selbst, geprägt durch eigene Erfahrungen und verinnerlichte Bewertungsbedingungen.',
+      'bewertungsbedingungen': 'Verinnerlichte Bedingungen («Ich bin nur wertvoll, wenn…»), die zu Selbstentfremdung und Inkongruenz führen.',
+      'symbolisierung': 'Personzentrierte Theorie (Rogers): Genaue, unverzerrte Integration von organismischem Erleben ins bewusste Selbstkonzept.',
+      'nachsymbolisierung': 'Nachträgliches sprachliches und emotionales Erfassen zuvor verzerrter oder verleugneter Erfahrungen im Therapieprozess.',
+      'erlebensstrom': 'Kontinuierlicher innerer Fluss aus Gefühlen, Körperempfindungen, Wahrnehmungen und Bedeutungen (Gendlin / Rogers).',
+      'experiencing': 'Unmittelbares, körperlich-emotionales Erleben im Moment (Gendlin) als zentraler Veränderungsmotor in humanistischen Therapien.',
+      'intellektualisierung': 'Abstandnehmen vom unmittelbaren Gefühl durch rein abstraktes, kopflastiges Analysieren statt spürendem Erleben.',
+      'abstraktionsebenen': 'Modell nach Höger / Eckert & Kriz: Gliedert Beziehung von allgemeinen Merkmalen (I) über Haltung (II) bis zu spezifischen Verhaltensweisen (IV).',
+      'ebene ii': 'Ebene der übergreifenden therapeutischen Grundhaltung (Empathie, Wertschätzung, Kongruenz) – Kernfokus humanistischer Ansätze.',
+      'haltung': 'Innere professionelle Ausrichtung der Therapeut:in (Ebene II), die wirksamer ist als isolierte Einzeltechniken.',
+      'verhaltensanweisungen': 'Konkrete Gesprächstechniken auf Ebene III/IV, die nur eingebettet in eine echte Grundhaltung glaubwürdig wirken.',
+      'verbalisierung': 'Einfühlsames Spiegeln und In-Worte-Fassen der emotionalen Erlebnisinhalte der Klient:in (VEE).',
+      'klientenzentriert': 'Frühere Bezeichnung für Rogers’ Ansatz: Fokus auf das Erleben und die Selbststeuerung der Klient:in statt auf Störungsmanuale.',
+      'personzentriert': 'Moderne Bezeichnung für Rogers’ Ansatz: Betont die Begegnung von Person zu Person auf Augenhöhe.',
+      'ehrenfels': 'Christian von Ehrenfels: Beschrieb 1890 «Gestaltqualitäten» (z. B. Melodie bleibt trotz Transposition erkennbar) – Grundstein der Gestaltpsychologie.',
+      'gestaltqualitäten': 'Übersummativität und Transponierbarkeit: Ein Ganzes besitzt Eigenschaften, die über die blosse Summe seiner Einzelteile hinausgehen.',
+      'atomismus': 'Gegenposition zur Gestaltpsychologie: Zerlegung des Erlebens in isolierte Einzelelemente ohne Blick auf den Gesamtzusammenhang.',
+      'buber': 'Martin Buber: Dialogphilosoph; unterschied die echte, wechselseitige «Ich-Du»-Begegnung von der instrumentellen «Ich-Es»-Beziehung.',
+      'ich-du': 'Martin Buber: Unmittelbare, wertschätzende Begegnung zweier Subjekte auf Augenhöhe ohne Verdinglichung (Kern humanistischen Beziehungsverständnisses).',
+      'nachsozialisierung': 'Korrigierende Beziehungserfahrung in der Therapie, die frühere Entfremdung und rigide Bewertungsbedingungen mildert.',
+      'existenzielle freiheit': 'Menschliche Fähigkeit, angesichts gegebener Umstände selbst Stellung zu beziehen, zu wählen und Verantwortung zu tragen.',
+      'perls': 'Fritz & Laura Perls: Begründer:innen der Gestalttherapie; verbanden Psychoanalyse, Gestaltpsychologie und Existenzphilosophie zu erlebnisorientierter Arbeit im Hier und Jetzt.',
+      'westküsten-stil': 'Expressiver, konfrontativer Gestalttherapie-Stil (später Fritz Perls, Esalen/Kalifornien) mit Fokus auf unmittelbare Selbstverantwortung.',
+      'ostküsten-stil': 'Dialogischer, beziehungs- und körperorientierter Gestalttherapie-Stil (Laura Perls, Paul Goodman, New York) mit sanfterer Kontaktarbeit.',
+      'kontaktgrenze': 'Gestalttherapie: Dynamische Schnittstelle zwischen Organismus und Umwelt, an der Begegnung, Austausch und Abgrenzung stattfinden.',
+      'figur-grund': 'Gestaltprinzip: Das aktuell drängendste Bedürfnis tritt klar als «Figur» vor dem «Grund» hervor und weicht nach Befriedigung zurück.',
+      'gewahrsein': 'Awareness (Gestalttherapie): Waches, unverzerrtes Wahrnehmen von Körper, Gefühlen, Gedanken und Kontakt im Hier und Jetzt.',
+      'leerer stuhl': 'Gestalt- und EFT-Technik: Dialog mit einer abwesenden Bezugsperson oder einem eigenen inneren Anteil zur Klärung unerledigter Gefühle.',
+      'moreno': 'Jacob L. Moreno: Begründer des Psychodramas, der Soziometrie und der Gruppenpsychotherapie; stellte Spontaneität und szenisches Handeln ins Zentrum.',
+      'kreativität': 'Psychodrama (Moreno): Spontane, neue Antwort auf eine alte oder neue Situation – Gegenteil von erstarrter «Kulturkonserve».',
+      'soziometrie': 'Morenos Methode zur empirischen Erfassung und Visualisierung von Anziehung, Ablehnung und Beziehungsstrukturen in Gruppen.',
+      'protagonist': 'Im Psychodrama das Gruppenmitglied, dessen persönliches Thema stellvertretend auf der Bühne szenisch bearbeitet wird.',
+      'erwärmungsphase': '1. Phase im Psychodrama: Vertrauensaufbau, Themenfindung und Einstimmung der Gruppe und der Protagonist:in.',
+      'aktionsphase': '2. Phase im Psychodrama: Szenische Darstellung auf der Bühne mit Techniken wie Rollentausch, Doppeln und Spiegeln.',
+      'integrationsphase': '3. Phase im Psychodrama (Sharing & Rollenfeedback): Zurückholen in die Gruppe, Teilen eigener Resonanzen und Alltagsübertragung.',
+      'doppeln': 'Psychodrama-Technik: Eine Hilfs-Ich-Person spricht unausgesprochene innere Gefühle und Gedanken der Protagonist:in in der Ich-Form aus.',
+      'rollentausch': 'Kerntechnik im Psychodrama: Protagonist:in wechselt in die Rolle des Gegenübers, um dessen Perspektive unmittelbar zu erleben.',
+      'reich': 'Wilhelm Reich: Pionier der Körperpsychotherapie; prägte das Konzept der «Charakter- und Muskelpanzerung» durch chronisch blockierte Emotionen.',
+      'bioenergetik': 'Körperpsychotherapeutischer Ansatz (Alexander Lowen, nach Reich): Arbeitet mit Atmung, Erdung und Bewegung zum Lösen chronischer Spannungen.',
+      'frankl': 'Viktor E. Frankl: Begründer der Logotherapie und Existenzanalyse («Wille zum Sinn»); betonte geistige Freiheit trotz schwerster Umstände.',
+      'längle': 'Alfried Längle: Weiterentwickler der modernen Existenzanalyse; formulierte die 4 existenzanalytischen Grundmotivationen.',
+      'grundmotivationen': 'Alfried Längle: 1. Sein-Können (Halt/Schutz), 2. Leben-Mögen (Beziehung/Wert), 3. Selbstsein-Dürfen (Authentizität), 4. Sinn-Wollen (Zukunft).',
+      'noogene neurose': 'Existenzanalyse/Logotherapie (Frankl): Psychisches Leiden infolge von Sinnkrise, Wertkonflikt oder existenziellem Vakuum.',
+      'existenzielles vakuum': 'Frankl: Gefühl innerer Leere und Sinnlosigkeit, das entsteht, wenn weder Instinkte noch Traditionen noch eigener Sinn Halt geben.',
+      'dereflexion': 'Logotherapie (Frankl): Umlenkung übermässiger selbstkritischer Selbstbeobachtung (Hyperreflexion) weg vom Symptom hin auf sinnvolle Inhalte.',
+      'paradoxe intention': 'Logotherapie (Frankl): Humorvolles absichtliches Herbeiwünschen des gefürchteten Symptoms, um die lähmende Erwartungsangst zu brechen.',
+      'sokratischer dialog': 'Fragende Gesprächsführung (u. a. Existenzanalyse/KVT), die Klient:innen hilft, eigene Werte, Widersprüche und Sinnquellen selbst zu entdecken.',
+      'greenberg': 'Leslie Greenberg: Mitbegründer der Emotionsfokussierten Therapie (EFT); erforschte, wie maladaptive Emotionen durch neue adaptive Emotionen transformiert werden.',
+      'primäre emotionen': 'EFT (Greenberg): Unmittelbare, authentische Erstreaktionen auf eine Situation (adaptiv z. B. gesunde Trauer/Wut oder maladaptiv z. B. alte Scham).',
+      'sekundäre emotionen': 'EFT (Greenberg): Reaktive Schutz- oder Folgegefühle, die eine verletzlichere primäre Emotion überdecken (z. B. Wut über tiefer Angst/Scham).',
+      'innerer kritiker': 'EFT / Gestalt (Zwei-Stuhl-Dialog): Abwertender innerer Selbstanteil, der Selbstzweifel erzeugt und in den Dialog mit dem verletzten Selbst gebracht wird.',
+      'gendlin': 'Eugene T. Gendlin: Philosoph und Psychologe (Schüler Rogers’); entdeckte das «Focusing» und den körperlich gespürten «Felt Sense».',
+      'felt sense': 'Focusing (Gendlin): Ganzheitliches, zunächst noch vages körperlich-emotionales Gespür für eine Situation, aus dem klare neue Bedeutung erwächst.',
+      'felt shift': 'Focusing (Gendlin): Spürbare körperliche Erleichterung und innere Verschiebung, wenn ein passendes Wort oder Bild den Felt Sense genau trifft.',
+      'clearing a space': '1. Schritt im Focusing (Gendlin): Inneres Freiraum-Schaffen, indem belastende Themen zunächst wahrgenommen und mit etwas Abstand abgelegt werden.',
+      'resonating': 'Focusing-Schritt (Gendlin): Hin- und Herprüfen zwischen gefundenem Wort/Symbol («Handle») und dem körperlichen Felt Sense auf genaue Stimmigkeit.',
+      'murky zone': 'Focusing (Gendlin): Der noch unscharfe, körperlich spürbare Übergangsbereich («Felt Sense»), aus dem neue Bedeutung entsteht.',
+      'self-leadership': 'Arbeit mit inneren Anteilen: Führung durch ein mitfühlendes, ruhiges Selbst, das zwischen inneren Stimmen vermittelt.',
+      'no bad parts': 'Grundhaltung der Teilearbeit: Selbst belastende oder destruktiv wirkende innere Anteile verfolgen ursprünglich eine gute Schutzabsicht.',
+
+      // --- FREUDdle: Psychoanalyse, Psychodynamik, Objektbeziehung, Selbstpsychologie, Mentalisierung ---
+      'unbewusst': 'Psychoanalyse: Psychische Inhalte, Konflikte und Wünsche ausserhalb des bewussten Zugangs, die dennoch Erleben und Symptome steuern.',
+      'vorbewusst': 'Topisches Modell (Freud): Inhalte, die aktuell nicht bewusst sind, aber ohne grösseren Widerstand ins Bewusstsein gerufen werden können.',
+      'dynamisches unbewusstes': 'Freud: Durch aktive Verdrängung vom Bewusstsein ferngehaltene Konflikte und Wünsche, die dennoch dynamisch weiterwirken.',
+      'metapsychologie': 'Freuds theoretische Grundlegung der Psychoanalyse aus topischer, dynamischer und ökonomischer Perspektive.',
+      'kompromiss': 'Freud: Ein Symptom entsteht als Kompromissbildung zwischen verdrängtem Wunsch/Triebimpuls und der Abwehr des Ich.',
+      'hysterie': 'Historischer Ausgangspunkt der Psychoanalyse (Breuer & Freud): Körperliche Symptome ohne organische Ursache als Ausdruck psychischer Konflikte.',
+      'hypnose': 'Frühe Methode Breuers & Freuds (vor der freien Assoziation), um Zugang zu verdrängten traumatischen Erinnerungen zu gewinnen.',
+      'suggestion': 'Direkte Beeinflussung durch die Therapeut:in – von Freud zugunsten von freier Assoziation und Einsicht überwunden.',
+      'eingeklemmter affekt': 'Affekt-Trauma-Modell (Breuer & Freud): Bei einem Trauma nicht abreagierte Emotion, die wie ein Fremdkörper im Seelenleben weiterwirkt.',
+      'schreckaffekt': 'Plötzliche emotionale Überwältigung im frühen Traumamodell, die eine normale seelische Verarbeitung blockiert.',
+      'fremdkörper': 'Freuds Metapher im Affekt-Trauma-Modell: Die unverarbeitete traumatische Erinnerung wirkt wie ein eingedrungener Splitter dauerhaft weiter.',
+      'konversion': 'Umsetzung eines unbewussten psychischen Konflikts oder eingeklemmten Affekts in ein körperliches Symptom ohne organischen Befund.',
+      'abreaktion': 'Kathartische Methode (Breuer & Freud): Nachträgliche emotionale Entladung eines zuvor «eingeklemmten» traumatischen Affekts.',
+      'kathartisch': 'Reinigende emotionale Entladung verdrängter Affekte durch Wiedererinnern und Aussprechen (Vorläufer der eigentlichen Psychoanalyse).',
+      'paradigmenwechsel': 'Freuds Wende 1897: Übergang von der reinen Verführungstheorie (reales Trauma) zur Bedeutung subjektiver Wünsche, Phantasien und innerer Konflikte.',
+      'wunscherfüllung': 'Freuds zentrale Traumthese: Der Traum ist eine (durch Zensur entstellte) halluzinatorische Erfüllung eines unbewussten Wunsches.',
+      'seelischer apparat': 'Freuds Modell psychischer Strukturen und Prozesse (zuerst topisch: Ubw/Vbw/Bw, später strukturell: Es/Ich/Über-Ich).',
+      'hüter des schlafs': 'Freuds Funktion des Traums: Störende innere Wünsche oder äussere Reize werden in Traumbilder umgearbeitet, damit der Schlaf erhalten bleibt.',
+      'via regia': 'Freuds Bezeichnung des Traums als «Königsweg zur Kenntnis des Unbewussten im Seelenleben».',
+      'tagesrest': 'Aktuelles, oft unscheinbares Erlebnis vom Vortag, an das der unbewusste Wunsch bei der Traumbildung anknüpft.',
+      'latenter traumgedanke': 'Der verborgene, unbewusste Konflikt- und Wunschgehalt hinter dem oberflächlich erinnerten (manifesten) Trauminhalt.',
+      'traumarbeit': 'Unbewusste Umwandlung latenter Traumgedanken in den manifesten Traum durch Verdichtung, Verschiebung, Symbolisierung und sekundäre Bearbeitung.',
+      'zensur': 'Psychische Schutzinstanz zwischen Unbewusstem und Bewusstsein, die anstössige Wünsche entstellt oder zurückhält.',
+      'verdichtung': 'Mechanismus der Traumarbeit: Mehrere Personen, Gedanken oder Bedeutungen verschmelzen zu einer einzigen verdichteten Traumfigur.',
+      'verschiebung': 'Mechanismus der Traumarbeit und Abwehr: Die emotionale Besetzung wird von einem bedeutsamen, konfliktbeladenen Inhalt auf ein harmloses Detail verlagert.',
+      'jung': 'Carl Gustav Jung: Begründer der Analytischen Psychologie; erweiterte das Unbewusste um das kollektive Unbewusste und Archetypen.',
+      'triebmodell': 'Freuds frühes Modell psychischer Energie (Libido/Aggression) und psychosexueller Entwicklungsphasen.',
+      'somatische quelle': 'Körperlicher Ursprungsort eines Triebs (erogene Zone) im Freudschen Triebmodell neben Drang, Ziel und Objekt.',
+      'triebrepräsentanzen': 'Psychische Ausdrucksformen biologischer Triebe im Seelenleben in Form von Vorstellungen/Phantasien und Affekten.',
+      'versagung': 'Frustration eines Triebwunsches durch innere oder äussere Realität – zentraler Auslöser für Regression, Konflikt oder Sublimierung.',
+      'abwehr': 'Unbewusste Schutzmechanismen des Ich zur Bewältigung von Angst, Scham und intrapsychischen Konflikten.',
+      'sexualtrieb': 'Triebkraft (Libido) auf Lustgewinn und Bindung gerichtet; in Freuds 1. Triebtheorie dem Selbsterhaltungstrieb gegenübergestellt.',
+      'selbsterhaltungstrieb': 'Ich-Triebe zur Sicherung des physischen Überlebens (Hunger, Schutz) in Freuds 1. Triebtheorie (1910).',
+      'narzissmus': 'Besetzung des eigenen Selbst mit Libido (gesundes Selbstwertgefühl vs. pathologische Selbstwertregulation und Grandiosität).',
+      'ich-libido': 'Freuds 2. Triebtheorie (1914): Auf das eigene Selbst gerichtete psychische Energie im Wechselspiel mit der Objektlibido.',
+      'objektlibido': 'Freuds 2. Triebtheorie (1914): Auf äussere Bezugspersonen (Objekte) gerichtete Bindungs- und Liebesenergie.',
+      'todestrieb': 'Freuds 3. Triebtheorie (1920, Thanatos): Hypothetischer Grundtrieb nach Spannungsabbau, Wiederholung und Destruktion (Gegenpol zu Eros).',
+      'eros': 'Lebenstrieb in Freuds später Triebtheorie (1920): Streben nach Verbindung, Erhalt und immer grösseren Einheiten (Gegenpol zu Thanatos).',
+      'thanatos': 'Bezeichnung für den Todes- bzw. Destruktionstrieb in Freuds 3. Triebtheorie (1920).',
+      'identifikation': 'Unbewusste Übernahme von Eigenschaften, Werten oder Rollen wichtiger Bezugspersonen (z. B. Über-Ich-Bildung am Ende der Ödipusphase).',
+      'inzestverbot': 'Kulturelle und psychische Grenze in der ödipalen Entwicklung, die Triebverzicht, Identifikation und spätere reife Partnerwahl ermöglicht.',
+      'autoerotisch': 'Frühe kindliche Lustgewinnung am eigenen Körper (z. B. Lutschen) noch vor der gerichteten Objektwahl.',
+      'oral': '1. psychosexuelle Phase (1. Lebensjahr): Mundzone, Geborgenheit, Abhängigkeit, Einverleiben und Urvertrauen.',
+      'anal': '2. psychosexuelle Phase (2.–3. Lebensjahr): Autonomie, Kontrolle, Festhalten vs. Loslassen und Machtkämpfe.',
+      'phallisch': '3. psychosexuelle Phase (3.–5. Lebensjahr): Ödipale Triangulierung, Geschlechtsidentität, Rivalität und Über-Ich-Entwicklung.',
+      'latenz': '4. psychosexuelle Phase (ca. 6.–11. Lebensjahr): Beruhigung der Triebspannung, Fokus auf Lernen, Sozialisation und Gleichaltrige.',
+      'genital': '5. psychosexuelle Phase (ab Pubertät): Integration der Partialtriebe unter reifer Beziehungs- und Liebesfähigkeit.',
+      'partialtriebe': 'Einzelne frühkindliche Triebkomponenten (oral, anal, phallisch), die sich erst in der reifen Entwicklung integrieren.',
+      'fixierung': 'Haftenbleiben psychischer Energie auf einer früheren Entwicklungsstufe durch übermässige Verwöhnung oder starke Versagung.',
+      'regression': 'Unbewusstes (oft reversibles) Zurückfallen auf frühere, kindlichere Erlebens- oder Bewältigungsmodi unter Belastung.',
+      'ersatzbefriedigung': 'Umwegige, oft symptomatische Befriedigung eines verdrängten Wunsches, wenn die direkte Erfüllung blockiert ist.',
+      'lustprinzip': 'Steuerungsprinzip des Es: Streben nach sofortiger Triebabfuhr, Lustgewinn und Unlustvermeidung ohne Rücksicht auf Realität.',
+      'realitätsprinzip': 'Steuerungsprinzip des Ich: Berücksichtigt äussere Bedingungen und ermöglicht Triebaufschub zugunsten langfristiger Sicherheit.',
+      'primärprozess': 'Funktionsweise des Unbewussten/Es: sprunghaft, assoziativ, zeitlos, geprägt von Verdichtung, Verschiebung und sofortiger Wunscherfüllung.',
+      'sekundärprozess': 'Funktionsweise des bewussten Ich: logisch, zeitlich geordnet, realitätsprüfend und fähig zum gedanklichen Probehandeln.',
+      'triebaufschub': 'Zentrale Ich-Leistung unter dem Realitätsprinzip: Impulse nicht sofort auszuleben, sondern Bedingungen und Folgen abzuwägen.',
+      'probehandeln': 'Denken als energiesparendes inneres Durchspielen von Handlungsalternativen vor der realen Umsetzung (Sekundärprozess).',
+      'signalangst': 'Freuds 2. Angsttheorie (1926): Vom Ich erzeugtes Warnsignal bei drohendem Konflikt, das gezielt Abwehrmechanismen aktiviert.',
+      'strukturmodell': 'Freuds Instanzenmodell (1923) aus Es (Triebe), Ich (Realitätsprüfung/Vermittlung) und Über-Ich (Gewissen/Ideale).',
+      'es': 'Instanz im Strukturmodell (1923): Unbewusster Sitz von Trieben, Wünschen und Affekten, gesteuert vom Lustprinzip.',
+      'ich': 'Vermittelnde Instanz zwischen Es, Über-Ich und Aussenwelt; zuständig für Realitätsprüfung, Abwehr, Planung und Selbstregulation.',
+      'über-ich': 'Verinnerlichte elterliche und gesellschaftliche Normen, Gewissen und Ich-Ideal im Strukturmodell (1923).',
+      'wiederholungszwang': 'Unbewusste Tendenz, belastende frühe Beziehungsmuster immer wieder neu zu inszenieren – oft im unbewussten Versuch einer Bewältigung.',
+      'mentzos': 'Stavros Mentzos: Psychodynamischer Theoretiker; konzipierte Symptome als «Modus der konfliktverarbeitenden Bewältigung» (z. B. Autonomie vs. Abhängigkeit).',
+      'modus der konfliktverarbeitung': 'Mentzos: Psychische Symptome sind aktive, wenn auch kostspielige Schutz- und Lösungsversuche für unbewusste Grundkonflikte.',
+      'grundregel': 'Psychoanalytische Aufforderung zur freien Assoziation: Alles aussprechen, was durch den Kopf geht, ohne Zensur oder Auswahl.',
+      'freie assoziation': 'Zentrale analytische Methode: Unzensiertes Aussprechen von Einfällen, Bildern und Gefühlen zur Erschliessung unbewusster Zusammenhänge.',
+      'gleichschwebend': 'Gleichschwebende Aufmerksamkeit: Non-selektives, offenes Zuhören der Analytiker:in als Pendant zur freien Assoziation.',
+      'bion': 'Wilfred R. Bion: Britischer Psychoanalytiker; prägte «Containing» und die Haltung «without memory and desire» (offen ohne Vorurteil).',
+      'without memory and desire': 'Wilfred Bion: Therapeutische Offenheit im Hier und Jetzt ohne starre Erwartungen, Vorwissen oder eigenen Veränderungsdruck.',
+      'abstinenz': 'Analytische Regel: Keine Befriedigung eigener (narzisstischer/sexueller) Bedürfnisse der Therapeut:in und bewusste professionelle Grenzziehung.',
+      'narzisstische gratifikation': 'Selbstwert-Befriedigung der Therapeut:in auf Kosten der Patient:in – genau davor schützt die Abstinenzregel.',
+      'übertragung': 'Unbewusstes Wiedererleben früher Beziehungsmuster und Affekte in der aktuellen Beziehung zur Therapeut:in.',
+      'gegenübertragung': 'Gesamtheit der bewussten und unbewussten emotionalen Reaktionen der Therapeut:in auf die Patient:in – zentrales diagnostisches Instrument.',
+      'reinszenierung': 'Wiederholung früher unbewusster Beziehungsszenen im aktuellen therapeutischen Kontakt (vgl. Übertragung / Enactment).',
+      'sandler': 'Joseph Sandler: Beschrieb «Rollenübernahmebereitschaft» (Role-Responsiveness) – wie Patient:innen unbewusst vertraute Rollenangebote an Therapeut:innen richten.',
+      'rollenangebote': 'Sandler: Unbewusste Beziehungsappelle der Patient:in, durch die die Therapeut:in in vertraute Rollen früher Bezugspersonen gezogen wird.',
+      'klüwer': 'Rolf Klüwer: Prägte den Begriff «Handlungsdialog» – unbewusstes wechselseitiges Agieren zwischen Patient:in und Therapeut:in als Erkenntnisquelle.',
+      'handlungsdialog': 'Klüwer: Szenisches Zusammenspiel von Aktion und Reaktion in der Therapie, das später gemeinsam reflektiert und versprachlicht wird.',
+      'arbeitsbündnis': 'Working Alliance (Greenson / Zetzel): Bewusster, kooperativer Teil der Therapiebeziehung, der das gemeinsame Arbeiten auch bei Konflikten trägt.',
+      'working alliance': 'Kooperatives Arbeitsbündnis aus emotionaler Tragfähigkeit und gemeinsamer Bereitschaft zur Reflexion.',
+      'therapeutische ich-spaltung': 'Fähigkeit der Patient:in, Gefühle intensiv zu erleben und sie zugleich mit dem «analysierenden Ich» aus einer Als-ob-Distanz zu betrachten.',
+      'analysierendes ich': 'Reflektierender Anteil des Ich, der gemeinsam mit der Therapeut:in das eigene Erleben und Übertragungsmuster betrachten kann.',
+      'lehranalyse': 'Eigene tiefgehende Selbsterfahrung von Psychoanalytiker:innen zur Reflexion blinder Flecken und zur Nutzung der Gegenübertragung.',
+      'widerstand': 'Unbewusste Schutzkräfte gegen schmerzhafte Einsichten oder Veränderungen im therapeutischen Prozess.',
+      'durcharbeiten': 'Wiederholtes Erkennen, Durchleben und Integrieren eines Konflikts in verschiedenen Alltagssituationen, bis dauerhafte Veränderung gelingt.',
+      'ich-funktionen': 'Leistungen des Ich (Realitätsprüfung, Affektregulation, Impulskontrolle, Urteilsvermögen, Abwehr und synthetische Funktion).',
+      'ich-stärke': 'Fähigkeit des Ich, innere Konflikte, Affekte und äussere Belastungen flexibel zu integrieren, ohne in starre Abwehr oder Dekompensation zu kippen.',
+      'anna freud': 'Begründerin der Ich-Psychologie und Kinderanalyse; systematisierte 1936 die Abwehrmechanismen («Das Ich und die Abwehrmechanismen»).',
+      'abwehrmechanismen': 'Unbewusste Schutzstrategien des Ich gegen Angst und Konflikte – geordnet von unreifen (z. B. Spaltung) bis zu reifen (z. B. Sublimierung, Humor).',
+      'heinz hartmann': 'Hauptvertreter der Ich-Psychologie (1939): Beschrieb primäre autonome Ich-Funktionen (Wahrnehmung, Denken, Motorik), die unabhängig von Konflikten reifen.',
+      'primäre autonome ich-funktionen': 'Heinz Hartmann (1939): Angeborene, konfliktfreie Ich-Anlagen (z. B. Wahrnehmung, Gedächtnis, Sprache, Motorik) zur Anpassung an die Umwelt.',
+      'ebene 1': 'Unreife, realitätsverändernde Abwehr auf niedrigem Strukturniveau (z. B. psychotische Verleugnung, projektive Verzerrung).',
+      'ebene 2': 'Beziehungsverändernde Abwehr auf mittlerem Strukturniveau (z. B. Spaltung, Idealisierung/Entwertung, projektive Identifizierung).',
+      'ebene 3': 'Reifere, rein intrapsychische Abwehr auf höherem Strukturniveau (z. B. Verdrängung, Intellektualisierung, Rationalisierung, Sublimierung).',
+      'verdrängung': 'Reifer Abwehrmechanismus: Ausblenden belastender Konflikte, Wünsche oder Erinnerungen aus dem Bewusstsein.',
+      'spaltung': 'Unreifer Abwehrmechanismus: Rigide Trennung von Selbst- und Objektrepräsentanzen in «nur gut» vs. «nur böse».',
+      'projektion': 'Zuschreibung eigener abgewehrter Impulse, Gefühle oder Eigenschaften an andere Personen.',
+      'selbst-objekt-beziehungsrepräsentanzen': 'Verinnerlichte innere Bilder von sich selbst, den wichtigen Bezugspersonen und den zugehörigen emotionalen Beziehungserfahrungen.',
+      'reexternalisierung': 'Unbewusstes Nach-aussen-Tragen innerer Beziehungsmuster auf aktuelle Beziehungen, sodass alte Szenen erneut erlebt werden.',
+      'melanie klein': 'Pionierin der Objektbeziehungstheorie und Kinderanalyse (Spieltechnik); beschrieb frühe Spaltung, paranoid-schizoide und depressive Position.',
+      'kinderanalyse': 'Psychoanalytische Arbeit mit Kindern über Spiel und Zeichnen als kindgerechtes Äquivalent zur freien Assoziation (Melanie Klein / Anna Freud).',
+      'fairbairn': 'W. Ronald D. Fairbairn: Radikaler Objektbeziehungstheoretiker – der Mensch sucht primär nach Beziehung/Objekt, nicht primär nach blosser Trieblust.',
+      'winnicott': 'Donald W. Winnicott: Kinderarzt und Psychoanalytiker; prägte «Good enough mother», «Holding Environment», Übergangsobjekt und «Falsches Selbst».',
+      'nursing couple': 'Winnicott: Ein Baby existiert psychisch nie allein, sondern stets nur als dyadische Beziehungseinheit mit seiner Bezugsperson.',
+      'good enough mother': 'Winnicott: Eine «hinreichend gute» Bezugsperson, die verlässlich schützt, aber durch dosierte Unvollkommenheit gesunde Autonomie ermöglicht.',
+      'holding environment': 'Winnicott: Haltender, verlässlicher emotionaler und physischer Schutzraum, der kindliche Selbstentwicklung und Integration trägt.',
+      'falsches selbst': 'Winnicott: Überangepasste Schutzfassade, wenn ein Kind früh die Bedürfnisse der Bezugsperson statt der eigenen Impulse bedienen muss.',
+      'ich-synton': 'Erleben oder Verhalten, das als stimmig und zum eigenen Selbst gehörig empfunden wird (oft bei Persönlichkeitsstörungen, wenig Leidensdruck).',
+      'ich-dyston': 'Erleben oder Symptom, das als fremd, störend und belastend empfunden wird (z. B. Zwangsgedanken, Phobien – hoher Leidensdruck).',
+      'konfliktpathologie': 'Psychische Störung bei gut entwickelter Ich-Struktur infolge unbewusster innerer Konflikte (vs. Struktur-/Defizitpathologie).',
+      'affektregulierung': 'Fähigkeit, eigene Emotionen wahrzunehmen, zu modulieren und zu beruhigen – zentrales Ziel strukturorientierter Psychotherapie.',
+      'kohut': 'Heinz Kohut: Begründer der Selbstpsychologie; stellte Selbstwert, Selbstkohärenz, Spiegelung und Selbstobjekte in den Mittelpunkt.',
+      'selbstpsychologie': 'Psychodynamische Strömung (Heinz Kohut): Fokus auf Entwicklung eines stabilen Selbst durch empathische Spiegelung und Selbstobjekterfahrungen.',
+      'selbstpathologie': 'Störungen des Selbstgefühls und der Selbstkohärenz (z. B. narzisstische Verletzlichkeit, Fragmentierungsangst) durch frühe Empathiedefizite.',
+      'gesunder narzissmus': 'Stabiles, realistisches Selbstwertgefühl, Vitalität und gesunde Selbstbehauptung aus früher empathischer Spiegelung (Kohut).',
+      'selbstkohärenz': 'Inneres Gefühl von Ganzheit, Kontinuität und Stabilität des eigenen Selbst im Unterschied zu Fragmentierung.',
+      'fragmentierung': 'Kohut: Schmerzhaftes Gefühl inneren Zerfallens oder drohenden Selbstverlusts bei schwerer Kränkung oder fehlendem Halt.',
+      'selbstobjekt': 'Kohut: Eine Bezugsperson, die psychisch als Teil des eigenen Selbst erlebt wird und lebenswichtige Spiegelungs- oder Beruhigungsfunktionen übernimmt.',
+      'grössenselbst': 'Kohut: Frühkindliches Bedürfnis nach Bewunderung und Grösse, das bei gesunder Entwicklung durch dosierte Frustration in reifen Ehrgeiz mündet.',
+      'dosierte frustration': 'Kohut («optimale Frustration»): Kleine, bewältigbare Enttäuschungen ermöglichen die Verinnerlichung von Selbstregulationsfunktionen.',
+      'nachentwicklung': 'Strukturbezogenes Therapieziel: Nachreifen fehlender Ich- und Selbstregulationsfunktionen in einer verlässlichen therapeutischen Beziehung.',
+      'daniel stern': 'Säuglingsforscher (1985): Zeigte, dass Babys von Geburt an aktive soziale Interaktionspartner sind, die affektive Abstimmung suchen.',
+      'still face': 'Experiment (Tronick): Ein plötzlich ausdrucksloses Gesicht der Bezugsperson löst beim Säugling rasch Stress aus – Beleg für interaktive Affektregulation.',
+      'fonagy': 'Peter Fonagy: Mitbegründer des Mentalisierungskonzepts und der MBT; verband Bindungstheorie, Psychoanalyse und Entwicklungspsychologie.',
+      'gergely': 'György Gergely: Entwicklungspsychologe; formulierte mit Fonagy das soziale Biofeedback-Modell der markierten Affektspiegelung.',
+      'mentalisierung': 'Fähigkeit (Fonagy), eigenes und fremdes Verhalten anhand innerer mentaler Zustände (Gefühle, Absichten, Wünsche) zu verstehen.',
+      'mentalisation': 'Fähigkeit (Fonagy), eigenes und fremdes Verhalten anhand innerer mentaler Zustände (Gefühle, Absichten, Wünsche) zu verstehen.',
+      'affektspiegelung': 'Elterliches Aufgreifen und Zurückspiegeln kindlicher Gefühle, wodurch das Kind eigene Emotionen erst erkennen und benennen lernt.',
+      'markierung': 'Fonagy & Gergely: Leicht übertriebenes Spiegeln (z. B. Ammensprache) signalisiert dem Kind: «Das ist dein Gefühl, nicht meine eigene Panik.»',
+      'ammensprache': 'Melodische, betonte Sprechweise gegenüber Säuglingen als typische Form markierter Affektspiegelung.',
+      'metakognition': 'Fähigkeit zum «Denken über das eigene Denken» und zur Reflexion innerer Überzeugungen und Bewertungsprozesse.',
+
+      // --- AMDPdle & ICDdle: Klinische Psychopathologie & Diagnostik ---
+      'selbstbeurteilung': 'AMDP-Merkmal «S»: Erfassung ausschliesslich über die subjektive Schilderung der Patient:in.',
+      'fremdbeurteilung': 'AMDP-Merkmal «F»: Erfassung ausschliesslich über die direkte Beobachtung durch die Untersuchende.',
+      'zeitkriterium': 'Mindestdauer von Symptomen, die gemäss ICD-10/ICD-11 für eine sichere Diagnosestellung erfüllt sein muss.',
+      'differentialdiagnose': 'Systematische Abgrenzung ähnlicher Störungsbilder anhand von Leitsymptomen, Verlauf und Ausschlusskriterien.',
+      'vigilanz': 'Quantitative Wachheit bzw. Bewusstseinshelligkeit (AMDP: gestört bei Bewusstseinsverminderung von Benommenheit bis Koma).',
+      'somnolenz': 'Ausgeprägte pathologische Schläfrigkeit; Patient:in ist aber durch laute Ansprache oder leichte Reize noch erweckbar.',
+      'sopor': 'Tiefer Schlafzustand, aus dem die Patient:in nur noch durch starke Schmerzreize kurzfristig erweckbar ist.',
+      'koma': 'Schwerste Bewusstseinsverminderung: Patient:in ist auch durch stärkste äussere Reize nicht mehr erweckbar.',
+      'ideenflucht': 'Formale Denkstörung (typisch bei Manie): Beschleunigter, sprunghafter Gedankenfluss mit raschem Themenwechsel bei erhaltenem Zielverlust.',
+      'logorrhö': 'Gesteigerter, kaum unterbrechbarer Rededrang mit hohem Sprechtempo (typisch bei manischen Episoden).',
+      'stupor': 'Zustand weitgehender körperlicher Regungslosigkeit und fehlender Reaktion auf Reize bei erhaltenem Bewusstsein.',
+      'wahn': 'Krankhaft falsche, unkorrigierbare Überzeugung mit subjektiver Gewissheit, die mit der Realität unvereinbar ist.',
+      'halluzinationen': 'Sinnestäuschungen ohne entsprechenden äusseren Reiz, die mit voller Realitätsgewissheit erlebt werden.',
+      'anhedonie': 'Verlust der Fähigkeit, Freude, Genuss oder Lust zu empfinden – zentrales Hauptsymptom der depressiven Episode.',
+      'depersonalisation': 'Ich-Störung: Befremdliches Gefühl, sich selbst, dem eigenen Körper oder dem eigenen Erleben fremd oder unwirklich zu sein.',
+      'derealisation': 'Ich-Störung: Gefühl, die vertraute Umgebung wirke unwirklich, künstlich, fremd oder wie hinter einer Glaswand.',
+      'perseveration': 'Formale Denkstörung: Unwillkürliches Haftenbleiben an zuvor gebrauchten Wörtern, Sätzen oder Themen.',
+      'neologismus': 'Wortneubildung mit eigenwilliger, für Aussenstehende nicht unmittelbar verständlicher Bedeutung.',
+      'parathymie': 'Inadäquater Affekt: Gefühlsausdruck passt nicht zum berichteten Inhalt (z. B. Lachen beim Erzählen eines tragischen Verlusts).',
+      'ambivalenz': 'Gleichzeitiges, quälendes Nebeneinander widersprüchlicher Gefühle, Wünsche oder Impulse gegenüber derselben Person oder Sache.',
+      'mutismus': 'Verstummen bzw. Nichtsprechen trotz intakter Sprechorgane (z. B. bei Katatonie, schwerer Depression oder selektivem Mutismus).',
+      'hypomanie': 'ICD-10 F30.0: Mindestens 4 Tage leicht gehobene/gereizte Stimmung und gesteigerte Energie ohne Psychose und ohne schweren Funktionseinbruch.',
+      'manie': 'ICD-10 F30.1/F30.2: Mindestens 1 Woche stark gehobene oder gereizte Stimmung mit schwerer Funktionsstörung (Enthemmung, Schlaf↓, Ideenflucht).',
+      'dysthymia': 'ICD-10 F34.1: Chronisch depressive Verstimmung über mindestens 2 Jahre, die nicht den Schweregrad einer mittelgradigen/schweren Episode erreicht.',
+      'zyklothymia': 'ICD-10 F34.0: Über mindestens 2 Jahre anhaltende Stimmungsinstabilität mit zahlreichen leichten depressiven und hypomanen Phasen.',
+      'flashbacks': 'Lebhaftes, unwillkürliches Wiedererleben traumatischer Szenen im Hier und Jetzt (Leitsymptom der PTBS, F43.1).',
+      'intrusionen': 'Aufdrängende, unkontrollierbare Erinnerungen, Bilder oder Albträume an ein belastendes Ereignis.',
+      'hyperarousal': 'Anhaltende vegetative Übererregung (Schreckhaftigkeit, Schlafstörung, Reizbarkeit, Hypervigilanz) nach Trauma.',
+      'dissoziation': 'Teilweise oder vollständige Abspaltung von Integration zwischen Erinnerung, Identität, Wahrnehmung und Körperkontrolle.',
+      'konfabulation': 'Unbewusstes Ausfüllen von Gedächtnislücken mit frei erfundenen, aber für real gehaltenen Inhalten (ohne Täuschungsabsicht).',
+      'zwangsgedanken': 'Wiederkehrende, aufdrängende und als ich-dyston/belastend erlebte Gedanken oder Impulse, gegen die innerer Widerstand geleistet wird.',
+      'zwangshandlungen': 'Stereotype, wiederholte Verhaltensweisen oder mentale Rituale zur kurzfristigen Neutralisierung von Angst oder Anspannung.'
     };
+
+    // Generic search-index words & bare numbers that should NEVER appear as standalone Lernkärtchen
+    var JUNK_KEYWORDS = {
+      real: 1, alltag: 1, stress: 1, krise: 1, anfang: 1, mitte: 1, ende: 1, sechs: 1,
+      leicht: 1, mittelgradig: 1, frühere: 1, verhalten: 1, theorie: 1, daten: 1, erwachsen: 1,
+      umstände: 1, sprache: 1, kontakt: 1, erleben: 1, prozess: 1, entwicklung: 1, beziehung: 1,
+      individuum: 1, elemente: 1, ordnung: 1, wirkung: 1, ursache: 1, kontext: 1, struktur: 1,
+      dynamik: 1, konflikt: 1, kindheit: 1, symptom: 1, suboptimal: 1, bewusstwerden: 1, verstehen: 1,
+      naturwissenschaft: 1, kausal: 1, dynamisch: 1, deutung: 1, psychisch: 1, trauma: 1,
+      quantitativ: 1, qualitativ: 1, aufgegeben: 1, subjektiv: 1, phantasie: 1, wunsch: 1,
+      assoziation: 1, metapher: 1, objekt: 1, begehren: 1, eifersucht: 1, rivale: 1,
+      kontrolle: 1, verwöhnung: 1, reversibel: 1, bewusst: 1, deskriptiv: 1, wächter: 1,
+      unlust: 1, erregung: 1, motivation: 1, affekt: 1, vermittler: 1, werte: 1, normen: 1,
+      funktional: 1, setting: 1, couch: 1, sessel: 1, frequenz: 1, indikation: 1, bezahlung: 1,
+      unlogisch: 1, unwillkürlich: 1, neutral: 1, rollen: 1, hypothese: 1, timing: 1, integration: 1,
+      membran: 1, reiter: 1, anpassung: 1, früh: 1, reif: 1, angeboren: 1, neurose: 1, psychose: 1,
+      sicherheit: 1, defizitär: 1, spiel: 1, zeichnen: 1, lücken: 1, defizit: 1, depression: 1,
+      interaktiv: 1, intrapsychisch: 1, empirisch: 1, übertrieben: 1, repräsentanzen: 1,
+      potenzial: 1, entfalten: 1, agens: 1, emotional: 1, mitteilen: 1, nonverbal: 1, vertrauen: 1,
+      rückschau: 1, kreativ: 1, komplexität: 1, ressourcen: 1, erfahrung: 1, outcome: 1, remission: 1,
+      verfahren: 1, prizes: 1, unspezifisch: 1, leidensdruck: 1, transkripte: 1, spezifität: 1,
+      plausibilität: 1, techniken: 1, organismus: 1, entfaltung: 1, bedingungen: 1, urteile: 1,
+      wechselspiel: 1, gefühle: 1, gedanken: 1, implizit: 1, explizit: 1, körperlich: 1,
+      verschmelzen: 1, andersheit: 1, wahl: 1, entscheidung: 1, sinn: 1, aufstellungen: 1,
+      körper: 1, emotionen: 1, vertrauenswürdig: 1, konstruktiv: 1, anerkennen: 1, begegnen: 1,
+      wiederholen: 1, umkehrung: 1, handeln: 1, lösungsorientiert: 1, bühne: 1, blockaden: 1,
+      atmung: 1, erschaffen: 1, einstellung: 1, schemata: 1, diagnosen: 1, kritik: 1,
+      feindseligkeit: 1, rückfallrisiko: 1, transparenz: 1, augenhöhe: 1, fürsorge: 1,
+      nichtschaden: 1, sitzordnung: 1, hypothesen: 1, historisch: 1, strukturell: 1,
+      prozessbezogen: 1, symbole: 1, würdigung: 1, potenziale: 1, bildhauer: 1, abstand: 1,
+      figuren: 1, blickrichtung: 1, einzeltherapie: 1, paartherapie: 1, umwelt: 1, abgegrenzt: 1,
+      unterschiede: 1, unterschied: 1, objektivität: 1, operationen: 1, auswahl: 1, überzeugung: 1,
+      feedback: 1, kommunikation: 1, energie: 1, manisch: 1, depressiv: 1, gemischt: 1, gleichzeitig: 1,
+      sozial: 1, klarheit: 1, verwirrt: 1, unklar: 1, schläfrig: 1, benommen: 1, wachheit: 1
+    };
+
+    function isJunkKeyword(rawTerm) {
+      var s = String(rawTerm || '').trim().toLowerCase();
+      if (!s || s.length < 3) return true;
+      // Reject bare years, decimals, ranges, or counts ("1963", "0.81", "3-4", "1,5", "4 tage", "2 wochen", "6-7 symptome")
+      if (/^\d/.test(s)) return true;
+      if (JUNK_KEYWORDS[s]) return true;
+      return false;
+    }
+
+    // Token-overlap similarity between two German texts (used to prevent flashcards from repeating the Kerngedanke!)
+    function textOverlapRatio(a, b) {
+      var na = String(a || '').toLowerCase().replace(/[^a-zäöüß0-9\s]/g, ' ').trim();
+      var nb = String(b || '').toLowerCase().replace(/[^a-zäöüß0-9\s]/g, ' ').trim();
+      if (!na || !nb) return 0;
+      if (na === nb) return 1;
+      if (nb.length >= 24 && na.indexOf(nb) !== -1) return 1;
+      if (na.length >= 24 && nb.indexOf(na) !== -1) return 1;
+      var ta = na.split(/\s+/).filter(function (w) { return w.length >= 4; });
+      var tb = nb.split(/\s+/).filter(function (w) { return w.length >= 4; });
+      if (!ta.length || !tb.length) return 0;
+      var setB = Object.create(null);
+      for (var i = 0; i < tb.length; i++) setB[tb[i]] = true;
+      var hit = 0;
+      for (var j = 0; j < ta.length; j++) if (setB[ta[j]]) hit++;
+      return hit / Math.min(ta.length, tb.length);
+    }
 
     // Format German keyword nicely (avoid all-lowercase tags like "behandlung des systems" or "pap-s")
     function formatTermTitle(raw) {
       var s = String(raw || '').trim();
       if (!s) return '';
       var lowerWords = { des: 1, der: 1, die: 1, das: 1, im: 1, in: 1, am: 1, an: 1, auf: 1, für: 1, mit: 1, von: 1, vom: 1, zu: 1, zum: 1, zur: 1, und: 1, oder: 1, als: 1, bei: 1, nach: 1, über: 1, unter: 1, vs: 1 };
-      var upperWords = { icd: 1, 'icd-10': 1, 'icd-11': 1, amdp: 1, kvt: 1, sorkc: 1, vee: 1, ptbs: 1, adhs: 1, i: 1, ii: 1, iii: 1, iv: 1, st: 1, sf: 1, eq: 1, iq: 1, 'pap-s': 1, ee: 1, mri: 1, smart: 1, nnt: 1, eft: 1, hpt: 1, apa: 1, gwg: 1, opd: 1, psa: 1, mft: 1 };
+      var upperWords = { icd: 1, 'icd-10': 1, 'icd-11': 1, amdp: 1, kvt: 1, sorkc: 1, vee: 1, ptbs: 1, adhs: 1, i: 1, ii: 1, iii: 1, iv: 1, st: 1, sf: 1, eq: 1, iq: 1, 'pap-s': 1, ee: 1, mri: 1, smart: 1, nnt: 1, eft: 1, hpt: 1, apa: 1, gwg: 1, opd: 1, psa: 1, mft: 1, ahp: 1, fast: 1, fsplay: 1, sympa: 1 };
       return s.split(/\s+/).map(function (w, idx) {
         var lw = w.toLowerCase();
         if (upperWords[lw]) return lw.toUpperCase();
@@ -5024,22 +5725,35 @@
       return parts;
     }
 
-    // Extract complete, UNCUT contextual explanation for any Schlüsselbegriff (Glossary -> Complete context sentence -> Role fallback)
+    // Extract a genuine, term-specific explanation for a Schlüsselbegriff.
+    // NEVER repeats the Kerngedanke (conceptLead) or a numbered-list intro sentence!
+    // Returns '' when no genuine term-specific explanation exists (so junk tokens are cleanly hidden).
     function explainKeyword(rawTerm, ctxText, conceptTitle, conceptLead) {
       var term = String(rawTerm || '').trim();
       var key = term.toLowerCase();
+      if (!key) return '';
+
+      // Priority 1: Exact match in curated ZHAW Glossary (always runs before junk filter so e.g. "3-4 generationen" works)
       if (TERM_GLOSSARY[key]) return prettyTypography(TERM_GLOSSARY[key]);
 
-      // Partial match in glossary for close singular/plural forms
+      // Reject bare numbers, years & generic search-index noise
+      if (isJunkKeyword(term)) return '';
+
+      // Priority 1b: Safe singular/plural match in curated Glossary (strict >= 78% length similarity)
       var gKeys = Object.keys(TERM_GLOSSARY);
       for (var g = 0; g < gKeys.length; g++) {
         var gk = gKeys[g];
-        if (key.length >= 6 && (gk === key || (gk.length >= 6 && (key.indexOf(gk) !== -1 || gk.indexOf(key) !== -1)))) {
-          return prettyTypography(TERM_GLOSSARY[gk]);
+        if (key.length >= 7 && gk.length >= 7) {
+          var minL = Math.min(key.length, gk.length);
+          var maxL = Math.max(key.length, gk.length);
+          if (minL / maxL >= 0.78 && (key.indexOf(gk) === 0 || gk.indexOf(key) === 0)) {
+            return prettyTypography(TERM_GLOSSARY[gk]);
+          }
         }
       }
 
-      // Contextual search inside concept's own text (parenthesis- & ordinal-safe, NEVER truncated with "...")
+      // Priority 2: Term-specific definition explicitly present inside this tab's own detailsText
+      // (STRICTLY excluding conceptLead repetition and numbered-list intro sentences!)
       var full = String(ctxText || '').replace(/\s+/g, ' ').trim();
       if (full) {
         var rawSents = splitSentencesSafe(full);
@@ -5052,60 +5766,60 @@
         }
 
         var needles = [key];
-        if (key.length > 6) needles.push(key.slice(0, key.length - 2));
+        if (key.length > 7) needles.push(key.slice(0, key.length - 2));
         for (var n = 0; n < needles.length; n++) {
           var nd = needles[n];
           for (var si = 0; si < sents.length; si++) {
-            if (sents[si].toLowerCase().indexOf(nd) !== -1 && sents[si].length >= 20) {
-              // If the matched sentence is an inline numbered list "(1) ... (2) ...", pull ONLY the matching item!
-              var numList = extractInlineNumberedList(sents[si]);
-              if (numList && numList.items.length >= 2) {
-                for (var ni = 0; ni < numList.items.length; ni++) {
-                  var nIt = numList.items[ni];
-                  var combined = nIt.title && nIt.sub ? (nIt.title + ': ' + nIt.sub) : (nIt.title || nIt.sub);
-                  if (combined.toLowerCase().indexOf(nd) !== -1) {
-                    var niceItem = prettyTypography(combined);
-                    if (numList.intro && niceItem.length < 75) {
-                      niceItem = prettyTypography(numList.intro) + ' — ' + niceItem;
-                    }
-                    niceItem = niceItem.charAt(0).toUpperCase() + niceItem.slice(1);
-                    return /[.!?»"]$/.test(niceItem) ? niceItem : (niceItem + '.');
+            var candSent = sents[si];
+            if (candSent.toLowerCase().indexOf(nd) === -1 || candSent.length < 24) continue;
+
+            // Case A: Inline numbered list -> pull ONLY the specific matching item WITHOUT prepending numList.intro!
+            var numList = extractInlineNumberedList(candSent);
+            if (numList && numList.items.length >= 2) {
+              for (var ni = 0; ni < numList.items.length; ni++) {
+                var nIt = numList.items[ni];
+                var nTitle = String(nIt.title || '').trim();
+                var nSub = String(nIt.sub || '').trim();
+                if ((nTitle.toLowerCase().indexOf(nd) !== -1 || nSub.toLowerCase().indexOf(nd) !== -1) && nSub.length >= 18) {
+                  var itemText = nTitle ? (nTitle + ': ' + nSub) : nSub;
+                  itemText = prettyTypography(itemText);
+                  if (textOverlapRatio(itemText, conceptLead) < 0.62) {
+                    itemText = itemText.charAt(0).toUpperCase() + itemText.slice(1);
+                    return /[.!?»"]$/.test(itemText) ? itemText : (itemText + '.');
                   }
                 }
-                // Keyword was in the intro of the numbered list: join items cleanly with " · " (zero "(1)/(2)")
-                var joinedItems = numList.items.map(function (it) {
-                  return it.title && it.sub ? (it.title + ' (' + it.sub + ')') : (it.title || it.sub);
-                }).join(' · ');
-                var niceJoined = prettyTypography((numList.intro ? numList.intro + ': ' : '') + joinedItems);
-                return /[.!?»"]$/.test(niceJoined) ? niceJoined : (niceJoined + '.');
               }
+              // Never dump the entire numbered list intro or full list as a single term's definition!
+              continue;
+            }
 
-              var hit = prettyTypography(sents[si]);
-              // If the sentence contains a parenthetical definition right after the term, extract cleanly
-              var idx = hit.toLowerCase().indexOf(nd);
-              var after = hit.slice(idx);
-              var parM = after.match(/^[^.!?()]{0,45}\(([^)]{8,180})\)/);
-              if (parM && parM[1]) {
-                var pDef = parM[1].trim().replace(/\.$/, '');
-                return formatTermTitle(term) + ': ' + pDef.charAt(0).toUpperCase() + pDef.slice(1) + '.';
+            // Case B: Immediate parenthetical gloss right after the term: "Term (Erklärung...)"
+            var hit = prettyTypography(candSent);
+            var idx = hit.toLowerCase().indexOf(nd);
+            var after = hit.slice(idx);
+            var parM = after.match(/^[^.!?()]{0,42}\(([^)]{14,190})\)/);
+            if (parM && parM[1]) {
+              var pDef = parM[1].trim().replace(/\.$/, '');
+              var pFull = formatTermTitle(term) + ': ' + pDef.charAt(0).toUpperCase() + pDef.slice(1) + '.';
+              if (textOverlapRatio(pFull, conceptLead) < 0.62) return pFull;
+            }
+
+            // Case C: Explicit "Term: Erklärung" or "Term = Erklärung" clause (never a 4+ comma enumeration!)
+            var commaCount = (hit.match(/,/g) || []).length;
+            if (commaCount < 4 && textOverlapRatio(hit, conceptLead) < 0.58) {
+              var sp = splitTitleAndDetail(hit);
+              if (sp.title && sp.title.toLowerCase().indexOf(nd) !== -1 && sp.sub && sp.sub.length >= 18) {
+                var spTxt = sp.title + ': ' + sp.sub;
+                spTxt = spTxt.charAt(0).toUpperCase() + spTxt.slice(1);
+                return /[.!?»"]$/.test(spTxt) ? spTxt : (spTxt + '.');
               }
-              // Return the COMPLETE sentence — NEVER chop off mid-sentence with "..."!
-              var cleaned = hit.charAt(0).toUpperCase() + hit.slice(1);
-              return /[.!?»"]$/.test(cleaned) ? cleaned : (cleaned + '.');
             }
           }
         }
       }
 
-      // Clean complete fallback anchored in the concept's Kerngedanke (also uncut & without inline (1)/(2)!)
-      if (conceptLead) {
-        var leadNum = extractInlineNumberedList(conceptLead);
-        var cleanLead = leadNum && leadNum.items.length >= 2
-          ? prettyTypography((leadNum.intro ? leadNum.intro + ': ' : '') + leadNum.items.map(function (it) { return it.title && it.sub ? (it.title + ': ' + it.sub) : (it.title || it.sub); }).join(' · '))
-          : prettyTypography(String(conceptLead).trim());
-        return 'Prüfungsbegriff zu «' + (conceptTitle || 'diesem Konzept') + '»: ' + cleanLead;
-      }
-      return 'Prüfungsrelevanter Schlüsselbegriff zum Thema «' + (conceptTitle || 'Konzept') + '».';
+      // NEVER repeat conceptLead or generic "Prüfungsbegriff zu..." filler!
+      return '';
     }
 
     // -----------------------------------------------------------------
@@ -5653,103 +6367,502 @@
 
     function clipSentence(text, maxLen) {
       var s = String(text || '').replace(/\s+/g, ' ').trim();
-      if (s.length <= maxLen) return s;
-      var cut = s.slice(0, maxLen - 1);
-      var sp = cut.lastIndexOf(' ');
-      if (sp > maxLen * 0.6) cut = cut.slice(0, sp);
-      return cut.replace(/[,;:\-–]+$/, '') + '…';
+      if (!s) return '';
+      // Never truncate short or medium options mid-sentence with "…" — allow complete readable sentences
+      var softCap = Math.max(Number(maxLen) || 0, 280);
+      if (s.length <= softCap) return s;
+
+      // For very long multi-sentence texts (> 280 chars), keep complete sentence(s) ending cleanly at . ! ?
+      var abbr = /(?:z\.?\s*B|bzw|ca|d\.?\s*h|u\.?\s*a|usw|vgl|ggw|ggf|evtl|inkl|exkl|mind|max|min|dr|prof|nr|abs|art|s|f|ff)$/i;
+      var bestEnd = -1;
+      var depthParen = 0;
+      var inGuillemet = false;
+      for (var i = 0; i < s.length; i++) {
+        var ch = s[i];
+        if (ch === '(') depthParen++;
+        else if (ch === ')' && depthParen > 0) depthParen--;
+        else if (ch === '«') inGuillemet = true;
+        else if (ch === '»') inGuillemet = false;
+        if (depthParen === 0 && !inGuillemet && (ch === '.' || ch === '!' || ch === '?')) {
+          var nextCh = s[i + 1];
+          if (!nextCh || /\s/.test(nextCh)) {
+            var beforeDot = s.slice(Math.max(0, i - 10), i);
+            if (!abbr.test(beforeDot)) {
+              if (i + 1 <= softCap) {
+                bestEnd = i + 1;
+              } else if (bestEnd === -1) {
+                bestEnd = i + 1;
+                break;
+              } else {
+                break;
+              }
+            }
+          }
+        }
+      }
+      if (bestEnd > 0) return s.slice(0, bestEnd).trim();
+      return s;
+    }
+
+    // Collect genuinely explained, non-repetitive flashcards strictly for THIS tab
+    function collectExplainedFlashcards(keywords, ctxText, conceptTitle, conceptLead) {
+      var rawList = (keywords || []).filter(Boolean);
+      var out = [];
+      var seenTerms = Object.create(null);
+      var seenDefs = [];
+
+      for (var i = 0; i < rawList.length; i++) {
+        var rawKw = rawList[i];
+        var termTitle = typeof rawKw === 'object' && rawKw !== null
+          ? formatTermTitle(rawKw.term || rawKw.label || '')
+          : formatTermTitle(rawKw);
+        if (!termTitle) continue;
+        var termKey = termTitle.toLowerCase();
+        if (seenTerms[termKey]) continue;
+
+        var defText = typeof rawKw === 'object' && rawKw !== null && rawKw.def
+          ? prettyTypography(rawKw.def)
+          : explainKeyword(rawKw, ctxText, conceptTitle, conceptLead);
+        if (!defText || defText.length < 18) continue;
+
+        // Avoid duplicate cards with near-identical explanations
+        var isDupDef = false;
+        for (var d = 0; d < seenDefs.length; d++) {
+          if (textOverlapRatio(defText, seenDefs[d]) >= 0.85) {
+            isDupDef = true;
+            break;
+          }
+        }
+        if (isDupDef) continue;
+
+        seenTerms[termKey] = true;
+        seenDefs.push(defText);
+        out.push({ term: termTitle, def: defText });
+        if (out.length >= 8) break;
+      }
+      return out;
+    }
+
+    // Normalize title/option string for giveaway comparison
+    function normMatchStr(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/^\s*(?:f\d{2}(?:\.\d+)?|amdp\s*#?\d+|\d+\.)\s*[·–—:-]?\s*/i, '')
+        .replace(/[^a-zäöüß0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    // Detect if an option trivially gives away the current tab's title/code
+    function isTitleGiveaway(optText, conceptTitle) {
+      var oRaw = String(optText || '').trim();
+      var cRaw = String(conceptTitle || '').trim();
+      if (!oRaw || !cRaw) return false;
+      // Direct ICD code match (e.g. F30.0 in option when tab is F30.0)
+      var codeM = cRaw.match(/\b(F\d{2}(?:\.\d+)?)\b/i);
+      if (codeM && oRaw.toUpperCase().indexOf(codeM[1].toUpperCase()) !== -1) return true;
+
+      var o = normMatchStr(oRaw);
+      var c = normMatchStr(cRaw);
+      if (!o || !c) return false;
+      if (o === c) return true;
+      if (o.length >= 7 && c.indexOf(o) !== -1 && o.length / c.length >= 0.6) return true;
+      if (c.length >= 7 && o.indexOf(c) !== -1 && c.length / o.length >= 0.6) return true;
+      if (textOverlapRatio(o, c) >= 0.78) return true;
+      return false;
+    }
+
+    // Detect if a question's options simply list other tabs' titles (cross-tab discrimination!)
+    function optionsAreTabTitles(options, allTabNames) {
+      if (!Array.isArray(options) || !Array.isArray(allTabNames) || !allTabNames.length) return false;
+      var hits = 0;
+      for (var i = 0; i < options.length; i++) {
+        var optN = normMatchStr(options[i]);
+        if (!optN || optN.length < 5) continue;
+        for (var j = 0; j < allTabNames.length; j++) {
+          var tN = allTabNames[j];
+          if (!tN || tN.length < 5) continue;
+          if (optN === tN || (optN.length >= 8 && tN.length >= 8 && (optN.indexOf(tN) !== -1 || tN.indexOf(optN) !== -1))) {
+            hits++;
+            break;
+          }
+        }
+      }
+      return hits >= 2;
+    }
+
+    // Extract structured { title, sub } pairs EXCLUSIVELY from THIS tab's own detailsText / points / tiles
+    function extractWithinTabPairs(detailsText, points, tiles, conceptTitle) {
+      var pairs = [];
+      var tilePairs = [];
+      var seen = Object.create(null);
+
+      function addPair(title, sub, isTile) {
+        var t = String(title || '').replace(/^[\uD800-\uDBFF][\uDC00-\uDFFF]\s*|^[^\wÄÖÜäöüß]+/, '').trim();
+        var s = prettyTypography(String(sub || '').replace(/\s+/g, ' ').replace(/\.$/, '').trim());
+        if (!t || t.length < 2 || t.length > 72) return;
+        if (!s || s.length < 8 || /^—/.test(s) || /^siehe\s+vorlesungsfolien/i.test(s)) return;
+        if (normMatchStr(t) === normMatchStr(conceptTitle)) return;
+        var k = t.toLowerCase();
+        if (seen[k]) return;
+        seen[k] = true;
+        var obj = { title: t, sub: s };
+        pairs.push(obj);
+        if (isTile) tilePairs.push(obj);
+      }
+
+      // 1. Explicit tiles inside THIS tab (e.g., FREUDdle's 3-pillar triad)
+      if (Array.isArray(tiles)) {
+        for (var ti = 0; ti < tiles.length; ti++) {
+          if (tiles[ti] && tiles[ti].label && tiles[ti].text) {
+            addPair(tiles[ti].label, tiles[ti].text, true);
+          }
+        }
+      }
+
+      // 2. Numbered lists & structured groups inside THIS tab's detailsText / points
+      var units = [];
+      if (Array.isArray(points) && points.length) {
+        for (var pi = 0; pi < points.length; pi++) {
+          var ps = String(points[pi] || '').trim();
+          if (ps) units.push(ps);
+        }
+      }
+      if (detailsText) {
+        var sents = splitSentencesSafe(String(detailsText));
+        for (var si = 0; si < sents.length; si++) units.push(sents[si]);
+      }
+
+      for (var u = 0; u < units.length; u++) {
+        var st = units[u];
+        var numList = extractInlineNumberedList(st);
+        if (numList && numList.items.length >= 2) {
+          for (var ni = 0; ni < numList.items.length; ni++) {
+            var nIt = numList.items[ni];
+            if (nIt.title && nIt.sub) addPair(nIt.title, nIt.sub, false);
+          }
+          continue;
+        }
+        var grp = parseDenseSentenceToGroup(st);
+        if (grp && grp.bullets.length >= 3) {
+          for (var bi = 0; bi < grp.bullets.length; bi++) {
+            var bSp = splitTitleAndDetail(grp.bullets[bi]);
+            if (bSp.title && bSp.sub) addPair(bSp.title, bSp.sub, false);
+          }
+          continue;
+        }
+        var scParts = splitTopLevelSemicolons(st);
+        for (var sc = 0; sc < scParts.length; sc++) {
+          var sp = splitTitleAndDetail(scParts[sc]);
+          if (sp.title && sp.sub) addPair(sp.title, sp.sub, false);
+        }
+      }
+
+      return { pairs: pairs, tilePairs: tilePairs };
     }
 
     function buildQuestionsForConcept(cfg) {
-      var c = cfg.concept;
+      var c = cfg.concept || {};
       var allItems = cfg.allItems || [];
-      var sameBlock = cfg.sameBlockItems || allItems;
       var getName = cfg.getName || function (it) { return it.name || it.title || ''; };
       var getDef = cfg.getDef || function (it) { return it.shortDef || it.summary || it.def || ''; };
-      var getExample = cfg.getExample || function (it) { return it.example || ''; };
       var cName = String(getName(c) || '').trim();
       var cDef = String(getDef(c) || '').trim();
-      var cEx = String(getExample(c) || '').trim();
-      var out = [];
+      var cDetails = String(cfg.detailsText || c.details || '').trim();
+      var cKeywords = Array.isArray(cfg.keywords) ? cfg.keywords : (Array.isArray(c.keywords) ? c.keywords : (Array.isArray(c.kw) ? c.kw : []));
+      var cPoints = Array.isArray(cfg.points) ? cfg.points : [];
+      var cTiles = Array.isArray(cfg.tiles) ? cfg.tiles : [];
+      var allTabNames = allItems.map(function (it) { return normMatchStr(getName(it)); }).filter(Boolean);
 
+      var out = [];
+      var usedIds = Object.create(null);
+
+      function pushUnique(q) {
+        if (!q || !Array.isArray(q.options) || q.options.length < 2) return false;
+        if (q.correctIndex < 0 || q.correctIndex >= q.options.length) return false;
+        if (q.id && usedIds[q.id]) return false;
+        // Double-check ZERO duplicate options
+        var optSeen = Object.create(null);
+        for (var oi = 0; oi < q.options.length; oi++) {
+          var ok = String(q.options[oi] || '').trim().toLowerCase();
+          if (!ok || optSeen[ok]) return false;
+          optSeen[ok] = true;
+        }
+        if (q.id) usedIds[q.id] = true;
+        out.push(q);
+        return true;
+      }
+
+      // 1. Strictly filtered module-provided questions (must be within-tab, zero tab-title giveaway, balanced!)
       var explicit = cfg.matchedQuestions || [];
       for (var i = 0; i < explicit.length; i++) {
         var q = explicit[i];
         if (!q || !Array.isArray(q.options) || q.options.length < 2) continue;
+        if (q.correctIndex < 0 || q.correctIndex >= q.options.length) continue;
+        if (!q.isWithinTab) {
+          if (isTitleGiveaway(q.options[q.correctIndex], cName)) continue;
+          if (optionsAreTabTitles(q.options, allTabNames)) continue;
+        }
         if (isLengthBalanced(q.options, q.correctIndex)) {
-          out.push(q);
+          pushUnique(q);
         }
       }
 
-      if (cDef && cDef.length >= 28) {
-        var targetStmt = clipSentence(cDef, 138);
-        var siblingDefs = [];
-        for (var s = 0; s < sameBlock.length; s++) {
-          if (sameBlock[s] === c) continue;
-          var sd = String(getDef(sameBlock[s]) || '').trim();
-          if (sd && sd.length >= 24) siblingDefs.push(clipSentence(sd, 138));
-        }
-        if (siblingDefs.length < 4) {
-          for (var a = 0; a < allItems.length; a++) {
-            if (allItems[a] === c) continue;
-            var ad = String(getDef(allItems[a]) || '').trim();
-            if (ad && ad.length >= 24) siblingDefs.push(clipSentence(ad, 138));
+      // 2. Extract within-tab structured pairs & genuine flashcards ONLY from THIS tab
+      var extracted = extractWithinTabPairs(cDetails, cPoints, cTiles, cName);
+      var pairs = extracted.pairs;
+      var tilePairs = extracted.tilePairs;
+      var cNameNorm = normMatchStr(cName);
+      var explainedCards = collectExplainedFlashcards(cKeywords, cDetails, cName, cDef)
+        .filter(function (fc) { return normMatchStr(fc.term) !== cNameNorm; });
+
+      // 3. Within-Tab Tile-Triad Check (e.g., FREUDdle: Modell der Psyche / Krankheitsmodell / Behandlungstechnik)
+      if (tilePairs.length >= 3 && out.length < 4) {
+        for (var tp = 0; tp < tilePairs.length && out.length < 2; tp++) {
+          var tTarget = tilePairs[tp];
+          var tOthers = tilePairs.filter(function (_, idx) { return idx !== tp; });
+          var tOpts = [clipSentence(tTarget.sub, 160), clipSentence(tOthers[0].sub, 160), clipSentence(tOthers[1].sub, 160)];
+          if (isLengthBalanced(tOpts, 0)) {
+            pushUnique({
+              id: 'wt_tile_' + String(c.id || cName) + '_' + tp,
+              badge: 'Themen-Vertiefung',
+              prompt: 'Was beschreibt im Thema «' + cName + '» den Bereich «' + tTarget.title + '»?',
+              options: tOpts,
+              correctIndex: 0,
+              hint: 'Unterscheide die einzelnen Säulen innerhalb dieses Themas sauber voneinander.',
+              explanation: tTarget.title + ': ' + tTarget.sub
+            });
+          } else {
+            // Reverse direction: Quote -> Tile Name (always cleanly balanced!)
+            var revOpts = [tTarget.title, tOthers[0].title, tOthers[1].title];
+            if (isLengthBalanced(revOpts, 0)) {
+              pushUnique({
+                id: 'wt_tilerev_' + String(c.id || cName) + '_' + tp,
+                badge: 'Themen-Vertiefung',
+                prompt: 'Zu welchem Bereich von «' + cName + '» gehört diese Aussage?',
+                quote: redactAnswer(tTarget.sub, tTarget.title),
+                options: revOpts,
+                correctIndex: 0,
+                hint: 'Achte darauf, ob der Fokus auf psychischer Struktur, Störungsentstehung oder therapeutischer Technik liegt.',
+                explanation: tTarget.title + ': ' + tTarget.sub
+              });
+            }
           }
         }
-        var dOpts = pickBalancedDistractors(targetStmt, siblingDefs, 2);
-        if (dOpts.length === 2) {
-          var stmtOpts = [targetStmt, dOpts[0], dOpts[1]];
-          if (isLengthBalanced(stmtOpts, 0)) {
-            out.push({
-              id: 'def_' + String(c.id || cName),
-              badge: 'Kernverständnis',
-              prompt: 'Welche Aussage beschreibt «' + cName + '» am treffendsten?',
-              options: stmtOpts,
+      }
+
+      // 4. Within-Tab Strukturpunkt-Check (Beschreibung -> Teilaspekt, ALL 3 options from THIS tab!)
+      var nonTilePairs = pairs.filter(function (p) {
+        return !tilePairs.some(function (tp2) { return tp2.title === p.title; });
+      });
+      var structPairs = nonTilePairs.length >= 3 ? nonTilePairs : pairs;
+
+      if (structPairs.length >= 3 && out.length < 4) {
+        var addedStruct = 0;
+        for (var sp = 0; sp < structPairs.length && addedStruct < 2 && out.length < 4; sp++) {
+          // Pick spaced indices so Question 1 and Question 2 test different parts of the list
+          var pickIdx = (sp * 2) % structPairs.length;
+          var pTarget = structPairs[pickIdx];
+          var poolTitles = structPairs
+            .filter(function (_, idx) { return idx !== pickIdx; })
+            .map(function (x) { return x.title; });
+          var dTitles = pickBalancedDistractors(pTarget.title, poolTitles, 2);
+          if (dTitles.length === 2) {
+            var spOpts = [pTarget.title, dTitles[0], dTitles[1]];
+            if (isLengthBalanced(spOpts, 0)) {
+              var okPush = pushUnique({
+                id: 'wt_struct_' + String(c.id || cName) + '_' + pickIdx,
+                badge: 'Struktur-Check',
+                prompt: 'Welcher Teilaspekt gehört im Thema «' + cName + '» zu folgender Beschreibung?',
+                quote: redactAnswer(pTarget.sub, pTarget.title),
+                options: spOpts,
+                correctIndex: 0,
+                hint: 'Prüfe die einzelnen Strukturpunkte dieses Themas und ordne die Beschreibung exakt zu.',
+                explanation: pTarget.title + ': ' + pTarget.sub
+              });
+              if (okPush) addedStruct++;
+            }
+          }
+        }
+      }
+
+      // 5. Within-Tab Paarungs-Check (Korrekte Zuordnung vs. 2 vertauschte Paarungen aus DIESEM Tab!)
+      if (structPairs.length >= 3 && out.length < 4) {
+        // Pick 3 pairs whose sub lengths are closest so all 3 pairings are balanced
+        var sortedByLen = structPairs.slice().sort(function (a, b) {
+          return (a.title.length + a.sub.length) - (b.title.length + b.sub.length);
+        });
+        var bestTrip = null;
+        var bestSpread = 9999;
+        for (var t0 = 0; t0 <= sortedByLen.length - 3; t0++) {
+          var l0 = sortedByLen[t0].title.length + sortedByLen[t0].sub.length;
+          var l2 = sortedByLen[t0 + 2].title.length + sortedByLen[t0 + 2].sub.length;
+          if (l2 - l0 < bestSpread) {
+            bestSpread = l2 - l0;
+            bestTrip = [sortedByLen[t0], sortedByLen[t0 + 1], sortedByLen[t0 + 2]];
+          }
+        }
+        if (bestTrip) {
+          var pA = bestTrip[0], pB = bestTrip[1], pC = bestTrip[2];
+          var optOk = pA.title + ' → ' + clipSentence(pA.sub, 120);
+          var optSwap1 = pB.title + ' → ' + clipSentence(pC.sub, 120);
+          var optSwap2 = pC.title + ' → ' + clipSentence(pB.sub, 120);
+          var pairOpts = [optOk, optSwap1, optSwap2];
+          if (isLengthBalanced(pairOpts, 0)) {
+            pushUnique({
+              id: 'wt_pair_' + String(c.id || cName),
+              badge: 'Zuordnungs-Check',
+              prompt: 'Welche Zuordnung innerhalb von «' + cName + '» ist inhaltlich korrekt?',
+              options: pairOpts,
               correctIndex: 0,
-              hint: c.hint || 'Achte auf die präzisen Schlüsselbegriffe und grenze das Konzept sauber von verwandten Nachbarkonzepten ab.',
-              explanation: cName + ': ' + cDef
+              hint: 'Achte darauf, welche zwei Begriffe und Beschreibungen hier vertauscht wurden.',
+              explanation: 'Korrekt: ' + pA.title + ' → ' + pA.sub + '. (Dagegen gehört zu ' + pB.title + ': ' + pB.sub + '; zu ' + pC.title + ': ' + pC.sub + '.)'
             });
           }
         }
       }
 
-      if (cEx && cEx.length >= 28 && cName) {
-        var cleanEx = redactAnswer(cEx, cName);
-        var sibNames = [];
-        for (var s2 = 0; s2 < sameBlock.length; s2++) {
-          if (sameBlock[s2] === c) continue;
-          var sn = String(getName(sameBlock[s2]) || '').trim();
-          if (sn) sibNames.push(sn);
-        }
-        if (sibNames.length < 4) {
-          for (var a2 = 0; a2 < allItems.length; a2++) {
-            if (allItems[a2] === c) continue;
-            var an = String(getName(allItems[a2]) || '').trim();
-            if (an) sibNames.push(an);
-          }
-        }
-        var nDists = pickBalancedDistractors(cName, sibNames, 2);
-        if (nDists.length === 2) {
-          var nameOpts = [cName, nDists[0], nDists[1]];
-          if (isLengthBalanced(nameOpts, 0)) {
-            out.push({
-              id: 'ex_' + String(c.id || cName),
-              badge: 'Praxistransfer',
-              prompt: 'Welches Konzept passt am ehesten zu diesem Fallbeispiel?',
-              quote: cleanEx,
-              options: nameOpts,
-              correctIndex: 0,
-              hint: c.hint || 'Prüfe, welcher Mechanismus oder welche Intervention im Beispiel im Zentrum steht.',
-              explanation: 'Das Beispiel illustriert «' + cName + '»: ' + cDef
-            });
+      // 6. Within-Tab Schlüsselbegriff-Check (ALL 3 terms from THIS tab's explained flashcards!)
+      if (explainedCards.length >= 3 && out.length < 4) {
+        var addedFc = 0;
+        for (var fi = 0; fi < explainedCards.length && addedFc < 2 && out.length < 4; fi++) {
+          var fcTarget = explainedCards[fi];
+          var fcPool = explainedCards
+            .filter(function (_, idx) { return idx !== fi; })
+            .map(function (x) { return x.term; });
+          var fcDists = pickBalancedDistractors(fcTarget.term, fcPool, 2);
+          if (fcDists.length === 2) {
+            var fcOpts = [fcTarget.term, fcDists[0], fcDists[1]];
+            if (isLengthBalanced(fcOpts, 0)) {
+              var okFc = pushUnique({
+                id: 'wt_fc_' + String(c.id || cName) + '_' + fi,
+                badge: 'Begriffs-Check',
+                prompt: 'Welcher Schlüsselbegriff aus «' + cName + '» entspricht folgender Definition?',
+                quote: redactAnswer(fcTarget.def, fcTarget.term),
+                options: fcOpts,
+                correctIndex: 0,
+                hint: 'Vergleiche die Definition mit den Schlüsselbegriffen dieses aktuellen Themas.',
+                explanation: fcTarget.term + ': ' + fcTarget.def
+              });
+              if (okFc) addedFc++;
+            }
           }
         }
       }
 
+      // 7. Within-Tab 2-Pol-Check (for concise 2-aspect tabs with < 3 pairs/cards)
+      if (!out.length && pairs.length === 2) {
+        var bOpts = [pairs[0].title, pairs[1].title];
+        pushUnique({
+          id: 'wt_bin_pair_' + String(c.id || cName),
+          badge: 'Unterscheidungs-Check',
+          prompt: 'Welchem der beiden Teilaspekte von «' + cName + '» entspricht folgende Beschreibung?',
+          quote: redactAnswer(pairs[0].sub, pairs[0].title),
+          options: bOpts,
+          correctIndex: 0,
+          hint: 'Grenze die beiden Kernaspekte dieses Themas sauber voneinander ab.',
+          explanation: pairs[0].title + ': ' + pairs[0].sub
+        });
+      }
+
+      if (!out.length && explainedCards.length === 2) {
+        pushUnique({
+          id: 'wt_bin_fc_' + String(c.id || cName),
+          badge: 'Begriffs-Check',
+          prompt: 'Welcher der beiden Schlüsselbegriffe aus «' + cName + '» wird hier beschrieben?',
+          quote: redactAnswer(explainedCards[0].def, explainedCards[0].term),
+          options: [explainedCards[0].term, explainedCards[1].term],
+          correctIndex: 0,
+          hint: 'Prüfe, welcher der beiden Begriffe genau auf diese Definition passt.',
+          explanation: explainedCards[0].term + ': ' + explainedCards[0].def
+        });
+      }
+
+      // 7b. Within-Tab "Nicht A, nicht B, sondern C" contrast check (strictly from THIS tab's text!)
+      if (!out.length && cDetails) {
+        var contrastM = cDetails.match(/Nicht\s+([^,.;]{12,95}),\s*nicht\s+([^,.;]{12,95})(?:,|\s+und)\s+nicht\s+([^,.;]{12,95})\s+stehen\s+im\s+Zentrum,\s*sondern\s+([^.]{10,120})\./i);
+        if (contrastM) {
+          var cOptOk = contrastM[4].trim();
+          var cOpt1 = contrastM[1].trim();
+          var cOpt2 = contrastM[2].trim();
+          cOptOk = cOptOk.charAt(0).toUpperCase() + cOptOk.slice(1);
+          cOpt1 = cOpt1.charAt(0).toUpperCase() + cOpt1.slice(1);
+          cOpt2 = cOpt2.charAt(0).toUpperCase() + cOpt2.slice(1);
+          pushUnique({
+            id: 'wt_contrast_' + String(c.id || cName),
+            badge: 'Abgrenzungs-Check',
+            prompt: 'Was steht gemäss «' + cName + '» im Zentrum?',
+            options: [cOptOk, cOpt1, cOpt2],
+            correctIndex: 0,
+            hint: 'Grenze das Kernverständnis dieses Themas von den im Text ausdrücklich verneinten Erklärungsmodellen ab.',
+            explanation: 'Im Zentrum steht: ' + cOptOk + '.'
+          });
+        }
+      }
+
+      // 8. Final safe fallback: explicit within-tab exam question (even with slight length variance)
       if (!out.length && explicit.length) {
-        out.push(explicit[0]);
+        for (var ef = 0; ef < explicit.length; ef++) {
+          var eq = explicit[ef];
+          if (eq && (eq.isWithinTab || (!isTitleGiveaway(eq.options[eq.correctIndex], cName) && !optionsAreTabTitles(eq.options, allTabNames)))) {
+            if (pushUnique(eq)) break;
+          }
+        }
       }
-      return out;
+
+      // 9. Compact within-tab comprehension fallback when a short tab has 0 structured pairs & < 2 flashcards
+      if (!out.length && cDetails && cDetails.length >= 45) {
+        var detSents = splitSentencesSafe(cDetails);
+        var caveSent = detSents.find(function (s) { return /\bCAVE\b|heisst ausdrücklich nicht|besteht nicht losgelöst/i.test(s); });
+        var numMatch = cDetails.match(/d\s*=\s*(0\.\d+)[^.]{0,60}d\s*=\s*(0\.\d+)[^.]{0,60}d\s*=\s*(0\.\d+)/i);
+        if (numMatch) {
+          pushUnique({
+            id: 'wt_eff_' + String(c.id || cName),
+            badge: 'Befund-Check',
+            prompt: 'Welche Effektstärke (Cohen’s d) zeigt sich im Prä-Post-Verlauf bei «' + cName + '»?',
+            options: [
+              'd = ' + numMatch[2] + ' (Prä-Post-Verlauf)',
+              'd = ' + numMatch[1] + ' (Gegenüber Kontrollgruppe)',
+              'd = ' + numMatch[3] + ' (Nach 12 Monaten Katamnese)'
+            ],
+            correctIndex: 0,
+            hint: 'Unterscheide die drei berichteten Effektstärken: Kontrollgruppenvergleich, Prä-Post und 12-Monats-Katamnese.',
+            explanation: 'Kontrollgruppe: d = ' + numMatch[1] + ', Prä-Post: d = ' + numMatch[2] + ', 12-Monats-Katamnese: d = ' + numMatch[3] + '.'
+          });
+        } else if (caveSent) {
+          pushUnique({
+            id: 'wt_cave_' + String(c.id || cName),
+            badge: 'Prüfungs-Check',
+            prompt: 'Welche Differenzierung ist bei «' + cName + '» prüfungsrelevant?',
+            options: [
+              clipSentence(caveSent.replace(/^CAVE:\s*/i, ''), 160),
+              'Das Prinzip schliesst jede Form von Strukturierung, Zielklärung oder Rahmenbedingungen grundsätzlich aus.',
+              'Das Prinzip gilt ausschliesslich für rein medikamentöse oder verhaltenstherapeutische Kurzzeitsettings.'
+            ],
+            correctIndex: 0,
+            hint: 'Achte genau auf die im Text hervorgehobene Einschränkung bzw. Präzisierung.',
+            explanation: caveSent
+          });
+        } else if (detSents.length >= 2) {
+          // Quote a specific aspect from this tab vs. a clear negation of its core statement
+          var keySent = clipSentence(detSents[0], 165);
+          pushUnique({
+            id: 'wt_core_' + String(c.id || cName),
+            badge: 'Prüfungs-Check',
+            prompt: 'Welche Aussage entspricht der Kernaussage von «' + cName + '»?',
+            options: [
+              keySent,
+              'Im Zentrum steht ausschliesslich eine standardisierte Symptomdiagnostik von aussen ohne Berücksichtigung der subjektiven Perspektive.',
+              'Therapeutische Wirksamkeit entsteht primär durch direktive Expert:innen-Vorgaben statt durch persönliche Erfahrung und Beziehung.'
+            ],
+            correctIndex: 0,
+            hint: 'Vergleiche die Optionen mit den zentralen Grundsätzen dieses aktuellen Themas.',
+            explanation: keySent
+          });
+        }
+      }
+
+      return out.slice(0, 4);
     }
 
     function ensureQuizEntry(key, questions) {
@@ -5936,6 +7049,7 @@
         quizState[nKey] = { qIdx: nextIdx, picked: null, showHint: false, order: ord };
         var nBox = target.closest('.zhaw-studio-quiz');
         if (nBox) nBox.innerHTML = renderQuizInnerHtml(nKey);
+        syncDeepState(true);
         return;
       }
 
@@ -6304,28 +7418,23 @@
 
     // Render Interactive Schlüsselbegriffe Lernkärtchen Deck under Mini-Prüfungsfrage
     function renderFlashcardsDeck(keywords, ctxText, conceptTitle, conceptLead) {
-      var list = (keywords || []).filter(Boolean).slice(0, 8);
-      if (!list.length) return '';
+      var cards = collectExplainedFlashcards(keywords, ctxText, conceptTitle, conceptLead);
+      if (!cards.length) return '';
 
-      var cardsHtml = list.map(function (rawKw) {
-        var termObj = typeof rawKw === 'object' && rawKw !== null
-          ? { term: formatTermTitle(rawKw.term || rawKw.label || ''), def: rawKw.def || '' }
-          : { term: formatTermTitle(rawKw), def: '' };
-        if (!termObj.term) return '';
-        var defText = termObj.def || explainKeyword(rawKw, ctxText, conceptTitle, conceptLead);
+      var cardsHtml = cards.map(function (card) {
         return (
           '<button type="button" class="zhaw-fc-card" data-zhaw-fc-toggle="1" aria-pressed="false">' +
             '<span class="zhaw-fc-front">' +
-              '<span class="zhaw-fc-term" style="display:block;margin-bottom:8px;">' + esc(termObj.term) + '</span>' +
+              '<span class="zhaw-fc-term" style="display:block;margin-bottom:8px;">' + esc(card.term) + '</span>' +
               '<span class="zhaw-fc-cue"><span>Lernkärtchen</span><span>Umdrehen ↻</span></span>' +
             '</span>' +
             '<span class="zhaw-fc-back" style="display:none;">' +
-              '<span class="zhaw-fc-term" style="display:block;margin-bottom:4px;">' + esc(termObj.term) + '</span>' +
-              '<span class="zhaw-fc-def" style="display:block;">' + esc(defText) + '</span>' +
+              '<span class="zhaw-fc-term" style="display:block;margin-bottom:4px;">' + esc(card.term) + '</span>' +
+              '<span class="zhaw-fc-def" style="display:block;">' + esc(card.def) + '</span>' +
             '</span>' +
           '</button>'
         );
-      }).filter(Boolean).join('');
+      }).join('');
 
       if (!cardsHtml) return '';
 
@@ -6334,7 +7443,7 @@
           '<div class="zhaw-fc-head">' +
             '<div>' +
               '<div class="zhaw-fc-title">🃏 Schlüsselbegriffe · Lernkärtchen</div>' +
-              '<div class="zhaw-fc-sub">Antippen zum Umdrehen &amp; Prüfen (' + list.length + ')</div>' +
+              '<div class="zhaw-fc-sub">Antippen zum Umdrehen &amp; Prüfen (' + cards.length + ')</div>' +
             '</div>' +
             '<button type="button" class="zhaw-sq-refresh" data-zhaw-fc-all="1">Alle umdrehen</button>' +
           '</div>' +
@@ -6554,8 +7663,10 @@
           '</div>'
         : '';
 
+      var deepItemId = (moduleId === 'icddle' && cfg.kicker) ? String(cfg.kicker) : String(cfg.activeId != null ? cfg.activeId : '');
+
       return (
-        '<div class="zhaw-studio' + (cfg.isPreview ? ' is-preview' : '') + '" style="--zk-color:' + esc(color) + ';--zk-bg:' + esc(bg) + ';--zk-bd:' + esc(bd) + ';">' +
+        '<div class="zhaw-studio' + (cfg.isPreview ? ' is-preview' : '') + '" data-zhaw-studio-item="' + esc(deepItemId) + '" style="--zk-color:' + esc(color) + ';--zk-bg:' + esc(bg) + ';--zk-bd:' + esc(bd) + ';">' +
           '<div class="zhaw-studio-topbar">' +
             '<div class="zhaw-studio-top-left">' +
               (cfg.backOnclick ? '<button type="button" class="zhaw-studio-back" onclick="' + cfg.backOnclick + '">' + esc(cfg.backLabel || '← Zurück zur Übersicht') + '</button>' : '') +
@@ -6604,6 +7715,28 @@
       );
     }
 
+    function getQuizIndex(key) {
+      var st = quizState[key];
+      return st && typeof st.qIdx === 'number' ? st.qIdx : 0;
+    }
+
+    function setQuizIndex(key, idx) {
+      var reg = quizRegistry[key];
+      if (!reg || !reg.questions || !reg.questions.length) return;
+      var safeIdx = Math.max(0, Math.min(reg.questions.length - 1, Math.floor(Number(idx) || 0)));
+      var ord = reg.questions[safeIdx].options.map(function (_, i) { return i; });
+      if (typeof window.zhawShuffleInPlace === 'function') {
+        window.zhawShuffleInPlace(ord);
+      }
+      quizState[key] = { qIdx: safeIdx, picked: null, showHint: false, order: ord };
+      var boxes = document.querySelectorAll('.zhaw-studio-quiz[data-zhaw-sq-key]');
+      for (var i = 0; i < boxes.length; i++) {
+        if (boxes[i].getAttribute('data-zhaw-sq-key') === key) {
+          boxes[i].innerHTML = renderQuizInnerHtml(key);
+        }
+      }
+    }
+
     window.zhawConceptStudio = {
       iconSvg: iconSvg,
       pickIconForText: pickIconForText,
@@ -6621,6 +7754,8 @@
       renderConceptCard: renderConceptCard,
       renderSubnavDropdown: renderSubnavDropdown,
       renderStudio: renderStudio,
+      getQuizIndex: getQuizIndex,
+      setQuizIndex: setQuizIndex,
       scrollToStudioTop: scrollToStudioTop
     };
   })();

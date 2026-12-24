@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=26" data-module="amdpdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=28" data-module="amdpdle"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMDPdle beta · Psychischer Befund (KP1 ZHAW)</title>
@@ -2558,6 +2558,12 @@
       renderTab1Overview();
     }
     window.closeAmdpStudio = closeAmdpStudio;
+    window.zhawOpenDeepItem = function (key) {
+      if (!key) { closeAmdpStudio(); return; }
+      const k = String(key).trim();
+      const target = SYMPTOMS.find(s => String(s.id) === k);
+      if (target) openAmdpStudio(target.domain, target.id);
+    };
 
     function amdpSetStAndSync(id, v) {
       setSymStatus(id, S.symStatus[id] === v ? "offen" : v);
@@ -2570,29 +2576,8 @@
       if (!studio) return [];
       const sameDom = SYMPTOMS.filter(s => s.domain === sObj.domain);
       const matched = [];
-      if (Array.isArray(DUELS)) {
-        const direct = DUELS.find(du => du.ans === sObj.id);
-        if (direct && Array.isArray(direct.opts)) {
-          const optLabels = direct.opts.map(oid => {
-            const o = SYM_MAP[oid];
-            return o ? `${o.id}. ${o.name} (${o.source})` : String(oid);
-          });
-          const cIdx = direct.opts.indexOf(direct.ans);
-          if (cIdx >= 0) {
-            matched.push({
-              id: "amdp_duel_" + sObj.id,
-              badge: "Klinisches Abgrenzungs-Duell",
-              prompt: "Welches AMDP-Symptom zeigt sich in diesem klinischen Befund am ehesten?",
-              quote: direct.quote,
-              options: optLabels,
-              correctIndex: cIdx,
-              hint: sObj.distinction || "Achte auf die präzise AMDP-Definition und die Erhebungsquelle (S / F / SF).",
-              explanation: direct.why
-            });
-          }
-        }
-      }
-      // Also add S / F / SF Beurteilungs-Check (3 balanced options!)
+
+      // 1. Erhebungsquelle (S / F / SF) — 100% within-tab, zero giveaway
       const srcOpts = [
         "S – Nur Selbstbeurteilung (Bericht der Patient:in)",
         "F – Nur Fremdbeurteilung (Beobachtung im Gespräch)",
@@ -2601,6 +2586,7 @@
       const srcIdx = sObj.source === "S" ? 0 : sObj.source === "F" ? 1 : 2;
       matched.push({
         id: "amdp_src_" + sObj.id,
+        isWithinTab: true,
         badge: "Erhebungsquelle (S / F / SF)",
         prompt: `Wie wird «${sObj.id}. ${sObj.name}» gemäss AMDP erhoben?`,
         options: srcOpts,
@@ -2609,11 +2595,45 @@
         explanation: `${sObj.id}. ${sObj.name} wird als ${amdpSourceFull(sObj.source)} erfasst.`
       });
 
+      // 2. Quantitative vs. Qualitative Bewusstseins-/Symptomart (when explicitly part of this symptom's definition)
+      const defLow = String(sObj.def || "").toLowerCase();
+      if (/\bquantitativ/i.test(defLow) && !/\bqualitativ/i.test(defLow)) {
+        matched.push({
+          id: "amdp_qq_" + sObj.id,
+          isWithinTab: true,
+          badge: "AMDP-Einordnung",
+          prompt: `Wie wird «${sObj.id}. ${sObj.name}» im AMDP-System klassifiziert?`,
+          options: [
+            "Quantitative Störung (Wachheit / Ausmass)",
+            "Qualitative Störung (Klarheit / Inhalt / Struktur)"
+          ],
+          correctIndex: 0,
+          hint: "Prüfe, ob die Definition eine Veränderung des Wachheitsgrades (quantitativ) oder der Bewusstseinsklarheit (qualitativ) beschreibt.",
+          explanation: `${sObj.id}. ${sObj.name}: ${sObj.def}`
+        });
+      } else if (/\bqualitativ/i.test(defLow) && !/\bquantitativ/i.test(defLow)) {
+        matched.push({
+          id: "amdp_qq_" + sObj.id,
+          isWithinTab: true,
+          badge: "AMDP-Einordnung",
+          prompt: `Wie wird «${sObj.id}. ${sObj.name}» im AMDP-System klassifiziert?`,
+          options: [
+            "Qualitative Störung (Klarheit / Inhalt / Struktur)",
+            "Quantitative Störung (Wachheit / Ausmass)"
+          ],
+          correctIndex: 0,
+          hint: "Prüfe, ob die Definition eine Veränderung der Bewusstseinsklarheit (qualitativ) oder des Wachheitsgrades (quantitativ) beschreibt.",
+          explanation: `${sObj.id}. ${sObj.name}: ${sObj.def}`
+        });
+      }
+
       return studio.buildQuestionsForConcept({
         concept: sObj,
         allItems: SYMPTOMS,
         sameBlockItems: sameDom,
         matchedQuestions: matched,
+        detailsText: (sObj.def || "") + (sObj.distinction ? " " + sObj.distinction : ""),
+        keywords: sObj.keywords || [],
         getName: x => `${x.id}. ${x.name}`,
         getDef: x => x.def,
         getExample: () => ""

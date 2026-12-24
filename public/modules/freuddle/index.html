@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=26" data-module="freuddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=28" data-module="freuddle"></script>
 <script>
   try {
     let _fetch = window.fetch;
@@ -2844,65 +2844,36 @@ function closeFreudStudio() {
   renderOverview();
 }
 window.closeFreudStudio = closeFreudStudio;
+window.zhawOpenDeepItem = function (key) {
+  if (!key) { closeFreudStudio(); return; }
+  const k = String(key).trim();
+  const target = CONCEPTS.find(c => String(c.id) === k);
+  if (target) openFreudStudio(target.block, target.id);
+};
 
 function getFreudStudioQuestions(c) {
   const studio = window.zhawConceptStudio;
   if (!studio) return [];
   const sameBlock = CONCEPTS.filter(x => x.block === c.block);
-  const needles = [c.title, c.author, ...(c.keywords || [])]
-    .map(x => String(x || '').toLowerCase().trim())
-    .filter(x => x.length >= 4);
-
-  const matched = [];
-  if (typeof DUELS !== 'undefined' && Array.isArray(DUELS)) {
-    DUELS.forEach(du => {
-      if (du.block !== c.block) return;
-      const cIdx = Array.isArray(du.options) ? du.options.indexOf(du.answer) : -1;
-      if (cIdx < 0) return;
-      const hay = [du.pairTitle, du.scenario, ...(du.options || []), du.explanation].join(' ').toLowerCase();
-      const score = needles.reduce((acc, n) => acc + (hay.includes(n) ? 1 : 0), 0);
-      if (score > 0) {
-        matched.push({
-          _score: score,
-          id: 'fduel_' + du.id,
-          badge: 'Theorien-Duell · Block ' + c.block,
-          prompt: du.scenario,
-          options: du.options,
-          correctIndex: cIdx,
-          hint: du.hint,
-          explanation: du.explanation
-        });
-      }
-    });
+  const tiles = [];
+  if (c.psycheModel && !/^—/.test(String(c.psycheModel).trim())) {
+    tiles.push({ label: 'Modell der Psyche', text: c.psycheModel });
   }
-  matched.sort((a, b) => b._score - a._score);
-
-  // Add a balanced treatment-technique / illness-model check if distinct & rich
-  if (c.technique && c.technique.length >= 30 && !/^—/.test(c.technique.trim())) {
-    const targetTech = studio.clipSentence(c.technique, 132);
-    const poolTech = CONCEPTS
-      .filter(x => x.id !== c.id && x.technique && x.technique.length >= 24 && !/^—/.test(x.technique.trim()))
-      .map(x => studio.clipSentence(x.technique, 132));
-    const dists = studio.pickBalancedDistractors(targetTech, poolTech, 2);
-    if (dists.length === 2 && studio.isLengthBalanced([targetTech, dists[0], dists[1]], 0)) {
-      matched.push({
-        _score: 0.5,
-        id: 'ftech_' + c.id,
-        badge: 'Behandlungstechnik',
-        prompt: 'Welche Behandlungstechnik gehört typischerweise zu «' + c.title + '»?',
-        options: [targetTech, dists[0], dists[1]],
-        correctIndex: 0,
-        hint: c.hint || 'Überlege, welches therapeutische Vorgehen aus dem zugehörigen Krankheitsmodell folgt.',
-        explanation: c.title + ' — Behandlungstechnik: ' + c.technique
-      });
-    }
+  if (c.illnessModel && !/^—/.test(String(c.illnessModel).trim())) {
+    tiles.push({ label: 'Krankheitsmodell', text: c.illnessModel });
+  }
+  if (c.technique && !/^—/.test(String(c.technique).trim())) {
+    tiles.push({ label: 'Behandlungstechnik', text: c.technique });
   }
 
   return studio.buildQuestionsForConcept({
     concept: c,
     allItems: CONCEPTS,
     sameBlockItems: sameBlock,
-    matchedQuestions: matched.slice(0, 3),
+    matchedQuestions: [],
+    tiles,
+    detailsText: c.summary || '',
+    keywords: c.keywords || [],
     getName: x => x.title,
     getDef: x => x.summary,
     getExample: () => ''
