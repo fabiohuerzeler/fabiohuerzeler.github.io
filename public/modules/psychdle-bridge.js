@@ -943,7 +943,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=31';
+    themeLink.href = '/modules/zhaw-theme.css?v=32';
     themeLink.onload = function () {
       themeCssLoaded = true;
     };
@@ -6911,7 +6911,7 @@
           '<button type="button" class="' + cls + '" data-zhaw-sq-pick="' + esc(key) + '" data-zhaw-sq-orig="' + origIdx + '"' +
           (answered ? ' disabled' : '') + '>' +
           '<span class="zhaw-sq-opt-ltr">' + (letters[posIdx] || String(posIdx + 1)) + '</span>' +
-          '<span>' + esc(q.options[origIdx]) + '</span>' +
+          '<span class="zhaw-sq-opt-txt">' + esc(q.options[origIdx]) + '</span>' +
           '</button>'
         );
       }).join('');
@@ -7225,8 +7225,10 @@
               '<button type="button" class="zhaw-kv-acc-btn" aria-expanded="' + (isOpen ? 'true' : 'false') + '" data-zhaw-board="' + esc(boardId) + '" data-zhaw-acc-toggle="' + esc(g.id) + '">' +
                 '<span class="zhaw-kv-acc-left">' +
                   '<span class="zhaw-kv-acc-dot" style="background:' + esc(dotColor) + ';"></span>' +
-                  '<span>' + esc(g.title) + '</span>' +
-                  '<span class="zhaw-kv-acc-count">(' + g.cards.length + ' ' + esc(noun) + ')</span>' +
+                  '<span class="zhaw-kv-acc-title">' +
+                    esc(g.title) +
+                    ' <span class="zhaw-kv-acc-count">(' + g.cards.length + ' ' + esc(noun) + ')</span>' +
+                  '</span>' +
                 '</span>' +
                 '<span class="zhaw-kv-acc-chev">' + (isOpen ? '▲' : '▼') + '</span>' +
               '</button>' +
@@ -7336,8 +7338,10 @@
             '<button type="button" class="zhaw-kv-acc-btn" aria-expanded="' + (isOpen ? 'true' : 'false') + '" data-zhaw-board="' + esc(boardId) + '" data-zhaw-acc-toggle="' + esc(g.id) + '">' +
               '<span class="zhaw-kv-acc-left">' +
                 '<span class="zhaw-kv-acc-dot" style="background:' + esc(dotColor) + ';"></span>' +
-                '<span>' + esc(g.title) + '</span>' +
-                metaText +
+                '<span class="zhaw-kv-acc-title">' +
+                  esc(g.title) +
+                  metaText +
+                '</span>' +
               '</span>' +
               '<span class="zhaw-kv-acc-right">' +
                 '<span class="zhaw-kv-acc-stat' + (isDoneAll ? ' is-complete' : '') + '">' + done + '/' + total + ' sicher</span>' +

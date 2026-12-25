@@ -1185,7 +1185,7 @@ nav[data-zhaw-hoisted-subtabs="1"],
   .app-main,
   .container,
   .wrap {
-    padding: 12px 12px 32px !important;
+    padding: 10px 10px calc(32px + env(safe-area-inset-bottom, 0px)) !important;
     max-width: 100% !important;
   }
 
@@ -2599,6 +2599,9 @@ button.kvt-kachel-bulb.is-open {
 }
 .zhaw-kv-acc-btn {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -2623,23 +2626,41 @@ button.kvt-kachel-bulb.is-open {
 }
 .zhaw-kv-acc-left {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 9px;
-  flex-wrap: wrap;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 100%;
 }
 .zhaw-kv-acc-dot {
   width: 10px;
   height: 10px;
   border-radius: 999px;
   flex-shrink: 0;
+  margin-top: 0.36em;
+}
+.zhaw-kv-acc-title,
+.zhaw-kv-acc-left > span:not(.zhaw-kv-acc-dot) {
+  flex: 1 1 0;
+  min-width: 0;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 .zhaw-kv-acc-count {
   font-family: 'DM Sans', system-ui, sans-serif;
   font-weight: 600;
   font-size: 0.8rem;
   color: #64748b;
+  white-space: nowrap;
 }
 .zhaw-kv-acc-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
   font-size: 0.74rem;
   color: #64748b;
   font-weight: 700;
@@ -4258,6 +4279,144 @@ details.zhaw-studio-ref[open] .zhaw-studio-ref-chev {
   font-weight: 500;
   color: #1e293b;
   line-height: 1.44;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+/* Hardening KVTdle native accordion buttons & shared studio/quiz text wrapping on real mobile browsers */
+.block-section > button {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+.block-section > button > span:first-child {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  hyphens: auto !important;
+  -webkit-hyphens: auto !important;
+}
+.zhaw-ov-head-left,
+.zhaw-studio-crumb,
+.zhaw-studio-tile,
+.zhaw-sq-head > div,
+.zhaw-fc-head > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.zhaw-sq-opt-txt,
+.zhaw-sq-opt > span:not(.zhaw-sq-opt-ltr) {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+.zhaw-sq-prompt,
+.zhaw-sq-quote,
+.zhaw-sq-fb,
+.zhaw-sq-hint-box,
+.zhaw-studio-tile-val,
+.zhaw-studio-ref-body,
+.zhaw-ov-card-title,
+.zhaw-kv-title,
+.zhaw-studio-title,
+.zhaw-dd-trigger-txt,
+.zhaw-dd-opt-lbl {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+@media (max-width: 640px) {
+  .zhaw-kv-shell {
+    padding: 12px 11px 14px;
+    border-radius: 14px;
+  }
+  .zhaw-kv-head {
+    gap: 8px;
+    margin-bottom: 11px;
+  }
+  .zhaw-kv-head-title {
+    font-size: 0.94rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+  .zhaw-kv-acc-btn {
+    padding: 11px 12px !important;
+    gap: 8px !important;
+    font-size: 0.86rem !important;
+    align-items: flex-start !important;
+  }
+  .zhaw-kv-acc-left {
+    gap: 8px;
+  }
+  .zhaw-kv-acc-right {
+    gap: 6px;
+    padding-top: 1px;
+  }
+  .zhaw-kv-acc-stat {
+    padding: 2px 7px;
+    font-size: 0.69rem;
+  }
+  .zhaw-kv-acc-body {
+    padding: 10px;
+  }
+  .zhaw-ov-card,
+  .zhaw-kv-card {
+    padding: 13px 12px 12px;
+  }
+  .zhaw-ov-card-top,
+  .zhaw-kv-card-top {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+  .zhaw-ov-card-title {
+    font-size: 0.92rem;
+  }
+  .zhaw-studio {
+    padding: 13px 12px 16px;
+    border-radius: 15px;
+    max-width: 100%;
+  }
+  .zhaw-studio-title {
+    font-size: 1.2rem;
+  }
+  .zhaw-studio-lead {
+    padding: 11px 12px;
+    gap: 9px;
+  }
+  .zhaw-studio-quiz,
+  .zhaw-fc-deck {
+    padding: 13px 12px;
+    border-radius: 13px;
+  }
+  .zhaw-sq-head,
+  .zhaw-fc-head {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+  .zhaw-sq-opt {
+    padding: 9px 10px !important;
+    gap: 8px !important;
+  }
+  .zhaw-dd-trigger {
+    padding: 8px 10px !important;
+    gap: 8px !important;
+    max-width: 100% !important;
+  }
+  .zhaw-dd-trigger-txt {
+    font-size: 0.82rem;
+    flex: 1 1 0;
+    min-width: 0;
+  }
 }
 
 

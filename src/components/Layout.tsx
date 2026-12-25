@@ -807,8 +807,8 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       <main
         className={
           isModuleRoute
-            ? 'relative flex min-h-0 w-full max-w-full min-w-0 flex-1 flex-col overflow-x-hidden pb-14 md:pb-0'
-            : 'w-full max-w-full min-w-0 flex-1 pb-20 md:pb-10'
+            ? 'relative flex min-h-0 w-full max-w-full min-w-0 flex-1 flex-col overflow-x-hidden pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:pb-0'
+            : 'w-full max-w-full min-w-0 flex-1 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:pb-10'
         }
       >
         {children}
@@ -824,7 +824,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Bottom Tab Bar (Thumb Zone, >= 44px hitboxes, compact 56px height) */}
       <nav
         aria-label="Mobile Navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-md md:hidden"
       >
         <div className="grid h-14 grid-cols-6 items-center">
           {NAV_ITEMS.map((item) => {

@@ -616,7 +616,7 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
     if (isThisMod && p.item) qs.set('item', p.item);
     if (isThisMod && p.subapp !== null) qs.set('subapp', String(p.subapp));
     if (isThisMod && p.q !== null) qs.set('q', String(p.q));
-    qs.set('v', '60');
+    qs.set('v', '61');
     return `${mod.iframeSrc}?${qs.toString()}`;
   }, [mod.id, mod.iframeSrc, firstModeId, iframeVersion]);
 
@@ -663,8 +663,8 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
         !isActive
           ? 'pointer-events-none invisible fixed inset-x-0 top-13 bottom-0 -z-10 flex w-full max-w-full min-w-0 flex-col overflow-hidden bg-[#F8FAFC]'
           : showOverviewLayer
-            ? 'relative flex min-h-[calc(100dvh-3.5rem)] w-full max-w-full min-w-0 flex-col overflow-x-hidden bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1 md:overflow-y-auto'
-            : 'relative flex h-[calc(100dvh-3.5rem)] w-full max-w-full min-w-0 flex-col overflow-hidden bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1'
+            ? 'relative flex min-h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom,0px))] w-full max-w-full min-w-0 flex-col overflow-x-hidden bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1 md:overflow-y-auto'
+            : 'relative flex h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom,0px))] w-full max-w-full min-w-0 flex-col overflow-hidden bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1'
       }
     >
       {/* Unified ZHAW Subject Overview ("Was möchtest du heute trainieren?") */}
