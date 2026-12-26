@@ -312,15 +312,23 @@ export function SourceViewerPopup() {
       return;
     }
 
+    const UI_NOISE_RE =
+      /^(richtig|falsch|korrekt|nicht\s+ganz|teilweise|leider|super|perfekt|übersehen|lösung|treffer|fehlend|hinweis|tipp|begründung|erklärung|auswertung|weiter|zurück|prüfen|frage|aufgabe|karte|duell|fall|runde|stufe|block|kapitel)\b(\s*\d+(\s*\/\s*\d+)?)?[.!?]*$/i;
     const deduped: string[] = [];
     const seen = new Set<string>();
     for (const raw of lookupTerms) {
-      const trimmed = raw.trim();
-      if (!trimmed) continue;
-      const key = normalizeForSearch(trimmed);
+      const cleaned = raw
+        .replace(/\s+(übersehen|richtig|falsch|lösung|korrekt|gewählt|ausgewählt|treffer|fehlend)$/i, '')
+        .replace(/^[:–—·\-•\s]+|[:–—·\-•!?.\s]+$/g, '')
+        .trim();
+      if (!cleaned || cleaned.length < 2) continue;
+      if (UI_NOISE_RE.test(cleaned)) continue;
+      if (/^(frage|aufgabe|karte|duell|fall|runde)\s*\d+(\s*\/\s*\d+)?/i.test(cleaned)) continue;
+      if (/^\d+\s*\/\s*\d+$/.test(cleaned)) continue;
+      const key = normalizeForSearch(cleaned);
       if (!key || seen.has(key)) continue;
       seen.add(key);
-      deduped.push(trimmed);
+      deduped.push(cleaned);
     }
 
     setAvailableTerms(deduped);

@@ -1482,8 +1482,8 @@
     return null;
   }
 
-  // 4b. Smart clinical/academic context extraction for Local PDF Original Source Viewer
-  var SOURCE_UI_NOISE = /^(richtig|falsch|korrekt|nicht ganz|teilweise richtig|super|perfekt|leider falsch|weiter|zurück|überspringen|prüfen|hinweis|tipp|erklärung|begründung|lösung|merke|anpassen|sicher|unsicher|wiederholen|wdh\.?|offen|originalquelle|originalquellen|originalquellen durchsuchen|auswertung|punkte|xp|streak|deck|runde\s*\d+|frage\s*\d+|aufgabe\s*\d+|duell\s*\d+|fall\s*\d+|karte\s*\d+|kriterium|kriterien|definition|beispiel|zitat|abgrenzung|vergleich|stufe\s*\d+|block\s*\d+|bereich\s*\d+|gruppe\s*\d+|kachel\s*\d+|nr\.?\s*\d+|schwierigkeit|leicht|mittel|schwer|vorwärts|rückwärts|a-typ|kprim|typ\s*n|neu mischen|neue runde|linien löschen|umgekehrt-modus|psyche|krankheit|technik|icd-10|icd-11|amdp|autor|autorin|jahr|quelle|quellen|status|modus|filter|themenblock|störungsgruppe|zeitkriterium|musterdefinition|musterlösung|amdp-definition|offizielle amdp-definition|gesuchtes konzept|gesuchte diagnose|erkannt|fehlend|ergänzen|keine|alle getroffen|übersicht|zusammenfassung|kernwissen|überblick|unterapps sicher|pflicht-slots|alles ausklappen|alles einklappen|\d+\s*\/\s*\d+)$/i;
+  // 4b. Smart clinical/academic Kernbegriffe extraction for Local PDF Original Source Viewer
+  var SOURCE_UI_NOISE = /^(richtig|falsch|korrekt|nicht ganz|teilweise richtig|teilweise|super|perfekt|leider falsch|genau|exakt|stark|knapp|fast|prima|bravo|weiter|zurück|überspringen|prüfen|hinweis|tipp|erklärung|begründung|lösung|merke|anpassen|sicher|unsicher|wiederholen|wdh|offen|originalquelle|originalquellen|originalquellen durchsuchen|auswertung|punkte|xp|streak|deck|runde|frage|aufgabe|duell|fall|karte|kriterium|kriterien|definition|beispiel|zitat|abgrenzung|vergleich|stufe|block|bereich|gruppe|kachel|schwierigkeit|leicht|mittel|schwer|vorwärts|rückwärts|a-typ|kprim|typ\s*n|neu mischen|neue runde|linien löschen|umgekehrt-modus|psyche|krankheit|technik|icd-10|icd-11|amdp|kp1|autor|autorin|jahr|quelle|quellen|status|modus|filter|themenblock|störungsgruppe|zeitkriterium|musterdefinition|musterlösung|amdp-definition|offizielle amdp-definition|gesuchtes konzept|gesuchte diagnose|zielkonzepte|zielkonzepte dieses falls|erkannt|fehlend|ergänzen|übersehen|übersehene symptome|gewählt|ausgewählt|treffer|keine|alle getroffen|übersicht|zusammenfassung|kernwissen|überblick|unterapps sicher|pflicht-slots|alles ausklappen|alles einklappen|single choice|mehrfachauswahl|zuordnung|quick-check|mini-check|mini-prüfungsfrage|prüfungsfrage|prüfungsfragen|volle kriterien|nur erscheinungsbild|erscheinungsbild|logik|erscheinungsbild\s*\/\s*logik|direkter vergleich|korrektur|wandel|ja|nein|stimmt|stimmt nicht|trifft zu|trifft nicht zu|\d+\s*\/\s*\d+)$/i;
 
   var SOURCE_NOISE_PATTERNS = [
     /\beinstufung\b/i,
@@ -1495,37 +1495,103 @@
     /\bmit\s+(block|kachel|bereichs|gruppen)?-?hinweis\b/i,
     /\brichtig\s+verbunden\b/i,
     /\bsch[lü]sselbegriffe\s+erkannt\b/i,
-    /\b\+\d+\s*xp\b/i,
-    /^(ergebnis|durchgang|durchlauf|duell-runde|freitext-runde|mc-runde|wandel|treffer)\b/i,
-    /^(erkannt|erkannte\s+stichwörter|fehlend|ergänzen|kernbegriffe\s+zum\s+merken)\b/i,
+    /\b\+?0?\d+\s*xp\b/i,
+    /\btasten\s+\d/i,
+    /\bbeantwortet\b/i,
+    /\bgewählt\b/i,
+    /\bkorrektur\b/i,
+    /\bkprim-falle\b/i,
+    /^(frage|aufgabe|karte|duell|fall|runde|stufe|kachel|block|bereich|gruppe|nr\.?|teil|schritt|vignette|beispiel|item|paar|kapitel)\s*\d+(\s*\/\s*\d+)?(\s*[·:\-–—].*)?$/i,
+    /^\d+\s*\/\s*\d+(\s+.*)?$/i,
+    /^(richtig|falsch|korrekt|nicht\s+ganz|teilweise|leider|super|perfekt|exakt|übersehen|lösung|treffer|fehlend|ergänzen)(\b|[!?.:–—-])/i,
+    /^(ergebnis|durchgang|durchlauf|duell-runde|freitext-runde|mc-runde|wandel-vergleich|direkter\s+vergleich|hier\s+die|hier\s+der|schau\s+dir|prüfe\s+die|beantworte\s+zuerst)\b/i,
+    /^(erkannt|erkannte\s+stichwörter|kernbegriffe\s+zum\s+merken|zielkonzepte|volle\s+kriterien|nur\s+erscheinungsbild)\b/i,
     /^(stark|teilweise|richtig|noch\s+nicht|noch\s+lückenhaft)\s+(getroffen|erkannt)/i,
-    /^(alle\s+\d+|alle\s*\(\d+\)|nur\s+offene|verbunden:\s*\d+\/\d+)/i,
-    /^(kachel|block|bereich|gruppe|stufe)\s*\d+\b/i,
-    /^(klicke|verbinde|wähle|ordne|ziehe|markiere|tippe|gib|erkläre|beschreibe|begründe|welche[rs]?|was\s+ist|wie\s+lautet|wie\s+heisst|stichwörter\s+genügen)\b/i,
+    /^(alle\s+\d+|alle\s*\(\d+\)|nur\s+offene|nur\s+fehler|verbunden:\s*\d+\/\d+)/i,
+    /^(klicke|verbinde|wähle|ordne|ziehe|markiere|tippe|gib|erkläre|beschreibe|begründe|welche[rsmn]?|was\s+ist|was\s+gilt|was\s+ändert|was\s+bleibt|was\s+geschieht|was\s+ersetzt|wie\s+lautet|wie\s+heisst|wie\s+verändert|wie\s+funktioniert|wie\s+wird|wie\s+werden|warum\s+sind|wo\s+ordnet|stichwörter\s+genügen)\b/i,
+    /^(mindestens|höchstens|maximal|minimal|genau|streng|über|unter|länger\s+als|kürzer\s+als)\s+\d+/i,
   ];
 
   var PROMPT_STOPWORDS = {
-    aber: 1, alle: 1, allem: 1, allen: 1, alles: 1, andere: 1, anderen: 1, anderer: 1,
-    auch: 1, aufgabe: 1, aussage: 1, begriffe: 1, beispiel: 1, bereich: 1, besonders: 1,
-    beschreibung: 1, dabei: 1, dadurch: 1, dafür: 1, dagegen: 1, daher: 1, damit: 1, danach: 1,
-    darauf: 1, daraus: 1, darin: 1, darüber: 1, darum: 1, dieser: 1, diese: 1, dieses: 1,
-    diesem: 1, diesen: 1, durch: 1, eigenschaften: 1, einfach: 1, einige: 1, erste: 1,
-    ersten: 1, erscheinungsbild: 1, form: 1, frage: 1, gegenüber: 1, genau: 1, gerade: 1,
-    häufig: 1, hierbei: 1, immer: 1, indem: 1, jedoch: 1, keine: 1, keinem: 1, keinen: 1,
-    keiner: 1, konzept: 1, konzepte: 1, können: 1, könnte: 1, menschen: 1, merkmal: 1,
-    merkmale: 1, mittel: 1, möglich: 1, nicht: 1, nichts: 1, patient: 1, patienten: 1,
-    patientin: 1, person: 1, personen: 1, prozess: 1, rahmen: 1, regel: 1, selbst: 1,
-    situation: 1, sobald: 1, sogar: 1, solche: 1, sollen: 1, sollte: 1, sondern: 1, sowie: 1,
-    spielt: 1, statt: 1, stelle: 1, störung: 1, symptom: 1, symptome: 1, therapie: 1,
-    typisch: 1, unter: 1, verfahren: 1, verhalten: 1, vielen: 1, während: 1, wegen: 1,
-    weiter: 1, welche: 1, werden: 1, wieder: 1, wichtig: 1, wirklich: 1, wobei: 1, wurde: 1,
-    wurden: 1, würde: 1, zeigen: 1, zeigt: 1, zwischen: 1,
+    akute: 1, akuten: 1, akuter: 1, aber: 1, abgrenzung: 1, abklingen: 1, abschnitt: 1, aktuelle: 1, aktuellen: 1, aktueller: 1,
+    alle: 1, allem: 1, allen: 1, aller: 1, alles: 1, alltag: 1, allgemein: 1, allgemeine: 1,
+    allgemeinen: 1, alternative: 1, analysiere: 1, andere: 1, anderen: 1, anderer: 1, anderes: 1,
+    änderung: 1, änderungen: 1, anpassung: 1, anpassungen: 1, ansatz: 1, ansätze: 1, antwort: 1,
+    antworten: 1, anzahl: 1, arbeit: 1, arten: 1, aspekt: 1, aspekte: 1, auch: 1, aufgabe: 1,
+    aufgaben: 1, aufgrund: 1, ausdruck: 1, auslöser: 1, ausnahme: 1, ausnahmen: 1, aussage: 1,
+    aussagen: 1, auswahl: 1, auswertung: 1, basis: 1, bedeutung: 1, bedingung: 1, bedingungen: 1,
+    beginn: 1, begriff: 1, begriffe: 1, begründung: 1, beide: 1, beiden: 1, beider: 1, beispiel: 1,
+    beispiele: 1, belastung: 1, bereich: 1, bereiche: 1, bereichen: 1, bericht: 1, berichtet: 1,
+    beruf: 1, beschreibung: 1, beschwerden: 1, besonders: 1, bestehende: 1, bestimmte: 1,
+    bestimmten: 1, betroffene: 1, betroffenen: 1, bezug: 1, bezüglich: 1, bild: 1, bisherige: 1,
+    bisherigen: 1, bisheriger: 1, block: 1, check: 1, circa: 1, dabei: 1, dadurch: 1, dafür: 1,
+    dagegen: 1, daher: 1, damit: 1, danach: 1, darauf: 1, daraus: 1, darin: 1, darüber: 1, darum: 1,
+    dauer: 1, definition: 1, denken: 1, deren: 1, deshalb: 1, deutlich: 1, diagnose: 1, diagnosen: 1,
+    diagnostik: 1, direkt: 1, direkte: 1, direkter: 1, diese: 1, diesem: 1, diesen: 1, dieser: 1,
+    dieses: 1, durch: 1, ebene: 1, ebenen: 1, eigene: 1, eigenen: 1, eigener: 1, eigenschaft: 1,
+    eigenschaften: 1, einfluss: 1, einfach: 1, eingang: 1, einige: 1, einigen: 1, einteilung: 1,
+    einzelne: 1, einzelnen: 1, einzelner: 1, eltern: 1, ende: 1, entsprechend: 1, entwicklung: 1,
+    episode: 1, episoden: 1, ereignis: 1, ereignisse: 1, erfahrung: 1, ergebnis: 1, ergebnisse: 1,
+    erklärung: 1, erleben: 1, erscheinungsbild: 1, erste: 1, ersten: 1, erster: 1, erwachsene: 1,
+    erwachsenen: 1, faktor: 1, faktoren: 1, fall: 1, fälle: 1, fallbeispiel: 1, falsch: 1,
+    familie: 1, fehler: 1, fokus: 1, folge: 1, folgen: 1, folgende: 1, folgenden: 1, folgender: 1,
+    folie: 1, folien: 1, form: 1, formen: 1, frage: 1, fragen: 1, frequenz: 1, frühe: 1, früher: 1,
+    frühere: 1, früheren: 1, fühlen: 1, funktion: 1, ganze: 1, ganzen: 1, gegen: 1, gegenüber: 1,
+    gegensatz: 1, gemeinsam: 1, gemeinsame: 1, gemeinsamen: 1, genau: 1, gerade: 1, gesamt: 1,
+    gesamtzahl: 1, gespräch: 1, gewicht: 1, gewählt: 1, gleich: 1, gleiche: 1, gleichzeitig: 1,
+    grenze: 1, gross: 1, grosse: 1, grossen: 1, grund: 1, gründe: 1, grundlage: 1, grundlagen: 1,
+    gruppe: 1, gruppen: 1, handeln: 1, häufig: 1, häufigkeit: 1, haupt: 1, heute: 1, heutige: 1,
+    hierbei: 1, hinsichtlich: 1, hinweis: 1, hinweise: 1, höchstens: 1, immer: 1, indem: 1, inhalt: 1, inhalte: 1,
+    innerhalb: 1, intervall: 1, intervention: 1, jahre: 1, jahren: 1, jede: 1, jedem: 1, jeden: 1,
+    jeder: 1, jedes: 1, jedoch: 1, kachel: 1, kapitel: 1, karte: 1, kategorie: 1, kategorien: 1,
+    keine: 1, keinem: 1, keinen: 1, keiner: 1, kern: 1, kinder: 1, kindern: 1, klassifikation: 1,
+    klein: 1, kleine: 1, klient: 1, klienten: 1, klientin: 1, klinisch: 1, klinische: 1,
+    klinischen: 1, kombi: 1, kombination: 1, kontext: 1, konzept: 1, konzepte: 1, konzepten: 1,
+    können: 1, könnte: 1, korrekt: 1, korrektur: 1, krankheit: 1, kriterium: 1, kriterien: 1,
+    kurze: 1, kurzen: 1, lange: 1, langen: 1, latenz: 1, leben: 1, lebens: 1, leicht: 1, leichte: 1,
+    leichten: 1, leider: 1, lernziel: 1, lernziele: 1, liste: 1, logik: 1, lösung: 1, lösungen: 1,
+    maximal: 1, mehrere: 1, mehreren: 1, meist: 1, meisten: 1, mensch: 1, menschen: 1, merkmal: 1,
+    merkmale: 1, merkmalen: 1, methode: 1, methoden: 1, mindestdauer: 1, mindestens: 1, minuten: 1,
+    mittel: 1, mittelgradige: 1, modell: 1, modelle: 1, modul: 1, modus: 1, möglich: 1, mögliche: 1,
+    monat: 1, monate: 1, monaten: 1, muster: 1, musterlösung: 1, neben: 1, neuer: 1, neue: 1,
+    neuen: 1, neues: 1, neuerung: 1, neuerungen: 1, nicht: 1, nichts: 1, niveau: 1, nummer: 1,
+    obergrenze: 1, offen: 1, ohne: 1, originalquelle: 1, originalquellen: 1, paar: 1, paare: 1,
+    paradigmenwechsel: 1, partner: 1, patient: 1, patienten: 1, patientin: 1, perfekt: 1, person: 1, personen: 1,
+    phase: 1, phasen: 1, praxis: 1, prinzip: 1, problem: 1, probleme: 1, profil: 1, prozess: 1,
+    prozesse: 1, prüfung: 1, prüfungsfrage: 1, prüfungsfragen: 1, punkt: 1, punkte: 1, quelle: 1,
+    quellen: 1, quick: 1, rahmen: 1, regel: 1, regeln: 1, reguläre: 1, reihe: 1, richtig: 1,
+    rolle: 1, runde: 1, satz: 1, sätze: 1, schritt: 1, schwelle: 1, schwellen: 1, schwer: 1,
+    schwere: 1, schweren: 1, schweregrad: 1, seite: 1, seiten: 1, selbst: 1, selten: 1, sicher: 1,
+    sicht: 1, sinn: 1, situation: 1, situationen: 1, skala: 1, sobald: 1, sofort: 1, sogar: 1,
+    solche: 1, solchen: 1, sollen: 1, sollte: 1, sondern: 1, sonst: 1, sowie: 1, späte: 1,
+    später: 1, spezifisch: 1, spezifische: 1, spezifischen: 1, spickzettel: 1, spielt: 1,
+    sprache: 1, sprechen: 1, sprint: 1, stark: 1, starke: 1, starken: 1, statt: 1, status: 1,
+    stelle: 1, stellen: 1, störung: 1, störungen: 1, struktur: 1, strukturelle: 1, strukturellen: 1, strukturen: 1, stufe: 1,
+    stunden: 1, subtyp: 1, subtypen: 1, suche: 1, super: 1, symptom: 1, symptome: 1, symptomen: 1,
+    symptomatik: 1, syndrom: 1, syndrome: 1, system: 1, systeme: 1, tabelle: 1, tage: 1, tagen: 1,
+    tasten: 1, technik: 1, techniken: 1, teil: 1, teile: 1, teilweise: 1, text: 1, thema: 1,
+    themen: 1, theorie: 1, theorien: 1, therapie: 1, therapeut: 1, therapeutin: 1, tipp: 1,
+    treffer: 1, trotz: 1, typ: 1, typen: 1, typisch: 1, typische: 1, typischen: 1, typischer: 1,
+    typus: 1, übergang: 1, überblick: 1, übersehen: 1, übersehene: 1, übersicht: 1, übrige: 1,
+    umfeld: 1, umgang: 1, ungefähr: 1, unsicher: 1, unter: 1, unterschied: 1, unterschiede: 1,
+    unterscheidung: 1, ursache: 1, ursachen: 1, verfahren: 1, vergleich: 1, verhalten: 1,
+    verlauf: 1, verwendung: 1, viele: 1, vielen: 1, vignette: 1, volle: 1, vollen: 1, vorrang: 1,
+    während: 1, wahrnehmen: 1, wahrnehmung: 1, wandel: 1, warum: 1, wegen: 1, weise: 1, weiter: 1,
+    weitere: 1, weiteren: 1, welche: 1, welchen: 1, welcher: 1, welches: 1, wenig: 1, weniger: 1,
+    werden: 1, wert: 1, werte: 1, wichtig: 1, wichtige: 1, wichtigen: 1, wieder: 1, wirklich: 1,
+    wirkung: 1, wissen: 1, wobei: 1, woche: 1, wochen: 1, wort: 1, worte: 1, wörter: 1, wurde: 1,
+    wurden: 1, würde: 1, zahl: 1, zeichen: 1, zeigen: 1, zeigt: 1, zeit: 1, zeitkriterium: 1,
+    zeitraum: 1, zentrale: 1, zentralen: 1, zentraler: 1, ziel: 1, ziele: 1, zielkonzepte: 1,
+    zitat: 1, zuerst: 1, zugunsten: 1, zusammen: 1, zusammenfassung: 1, zusammenhang: 1,
+    zustand: 1, zustände: 1, zusätzlich: 1, zwischen: 1, zwingend: 1,
   };
+
+  var KNOWN_CLINICAL_ACRONYMS = /\b(PTBS|KPTBS|GAS|KVT|BIID|ARFID|ADHS|ASS|OCD|BPD|BMI|SORKC|CBASP|MBSR|MBCT|DBT|ACT|EMDR|MMST|MoCA|GAF|OPD|SKID|BDI|HAMD|DSM-5|ICD-10|ICD-11)\b/g;
 
   function cleanCandidateTerm(raw) {
     if (!raw) return '';
     var s = String(raw)
-      .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF✅❌⚠️🔁💡⚡🎯🧠📋🛋️🌱🌀📄📖🩺🎓✍️🔗⚔️🗺️🏠⏱️✓✕~↺]/gu, ' ')
+      .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF✅❌⚠️🔁💡⚡🎯🧠📋🛋️🌱🌀📄📖🩺🎓✍️🔗⚔️🗺️🏠⏱️✓✗✕~↺☑☐]/gu, ' ')
       .replace(/\s+/g, ' ')
       .trim();
 
@@ -1534,26 +1600,41 @@
       if (SOURCE_NOISE_PATTERNS[p].test(s)) return '';
     }
 
-    // Strip leading feedback prefixes, option letters ("A) ", "B. "), internal concept codes ("H1.3 · ", "S2.4 · "), or item numbers ("42. ", "Nr. 15 · ")
+    // Strip leading feedback/UI prefixes, option letters ("A) ", "B. "), internal concept codes ("H1.3 · "), or numbering ("42. ", "Nr. 15 · ")
     s = s
-      .replace(/^(richtig|falsch|korrekt ist|korrekt|lösung|gesuchtes konzept|gesuchte diagnose|gesucht|begriff|symptom|diagnose|konzept|merke|erklärung|begründung|folien-spickzettel)\s*[:–—-]?\s*/i, '')
+      .replace(/^(richtig|falsch|korrekt ist|korrekt|nicht ganz|teilweise richtig|lösung|gesuchtes konzept|gesuchte diagnose|gesucht|begriff|symptom|diagnose|konzept|merke|erklärung|begründung|folien-spickzettel|quick-check|mini-check|mini-prüfungsfrage|prüfungsfrage)\s*[:–—-]\s*/i, '')
       .replace(/^nr\.?\s*\d+\s*[·:\-–—]\s*/i, '')
       .replace(/^[HS]\d+(?:\.\d+)?\s*[·:\-–—]\s*/i, '')
       .replace(/^[A-F]\s*[)\.]\s+/, '')
       .replace(/^\d{1,3}\.\s+/, '')
-      .replace(/\s+(AMDP|ICD-10|KVT|Klinisch|Basis|Vertiefung)$/i, '')
-      .replace(/^[:–—·\-•\s]+|[:–—·\-•!?\s]+$/g, '')
+      .replace(/\s+(übersehen|richtig|falsch|lösung|korrekt|gewählt|ausgewählt|treffer|fehlend|offen|sicher|unsicher|wdh\.?|neu|AMDP|ICD-10|ICD-11|KVT|Klinisch|Basis|Vertiefung)$/i, '')
+      .replace(/^[:–—·\-•\s«"„]+|[:–—·\-•!?.\s»"“]+$/g, '')
       .trim();
 
-    if (!s || s.length < 3 || s.length > 76) return '';
+    if (!s || s.length < 3 || s.length > 68) return '';
     if (SOURCE_UI_NOISE.test(s)) return '';
     for (var p2 = 0; p2 < SOURCE_NOISE_PATTERNS.length; p2++) {
       if (SOURCE_NOISE_PATTERNS[p2].test(s)) return '';
     }
-    if (/^\d+(\s*[\/%]\s*\d+)?$/.test(s)) return '';
-    // Reject internal module item codes (e.g. H1.3, S2.4, B1) that don't appear in PDFs, while keeping ICD-10 F-codes
+    if (/^\d+(\s*[\/%–\-]\s*\d+)?$/.test(s)) return '';
+    // Reject internal module item codes (e.g. H1.3, S2.4, B1) that don't appear in PDFs, while keeping ICD-10 F-codes & ICD-11 6A-6E/QE codes
     if (/^[HSB]\d+(?:\.\d+)?$/i.test(s)) return '';
+    // Reject standalone question sentences or clauses with semicolons/question marks
+    if (/[?;]/.test(s)) return '';
     return s;
+  }
+
+  function isLikelySentence(text) {
+    if (!text) return false;
+    var s = text.trim();
+    if (s.length > 52) return true;
+    if (/[?;]/.test(s)) return true;
+    var words = s.split(/\s+/);
+    if (words.length >= 6) return true;
+    if (/^(sie|er|es|wir|man|die|der|das|ein|eine|bei|nach|in\s+der|im\s+kapitel|für|ohne|mit|weil|wenn|sofern|während|obwohl|mindestens|höchstens|maximal|nur\s+die|keine\s+einzige|alle\s+vier|beide\s+)/i.test(s) && words.length >= 4) {
+      return true;
+    }
+    return false;
   }
 
   function findContextRoot(el) {
@@ -1600,14 +1681,30 @@
     return best || document.querySelector('main') || document.body;
   }
 
+  function cloneWithoutChrome(el) {
+    var clone = el.cloneNode(true);
+    var trash = clone.querySelectorAll(
+      '.ex-tag, .ex-chk, .kbd-badge, .tag, .badge, .bdg, .pill, .score-pill, .zhaw-badge, .zhaw-task-nav-bar, .zhaw-mode-bar, .zhaw-ctrl-source, [data-zhaw-role], svg'
+    );
+    for (var i = 0; i < trash.length; i++) {
+      if (trash[i].parentNode) trash[i].parentNode.removeChild(trash[i]);
+    }
+    return clone;
+  }
+
   function extractItemLabel(el) {
     if (!el) return '';
-    // Prefer bold title child inside multi-line items (e.g. ICDdle "F32.1 · Mittelgradige depressive Episode" without duration line)
-    var titleEl = el.querySelector('.bld, strong, b, .font-bold, [class*="font-bold"]');
-    if (titleEl && (titleEl.textContent || '').trim().length >= 3) {
-      return (titleEl.textContent || '').trim();
+    var cleaned = cloneWithoutChrome(el);
+    // Prefer a substantive bold title child inside multi-line items (e.g. ICDdle "F32.1 · Mittelgradige depressive Episode" without duration line),
+    // skipping pure numbering prefixes like "1." or "A)".
+    var titleEls = cleaned.querySelectorAll('.bld, strong, b, .font-bold, [class*="font-bold"]');
+    for (var i = 0; i < titleEls.length; i++) {
+      var t = (titleEls[i].textContent || '').replace(/\s+/g, ' ').trim();
+      if (t.length >= 4 && !/^([A-F][).]?|\d{1,3}\.?)$/i.test(t) && !SOURCE_UI_NOISE.test(t.replace(/[.!?]+$/, ''))) {
+        return t;
+      }
     }
-    return (el.textContent || '').trim();
+    return (cleaned.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
   function extractSiblingValueAfterLabel(labelEl) {
@@ -1630,26 +1727,84 @@
   }
 
   function extractKeywordsFromPromptText(text, pushTerm, maxAdd) {
-    if (!text) return;
+    if (!text) return 0;
     var added = 0;
-    // Prefer capitalized German nouns & compound clinical terms (5+ chars)
-    var tokens = text.match(/\b[A-ZÄÖÜ][a-zäöüßA-ZÄÖÜ\-]{4,}\b/g) || [];
+    var cleanText = String(text)
+      .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF✅❌⚠️🔁💡⚡🎯🧠📋🛋️🌱🌀📄📖🩺🎓✍️🔗⚔️🗺️🏠⏱️✓✗✕~↺]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!cleanText) return 0;
+
+    // 1. Explicit ICD-10 (F00–F99) and ICD-11 (6A00–6E99, QE00–QE99) diagnostic codes
+    var diagCodes = cleanText.match(/\b(?:F\d{2}(?:\.\d{1,2})?|6[A-E]\d{2}(?:\.\d)?|QE\d{2})\b/g) || [];
+    for (var dc = 0; dc < diagCodes.length && added < maxAdd; dc++) {
+      if (pushTerm(diagCodes[dc].toUpperCase())) added++;
+    }
+
+    // 2. Quoted concepts («Manie», «Borderline-Muster», «medizinisch unerklärt», «Gefährlicher Gebrauch»)
+    var quoteRe = /[«„"“]([^»”"“]{3,42})[»”"“]/g;
+    var qm;
+    while ((qm = quoteRe.exec(cleanText)) !== null && added < maxAdd) {
+      var qVal = (qm[1] || '').trim();
+      if (qVal && !isLikelySentence(qVal) && !PROMPT_STOPWORDS[qVal.toLowerCase()]) {
+        if (pushTerm(qVal)) added++;
+      }
+    }
+
+    // 3. Recognized clinical/psychology acronyms (PTBS, KPTBS, GAS, BIID, ARFID, SORKC, etc.)
+    var acronyms = cleanText.match(KNOWN_CLINICAL_ACRONYMS) || [];
+    for (var ac = 0; ac < acronyms.length && added < maxAdd; ac++) {
+      var acr = acronyms[ac];
+      if (acr === 'ICD-10' || acr === 'ICD-11') continue;
+      if (pushTerm(acr)) added++;
+    }
+
+    // 4. Multi-word clinical phrases (capitalized OR lowercase clinical adjective + clinical noun, e.g. "Akute Belastungsreaktion", "bipolare Störungen", "Somatische Belastungsstörung", "Sokratischer Dialog")
+    var clinicalNounRe = /\b([A-Za-zÄÖÜäöüß]{2,}(?:ische[rns]?|tive[rns]?|ende[rns]?|äre[rns]?|ale[rns]?|ute[rns]?|are[rns]?|kte[rns]?|xe[rns]?|ne[rns]?|ge[rns]?|te[rns]?|er))\s+(Störung(?:en)?|Episode(?:n)?|Phobie(?:n)?|Belastungsreaktion|Belastungsstörung|Angststörung(?:en)?|Trauer(?:störung)?|Psychose(?:n)?|Depression(?:en)?|Schizophrenie|Persönlichkeitsstörung(?:en)?|Therapie|Dialog|Denkstörung(?:en)?|Halluzination(?:en)?|PTBS)\b/g;
+    var cnm;
+    while ((cnm = clinicalNounRe.exec(cleanText)) !== null && added < maxAdd) {
+      var cAdj = cnm[1];
+      var cNoun = cnm[2];
+      var cAdjLow = cAdj.toLowerCase();
+      if (cAdjLow.length < 4 || /^(eine|einer|eines|einem|einen|diese|dieser|dieses|diesem|diesen|welche|welcher|welches|welchen|alle|aller|allen|andere|anderen|anderer|weitere|weiteren|bisherige|bisherigen|frühere|früheren|aktuelle|aktuellen|einzelne|einzelnen|typische|typischen|spezifische|spezifischen|allgemeine|allgemeinen|zentrale|zentralen|wichtige|wichtigen|beide|beiden|keine|keiner|keinen|solche|solchen|unter|über|gegen|hinter|nach|vor|für|mit|oder|aber|sowie|während|wegen|durch|ohne|seit|trotz|statt|neben)$/.test(cAdjLow)) continue;
+      var formattedAdj = cAdj.charAt(0).toUpperCase() + cAdj.slice(1);
+      if (pushTerm(formattedAdj + ' ' + cNoun)) added++;
+    }
+
+    var phraseRe = /\b([A-ZÄÖÜ][a-zäöüß]{1,}(?:ische[rns]?|tive[rns]?|ende[rns]?|äre[rns]?|ale[rns]?|ute[rns]?|are[rns]?|kte[rns]?|xe[rns]?|ne[rns]?|ge[rns]?|te[rns]?))\s+([A-ZÄÖÜ][a-zäöüßA-ZÄÖÜ\-]{3,})\b/g;
+    var pm;
+    while ((pm = phraseRe.exec(cleanText)) !== null && added < maxAdd) {
+      var adj = pm[1];
+      var noun = pm[2];
+      var adjLow = adj.toLowerCase();
+      var nounLow = noun.toLowerCase();
+      if (PROMPT_STOPWORDS[adjLow] && PROMPT_STOPWORDS[nounLow]) continue;
+      if (adjLow === 'welche' || adjLow === 'diese' || adjLow === 'alle' || adjLow === 'einige' || adjLow === 'keine' || adjLow === 'solche' || adjLow === 'folgende' || adjLow === 'weitere' || adjLow === 'andere' || adjLow === 'beide' || adjLow === 'bisherige' || adjLow === 'frühere' || adjLow === 'aktuelle' || adjLow === 'typische' || adjLow === 'zentrale' || adjLow === 'wichtige' || adjLow === 'spezifische' || adjLow === 'allgemeine' || adjLow === 'einzelne' || adjLow === 'strukturelle') continue;
+      if (nounLow === 'aussage' || nounLow === 'aussagen' || nounLow === 'frage' || nounLow === 'fragen' || nounLow === 'antwort' || nounLow === 'antworten' || nounLow === 'kriterien' || nounLow === 'kriterium' || nounLow === 'änderung' || nounLow === 'änderungen' || nounLow === 'neuerung' || nounLow === 'kategorie' || nounLow === 'kapitel' || nounLow === 'diagnose' || nounLow === 'diagnosen') continue;
+      if (pushTerm(adj + ' ' + noun)) added++;
+    }
+
+    // 5. High-signal capitalized German domain nouns & hyphenated compounds (5+ chars)
+    var tokens = cleanText.match(/\b[A-ZÄÖÜ][a-zäöüßA-ZÄÖÜ\-]{4,}\b/g) || [];
     for (var i = 0; i < tokens.length && added < maxAdd; i++) {
       var tok = tokens[i].replace(/^-+|-+$/g, '');
       if (tok.length < 5) continue;
-      if (PROMPT_STOPWORDS[tok.toLowerCase()]) continue;
-      var beforeLen = added;
-      if (pushTerm(tok)) {
-        added = beforeLen + 1;
+      var low = tok.toLowerCase();
+      if (PROMPT_STOPWORDS[low]) continue;
+      // Skip sentence-initial common verbs/conjunctions/pronouns that are only capitalized at sentence start
+      if (/^(wird|werden|sind|haben|hatte|kann|können|muss|müssen|darf|dürfen|soll|sollte|bleibt|bleiben|entfällt|entfallen|gehört|gehören|gilt|gelten|zeigt|zeigen|tritt|treten|führt|führen|steht|stehen|liegt|liegen|setzt|setzen|verlangt|erfordert|nennt|beschreibt|bezeichnet|umfasst|betrifft|enthält|bringt|nimmt|wechselt|wandert|zieht|heisst|erlaubt|streicht|hebt|senkt|spielt|prüfe|schau|wähle|ordne|nenne|gib|klicke|markiere)$/i.test(low)) {
+        continue;
       }
+      if (pushTerm(tok)) added++;
     }
+    return added;
   }
 
   function extractSourceContext(triggerEl) {
     var root = findContextRoot(triggerEl);
     var terms = [];
     var seen = {};
-    var MAX_TERMS = 18;
+    var MAX_TERMS = 12;
 
     function pushTerm(raw) {
       if (terms.length >= MAX_TERMS) return false;
@@ -1657,6 +1812,13 @@
       if (!cleaned) return false;
       var key = cleaned.toLowerCase();
       if (seen[key]) return false;
+      // Avoid redundant single-word substring when a multi-word clinical phrase containing it is already listed (or vice versa for exact plural/singular noise)
+      for (var ei = 0; ei < terms.length; ei++) {
+        var exKey = terms[ei].toLowerCase();
+        if (exKey.indexOf(' ') !== -1 && key.indexOf(' ') === -1 && exKey.indexOf(key) !== -1) {
+          return false;
+        }
+      }
       seen[key] = true;
       terms.push(cleaned);
       return true;
@@ -1682,24 +1844,24 @@
     var isTileCardRoot = Boolean(root && root.getAttribute && root.getAttribute('data-zhaw-tile-card') === '1');
 
     if (root) {
-      var fullText = root.textContent || '';
-
       // 0. Dedicated single-tile card extraction (Kachel-Ansicht cards across all 6 modules)
       if (isTileCardRoot) {
+        MAX_TERMS = 14;
+        var fullTileText = root.textContent || '';
         var tileHeadings = root.querySelectorAll(
           'h1, h2, h3, h4, .kachel-title, .card-title, .bld, [class*="font-extrabold"], span[style*="font-weight:800"], span[style*="font-weight: 800"], div[style*="font-weight:800"], div[style*="font-weight: 800"]'
         );
         for (var th = 0; th < tileHeadings.length; th++) {
           if (!isBranchVisible(tileHeadings[th])) continue;
           if (tileHeadings[th].closest('button')) continue;
-          var thText = (tileHeadings[th].textContent || '').replace(/\s+/g, ' ').trim();
+          var thText = (cloneWithoutChrome(tileHeadings[th]).textContent || '').replace(/\s+/g, ' ').trim();
           var thParts = thText.split(/\s*[·|—–]\s*/);
           for (var thp = 0; thp < thParts.length; thp++) {
             pushTerm(thParts[thp]);
           }
         }
-        // ICD-10 codes on ICDdle tiles
-        var tileCodes = fullText.match(/\bF\d{2}(?:\.\d{1,2})?\b/gi) || [];
+        // ICD-10 / ICD-11 codes on ICDdle tiles
+        var tileCodes = fullTileText.match(/\b(?:F\d{2}(?:\.\d{1,2})?|6[A-E]\d{2}(?:\.\d)?|QE\d{2})\b/gi) || [];
         for (var tc = 0; tc < tileCodes.length && tc < 4; tc++) {
           pushTerm(tileCodes[tc].toUpperCase());
         }
@@ -1729,7 +1891,7 @@
         };
       }
 
-      // 1. Line-matching / Connect boards (extract EVERY left concept + concise right concepts so user can pick specific ones out of 10+)
+      // 1. Line-matching / Connect boards (extract EVERY left concept + concise right concepts so user can pick specific ones)
       var connectLeft = root.querySelectorAll(
         '[data-ll], [data-cl], .connect-item[data-side="l"], #match-left .match-item, #match-left > button, #match-left > div'
       );
@@ -1737,6 +1899,9 @@
         '[data-lr], [data-cr], .connect-item[data-side="r"], #match-right .match-item, #match-right > button, #match-right > div'
       );
       var hasConnectBoard = connectLeft.length > 0 || connectRight.length > 0;
+      if (hasConnectBoard) {
+        MAX_TERMS = 18;
+      }
 
       for (var cl = 0; cl < connectLeft.length; cl++) {
         if (!isBranchVisible(connectLeft[cl])) continue;
@@ -1745,7 +1910,7 @@
       for (var cr = 0; cr < connectRight.length; cr++) {
         if (!isBranchVisible(connectRight[cr])) continue;
         var rightLabel = extractItemLabel(connectRight[cr]);
-        if (rightLabel.length <= 68) {
+        if (!isLikelySentence(rightLabel)) {
           pushTerm(rightLabel);
         }
       }
@@ -1754,10 +1919,13 @@
       var sortCards = root.querySelectorAll(
         '.sort-card, .sort-item, .dcard, [data-sort-id], [data-card-id], [data-cc], [data-ic], [data-sc], [data-cz] .bld, [data-iz] .bg-white, [data-sz] .bg-white'
       );
+      if (sortCards.length > 0) {
+        MAX_TERMS = 18;
+      }
       for (var sc = 0; sc < sortCards.length; sc++) {
         if (!isBranchVisible(sortCards[sc])) continue;
         var sLabel = extractItemLabel(sortCards[sc]);
-        if (sLabel.length <= 84) pushTerm(sLabel);
+        if (!isLikelySentence(sLabel)) pushTerm(sLabel);
       }
 
       // 2b. Active locked/selected diagnoses & symptoms in Free Diagnosis / Free Befund / Voll-Diagnostik workbenches
@@ -1767,48 +1935,74 @@
       for (var dc = 0; dc < diagChips.length && terms.length < MAX_TERMS; dc++) {
         if (!isBranchVisible(diagChips[dc])) continue;
         var dLabel = (diagChips[dc].textContent || '').replace(/×$/, '').trim();
-        if (dLabel.length <= 76) pushTerm(dLabel);
+        if (dLabel.length <= 68) pushTerm(dLabel);
       }
 
-      // 3. Exact ICD-10 codes (e.g. F32.1, F20.0, F41.1) — skip duplicates if connect board already listed them
+      // 3. QUESTION / TASK CORE TERMS FIRST: Headings, question prompts, vignettes, and context boxes
       if (!hasConnectBoard) {
-        var codes = fullText.match(/\bF\d{2}(?:\.\d{1,2})?\b/gi) || [];
-        for (var c = 0; c < codes.length && c < 6; c++) {
-          pushTerm(codes[c].toUpperCase());
-        }
-      }
+        var headings = root.querySelectorAll('h1, h2, h3, h4, .card-title, .ex-q, .q-text, .zhaw-sq-q');
+        for (var h = 0; h < headings.length && terms.length < MAX_TERMS; h++) {
+          var hEl = headings[h];
+          if (!isBranchVisible(hEl)) continue;
+          if (hEl.closest('.zhaw-task-nav-bar, .zhaw-mode-bar, .subtabs, button')) continue;
+          var hText = (cloneWithoutChrome(hEl).textContent || '').replace(/\s+/g, ' ').trim();
+          if (!hText) continue;
 
-      // 4. Headings & card titles inside the active card
-      if (!hasConnectBoard) {
-        var headings = root.querySelectorAll('h1, h2, h3, h4, .card-title');
-        for (var h = 0; h < headings.length; h++) {
-          if (!isBranchVisible(headings[h])) continue;
-          var hText = (headings[h].textContent || '').trim();
-          var parts = hText.split(/\s*[·|—–]\s*/);
-          for (var hp = 0; hp < parts.length; hp++) {
-            pushTerm(parts[hp]);
+          // If heading is a question sentence or long prompt, extract its Kernbegriffe instead of discarding it!
+          if (isLikelySentence(hText) || /^(welche|was|wie|warum|wo|wann|worin|wodurch|ordne|wähle|nenne|bestimme|erkläre|beschreibe)\b/i.test(hText)) {
+            extractKeywordsFromPromptText(hText, pushTerm, 6);
+          } else {
+            // Concise concept title (e.g. "4. Somatoforme Störungen · Somatische Belastungsstörung (F45 → 6C20)" or "Hypomanie (F30.0) – Mindestdauer")
+            var codeMatches = hText.match(/\b(?:F\d{2}(?:\.\d{1,2})?|6[A-E]\d{2}(?:\.\d)?|QE\d{2})\b/g) || [];
+            for (var cm = 0; cm < codeMatches.length; cm++) {
+              pushTerm(codeMatches[cm].toUpperCase());
+            }
+            var strippedParens = hText.replace(/\([^)]*\)/g, ' ');
+            var parts = strippedParens.split(/\s*[·|—–]\s*/);
+            for (var hp = 0; hp < parts.length; hp++) {
+              var part = parts[hp].trim();
+              if (!part) continue;
+              if (isLikelySentence(part)) {
+                extractKeywordsFromPromptText(part, pushTerm, 4);
+              } else {
+                pushTerm(part);
+              }
+            }
           }
         }
+
+        // Vignettes, case descriptions, quote boxes, and question context blocks
+        var promptBlocks = root.querySelectorAll('blockquote, .bq, .ex-ctx, .vignette-box, .prompt-box, .case-text, .vig');
+        for (var pb = 0; pb < promptBlocks.length && terms.length < MAX_TERMS; pb++) {
+          var pbEl = promptBlocks[pb];
+          if (!isBranchVisible(pbEl)) continue;
+          if (pbEl.closest('.zhaw-task-nav-bar, .zhaw-mode-bar')) continue;
+          var pbText = (cloneWithoutChrome(pbEl).textContent || '').replace(/\s+/g, ' ').trim();
+          if (!pbText) continue;
+          extractKeywordsFromPromptText(pbText, pushTerm, 6);
+        }
       }
 
-      // 5. Bold / emphasized solution titles, inline bold concept headings, and label-value pairs (e.g. "Gesuchtes Konzept: ...")
+      // 4. Explicit structured solution labels & keyword chips (NEVER grab arbitrary bold UI counters/verdicts!)
       if (!hasConnectBoard) {
-        var emphasized = root.querySelectorAll(
-          'strong, b, .code-prev, .bld, [class*="font-bold"], [class*="font-extrabold"], span[style*="font-weight:800"], span[style*="font-weight: 800"], div[style*="font-weight:800"], div[style*="font-weight: 800"], div[style*="font-weight:700"], div[style*="font-weight: 700"]'
-        );
-        for (var s = 0; s < emphasized.length && terms.length < MAX_TERMS; s++) {
-          var stEl = emphasized[s];
-          if (!isBranchVisible(stEl)) continue;
-          if (stEl.closest('button')) continue;
-          if (stEl.closest('.zhaw-task-nav-bar')) continue;
+        var kwChips = root.querySelectorAll('.kw-chip, .lab-target-hl, .code-prev');
+        for (var kw = 0; kw < kwChips.length && terms.length < MAX_TERMS; kw++) {
+          if (!isBranchVisible(kwChips[kw])) continue;
+          pushTerm(kwChips[kw].textContent || '');
+        }
 
+        var labelEls = root.querySelectorAll('strong, b');
+        for (var s = 0; s < labelEls.length && terms.length < MAX_TERMS; s++) {
+          var stEl = labelEls[s];
+          if (!isBranchVisible(stEl)) continue;
+          if (stEl.closest('button, .zhaw-task-nav-bar, .zhaw-mode-bar')) continue;
           var stText = (stEl.textContent || '').replace(/\s+/g, ' ').trim();
           if (!stText) continue;
 
-          // Handle label-value pairs such as "<strong>Gesuchtes Konzept:</strong> Sokratischer Dialog"
-          if (/^(gesuchtes?\s+konzept|gesuchte\s+diagnose|lösung|konzept|begriff|diagnose|symptom)\s*:$/i.test(stText)) {
+          // Handle explicit label-value pairs such as "<strong>Gesuchtes Konzept:</strong> Sokratischer Dialog"
+          if (/^(gesuchtes?\s+konzept|gesuchte\s+diagnose|lösung|konzept|begriff|diagnose|symptom|zielkonzept)\s*:$/i.test(stText)) {
             var val = extractSiblingValueAfterLabel(stEl);
-            if (val && val.length <= 76) {
+            if (val && !isLikelySentence(val)) {
               pushTerm(val);
             }
             continue;
@@ -1818,58 +2012,36 @@
           var authorMatch = stText.match(/^musterlösung\s*\(([^,)]+)/i);
           if (authorMatch && authorMatch[1]) {
             pushTerm(authorMatch[1]);
-            continue;
-          }
-
-          // Handle comma-separated keyword lists inside <b> (e.g. "✓ Erkannt: <b>Empathie, Kongruenz</b>")
-          if (stText.indexOf(',') !== -1 && stText.length <= 140) {
-            var commaParts = stText.split(/\s*,\s*/);
-            if (commaParts.length >= 2 && commaParts.length <= 8) {
-              for (var cp = 0; cp < commaParts.length; cp++) {
-                pushTerm(commaParts[cp]);
-              }
-              continue;
-            }
-          }
-
-          if (stText.length <= 76) {
-            var subParts = stText.split(/\s*[·|]\s*/);
-            for (var sp = 0; sp < subParts.length; sp++) {
-              pushTerm(subParts[sp]);
-            }
           }
         }
       }
 
-      // 6. Keyword chips shown in solution feedback (e.g. FREUDdle .kw-chip)
+      // 5. Concise concept answer options (ONLY crisp clinical/concept terms — NEVER status badges like "Übersehen" or full sentences!)
       if (!hasConnectBoard) {
-        var kwChips = root.querySelectorAll('.kw-chip');
-        for (var kw = 0; kw < kwChips.length && terms.length < MAX_TERMS; kw++) {
-          if (!isBranchVisible(kwChips[kw])) continue;
-          pushTerm(kwChips[kw].textContent || '');
-        }
-      }
-
-      // 7. Multiple-choice / Duell / Option buttons (allows picking specific answer options to look up before or after checking)
-      if (!hasConnectBoard) {
-        var opts = root.querySelectorAll('.opt, .choice-btn, .ex-opt, .mc-opt');
+        var opts = root.querySelectorAll('.opt, .opt-btn, .choice-btn, .ex-opt, .mc-opt');
         for (var op = 0; op < opts.length && terms.length < MAX_TERMS; op++) {
           var opEl = opts[op];
           if (!isBranchVisible(opEl)) continue;
-          if (opEl.closest('.zhaw-task-nav-bar') || opEl.dataset.zhawRole) continue;
+          if (opEl.closest('.zhaw-task-nav-bar, .zhaw-mode-bar') || opEl.dataset.zhawRole) continue;
           var opLabel = extractItemLabel(opEl);
-          if (opLabel.length <= 72) {
-            pushTerm(opLabel);
+          if (!opLabel) continue;
+          // If it's a concise concept/term (e.g. "Avolition", "Halluzinationen", "Anhaltende Trauer", "F32.1 · Mittelgradige Depression"), add directly
+          if (!isLikelySentence(opLabel)) {
+            var opParts = opLabel.split(/\s*[·|]\s*/);
+            for (var opp = 0; opp < opParts.length && terms.length < MAX_TERMS; opp++) {
+              pushTerm(opParts[opp]);
+            }
           }
         }
       }
 
-      // 8. Fallback for Umgekehrt-Modus / vignettes / single-choice questions BEFORE checking
-      if (!hasConnectBoard && terms.length < 2) {
-        var quotes = root.querySelectorAll('blockquote, .bq, .ex-ctx, .q-text, .prompt-box, .ex-q');
-        for (var q = 0; q < quotes.length && terms.length < 8; q++) {
-          if (!isBranchVisible(quotes[q])) continue;
-          extractKeywordsFromPromptText(quotes[q].textContent || '', pushTerm, 6);
+      // 6. Fallback: if a question had long sentence options and we still found < 3 terms, mine domain terms from the options & prompt text
+      if (!hasConnectBoard && terms.length < 3) {
+        var fallbackOpts = root.querySelectorAll('.opt, .opt-btn, .choice-btn, .ex-opt, .mc-opt');
+        for (var fo = 0; fo < fallbackOpts.length && terms.length < 8; fo++) {
+          if (!isBranchVisible(fallbackOpts[fo])) continue;
+          if (fallbackOpts[fo].closest('.zhaw-task-nav-bar, .zhaw-mode-bar') || fallbackOpts[fo].dataset.zhawRole) continue;
+          extractKeywordsFromPromptText(extractItemLabel(fallbackOpts[fo]), pushTerm, 3);
         }
       }
     }

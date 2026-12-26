@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=29" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=30" data-module="icddle"></script>
   <script src="/modules/icddle/lab60-data.js?v=2"></script>
   <script src="/modules/icddle/exam61-data.js"></script>
   <script src="/modules/icddle/data/icd10-full-f00-f19.js"></script>
@@ -1510,38 +1510,77 @@
 
 
   const TIME_QS = [
-    { q:"Akute Belastungsreaktion (F43.0) – Latenz & Dauer:", o:["Beginn Min.–Std., Dauer ≤ 3 Tage","Beginn ≤ 1 Mon., Dauer ≤ 6 Mon.","≥ 2 Wochen","> 6 Monate"], a:0 },
-    { q:"Hypomanie (F30.0) – Mindestdauer:", o:["≥ 4 Tage","≥ 1 Woche","≥ 2 Wochen","≥ 1 Monat"], a:0 },
-    { q:"Manie (F30.1/.2) – Mindestdauer:", o:["≥ 1 Woche","≥ 4 Tage","≥ 2 Wochen","≥ 1 Monat"], a:0 },
-    { q:"Depressive Episode (F32/F33) – Mindestdauer:", o:["≥ 2 Wochen","≥ 4 Tage","≥ 1 Monat","≥ 6 Monate"], a:0 },
-    { q:"Zwangsstörung (F42) – Mindestdauer (ICD-10):", o:["≥ 2 Wochen an den meisten Tagen","≥ 4 Wochen","≥ 6 Monate","≥ 2 Jahre"], a:0 },
-    { q:"Bipolare gemischte Episode (F31.6) – Mindestdauer:", o:["≥ 2 Wochen","≥ 4 Tage","≥ 1 Woche","≥ 3 Monate"], a:0 },
-    { q:"Schizophrenie (F20) – Mindestdauer (ICD-10 & ICD-11):", o:["≥ 1 Monat (fast ständig)","≥ 6 Monate","≥ 2 Wochen","≥ 3 Monate"], a:0 },
-    { q:"Schizotype Störung (F21) – Mindestdauer (ICD-10):", o:["≥ 2 Jahre (kontinuierlich oder episodisch)","≥ 1 Monat","≥ 6 Monate","≥ 2 Wochen"], a:0 },
-    { q:"Alkoholabhängigkeit (F10.2) – Zeit & Anzahl (ICD-10):", o:["≥ 3 von 6 Kriterien über ≥ 1 Monat","≥ 2 von 3 über ≥ 6 Mon.","≥ 4 von 6 über 1 Wo.","1 Kriterium über 2 J."], a:0 },
-    { q:"PTBS (F43.1) – Latenz & Mindestdauer:", o:["Latenz Wo.–Mon., Dauer > 1 Monat","Min.–Std., ≤ 3 Tage","≤ 1 Mon., ≤ 6 Mon.","≥ 2 Jahre"], a:0 },
-    { q:"Panikstörung (F41.0) – Zeitraum (ICD-10):", o:["Mehrere schwere Attacken in ~1 Monat","2 Attacken in 2 Tagen","1 Attacke pro Jahr","≥ 6 Monate"], a:0 },
-    { q:"Bulimia nervosa (F50.2) – Frequenz & Zeitraum (ICD-10):", o:["≥ 2×/Wo. über 3 Monate","≥ 1×/Wo. über 3 Monate","≥ 2×/Wo. über 1 Monat","Täglich über 6 Monate"], a:0 },
-    { q:"Anpassungsstörung (F43.2) – Beginn & typische Dauer:", o:["Beginn ≤ 1 Mon., Dauer meist ≤ 6 Mon.","Min.–Std., ≤ 3 Tage","Nach 6 Mon., ≥ 2 Jahre","Lebenslang"], a:0 },
-    { q:"Demenz (F00–F03) – Mindestdauer (ICD-10):", o:["> 6 Monate","≥ 1 Monat","≥ 3 Monate","≥ 2 Jahre"], a:0 },
-    { q:"Dysthymia (F34.1) & F62.0 – Mindestdauer:", o:["≥ 2 Jahre","≥ 6 Monate","≥ 1 Jahr","≥ 3 Monate"], a:0 },
-    { q:"Persönlichkeitsstörungen (F60) – Beginn (ICD-10):", o:["Spätes Kindesalter/Adoleszenz, stabil","Erst ab Volljährigkeit (18 J.)","≥ 6 Monate","≥ 5 Jahre"], a:0 },
-    { q:"Anorexia nervosa – BMI-Schwelle ICD-10 vs. ICD-11:", o:["ICD-10 ≤ 17,5 · ICD-11 ≤ 18,5","ICD-10 ≤ 19,5 · ICD-11 ≤ 15,0","Beide ≤ 16,0","Irrelevant"], a:0 },
-    { q:"Abhängigkeit – Kriterienzahl ICD-10 vs. ICD-11:", o:["ICD-10: 3 von 6 · ICD-11: 2 von 3","ICD-10: 2 von 3 · ICD-11: 3 von 6","Beide 5 von 10","Beide 1 von 2"], a:0 },
-    { q:"Schizophrenie (F20) – Symptomgruppen-Regel (ICD-10):", o:["≥ 1 aus Gr. 1–4 ODER ≥ 2 aus Gr. 5–8","Alle 8 Gruppen nötig","Nur Gr. 5–8","Nur Negativsymptome"], a:0 }
+    // NUR Diagnosen mit Lernziel «Volle Kriterien» (level === "kriterien") — KEINE reinen Erscheinungsbild-/Logik-Diagnosen!
+    { code:"F30.0", q:"Hypomanie (F30.0) – Mindestdauer der Episode (ICD-10):", o:["Mindestens 4 aufeinanderfolgende Tage","Mindestens 7 aufeinanderfolgende Tage","Mindestens 14 aufeinanderfolgende Tage","Mindestens 4 aufeinanderfolgende Wochen"], a:0, exp:"F30.0 Hypomanie erfordert mindestens 4 Tage leicht gehobene/gereizte Stimmung und Energie↑ ohne Psychose und ohne schweren Beruf-/Sozialeinbruch." },
+    { code:"F30.1/.2", q:"Manie ohne/mit psychotischen Symptomen (F30.1/.2) – Mindestdauer (ICD-10):", o:["Mindestens 4 Tage ohne schwere Störung","Mindestens 1 Woche mit schwerer Funktionsstörung","Mindestens 2 Wochen ohne Unterbrechung","Mindestens 1 Monat mit zwingendem Spitalbedarf"], a:1, exp:"Eine manische Episode (F30.1/.2) dauert mindestens 1 Woche (bei Hospitalisation ggf. kürzer) und geht mit schwerer Funktionsstörung einher." },
+    { code:"F31.0", q:"Bipolare Störung, ggw. hypomanische Episode (F31.0) – aktuelle Mindestdauer:", o:["Mindestens 2 Tage plus frühere Manie","Mindestens 1 Woche plus frühere Episode","Mindestens 4 Tage plus frühere affektive Episode","Mindestens 2 Wochen plus frühere Depression"], a:2, exp:"F31.0 kombiniert eine aktuelle Hypomanie (≥ 4 Tage) mit mindestens einer früheren affektiven Episode (insgesamt ≥ 2 Episoden)." },
+    { code:"F31.1/.2", q:"Bipolare Störung, ggw. manische Episode (F31.1/.2) – aktuelle Mindestdauer:", o:["Mindestens 4 Tage seit Episodenbeginn","Mindestens 2 Wochen ohne Teilremission","Mindestens 1 Monat an den allermeisten Tagen","Mindestens 1 Woche mit schwerer Störung"], a:3, exp:"Bei F31.1/.2 muss die aktuelle manische Episode mindestens 1 Woche anhalten (zusätzlich zu mind. 1 früheren affektiven Episode)." },
+    { code:"F31.3–F31.5", q:"Bipolare Störung, ggw. depressive Episode (F31.3–F31.5) – aktuelle Mindestdauer:", o:["Mindestens 2 Wochen nach früherer Hochphase","Mindestens 1 Woche nach früherer Hochphase","Mindestens 4 Tage nach Depression","Mindestens 1 Monat nach früherer Maniephase"], a:0, exp:"Die aktuelle depressive Episode im Rahmen einer bipolaren Störung dauert wie bei F32 mindestens 2 Wochen (mit früherer Manie, Hypomanie oder gemischter Episode)." },
+    { code:"F31.6", q:"Bipolare Störung, ggw. gemischte Episode (F31.6) – Mindestdauer (ICD-10):", o:["Mindestens 4 Tage mit raschem Stimmungswechsel","Mindestens 2 Wochen gemischte oder rasch wechselnde Symptome","Mindestens 1 Woche gleichzeitige oder rasch wechselnde Symptome","Mindestens 6 Wochen anhaltende gemischte Symptomatik"], a:1, exp:"F31.6 erfordert über mindestens 2 Wochen ein gleichzeitiges Auftreten oder raschen Wechsel manischer und depressiver Symptome plus frühere affektive Episode." },
+    { code:"F32.0–F32.3", q:"Depressive Episode (F32.0–F32.3) – reguläre Mindestdauer & Ausnahme (ICD-10):", o:["Mindestens 4 Wochen ohne Ausnahmeregelung","Mindestens 1 Woche bei allen Schweregraden","Mindestens 2 Wochen; kürzer nur bei sehr schwerem, raschem Verlauf","Mindestens 6 Wochen; kürzer nur bei nachgewiesener Psychose"], a:2, exp:"Die reguläre Mindestdauer einer depressiven Episode beträgt ≥ 2 Wochen; in der ICD-10 ist eine kürzere Dauer nur bei ungewöhnlich schweren, rasch auftretenden Symptomen zulässig." },
+    { code:"F32.0–F32.2", q:"Depressive Episode (F32) – Hauptsymptome & Gesamtzahl nach Schweregrad:", o:["Leicht: ≥ 1 Haupt (3–4 ges.) · Mittel: ≥ 2 Haupt (5–6) · Schwer: alle 3 (≥ 7)","Leicht: ≥ 2 Haupt (3–4) · Mittel: alle 3 (5–6) · Schwer: alle 3 (≥ 7)","Leicht: ≥ 1 Haupt (4–5) · Mittel: ≥ 2 Haupt (6–7) · Schwer: ≥ 2 Haupt (≥ 8)","Leicht: ≥ 2 Haupt (4–5) · Mittel: ≥ 2 Haupt (6–7) · Schwer: alle 3 (≥ 8)"], a:3, exp:"ICD-10-Schwellen: F32.0 = ≥ 2 Haupt- + 1–2 Zusatzsymptome (4–5), F32.1 = ≥ 2 + ≥ 3 (6–7), F32.2/.3 = alle 3 Haupt- + ≥ 4–5 Zusatzsymptome (≥ 8)." },
+    { code:"F33.0–F33.3", q:"Rezidivierende depressive Störung (F33.0–F33.3) – Episodenzahl & Intervall:", o:["≥ 2 depressive Episoden (je ≥ 2 Wo.), getrennt durch freie Monate","≥ 3 depressive Episoden (je ≥ 1 Wo.), getrennt durch 2 Wochen","≥ 2 depressive Episoden (je ≥ 1 Mon.), getrennt durch 2 Jahre","≥ 2 depressive Episoden plus mindestens 1 kurze hypomanische Zwischenphase"], a:0, exp:"F33 setzt ≥ 2 depressive Episoden (je ≥ 2 Wochen) mit mehreren dazwischenliegenden Monaten ohne bedeutsame Stimmungsstörung voraus — ohne frühere Manie/Hypomanie." },
+    { code:"F40.00/.01", q:"Agoraphobie (F40.00/.01) – Situationsschwelle & Hierarchieregel (ICD-10):", o:["Angst in mindestens 1 Situation; Panikstörung hat Vorrang","Angst in ≥ 2 typischen Situationen; Phobie hat Vorrang vor Panikstörung","Angst über 1 Monat in 4 Situationen; Diagnosen strikt trennen","Anhaltende Angst nur in kleinen Gruppen; die soziale Phobie hat stets Vorrang"], a:1, exp:"Agoraphobie erfordert anhaltende Angst/Vermeidung in ≥ 2 typischen Situationen (Menschenmengen, öffentliche Plätze, weite/alleinige Reisen); bei Panikattacken hat F40.01 Vorrang vor F41.0." },
+    { code:"F41.0", q:"Panikstörung (F41.0) – Häufigkeit & Zeitraum (ICD-10):", o:["Mindestens 1 spontane Panikattacke pro Woche über 6 Monate","Mindestens 2 situationsgebundene Attacken innerhalb von 2 Tagen","Mehrere schwere spontane Panikattacken innerhalb von ca. 1 Monat","Anhaltende Paniksymptome ohne freie Intervalle über ≥ 2 Wochen"], a:2, exp:"F41.0 erfordert mehrere schwere, spontane/unerwartete vegetative Panikattacken innerhalb von etwa 1 Monat mit angstfreien Intervallen (ohne F40-Phobie)." },
+    { code:"F41.1", q:"Generalisierte Angststörung (F41.1) – Zeitkriterium nach ICD-10:", o:["Mindestens 2 Wochen an einzelnen Tagen mit Situationsbindung","Streng mindestens 12 Monate ohne jeglichen Unterbruch","Genau 4 Wochen direkt nach einem psychosozialen Auslöser","An den meisten Tagen über mehrere Wochen, meist Monate"], a:3, exp:"In der ICD-10 verlangt F41.1 primäre Angstsymptome an den meisten Tagen über mindestens mehrere Wochen, in der Regel mehrere Monate (anders als DSM-5 mit fix ≥ 6 Monaten)." },
+    { code:"F42.0–F42.2", q:"Zwangsstörung (F42.0–F42.2) – Zeitkriterium in der ICD-10:", o:["An den meisten Tagen während mindestens 2 Wochen","An einzelnen Tagen während mindestens 1 Monats","Täglich ohne Unterbruch während mindestens 6 voller Monate","An den meisten Tagen während mindestens 4 Wochen"], a:0, exp:"Nach ICD-10 müssen Zwangsgedanken und/oder -handlungen an den meisten Tagen während mindestens 2 aufeinanderfolgender Wochen vorliegen." },
+    { code:"F42.0–F42.2", q:"Zwangsstörung (F42 → 6B20) – Zeitkriterium im Vergleich ICD-10 vs. ICD-11:", o:["ICD-10: ≥ 1 Monat · ICD-11: ≥ 2 Wochen täglich","ICD-10: ≥ 2 Wochen (meiste Tage) · ICD-11: festes Zeitkriterium entfällt","ICD-10: ≥ 2 Wochen an den meisten Tagen · ICD-11: auf ≥ 4 Wochen verlängert","ICD-10: kein Zeitkriterium · ICD-11: neu ≥ 6 Monate"], a:1, exp:"In der ICD-10 gilt das 2-Wochen-Kriterium; in der ICD-11 (6B20) entfällt ein starres Zeitkriterium zugunsten klinischer Belastung und Beeinträchtigung." },
+    { code:"F43.0", q:"Akute Belastungsreaktion (F43.0) – Beginn & maximale Dauer (ICD-10):", o:["Beginn nach 1–4 Wochen, Abklingen nach spätestens 6 Monaten","Beginn innerhalb von 1 Monat, Dauer mindestens 2 Wochen","Beginn in Minuten bis Stunden, Abklingen meist ≤ 3 Tage","Beginn erst nach Gefahr, Dauer mindestens 1 Monat"], a:2, exp:"F43.0 setzt unmittelbar (Minuten bis Stunden) nach aussergewöhnlicher Belastung ein und klingt rasch (Stunden bis max. 48–72 Std. / ≤ 3 Tage) ab." },
+    { code:"F43.1", q:"Posttraumatische Belastungsstörung / PTBS (F43.1) – Latenz & Dauer:", o:["Beginn innerhalb von Minuten, Abklingen nach ≤ 3 Tagen","Beginn immer sofort am Unfalltag, Gesamtdauer höchstens 6 Monate","Beginn erst ab 2 Jahren nach dem Trauma, Dauer lebenslang","Latenz meist Wochen bis Monate (≤ 6 Mon.), Dauer > 1 Monat"], a:3, exp:"Bei der PTBS (F43.1) treten die Symptome nach einer Latenz von Wochen bis Monaten (in der Regel innerhalb von 6 Monaten) auf und halten > 1 Monat an." },
+    { code:"F43.2", q:"Anpassungsstörung (F43.2) – Beginn & reguläre Dauer nach Belastungsende:", o:["Beginn ≤ 1 Monat nach Ereignis, Dauer meist ≤ 6 Monate","Beginn in Minuten, Dauer höchstens 3 Tage","Beginn nach 6 Monaten Latenzzeit, Dauer mindestens 2 Jahre","Beginn ≤ 3 Monate nach Trauma, Dauer mindestens 1 Monat"], a:0, exp:"F43.2 beginnt innerhalb von ≤ 1 Monat nach einer einschneidenden Lebensveränderung und überschreitet in der Regel 6 Monate nach Belastungsende nicht." },
+    { code:"F43.21", q:"Ausnahme bei Anpassungsstörung: Längere depressive Reaktion (F43.21) – Dauer:", o:["Maximal 3 Monate ab dem auslösenden Lebensereignis","Über 1 Monat hinaus, jedoch maximal bis 2 Jahre","Mindestens 2 Jahre ohne zeitliche Obergrenze","Höchstens 6 Monate, danach zwingend F33 codieren"], a:1, exp:"Während Anpassungsstörungen regulär ≤ 6 Monate dauern, erlaubt die längere depressive Reaktion (F43.21) eine Dauer von > 1 Monat bis maximal 2 Jahre." },
+    { code:"F50.00/.01", q:"Anorexia nervosa (F50.00/.01) – BMI- & Gewichtsverlust-Schwelle ICD-10 vs. ICD-11:", o:["ICD-10: BMI ≤ 18,5 · ICD-11: BMI ≤ 17,5 mit Amenorrhö","Beide Klassifikationen verlangen fix BMI ≤ 16,5 ohne Verlust-Kriterium","ICD-10: BMI ≤ 17,5 (≥ 15 % unter Norm) · ICD-11: BMI ≤ 18,5 (> 20 % / 6 Mon.)","ICD-10: BMI ≤ 19,0 mit endokriner Störung · ICD-11: Schwelle gestrichen"], a:2, exp:"ICD-10 nutzt BMI ≤ 17,5 bzw. ≥ 15 % unter Normgewicht (mit endokriner Störung); ICD-11 (6B80) hebt die Schwelle auf BMI ≤ 18,5 bzw. > 20 % Verlust in 6 Monaten an und streicht die Amenorrhö-Pflicht." },
+    { code:"F50.2", q:"Bulimia nervosa (F50.2) – Frequenz & Mindestdauer in ICD-10 vs. ICD-11:", o:["ICD-10: ≥ 1×/Woche über 6 Mon. · ICD-11: ≥ 2×/Woche über 3 Mon.","ICD-10: täglich (1 Mon.) · ICD-11: ≥ 3×/Woche (6 Mon.)","ICD-10: ≥ 2×/Woche (1 Mon.) · ICD-11: ≥ 1×/Monat (1 J.)","ICD-10: ≥ 2×/Woche (3 Mon.) · ICD-11: ≥ 1×/Woche (3 Mon.)"], a:3, exp:"In der ICD-10 erfordert F50.2 mindestens 2 Essattacken pro Woche über 3 Monate; in der ICD-11 (6B81) genügt bereits ≥ 1×/Woche über 3 Monate." },
+    { code:"F60", q:"Allgemeine Kriterien Persönlichkeitsstörung (F60) – Beginn & Verlauf (ICD-10 vs. ICD-11):", o:["ICD-10: späte Kindheit/Adoleszenz, stabil · ICD-11: ≥ 2 Jahre","ICD-10: erst ab 21 Jahren codierbar · ICD-11: ≥ 5 Jahre Dauer","ICD-10: Dauer ≥ 6 Monate nach Auslöser · ICD-11: ≥ 6 Monate","ICD-10: akuter Beginn nach Ereignis · ICD-11: ≥ 1 Jahr"], a:0, exp:"Nach ICD-10 (F60) beginnen die unflexiblen Muster im späten Kindesalter oder in der Adoleszenz und sind überdauernd/stabil; ICD-11 (6D10) konkretisiert eine Mindestdauer von ≥ 2 Jahren." },
+    { code:"F20", q:"Allgemeine Kriterien Schizophrenie (F20) – Mindestdauer & Gruppenregel (ICD-10):", o:["≥ 6 Monate an den meisten Tagen: ≥ 2 Symptome aus Gruppe 1–4","≥ 1 Monat (fast ständig): ≥ 1 aus Gruppe 1–4 ODER ≥ 2 aus Gruppe 5–8","≥ 2 Wochen: mindestens 1 Symptom aus Gruppe 5–8 ohne Ausschluss","≥ 3 Monate: alle 4 Gruppen 1–4 plus mindestens 2 Negativsymptome zwingend"], a:1, exp:"F20 verlangt über mindestens 1 Monat fast ständig ≥ 1 eindeutiges Symptom aus Gruppe 1–4 (Erstrang/bizarrer Wahn) ODER ≥ 2 aus Gruppe 5–8 (bei Ausschluss organischer/substanzbedingter Ursachen)." },
+    { code:"F00–F03", q:"Allgemeine Kriterien Demenz (F00–F03) – Mindestdauer & Bewusstseinsstatus:", o:["Mindestens 1 Monat bei getrübtem Bewusstsein","Mindestens 3 Monate bei fluktuierender Bewusstseinstrübung","Über 6 Monate bei ungetrübtem Bewusstsein","Mindestens 2 Jahre bei wiederholtem Delir"], a:2, exp:"Allgemeine Demenzkriterien (F00–F03) verlangen eine Dauer von > 6 Monaten (Abnahme von Gedächtnis UND Denken + Alltagsbeeinträchtigung) bei ausdrücklich UNGETRÜBTEM Bewusstsein." },
+    { code:"F00.0/.1", q:"Alzheimer-Demenz mit frühem (F00.0) vs. spätem Beginn (F00.1) – Altersgrenze & Verlauf:", o:["F00.0: < 50 Jahre, langsamer Verlauf · F00.1: > 50 Jahre, rascher","F00.0: < 75 Jahre, akut · F00.1: > 75 Jahre, schubförmig","F00.0: < 60 Jahre, ohne Aphasie · F00.1: > 60 Jahre, mit Delir","F00.0: < 65 Jahre, raschere Progression · F00.1: > 65 Jahre, langsamer"], a:3, exp:"Beide erfordern > 6 Monate Demenzdauer: F00.0 beginnt vor 65 Jahren mit rascherer Progression und früher Aphasie/Apraxie; F00.1 beginnt nach 65 Jahren (oft späte 70er) mit langsamerer Progression." }
   ];
 
   const ICD11_CARDS = [
-    { t:"1. Affektive Störungen (F3 → 6A6–6A8)", c10:"Haupt-/Zusatzsymptome zählen; eigenständige Manie (F30); Bipolar II nur unter F31.8.", c11:"3 Cluster + Schwere/Funktion; Manie als eigene Kategorie weg (1 Manie = Bipolar I 6A60); Bipolar II (6A61) eigenständig; Energie↑ 2. Hauptkriterium.", q:"Was entfällt in ICD-11 bei affektiven Störungen?", o:["Eigenständige Diagnose «Manie» (1 Manie = Bipolar I).","Dysthymie.","2-Wochen-Kriterium.","Psychose-Specifier."], a:0 },
-    { t:"2. Angststörungen (F40/41 → 6B0*)", c10:"Trennung F40 Phobien vs. F41 Andere; Trennungsangst/Mutismus nur Kindheit (F9).", c11:"Keine Trennung F40/F41; funktionelle Beeinträchtigung zwingend; Trennungsangst (6B05) & selektiver Mutismus (6B06) auch Erwachsene; GAS neues Sorgen-Kriterium; Panik Furcht vor Attacke.", q:"Welche 2 F9-Diagnosen gelten in ICD-11 neu auch für Erwachsene (6B0*)?", o:["Trennungsangststörung (6B05) & Selektiver Mutismus (6B06).","ADHS & Autismus.","Anorexie & Bulimie.","Katatonie & Delir."], a:0 },
-    { t:"3. Zwangsstörungen (F42 → 6B2*)", c10:"≥ 2 Wo.; Ich-Dystonie zentral; Hypochondrie bei F45, Trichotillomanie bei F63.", c11:"Einsichtsgrad codierbar (Ich-Dystonie nicht mehr zwingend), Zeitkriterium weg; NEU im Kapitel: Hypochondrie (6B23), Körperdysmorphie (6B21), Eigengeruchswahn (6B22), Horten (6B24), Skin-Picking (6B25).", q:"Wo liegt die Hypochondrie (vormals F45.2) in der ICD-11?", o:["Im Zwangskapitel als 6B23 Krankheitsangststörung.","Bei Somatischer Belastungsstörung.","Bei Persönlichkeitsstörungen.","Gestrichen."], a:0 },
-    { t:"4. Somatoforme Störungen (F45 → 6C2*)", c10:"Kriterium «medizinisch unerklärt» (keine organische Erklärung).", c11:"6C20 Somatische Belastungsstörung: Wegfall «medizinisch unerklärt», Fokus auf «übermässige Aufmerksamkeit» + Schweregrad; NEU: BIID (6C21).", q:"Welches zentrale ICD-10-Kriterium fällt bei 6C20 weg?", o:["«Medizinisch unerklärt» (keine organische Erklärung).","Leidensdruck.","Funktionsbeeinträchtigung.","Körperliche Symptome."], a:0 },
-    { t:"5. Belastungsbezogene Störungen (F43 → 6B4*)", c10:"F43.0 Akute Belastungsreaktion, F43.1 PTBS, F43.2 Anpassungsstörung.", c11:"F43.0 fällt aus Kap. 06 weg (→ Kap. 24 QE84); NEU: Komplexe PTBS (6B41) & Anhaltende Trauerstörung (6B42); PTBS 3 Kernkriterien; Anpassungsstörung geschärft.", q:"Welches Störungsbild wandert in ICD-11 aus Kap. 06 in Kap. 24?", o:["Akute Belastungsreaktion (QE84).","Anpassungsstörung.","PTBS.","Anhaltende Trauerstörung."], a:0 },
-    { t:"6. Substanzgebrauchsstörungen (F1 → 6C4*/6C5*)", c10:"Nur Substanzen; 6 Abhängigkeitskriterien (3 nötig).", c11:"Substanzen (6C4*) & Verhaltenssüchte (6C5*, Gaming Disorder) zusammen; Substanzliste erweitert; 3 statt 6 Kriterien (2 nötig); NEU: Gefährlicher Gebrauch (Kap. 24 QE1*).", q:"Wie viele Kriterien gelten für Abhängigkeit in ICD-11?", o:["3 Kriterien, davon 2 erforderlich.","6 Kriterien, davon 3.","10 Kriterien, davon 5.","Nur 1 Kriterium."], a:0 },
-    { t:"7. Essstörungen (F50 → 6B8*)", c10:"Anorexie BMI ≤ 17,5; Bulimie ≥ 2×/Wo.; kein eigenständiges Binge-Eating.", c11:"6B8* Fütter- & Essstörungen; NEU: Binge-Eating (6B82) & ARFID (6B83, ohne Gewichtssorgen); Anorexie BMI ≤ 18,5; Bulimie ≥ 1×/Wo.", q:"Was kennzeichnet ARFID (6B83) in ICD-11?", o:["Vermeidung/Einschränkung der Nahrungsaufnahme OHNE Beschäftigung mit Gewicht/Figur.","Essanfälle ohne Gegenmassnahmen.","BMI < 15 mit Erbrechen.","Nur ab 65 J."], a:0 },
-    { t:"8. Persönlichkeitsstörungen (F60 → 6D10/6D11)", c10:"Kategoriale spezifische Persönlichkeitsstörungen (F60.0–F60.7).", c11:"Dimensional! Schweregrad (6D10.0–.2, ≥ 2 J.) + 5 Domänen (6D11.0–.4). Alle spezifischen Persönlichkeitsstörungen weg – EINZIGE Ausnahme: Borderline-Muster (6D11.5).", q:"Welche einzige spezifische Persönlichkeitsstörung bleibt in ICD-11 als Muster erhalten?", o:["Borderline-Muster (6D11.5).","Paranoide Persönlichkeitsstörung.","Dissoziale Persönlichkeitsstörung.","Narzisstische Persönlichkeitsstörung."], a:0 },
-    { t:"9. Schizophrenie & Schizotype Störung (F20–F21 → 6A20/6A22)", c10:"Starke Gewichtung Schneider-Erstrang; Subtypen F20.0–.6 (≥ 1 Mon.); F21 Schizotype Störung (≥ 2 J.) im F2-Spektrum.", c11:"Abschwächung Schneider-Erstrang (≥ 2 aus 7); Dauer bleibt ≥ 1 Mon.; Subtypen weg → Verlaufs- & Symptomspezifikatoren; F21 bleibt als 6A22 im Spektrum; Katatonie eigenständig (6A4*).", q:"Was bleibt bei Schizophrenie gleich, und was ist neu?", o:["Gleich: ≥ 1 Mon. Neu: Abschwächung Erstrang, Wegfall Subtypen, Verlaufs-/Symptomspezifikatoren.","Neu: 6 Monate Dauer.","Neu: Negativsymptome gestrichen.","Gleich: Subtypen F20.0–.3."], a:0 },
-    { t:"10. Demenz / Neurokognitiv (F0 → 6D7*/6D8* & 6E6*)", c10:"F0 Organische inkl. symptomatischer Störungen.", c11:"Aufteilung F0 in Neurokognitive Störungen (6D7*/6D8*) & Sekundäre Syndrome (6E6*); Demenzen neu in ZWEI Kapiteln (Kap. 06 Syndrom + Kap. 08 Biomarker).", q:"Warum stehen Demenzen in ICD-11 in ZWEI Kapiteln?", o:["Kap. 06 = Syndrom/psychische Dysfunktion; Kap. 08 = Biomarker/Pathophysiologie.","Kap. 06 Männer, Kap. 08 Frauen.","< 65 J. vs. > 65 J.","Keine psychische Diagnose mehr."], a:0 }
+    // 1. AFFEKTIVE STÖRUNGEN (Block 2 — 3 Fragen)
+    { b:"Block 2", t:"1. Affektive Störungen (F3 → 6A6–6A8)", c10:"Eigenständige Diagnose «Manie» (F30) für einzelne Episoden; Bipolar Typ II nur unter F31.8 versteckt.", c11:"Wegfall der isolierten Manie-Kategorie: Bereits eine einzelne manische oder gemischte Episode reicht für Bipolar Typ I (6A60). Bipolar Typ II (6A61) wird eigenständig codiert.", q:"Welche strukturelle Änderung gilt in der ICD-11 für «Manie» und bipolare Störungen?", o:["Bipolar Typ II entfällt und wird der unipolaren Depression zugeordnet.","Die isolierte Kategorie «Manie» entfällt; eine einzelne manische Episode genügt für Bipolar Typ I (6A60).","Für Bipolar Typ I sind neu mindestens drei manische Episoden innert zwei Jahren nötig.","Gemischte Episoden werden vollständig aus den affektiven Störungen in die psychotischen Störungen verschoben."], a:1 },
+    { b:"Block 2", t:"1. Affektive Störungen · Depressive Episode (F32 → 6A70)", c10:"Unterscheidung in 3 Haupt- und 7 Zusatzsymptome (Auszählen vorhandener Symptome); Dauer ≥ 2 Wochen.", c11:"Aufteilung in 3 Symptomcluster (affektiv, kognitiv, neurovegetativ); Schweregrad richtet sich neu nach Symptomausprägung und Funktionsbeeinträchtigung; Dauer bleibt ≥ 2 Wochen.", q:"Wie verändert sich die Symptomstruktur der depressiven Episode in der ICD-11?", o:["Das Zeitkriterium wird wegen Überdiagnostik von zwei auf sechs Wochen verlängert.","Die Zählung von Haupt- und Zusatzsymptomen bleibt identisch, doch das Funktionskriterium fällt weg.","Gliederung in 3 Cluster (affektiv, kognitiv, neurovegetativ); Ausprägung und Funktion bestimmen den Schweregrad.","Für eine leichte Episode genügt neu ein einzelnes kognitives Symptom bei leichter Traurigkeit."], a:2 },
+    { b:"Block 2", t:"1. Affektive Störungen · Manie & Psychose-Specifier", c10:"Manie erfordert primär gehobene/gereizte Stimmung; psychotische Symptome nur bei schwerer Depression codierbar (F32.3/F31.5).", c11:"Gesteigerte Energie/Aktivität wird neben veränderter Stimmung zum 2. gleichwertigen Hauptkriterium der Manie; psychotische Symptome neu auch bei mittelgradiger Depression codierbar.", q:"Welche Neuerung betrifft Manie-Kriterien und psychotische Symptome in der ICD-11?", o:["Gesteigerte Energie/Aktivität wird 2. Manie-Hauptkriterium; Psychose ist auch bei mittelgradiger Depression codierbar.","Für die Manie entfällt das Aktivitätskriterium, sodass euphorische Stimmung allein ausreicht.","Psychotische Symptome bei affektiven Episoden dürfen nicht mehr im Affektkapitel, sondern nur noch unter Schizophrenie (6A2*) stehen.","Depressive Episoden mit Wahn werden in der ICD-11 grundsätzlich als schizoaffektive Störung codiert."], a:0 },
+
+    // 2. ANGSTSTÖRUNGEN (Block 2 — 3 Fragen)
+    { b:"Block 2", t:"2. Angststörungen · Kapitelstruktur (F40/F41 → 6B0*)", c10:"Formale Trennung zwischen phobischen Störungen (F40) und anderen Angststörungen (F41) innerhalb des breiten F4-Kapitels.", c11:"Keine Trennung mehr zwischen Phobien und anderen Angststörungen (alles unter 6B0*); signifikante funktionelle Beeinträchtigung ist neu zwingend für eine Diagnose.", q:"Was ändert sich in der ICD-11 an Einteilung und Diagnoseschwelle der Angststörungen?", o:["Das Kapitel 6B0* fasst neu sämtliche neurotischen, somatoformen, dissoziativen und stressassoziierten Störungen gemeinsam zusammen.","Phobien bleiben strikt von anderen Angststörungen getrennt, während das Funktionskriterium entfällt.","Alle Angststörungen verlangen neu ohne Ausnahme eine Mindestdauer von sechs Monaten.","Keine Trennung mehr zwischen Phobien und anderen Angststörungen; signifikante Funktionsbeeinträchtigung ist zwingend."], a:3 },
+    { b:"Block 2", t:"2. Angststörungen · Lebensspannen-Perspektive (6B05/6B06)", c10:"Trennungsangststörung und selektiver Mutismus waren ausschliesslich im Kapitel der Kindheitsstörungen (F93/F94) verortet.", c11:"Trennungsangststörung (6B05) und Selektiver Mutismus (6B06) gehören neu zum Angstkapitel 6B0* und sind über die gesamte Lebensspanne (auch bei Erwachsenen) codierbar.", q:"Welche beiden früheren Kindheitsdiagnosen (F9) stehen in der ICD-11 neu im Angstkapitel 6B0*?", o:["Aufmerksamkeitsdefizit-Hyperaktivitätsstörung und Autismus-Spektrum-Störung im Erwachsenenalter.","Trennungsangststörung (6B05) und Selektiver Mutismus (6B06).","Reaktive Bindungsstörung und enthemmte Bindungsstörung.","Tic-Störungen und Ausscheidungsstörungen im Erwachsenenalter."], a:1 },
+    { b:"Block 2", t:"2. Angststörungen · GAS, Panik & Agoraphobie (6B00–6B02)", c10:"GAS fokussiert auf «frei flottierende Angst»; Panikstörung fokussiert auf unerwartete Attacken; Agoraphobie trennt F40.00/.01.", c11:"GAS (6B00) erhält übermässige Sorgen zu konkreten Lebensbereichen als Alternativkriterium; bei Panik (6B01) ist Furcht vor der Attacke selbst relevant; Agoraphobie (6B02) + Panik ggf. separat.", q:"Welche spezifischen Anpassungen bringt die ICD-11 bei GAS (6B00) und Panikstörung (6B01)?", o:["Bei der Agoraphobie entfallen alle typischen Auslösesituationen zugunsten vegetativer Zeichen.","Bei der GAS wird das Sorgenkriterium gestrichen, und Panikattacken zählen nur noch bei Phobien.","GAS ergänzt konkrete Lebenssorgen alternativ; bei Panik zählt auch die Furcht vor der Attacke selbst.","Panikstörung und Agoraphobie werden in der ICD-11 zu einer einzigen ungetrennten Restkategorie ohne separate Codierbarkeit zusammengelegt."], a:2 },
+
+    // 3. ZWANGSSTÖRUNGEN (Block 2 — 3 Fragen)
+    { b:"Block 2", t:"3. Zwangsstörungen · Einsicht & Dauer (F42 → 6B20)", c10:"Mindestdauer ≥ 2 Wochen an den meisten Tagen; Krankheitseinsicht / Ich-Dystonie gilt als zentrales Merkmal.", c11:"Der Grad an Krankheitseinsicht wird neu direkt im Code festgehalten (Ich-Dystonie nicht mehr zwingend); das starre 2-Wochen-Zeitkriterium entfällt.", q:"Welche Aussage zu Einsicht und Zeitkriterium bei der Zwangsstörung (6B20) trifft zu?", o:["Einsichtsgrad neu im Code, Ich-Dystonie nicht mehr zwingend, fixes 2-Wochen-Kriterium entfällt.","Das Zeitkriterium wird auf vier Wochen verlängert, während volle Ich-Dystonie zwingend bleibt.","Ohne Krankheitseinsicht muss zwingend eine wahnhafte Störung statt Zwang vergeben werden.","Die Dreiteilung in F42.0, F42.1 und F42.2 bleibt unverändert erhalten und wird um vier neue Subtypen erweitert."], a:0 },
+    { b:"Block 2", t:"3. Zwangsstörungen · Neu eingeordnete Diagnosen (6B2*)", c10:"Hypochondrie und Dysmorphophobie lagen bei den somatoformen Störungen (F45.2); Pathologisches Horten fehlte als eigene Diagnose.", c11:"Neu im Zwangskapitel (6B2*): Körperdysmorphe Störung (6B21), Eigengeruchswahn (6B22), Hypochondrie/Krankheitsangst (6B23) und Pathologisches Horten (6B24).", q:"Welche Diagnosen stehen in der ICD-11 neu im Kapitel der Zwangsstörungen (6B2*)?", o:["Anankastische Persönlichkeitsstörung, Soziale Phobie und Somatisierungsstörung.","Körperdysmorphe Störung (6B21), Eigengeruchswahn (6B22), Hypochondrie (6B23) und Horten (6B24).","Akute Belastungsreaktion, Anhaltende Trauerstörung und Komplexe PTBS.","Binge-Eating-Störung, ARFID, Somatische Belastungsstörung und Körperintegritäts-Dysphorie (BIID)."], a:1 },
+    { b:"Block 2", t:"3. Zwangsstörungen · Körperbezogene repetitive Störungen (6B25)", c10:"Trichotillomanie lag unter Impulskontrollstörungen (F63.3); Skin-Picking (Dermatillomanie) hatte keinen eigenen spezifischen Code.", c11:"Körperbezogene repetitive Verhaltensstörungen wie Trichotillomanie und Skin-Picking werden unter 6B25 im Zwangskapitel zusammengeführt.", q:"Wo ordnet die ICD-11 Trichotillomanie und Skin-Picking (Dermatillomanie) ein?", o:["Bei den Somatischen Belastungsstörungen (6C2*).","Bei den Verhaltenssüchten (6C5*) neben der Computerspielstörung.","Im Kapitel der Zwangsstörungen und verwandten Störungen unter 6B25.","Im Kapitel der Persönlichkeitsstörungen (6D11) als eigenständige maladaptive Trait-Domäne."], a:2 },
+
+    // 4. SOMATOFORME STÖRUNGEN (Block 2 — 2 Fragen)
+    { b:"Block 2", t:"4. Somatoforme Störungen · Somatische Belastungsstörung (F45 → 6C20)", c10:"Zentrales Ausschlusskriterium: körperliche Beschwerden müssen «medizinisch unerklärt» (ohne ausreichende organische Ursache) sein.", c11:"6C20 Somatische Belastungsstörung: Wegfall von «medizinisch unerklärt»; Fokus liegt auf übermässiger, anhaltender gedanklicher und verhaltensbezogener Aufmerksamkeit + Schweregrad.", q:"Welcher Paradigmenwechsel erfolgt beim Übergang von F45 zu 6C20?", o:["Körperliche Beschwerden müssen neu durch drei Fachärzte organisch ausgeschlossen worden sein.","Leidensdruck und Beeinträchtigung entfallen zugunsten einer reinen Symptomzählung.","Die Diagnose darf nur gestellt werden, wenn keinerlei somatische Grunderkrankung vorliegt.","«Medizinisch unerklärt» entfällt; entscheidend ist die übermässige Aufmerksamkeit auf Symptome."], a:3 },
+    { b:"Block 2", t:"4. Somatoforme Störungen · Zusammenführung & BIID (6C2*)", c10:"Aufsplitterung in F45.0 Somatisierung, F45.2 Hypochondrie, F45.3 autonome Funktionsstörung und F45.4 Schmerzstörung.", c11:"F45.0, F45.3 und F45.4 gehen weitgehend in 6C20 (mit Schweregrad) auf; Hypochondrie wechselt zu 6B23; NEU im Kapitel: Körperintegritäts-Dysphorie (BIID, 6C21).", q:"Wie wird das frühere Kapitel F45 in der ICD-11 (6C2*) neu geordnet?", o:["F45-Formen gehen in 6C20 auf, Hypochondrie wechselt zu 6B23, BIID (6C21) ist neu.","Alle vier F45-Unterdiagnosen bleiben bestehen und werden um Trichotillomanie ergänzt.","Die somatoforme Schmerzstörung wechselt zu den Demenzen; Hypochondrie bleibt in 6C20.","Somatische Belastungsstörungen werden komplett aus Kapitel 06 in Kapitel 24 verschoben."], a:0 },
+
+    // 5. BELASTUNGSBEZOGENE STÖRUNGEN (Block 3 — 3 Fragen)
+    { b:"Block 3", t:"5. Belastungsbezogene Störungen · Akute Belastungsreaktion (F43.0 → QE84)", c10:"F43.0 Akute Belastungsreaktion ist eine eigenständige psychische Diagnose im Kapitel V (F43).", c11:"Die Akute Belastungsreaktion fällt aus Kapitel 06 (Psychische Störungen) heraus und steht neu als normale Stressreaktion (QE84) in Kapitel 24.", q:"Was geschieht in der ICD-11 mit der Akuten Belastungsreaktion (vormals F43.0)?", o:["Sie verschmilzt mit der Anpassungsstörung zu einer Diagnose mit sechs Monaten Dauer.","Sie entfällt aus Kapitel 06 und steht neu als normale Stressreaktion (QE84) in Kapitel 24.","Sie heisst neu «Akute PTBS» und verlangt ein objektives Katastrophen-Kriterium über zwei Wochen.","Sie bleibt unverändert in Kapitel 06, erhält aber neu einen psychotischen Schweregrad-Specifier."], a:1 },
+    { b:"Block 3", t:"5. Belastungsbezogene Störungen · KPTBS & Trauerstörung (6B40–6B42)", c10:"Nur klassische PTBS (F43.1); keine eigenständige Komplexe PTBS und keine Anhaltende Trauerstörung.", c11:"NEU in 6B4*: Komplexe PTBS (6B41, zusätzlich zur PTBS 6B40 mit 3 Kernclustern) und Anhaltende Trauerstörung (6B42); Traumakriterium subjektiver formuliert.", q:"Welche neuen Diagnosen führt die ICD-11 im Kapitel 6B4* neben der PTBS ein?", o:["Komplexe PTBS ersetzt die einfache PTBS vollständig, und die Anpassungsstörung entfällt.","Nur die Anhaltende Trauerstörung kommt hinzu; Komplexe PTBS bleibt eine Borderline-Unterform.","Komplexe PTBS (6B41) und Anhaltende Trauerstörung (6B42) ergänzen die geschärfte PTBS (6B40).","Die PTBS wird aus Kapitel 06 entfernt und neu bei den Angststörungen unter 6B0* eingeordnet."], a:2 },
+    { b:"Block 3", t:"5. Belastungsbezogene Störungen · Anpassung & Bindung (6B43–6B45)", c10:"F43.2 Anpassungsstörung vergleichsweise breit definiert; Bindungsstörungen lagen im Kindheitskapitel (F94).", c11:"Anpassungsstörung (6B43) bleibt mit geschärften Kriterien (Überbeschäftigung + mangelnde Anpassung); neu im Kapitel 6B4*: reaktive Bindungsstörung & Bindungsstörung mit enthemmtem Verhalten.", q:"Welche weiteren Änderungen betreffen Anpassungs- und Bindungsstörungen in 6B4*?", o:["Die Anpassungsstörung entfällt, und die Trennungsangststörung wechselt aus F9 in 6B4*.","Anpassungsstörungen gelten nur noch bei Kindern gemeinsam mit selektivem Mutismus.","Reaktive und enthemmte Bindungsstörungen wechseln ins Kapitel der Persönlichkeitsstörungen (6D10) als eigener Typ.","Anpassungsstörung bleibt geschärft (6B43); reaktive und enthemmte Bindungsstörungen ziehen aus F94 ein."], a:3 },
+
+    // 6. SUBSTANZGEBRAUCH & SUCHT (Block 3 — 2 Fragen)
+    { b:"Block 3", t:"6. Suchterkrankungen · Abhängigkeitskriterien (F10.2 → 6C4*)", c10:"6 Abhängigkeitskriterien (Craving, Kontrollverlust, Entzug, Toleranz, Vernachlässigung, Weiterkonsum trotz Schaden), davon mindestens 3 erforderlich.", c11:"Vereinfachung auf 3 Kernkriterien (reduzierte Kontrolle, zunehmende Priorität trotz Folgen, physiologische Merkmale), von denen mindestens 2 zutreffen müssen.", q:"Wie verändert sich die Kriterienzahl für eine Substanzabhängigkeit in der ICD-11?", o:["Vereinfachung von 6 Kriterien (≥ 3 nötig) auf 3 Kernkriterien (≥ 2 nötig).","Erweiterung von 6 Kriterien (≥ 3 nötig) auf 9 Kriterien, davon ≥ 5 nötig.","Entzug und Toleranz gelten neu als einziges zwingendes Kriterium.","Die Diagnose Substanzabhängigkeit wird gestrichen und vollständig durch «Schädlicher Gebrauch» ersetzt."], a:0 },
+    { b:"Block 3", t:"6. Suchterkrankungen · Gruppierung, Substanzen & QE1* (6C4*/6C5*)", c10:"F1 umfasst nur psychotrope Substanzen (Pathologisches Spielen lag unter F63); keine Kategorie «Gefährlicher Gebrauch».", c11:"Substanzgebrauch (6C4*) & Verhaltenssüchte (6C5*, u. a. Gaming Disorder) gemeinsam; Substanzliste erweitert; NEU: «Gefährlicher Gebrauch» (QE1*) in Kapitel 24.", q:"Welche Neuerungen gelten in der ICD-11 für Gruppierung, Substanzen und Risikokonsum?", o:["Die Substanzliste wird gekürzt, und Verhaltenssüchte bleiben bei den Impulskontrollstörungen.","Substanz- & Verhaltenssüchte (6C4*/6C5*) gemeinsam, mehr Substanzklassen, neu «Gefährlicher Gebrauch» (QE1*).","Die Gruppierung bleibt wie in ICD-10, jedoch wechselt Gaming Disorder ins Zwangskapitel 6B2*.","Schädlicher Gebrauch wird abgeschafft und darf erst bei gleichzeitigem Vorliegen eines Alkoholentzugsdelirs codiert werden."], a:1 },
+
+    // 7. ESS- UND FÜTTERSTÖRUNGEN (Block 3 — 2 Fragen)
+    { b:"Block 3", t:"7. Ess- & Fütterstörungen · Neue Diagnosen (F50 → 6B8*)", c10:"F50 umfasste v. a. Anorexie und Bulimie; Fütterstörungen lagen separat in F98; kein eigenständiges Binge-Eating und kein ARFID.", c11:"Gemeinsames Kapitel 6B8* Fütter- & Essstörungen (inkl. Fütterstörungen bei Kindern); NEU als eigene Diagnosen: Binge-Eating-Störung (6B82) und ARFID (6B83, ohne Gewichtssorgen).", q:"Welche Strukturänderung und neuen Diagnosen enthält Kapitel 6B8* in der ICD-11?", o:["Binge-Eating war schon in ICD-10 eigenständig; neu sind nur Anorexie-Subtypen.","Fütterstörungen bei Kindern werden aus Kapitel 06 entfernt, und ARFID verlangt neu zwingend starke Gewichts- und Figursorgen.","Fütterstörungen integriert; Binge-Eating-Störung (6B82) und ARFID (6B83, ohne Gewichtssorgen) neu eigenständig.","Bulimia nervosa wird gestrichen und in die Diagnose Binge-Eating-Störung überführt."], a:2 },
+    { b:"Block 3", t:"7. Ess- & Fütterstörungen · Schwellen bei Anorexie & Bulimie (6B80/6B81)", c10:"Anorexie: BMI ≤ 17,5 + endokrine Störung (Amenorrhö); Bulimie: ≥ 2 Essattacken pro Woche über 3 Monate.", c11:"Anorexie (6B80): BMI ≤ 18,5 (oder > 20 % Verlust in 6 Mon.), Amenorrhö-Pflicht entfällt; Bulimie (6B81): Frequenz gesenkt auf ≥ 1×/Woche über 3 Monate (+ klare Essattacken-Definition).", q:"Wie werden die Schwellen für Anorexie (6B80) und Bulimie (6B81) angepasst?", o:["Anorexie sinkt auf BMI ≤ 16,0; bei Bulimie sind neu tägliche Essanfälle über 6 Monate nötig.","Die Amenorrhö bleibt Pflicht bei Anorexie, während die Bulimie-Mindestdauer auf 6 Monate steigt.","Anorexie und Bulimie verlieren ihre numerischen Schwellen komplett und werden nur noch über BMI-Perzentilen getrennt.","Anorexie ab BMI ≤ 18,5 ohne Amenorrhö-Pflicht; Bulimie ab ≥ 1 Essattacke/Woche (3 Mon.)."], a:3 },
+
+    // 8. PERSÖNLICHKEITSSTÖRUNGEN (Block 4 — 2 Fragen)
+    { b:"Block 4", t:"8. Persönlichkeitsstörungen · Dimensionales Modell (F60 → 6D10/6D11)", c10:"Kategoriale Diagnostik einzelner Typen (F60.0–F60.7) nach allgemeinen Kriterien ab spätem Kindesalter/Adoleszenz.", c11:"Dimensionales Modell: allgemeine Kriterien + Schweregrad des Funktionsniveaus (6D10: leicht/mittel/schwer, Dauer ≥ 2 Jahre) + 5 maladaptive Trait-Domänen (6D11.0–.4).", q:"Wie funktioniert die überarbeitete Diagnostik der Persönlichkeitsstörungen in der ICD-11?", o:["Dimensional nach Schweregrad der Funktion (leicht/mittel/schwer, ≥ 2 J.) plus 5 Trait-Domänen.","Kategorial mit neuen Einzeldiagnosen wie «Persönlichkeitsstörung mit negativem Affekt» und «distanzierter Persönlichkeitsstörung».","Das Stabilitätskriterium steigt auf fünf Jahre, alle bisherigen ICD-10-Typen bleiben bestehen.","Persönlichkeitsstörungen werden nur noch binär ohne Schweregrad oder Merkmale beurteilt."], a:0 },
+    { b:"Block 4", t:"8. Persönlichkeitsstörungen · Ausnahme Borderline-Muster (6D11.5)", c10:"Acht spezifische kategoriale Persönlichkeitsstörungen (paranoid, schizoid, dissozial, impulsiv/Borderline, histrionisch, anankastisch, ängstlich, abhängig).", c11:"Alle spezifischen Persönlichkeitsstörungen entfallen als eigene Kategorien — EINZIGE Ausnahme ist der Zusatz-Specifier «Borderline-Muster» (6D11.5).", q:"Welche einzige frühere spezifische Persönlichkeitsstörung bleibt benannt erhalten?", o:["Das Paranoide Muster als Unterkategorie im Schizophrenie-Spektrum.","Das Borderline-Muster (6D11.5) als einziger deskriptiver Zusatz-Specifier.","Das Dissoziale und das Anankastische Muster als zwei verbliebene Kategorien.","Keine einzige — auch das Borderline-Muster wurde ersatzlos aus der ICD-11 gestrichen."], a:1 },
+
+    // 9. SCHIZOPHRENIE & PSYCHOTISCHE STÖRUNGEN (Block 4 — 2 Fragen)
+    { b:"Block 4", t:"9. Schizophrenie · Schneider-Erstrang & Zeitkriterium (F20 → 6A20)", c10:"Starke Gewichtung der Schneider-Erstrangsymptome (1 eindeutiges Symptom aus Gr. 1–4 genügt); Mindestdauer ≥ 1 Monat.", c11:"Zeitkriterium bleibt unverändert bei ≥ 1 Monat; die Sonderrolle der Schneider-Erstrangsymptome wird abgeschwächt (neu immer ≥ 2 von 7 Kernsymptomen erforderlich).", q:"Was bleibt bei Schizophrenie (6A20) gleich, und was ändert sich bei den Symptomen?", o:["Das Zeitkriterium steigt auf sechs Monate; ein einzelnes Erstrangsymptom reicht weiter aus.","Negativsymptome werden gestrichen; die Diagnose stützt sich allein auf akustische Halluzinationen.","Zeitkriterium bleibt ≥ 1 Monat; Sondergewicht der Schneider-Erstrangsymptome wird abgeschwächt.","Die Diagnose Schizophrenie wird in der ICD-11 durch die neu eingeführte induzierte wahnhafte Störung (6A27) abgelöst."], a:2 },
+    { b:"Block 4", t:"9. Schizophrenie · Wegfall Subtypen & Spezifikatoren (6A20/6A22/6A4*)", c10:"Unterteilung in Subtypen (F20.0 paranoid, F20.1 hebephren, F20.2 kataton, F20.3 undifferenziert); F21 Schizotype Störung im F2-Kapitel.", c11:"Alle Schizophrenie-Subtypen entfallen zugunsten von Verlaufs- und Symptomspezifikatoren (z. B. erste vs. multiple Episoden); Katatonie wird eigenständig (6A4*); F21 bleibt als 6A22 im Spektrum.", q:"Was ersetzt die Schizophrenie-Subtypen (F20.0–F20.3), und wohin kommt Katatonie?", o:["Die vier klassischen Subtypen bleiben erhalten und werden um eine hebephren-katatone Mischform ergänzt.","Die Schizotype Störung wechselt zu den Persönlichkeitsstörungen; Katatonie entfällt ganz.","Eine reine Schweregrad-Skala ersetzt die Subtypen ohne Verlaufs- oder Symptomprofil.","Verlaufs- und Symptomspezifikatoren ersetzen die Subtypen; Katatonie wird eigenständig (6A4*)."], a:3 },
+
+    // 10. DEMENZ / NEUROKOGNITIVE STÖRUNGEN (Block 4 — 2 Fragen)
+    { b:"Block 4", t:"10. Demenz / Neurokognitiv · Aufteilung von F0 (6D7*/6D8* & 6E6*)", c10:"Das Kapitel F0 bündelte gemeinsam «Organische, einschliesslich symptomatischer psychischer Störungen» (Demenzen, Delir, organische Syndrome).", c11:"F0 wird aufgeteilt in Neurokognitive Störungen (6D7*/6D8*, inkl. Delir und Demenzen) und Sekundäre («organische») psychische Syndrome (6E6*).", q:"Wie wird das bisherige Kapitel F0 in der ICD-11 neu aufgeteilt?", o:["Neurokognitive Störungen (6D7*/6D8*) und sekundäre psychische Syndrome (6E6*).","Eine einzige Kategorie Neurokognitive Störungen inklusive aller Suchtsyndrome.","Demenzen werden wegen ihrer organischen Ursache aus allen psychischen Kapiteln entfernt.","F0 bleibt unverändert bestehen und nimmt zusätzlich die Akute Belastungsreaktion aus F43 auf."], a:0 },
+    { b:"Block 4", t:"10. Demenz / Neurokognitiv · Zwei Kapitel (Kap. 06 & Kap. 08)", c10:"Demenzen standen primär im Kapitel V (F00–F03) mit Kreuz-Stern-Codierung zur neurologischen Grundkrankheit.", c11:"Demenzen sind neu in ZWEI Kapiteln verortet: Kapitel 06 bildet das psychopathologische Syndrom/die psychische Dysfunktion ab, Kapitel 08 die Erkrankung über Biomarker & Pathophysiologie.", q:"Warum sind Demenzen in der ICD-11 ausdrücklich in zwei Kapiteln verortet?", o:["Kap. 06 erfasst nur Demenzen unter 65 Jahren und Kap. 08 nur Demenzen über 65 Jahren.","Kap. 06 bildet das psychopathologische Syndrom ab, Kap. 08 die Krankheit über Biomarker/Pathophysiologie.","Leichte kognitive Störungen stehen in Kap. 06, schwere Demenzen nur in Kap. 24.","Demenzen gelten nicht mehr als klinische Diagnosen und werden statistisch doppelt gezählt."], a:1 }
   ];
 
   const EXAM_QS = window.ICDDLE_EXAM61 || [];
@@ -1570,8 +1609,8 @@
       labI:0, labH:0, labP:0, labQH:0, labQT:0, labOrd:[], labDoneIds:[],
       // TAB 6: ZEIT, ICD-11, PRÜFUNG
       eSub:"time",
-      ts:{ q:[], i:0, h:0, err:[], ans:false, ch:null },
-      i11Idx:0, i11Ans:{},
+      ts:{ ver:2, q:[], i:0, h:0, err:[], ans:false, ch:null, shuffledOpts:{} },
+      i11Ver:2, i11Idx:0, i11Ans:{}, i11Shuf:{}, i11Ord:[],
       mc:{ cat:"Alle", q:[], i:0, h:0, err:[], ans:false, ch:null }
     };
   }
@@ -5486,8 +5525,8 @@
   function rT6Exam() {
     const sec=document.getElementById("sec-exam");
     sec.innerHTML=`<div class="subtabs">
-      <button id="e-t" class="stab ${S.eSub==="time"?"act":""}">⏱️ Zeitkriterien-Sprint (Alle ${TIME_QS.length})</button>
-      <button id="e-i" class="stab ${S.eSub==="icd11"?"act":""}">🔄 ICD-10 → ICD-11 Wandel (10 Gruppen)</button>
+      <button id="e-t" class="stab ${S.eSub==="time"?"act":""}">⏱️ Zeitkriterien-Sprint (${TIME_QS.length} · Volle Kriterien)</button>
+      <button id="e-i" class="stab ${S.eSub==="icd11"?"act":""}">🔄 ICD-10 → ICD-11 Wandel (${ICD11_CARDS.length} Fragen)</button>
       <button id="e-m" class="stab ${S.eSub==="mc"?"act":""}">🎓 KP1 Prüfungsfragen (${EXAM_QS.length} Fragen)</button>
     </div><div id="eb"></div>`;
     document.getElementById("e-t").onclick=()=>{ S.eSub="time"; saveS(); rT6Exam(); };
@@ -5505,14 +5544,17 @@
         getAllIds: () => allIds,
         onModeChange: (mode) => {
           xpGuard.resetScope("time");
-          const q = mode === "errors" ? shuf(gt.getWrongIds("time", allIds).map(Number)) : shuf(TIME_QS.map((_, i) => i));
-          S.ts = { q, i: 0, h: 0, err: [], ans: false, ch: null, shuffledOpts: {} };
+          const q = mode === "errors" ? shuf(gt.getWrongIds("time", allIds).map(Number).filter(idx => Boolean(TIME_QS[idx]))) : shuf(TIME_QS.map((_, i) => i));
+          S.ts = { ver: 2, q, i: 0, h: 0, err: [], ans: false, ch: null, shuffledOpts: {} };
           saveS(); rTime();
         },
         onReset: () => rstTime()
       });
     }
-    if ((!S.ts.q.length && !isErrMode) || !S.ts.shuffledOpts) { S.ts={q:shuf(TIME_QS.map((_,i)=>i)),i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); }
+    if (S.ts.ver !== 2 || (!S.ts.q.length && !isErrMode) || !S.ts.shuffledOpts || S.ts.q.some(idx => !TIME_QS[idx])) {
+      S.ts = { ver: 2, q: shuf(TIME_QS.map((_, i) => i)), i: 0, h: 0, err: [], ans: false, ch: null, shuffledOpts: {} };
+      saveS();
+    }
     const b=document.getElementById("eb"), t=S.ts, tot=t.q.length;
     const mBar = gt ? `<div style="max-width:760px;margin:0 auto;">${gt.renderBar({ gameId: "time", allIds, allLabel: "Alle Fragen" })}</div>` : "";
     if (t.i>=tot) {
@@ -5522,7 +5564,7 @@
       }
       b.innerHTML=mBar+`<div class="card" style="max-width:520px;margin:0 auto;text-align:center;padding:28px;"><div style="font-size:2.3rem;">⏱️</div><h3 class="bld mt2">Zeitkriterien-Sprint beendet!</h3><p class="tx-sm mut mt2 mb3">Treffer: <strong>${t.h}/${tot}</strong> · Fehler: <strong>${t.err.length}</strong></p>
         <div class="row" style="justify-content:center;">${t.err.length?`<button id="tre" class="btn btn-p">🔁 Nur Fehler (${t.err.length})</button>`:""}<button id="tra" class="btn">↺ Alle ${TIME_QS.length} neu</button></div></div>`;
-      const re=document.getElementById("tre"); if (re) re.onclick=()=>{ xpGuard.resetScope("time"); if (gt) gt.setMode("time", "errors", allIds); S.ts={q:shuf([...new Set(t.err)]),i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); rTime(); };
+      const re=document.getElementById("tre"); if (re) re.onclick=()=>{ xpGuard.resetScope("time"); if (gt) gt.setMode("time", "errors", allIds); S.ts={ver:2,q:shuf([...new Set(t.err)]),i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); rTime(); };
       document.getElementById("tra").onclick=rstTime;
       return;
     }
@@ -5533,16 +5575,27 @@
       saveS();
     }
     const currentOpts = t.shuffledOpts[t.i];
+    const isOk = Boolean(t.ans && currentOpts[t.ch]?.isCorrect);
     b.innerHTML=mBar+`<div class="card" style="max-width:760px;margin:0 auto;">
       ${window.zhawTaskNav({ prevId: "ts-prev", skipId: "ts-skip", shuffleId: "ts-shuf", canPrev: t.i > 0, canSkip: t.i < tot - 1, canShuffle: tot > 1, label: `${t.i+1} / ${tot}` })}
-      <div class="bet mb2"><span class="tx-xs bld mut">Frage ${t.i+1}/${tot} · Tasten 1–4</span></div>
+      <div class="bet mb2">
+        <span class="bdg b-kr">Volle Kriterien · ${q.code || "ICD-10"}</span>
+        <span class="tx-xs bld mut">Frage ${t.i+1}/${tot} · Tasten 1–4</span>
+      </div>
       <div class="pbar mb3"><div class="pfill" style="width:${Math.round(t.i/tot*100)}%"></div></div>
       <h3 class="bld mb3" style="font-size:1.05rem;">${q.q}</h3>
       <div class="g2">${currentOpts.map((opt,oi)=>{
         let cl=""; if (t.ans) cl=opt.isCorrect?"ok":oi===t.ch?"er":"dim";
         return `<button data-to="${oi}" ${t.ans?"disabled":""} class="opt ${cl}"><strong>${oi+1}.</strong> ${opt.text}</button>`;
       }).join("")}</div>
-      ${t.ans?`<div class="bet mt3"><strong class="tx-sm" style="color:${currentOpts[t.ch]?.isCorrect?"var(--ok)":"var(--er)"};">${currentOpts[t.ch]?.isCorrect?"✅ Richtig!":"❌ Nicht ganz!"}</strong><button id="tnx" class="btn btn-p">Weiter →</button></div>`:""}
+      ${t.ans?`
+        <div class="bet mt3" style="background:${isOk?"#ECFDF5":"#EEF2FF"};border:1px solid ${isOk?"#A7F3D0":"#C7D2FE"};padding:12px 14px;border-radius:11px;gap:12px;">
+          <div class="tx-sm" style="flex:1;line-height:1.5;">
+            <strong style="color:${isOk?"var(--ok)":"var(--er)"};">${isOk?"✅ Richtig! ":"❌ Nicht ganz. "}</strong>${q.exp || ""}
+          </div>
+          <button id="tnx" class="btn btn-p">Weiter →</button>
+        </div>
+      `:""}
     </div>`;
     const tsPrev=document.getElementById("ts-prev"); if (tsPrev) tsPrev.onclick=()=>{ if (t.i>0) { t.i--; t.ans=false; t.ch=null; saveS(); rTime(); } };
     const tsSkip=document.getElementById("ts-skip"); if (tsSkip) tsSkip.onclick=()=>{ if (t.i<tot-1) { t.i++; t.ans=false; t.ch=null; saveS(); rTime(); } };
@@ -5572,59 +5625,105 @@
     saveS(); rTime();
   }
   function nextTime() { S.ts.i++; S.ts.ans=false; S.ts.ch=null; saveS(); rTime(); }
-  function rstTime() { xpGuard.resetScope("time"); S.ts={q:shuf(TIME_QS.map((_,i)=>i)),i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); rTime(); }
+  function rstTime() { xpGuard.resetScope("time"); S.ts={ver:2,q:shuf(TIME_QS.map((_,i)=>i)),i:0,h:0,err:[],ans:false,ch:null,shuffledOpts:{}}; saveS(); rTime(); }
 
-  /* WICHTIGER FIX: DIE BEIDEN VERGLEICHSKÄSTCHEN ERST NACH BEANTWORTUNG DES QUICK-CHECKS! */
+  /* WICHTIGER FIX: DIE BEIDEN VERGLEICHSKÄSTCHEN ERST NACH BEANTWORTUNG + ZUFÄLLIGE ANTWORTREIHENFOLGE! */
+  function pickI11(oi) {
+    if (!Array.isArray(S.i11Ord) || S.i11Idx >= S.i11Ord.length) return;
+    const cardIdx = S.i11Ord[S.i11Idx];
+    if (S.i11Ans[cardIdx] !== undefined) return;
+    const opts = S.i11Shuf && S.i11Shuf[cardIdx];
+    if (!opts || !opts[oi]) return;
+    const ok = Boolean(opts[oi].isCorrect);
+    S.i11Ans[cardIdx] = oi;
+    if (window.zhawGameTracker) window.zhawGameTracker.record("i11", String(cardIdx), ok);
+    const firstTry = xpGuard.claim("i11", cardIdx);
+    if (ok) {
+      if (firstTry) {
+        if (window.psychdleAwardXp) window.psychdleAwardXp(15, "ICD-11 Wandel", { correctDelta: 1 });
+        hit(true);
+      } else {
+        suppressFallbackXp();
+      }
+    } else {
+      if (firstTry) hit(false);
+      suppressFallbackXp();
+    }
+    saveS(); rI11();
+  }
+
   function rI11() {
     const gt = window.zhawGameTracker;
     const allIds = ICD11_CARDS.map((_, i) => String(i));
     const isErrMode = gt && gt.getMode("i11") === "errors";
+    if (S.i11Ver !== 2) {
+      S.i11Ver = 2;
+      S.i11Ans = {};
+      S.i11Shuf = {};
+      S.i11Ord = ICD11_CARDS.map((_, i) => i);
+      S.i11Idx = 0;
+      saveS();
+    }
+    if (!S.i11Shuf || typeof S.i11Shuf !== "object") S.i11Shuf = {};
     if (gt) {
       gt.register("i11", {
         getAllIds: () => allIds,
         onModeChange: (mode) => {
+          xpGuard.resetScope("i11");
           if (mode === "errors") {
-            const w = gt.getWrongIds("i11", allIds).map(Number);
+            const w = gt.getWrongIds("i11", allIds).map(Number).filter(idx => Boolean(ICD11_CARDS[idx]));
             S.i11Ord = shuf(w);
-            w.forEach(idx => { delete S.i11Ans[idx]; });
+            w.forEach(idx => { delete S.i11Ans[idx]; delete S.i11Shuf[idx]; });
           } else {
             S.i11Ord = ICD11_CARDS.map((_, i) => i);
           }
           S.i11Idx = 0; saveS(); rI11();
         },
-        onReset: () => { S.i11Ans = {}; S.i11Ord = ICD11_CARDS.map((_, i) => i); S.i11Idx = 0; saveS(); rI11(); }
+        onReset: () => { xpGuard.resetScope("i11"); S.i11Ans = {}; S.i11Shuf = {}; S.i11Ord = ICD11_CARDS.map((_, i) => i); S.i11Idx = 0; saveS(); rI11(); }
       });
     }
-    if (!isErrMode && (!Array.isArray(S.i11Ord) || S.i11Ord.length !== ICD11_CARDS.length)) S.i11Ord = ICD11_CARDS.map((_, i) => i);
+    if (!isErrMode && (!Array.isArray(S.i11Ord) || S.i11Ord.length !== ICD11_CARDS.length || S.i11Ord.some(idx => !ICD11_CARDS[idx]))) {
+      S.i11Ord = ICD11_CARDS.map((_, i) => i);
+    }
     const b=document.getElementById("eb"), tot=S.i11Ord.length;
-    const mBar = gt ? `<div style="max-width:780px;margin:0 auto;">${gt.renderBar({ gameId: "i11", allIds, allLabel: "Alle 10 Gruppen" })}</div>` : "";
+    const mBar = gt ? `<div style="max-width:780px;margin:0 auto;">${gt.renderBar({ gameId: "i11", allIds, allLabel: `Alle ${ICD11_CARDS.length} Fragen` })}</div>` : "";
     if (!tot || S.i11Idx >= tot) {
       b.innerHTML = mBar + (gt ? `<div style="max-width:780px;margin:0 auto;">${gt.renderErrDoneBanner({ gameId: "i11", allIds })}</div>` : "");
       return;
     }
     const cardIdx=S.i11Ord[S.i11Idx], c=ICD11_CARDS[cardIdx], ans=S.i11Ans[cardIdx];
+    if (!S.i11Shuf[cardIdx]) {
+      S.i11Shuf[cardIdx] = shuf(c.o.map((text, oi) => ({ text, isCorrect: oi === c.a })));
+      saveS();
+    }
+    const currentOpts = S.i11Shuf[cardIdx];
+    const isOk = Boolean(ans !== undefined && currentOpts[ans]?.isCorrect);
     const doneCnt = S.i11Ord.filter(idx => S.i11Ans[idx] !== undefined).length;
     b.innerHTML=mBar+`<div class="card" style="max-width:780px;margin:0 auto;">
-      ${window.zhawTaskNav({ prevId: "i11p", skipId: "i11n", shuffleId: "i11sh", canPrev: S.i11Idx > 0, canSkip: S.i11Idx < tot - 1, canShuffle: tot > 1, label: `Gruppe ${S.i11Idx+1} / ${tot}` })}
+      ${window.zhawTaskNav({ prevId: "i11p", skipId: "i11n", shuffleId: "i11sh", canPrev: S.i11Idx > 0, canSkip: S.i11Idx < tot - 1, canShuffle: tot > 1, label: `Frage ${S.i11Idx+1} / ${tot}` })}
       <div class="bet mb3">
-        <span class="bdg b-kr">${doneCnt} / ${tot} beantwortet</span>
+        <span class="bdg b-bi">${c.b || "KP1"}</span>
+        <span class="bdg b-kr">${doneCnt} / ${tot} beantwortet · Tasten 1–4</span>
       </div>
 
-      <h3 class="bld mb3" style="font-size:1.1rem;color:var(--pri);">${c.t}</h3>
+      <h3 class="bld mb3" style="font-size:1.08rem;color:var(--pri);">${c.t}</h3>
 
-      <!-- ZUERST NUR DER QUICK-CHECK -->
+      <!-- ZUERST NUR DER QUICK-CHECK (ANTWORTEN IMMER RANDOMISIERT) -->
       <div style="background:var(--alt);border:1px solid var(--bd);border-radius:12px;padding:14px;">
         <div class="bld tx-sm mb2">Quick-Check: ${c.q}</div>
-        <div class="g2">${c.o.map((o,oi)=>{
-          let cl=""; if (ans!==undefined) cl=oi===c.a?"ok":oi===ans?"er":"dim";
-          return `<button data-io="${oi}" ${ans!==undefined?"disabled":""} class="opt ${cl}">${o}</button>`;
+        <div class="g2">${currentOpts.map((opt,oi)=>{
+          let cl=""; if (ans!==undefined) cl=opt.isCorrect?"ok":oi===ans?"er":"dim";
+          return `<button data-io="${oi}" ${ans!==undefined?"disabled":""} class="opt ${cl}"><strong>${oi+1}.</strong> ${opt.text}</button>`;
         }).join("")}</div>
       </div>
 
       <!-- ERST NACH BEANTWORTUNG: AUSWERTUNG + BEIDE VERGLEICHSKÄSTCHEN -->
       ${ans!==undefined ? `
         <div class="mt3 fade">
-          <div class="bld tx-sm mb2" style="color:${ans===c.a?"var(--ok)":"var(--er)"};">${ans===c.a?"✅ Richtig! Hier die vollständige Gegenüberstellung:":"❌ Nicht ganz – schau dir den direkten Vergleich an:"}</div>
+          <div class="bet mb2" style="gap:10px;">
+            <div class="bld tx-sm" style="color:${isOk?"var(--ok)":"var(--er)"};">${isOk?"✅ Richtig! Hier die vollständige Gegenüberstellung:":"❌ Nicht ganz – schau dir den direkten Vergleich an:"}</div>
+            ${S.i11Idx < tot - 1 ? `<button id="i11nx" class="btn btn-p btn-sm">Weiter →</button>` : ""}
+          </div>
           <div class="g2">
             <div style="background:var(--alt);border:1.5px solid var(--bd);border-radius:11px;padding:12px;"><div class="tx-xs bld mut" style="text-transform:uppercase;">ICD-10</div><p class="tx-sm mt2">${c.c10}</p></div>
             <div style="background:#EEF2FF;border:1.5px solid #C7D2FE;border-radius:11px;padding:12px;"><div class="tx-xs bld" style="color:#3730A3;text-transform:uppercase;">ICD-11 (NEU)</div><p class="tx-sm mt2" style="color:#1E1B4B;">${c.c11}</p></div>
@@ -5635,18 +5734,15 @@
     </div>`;
     document.getElementById("i11p").onclick=()=>{ if (S.i11Idx>0) { S.i11Idx--; saveS(); rI11(); } };
     document.getElementById("i11n").onclick=()=>{ if (S.i11Idx<tot-1) { S.i11Idx++; saveS(); rI11(); } };
+    const i11nx=document.getElementById("i11nx"); if (i11nx) i11nx.onclick=()=>{ if (S.i11Idx<tot-1) { S.i11Idx++; saveS(); rI11(); } };
     const i11sh=document.getElementById("i11sh"); if (i11sh) i11sh.onclick=()=>{
       S.i11Ord = window.zhawShuffleInPlace ? window.zhawShuffleInPlace(S.i11Ord.slice(), cardIdx) : shuf(S.i11Ord);
       S.i11Idx = 0;
+      S.i11Shuf = {};
       if (doneCnt >= tot) S.i11Ord.forEach(idx => { delete S.i11Ans[idx]; });
-      saveS(); rI11(); toast("Gruppen gemischt 🔀");
+      saveS(); rI11(); toast("Fragen gemischt 🔀");
     };
-    b.querySelectorAll("[data-io]").forEach(x=>x.onclick=()=>{
-      const oi=Number(x.dataset.io); S.i11Ans[cardIdx]=oi;
-      if (window.zhawGameTracker) window.zhawGameTracker.record("i11", String(cardIdx), oi === c.a);
-      if (oi===c.a && window.psychdleAwardXp) window.psychdleAwardXp(15, "ICD-11 Wandel", { correctDelta: 1 });
-      hit(oi===c.a); saveS(); rI11();
-    });
+    b.querySelectorAll("[data-io]").forEach(x=>x.onclick=()=>pickI11(Number(x.dataset.io)));
   }
 
   function rMc() {
@@ -6031,6 +6127,11 @@
       if (S.tab==="exam" && S.eSub==="time") {
         if (!S.ts.ans && ["1","2","3","4"].includes(e.key)) pickTime(Number(e.key)-1);
         else if (S.ts.ans && e.key==="Enter") nextTime();
+      }
+      if (S.tab==="exam" && S.eSub==="icd11" && Array.isArray(S.i11Ord) && S.i11Idx < S.i11Ord.length) {
+        const curCardIdx = S.i11Ord[S.i11Idx];
+        if (S.i11Ans[curCardIdx] === undefined && ["1","2","3","4"].includes(e.key)) pickI11(Number(e.key)-1);
+        else if (S.i11Ans[curCardIdx] !== undefined && e.key==="Enter" && S.i11Idx < S.i11Ord.length - 1) { S.i11Idx++; saveS(); rI11(); }
       }
     });
     goTab(S.tab || "mindmap");
