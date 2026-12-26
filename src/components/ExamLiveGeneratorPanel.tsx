@@ -479,6 +479,12 @@ export function ExamLiveGeneratorPanel({
               Oberstes Gebot: Ausschliesslich prüfungsrelevanter Stoff
             </p>
             <p className="mt-1 text-slate-600">{curriculum.examRelevanceSummary}</p>
+            {curriculum.promptGuardrailNote ? (
+              <p className="mt-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-700">
+                <span className="font-semibold text-slate-900">Im Prompt aktiv verankert: </span>
+                {curriculum.promptGuardrailNote}
+              </p>
+            ) : null}
             <p className="mt-3 font-semibold text-slate-900">
               Im NotebookLM-Prompt strikt ausgeschlossen:
             </p>

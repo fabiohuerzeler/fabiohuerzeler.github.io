@@ -265,6 +265,7 @@ export function formatNotebookLmPrompt(params: {
   const lines: string[] = [
     `ZHAW-PRÜFUNGSSIMULATION (STRENG OHNE FREESTYLING): «${curriculum.moduleTitle}» (${curriculum.courseCode}) | ${blockLabel} | Stufe: ${diffSpec.label} | ${total} ${total === 1 ? 'Frage' : 'Fragen'}.`,
     `QUELLEN & VERBOTE: Nur hochgeladene Quellen nutzen (Skript, Grafiken & Tabellen VOR Lehrbuch). VERBOTEN: Literaturhinweise/Autoren/Jahreszahlen, Orga/Prüfungsdaten, Meta-Folien, Nebendetails ohne Fachwert. Sprache: Schweizer Deutsch (IMMER «ss» statt «ß»).`,
+    ...(curriculum.promptGuardrailNote ? [curriculum.promptGuardrailNote] : []),
     `NOTEBOOKLM-LAYOUT: Nutze NUR native Widgets (Single-Choice, Mehrfachauswahl, Offene Frage, 1-Lücken-Text). KEINE Tabellen, KEINE Mehrfach-Lücken! Halte Reihenfolge & Formate wörtlich ein.`,
     getCompactDifficultyDirective(difficulty),
     ``,

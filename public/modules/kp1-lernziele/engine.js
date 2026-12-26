@@ -1,0 +1,1276 @@
+/* ============================================================================
+ * KP1 Lernziele — Gemeinsame UI- & Prüfungs-Engine für ICDdle & AMDPdle
+ * Unterstützt:
+ *  - Übersicht mit Gesamtfragenzahl & % Mastery (Linear Skript 1–6 ODER Störungsbild/E-Lerneinheit)
+ *  - Üben mit Typ A (Single Choice, 5 Optionen), Kprim (4 Aussagen R/F), Dropdown/Zuordnung
+ *  - Exakte Skript-Seitenangabe + direkter Originalquellen-Lookup
+ *  - Geteilter Mastery-Speicherstand zwischen ICDdle & AMDPdle (localStorage)
+ *  - Deep-Link-Anbindung & Level-3 Sub-Tab-Hoisting über psychdle-bridge.js
+ * ============================================================================ */
+(function () {
+  var STORAGE_KEY = "kp1_lernziele_mastery_v1";
+  var PREF_KEY = "kp1_lernziele_prefs_v1";
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function shuffleArray(arr) {
+    var out = arr.slice();
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function getAllQuestions() {
+    var b1 = Array.isArray(window.KP1_LZ_QUESTIONS_B1) ? window.KP1_LZ_QUESTIONS_B1 : [];
+    var b2 = Array.isArray(window.KP1_LZ_QUESTIONS_B2) ? window.KP1_LZ_QUESTIONS_B2 : [];
+    var b3 = Array.isArray(window.KP1_LZ_QUESTIONS_B3) ? window.KP1_LZ_QUESTIONS_B3 : [];
+    var b4 = Array.isArray(window.KP1_LZ_QUESTIONS_B4) ? window.KP1_LZ_QUESTIONS_B4 : [];
+    return [].concat(b1, b2, b3, b4);
+  }
+
+  function loadMastery() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveMastery(map) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  function loadPrefs() {
+    try {
+      var raw = window.localStorage.getItem(PREF_KEY);
+      var parsed = raw ? JSON.parse(raw) : {};
+      return {
+        subTab: parsed.subTab === "practice" ? "practice" : "overview",
+        sortMode: parsed.sortMode === "unit" ? "unit" : "skript",
+        filterGroup: typeof parsed.filterGroup === "string" ? parsed.filterGroup : "all",
+        filterGoal: typeof parsed.filterGoal === "string" ? parsed.filterGoal : "all",
+        filterType: typeof parsed.filterType === "string" ? parsed.filterType : "all",
+        filterStatus: typeof parsed.filterStatus === "string" ? parsed.filterStatus : "all",
+        openGroups: parsed.openGroups && typeof parsed.openGroups === "object" ? parsed.openGroups : { "skript-1": true, "unit-b1a": true },
+        lastQuestionId: typeof parsed.lastQuestionId === "string" ? parsed.lastQuestionId : null,
+        lastQuestionAnswered: Boolean(parsed.lastQuestionAnswered),
+      };
+    } catch (e) {
+      return {
+        subTab: "overview",
+        sortMode: "skript",
+        filterGroup: "all",
+        filterGoal: "all",
+        filterType: "all",
+        filterStatus: "all",
+        openGroups: { "skript-1": true, "unit-b1a": true },
+        lastQuestionId: null,
+        lastQuestionAnswered: false,
+      };
+    }
+  }
+
+  function savePrefs(prefs) {
+    try {
+      window.localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+    } catch (e) {}
+  }
+
+  function typeLabel(t) {
+    if (t === "single") return "Typ A · Single Choice";
+    if (t === "kprim") return "Kprim · 4 Aussagen R/F";
+    if (t === "match") return "Dropdown · Zuordnung";
+    return "Aufgabe";
+  }
+
+  function openOriginalSource(moduleId, question, goal) {
+    var terms = [];
+    if (question && Array.isArray(question.searchTerms)) {
+      terms = question.searchTerms.slice();
+    } else if (goal && goal.title) {
+      terms = [goal.title];
+    }
+    var skriptQuery = question
+      ? "Skript " + question.skriptNum + " " + (terms[0] || "")
+      : goal
+      ? "Skript " + goal.skriptNum + " " + (goal.title || "")
+      : "";
+    var title = question
+      ? question.pageLabel + " · " + (goal ? goal.code : "KP1 Lernziel")
+      : goal
+      ? goal.pageLabel + " · " + goal.code
+      : "KP1 Originalquellen";
+
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(
+          {
+            type: "PSYCHDLE_OPEN_SOURCE",
+            moduleId: moduleId,
+            preferModuleId: "icddle",
+            query: terms[0] || skriptQuery.trim(),
+            terms: terms,
+            title: title,
+          },
+          window.location.origin
+        );
+      }
+    } catch (e) {}
+  }
+
+  function mount(container, opts) {
+    if (!container) return;
+    var catalog = window.KP1_LZ_CATALOG;
+    if (!catalog) {
+      container.innerHTML = '<div class="kp1lz-empty"><h3>Lernziele-Katalog wird geladen…</h3></div>';
+      return;
+    }
+
+    var moduleId = (opts && opts.moduleId) || "icddle";
+    var questions = getAllQuestions();
+    var mastery = loadMastery();
+    var prefs = loadPrefs();
+    var unitMap = {};
+    var goalMap = {};
+    var skriptMap = {};
+    catalog.units.forEach(function (u) { unitMap[u.id] = u; });
+    catalog.goals.forEach(function (g) { goalMap[g.id] = g; });
+    catalog.skripts.forEach(function (s) { skriptMap[s.num] = s; });
+
+    var xpGuard = window.psychdleCreateGuard
+      ? window.psychdleCreateGuard()
+      : { claim: function () { return true; }, resetScope: function () {} };
+
+    // Aktive Übungssitzung (im Speicher)
+    var session = {
+      queue: [],
+      idx: 0,
+      answered: false,
+      resultStatus: null, // 'mastered' | 'partial' | 'learning'
+      points: 0,
+      maxPoints: 1,
+      singleChoice: null,
+      singleOrder: null, // [{ origIdx, text }]
+      kprimSel: {}, // { 0: true/false, ... }
+      matchSel: {}, // { rowIdx: selectedRight }
+      matchRows: null, // [{ origIdx, left, right }]
+      matchOpts: null, // [right1, ...]
+      roundCorrect: 0,
+      roundAttempted: 0,
+      roundErrors: [],
+      finished: false,
+      confirmReset: false,
+    };
+
+    function sortQuestionsLinear(list) {
+      return list.slice().sort(function (a, b) {
+        if (a.skriptNum !== b.skriptNum) return a.skriptNum - b.skriptNum;
+        if (a.pageStart !== b.pageStart) return a.pageStart - b.pageStart;
+        return String(a.id).localeCompare(String(b.id));
+      });
+    }
+
+    function sortQuestionsByUnit(list) {
+      return list.slice().sort(function (a, b) {
+        var ua = unitMap[a.unitId] ? unitMap[a.unitId].order : 99;
+        var ub = unitMap[b.unitId] ? unitMap[b.unitId].order : 99;
+        if (ua !== ub) return ua - ub;
+        if (a.pageStart !== b.pageStart) return a.pageStart - b.pageStart;
+        return String(a.id).localeCompare(String(b.id));
+      });
+    }
+
+    function getStatus(qId) {
+      var rec = mastery[qId];
+      if (!rec) return "open";
+      return rec.status || "open";
+    }
+
+    function getQuestionHistory(qId) {
+      var rec = mastery[qId];
+      if (!rec || !rec.attempts) {
+        return { solved: false, attempts: 0, correctCount: 0, wrongCount: 0, lastResult: null };
+      }
+      var attempts = Number(rec.attempts) || 0;
+      var hasSplit = typeof rec.correctCount === "number" && typeof rec.wrongCount === "number";
+      var correctCount = hasSplit ? rec.correctCount : (rec.status === "mastered" ? attempts : 0);
+      var wrongCount = hasSplit ? rec.wrongCount : (rec.status === "mastered" ? 0 : attempts);
+      var lastResult = rec.lastResult || rec.status || null;
+      return {
+        solved: attempts > 0,
+        attempts: attempts,
+        correctCount: correctCount,
+        wrongCount: wrongCount,
+        lastResult: lastResult,
+      };
+    }
+
+    function computeStats(qList) {
+      var total = qList.length;
+      var mastered = 0;
+      var partial = 0;
+      var learning = 0;
+      for (var i = 0; i < total; i++) {
+        var st = getStatus(qList[i].id);
+        if (st === "mastered") mastered++;
+        else if (st === "partial") partial++;
+        else if (st === "learning") learning++;
+      }
+      var open = total - mastered - partial - learning;
+      var pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      return { total: total, mastered: mastered, partial: partial, learning: learning, open: open, pct: pct };
+    }
+
+    function getFilteredQuestions() {
+      var list = questions.filter(function (q) {
+        if (prefs.filterGoal !== "all" && q.goalId !== prefs.filterGoal) return false;
+        if (prefs.filterGroup !== "all") {
+          if (prefs.sortMode === "skript") {
+            if (String(q.skriptNum) !== String(prefs.filterGroup)) return false;
+          } else {
+            if (q.unitId !== prefs.filterGroup) return false;
+          }
+        }
+        if (prefs.filterType !== "all" && q.type !== prefs.filterType) return false;
+        if (prefs.filterStatus !== "all") {
+          var st = getStatus(q.id);
+          if (prefs.filterStatus === "todo" && st === "mastered") return false;
+          if (prefs.filterStatus === "wrong" && st !== "learning" && st !== "partial") return false;
+          if (prefs.filterStatus === "mastered" && st !== "mastered") return false;
+        }
+        return true;
+      });
+      return prefs.sortMode === "skript" ? sortQuestionsLinear(list) : sortQuestionsByUnit(list);
+    }
+
+    function saveCurrentResumePointer(q, answeredFlag) {
+      if (!q) return;
+      prefs.lastQuestionId = q.id;
+      prefs.lastQuestionAnswered = Boolean(answeredFlag);
+      savePrefs(prefs);
+    }
+
+    function findResumeTargetIndex(queue) {
+      if (!queue || !queue.length) return 0;
+      var targetId = prefs.lastQuestionId;
+      var advanceAfter = Boolean(prefs.lastQuestionAnswered);
+
+      // Fallback für bestehende Nutzende ohne lastQuestionId: zuletzt bearbeitete Frage aus Mastery ermitteln
+      if (!targetId) {
+        var latestTs = 0;
+        var latestId = null;
+        for (var i = 0; i < queue.length; i++) {
+          var rec = mastery[queue[i].id];
+          if (rec && rec.updatedAt && rec.updatedAt > latestTs) {
+            latestTs = rec.updatedAt;
+            latestId = queue[i].id;
+          }
+        }
+        if (latestId) {
+          targetId = latestId;
+          advanceAfter = true;
+        }
+      }
+
+      if (targetId) {
+        for (var j = 0; j < queue.length; j++) {
+          if (queue[j].id === targetId) {
+            if (advanceAfter && j + 1 < queue.length) return j + 1;
+            return j;
+          }
+        }
+      }
+
+      // Falls letzte Frage nicht in dieser Liste ist: erste noch offene Frage anspringen
+      for (var k = 0; k < queue.length; k++) {
+        if (getStatus(queue[k].id) === "open") return k;
+      }
+      return 0;
+    }
+
+    function prepareCurrentQuestionState() {
+      session.answered = false;
+      session.resultStatus = null;
+      session.singleChoice = null;
+      session.singleOrder = null;
+      session.kprimSel = {};
+      session.matchSel = {};
+      session.matchRows = null;
+      session.matchOpts = null;
+
+      var q = session.queue[session.idx];
+      if (!q) return;
+
+      if (prefs.subTab === "practice") {
+        saveCurrentResumePointer(q, false);
+      }
+
+      if (q.type === "single") {
+        session.singleOrder = shuffleArray(
+          q.options.map(function (text, origIdx) {
+            return { origIdx: origIdx, text: text };
+          })
+        );
+      } else if (q.type === "match") {
+        session.matchRows = shuffleArray(
+          q.pairs.map(function (p, origIdx) {
+            return { origIdx: origIdx, left: p.left, right: p.right };
+          })
+        );
+        var rawOpts = Array.isArray(q.options) && q.options.length > 0
+          ? q.options.slice()
+          : q.pairs.map(function (p) { return p.right; });
+        var uniqueOpts = [];
+        var seenOpts = {};
+        for (var oi = 0; oi < rawOpts.length; oi++) {
+          var optVal = String(rawOpts[oi]);
+          if (!seenOpts[optVal]) {
+            seenOpts[optVal] = true;
+            uniqueOpts.push(optVal);
+          }
+        }
+        session.matchOpts = shuffleArray(uniqueOpts);
+      }
+    }
+
+    function rebuildSession(customQueue, startIdx) {
+      xpGuard.resetScope("kp1lz");
+      session.queue = Array.isArray(customQueue) ? customQueue.slice() : getFilteredQuestions();
+      var safeIdx = typeof startIdx === "number" && startIdx >= 0 && startIdx < session.queue.length ? startIdx : 0;
+      session.idx = safeIdx;
+      session.roundCorrect = 0;
+      session.roundAttempted = 0;
+      session.roundErrors = [];
+      session.finished = false;
+      prepareCurrentQuestionState();
+    }
+
+    function syncDeepLink() {
+      try {
+        var activeQ = prefs.subTab === "practice" && session.queue[session.idx] ? session.queue[session.idx] : null;
+        var itemId = activeQ ? activeQ.goalId : (prefs.filterGoal !== "all" ? prefs.filterGoal : null);
+        var qNum = activeQ ? session.idx + 1 : null;
+        window.zhawDeepItemState = {
+          item: itemId,
+          subapp: prefs.sortMode === "unit" ? 2 : 1,
+          q: qNum,
+        };
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(
+            {
+              type: "PSYCHDLE_DEEP_STATE",
+              moduleId: moduleId,
+              item: itemId,
+              subapp: prefs.sortMode === "unit" ? 2 : 1,
+              q: qNum,
+            },
+            window.location.origin
+          );
+        }
+      } catch (e) {}
+    }
+
+    // Deep-Link Restore Hook für psychdle-bridge.js
+    window.zhawOpenDeepItem = function (itemId, subapp) {
+      if (subapp === 2) prefs.sortMode = "unit";
+      else if (subapp === 1) prefs.sortMode = "skript";
+      if (itemId && goalMap[itemId]) {
+        prefs.filterGoal = itemId;
+        prefs.filterGroup = "all";
+        prefs.subTab = "practice";
+        savePrefs(prefs);
+        rebuildSession();
+        render();
+      }
+    };
+
+    function recordOutcome(q, status, points, maxPoints) {
+      var prevHist = getQuestionHistory(q.id);
+      var isCorrect = status === "mastered";
+      mastery[q.id] = {
+        status: status,
+        lastResult: status,
+        points: points,
+        maxPoints: maxPoints,
+        attempts: prevHist.attempts + 1,
+        correctCount: prevHist.correctCount + (isCorrect ? 1 : 0),
+        wrongCount: prevHist.wrongCount + (isCorrect ? 0 : 1),
+        updatedAt: Date.now(),
+      };
+      saveMastery(mastery);
+      saveCurrentResumePointer(q, true);
+
+      session.answered = true;
+      session.resultStatus = status;
+      session.points = points;
+      session.maxPoints = maxPoints;
+      session.roundAttempted++;
+      if (isCorrect) {
+        session.roundCorrect++;
+        if (xpGuard.claim("kp1lz", q.id) && window.psychdleAwardXp) {
+          var xpAmt = q.type === "kprim" ? 25 : q.type === "match" ? 25 : 20;
+          window.psychdleAwardXp(xpAmt, "KP1 Lernziel (" + typeLabel(q.type) + ")", { correctDelta: 1 });
+        }
+      } else {
+        if (session.roundErrors.indexOf(q) === -1) session.roundErrors.push(q);
+        if (window.psychdleSuppressFallbackXp) window.psychdleSuppressFallbackXp();
+      }
+    }
+
+    function startPracticeWithFilter(optsFilter) {
+      if (optsFilter.sortMode) prefs.sortMode = optsFilter.sortMode;
+      prefs.filterGroup = optsFilter.group != null ? optsFilter.group : "all";
+      prefs.filterGoal = optsFilter.goal != null ? optsFilter.goal : "all";
+      prefs.filterType = optsFilter.type != null ? optsFilter.type : "all";
+      prefs.filterStatus = optsFilter.status != null ? optsFilter.status : "all";
+      prefs.subTab = "practice";
+      savePrefs(prefs);
+      rebuildSession();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resumePractice() {
+      prefs.subTab = "practice";
+      var qList = getFilteredQuestions();
+      var hasTargetInCurrent =
+        prefs.lastQuestionId &&
+        qList.some(function (item) { return item.id === prefs.lastQuestionId; });
+
+      // Falls aktueller Filter leer ist oder die letzte Frage ausschliesst, auf alle Fragen in aktueller Sortierung wechseln
+      if (!qList.length || (prefs.lastQuestionId && !hasTargetInCurrent)) {
+        prefs.filterGroup = "all";
+        prefs.filterGoal = "all";
+        prefs.filterType = "all";
+        prefs.filterStatus = "all";
+        qList = getFilteredQuestions();
+      }
+
+      savePrefs(prefs);
+      var targetIdx = findResumeTargetIndex(qList);
+      rebuildSession(qList, targetIdx);
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderOverviewHtml() {
+      var allStats = computeStats(questions);
+      var todoCount = allStats.open + allStats.learning + allStats.partial;
+      var wrongCount = allStats.learning + allStats.partial;
+      var solvedAnyCount = allStats.mastered + wrongCount;
+      var hasResumePoint = Boolean(prefs.lastQuestionId) || solvedAnyCount > 0;
+      var activeGoalsCount = 0;
+      catalog.goals.forEach(function (g) {
+        if (questions.some(function (q) { return q.goalId === g.id; })) activeGoalsCount++;
+      });
+
+      var heroHtml =
+        '<div class="kp1lz-hero">' +
+          '<div class="kp1lz-hero-top">' +
+            '<div>' +
+              '<h2 class="kp1lz-title">KP1 Lernziele-Trainer (Skript 1–6)</h2>' +
+              '<p class="kp1lz-subtitle">Systematische Prüfungsvorbereitung über alle offiziellen ZHAW-Lernziele mit Typ A, Kprim und Dropdown-Zuordnung — inklusive genauer Skript-Seitenangabe bei jeder Aufgabe.</p>' +
+            '</div>' +
+            '<div class="kp1lz-hero-actions">' +
+              '<button type="button" id="kp1lz-resume" class="kp1lz-btn kp1lz-btn-primary"' + (questions.length ? '' : ' disabled') + '>' + (hasResumePoint ? 'Weitermachen' : 'Linear ab Skript 1 starten') + '</button>' +
+              '<button type="button" id="kp1lz-repeat-wrong" class="kp1lz-btn"' + (wrongCount ? '' : ' disabled') + '>Falsch gelöste wiederholen (' + wrongCount + ')</button>' +
+              '<button type="button" id="kp1lz-rst-ask" class="kp1lz-btn kp1lz-btn-reset"' + (questions.length ? '' : ' disabled') + '>Reset &amp; von vorne beginnen</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="kp1lz-metrics">' +
+            '<div>' +
+              '<div class="kp1lz-metric-label">Mastery gesamt</div>' +
+              '<div class="kp1lz-metric-val ' + (allStats.pct === 100 && allStats.total > 0 ? 'ok' : 'accent') + '">' + allStats.pct + ' %</div>' +
+              '<div class="kp1lz-metric-sub">' + allStats.mastered + ' von ' + allStats.total + ' gemeistert</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="kp1lz-metric-label">Aktive Fragen</div>' +
+              '<div class="kp1lz-metric-val">' + allStats.total + '</div>' +
+              '<div class="kp1lz-metric-sub">' + activeGoalsCount + ' von ' + catalog.goals.length + ' Lernzielen aktiv</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="kp1lz-metric-label">Offen / Falsch gelöst</div>' +
+              '<div class="kp1lz-metric-val">' + todoCount + '</div>' +
+              '<div class="kp1lz-metric-sub">' + allStats.open + ' offen · ' + wrongCount + ' falsch / unsicher</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="kp1lz-metric-label">Struktur</div>' +
+              '<div class="kp1lz-metric-val">6 Skripts</div>' +
+              '<div class="kp1lz-metric-sub">13 E-Lerneinheiten · 407 Seiten</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="kp1lz-bar-track"><div class="kp1lz-bar-fill ' + (allStats.pct === 100 && allStats.total > 0 ? 'full' : '') + '" style="width:' + allStats.pct + '%"></div></div>' +
+          (session.confirmReset
+            ? '<div class="kp1lz-confirm-box">' +
+                '<span>Gesamten Lernziele-Fortschritt (ICDdle &amp; AMDPdle gemeinsam) zurücksetzen und ab Skript 1 von vorne beginnen?</span>' +
+                '<div class="kp1lz-hero-actions">' +
+                  '<button type="button" id="kp1lz-rst-cancel" class="kp1lz-btn kp1lz-btn-sm">Abbrechen</button>' +
+                  '<button type="button" id="kp1lz-rst-yes" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-reset">Ja, zurücksetzen &amp; von vorne starten</button>' +
+                '</div>' +
+              '</div>'
+            : '') +
+        '</div>';
+
+      var toolbarHtml =
+        '<div class="kp1lz-toolbar">' +
+          '<div class="kp1lz-seg" role="tablist" aria-label="Sortierung der Lernziele">' +
+            '<button type="button" data-sort="skript" class="kp1lz-seg-btn ' + (prefs.sortMode === "skript" ? "act" : "") + '">Linear nach Skript (1–6)</button>' +
+            '<button type="button" data-sort="unit" class="kp1lz-seg-btn ' + (prefs.sortMode === "unit" ? "act" : "") + '">Nach Störungsbild / E-Lerneinheit</button>' +
+          '</div>' +
+          '<div class="kp1lz-toolbar-right">' +
+            '<button type="button" id="kp1lz-expand-all" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-subtle">Alle aufklappen</button>' +
+            '<button type="button" id="kp1lz-collapse-all" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-subtle">Alle einklappen</button>' +
+          '</div>' +
+        '</div>';
+
+      var groupsHtml = '<div class="kp1lz-groups">';
+
+      if (prefs.sortMode === "skript") {
+        catalog.skripts.forEach(function (sk) {
+          var gKey = "skript-" + sk.num;
+          var goalsInSkript = catalog.goals
+            .filter(function (g) { return g.skriptNum === sk.num; })
+            .sort(function (a, b) { return a.pageStart - b.pageStart; });
+          var qsInSkript = questions.filter(function (q) { return q.skriptNum === sk.num; });
+          var st = computeStats(qsInSkript);
+          var isOpen = Boolean(prefs.openGroups[gKey]);
+
+          groupsHtml += renderGroupCard({
+            gKey: gKey,
+            isOpen: isOpen,
+            metaText: "Block " + sk.block + " · " + sk.pages + " Seiten · " + goalsInSkript.length + " Lernziele",
+            title: sk.title,
+            stats: st,
+            groupFilterId: String(sk.num),
+            goals: goalsInSkript,
+          });
+        });
+      } else {
+        catalog.units.forEach(function (u) {
+          var gKey = "unit-" + u.id;
+          var goalsInUnit = catalog.goals
+            .filter(function (g) { return g.unitId === u.id; })
+            .sort(function (a, b) { return a.pageStart - b.pageStart; });
+          var qsInUnit = questions.filter(function (q) { return q.unitId === u.id; });
+          var st = computeStats(qsInUnit);
+          var isOpen = Boolean(prefs.openGroups[gKey]);
+
+          groupsHtml += renderGroupCard({
+            gKey: gKey,
+            isOpen: isOpen,
+            metaText: u.blockLabel + " · Skript " + u.skriptNum + " (" + u.pageRange + ") · " + u.examScope,
+            title: u.title,
+            stats: st,
+            groupFilterId: u.id,
+            goals: goalsInUnit,
+          });
+        });
+      }
+
+      groupsHtml += '</div>';
+      return heroHtml + toolbarHtml + groupsHtml;
+    }
+
+    function renderGroupCard(cfg) {
+      var st = cfg.stats;
+      var pctClass = st.total === 0 ? "" : st.pct === 100 ? "done" : "ready";
+      var statLabel = st.total > 0 ? st.pct + " % Mastery" : "In Vorbereitung";
+      var cntLabel = st.total > 0 ? st.mastered + " / " + st.total + " Fragen" : "0 Fragen (folgt)";
+
+      var rowsHtml = cfg.goals.map(function (g) {
+        var gQs = questions.filter(function (q) { return q.goalId === g.id; });
+        var gst = computeStats(gQs);
+        var typesPresent = [];
+        if (gQs.some(function (q) { return q.type === "single"; })) typesPresent.push("Typ A");
+        if (gQs.some(function (q) { return q.type === "kprim"; })) typesPresent.push("Kprim");
+        if (gQs.some(function (q) { return q.type === "match"; })) typesPresent.push("Zuordnung");
+
+        var rightHtml = gQs.length > 0
+          ? '<div class="kp1lz-goal-mastery"><strong>' + gst.pct + ' %</strong>' + gst.mastered + '/' + gst.total + ' Fragen</div>' +
+            '<button type="button" data-practice-goal="' + esc(g.id) + '" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-primary">Üben</button>'
+          : '<span class="kp1lz-goal-pending">Folgt in ' + esc(g.plannedPhase) + '</span>';
+
+        return (
+          '<div class="kp1lz-goal-row">' +
+            '<div class="kp1lz-goal-main">' +
+              '<div class="kp1lz-goal-meta">' +
+                '<span class="kp1lz-goal-code">' + esc(g.code) + '</span>' +
+                '<span aria-hidden="true">·</span>' +
+                '<span class="kp1lz-goal-page">' + esc(g.pageLabel) + '</span>' +
+                (typesPresent.length ? '<span aria-hidden="true">·</span><span>' + esc(typesPresent.join(" / ")) + '</span>' : '') +
+              '</div>' +
+              '<h4 class="kp1lz-goal-title">' + esc(g.title) + '</h4>' +
+              '<p class="kp1lz-goal-detail">' + esc(g.detail) + '</p>' +
+            '</div>' +
+            '<div class="kp1lz-goal-actions">' + rightHtml + '</div>' +
+          '</div>'
+        );
+      }).join("");
+
+      return (
+        '<div class="kp1lz-group ' + (cfg.isOpen ? "open" : "") + '" data-gkey="' + esc(cfg.gKey) + '">' +
+          '<div class="kp1lz-group-head" data-toggle-group="' + esc(cfg.gKey) + '">' +
+            '<div class="kp1lz-group-left">' +
+              '<div class="kp1lz-group-meta">' + esc(cfg.metaText) + '</div>' +
+              '<h3 class="kp1lz-group-title">' + esc(cfg.title) + '</h3>' +
+            '</div>' +
+            '<div class="kp1lz-group-right">' +
+              (st.total > 0
+                ? '<button type="button" data-practice-group="' + esc(cfg.groupFilterId) + '" class="kp1lz-btn kp1lz-btn-sm">Abschnitt üben</button>'
+                : '') +
+              '<div class="kp1lz-group-stat">' +
+                '<div class="kp1lz-group-pct ' + pctClass + '">' + statLabel + '</div>' +
+                '<div class="kp1lz-group-cnt">' + cntLabel + '</div>' +
+              '</div>' +
+              '<span class="kp1lz-chev" aria-hidden="true">▾</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="kp1lz-group-body">' + rowsHtml + '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderPracticeHtml() {
+      // Group dropdown options based on sortMode
+      var groupOpts = '<option value="all">' + (prefs.sortMode === "skript" ? "Alle Skripts (1–6)" : "Alle Störungsbilder / Einheiten") + '</option>';
+      if (prefs.sortMode === "skript") {
+        catalog.skripts.forEach(function (sk) {
+          var cnt = questions.filter(function (q) { return q.skriptNum === sk.num; }).length;
+          groupOpts += '<option value="' + sk.num + '"' + (String(prefs.filterGroup) === String(sk.num) ? ' selected' : '') + '>Skript ' + sk.num + ' (' + cnt + ' Fragen)</option>';
+        });
+      } else {
+        catalog.units.forEach(function (u) {
+          var cnt = questions.filter(function (q) { return q.unitId === u.id; }).length;
+          groupOpts += '<option value="' + esc(u.id) + '"' + (prefs.filterGroup === u.id ? ' selected' : '') + '>' + esc(u.short) + ' (' + cnt + ' Fragen)</option>';
+        });
+      }
+
+      var goalOpts = '<option value="all">Alle Lernziele</option>';
+      catalog.goals.forEach(function (g) {
+        var cnt = questions.filter(function (q) { return q.goalId === g.id; }).length;
+        if (cnt === 0 && prefs.filterGoal !== g.id) return;
+        goalOpts += '<option value="' + esc(g.id) + '"' + (prefs.filterGoal === g.id ? ' selected' : '') + '>' + esc(g.code + " · " + g.pageLabel + " (" + cnt + ")") + '</option>';
+      });
+
+      var filterHtml =
+        '<div class="kp1lz-filterbar">' +
+          '<div class="kp1lz-seg" role="tablist" aria-label="Reihenfolge">' +
+            '<button type="button" data-psort="skript" class="kp1lz-seg-btn ' + (prefs.sortMode === "skript" ? "act" : "") + '">Linear (Skript)</button>' +
+            '<button type="button" data-psort="unit" class="kp1lz-seg-btn ' + (prefs.sortMode === "unit" ? "act" : "") + '">Störungsbild</button>' +
+          '</div>' +
+          '<select id="kp1lz-f-group" class="kp1lz-select" aria-label="Skript oder Einheit wählen">' + groupOpts + '</select>' +
+          '<select id="kp1lz-f-goal" class="kp1lz-select" aria-label="Lernziel wählen">' + goalOpts + '</select>' +
+          '<select id="kp1lz-f-type" class="kp1lz-select" aria-label="Fragetyp wählen">' +
+            '<option value="all"' + (prefs.filterType === "all" ? " selected" : "") + '>Alle Fragetypen</option>' +
+            '<option value="single"' + (prefs.filterType === "single" ? " selected" : "") + '>Typ A (Single Choice)</option>' +
+            '<option value="kprim"' + (prefs.filterType === "kprim" ? " selected" : "") + '>Kprim (4 Aussagen R/F)</option>' +
+            '<option value="match"' + (prefs.filterType === "match" ? " selected" : "") + '>Dropdown / Zuordnung</option>' +
+          '</select>' +
+          '<select id="kp1lz-f-status" class="kp1lz-select" aria-label="Status filtern">' +
+            '<option value="all"' + (prefs.filterStatus === "all" ? " selected" : "") + '>Alle Status</option>' +
+            '<option value="wrong"' + (prefs.filterStatus === "wrong" ? " selected" : "") + '>Nur falsch / unsicher gelöste</option>' +
+            '<option value="todo"' + (prefs.filterStatus === "todo" ? " selected" : "") + '>Nur offene &amp; unsichere</option>' +
+            '<option value="mastered"' + (prefs.filterStatus === "mastered" ? " selected" : "") + '>Nur gemeisterte</option>' +
+          '</select>' +
+        '</div>';
+
+      if (!session.queue.length) {
+        return filterHtml +
+          '<div class="kp1lz-empty">' +
+            '<h3>Keine Aufgaben für diesen Filter</h3>' +
+            '<p>Für die gewählte Kombination sind aktuell keine Fragen vorhanden (oder bereits alle gemeistert). Setze den Filter zurück oder wechsle zur Übersicht.</p>' +
+            '<div class="kp1lz-hero-actions" style="justify-content:center;">' +
+              '<button type="button" id="kp1lz-clear-filters" class="kp1lz-btn kp1lz-btn-primary">Alle aktiven Fragen laden</button>' +
+              '<button type="button" id="kp1lz-back-overview" class="kp1lz-btn">Zur Übersicht</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (session.finished || session.idx >= session.queue.length) {
+        var pctRound = session.roundAttempted > 0 ? Math.round((session.roundCorrect / session.roundAttempted) * 100) : 0;
+        var errCount = session.roundErrors.length;
+        return filterHtml +
+          '<div class="kp1lz-empty">' +
+            '<h3>Durchgang abgeschlossen</h3>' +
+            '<p>Du hast <strong>' + session.roundCorrect + ' von ' + session.roundAttempted + '</strong> Fragen vollständig gemeistert (' + pctRound + ' %). Dein Mastery-Fortschritt wurde für ICDdle &amp; AMDPdle gemeinsam gespeichert.</p>' +
+            '<div class="kp1lz-hero-actions" style="justify-content:center;">' +
+              (errCount > 0 ? '<button type="button" id="kp1lz-repeat-err" class="kp1lz-btn kp1lz-btn-primary">Fehlerhafte wiederholen (' + errCount + ')</button>' : '') +
+              '<button type="button" id="kp1lz-restart-round" class="kp1lz-btn">Runde neu starten</button>' +
+              '<button type="button" id="kp1lz-back-overview" class="kp1lz-btn">Zur Lernziel-Übersicht</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      var q = session.queue[session.idx];
+      var goal = goalMap[q.goalId];
+      var unit = unitMap[q.unitId];
+      var total = session.queue.length;
+      var progressPct = Math.round(((session.idx + (session.answered ? 1 : 0)) / total) * 100);
+
+      var navHtml =
+        '<div class="kp1lz-qnav">' +
+          '<div class="kp1lz-qnav-left">' +
+            '<button type="button" id="kp1lz-prev" class="kp1lz-btn kp1lz-btn-sm"' + (session.idx === 0 ? ' disabled' : '') + '>← Zurück</button>' +
+            '<span class="kp1lz-qcounter">Frage ' + (session.idx + 1) + ' / ' + total + '</span>' +
+          '</div>' +
+          '<div class="kp1lz-qnav-right">' +
+            '<button type="button" id="kp1lz-shuffle" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-subtle"' + (total < 2 ? ' disabled' : '') + '>Mischen</button>' +
+            '<button type="button" id="kp1lz-skip" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-subtle"' + (session.idx >= total - 1 ? ' disabled' : '') + '>Überspringen →</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="kp1lz-bar-track" style="margin-top:0;margin-bottom:16px;"><div class="kp1lz-bar-fill" style="width:' + progressPct + '%"></div></div>';
+
+      var sourceStripHtml =
+        '<div class="kp1lz-source-strip">' +
+          '<div class="kp1lz-source-info">' +
+            '<span class="kp1lz-source-page">' + esc(q.pageLabel) + '</span>' +
+            '<span aria-hidden="true">·</span>' +
+            '<span>' + esc(goal ? goal.code : "") + '</span>' +
+            '<span aria-hidden="true">·</span>' +
+            '<span>' + esc(unit ? unit.short : "") + '</span>' +
+            '<span aria-hidden="true">·</span>' +
+            '<span>' + esc(typeLabel(q.type)) + '</span>' +
+          '</div>' +
+          '<button type="button" id="kp1lz-open-source" class="kp1lz-btn kp1lz-btn-sm">Im Skript nachschlagen</button>' +
+        '</div>';
+
+      var hist = getQuestionHistory(q.id);
+      var historyStripHtml = "";
+      if (!hist.solved) {
+        historyStripHtml =
+          '<div class="kp1lz-history-strip is-new">' +
+            '<span class="kp1lz-hist-status is-new">○ Noch nicht gelöst</span>' +
+            '<span aria-hidden="true">·</span>' +
+            '<span>Gelöst: <strong>0×</strong></span>' +
+            '<span aria-hidden="true">·</span>' +
+            '<span>Richtig: <strong>0×</strong></span>' +
+            '<span aria-hidden="true">·</span>' +
+            '<span>Falsch: <strong>0×</strong></span>' +
+          '</div>';
+      } else {
+        var histStatusCls = hist.lastResult === "mastered" ? "is-ok" : hist.lastResult === "partial" ? "is-partial" : "is-err";
+        var histStatusTxt = hist.lastResult === "mastered"
+          ? "✓ Schon gelöst · zuletzt richtig"
+          : hist.lastResult === "partial"
+          ? "◐ Schon gelöst · zuletzt teilweise richtig"
+          : "✕ Schon gelöst · zuletzt falsch";
+        historyStripHtml =
+          '<div class="kp1lz-history-strip ' + histStatusCls + '">' +
+            '<span class="kp1lz-hist-status ' + histStatusCls + '">' + histStatusTxt + '</span>' +
+            '<span aria-hidden="true">·</span>' +
+            '<span>Gelöst: <strong>' + hist.attempts + '×</strong></span>' +
+            '<span aria-hidden="true">·</span>' +
+            '<span class="kp1lz-hist-ok">Richtig: <strong>' + hist.correctCount + '×</strong></span>' +
+            '<span aria-hidden="true">·</span>' +
+            '<span class="kp1lz-hist-err">Falsch: <strong>' + hist.wrongCount + '×</strong></span>' +
+          '</div>';
+      }
+
+      var bodyHtml = "";
+      if (q.type === "single") {
+        bodyHtml = renderSingleBody(q);
+      } else if (q.type === "kprim") {
+        bodyHtml = renderKprimBody(q);
+      } else if (q.type === "match") {
+        bodyHtml = renderMatchBody(q);
+      }
+
+      var feedbackHtml = "";
+      if (session.answered) {
+        var fbClass = session.resultStatus === "mastered" ? "ok" : session.resultStatus === "partial" ? "partial" : "err";
+        var fbTitle = "";
+        if (q.type === "kprim") {
+          if (session.points === 2) fbTitle = "✓ Vollständig richtig (2 / 2 Punkte · Gemeistert)";
+          else if (session.points === 1) fbTitle = "⚠ Teilweise richtig (1 / 2 Punkte · 3 von 4 Aussagen korrekt)";
+          else fbTitle = "✕ Noch unsicher (0 / 2 Punkte · ≤ 2 von 4 Aussagen korrekt)";
+        } else {
+          fbTitle = session.resultStatus === "mastered"
+            ? "✓ Richtig gelöst · Frage gemeistert"
+            : "✕ Noch nicht ganz · Zum Wiederholen vorgemerkt";
+        }
+
+        feedbackHtml =
+          '<div class="kp1lz-feedback ' + fbClass + '">' +
+            '<div class="kp1lz-feedback-head">' +
+              '<span class="kp1lz-feedback-title">' + fbTitle + '</span>' +
+              '<span class="kp1lz-source-page" style="font-size:0.8rem;">Quelle: ' + esc(q.pageLabel) + '</span>' +
+            '</div>' +
+            '<p class="kp1lz-feedback-body">' + esc(q.explanation) + '</p>' +
+            '<div class="kp1lz-action-row" style="margin-top:12px;padding-top:12px;border-top-color:rgba(15,23,42,0.08);">' +
+              '<button type="button" id="kp1lz-open-source-fb" class="kp1lz-btn kp1lz-btn-sm">Originalfolie öffnen</button>' +
+              '<button type="button" id="kp1lz-next" class="kp1lz-btn kp1lz-btn-primary">' + (session.idx < total - 1 ? 'Nächste Frage →' : 'Auswertung anzeigen →') + '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      return filterHtml +
+        '<div class="kp1lz-quiz-card">' +
+          navHtml +
+          sourceStripHtml +
+          historyStripHtml +
+          '<h3 class="kp1lz-qprompt">' + esc(q.prompt) + '</h3>' +
+          bodyHtml +
+          feedbackHtml +
+        '</div>';
+    }
+
+    function renderSingleBody(q) {
+      if (!session.singleOrder) prepareCurrentQuestionState();
+      var letters = ["A", "B", "C", "D", "E", "F"];
+      var html = '<div class="kp1lz-opts">';
+      session.singleOrder.forEach(function (item, viewIdx) {
+        var cls = "kp1lz-opt";
+        var stateLabel = "";
+        if (session.answered) {
+          var isRight = item.origIdx === q.answer;
+          var isChosen = session.singleChoice === viewIdx;
+          if (isRight) {
+            cls += " is-right";
+            stateLabel = "✓ Richtig";
+          } else if (isChosen) {
+            cls += " is-wrong";
+            stateLabel = "✕ Gewählt";
+          }
+        }
+        html +=
+          '<button type="button" class="' + cls + '" data-single-opt="' + viewIdx + '"' + (session.answered ? ' disabled' : '') + '>' +
+            '<span class="kp1lz-opt-key">' + (letters[viewIdx] || (viewIdx + 1)) + '</span>' +
+            '<span>' + esc(item.text) + '</span>' +
+            (stateLabel ? '<span class="kp1lz-opt-state">' + stateLabel + '</span>' : '') +
+          '</button>';
+      });
+      html += '</div>';
+      return html;
+    }
+
+    function renderKprimBody(q) {
+      var ratedCount = 0;
+      q.statements.forEach(function (_, idx) {
+        if (typeof session.kprimSel[idx] === "boolean") ratedCount++;
+      });
+
+      var html = '<div class="kp1lz-kprim-list">';
+      q.statements.forEach(function (st, idx) {
+        var val = session.kprimSel[idx];
+        var rowCls = "kp1lz-kprim-row";
+        if (session.answered) {
+          rowCls += val === st.correct ? " is-ok" : " is-err";
+        }
+        var tCls = "kp1lz-tf-btn";
+        var fCls = "kp1lz-tf-btn";
+        if (!session.answered) {
+          if (val === true) tCls += " sel-true";
+          if (val === false) fCls += " sel-false";
+        } else {
+          if (st.correct === true) tCls += " ans-ok";
+          else if (val === true) tCls += " ans-err";
+          if (st.correct === false) fCls += " ans-ok";
+          else if (val === false) fCls += " ans-err";
+        }
+
+        html +=
+          '<div class="' + rowCls + '">' +
+            '<div class="kp1lz-kprim-top">' +
+              '<div class="kp1lz-kprim-text"><span class="kp1lz-kprim-idx">' + (idx + 1) + '.</span>' + esc(st.text) + '</div>' +
+              '<div class="kp1lz-tf-group" role="group" aria-label="Aussage ' + (idx + 1) + '">' +
+                '<button type="button" class="' + tCls + '" data-kp-idx="' + idx + '" data-kp-val="1"' + (session.answered ? ' disabled' : '') + '>Richtig</button>' +
+                '<button type="button" class="' + fCls + '" data-kp-idx="' + idx + '" data-kp-val="0"' + (session.answered ? ' disabled' : '') + '>Falsch</button>' +
+              '</div>' +
+            '</div>' +
+            (session.answered
+              ? '<div class="kp1lz-kprim-reason"><strong>' + (val === st.correct ? '✓ Korrekt bewertet' : '✕ Soll: ' + (st.correct ? 'Richtig' : 'Falsch')) + ':</strong> ' + esc(st.reason) + '</div>'
+              : '') +
+          '</div>';
+      });
+      html += '</div>';
+
+      if (!session.answered) {
+        html +=
+          '<div class="kp1lz-action-row">' +
+            '<span class="kp1lz-status-hint">' + ratedCount + ' von ' + q.statements.length + ' Aussagen bewertet · ZHAW-Skala: 4/4 = 2 P., 3/4 = 1 P.</span>' +
+            '<button type="button" id="kp1lz-check-kprim" class="kp1lz-btn kp1lz-btn-primary"' + (ratedCount < q.statements.length ? ' disabled' : '') + '>✓ Kprim prüfen</button>' +
+          '</div>';
+      }
+      return html;
+    }
+
+    function renderMatchBody(q) {
+      if (!session.matchRows) prepareCurrentQuestionState();
+      var filled = 0;
+      session.matchRows.forEach(function (r) {
+        if (session.matchSel[r.origIdx]) filled++;
+      });
+
+      var html = '<div class="kp1lz-match-list">';
+      session.matchRows.forEach(function (r) {
+        var cur = session.matchSel[r.origIdx] || "";
+        var rowCls = "kp1lz-match-row";
+        if (session.answered) {
+          rowCls += cur === r.right ? " is-ok" : " is-err";
+        }
+        var optHtml = '<option value="">— Zuordnung wählen —</option>';
+        session.matchOpts.forEach(function (optVal) {
+          optHtml += '<option value="' + esc(optVal) + '"' + (cur === optVal ? ' selected' : '') + '>' + esc(optVal) + '</option>';
+        });
+
+        html +=
+          '<div class="' + rowCls + '">' +
+            '<div class="kp1lz-match-left">' + esc(r.left) + '</div>' +
+            '<div class="kp1lz-match-right">' +
+              '<select class="kp1lz-match-select" data-match-row="' + r.origIdx + '"' + (session.answered ? ' disabled' : '') + '>' + optHtml + '</select>' +
+              (session.answered && cur !== r.right
+                ? '<span class="kp1lz-match-corr">Richtig: ' + esc(r.right) + '</span>'
+                : session.answered
+                ? '<span class="kp1lz-match-corr">✓ Korrekt zugeordnet</span>'
+                : '') +
+            '</div>' +
+          '</div>';
+      });
+      html += '</div>';
+
+      if (!session.answered) {
+        html +=
+          '<div class="kp1lz-action-row">' +
+            '<span class="kp1lz-status-hint">' + filled + ' von ' + session.matchRows.length + ' zugeordnet</span>' +
+            '<button type="button" id="kp1lz-check-match" class="kp1lz-btn kp1lz-btn-primary"' + (filled < session.matchRows.length ? ' disabled' : '') + '>✓ Zuordnung prüfen</button>' +
+          '</div>';
+      }
+      return html;
+    }
+
+    function render() {
+      var allStats = computeStats(questions);
+      // Statische Ansicht-Leiste direkt auf der Seite (bewusst NICHT im Module-Dropdown gehoistet)
+      var subTabsHtml =
+        '<div class="kp1lz-subtabs" role="tablist" aria-label="Lernziele-Ansicht">' +
+          '<div class="kp1lz-subtabs-group">' +
+            '<button type="button" id="kp1lz-tab-ov" role="tab" aria-selected="' + (prefs.subTab === "overview" ? "true" : "false") + '" class="kp1lz-stab ' + (prefs.subTab === "overview" ? "act active" : "") + '">📋 Übersicht</button>' +
+            '<button type="button" id="kp1lz-tab-tr" role="tab" aria-selected="' + (prefs.subTab === "practice" ? "true" : "false") + '" class="kp1lz-stab ' + (prefs.subTab === "practice" ? "act active" : "") + '">✍️ Üben (A-Typ, Kprim &amp; Zuordnung)</button>' +
+          '</div>' +
+          '<div class="kp1lz-subtabs-meta">' +
+            allStats.mastered + ' / ' + allStats.total + ' gemeistert · ' + allStats.pct + ' % Mastery' +
+          '</div>' +
+        '</div>';
+
+      var innerHtml = prefs.subTab === "overview" ? renderOverviewHtml() : renderPracticeHtml();
+      container.innerHTML = '<div class="kp1lz-root">' + subTabsHtml + innerHtml + '</div>';
+      bindEvents();
+      syncDeepLink();
+    }
+
+    function bindEvents() {
+      var ovBtn = container.querySelector("#kp1lz-tab-ov");
+      var trBtn = container.querySelector("#kp1lz-tab-tr");
+      if (ovBtn) ovBtn.onclick = function () {
+        prefs.subTab = "overview";
+        session.confirmReset = false;
+        savePrefs(prefs);
+        render();
+      };
+      if (trBtn) trBtn.onclick = function () {
+        if (!session.queue.length) {
+          resumePractice();
+        } else {
+          prefs.subTab = "practice";
+          savePrefs(prefs);
+          render();
+        }
+      };
+
+      // Overview events
+      var resumeBtn = container.querySelector("#kp1lz-resume");
+      if (resumeBtn) resumeBtn.onclick = function () {
+        resumePractice();
+      };
+
+      var repWrongBtn = container.querySelector("#kp1lz-repeat-wrong");
+      if (repWrongBtn) repWrongBtn.onclick = function () {
+        startPracticeWithFilter({ sortMode: prefs.sortMode, group: "all", goal: "all", type: "all", status: "wrong" });
+      };
+
+      container.querySelectorAll("[data-sort]").forEach(function (btn) {
+        btn.onclick = function () {
+          prefs.sortMode = btn.getAttribute("data-sort") === "unit" ? "unit" : "skript";
+          prefs.filterGroup = "all";
+          savePrefs(prefs);
+          render();
+        };
+      });
+
+      var expAll = container.querySelector("#kp1lz-expand-all");
+      if (expAll) expAll.onclick = function () {
+        if (prefs.sortMode === "skript") {
+          catalog.skripts.forEach(function (s) { prefs.openGroups["skript-" + s.num] = true; });
+        } else {
+          catalog.units.forEach(function (u) { prefs.openGroups["unit-" + u.id] = true; });
+        }
+        savePrefs(prefs);
+        render();
+      };
+
+      var colAll = container.querySelector("#kp1lz-collapse-all");
+      if (colAll) colAll.onclick = function () {
+        prefs.openGroups = {};
+        savePrefs(prefs);
+        render();
+      };
+
+      var rstAsk = container.querySelector("#kp1lz-rst-ask");
+      if (rstAsk) rstAsk.onclick = function () {
+        session.confirmReset = true;
+        render();
+      };
+      var rstCancel = container.querySelector("#kp1lz-rst-cancel");
+      if (rstCancel) rstCancel.onclick = function () {
+        session.confirmReset = false;
+        render();
+      };
+      var rstYes = container.querySelector("#kp1lz-rst-yes");
+      if (rstYes) rstYes.onclick = function () {
+        mastery = {};
+        saveMastery(mastery);
+        session.confirmReset = false;
+        prefs.lastQuestionId = null;
+        prefs.lastQuestionAnswered = false;
+        startPracticeWithFilter({ sortMode: "skript", group: "all", goal: "all", type: "all", status: "all" });
+      };
+
+      container.querySelectorAll("[data-toggle-group]").forEach(function (el) {
+        el.onclick = function (ev) {
+          if (ev.target && ev.target.closest("[data-practice-group]")) return;
+          var key = el.getAttribute("data-toggle-group");
+          prefs.openGroups[key] = !prefs.openGroups[key];
+          savePrefs(prefs);
+          render();
+        };
+      });
+
+      container.querySelectorAll("[data-practice-group]").forEach(function (btn) {
+        btn.onclick = function (ev) {
+          ev.stopPropagation();
+          startPracticeWithFilter({
+            sortMode: prefs.sortMode,
+            group: btn.getAttribute("data-practice-group"),
+            goal: "all",
+            type: "all",
+            status: "all",
+          });
+        };
+      });
+
+      container.querySelectorAll("[data-practice-goal]").forEach(function (btn) {
+        btn.onclick = function () {
+          startPracticeWithFilter({
+            sortMode: prefs.sortMode,
+            group: "all",
+            goal: btn.getAttribute("data-practice-goal"),
+            type: "all",
+            status: "all",
+          });
+        };
+      });
+
+      // Practice filter events
+      container.querySelectorAll("[data-psort]").forEach(function (btn) {
+        btn.onclick = function () {
+          prefs.sortMode = btn.getAttribute("data-psort") === "unit" ? "unit" : "skript";
+          prefs.filterGroup = "all";
+          savePrefs(prefs);
+          rebuildSession();
+          render();
+        };
+      });
+
+      var fGroup = container.querySelector("#kp1lz-f-group");
+      if (fGroup) fGroup.onchange = function () {
+        prefs.filterGroup = fGroup.value;
+        prefs.filterGoal = "all";
+        savePrefs(prefs);
+        rebuildSession();
+        render();
+      };
+
+      var fGoal = container.querySelector("#kp1lz-f-goal");
+      if (fGoal) fGoal.onchange = function () {
+        prefs.filterGoal = fGoal.value;
+        if (prefs.filterGoal !== "all") prefs.filterGroup = "all";
+        savePrefs(prefs);
+        rebuildSession();
+        render();
+      };
+
+      var fType = container.querySelector("#kp1lz-f-type");
+      if (fType) fType.onchange = function () {
+        prefs.filterType = fType.value;
+        savePrefs(prefs);
+        rebuildSession();
+        render();
+      };
+
+      var fStatus = container.querySelector("#kp1lz-f-status");
+      if (fStatus) fStatus.onchange = function () {
+        prefs.filterStatus = fStatus.value;
+        savePrefs(prefs);
+        rebuildSession();
+        render();
+      };
+
+      var clrFlt = container.querySelector("#kp1lz-clear-filters");
+      if (clrFlt) clrFlt.onclick = function () {
+        startPracticeWithFilter({ sortMode: prefs.sortMode, group: "all", goal: "all", type: "all", status: "all" });
+      };
+
+      var backOv = container.querySelector("#kp1lz-back-overview");
+      if (backOv) backOv.onclick = function () {
+        prefs.subTab = "overview";
+        savePrefs(prefs);
+        render();
+      };
+
+      var repErr = container.querySelector("#kp1lz-repeat-err");
+      if (repErr) repErr.onclick = function () {
+        rebuildSession(session.roundErrors);
+        render();
+      };
+
+      var rstRnd = container.querySelector("#kp1lz-restart-round");
+      if (rstRnd) rstRnd.onclick = function () {
+        rebuildSession();
+        render();
+      };
+
+      // Question nav & source lookup
+      var curQ = session.queue[session.idx];
+      var curGoal = curQ ? goalMap[curQ.goalId] : null;
+
+      var openSrc = container.querySelector("#kp1lz-open-source");
+      if (openSrc && curQ) openSrc.onclick = function () { openOriginalSource(moduleId, curQ, curGoal); };
+      var openSrcFb = container.querySelector("#kp1lz-open-source-fb");
+      if (openSrcFb && curQ) openSrcFb.onclick = function () { openOriginalSource(moduleId, curQ, curGoal); };
+
+      var prevBtn = container.querySelector("#kp1lz-prev");
+      if (prevBtn) prevBtn.onclick = function () {
+        if (session.idx > 0) {
+          session.idx--;
+          prepareCurrentQuestionState();
+          render();
+        }
+      };
+
+      var skipBtn = container.querySelector("#kp1lz-skip");
+      if (skipBtn) skipBtn.onclick = function () {
+        if (session.idx < session.queue.length - 1) {
+          session.idx++;
+          prepareCurrentQuestionState();
+          render();
+        }
+      };
+
+      var shufBtn = container.querySelector("#kp1lz-shuffle");
+      if (shufBtn) shufBtn.onclick = function () {
+        session.queue = shuffleArray(session.queue);
+        session.idx = 0;
+        prepareCurrentQuestionState();
+        render();
+      };
+
+      var nextBtn = container.querySelector("#kp1lz-next");
+      if (nextBtn) nextBtn.onclick = function () {
+        if (session.idx < session.queue.length - 1) {
+          session.idx++;
+          prepareCurrentQuestionState();
+        } else {
+          session.finished = true;
+        }
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      // Answer handlers: Typ A
+      if (curQ && curQ.type === "single" && !session.answered) {
+        container.querySelectorAll("[data-single-opt]").forEach(function (btn) {
+          btn.onclick = function () {
+            var viewIdx = Number(btn.getAttribute("data-single-opt"));
+            var picked = session.singleOrder[viewIdx];
+            session.singleChoice = viewIdx;
+            var isOk = Boolean(picked && picked.origIdx === curQ.answer);
+            recordOutcome(curQ, isOk ? "mastered" : "learning", isOk ? 1 : 0, 1);
+            render();
+          };
+        });
+      }
+
+      // Answer handlers: Kprim
+      if (curQ && curQ.type === "kprim" && !session.answered) {
+        container.querySelectorAll("[data-kp-idx]").forEach(function (btn) {
+          btn.onclick = function () {
+            var idx = Number(btn.getAttribute("data-kp-idx"));
+            var val = btn.getAttribute("data-kp-val") === "1";
+            session.kprimSel[idx] = val;
+            render();
+          };
+        });
+        var chkKp = container.querySelector("#kp1lz-check-kprim");
+        if (chkKp) chkKp.onclick = function () {
+          var rightCount = 0;
+          curQ.statements.forEach(function (st, idx) {
+            if (session.kprimSel[idx] === st.correct) rightCount++;
+          });
+          var pts = rightCount === 4 ? 2 : rightCount === 3 ? 1 : 0;
+          var status = pts === 2 ? "mastered" : pts === 1 ? "partial" : "learning";
+          recordOutcome(curQ, status, pts, 2);
+          render();
+        };
+      }
+
+      // Answer handlers: Match / Dropdown
+      if (curQ && curQ.type === "match" && !session.answered) {
+        container.querySelectorAll("[data-match-row]").forEach(function (selEl) {
+          selEl.onchange = function () {
+            var rIdx = Number(selEl.getAttribute("data-match-row"));
+            session.matchSel[rIdx] = selEl.value;
+            render();
+          };
+        });
+        var chkMt = container.querySelector("#kp1lz-check-match");
+        if (chkMt) chkMt.onclick = function () {
+          var rightCount = 0;
+          session.matchRows.forEach(function (r) {
+            if (session.matchSel[r.origIdx] === r.right) rightCount++;
+          });
+          var isOk = rightCount === session.matchRows.length;
+          recordOutcome(curQ, isOk ? "mastered" : "learning", rightCount, session.matchRows.length);
+          render();
+        };
+      }
+    }
+
+    if (prefs.subTab === "practice") {
+      var initList = getFilteredQuestions();
+      var initIdx = findResumeTargetIndex(initList);
+      rebuildSession(initList, initIdx);
+    }
+    render();
+  }
+
+  window.KP1Lernziele = {
+    mount: mount,
+    getAllQuestions: getAllQuestions,
+  };
+})();

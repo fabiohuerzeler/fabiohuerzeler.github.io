@@ -1,7 +1,14 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=30" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=32" data-module="icddle"></script>
+  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=4" />
+  <script src="/modules/kp1-lernziele/catalog.js?v=1"></script>
+  <script src="/modules/kp1-lernziele/questions-block1.js?v=3"></script>
+  <script src="/modules/kp1-lernziele/questions-block2.js?v=3"></script>
+  <script src="/modules/kp1-lernziele/questions-block3.js?v=3"></script>
+  <script src="/modules/kp1-lernziele/questions-block4.js?v=3"></script>
+  <script src="/modules/kp1-lernziele/engine.js?v=5"></script>
   <script src="/modules/icddle/lab60-data.js?v=2"></script>
   <script src="/modules/icddle/exam61-data.js"></script>
   <script src="/modules/icddle/data/icd10-full-f00-f19.js"></script>
@@ -1198,6 +1205,7 @@
         <button data-tab="duel" class="ntab">⚔️ DD-Duell &amp; Freitext</button>
         <button data-tab="lab" class="ntab">🩺 Diagnose</button>
         <button data-tab="exam" class="ntab">⚡ Zeitkriterien, ICD-11 &amp; Prüfung</button>
+        <button data-tab="lernziele" class="ntab">🎯 Lernziele</button>
       </nav>
     </div>
     <div class="banner">
@@ -1215,6 +1223,7 @@
     <section id="sec-duel" class="sec"></section>
     <section id="sec-lab" class="sec"></section>
     <section id="sec-exam" class="sec"></section>
+    <section id="sec-lernziele" class="sec"></section>
   </main>
 
   <footer>ICDdle beta · Interaktiver ICD-10 Diagnosetrainer · KP1 Psychopathologie ZHAW · Speicherstand: <code>icddle_beta_v2_state</code></footer>
@@ -1690,6 +1699,7 @@
     if (t==="duel") rT4Duel();
     if (t==="lab") rT5Lab();
     if (t==="exam") rT6Exam();
+    if (t==="lernziele" && window.KP1Lernziele) window.KP1Lernziele.mount(document.getElementById("sec-lernziele"), { moduleId: "icddle" });
   }
 
   // =========================================================================

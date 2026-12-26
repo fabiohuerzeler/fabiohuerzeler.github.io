@@ -584,8 +584,16 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
         const terms = Array.isArray(data.terms)
           ? data.terms.filter((t: unknown): t is string => typeof t === 'string' && t.trim().length > 0)
           : [];
+        const preferred =
+          typeof data.preferModuleId === 'string' && data.preferModuleId === 'icddle'
+            ? ('icddle' as ModuleId)
+            : null;
+        const targetSourceModule: ModuleId =
+          preferred && getModuleSourceCount(moduleId) === 0 && getModuleSourceCount(preferred) > 0
+            ? preferred
+            : moduleId;
         openSourceLookup({
-          moduleId,
+          moduleId: targetSourceModule,
           query: typeof data.query === 'string' ? data.query : terms[0] ?? '',
           terms,
           title: typeof data.title === 'string' ? data.title : undefined,
@@ -595,7 +603,7 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [moduleId, mod.id, mod.modes, handleModuleStateUpdate, awardDirectXp, openSourceLookup, sendTabToIframe, syncBrowserUrl]);
+  }, [moduleId, mod.id, mod.modes, handleModuleStateUpdate, awardDirectXp, openSourceLookup, getModuleSourceCount, sendTabToIframe, syncBrowserUrl]);
 
   const firstModeId = mod.modes[0]?.id ?? 'mindmap';
   const reviewCount = progress.uncertainCount + progress.repeatCount;
@@ -616,7 +624,7 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
     if (isThisMod && p.item) qs.set('item', p.item);
     if (isThisMod && p.subapp !== null) qs.set('subapp', String(p.subapp));
     if (isThisMod && p.q !== null) qs.set('q', String(p.q));
-    qs.set('v', '64');
+    qs.set('v', '72');
     return `${mod.iframeSrc}?${qs.toString()}`;
   }, [mod.id, mod.iframeSrc, firstModeId, iframeVersion]);
 

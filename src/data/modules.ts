@@ -25,8 +25,8 @@ export const MODULES: ModuleConfig[] = [
     itemLabel: 'Symptome',
     totalCases: 20,
     caseLabel: 'Fallvignetten',
-    modesCount: 5,
-    highlights: ['100 Kernsymptome', '20 Fallvignetten', 'S/F/SF & Prüfung'],
+    modesCount: 6,
+    highlights: ['100 Kernsymptome', '20 Fallvignetten', 'S/F/SF & Lernziele'],
     modes: [
       {
         id: 'mindmap',
@@ -72,6 +72,14 @@ export const MODULES: ModuleConfig[] = [
           '🎓 Original-Quiz E-Lerneinheit 1 (16 Fragen)',
         ],
       },
+      {
+        id: 'lernziele',
+        emoji: '🎯',
+        label: 'Lernziele',
+        description:
+          'Alle offiziellen KP1-Lernziele (Skript 1–6) linear nach Skript oder nach Störungsbild/E-Lerneinheit mit Typ A, Kprim und Dropdown-Zuordnung trainieren.',
+        category: 'lernen',
+      },
     ],
   },
   {
@@ -92,8 +100,8 @@ export const MODULES: ModuleConfig[] = [
     itemLabel: 'Diagnosen',
     totalCases: 61,
     caseLabel: 'Diagnose-Fälle',
-    modesCount: 5,
-    highlights: ['61 ICD-10 Codes', '61 Diagnose-Fälle', 'Zeitkriterien & ICD-11'],
+    modesCount: 6,
+    highlights: ['61 ICD-10 Codes', '61 Diagnose-Fälle', 'Lernziele & ICD-11'],
     modes: [
       {
         id: 'mindmap',
@@ -138,6 +146,14 @@ export const MODULES: ModuleConfig[] = [
           '🔄 ICD-10 → ICD-11 Wandel (10 Gruppen)',
           '🎓 KP1 Prüfungsfragen (61 Fragen)',
         ],
+      },
+      {
+        id: 'lernziele',
+        emoji: '🎯',
+        label: 'Lernziele',
+        description:
+          'Alle offiziellen KP1-Lernziele (Skript 1–6) linear nach Skript oder nach Störungsbild/E-Lerneinheit mit Typ A, Kprim und Dropdown-Zuordnung trainieren.',
+        category: 'lernen',
       },
     ],
   },

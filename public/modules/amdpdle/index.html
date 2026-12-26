@@ -1,7 +1,14 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=30" data-module="amdpdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=32" data-module="amdpdle"></script>
+  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=4" />
+  <script src="/modules/kp1-lernziele/catalog.js?v=1"></script>
+  <script src="/modules/kp1-lernziele/questions-block1.js?v=3"></script>
+  <script src="/modules/kp1-lernziele/questions-block2.js?v=3"></script>
+  <script src="/modules/kp1-lernziele/questions-block3.js?v=3"></script>
+  <script src="/modules/kp1-lernziele/questions-block4.js?v=3"></script>
+  <script src="/modules/kp1-lernziele/engine.js?v=5"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMDPdle beta · Psychischer Befund (KP1 ZHAW)</title>
@@ -310,6 +317,9 @@
         <button data-tab="basics" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
           <span>⚡</span><span>S/F/SF &amp; Grundlagen</span>
         </button>
+        <button data-tab="lernziele" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <span>🎯</span><span>Lernziele</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -321,6 +331,7 @@
     <section id="sec-duel" class="view-sec hidden space-y-5"></section>
     <section id="sec-vignettes" class="view-sec hidden space-y-5"></section>
     <section id="sec-basics" class="view-sec hidden space-y-5"></section>
+    <section id="sec-lernziele" class="view-sec hidden space-y-5"></section>
   </main>
 
   <!-- FOOTER -->
@@ -2457,6 +2468,7 @@
     if (tab === "duel") renderTab3();
     if (tab === "vignettes") renderTab4();
     if (tab === "basics") renderTab5();
+    if (tab === "lernziele" && window.KP1Lernziele) window.KP1Lernziele.mount(document.getElementById("sec-lernziele"), { moduleId: "amdpdle" });
   }
 
   /***************************************************************************
