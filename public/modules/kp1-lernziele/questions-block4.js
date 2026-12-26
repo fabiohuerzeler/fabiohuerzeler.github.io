@@ -53,7 +53,7 @@
       pageLabel: "Skript 5 · S. 14–15",
       type: "match",
       prompt:
-        "Ordnen Sie jedes klinische Muster der passenden spezifischen Persönlichkeitsstörung (F60.0–F60.31, Skript 5 S. 14–15) zu.",
+        "Ordnen Sie jedes klinische Muster der passenden spezifischen Persönlichkeitsstörung (F60.0–F60.6, Skript 5 S. 14–16) zu.",
       pairs: [
         {
           left: "Übermässige Empfindlichkeit gegenüber Rückschlägen, hartnäckiges Nachtragen von Kränkungen und misstrauische Fehldeutung neutraler Handlungen als feindselig.",
@@ -68,8 +68,16 @@
           right: "F60.2 Dissoziale PS",
         },
         {
+          left: "Ausgeprägte Neigung zu unüberlegtem Handeln ohne Rücksicht auf Konsequenzen, geringe Impulskontrolle und heftige Gefühlsausbrüche, jedoch ohne chronische Identitätsdiffusion oder Selbstverletzungen.",
+          right: "F60.30 Emotional-instabile PS, impulsiver Typ",
+        },
+        {
           left: "Unklares Selbstbild, chronisches inneres Leeregefühl, verzweifeltes Vermeiden von Verlassenwerden sowie wiederkehrende Selbstverletzungen in wechselhaften, spannungsreichen Beziehungen.",
           right: "F60.31 Emotional-instabile PS, Borderline-Typ",
+        },
+        {
+          left: "Dauerhafte Anspannung, starke Minderwertigkeitsgefühle und übermässige Empfindlichkeit gegenüber Ablehnung führen zum Rückzug aus neuen Kontakten trotz ausgeprägtem Wunsch nach Zuneigung.",
+          right: "F60.6 Ängstlich-vermeidende PS",
         },
       ],
       options: [
@@ -114,6 +122,10 @@
         {
           left: "Ausgeprägte Züge mehrerer Persönlichkeitsstörungen gleichzeitig, ohne dass eine einzelne Kategorie eindeutig dominiert.",
           right: "F61.0 Kombinierte Persönlichkeitsstörung",
+        },
+        {
+          left: "Tiefgreifendes Muster von Grandiosität, starkem Bedürfnis nach Bewunderung und Mangel an Einfühlungsvermögen, das in der ICD-10 unter der Restkategorie für andere spezifische Typen codiert wird.",
+          right: "F60.8 Sonstige spezifische PS (z. B. narzisstisch)",
         },
       ],
       options: [
@@ -345,6 +357,10 @@
           left: "Aufhebung der Grenze zwischen eigenem Selbst und Umwelt (z. B. Gedankenausbreitung, Gedankeneingebung, Fremdbeeinflussung).",
           right: "Ich-Störungen",
         },
+        {
+          left: "Verminderung oder Verlust normaler psychischer Funktionen wie Antrieb, sprachliche Ausdruckskraft, affektive Schwingungsfähigkeit oder Genussfähigkeit.",
+          right: "Negativsymptomatik",
+        },
       ],
       options: [
         "Psychose (Oberbegriff)",
@@ -367,7 +383,7 @@
       pageLabel: "Skript 5 · S. 31",
       type: "match",
       prompt:
-        "Skript 5 (S. 31) unterteilt die Negativsymptomatik der Schizophrenie in fünf Kernphänomene (zwei Expressivitäts- und drei Erlebensbereiche). Ordnen Sie jedes Beispiel exakt zu.",
+        "Ordnen Sie jedes klinische Beispiel exakt einem der fünf Kernphänomene der Negativsymptomatik bzw. dem abzugrenzenden psychomotorischen Phänomen (Skript 5, S. 31 & 40) zu.",
       pairs: [
         {
           left: "Extrem wortkarge, inhaltsarme Antworten mit verlängerter Antwortlatenz und kaum spontaner Sprachproduktion.",
@@ -388,6 +404,10 @@
         {
           left: "Ausgeprägter Mangel an Eigeninitiative, Zielverfolgung und Ausdauer bei alltäglichen Aufgaben.",
           right: "Avolition (vermindertes Erleben)",
+        },
+        {
+          left: "Ausgeprägte psychomotorische Erstarrung mit fehlender Reaktion auf die Umgebung und aufgehobener Spontanbewegung sowie Sprachlosigkeit bei erhaltenem Bewusstsein.",
+          right: "Katatoner Stupor",
         },
       ],
       options: [
@@ -433,7 +453,7 @@
       pageLabel: "Skript 5 · S. 38–42",
       type: "match",
       prompt:
-        "Ordnen Sie jedes klinische Zustandsbild dem passenden prüfungsrelevanten Schizophrenie-Subtyp nach ICD-10 (F20.0–F20.3, Skript 5 S. 38–41) zu.",
+        "Ordnen Sie jedes klinische Zustandsbild dem passenden Schizophrenie-Subtyp bzw. der verwandten Diagnose nach ICD-10 (F20.0–F21, Skript 5 S. 38–42) zu.",
       pairs: [
         {
           left: "Verfolgungswahn und kommentierende Stimmen dominieren das Bild; Affekt- und Antriebsstörungen stehen deutlich im Hintergrund.",
@@ -450,6 +470,10 @@
         {
           left: "Die allgemeinen Diagnosekriterien von F20 sind erfüllt, aber die Symptomatik passt weder eindeutig in einen einzelnen Subtyp noch überwiegt eine einzelne Kategorie klar.",
           right: "F20.3 Undifferenzierte Schizophrenie",
+        },
+        {
+          left: "Über mindestens zwei Jahre exzentrisches Verhalten, magisches Denken, sozialer Rückzug und gelegentliche illusionäre Verkennungen, ohne dass jemals die vollen Kriterien einer Schizophrenie erfüllt sind.",
+          right: "F21 Schizotype Störung",
         },
       ],
       options: [
@@ -694,7 +718,7 @@
       pageLabel: "Skript 5 · S. 63–65",
       type: "match",
       prompt:
-        "Ordnen Sie jedes klinische Verlaufs- oder Stadienbild der passenden Demenzform bzw. dem passenden Schweregrad (Skript 5, S. 63–65) zu.",
+        "Ordnen Sie jedes klinische Verlaufs- oder Stadienbild der passenden Demenzform, dem Schweregrad bzw. der Differenzialdiagnose (Skript 5, S. 63–65) zu.",
       pairs: [
         {
           left: "Schleichender Beginn mit Kurzzeitgedächtnisstörungen, Wortfindungsproblemen und Schwierigkeiten bei komplexen Aufgaben (z. B. Finanzen), bei noch weitgehend erhaltener Selbstständigkeit.",
@@ -711,6 +735,10 @@
         {
           left: "Akut innerhalb von Stunden bis Tagen einsetzende Desorientiertheit, schwankende Aufmerksamkeit und deutliche Bewusstseinstrübung (z. B. bei Infekt oder Medikamenten).",
           right: "Delir (akuter Verwirrtheitszustand)",
+        },
+        {
+          left: "Rasch aufgetretene, subjektiv stark beklagte Gedächtnis- und Konzentrationsstörungen im Rahmen tiefer Niedergeschlagenheit, häufig mit «Ich weiss es nicht»-Antworten und guter Rückbildung nach Behandlung.",
+          right: "Depressive Pseudodemenz",
         },
       ],
       options: [
@@ -901,6 +929,10 @@
           left: "Anteil der Demenzsyndrome mit potenziell reversibler, behandelbarer Ursache.",
           right: "Bis zu 10 %",
         },
+        {
+          left: "Ungefähre Bevölkerungsprävalenz einer Demenzerkrankung in der sehr hochaltrigen Altersgruppe ab 90 Jahren (massiver Anstieg gegenüber den 80- bis 84-Jährigen).",
+          right: "Etwa 40–50 %",
+        },
       ],
       options: [
         "Mehr als 6 Monate",
@@ -927,7 +959,7 @@
       pageLabel: "Skript 6 · S. 3–5",
       type: "match",
       prompt:
-        "Skript 6 (S. 3–5) stellt zentrale strukturierte diagnostische Interviews nach Zielgruppe und Einsatzbereich vor. Ordnen Sie jedes Verfahren korrekt zu.",
+        "Skript 6 (S. 3–5) stellt zentrale diagnostische Interviews bzw. Befundsysteme nach Zielgruppe und Einsatzbereich vor. Ordnen Sie jedes Verfahren korrekt zu.",
       pairs: [
         {
           left: "Ökonomisches, frei zugängliches (Open-Access) Kurzinterview für die häufigsten psychischen Störungen im Erwachsenenalter.",
@@ -948,6 +980,10 @@
         {
           left: "Etabliertes semistrukturiertes Verfahren für das Schulalter und die Adoleszenz.",
           right: "K-SADS / Kinder-DIPS",
+        },
+        {
+          left: "Standardisiertes Dokumentationssystem im deutschsprachigen Raum zur strukturierten Erfassung des psychopathologischen Befunds (100 psychische und 40 somatische Merkmale).",
+          right: "AMDP-System",
         },
       ],
       options: [
@@ -1059,6 +1095,10 @@
           left: "Doppelverortung in Kapitel 06 (psychopathologisches Syndrom) und Kapitel 08 (Nervensystem / Pathophysiologie).",
           right: "Demenz / Neurokognitive Störungen",
         },
+        {
+          left: "Ausgliederung aus dem Angstkapitel in ein eigenes Kapitel samt Aufnahme von Körperdysmorphie, pathologischem Horten, Trichotillomanie und Dermatillomanie.",
+          right: "Zwangsstörungen",
+        },
       ],
       options: [
         "Depressive Störungen",
@@ -1160,6 +1200,10 @@
         {
           left: "Dysthymia (F34.1) und Zyklothymia (F34.0)",
           right: "Mindestens 2 Jahre",
+        },
+        {
+          left: "Akute Belastungsreaktion (F43.0) — rascher Beginn nach aussergewöhnlicher Belastung und rasches Abklingen",
+          right: "Stunden bis wenige Tage",
         },
       ],
       options: [

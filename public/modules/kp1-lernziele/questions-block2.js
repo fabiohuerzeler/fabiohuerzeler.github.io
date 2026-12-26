@@ -61,6 +61,10 @@
           left: "Vor zwei Jahren eine schwere depressive Phase; aktuell seit zehn Tagen extrem euphorisch, kaum Schlafbedarf und grössenwahnhafte Geschäftspläne.",
           right: "F31 Bipolare affektive Störung",
         },
+        {
+          left: "Erstmalige, seit zwei Wochen bestehende massiv gehobene und gereizte Stimmung mit Rededrang, kaum Schlafbedarf und Selbstüberschätzung, ohne frühere depressive oder gehobene Episoden.",
+          right: "F30 Manische Episode",
+        },
       ],
       options: [
         "F30 Manische Episode",
@@ -385,6 +389,10 @@
           left: "Ausgeprägte depressive Symptomatik tritt zeitgleich mit schizophrenietypischen kommentierenden Stimmen und Verfolgungswahn auf.",
           right: "Schizoaffektive Störung",
         },
+        {
+          left: "Seit dem frühen Erwachsenenalter durchgehend rigider Perfektionismus, übersteigerte Gewissenhaftigkeit und Detailfixierung ohne abgrenzbare depressive Stimmungseinbrüche.",
+          right: "Anankastische Persönlichkeitsstörung",
+        },
       ],
       options: [
         "Organisch bedingte affektive Störung",
@@ -491,7 +499,7 @@
       pageLabel: "Skript 3 · S. 37–38",
       type: "match",
       prompt:
-        "Ordnen Sie jedes klinische Entscheidungskriterium eindeutig der Hypomanie oder der Manie nach ICD-10 (Skript 3, S. 37–38) zu.",
+        "Ordnen Sie jedes klinische Entscheidungskriterium eindeutig der Hypomanie, der Manie oder der Zyklothymia nach ICD-10 (Skript 3, S. 19 & 37–38) zu.",
       pairs: [
         {
           left: "Mindestdauer von vier aufeinanderfolgenden Tagen mit leicht gehobener oder gereizter Stimmung.",
@@ -512,6 +520,10 @@
         {
           left: "Psychotische Symptome wie Grössenwahn oder Halluzinationen können als Begleitmerkmal auftreten.",
           right: "Manie",
+        },
+        {
+          left: "Über mindestens zwei Jahre anhaltende Stimmungsinstabilität mit zahlreichen Phasen leichter Depression und leicht gehobener Stimmung unterhalb voller Episodenschwellen.",
+          right: "Zyklothymia",
         },
       ],
       options: [
@@ -732,7 +744,7 @@
       pageLabel: "Skript 3 · S. 49–58",
       type: "match",
       prompt:
-        "Ordnen Sie jedes klinische Kernmerkmal der passenden Angststörung (bzw. Angstform) aus Skript 3 zu.",
+        "Ordnen Sie jedes klinische Kernmerkmal der passenden Angststörung bzw. der abzugrenzenden Diagnose aus Skript 3 zu.",
       pairs: [
         {
           left: "Über Monate anhaltende, frei flottierende Sorgen um Alltagsthemen mit motorischer Spannung und vegetativer Übererregbarkeit.",
@@ -753,6 +765,10 @@
         {
           left: "Streng auf einzelne Objekte/Situationen (z. B. Spritzen, Spinnen, Höhe) begrenzte Furcht, wegen der Betroffene relativ selten Behandlung aufsuchen.",
           right: "Spezifische Phobie (F40.2)",
+        },
+        {
+          left: "Innerhalb eines Monats nach einer belastenden Lebensveränderung (z. B. Kündigung) treten ängstliche Besorgnis und Überforderung auf, die nach Wegfall des Auslösers zeitlich begrenzt abklingen.",
+          right: "Anpassungsstörung (F43.2)",
         },
       ],
       options: [
@@ -936,6 +952,10 @@
           left: "Angst vor realer Bedrohung bei einem bevorstehenden riskanten Eingriff, proportional zum Anlass und ohne anhaltende Vermeidung.",
           right: "Normale / funktionale Angst",
         },
+        {
+          left: "Nach einem akuten seelischen Konflikt treten plötzliche Erinnerungsausfälle oder Lähmungserscheinungen ohne neurologisches Korrelat auf, während die bewusste Angstwahrnehmung auffallend abgekoppelt bleibt.",
+          right: "Dissoziative Störung",
+        },
       ],
       options: [
         "Psychotische Störung (Wahngewissheit)",
@@ -1028,6 +1048,10 @@
           left: "Anhaltendes, kreisendes Nachdenken über vergangene Fehler im Rahmen einer gedrückten Stimmung ohne neutralisierende Rituale.",
           right: "Depressives Grübeln",
         },
+        {
+          left: "Sich wiederholt und gegen inneren Widerstand aufdrängende, als unsinnig erlebte Vorstellung (z. B. ansteckende Keime an den Händen), die deutliche Anspannung auslöst.",
+          right: "Zwangsgedanke",
+        },
       ],
       options: [
         "Zwangsgedanke",
@@ -1072,7 +1096,7 @@
       pageLabel: "Skript 3 · S. 71",
       type: "match",
       prompt:
-        "Die ICD-11 fasst im eigenständigen Kapitel der Zwangsstörungen und verwandten Störungen neue bzw. neu zugeordnete Diagnosen zusammen (Skript 3, S. 71). Ordnen Sie jedes klinische Bild korrekt zu.",
+        "Ordnen Sie jedes klinische Bild der passenden Diagnose aus dem ICD-11-Zwangsspektrum bzw. der abzugrenzenden somatoformen Diagnose (Skript 3, S. 71 & 80) zu.",
       pairs: [
         {
           left: "Quälende Überzeugung, ein körperliches Merkmal sei entstellt oder hässlich, obwohl es objektiv kaum oder nicht sichtbar ist.",
@@ -1093,6 +1117,10 @@
         {
           left: "Wiederkehrendes Bearbeiten und Aufkratzen der eigenen Haut mit resultierenden Hautläsionen.",
           right: "Dermatillomanie (Skin-Picking-Störung)",
+        },
+        {
+          left: "Über Jahre hinweg multiple, wechselnde körperliche Beschwerden in verschiedenen Organsystemen ohne ausreichenden Organbefund und hartnäckiges Drängen auf medizinische Abklärungen.",
+          right: "Somatisierungsstörung",
         },
       ],
       options: [
@@ -1236,7 +1264,7 @@
       pageLabel: "Skript 3 · S. 79–80",
       type: "match",
       prompt:
-        "Ordnen Sie jedes klinische Patientenbild der passenden somatoformen Diagnose nach ICD-10 (Skript 3, S. 80) zu.",
+        "Ordnen Sie jedes klinische Patientenbild der passenden somatoformen bzw. abzugrenzenden Diagnose nach ICD-10 (Skript 3, S. 79–80) zu.",
       pairs: [
         {
           left: "Seit über zwei Jahren multiple, wechselnde Beschwerden aus verschiedenen Organsystemen (Magen-Darm, Haut, Schmerz) ohne hinreichenden Organbefund und hartnäckige Forderung nach weiteren Untersuchungen.",
@@ -1253,6 +1281,14 @@
         {
           left: "Andauerndes, quälendes Ziehen und Stechen im unteren Rücken ohne ausreichende physiologische Erklärung, in engem Zusammenhang mit emotionalen Konflikten.",
           right: "F45.4 Anhaltende somatoforme Schmerzstörung",
+        },
+        {
+          left: "Nach einer schweren psychischen Belastung verliert eine Patientin plötzlich die Stimme oder entwickelt eine Gangunfähigkeit ohne neurologischen Befund, was als unbewusste Abspaltung von Funktionen verstanden wird.",
+          right: "F44 Dissoziative Störung",
+        },
+        {
+          left: "Eine Patientin manipuliert absichtlich ihre Fieberkurve und injiziert sich verunreinigte Substanzen, um wiederholt die Krankenrolle einzunehmen — ohne äusseren materiellen Vorteil.",
+          right: "F68.1 Artifizielle Störung (Vortäuschen)",
         },
       ],
       options: [
@@ -1395,6 +1431,10 @@
         {
           left: "Obwohl die chronischen Schmerzen stark belasten, führen sie ungewollt zu Schonung, Zuwendung durch Angehörige und Entlastung von beruflichem Druck.",
           right: "Funktionalität des Dysfunktionalen",
+        },
+        {
+          left: "Die Patientin erkennt allmählich an, dass ihre körperlichen Beschwerden real sind, aber wesentlich durch Stress und emotionale Belastungen mitverursacht und aufrechterhalten werden.",
+          right: "Krankheitseinsicht",
         },
       ],
       options: [

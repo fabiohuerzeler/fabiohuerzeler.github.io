@@ -39,7 +39,7 @@
       pageLabel: "Skript 4 · S. 19",
       type: "match",
       prompt:
-        "Skript 4 (S. 19) beschreibt vier psychologische Kernmerkmale einer traumatischen Erfahrung. Ordnen Sie jede Patientenäusserung dem passenden Merkmal zu.",
+        "Ordnen Sie jede Patientenäusserung dem passenden psychologischen Merkmal einer traumatischen Erfahrung (Skript 4, S. 19) bzw. dem abzugrenzenden Konzept zu.",
       pairs: [
         {
           left: "«Es kam aus dem Nichts — eine Sekunde vorher lachten wir noch, und im nächsten Moment lag alles in Trümmern.»",
@@ -56,6 +56,10 @@
         {
           left: "«Seitdem glaube ich nicht mehr daran, dass die Welt grundsätzlich sicher oder gerecht ist.»",
           right: "Infragestellung des eigenen Wertesystems",
+        },
+        {
+          left: "«Seit ich krankgeschrieben bin, kümmert sich meine Familie endlich intensiv um mich und ich muss die überfordernde Arbeit nicht mehr aushalten.»",
+          right: "Sekundärer Krankheitsgewinn",
         },
       ],
       options: [
@@ -158,7 +162,7 @@
       pageLabel: "Skript 4 · S. 20 & 31",
       type: "match",
       prompt:
-        "Ordnen Sie jede Verlaufsschilderung nach einem schweren Unglück dem passenden der vier prototypischen Verläufe (Bonanno, Skript 4 S. 20) zu.",
+        "Ordnen Sie jede Verlaufsschilderung dem passenden prototypischen Traumaverlauf (Bonanno, Skript 4 S. 20) bzw. dem abzugrenzenden Störungsverlauf zu.",
       pairs: [
         {
           left: "In den ersten Tagen stark aufgewühlt, doch über die folgenden Monate hinweg durchwegs stabiles psychisches Funktionsniveau ohne klinisches Syndrom.",
@@ -175,6 +179,10 @@
         {
           left: "Unmittelbar nach dem Ereignis starke Belastungssymptome, die ohne wesentliche Besserung über mehr als zwei Jahre fortbestehen.",
           right: "Chronischer Verlauf",
+        },
+        {
+          left: "Auf eine mehrwöchige Phase tiefer Niedergeschlagenheit folgt abrupt eine Periode mit kaum Schlafbedarf, Ideenflucht und übersteigertem Tatendrang.",
+          right: "Bipolarer Phasenwechsel",
         },
       ],
       options: [
@@ -237,7 +245,7 @@
       pageLabel: "Skript 4 · S. 26",
       type: "match",
       prompt:
-        "Ordnen Sie jede konkrete Patientenschilderung dem entsprechenden Hauptsymptomcluster der PTBS nach ICD-10 (Skript 4, S. 26) zu.",
+        "Ordnen Sie jede konkrete Patientenschilderung dem entsprechenden Hauptsymptomcluster der PTBS nach ICD-10 bzw. dem abzugrenzenden psychotischen Phänomen (Skript 4, S. 26) zu.",
       pairs: [
         {
           left: "Ein Unfallopfer riecht plötzlich Benzin und erlebt mitten im Supermarkt den Aufprall so lebhaft, als passiere er gerade erneut.",
@@ -254,6 +262,10 @@
         {
           left: "Bereits das Zuschlagen einer Autotür lässt die Patientin extrem zusammenzucken; sie scannt permanent den Raum und schläft kaum durch.",
           right: "Vegetative Übererregbarkeit (Hyperarousal)",
+        },
+        {
+          left: "Ein Patient ist überzeugt, dass fremde Mächte gezielt fremde Sätze von aussen direkt in seinen Kopf einspeisen, die nicht von ihm selbst stammen.",
+          right: "Ich-Störung (Gedankeneingebung)",
         },
       ],
       options: [
@@ -276,7 +288,7 @@
       pageLabel: "Skript 4 · S. 26, 32–33",
       type: "match",
       prompt:
-        "Ordnen Sie jedes klinische Szenario der passenden Diagnose nach ICD-10 (F43.0, F43.1, F43.2) zu.",
+        "Ordnen Sie jedes klinische Szenario der passenden Diagnose bzw. klinischen Einordnung nach ICD-10 (Skript 4, S. 26 & 32–33) zu.",
       pairs: [
         {
           left: "Zwei Stunden nach einem schweren Hausbrand wirkt ein Betroffener erst wie betäubt und desorientiert, dann ruhelos; nach 48 Stunden klingen die Symptome weitgehend ab.",
@@ -293,6 +305,10 @@
         {
           left: "Zehn Monate nach dem Verlust des Arbeitsplatzes dauern die ängstlich-depressiven Anpassungssymptome noch an, nachdem der Stressor längst beendet ist.",
           right: "Zeitkriterium von F43.2 überschritten (andere Diagnose prüfen)",
+        },
+        {
+          left: "Seit sechs Wochen bestehen tiefgreifende Freudlosigkeit, massive Antriebslosigkeit, wertlose Selbstvorwürfe, Früherwachen und konkrete Suizidgedanken mit vollständiger Arbeitsunfähigkeit.",
+          right: "F32.2 Schwere depressive Episode",
         },
       ],
       options: [
@@ -545,6 +561,10 @@
           left: "Nach plötzlichem Absetzen des Alkohols treten starkes Zittern, Schweissausbrüche, Übelkeit und innere Unruhe auf.",
           right: "Körperliches Entzugssyndrom",
         },
+        {
+          left: "Wiederholter Alkoholkonsum führt nachweislich zu erhöhten Leberwerten und Konflikten, ohne dass bislang Entzugssymptome, Dosissteigerung oder Kontrollverlust bestehen.",
+          right: "Schädlicher Gebrauch",
+        },
       ],
       options: [
         "Toleranzentwicklung",
@@ -588,6 +608,10 @@
         {
           left: "Am dritten Tag nach Trinkstopp treten zusätzlich Desorientiertheit, Bewusstseinstrübung und optische Halluzinationen («weisse Mäuse») auf.",
           right: "F10.4 Entzugssyndrom mit Delir",
+        },
+        {
+          left: "Während oder unmittelbar nach anhaltend schwerem Alkoholkonsum entwickelt ein Patient bei klarem Bewusstsein lebhafte Verfolgungsideen und beschimpfende Stimmen (Alkoholhalluzinose).",
+          right: "F10.5 Psychotische Störung",
         },
       ],
       options: [
@@ -753,7 +777,7 @@
       pageLabel: "Skript 4 · S. 54",
       type: "match",
       prompt:
-        "Ordnen Sie jedes im Obsan-Indikator (Skript 4, S. 54) definierte Konsummuster dem exakten Schwellenwert für risikoreichen Alkoholkonsum zu.",
+        "Ordnen Sie jedes im Obsan-Kontext (Skript 4, S. 54) beschriebene Konsummuster dem exakt passenden Mengen- bzw. Schwellenwert zu.",
       pairs: [
         {
           left: "Chronisch risikoreicher Konsum bei Männern (durchschnittlich pro Tag)",
@@ -764,12 +788,20 @@
           right: "Über 20 g Reinalkohol pro Tag",
         },
         {
+          left: "Sehr hoher täglicher Konsum (rund acht Standardgläser bzw. ca. zwei Liter Bier pro Tag), der den Männer-Grenzwert um mehr als das Doppelte übersteigt",
+          right: "Über 80 g Reinalkohol pro Tag",
+        },
+        {
           left: "Episodisch risikoreicher Konsum / Rauschtrinken bei Männern (mind. 1×/Monat)",
           right: "Mindestens 5 Standardgläser pro Gelegenheit",
         },
         {
           left: "Episodisch risikoreicher Konsum / Rauschtrinken bei Frauen (mind. 1×/Monat)",
           right: "Mindestens 4 Standardgläser pro Gelegenheit",
+        },
+        {
+          left: "Moderater Anlasskonsum (z. B. zwei kleine Gläser Wein beim Abendessen), der die Rauschtrinken-Schwelle weder bei Frauen noch bei Männern erreicht",
+          right: "Mindestens 2 Standardgläser pro Gelegenheit",
         },
       ],
       options: [
@@ -917,6 +949,10 @@
           left: "Anteil der erwachsenen Bevölkerung mit manifester Abhängigkeit laut Sucht-Survey.",
           right: "Etwa 5–7 %",
         },
+        {
+          left: "Rückfallquote nach intensiver spezifischer psychotherapeutischer Behandlung (deutlich tiefer als nach reiner Entgiftung).",
+          right: "Rund 50 %",
+        },
       ],
       options: [
         "Wernicke-Enzephalopathie",
@@ -1022,6 +1058,10 @@
         {
           left: "21-jährige Patientin, deutliches Untergewicht durch extreme Einschränkung der Essensauswahl wegen Ekel vor Texturen und Angst vor Verschlucken — OHNE Wunsch nach Schlankheit oder Körperschemastörung.",
           right: "ARFID / Vermeidend-restriktive Ernährungsstörung (neu ICD-11: 6B83)",
+        },
+        {
+          left: "45-jähriger Patient mit BMI 34 durch chronisch überkalorische Ernährung und Bewegungsmangel, jedoch OHNE anfallsartigen Kontrollverlust beim Essen und ohne gegensteuernde Massnahmen.",
+          right: "Adipositas (somatische Diagnose)",
         },
       ],
       options: [

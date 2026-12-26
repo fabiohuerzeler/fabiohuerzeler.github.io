@@ -1070,6 +1070,82 @@
       return html;
     }
 
+    var stageSyncRaf = null;
+    var stageSyncTimer = null;
+
+    function syncPracticeStageHeight() {
+      var isVisible = Boolean(
+        container &&
+        container.offsetParent !== null &&
+        !container.classList.contains("hidden")
+      );
+      var isPracticeDesktop = Boolean(
+        isVisible &&
+        prefs.subTab === "practice" &&
+        window.innerWidth >= 768
+      );
+      var stageEl = container ? container.querySelector(".kp1lz-quiz-card, .kp1lz-empty") : null;
+
+      if (!isPracticeDesktop) {
+        if (document.documentElement.hasAttribute("data-kp1lz-practice")) {
+          document.documentElement.removeAttribute("data-kp1lz-practice");
+        }
+        if (stageEl) {
+          stageEl.style.removeProperty("--kp1lz-stage-h");
+        }
+        return;
+      }
+
+      if (document.documentElement.getAttribute("data-kp1lz-practice") !== "1") {
+        document.documentElement.setAttribute("data-kp1lz-practice", "1");
+      }
+
+      if (stageEl) {
+        var rect = stageEl.getBoundingClientRect();
+        var docTop = Math.max(0, Math.round(rect.top + (window.scrollY || 0)));
+        var availH = Math.max(360, Math.floor(window.innerHeight - docTop - 8));
+        var nextVal = availH + "px";
+        if (stageEl.style.getPropertyValue("--kp1lz-stage-h") !== nextVal) {
+          stageEl.style.setProperty("--kp1lz-stage-h", nextVal);
+        }
+        if ((window.scrollY || 0) > 0 && document.documentElement.scrollHeight <= window.innerHeight + 4) {
+          window.scrollTo(0, 0);
+        }
+      }
+    }
+
+    function scheduleSyncStage() {
+      syncPracticeStageHeight();
+      if (stageSyncRaf) window.cancelAnimationFrame(stageSyncRaf);
+      stageSyncRaf = window.requestAnimationFrame(function () {
+        stageSyncRaf = null;
+        syncPracticeStageHeight();
+      });
+      if (stageSyncTimer) window.clearTimeout(stageSyncTimer);
+      stageSyncTimer = window.setTimeout(function () {
+        stageSyncTimer = null;
+        syncPracticeStageHeight();
+      }, 120);
+    }
+
+    container.__kp1lzSyncStage = scheduleSyncStage;
+    if (!container.__kp1lzStageBound) {
+      container.__kp1lzStageBound = true;
+      window.addEventListener("resize", function () {
+        if (typeof container.__kp1lzSyncStage === "function") {
+          container.__kp1lzSyncStage();
+        }
+      });
+      if (typeof MutationObserver !== "undefined") {
+        var visObs = new MutationObserver(function () {
+          if (typeof container.__kp1lzSyncStage === "function") {
+            container.__kp1lzSyncStage();
+          }
+        });
+        visObs.observe(container, { attributes: true, attributeFilter: ["class", "style"] });
+      }
+    }
+
     function render() {
       var allStats = computeStats(questions);
       // Statische Ansicht-Leiste direkt auf der Seite (bewusst NICHT im Module-Dropdown gehoistet)
@@ -1089,6 +1165,7 @@
       container.innerHTML = '<div class="' + rootCls + '">' + subTabsHtml + innerHtml + '</div>';
       bindEvents();
       syncDeepLink();
+      scheduleSyncStage();
     }
 
     function bindEvents() {

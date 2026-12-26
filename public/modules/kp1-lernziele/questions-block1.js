@@ -63,6 +63,10 @@
           left: "Ein Konzept definiert psychische Gesundheit als vollkommenen Zustand innerer Ausgeglichenheit, Selbstverwirklichung und Konfliktfreiheit.",
           right: "Idealnorm",
         },
+        {
+          left: "Eine Abweichung wird anhand messbarer körperlicher Prozesse, etwa neuroendokriner Dysregulation oder veränderter Gehirnstrukturen, definiert.",
+          right: "Biologische Norm",
+        },
       ],
       options: [
         "Statistische Norm",
@@ -291,6 +295,10 @@
           left: "Eine geringe anlagebedingte Belastbarkeit führt erst beim Zusammentreffen mit einem akuten Lebensereignis zur Erkrankung.",
           right: "Vulnerabilitäts-Stress-Modell",
         },
+        {
+          left: "Eine Patientin wird anhand festgelegter Ein- und Ausschlusskriterien eindeutig einer abgrenzbaren diagnostischen Klasse zugeordnet (erfüllt vs. nicht erfüllt).",
+          right: "Kategoriales Klassifikationsmodell",
+        },
       ],
       options: [
         "Kognitives Modell nach Beck",
@@ -453,6 +461,14 @@
           left: "Ein Phänomen wird entpathologisiert, aus dem Psychiatriekapitel herausgelöst und der sexuellen Gesundheit zugeordnet.",
           right: "Geschlechtsinkongruenz",
         },
+        {
+          left: "Bei depressiven Episoden entfallen starre Haupt- und Zusatzsymptomlisten zugunsten dreier Cluster, während das Funktionsniveau den Schweregrad mitbestimmt.",
+          right: "Affektive Störungen",
+        },
+        {
+          left: "Störungen mit aufdringlichen Ritualen und Impulsen werden aus dem Angstkapitel ausgegliedert und bilden gemeinsam mit Körperdysmorphie, Horten und Hair-Pulling ein eigenes Kapitel.",
+          right: "Zwangsspektrumstörungen",
+        },
       ],
       options: [
         "Persönlichkeitsstörungen",
@@ -579,6 +595,14 @@
         {
           left: "Eine Therapie gewinnt zwei zusätzliche Lebensjahre, die jeweils mit dem Lebensqualitätsgewicht 0,75 bewertet werden (1,5 Einheiten).",
           right: "QALY",
+        },
+        {
+          left: "In einer retrospektiven Bevölkerungsbefragung berichten 18 % der Befragten, mindestens einmal im bisherigen Leben eine depressive Episode erlebt zu haben.",
+          right: "Lebenszeitprävalenz",
+        },
+        {
+          left: "Eine Fall-Kontroll-Studie berechnet das Verhältnis der Erkrankungschance bei exponierten Personen zur Erkrankungschance bei nicht exponierten Personen (Wert = 3,2).",
+          right: "Odds Ratio",
         },
       ],
       options: [
@@ -863,6 +887,10 @@
           left: "Angststörungen bilden die häufigste Störungsgruppe insgesamt, wobei Prozentraten je nach Altersbasis verschieden viele Personen bedeuten.",
           right: "Europäische Übersicht (Wittchen et al., 2011)",
         },
+        {
+          left: "Acht psychisch gesunde Pseudopatient:innen simulierten eine einzelne akustische Täuschung, wurden stationär aufgenommen und erhielten trotz unauffälligen Verhaltens die Entlassdiagnose «in Remission».",
+          right: "Rosenhan-Feldstudie (1973)",
+        },
       ],
       options: [
         "Global Burden of Disease (2017)",
@@ -934,7 +962,7 @@
       pageLabel: "Skript 2 · S. 16",
       type: "match",
       prompt:
-        "Ordnen Sie jede konkrete Gesprächshandlung bzw. Beispielfrage derjenigen Phase des Erstgesprächs (Skript 2, S. 16) zu, in die sie typischerweise gehört.",
+        "Ordnen Sie jede konkrete Gesprächshandlung bzw. diagnostische Aktivität der passenden Phase rund um das Erstgespräch (Skript 2, S. 16) zu.",
       pairs: [
         {
           left: "Rahmenbedingungen zu Dauer und Vertraulichkeit benennen und mit «Was führt Sie heute zu mir?» beginnen.",
@@ -956,6 +984,10 @@
           left: "Systematisch nach früheren Behandlungen, Medikamenten, Substanzkonsum und familiären Vorbelastungen fragen.",
           right: "Exploration",
         },
+        {
+          left: "Nach Verabschiedung der Patientin werden erhobene Befunde, offene Differenzialdiagnosen und weitere Abklärungsschritte im interdisziplinären Kollegium reflektiert.",
+          right: "Nachbesprechung im Team",
+        },
       ],
       options: [
         "Eröffnung",
@@ -976,7 +1008,7 @@
       pageLabel: "Skript 2 · S. 20–27",
       type: "match",
       prompt:
-        "Ordnen Sie jede konkrete Information aus einem Erstgespräch dem passenden der fünf Anamnesebereiche aus Skript 2 (S. 20–27) zu.",
+        "Ordnen Sie jede konkrete Information aus einem Erstgespräch dem passenden Anamnese- bzw. Befundbereich aus Skript 2 (S. 20–32) zu.",
       pairs: [
         {
           left: "Patient kommt auf Drängen seiner Partnerin, glaubt selbst an ein «Burnout durch den Chef» und verneint akute Suizidgedanken.",
@@ -997,6 +1029,10 @@
         {
           left: "Lebt allein, arbeitet 80 % in der Logistik, nach Scheidung vor einem Jahr kaum noch Kontakte zu Freunden oder Bekannten.",
           right: "Biographie & aktuelle soziale Situation",
+        },
+        {
+          left: "Im aktuellen Gespräch wirkt die Patientin wach und allseits orientiert, der Gedankengang ist verlangsamt, der Affekt niedergedrückt und schwingungsarm.",
+          right: "Psychopathologischer Befund",
         },
       ],
       options: [
@@ -1145,6 +1181,10 @@
         {
           left: "Der Patient füllt vor dem Termin einen 21-Item-Depressionsfragebogen zur quantitativen Schweregradeinschätzung aus.",
           right: "Methode: Standardisierte Verfahren",
+        },
+        {
+          left: "Die Untersucherin führt das Gespräch ohne vorgegebenen Fragenkatalog und folgt offen den spontanen Schilderungen des Patienten.",
+          right: "Methode: Freie Exploration",
         },
       ],
       options: [
@@ -1325,6 +1365,10 @@
         {
           left: "Klassifikatorische Einordnung als «F32.1 Mittelgradige depressive Episode» nach Prüfung von Dauer und Ausschlusskriterien.",
           right: "Diagnose",
+        },
+        {
+          left: "Bei derselben Patientin bestehen im selben Zeitraum nebeneinander eine eigenständige Panikstörung und eine rezidivierende depressive Störung.",
+          right: "Komorbidität",
         },
       ],
       options: [
@@ -1514,6 +1558,14 @@
           left: "Ein Patient zeigt im gesamten Gespräch kaum mimische Regung und berichtet über tiefes Gefühl der Gefühllosigkeit.",
           right: "Affektstörungen",
         },
+        {
+          left: "Ein Patient verliert im Gespräch wiederholt den Faden, kann drei genannte Begriffe nach fünf Minuten nicht mehr abrufen und wirkt leicht ablenkbar.",
+          right: "Aufmerksamkeits- und Gedächtnisstörungen",
+        },
+        {
+          left: "Eine Patientin wird von aufdringlichen Kontaminationsängsten geplagt und muss sich nach jeder Berührung einer Türklinke wiederholt nach festem Ritual die Hände waschen.",
+          right: "Befürchtungen und Zwänge",
+        },
       ],
       options: [
         "Aufmerksamkeits- und Gedächtnisstörungen",
@@ -1558,6 +1610,10 @@
         {
           left: "Ein Patient fühlt sich morgens wie gelähmt und deutlich niedergeschlagener als am späten Abend.",
           right: "Circadiane Besonderheiten",
+        },
+        {
+          left: "Ein Patient wirkt benommen, reagiert erst auf wiederholtes lautes Ansprechen und kann das Gespräch kaum wach verfolgen.",
+          right: "Bewusstseinsstörungen",
         },
       ],
       options: [
