@@ -2,13 +2,13 @@
 <html lang="de-CH">
 <head>
   <script src="/modules/psychdle-bridge.js?v=32" data-module="icddle"></script>
-  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=5" />
+  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=6" />
   <script src="/modules/kp1-lernziele/catalog.js?v=1"></script>
   <script src="/modules/kp1-lernziele/questions-block1.js?v=4"></script>
   <script src="/modules/kp1-lernziele/questions-block2.js?v=4"></script>
   <script src="/modules/kp1-lernziele/questions-block3.js?v=4"></script>
   <script src="/modules/kp1-lernziele/questions-block4.js?v=4"></script>
-  <script src="/modules/kp1-lernziele/engine.js?v=7"></script>
+  <script src="/modules/kp1-lernziele/engine.js?v=8"></script>
   <script src="/modules/icddle/lab60-data.js?v=2"></script>
   <script src="/modules/icddle/exam61-data.js"></script>
   <script src="/modules/icddle/data/icd10-full-f00-f19.js"></script>
@@ -104,9 +104,9 @@
     .banner { background: #1E293B; border-top: 1px solid #334155; color: #CBD5E1; font-size: 0.72rem; padding: 6px 16px; }
     .banner-in { max-width: 1260px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 
-    main { flex: 1; max-width: min(1260px, 100%); width: 100%; min-width: 0; margin: 0 auto; padding: 18px 16px 36px; overflow-x: hidden; }
+    main { flex: 1; max-width: min(1260px, 100%); width: 100%; min-width: 0; margin: 0 auto; padding: 12px 16px 24px; overflow-x: clip; }
     @media (max-width: 640px) { main { padding: 12px 10px 30px; } }
-    .sec { display: none; animation: fi .18s ease; width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden; }
+    .sec { display: none; animation: fi .18s ease; width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }
     .sec.act { display: block; }
     #t5-body { width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden; }
     @keyframes fi { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }

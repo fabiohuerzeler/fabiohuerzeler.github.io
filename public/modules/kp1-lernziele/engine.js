@@ -836,6 +836,10 @@
       var skipLabel = session.idx < total - 1 ? "Überspringen →" : (nextTarget ? esc(nextTarget.codeLabel) + " →" : "Überspringen →");
       var skipTitle = nextTarget ? (' title="Zur ersten Frage von ' + esc(nextTarget.fullLabel) + '"') : "";
 
+      var nextBtnLabel = session.idx < total - 1
+        ? 'Nächste Frage →'
+        : (nextTarget ? ('Weiter zu ' + esc(nextTarget.codeLabel) + ' →') : 'Auswertung anzeigen →');
+
       var navHtml =
         '<div class="kp1lz-qnav">' +
           '<div class="kp1lz-qnav-left">' +
@@ -843,65 +847,55 @@
             '<span class="kp1lz-qcounter">Frage ' + (session.idx + 1) + ' / ' + total + '</span>' +
           '</div>' +
           '<div class="kp1lz-qnav-right">' +
+            '<button type="button" id="kp1lz-open-source" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-subtle">Im Skript nachschlagen</button>' +
             '<button type="button" id="kp1lz-shuffle" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-subtle"' + (total < 2 ? ' disabled' : '') + '>Mischen</button>' +
-            '<button type="button" id="kp1lz-skip" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-subtle"' + (skipDisabled ? ' disabled' : '') + skipTitle + '>' + skipLabel + '</button>' +
+            (session.answered
+              ? '<button type="button" id="kp1lz-next-top" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-primary">' + nextBtnLabel + '</button>'
+              : '<button type="button" id="kp1lz-skip" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-subtle"' + (skipDisabled ? ' disabled' : '') + skipTitle + '>' + skipLabel + '</button>') +
           '</div>' +
         '</div>' +
-        '<div class="kp1lz-bar-track" style="margin-top:0;margin-bottom:16px;"><div class="kp1lz-bar-fill" style="width:' + progressPct + '%"></div></div>';
+        '<div class="kp1lz-bar-track kp1lz-bar-slim"><div class="kp1lz-bar-fill" style="width:' + progressPct + '%"></div></div>';
 
-      var goalHeadingHtml = goal
-        ? '<div class="kp1lz-source-goal">' +
-            '<span class="kp1lz-source-goal-code">Lernziel (' + esc(goal.code) + '):</span> ' +
-            '<span class="kp1lz-source-goal-title">' + esc(goal.title) + '</span>' +
-          '</div>'
-        : '';
+      var hist = getQuestionHistory(q.id);
+      var histStatusCls = !hist.solved
+        ? "is-new"
+        : hist.lastResult === "mastered"
+        ? "is-ok"
+        : hist.lastResult === "partial"
+        ? "is-partial"
+        : "is-err";
+      var histStatusTxt = !hist.solved
+        ? "○ Noch nicht gelöst"
+        : hist.lastResult === "mastered"
+        ? "✓ Schon gelöst · zuletzt richtig"
+        : hist.lastResult === "partial"
+        ? "◐ Schon gelöst · zuletzt teilweise richtig"
+        : "✕ Schon gelöst · zuletzt falsch";
+
+      var historyInlineHtml =
+        '<div class="kp1lz-history-inline ' + histStatusCls + '">' +
+          '<span class="kp1lz-hist-status ' + histStatusCls + '">' + histStatusTxt + '</span>' +
+          '<span aria-hidden="true">·</span>' +
+          '<span>Gelöst: <strong>' + hist.attempts + '×</strong></span>' +
+          '<span aria-hidden="true">·</span>' +
+          '<span class="kp1lz-hist-ok">Richtig: <strong>' + hist.correctCount + '×</strong></span>' +
+          '<span aria-hidden="true">·</span>' +
+          '<span class="kp1lz-hist-err">Falsch: <strong>' + hist.wrongCount + '×</strong></span>' +
+        '</div>';
 
       var sourceStripHtml =
         '<div class="kp1lz-source-strip">' +
           '<div class="kp1lz-source-main">' +
-            '<div class="kp1lz-source-info">' +
-              '<span class="kp1lz-source-page">' + esc(q.pageLabel) + '</span>' +
-              '<span aria-hidden="true">·</span>' +
-              '<span>' + esc(unit ? unit.short : "") + '</span>' +
-              '<span aria-hidden="true">·</span>' +
-              '<span>' + esc(typeLabel(q.type)) + '</span>' +
-            '</div>' +
-            goalHeadingHtml +
+            (goal
+              ? '<span class="kp1lz-source-goal-code">' + esc(goal.code) + ':</span> <span class="kp1lz-source-goal-title">' + esc(goal.title) + '</span>'
+              : '') +
+            '<span class="kp1lz-source-sep" aria-hidden="true">·</span>' +
+            '<span class="kp1lz-source-page">' + esc(q.pageLabel) + '</span>' +
+            '<span class="kp1lz-source-sep" aria-hidden="true">·</span>' +
+            '<span class="kp1lz-source-meta">' + esc(unit ? unit.short : "") + ' · ' + esc(typeLabel(q.type)) + '</span>' +
           '</div>' +
-          '<button type="button" id="kp1lz-open-source" class="kp1lz-btn kp1lz-btn-sm">Im Skript nachschlagen</button>' +
+          historyInlineHtml +
         '</div>';
-
-      var hist = getQuestionHistory(q.id);
-      var historyStripHtml = "";
-      if (!hist.solved) {
-        historyStripHtml =
-          '<div class="kp1lz-history-strip is-new">' +
-            '<span class="kp1lz-hist-status is-new">○ Noch nicht gelöst</span>' +
-            '<span aria-hidden="true">·</span>' +
-            '<span>Gelöst: <strong>0×</strong></span>' +
-            '<span aria-hidden="true">·</span>' +
-            '<span>Richtig: <strong>0×</strong></span>' +
-            '<span aria-hidden="true">·</span>' +
-            '<span>Falsch: <strong>0×</strong></span>' +
-          '</div>';
-      } else {
-        var histStatusCls = hist.lastResult === "mastered" ? "is-ok" : hist.lastResult === "partial" ? "is-partial" : "is-err";
-        var histStatusTxt = hist.lastResult === "mastered"
-          ? "✓ Schon gelöst · zuletzt richtig"
-          : hist.lastResult === "partial"
-          ? "◐ Schon gelöst · zuletzt teilweise richtig"
-          : "✕ Schon gelöst · zuletzt falsch";
-        historyStripHtml =
-          '<div class="kp1lz-history-strip ' + histStatusCls + '">' +
-            '<span class="kp1lz-hist-status ' + histStatusCls + '">' + histStatusTxt + '</span>' +
-            '<span aria-hidden="true">·</span>' +
-            '<span>Gelöst: <strong>' + hist.attempts + '×</strong></span>' +
-            '<span aria-hidden="true">·</span>' +
-            '<span class="kp1lz-hist-ok">Richtig: <strong>' + hist.correctCount + '×</strong></span>' +
-            '<span aria-hidden="true">·</span>' +
-            '<span class="kp1lz-hist-err">Falsch: <strong>' + hist.wrongCount + '×</strong></span>' +
-          '</div>';
-      }
 
       var bodyHtml = "";
       if (q.type === "single") {
@@ -917,30 +911,28 @@
         var fbClass = session.resultStatus === "mastered" ? "ok" : session.resultStatus === "partial" ? "partial" : "err";
         var fbTitle = "";
         if (q.type === "kprim") {
-          if (session.points === 2) fbTitle = "✓ Vollständig richtig (2 / 2 Punkte · Gemeistert)";
-          else if (session.points === 1) fbTitle = "⚠ Teilweise richtig (1 / 2 Punkte · 3 von 4 Aussagen korrekt)";
-          else fbTitle = "✕ Noch unsicher (0 / 2 Punkte · ≤ 2 von 4 Aussagen korrekt)";
+          if (session.points === 2) fbTitle = "✓ Vollständig richtig (2 / 2 P. · Gemeistert)";
+          else if (session.points === 1) fbTitle = "⚠ Teilweise richtig (1 / 2 P. · 3/4 korrekt)";
+          else fbTitle = "✕ Noch unsicher (0 / 2 P. · ≤ 2/4 korrekt)";
         } else {
           fbTitle = session.resultStatus === "mastered"
             ? "✓ Richtig gelöst · Frage gemeistert"
             : "✕ Noch nicht ganz · Zum Wiederholen vorgemerkt";
         }
 
-        var nextBtnLabel = session.idx < total - 1
-          ? 'Nächste Frage →'
-          : (nextTarget ? ('Weiter zu ' + esc(nextTarget.codeLabel) + ' →') : 'Auswertung anzeigen →');
-
         feedbackHtml =
           '<div class="kp1lz-feedback ' + fbClass + '">' +
             '<div class="kp1lz-feedback-head">' +
-              '<span class="kp1lz-feedback-title">' + fbTitle + '</span>' +
-              '<span class="kp1lz-source-page" style="font-size:0.8rem;">Quelle: ' + esc(q.pageLabel) + '</span>' +
+              '<div class="kp1lz-feedback-title-wrap">' +
+                '<span class="kp1lz-feedback-title">' + fbTitle + '</span>' +
+                '<span class="kp1lz-source-page kp1lz-fb-src">' + esc(q.pageLabel) + '</span>' +
+              '</div>' +
+              '<div class="kp1lz-feedback-btns">' +
+                '<button type="button" id="kp1lz-open-source-fb" class="kp1lz-btn kp1lz-btn-sm">Originalfolie</button>' +
+                '<button type="button" id="kp1lz-next" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-primary">' + nextBtnLabel + '</button>' +
+              '</div>' +
             '</div>' +
             '<p class="kp1lz-feedback-body">' + esc(q.explanation) + '</p>' +
-            '<div class="kp1lz-action-row" style="margin-top:12px;padding-top:12px;border-top-color:rgba(15,23,42,0.08);">' +
-              '<button type="button" id="kp1lz-open-source-fb" class="kp1lz-btn kp1lz-btn-sm">Originalfolie öffnen</button>' +
-              '<button type="button" id="kp1lz-next" class="kp1lz-btn kp1lz-btn-primary">' + nextBtnLabel + '</button>' +
-            '</div>' +
           '</div>';
       }
 
@@ -948,7 +940,6 @@
         '<div class="kp1lz-quiz-card">' +
           navHtml +
           sourceStripHtml +
-          historyStripHtml +
           '<h3 class="kp1lz-qprompt">' + esc(q.prompt) + '</h3>' +
           bodyHtml +
           feedbackHtml +
@@ -1094,7 +1085,8 @@
         '</div>';
 
       var innerHtml = prefs.subTab === "overview" ? renderOverviewHtml() : renderPracticeHtml();
-      container.innerHTML = '<div class="kp1lz-root">' + subTabsHtml + innerHtml + '</div>';
+      var rootCls = "kp1lz-root" + (prefs.subTab === "practice" ? " is-practice" : "");
+      container.innerHTML = '<div class="' + rootCls + '">' + subTabsHtml + innerHtml + '</div>';
       bindEvents();
       syncDeepLink();
     }
@@ -1321,8 +1313,7 @@
         render();
       };
 
-      var nextBtn = container.querySelector("#kp1lz-next");
-      if (nextBtn) nextBtn.onclick = function () {
+      function goNextQuestion() {
         if (session.idx < session.queue.length - 1) {
           session.idx++;
           prepareCurrentQuestionState();
@@ -1336,8 +1327,31 @@
             render();
           }
         }
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      };
+        if (window.scrollY > 40) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      var nextBtn = container.querySelector("#kp1lz-next");
+      if (nextBtn) nextBtn.onclick = goNextQuestion;
+      var nextTopBtn = container.querySelector("#kp1lz-next-top");
+      if (nextTopBtn) nextTopBtn.onclick = goNextQuestion;
+
+      if (!container.__kp1lzKeyBound) {
+        container.__kp1lzKeyBound = true;
+        document.addEventListener("keydown", function (ev) {
+          if (!container || container.classList.contains("hidden")) return;
+          if (container.offsetParent === null) return;
+          if (prefs.subTab !== "practice" || !session.answered) return;
+          var tag = ev.target && ev.target.tagName ? ev.target.tagName.toUpperCase() : "";
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+          if (ev.key === "Enter" || ev.key === "ArrowRight") {
+            ev.preventDefault();
+            var btn = container.querySelector("#kp1lz-next") || container.querySelector("#kp1lz-next-top");
+            if (btn) btn.click();
+          }
+        });
+      }
 
       // Answer handlers: Typ A
       if (curQ && curQ.type === "single" && !session.answered) {
