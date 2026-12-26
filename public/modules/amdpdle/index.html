@@ -2291,6 +2291,7 @@
       mmSub: "overview",
       mmLayout: "grid",
       mmLayoutV3: true,
+      mmLayoutV4: true,
       mmArea: 4,
       mmSearch: "",
       mmFilter: "alle",
@@ -2331,7 +2332,9 @@
       if (raw) {
         const p = JSON.parse(raw);
         S = { ...defaultState(), ...p };
-        if (!p.mmLayoutV3) { S.mmLayout = "grid"; S.mmLayoutV3 = true; }
+        S.mmSearch = "";
+        S.mmFilter = "alle";
+        if (!p.mmLayoutV4) { S.mmLayout = "grid"; S.mmLayoutV3 = true; S.mmLayoutV4 = true; }
         S.defCheck = { ...defaultState().defCheck, ...(p.defCheck || {}) };
         S.sort = { ...defaultState().sort, ...(p.sort || {}) };
         if (!Array.isArray(S.sort.correctIds)) S.sort.correctIds = [];
@@ -2349,7 +2352,7 @@
   const suppressFallbackXp = () => { if (window.psychdleSuppressFallbackXp) window.psychdleSuppressFallbackXp(); };
 
   function saveS() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...S, mmSearch: "", mmFilter: "alle" })); }
     catch (e) { console.warn("Storage save error", e); }
   }
 
@@ -2945,22 +2948,27 @@
     });
 
     const initTip = (initEffSym != null && AMDP_MM.tipMap[initEffSym]) ? AMDP_MM.tipMap[initEffSym] : "";
+    const showRadial = S.mmLayout === "radial" && !q && flt === "alle";
 
     body.innerHTML = `
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
-        <input id="mm-search" type="text" value="${S.mmSearch.replace(/"/g, "&quot;")}" placeholder="🔍 Alle 100 Symptome durchsuchen (Name, Definition, Nr.)..."
-          class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        <div class="relative flex-1 min-w-0">
+          <input id="mm-search" type="text" autocomplete="off" autocorrect="off" spellcheck="false" value="${S.mmSearch.replace(/"/g, "&quot;")}" placeholder="🔍 Alle 100 Symptome durchsuchen (Name, Definition, Nr.)..."
+            class="w-full px-3.5 py-2 ${S.mmSearch ? "pr-9" : ""} rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          ${S.mmSearch ? `<button id="mm-search-clear" type="button" aria-label="Suche löschen" title="Suche löschen" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;min-height:24px;padding:0;border-radius:999px;border:1px solid #CBD5E1;background:#F1F5F9;color:#475569;font-size:0.75rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">✕</button>` : ""}
+        </div>
         <div class="flex flex-wrap items-center gap-1.5">
           ${[["alle","Alle"],["offen","Offen"],["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([k,l]) => `
             <button data-mmf="${k}" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${flt === k ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"}">${l}</button>
           `).join("")}
           <button id="mm-layout-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100">
-            ${S.mmLayout === "radial" ? "⊞ Kachel-Ansicht" : "🕸️ Radial-Mindmap"}
+            ${showRadial ? "⊞ Kachel-Ansicht" : "🕸️ Radial-Mindmap"}
           </button>
+          ${(q || flt !== "alle") ? `<button id="mm-filter-reset" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-red-200 bg-red-50 text-red-700 hover:bg-red-100">Filter zurücksetzen ✕</button>` : ""}
         </div>
       </div>
 
-      ${S.mmLayout === "radial" && !q && flt === "alle" ? `
+      ${showRadial ? `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs text-slate-500">Klicke auf einen Bereich oder Knoten zum Fixieren (erneuter Klick oder Zentrum hebt Auswahl auf) · Hovern zeigt eine Vorschau.</span>
@@ -3050,8 +3058,18 @@
       const el = document.getElementById("mm-search");
       el.focus(); el.setSelectionRange(el.value.length, el.value.length);
     };
+    const inpClear = document.getElementById("mm-search-clear");
+    if (inpClear) inpClear.onclick = () => { S.mmSearch = ""; window.__amdpStudioSymId = null; renderTab1Overview(); const el = document.getElementById("mm-search"); if (el) el.focus(); };
+    const fltReset = document.getElementById("mm-filter-reset");
+    if (fltReset) fltReset.onclick = () => { S.mmSearch = ""; S.mmFilter = "alle"; window.__amdpStudioSymId = null; renderTab1Overview(); };
     body.querySelectorAll("[data-mmf]").forEach(b => b.onclick = () => { S.mmFilter = b.dataset.mmf; window.__amdpStudioSymId = null; renderTab1Overview(); });
-    document.getElementById("mm-layout-btn").onclick = () => { S.mmLayout = S.mmLayout === "radial" ? "grid" : "radial"; window.__amdpStudioSymId = null; saveS(); renderTab1Overview(); };
+    document.getElementById("mm-layout-btn").onclick = () => {
+      if (showRadial) { S.mmLayout = "grid"; }
+      else { S.mmLayout = "radial"; S.mmSearch = ""; S.mmFilter = "alle"; }
+      window.__amdpStudioSymId = null;
+      saveS();
+      renderTab1Overview();
+    };
     body.querySelectorAll("[data-stid]").forEach(b => b.onclick = (e) => {
       e.stopPropagation();
       const id = Number(b.dataset.stid), val = b.dataset.stval;

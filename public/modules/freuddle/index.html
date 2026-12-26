@@ -3076,14 +3076,18 @@ function renderOverview() {
 
   wrap.innerHTML = `
     <div class="panel" style="display:flex;flex-direction:column;gap:12px;margin-bottom:14px;">
-      <input type="text" id="ov-search" value="${esc(freudOvSearch)}" placeholder="🔍 Alle ${CONCEPTS.length} Konzepte durchsuchen (Begriff, Autor:in, Theorie, Jahr)..." style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid #cbd5e1;font-size:0.88rem;" />
+      <div style="position:relative;width:100%;">
+        <input type="text" id="ov-search" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(freudOvSearch)}" placeholder="🔍 Alle ${CONCEPTS.length} Konzepte durchsuchen (Begriff, Autor:in, Theorie, Jahr)..." style="width:100%;padding:10px ${freudOvSearch ? '38px' : '14px'} 10px 14px;border-radius:12px;border:1px solid #cbd5e1;font-size:0.88rem;" />
+        ${freudOvSearch ? `<button type="button" id="ov-search-clear" aria-label="Suche löschen" title="Suche löschen" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;min-height:26px;padding:0;border-radius:999px;border:1px solid #cbd5e1;background:#f1f5f9;color:#475569;font-size:0.78rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">✕</button>` : ''}
+      </div>
       <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
         ${[['alle','Alle'],['offen','Offen'],['sicher','Sicher ✅'],['unsicher','Unsicher ⚠️'],['wiederholen','Wdh. 🔁']].map(([k,l]) => `
           <button type="button" data-fov-flt="${k}" style="padding:7px 13px;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid ${flt===k?'#005a9c':'#e2e8f0'};background:${flt===k?'#005a9c':'#f8fafc'};color:${flt===k?'#ffffff':'#475569'};">${l}</button>
         `).join('')}
         <button type="button" id="fov-layout-btn" style="padding:7px 13px;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid #99f6e4;background:#f0fdfa;color:#115e59;">
-          ${freudOvLayout === 'radial' ? '⊞ Kachel-Ansicht' : '🕸️ Radial-Mindmap'}
+          ${showRadial ? '⊞ Kachel-Ansicht' : '🕸️ Radial-Mindmap'}
         </button>
+        ${(q || flt !== 'alle') ? `<button type="button" id="fov-reset-btn" style="padding:7px 12px;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;">Filter zurücksetzen ✕</button>` : ''}
       </div>
     </div>
     ${contentHtml}
@@ -3099,6 +3103,10 @@ function renderOverview() {
       if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); }
     };
   }
+  const inpClr = document.getElementById('ov-search-clear');
+  if (inpClr) inpClr.onclick = () => { freudOvSearch = ''; freudStudioConceptId = null; renderOverview(); const x = document.getElementById('ov-search'); if (x) x.focus(); };
+  const rstBtn = document.getElementById('fov-reset-btn');
+  if (rstBtn) rstBtn.onclick = () => { freudOvSearch = ''; freudOvFilter = 'alle'; freudStudioConceptId = null; renderOverview(); };
   wrap.querySelectorAll('[data-fov-flt]').forEach(b => b.onclick = () => {
     freudOvFilter = b.dataset.fovFlt;
     freudStudioConceptId = null;
@@ -3106,7 +3114,8 @@ function renderOverview() {
   });
   const lb = document.getElementById('fov-layout-btn');
   if (lb) lb.onclick = () => {
-    freudOvLayout = freudOvLayout === 'radial' ? 'grid' : 'radial';
+    if (showRadial) { freudOvLayout = 'grid'; }
+    else { freudOvLayout = 'radial'; freudOvSearch = ''; freudOvFilter = 'alle'; }
     freudStudioConceptId = null;
     renderOverview();
   };

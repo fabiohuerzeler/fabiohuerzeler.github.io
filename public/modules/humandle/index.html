@@ -723,14 +723,18 @@
 
       const filterBar = `
         <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-          <input type="text" id="ov-search" placeholder="🔍 Alle ${items.length} Konzepte durchsuchen (Name, Definition, Code)..." value="${esc(UI.search)}" oninput="UI.search=this.value;UI.studioItemId=null;renderPreserveFocus('ov-search')" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid #CBD5E1;font-size:14px;" />
+          <div style="position:relative;width:100%;">
+            <input type="text" id="ov-search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="🔍 Alle ${items.length} Konzepte durchsuchen (Name, Definition, Code)..." value="${esc(UI.search)}" oninput="UI.search=this.value;UI.studioItemId=null;renderPreserveFocus('ov-search')" style="width:100%;padding:10px ${UI.search ? "38px" : "14px"} 10px 14px;border-radius:12px;border:1px solid #CBD5E1;font-size:14px;" />
+            ${UI.search ? `<button type="button" aria-label="Suche löschen" title="Suche löschen" onclick="UI.search='';UI.studioItemId=null;renderPreserveFocus('ov-search')" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;min-height:26px;padding:0;border-radius:999px;border:1px solid #CBD5E1;background:#F1F5F9;color:#475569;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">✕</button>` : ""}
+          </div>
           <div class="row" style="gap:7px;">
             ${[["all","Alle"],["open","Offen"],["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([k,l]) => `
               <button type="button" onclick="UI.statusFilter='${k}';UI.studioItemId=null;render()" style="padding:7px 13px;border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid ${flt===k?"#005A9C":"#E2E8F0"};background:${flt===k?"#005A9C":"#F8FAFC"};color:${flt===k?"#FFFFFF":"#475569"};">${l}</button>
             `).join("")}
-            <button type="button" onclick="UI.ovLayout=UI.ovLayout==='radial'?'grid':'radial';UI.studioItemId=null;render()" style="padding:7px 13px;border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid #99F6E4;background:#F0FDFA;color:#115E59;">
-              ${UI.ovLayout === "radial" ? "⊞ Kachel-Ansicht" : "🕸️ Radial-Mindmap"}
+            <button type="button" onclick="${showRadial ? "UI.ovLayout='grid'" : "UI.ovLayout='radial';UI.search='';UI.statusFilter='all'"};UI.studioItemId=null;render()" style="padding:7px 13px;border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid #99F6E4;background:#F0FDFA;color:#115E59;">
+              ${showRadial ? "⊞ Kachel-Ansicht" : "🕸️ Radial-Mindmap"}
             </button>
+            ${(q || flt !== "all") ? `<button type="button" onclick="UI.search='';UI.statusFilter='all';UI.studioItemId=null;render()" style="padding:7px 12px;border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid #FECACA;background:#FEF2F2;color:#B91C1C;">Filter zurücksetzen ✕</button>` : ""}
           </div>
         </div>
       `;

@@ -1553,7 +1553,7 @@
   function defS() {
     return {
       tab:"mindmap", streak:0, st:{},
-      mmSub:"ov", mmLay:"list", mmLayV3:true, mmGrp:"demenz", mmSel:58, mmQ:"", mmB:"all", mmL:"all", mmS:"all",
+      mmSub:"ov", mmLay:"list", mmLayV3:true, mmLayV4:true, mmGrp:"demenz", mmSel:58, mmQ:"", mmB:"all", mmL:"all", mmS:"all",
       ck:{ blk:"all", dir:"fwd", q:[], i:0, r:1, inp:"", done:false, auto:null, tip:false },
       // TAB 2: MATRIX-TRAINER (4 Modi)
       mxSub:"easy",
@@ -1582,7 +1582,9 @@
       if (r) {
         const p = JSON.parse(r);
         S = { ...defS(), ...p };
-        if (!p.mmLayV3) { S.mmLay = "list"; S.mmLayV3 = true; }
+        // Ephemere Such- & Filterzustände nie dauerhaft wiederherstellen (sonst bleibt z. B. eine alte Suche hängen)
+        S.mmQ = ""; S.mmS = "all"; S.mmB = "all"; S.mmL = "all";
+        if (!p.mmLayV4) { S.mmLay = "list"; S.mmLayV3 = true; S.mmLayV4 = true; }
         ["ck","mxE","mxM","mxH","ft","ts","mc"].forEach(k => S[k] = { ...defS()[k], ...(p[k]||{}) });
         // Einmalige Migration von 60 -> 61 Diagnosen (F21 Schizotype Störung nahtlos ergänzen, ohne Fortschritt zu verlieren)
         if (!p.v61Migrated) {
@@ -1604,7 +1606,7 @@
       }
     } catch (e) {}
   }
-  function saveS() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+  function saveS() { try { localStorage.setItem(STORE, JSON.stringify({ ...S, mmQ: "", mmS: "all", mmB: "all", mmL: "all" })); } catch (e) {} }
   function shuf(a) { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
   function norm(s) { return (s||"").toLowerCase().replace(/ß/g,"ss").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/[^a-z0-9.,\s-]/g," ").replace(/\s+/g," ").trim(); }
   function lev(a, b) {
@@ -2177,14 +2179,18 @@
 
     b.innerHTML = `
       <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-        <input id="mq" type="text" value="${S.mmQ.replace(/"/g,"&quot;")}" placeholder="🔍 Alle 61 ICD-10-Einträge durchsuchen (Code, Name, Kriterium)..." style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid #CBD5E1;font-size:0.88rem;" />
+        <div style="position:relative;width:100%;">
+          <input id="mq" type="text" autocomplete="off" autocorrect="off" spellcheck="false" value="${S.mmQ.replace(/"/g,"&quot;")}" placeholder="🔍 Alle 61 ICD-10-Einträge durchsuchen (Code, Name, Kriterium)..." style="width:100%;padding:10px ${S.mmQ?"38px":"14px"} 10px 14px;border-radius:12px;border:1px solid #CBD5E1;font-size:0.88rem;" />
+          ${S.mmQ ? `<button id="mq-clear" type="button" aria-label="Suche löschen" title="Suche löschen" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;min-height:26px;padding:0;border-radius:999px;border:1px solid #CBD5E1;background:#F1F5F9;color:#475569;font-size:0.78rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">✕</button>` : ""}
+        </div>
         <div class="row" style="gap:7px;">
           ${[["all","Alle"],["offen","Offen"],["sicher","Sicher ✅"],["unsicher","Unsicher ⚠️"],["wiederholen","Wdh. 🔁"]].map(([k,l]) => `
             <button data-msf="${k}" style="padding:7px 13px;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid ${S.mmS===k?"#005A9C":"#E2E8F0"};background:${S.mmS===k?"#005A9C":"#F8FAFC"};color:${S.mmS===k?"#FFFFFF":"#475569"};">${l}</button>
           `).join("")}
           <button id="mlay" style="padding:7px 13px;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid #99F6E4;background:#F0FDFA;color:#115E59;">
-            ${S.mmLay==="rad"?"⊞ Kachel-Ansicht":"🕸️ Radial-Mindmap"}
+            ${showRadial ? "⊞ Kachel-Ansicht" : "🕸️ Radial-Mindmap"}
           </button>
+          ${(q || S.mmS !== "all") ? `<button id="mreset" type="button" style="padding:7px 12px;border-radius:11px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid #FECACA;background:#FEF2F2;color:#B91C1C;">Filter zurücksetzen ✕</button>` : ""}
         </div>
       </div>
 
@@ -2276,8 +2282,18 @@
 
     const mq = document.getElementById("mq");
     mq.oninput = e => { S.mmQ=e.target.value; window.__icdStudioItemId=null; rT1Ov(); const x=document.getElementById("mq"); x.focus(); x.setSelectionRange(x.value.length,x.value.length); };
+    const mqClear = document.getElementById("mq-clear");
+    if (mqClear) mqClear.onclick = () => { S.mmQ=""; window.__icdStudioItemId=null; rT1Ov(); const x=document.getElementById("mq"); if(x) x.focus(); };
+    const mReset = document.getElementById("mreset");
+    if (mReset) mReset.onclick = () => { S.mmQ=""; S.mmS="all"; window.__icdStudioItemId=null; rT1Ov(); };
     b.querySelectorAll("[data-msf]").forEach(x => x.onclick = () => { S.mmS=x.dataset.msf; window.__icdStudioItemId=null; rT1Ov(); });
-    document.getElementById("mlay").onclick = () => { S.mmLay=S.mmLay==="rad"?"list":"rad"; window.__icdStudioItemId=null; saveS(); rT1Ov(); };
+    document.getElementById("mlay").onclick = () => {
+      if (showRadial) { S.mmLay = "list"; }
+      else { S.mmLay = "rad"; S.mmQ = ""; S.mmS = "all"; }
+      window.__icdStudioItemId = null;
+      saveS();
+      rT1Ov();
+    };
   }
 
   function mkCkQ(blk) { return shuf(ITEMS.filter(d => blk==="all"||String(d.block)===blk).map(d => d.id)); }
