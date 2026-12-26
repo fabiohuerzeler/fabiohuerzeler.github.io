@@ -528,7 +528,7 @@
 
 .kp1lz-select {
   appearance: auto;
-  flex: 1 1 190px;
+  flex: 1 1 180px;
   min-width: 0;
   min-height: 38px;
   padding: 6px 10px;
@@ -539,6 +539,11 @@
   font-size: 0.84rem;
   font-weight: 500;
   max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.kp1lz-select-goal {
+  flex: 2.2 1 280px;
 }
 
 .kp1lz-quiz-card {
@@ -583,26 +588,50 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
+  gap: 10px 14px;
+  padding: 11px 14px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   margin-bottom: 16px;
 }
 
+.kp1lz-source-main {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .kp1lz-source-info {
-  font-size: 0.82rem;
-  color: #334155;
+  font-size: 0.8rem;
+  color: #475569;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
 }
 
 .kp1lz-source-page {
   font-weight: 700;
   color: #0064a6;
+}
+
+.kp1lz-source-goal {
+  font-size: 0.86rem;
+  line-height: 1.38;
+  color: #0f172a;
+}
+
+.kp1lz-source-goal-code {
+  font-weight: 700;
+  color: #005a9c;
+}
+
+.kp1lz-source-goal-title {
+  font-weight: 600;
+  color: #0f172a;
 }
 
 /* Aufgaben-Historie (schon gelöst? richtig/falsch + Zähler) */

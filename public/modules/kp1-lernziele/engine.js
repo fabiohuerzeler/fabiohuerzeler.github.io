@@ -8,8 +8,14 @@
  *  - Deep-Link-Anbindung & Level-3 Sub-Tab-Hoisting über psychdle-bridge.js
  * ============================================================================ */
 (function () {
-  var STORAGE_KEY = "kp1_lernziele_mastery_v1";
-  var PREF_KEY = "kp1_lernziele_prefs_v1";
+  var STORAGE_KEY = "kp1_lernziele_mastery_v2";
+  var PREF_KEY = "kp1_lernziele_prefs_v2";
+
+  // Alten Lernstand der früheren (zu leichten) Fragen-Version v1 einmalig bereinigen
+  try {
+    window.localStorage.removeItem("kp1_lernziele_mastery_v1");
+    window.localStorage.removeItem("kp1_lernziele_prefs_v1");
+  } catch (e) {}
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -237,14 +243,14 @@
       return { total: total, mastered: mastered, partial: partial, learning: learning, open: open, pct: pct };
     }
 
-    function getFilteredQuestions() {
+    function getQuestionsForScope(goalId, groupId) {
       var list = questions.filter(function (q) {
-        if (prefs.filterGoal !== "all" && q.goalId !== prefs.filterGoal) return false;
-        if (prefs.filterGroup !== "all") {
+        if (goalId !== "all" && q.goalId !== goalId) return false;
+        if (groupId !== "all") {
           if (prefs.sortMode === "skript") {
-            if (String(q.skriptNum) !== String(prefs.filterGroup)) return false;
+            if (String(q.skriptNum) !== String(groupId)) return false;
           } else {
-            if (q.unitId !== prefs.filterGroup) return false;
+            if (q.unitId !== groupId) return false;
           }
         }
         if (prefs.filterType !== "all" && q.type !== prefs.filterType) return false;
@@ -257,6 +263,101 @@
         return true;
       });
       return prefs.sortMode === "skript" ? sortQuestionsLinear(list) : sortQuestionsByUnit(list);
+    }
+
+    function getFilteredQuestions() {
+      return getQuestionsForScope(prefs.filterGoal, prefs.filterGroup);
+    }
+
+    function getOrderedGoals() {
+      return catalog.goals.slice().sort(function (a, b) {
+        if (prefs.sortMode === "unit") {
+          var ua = unitMap[a.unitId] ? unitMap[a.unitId].order : 99;
+          var ub = unitMap[b.unitId] ? unitMap[b.unitId].order : 99;
+          if (ua !== ub) return ua - ub;
+        } else {
+          if (a.skriptNum !== b.skriptNum) return a.skriptNum - b.skriptNum;
+        }
+        if (a.pageStart !== b.pageStart) return a.pageStart - b.pageStart;
+        return String(a.id).localeCompare(String(b.id));
+      });
+    }
+
+    function getAdjacentFilterTarget(dir) {
+      if (session.isErrorReview) return null;
+      if (prefs.filterGoal !== "all") {
+        var orderedGoals = getOrderedGoals();
+        var curIdx = -1;
+        for (var i = 0; i < orderedGoals.length; i++) {
+          if (orderedGoals[i].id === prefs.filterGoal) {
+            curIdx = i;
+            break;
+          }
+        }
+        if (curIdx === -1) return null;
+        for (var j = curIdx + dir; j >= 0 && j < orderedGoals.length; j += dir) {
+          var candGoal = orderedGoals[j];
+          if (getQuestionsForScope(candGoal.id, "all").length > 0) {
+            return {
+              kind: "goal",
+              id: candGoal.id,
+              codeLabel: candGoal.code,
+              fullLabel: candGoal.code + ": " + candGoal.title,
+            };
+          }
+        }
+        return null;
+      }
+
+      if (prefs.filterGroup !== "all") {
+        var orderedGroups = prefs.sortMode === "skript"
+          ? catalog.skripts.slice().sort(function (a, b) { return a.num - b.num; }).map(function (s) {
+              return { id: String(s.num), codeLabel: "Skript " + s.num, fullLabel: s.title };
+            })
+          : catalog.units.slice().sort(function (a, b) { return a.order - b.order; }).map(function (u) {
+              return { id: u.id, codeLabel: u.short, fullLabel: u.title };
+            });
+
+        var curGrpIdx = -1;
+        for (var gi = 0; gi < orderedGroups.length; gi++) {
+          if (String(orderedGroups[gi].id) === String(prefs.filterGroup)) {
+            curGrpIdx = gi;
+            break;
+          }
+        }
+        if (curGrpIdx === -1) return null;
+        for (var gj = curGrpIdx + dir; gj >= 0 && gj < orderedGroups.length; gj += dir) {
+          var candGrp = orderedGroups[gj];
+          if (getQuestionsForScope("all", candGrp.id).length > 0) {
+            return {
+              kind: "group",
+              id: candGrp.id,
+              codeLabel: candGrp.codeLabel,
+              fullLabel: candGrp.fullLabel,
+            };
+          }
+        }
+        return null;
+      }
+
+      return null;
+    }
+
+    function stepToAdjacentFilter(target, landOnLast) {
+      if (!target) return false;
+      if (target.kind === "goal") {
+        prefs.filterGoal = target.id;
+        prefs.filterGroup = "all";
+      } else if (target.kind === "group") {
+        prefs.filterGroup = target.id;
+        prefs.filterGoal = "all";
+      }
+      savePrefs(prefs);
+      var nextQueue = getFilteredQuestions();
+      var startIdx = landOnLast && nextQueue.length > 0 ? nextQueue.length - 1 : 0;
+      rebuildSession(nextQueue, startIdx, false);
+      render();
+      return true;
     }
 
     function saveCurrentResumePointer(q, answeredFlag) {
@@ -349,8 +450,9 @@
       }
     }
 
-    function rebuildSession(customQueue, startIdx) {
+    function rebuildSession(customQueue, startIdx, isErrorReview) {
       xpGuard.resetScope("kp1lz");
+      session.isErrorReview = Boolean(isErrorReview);
       session.queue = Array.isArray(customQueue) ? customQueue.slice() : getFilteredQuestions();
       var safeIdx = typeof startIdx === "number" && startIdx >= 0 && startIdx < session.queue.length ? startIdx : 0;
       session.idx = safeIdx;
@@ -661,12 +763,15 @@
         });
       }
 
-      var goalOpts = '<option value="all">Alle Lernziele</option>';
-      catalog.goals.forEach(function (g) {
+      var goalOpts = '<option value="all">Alle Lernziele (LZ)</option>';
+      var orderedGoalsForSelect = getOrderedGoals();
+      orderedGoalsForSelect.forEach(function (g) {
         var cnt = questions.filter(function (q) { return q.goalId === g.id; }).length;
         if (cnt === 0 && prefs.filterGoal !== g.id) return;
-        goalOpts += '<option value="' + esc(g.id) + '"' + (prefs.filterGoal === g.id ? ' selected' : '') + '>' + esc(g.code + " · " + g.pageLabel + " (" + cnt + ")") + '</option>';
+        goalOpts += '<option value="' + esc(g.id) + '"' + (prefs.filterGoal === g.id ? ' selected' : '') + '>' + esc(g.code + ": " + g.title + " (" + cnt + ")") + '</option>';
       });
+      var selectedGoalObj = prefs.filterGoal !== "all" ? goalMap[prefs.filterGoal] : null;
+      var goalSelectTitle = selectedGoalObj ? (selectedGoalObj.code + ": " + selectedGoalObj.title) : "Lernziel wählen";
 
       var filterHtml =
         '<div class="kp1lz-filterbar">' +
@@ -675,7 +780,7 @@
             '<button type="button" data-psort="unit" class="kp1lz-seg-btn ' + (prefs.sortMode === "unit" ? "act" : "") + '">Störungsbild</button>' +
           '</div>' +
           '<select id="kp1lz-f-group" class="kp1lz-select" aria-label="Skript oder Einheit wählen">' + groupOpts + '</select>' +
-          '<select id="kp1lz-f-goal" class="kp1lz-select" aria-label="Lernziel wählen">' + goalOpts + '</select>' +
+          '<select id="kp1lz-f-goal" class="kp1lz-select kp1lz-select-goal" aria-label="Lernziel wählen" title="' + esc(goalSelectTitle) + '">' + goalOpts + '</select>' +
           '<select id="kp1lz-f-type" class="kp1lz-select" aria-label="Fragetyp wählen">' +
             '<option value="all"' + (prefs.filterType === "all" ? " selected" : "") + '>Alle Fragetypen</option>' +
             '<option value="single"' + (prefs.filterType === "single" ? " selected" : "") + '>Typ A (Single Choice)</option>' +
@@ -722,30 +827,46 @@
       var unit = unitMap[q.unitId];
       var total = session.queue.length;
       var progressPct = Math.round(((session.idx + (session.answered ? 1 : 0)) / total) * 100);
+      var prevTarget = session.idx === 0 ? getAdjacentFilterTarget(-1) : null;
+      var nextTarget = session.idx >= total - 1 ? getAdjacentFilterTarget(1) : null;
+      var prevDisabled = session.idx === 0 && !prevTarget;
+      var skipDisabled = session.idx >= total - 1 && !nextTarget;
+      var prevLabel = session.idx > 0 ? "← Zurück" : (prevTarget ? "← " + esc(prevTarget.codeLabel) : "← Zurück");
+      var prevTitle = prevTarget ? (' title="Zur letzten Frage von ' + esc(prevTarget.fullLabel) + '"') : "";
+      var skipLabel = session.idx < total - 1 ? "Überspringen →" : (nextTarget ? esc(nextTarget.codeLabel) + " →" : "Überspringen →");
+      var skipTitle = nextTarget ? (' title="Zur ersten Frage von ' + esc(nextTarget.fullLabel) + '"') : "";
 
       var navHtml =
         '<div class="kp1lz-qnav">' +
           '<div class="kp1lz-qnav-left">' +
-            '<button type="button" id="kp1lz-prev" class="kp1lz-btn kp1lz-btn-sm"' + (session.idx === 0 ? ' disabled' : '') + '>← Zurück</button>' +
+            '<button type="button" id="kp1lz-prev" class="kp1lz-btn kp1lz-btn-sm"' + (prevDisabled ? ' disabled' : '') + prevTitle + '>' + prevLabel + '</button>' +
             '<span class="kp1lz-qcounter">Frage ' + (session.idx + 1) + ' / ' + total + '</span>' +
           '</div>' +
           '<div class="kp1lz-qnav-right">' +
             '<button type="button" id="kp1lz-shuffle" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-subtle"' + (total < 2 ? ' disabled' : '') + '>Mischen</button>' +
-            '<button type="button" id="kp1lz-skip" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-subtle"' + (session.idx >= total - 1 ? ' disabled' : '') + '>Überspringen →</button>' +
+            '<button type="button" id="kp1lz-skip" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-subtle"' + (skipDisabled ? ' disabled' : '') + skipTitle + '>' + skipLabel + '</button>' +
           '</div>' +
         '</div>' +
         '<div class="kp1lz-bar-track" style="margin-top:0;margin-bottom:16px;"><div class="kp1lz-bar-fill" style="width:' + progressPct + '%"></div></div>';
 
+      var goalHeadingHtml = goal
+        ? '<div class="kp1lz-source-goal">' +
+            '<span class="kp1lz-source-goal-code">Lernziel (' + esc(goal.code) + '):</span> ' +
+            '<span class="kp1lz-source-goal-title">' + esc(goal.title) + '</span>' +
+          '</div>'
+        : '';
+
       var sourceStripHtml =
         '<div class="kp1lz-source-strip">' +
-          '<div class="kp1lz-source-info">' +
-            '<span class="kp1lz-source-page">' + esc(q.pageLabel) + '</span>' +
-            '<span aria-hidden="true">·</span>' +
-            '<span>' + esc(goal ? goal.code : "") + '</span>' +
-            '<span aria-hidden="true">·</span>' +
-            '<span>' + esc(unit ? unit.short : "") + '</span>' +
-            '<span aria-hidden="true">·</span>' +
-            '<span>' + esc(typeLabel(q.type)) + '</span>' +
+          '<div class="kp1lz-source-main">' +
+            '<div class="kp1lz-source-info">' +
+              '<span class="kp1lz-source-page">' + esc(q.pageLabel) + '</span>' +
+              '<span aria-hidden="true">·</span>' +
+              '<span>' + esc(unit ? unit.short : "") + '</span>' +
+              '<span aria-hidden="true">·</span>' +
+              '<span>' + esc(typeLabel(q.type)) + '</span>' +
+            '</div>' +
+            goalHeadingHtml +
           '</div>' +
           '<button type="button" id="kp1lz-open-source" class="kp1lz-btn kp1lz-btn-sm">Im Skript nachschlagen</button>' +
         '</div>';
@@ -805,6 +926,10 @@
             : "✕ Noch nicht ganz · Zum Wiederholen vorgemerkt";
         }
 
+        var nextBtnLabel = session.idx < total - 1
+          ? 'Nächste Frage →'
+          : (nextTarget ? ('Weiter zu ' + esc(nextTarget.codeLabel) + ' →') : 'Auswertung anzeigen →');
+
         feedbackHtml =
           '<div class="kp1lz-feedback ' + fbClass + '">' +
             '<div class="kp1lz-feedback-head">' +
@@ -814,7 +939,7 @@
             '<p class="kp1lz-feedback-body">' + esc(q.explanation) + '</p>' +
             '<div class="kp1lz-action-row" style="margin-top:12px;padding-top:12px;border-top-color:rgba(15,23,42,0.08);">' +
               '<button type="button" id="kp1lz-open-source-fb" class="kp1lz-btn kp1lz-btn-sm">Originalfolie öffnen</button>' +
-              '<button type="button" id="kp1lz-next" class="kp1lz-btn kp1lz-btn-primary">' + (session.idx < total - 1 ? 'Nächste Frage →' : 'Auswertung anzeigen →') + '</button>' +
+              '<button type="button" id="kp1lz-next" class="kp1lz-btn kp1lz-btn-primary">' + nextBtnLabel + '</button>' +
             '</div>' +
           '</div>';
       }
@@ -1145,7 +1270,7 @@
 
       var repErr = container.querySelector("#kp1lz-repeat-err");
       if (repErr) repErr.onclick = function () {
-        rebuildSession(session.roundErrors);
+        rebuildSession(session.roundErrors, 0, true);
         render();
       };
 
@@ -1170,6 +1295,9 @@
           session.idx--;
           prepareCurrentQuestionState();
           render();
+        } else {
+          var adjPrev = getAdjacentFilterTarget(-1);
+          if (adjPrev) stepToAdjacentFilter(adjPrev, true);
         }
       };
 
@@ -1179,6 +1307,9 @@
           session.idx++;
           prepareCurrentQuestionState();
           render();
+        } else {
+          var adjNext = getAdjacentFilterTarget(1);
+          if (adjNext) stepToAdjacentFilter(adjNext, false);
         }
       };
 
@@ -1195,10 +1326,16 @@
         if (session.idx < session.queue.length - 1) {
           session.idx++;
           prepareCurrentQuestionState();
+          render();
         } else {
-          session.finished = true;
+          var adjNext = getAdjacentFilterTarget(1);
+          if (adjNext) {
+            stepToAdjacentFilter(adjNext, false);
+          } else {
+            session.finished = true;
+            render();
+          }
         }
-        render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       };
 

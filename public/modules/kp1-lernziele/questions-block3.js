@@ -1,17 +1,12 @@
 /* ============================================================================
- * KP1 Lernziele · Block 3 (Skript 4: Belastung/Trauma, Substanzgebrauch, Essstörungen)
- * 32 Prüfungsfragen (Typ A, Kprim & Dropdown/Zuordnung) · 100 % folienbasiert
- * Quellen: Skript 4 (KP1_Vorlesungstermin4.pdf, S. 15–83) & Skript 6 (Q&A S. 13)
- * Offizieller Prüfungsrahmen (Reflexion Lernziele Block 3):
- *   - Belastungsassoziiert: F43.1 (Fokus), F43.0, F43.2 + Zusatz-Lernziel Trauma
- *   - Substanzgebrauch: F10.0–F10.5 nur Erscheinungsbild & Klassifikationslogik
- *   - Essstörungen: F50.00, F50.01, F50.2 voll
- *   - Explizit ausgeklammert: Sucht-/Essstörungs-Entstehungsmodelle (S. 43 & 78)
+ * KP1 Lernziele — Prüfungsnahes Fragenpaket Block 3 (Skript 4)
+ * 42 anspruchsvolle Fragen über alle 5 Block-3-Lernziele (LZ 3.1 bis LZ 3.5)
+ * ZHAW-Niveau: klinische Vignetten, ICD-10/11-Fallen, keine Wort-Spoiler
  * ============================================================================ */
 (function () {
   window.KP1_LZ_QUESTIONS_B3 = [
     // =========================================================================
-    // BELASTUNGSASSOZIIERTE STÖRUNGEN — LZ 3.1: TRAUMABEGRIFF & VERLÄUFE (S. 15–23)
+    // LZ 3.1: Traumabegriff, Trauma-Arten & Verläufe (S. 17–20, 28, 31) — 7 Fragen
     // =========================================================================
     {
       id: "lz3-q01",
@@ -22,17 +17,17 @@
       pageLabel: "Skript 4 · S. 17 & 19",
       type: "single",
       prompt:
-        "Welche Definition beschreibt den Traumabegriff gemäss WHO in Skript 4 (S. 19) zutreffend?",
+        "Welches Kriterium grenzt ein «Trauma» im engeren Sinne der WHO/ICD-10 (Skript 4, S. 19) am präzisesten von einem sonstigen belastenden Lebensereignis (wie Scheidung oder Arbeitsplatzverlust) ab?",
       options: [
-        "Jede alltägliche berufliche oder familiäre Überforderung, die länger als zwei Wochen anhält.",
-        "Ein Ereignis aussergewöhnlicher Bedrohung oder Katastrophe, das bei fast jedem Verzweiflung auslöst.",
-        "Eine rein biologische Überreaktion des Nervensystems ohne vorausgehendes äusseres Lebensereignis.",
-        "Jede schmerzhafte Trennung oder Kündigung, sofern sie zu einer kurzfristigen Krankschreibung führt.",
-        "Ein chronischer Konflikt im sozialen Umfeld, der sich vorwiegend durch Schlafstörungen äussert.",
+        "Ein Trauma muss zwingend wiederholt über mehrere Monate einwirken, während einmalige Ereignisse nur eine Anpassungsstörung auslösen.",
+        "Ein Ereignis aussergewöhnlicher Bedrohung oder Katastrophe, das bei fast jedem tiefe Verzweiflung auslösen würde.",
+        "Die Tatsache, dass die betroffene Person bereits vor dem Ereignis eine psychische Vulnerabilität oder Vorbehandlung aufwies.",
+        "Das sofortige Auftreten einer Bewusstseinstrübung mit vollständiger Amnesie innerhalb der ersten 24 Stunden.",
+        "Eine subjektive Überforderung, bei der ausschliesslich die individuelle Bewertung zählt und das Ereignis selbst keine Rolle spielt.",
       ],
       answer: 1,
       explanation:
-        "Skript 4 (S. 19) zitiert die WHO-Definition: ein belastendes Ereignis oder eine Situation aussergewöhnlicher Bedrohung oder katastrophenartigen Ausmasses, die bei fast jedem eine tiefe Verzweiflung hervorrufen würde.",
+        "Skript 4 (S. 19) zitiert die klassische WHO-Definition (ICD-10): Ein belastendes Ereignis aussergewöhnlicher Bedrohung oder katastrophenartigen Ausmasses, das bei fast jedem tiefe Verzweiflung hervorrufen würde (im Gegensatz zu alltäglichen/normativen Lebenskrisen wie Trennung oder Jobverlust, die eher F43.2 auslösen).",
       searchTerms: ["Was ist ein Trauma", "aussergewöhnlicher Bedrohung", "katastrophenartigen Ausmasses", "WHO"],
     },
     {
@@ -44,27 +39,34 @@
       pageLabel: "Skript 4 · S. 19",
       type: "match",
       prompt:
-        "Ordnen Sie jedes psychologische Erlebensbeispiel einem der vier Kernmerkmale einer traumatischen Situation nach Skript 4 (S. 19) zu.",
+        "Skript 4 (S. 19) beschreibt vier psychologische Kernmerkmale einer traumatischen Erfahrung. Ordnen Sie jede Patientenäusserung dem passenden Merkmal zu.",
       pairs: [
         {
-          left: "Das Ereignis bricht ohne Vorwarnung über die betroffene Person herein.",
-          right: "Plötzliches und unerwartetes Auftreten",
+          left: "«Es kam aus dem Nichts — eine Sekunde vorher lachten wir noch, und im nächsten Moment lag alles in Trümmern.»",
+          right: "Plötzliches, unvorhersehbares Auftreten",
         },
         {
-          left: "Intensive emotionale und kognitive Schockreaktion angesichts der Bedrohung.",
-          right: "Entsetzen",
+          left: "«Ich war wie gelähmt vor Grauen und hatte das Gefühl, gleich nicht mehr zu überleben.»",
+          right: "Tiefes Entsetzen / Angst",
         },
         {
-          left: "Erleben völliger Ohnmacht, das Geschehen nicht beeinflussen oder stoppen zu können.",
-          right: "Subjektiv erlebter Kontrollverlust",
+          left: "«Egal, was ich versucht hätte — ich war der Situation völlig ausgeliefert und konnte nichts beeinflussen.»",
+          right: "Subjektiver Kontrollverlust",
         },
         {
-          left: "Erschütterung grundlegender Überzeugungen über Sicherheit, Gerechtigkeit und Verlässlichkeit.",
-          right: "Infragestellung des bisherigen Wertesystems",
+          left: "«Seitdem glaube ich nicht mehr daran, dass die Welt grundsätzlich sicher oder gerecht ist.»",
+          right: "Infragestellung des eigenen Wertesystems",
         },
       ],
+      options: [
+        "Plötzliches, unvorhersehbares Auftreten",
+        "Tiefes Entsetzen / Angst",
+        "Subjektiver Kontrollverlust",
+        "Infragestellung des eigenen Wertesystems",
+        "Sekundärer Krankheitsgewinn",
+      ],
       explanation:
-        "Alle vier Merkmale einer traumatischen Situation (plötzliches Auftreten, Entsetzen, subjektiver Kontrollverlust, Infragestellung des Wertesystems) stehen direkt auf Skript 4, S. 19.",
+        "Genau diese vier Erlebnisdimensionen (plötzliches Auftreten, Entsetzen, subjektiver Kontrollverlust, Erschütterung des Welt-/Wertesystems) kennzeichnen traumatische Situationen (Skript 4, S. 19).",
       searchTerms: ["Kontrollverlust", "Entsetzen", "Wertesystems", "Plötzliches"],
     },
     {
@@ -76,32 +78,32 @@
       pageLabel: "Skript 4 · S. 20, 28 & 31",
       type: "kprim",
       prompt:
-        "Beurteilen Sie folgende Aussagen zu typischen psychischen Reaktionen und Erholungsverläufen nach traumatischen Ereignissen (Skript 4):",
+        "Beurteilen Sie folgende Aussagen zu prototypischen Verläufen nach potenziell traumatischen Ereignissen (Bonanno; Skript 4, S. 20, 28 & 31):",
       statements: [
         {
-          text: "Die grosse Mehrheit traumatisierter Menschen erholt sich gemäss Shalev et al. (2009) und Bonanno et al. (2004) wieder ohne chronische Störung.",
+          text: "Die grosse Mehrheit der Menschen, die ein potenziell traumatisches Ereignis erleben, zeigt langfristig Resilienz oder erholt sich ohne chronische PTBS.",
           correct: true,
-          reason: "Korrekt (Skript 4, S. 20): Die grosse Mehrheit traumatisierter Menschen erholt sich.",
+          reason: "Korrekt (Skript 4, S. 20 & 28): Im Mittel entwickeln ca. 25 % eine PTBS; Resilienz und Erholung sind häufiger als chronische Verläufe.",
         },
         {
-          text: "Im Mittel entwickeln rund 25 % aller mit einem traumatischen Ereignis konfrontierten Personen eine posttraumatische Belastungsstörung.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 28): Im Mittel entwickeln ca. 25 % der traumaexponierten Personen eine PTBS.",
-        },
-        {
-          text: "Nach einem traumatischen Erlebnis entsteht im klinischen Bereich spezifisch eine PTBS; andere Störungen wie Depression oder Sucht folgen nicht daraus.",
+          text: "Nach einem schweren Trauma treten psychische Folgestörungen fast ausschliesslich in Form einer PTBS auf, kaum aber als Depression, Angst- oder Substanzstörung.",
           correct: false,
-          reason: "Falsch (Skript 4, S. 31): Traumata können ebenso Depressionen, Substanz-, Persönlichkeits-, dissoziative, Angst- oder Essstörungen nach sich ziehen.",
+          reason: "Falsch (Skript 4, S. 31): Traumata können eine Vielzahl anderer Störungen nach sich ziehen (Depressionen, Angst-, Substanz-, dissoziative und somatoforme Störungen).",
         },
         {
-          text: "Belastungsassoziierte Störungen beeinträchtigen in der Regel den affektiven Zustand, die Leistungsfähigkeit und soziale Beziehungen.",
+          text: "Neben Resilienz, Erholung und chronischem Verlauf beschreibt Bonanno auch einen verzögerten Verlauf, bei dem Belastungssymptome erst zeitversetzt ansteigen.",
           correct: true,
-          reason: "Korrekt (Skript 4, S. 17): Genau diese drei Funktionsbereiche werden in der Definition hervorgehoben.",
+          reason: "Korrekt (Skript 4, S. 20): Genau diese vier prototypischen Verlaufskurven (Resilienz, Erholung, verzögert, chronisch) werden unterschieden.",
+        },
+        {
+          text: "Das Risiko, nach einem Trauma eine PTBS zu entwickeln, ist unabhängig von der Art des Traumas bei Verkehrsunfällen und sexueller Gewalt etwa gleich hoch.",
+          correct: false,
+          reason: "Falsch (Skript 4, S. 28): Zwischenmenschliche, v. a. sexuelle Gewalt führt mit ca. 50 % deutlich häufiger zu PTBS als Verkehrsunfälle oder schwere Organerkrankungen (~10 %).",
         },
       ],
       explanation:
-        "Resilienz und Spontanerholung sind nach Traumata häufiger als chronische PTBS (~25 % im Mittel); zugleich sind Traumafolgen diagnostisch deutlich breiter als nur PTBS (Skript 4, S. 17, 20, 28, 31).",
-      searchTerms: ["grosse Mehrheit", "25 %", "Vielzahl anderer Störungen", "Bonanno"],
+        "Bonannos vier Verlaufsmuster, das hohe Gewicht zwischenmenschlicher Gewalt (~50 % vs. ~10 %) und die diagnostische Breite möglicher Traumafolgen prägen LZ 3.1 (Skript 4, S. 20, 28 & 31).",
+      searchTerms: ["Bonanno", "25 %", "Vielzahl anderer Störungen", "Art des Traumas"],
     },
     {
       id: "lz3-q04",
@@ -112,17 +114,17 @@
       pageLabel: "Skript 4 · S. 28",
       type: "single",
       prompt:
-        "Wie hängt die Wahrscheinlichkeit, nach einem traumatischen Ereignis eine PTBS zu entwickeln, gemäss Skript 4 (S. 28, Sareen 2014) mit der Art des Traumas zusammen?",
+        "Welche Trauma-Kategorie geht gemäss epidemiologischen Daten in Skript 4 (S. 28) mit dem höchsten bedingten PTBS-Risiko (ca. 50 %) einher?",
       options: [
-        "Verkehrsunfälle führen mit etwa 50 % am häufigsten zu PTBS, sexuelle Angriffe mit rund 10 %.",
-        "Alle Trauma-Arten lösen unabhängig von ihrer Art nahezu identische PTBS-Raten von 25 % aus.",
-        "Schwere Organerkrankungen bedingen mit rund 60 % das höchste Risiko für eine spätere PTBS.",
-        "Physische/sexuelle Angriffe zeigen ca. 50 % PTBS-Rate, Unfälle/Organerkrankungen ca. 10 %.",
-        "Nur Naturkatastrophen und Unfälle führen zur PTBS; zwischenmenschliche Gewalt liegt unter 5 %.",
+        "Schwere Verkehrsunfälle mit stationärem Spitalaufenthalt.",
+        "Naturkatastrophen wie Überschwemmungen oder Erdbeben.",
+        "Physische und insbesondere sexuelle Gewalt durch andere Menschen.",
+        "Diagnose einer plötzlich lebensbedrohlichen somatischen Organerkrankung.",
+        "Unerwartete berufliche Kündigung oder wirtschaftlicher Konkurs.",
       ],
-      answer: 3,
+      answer: 2,
       explanation:
-        "Skript 4 (S. 28) betont die starke Abhängigkeit von der Trauma-Art: Am häufigsten folgt eine PTBS auf physische, v. a. sexuelle Angriffe (Prävalenzraten ca. 50 %), deutlich seltener auf Verkehrsunfälle oder schwere Organerkrankungen (ca. 10 %).",
+        "Skript 4 (S. 28): Interpersonelle, vorsätzliche Traumatisierungen — insbesondere physische und sexuelle Angriffe — weisen mit ~50 % das höchste PTBS-Risiko auf (Verkehrsunfälle/schwere Organerkrankungen liegen bei ca. 10 %).",
       searchTerms: ["Art des Traumas", "sexueller Art", "50 %", "Verkehrsunfallopfer"],
     },
     {
@@ -130,43 +132,104 @@
       goalId: "lz-3-bel-trauma",
       unitId: "belastung",
       skriptNum: 4,
+      pageStart: 19,
+      pageLabel: "Skript 4 · S. 19 & 27",
+      type: "single",
+      prompt:
+        "Wie verändert die ICD-11 das Traumakriterium im Vergleich zur älteren ICD-10-Formulierung («bei fast jedem tiefe Verzweiflung»)?",
+      options: [
+        "Die ICD-11 schliesst chronisch wiederholte Gewalterfahrungen aus dem Traumabegriff aus und beschränkt ihn auf einmalige Katastrophen.",
+        "Sie richtet das Kriterium am extrem bedrohlichen Charakter im individuellen Erleben statt an einer Normreaktion aus.",
+        "Die ICD-11 verzichtet für die PTBS vollständig auf ein auslösendes Ereignis und diagnostiziert allein nach Symptomen.",
+        "Die ICD-11 verlangt neu, dass eine körperliche Verletzung mit mindestens dreitägiger Hospitalisierung stattgefunden hat.",
+        "Die ICD-11 erweitert das Traumakriterium ausdrücklich auf normale Alltagsstressoren wie Prüfungsversagen oder Umzug.",
+      ],
+      answer: 1,
+      explanation:
+        "Skript 4 (S. 27): Die ICD-11 beschreibt die Exposition gegenüber einem extrem bedrohlichen oder entsetzlichen Ereignis (oder einer Serie von Ereignissen) stärker unter Einbezug des individuellen Erlebens und überwindet die starre Formel «bei fast jedem».",
+      searchTerms: ["Trauma", "ICD-11", "individuellen Erleben", "Bedrohung"],
+    },
+    {
+      id: "lz3-q06",
+      goalId: "lz-3-bel-trauma",
+      unitId: "belastung",
+      skriptNum: 4,
+      pageStart: 20,
+      pageLabel: "Skript 4 · S. 20 & 31",
+      type: "match",
+      prompt:
+        "Ordnen Sie jede Verlaufsschilderung nach einem schweren Unglück dem passenden der vier prototypischen Verläufe (Bonanno, Skript 4 S. 20) zu.",
+      pairs: [
+        {
+          left: "In den ersten Tagen stark aufgewühlt, doch über die folgenden Monate hinweg durchwegs stabiles psychisches Funktionsniveau ohne klinisches Syndrom.",
+          right: "Resilienz",
+        },
+        {
+          left: "In den ersten Wochen deutliche Schlafstörungen und Schreckhaftigkeit, die innerhalb von sechs Monaten schrittweise vollständig abklingen.",
+          right: "Erholung (Recovery)",
+        },
+        {
+          left: "Direkt nach dem Ereignis scheinbar gefasst und funktionsfähig; erst vier Monate später setzen massive Albträume und Vermeidung ein.",
+          right: "Verzögerter Verlauf",
+        },
+        {
+          left: "Unmittelbar nach dem Ereignis starke Belastungssymptome, die ohne wesentliche Besserung über mehr als zwei Jahre fortbestehen.",
+          right: "Chronischer Verlauf",
+        },
+      ],
+      options: [
+        "Resilienz",
+        "Erholung (Recovery)",
+        "Verzögerter Verlauf",
+        "Chronischer Verlauf",
+        "Bipolarer Phasenwechsel",
+      ],
+      explanation:
+        "Bonannos Verlaufsmodell (Skript 4, S. 20) zeigt, dass akute Erstsymptome noch keine Chronifizierung vorhersagen und verzögerte Verläufe klinisch nicht übersehen werden dürfen.",
+      searchTerms: ["Bonanno", "Verlauf", "Resilienz", "Erholung"],
+    },
+    {
+      id: "lz3-q07",
+      goalId: "lz-3-bel-trauma",
+      unitId: "belastung",
+      skriptNum: 4,
       pageStart: 31,
       pageLabel: "Skript 4 · S. 19 & 31",
       type: "kprim",
       prompt:
-        "Beurteilen Sie folgende Aussagen zu möglichen Störungsbildern in Folge einer Traumatisierung (Skript 4, S. 19 & 31):",
+        "Beurteilen Sie folgende Aussagen zum Zusammenhang zwischen belastenden Ereignissen, Traumafolgen und Diagnostik (Skript 4, S. 19, 31 & 34):",
       statements: [
         {
-          text: "Zu den im Skript genannten Störungsbildern in Folge einer Traumatisierung zählen akute Belastungsstörung, Anpassungsstörung und PTBS.",
+          text: "Im Gegensatz zu fast allen anderen Kapiteln der ICD-10 ist bei F43 ein definierter ätiologischer Faktor (Belastung bzw. Trauma) zwingendes Diagnosekriterium.",
           correct: true,
-          reason: "Korrekt (Skript 4, S. 19): Diese stehen direkt unter «Störungsbilder in Folge einer Traumatisierung» (zusammen mit andauernder Persönlichkeitsänderung nach Extrembelastung).",
+          reason: "Korrekt (Skript 4, S. 19 & 34): F43-Störungen sind ausdrücklich als kausal durch ein Ereignis bedingt konzipiert (anders als sonst überwiegend ätiologieneutrale Diagnosen).",
         },
         {
-          text: "Traumatische Erlebnisse können auch dissoziative Störungen, Essstörungen und substanzbezogene Störungen nach sich ziehen.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 31): Hoyer & Knappe (2022) nennen Depression, substanzbezogene, Persönlichkeits-, dissoziative, Angst- und Essstörungen.",
-        },
-        {
-          text: "Sobald eine Person ein schweres Trauma erlebt hat, entwickelt sie in der grossen Mehrheit (über 85 %) eine chronische PTBS.",
+          text: "Nach einem schweren Trauma treten psychische Folgestörungen fast ausschliesslich als PTBS auf; dissoziative oder depressive Störungen gelten nicht als Traumafolgen.",
           correct: false,
-          reason: "Falsch (Skript 4, S. 20 & 28): Die grosse Mehrheit erholt sich; im Mittel entwickeln ca. 25 % eine PTBS.",
+          reason: "Falsch (Skript 4, S. 31): Hoyer & Knappe betonen das breite Spektrum möglicher Traumafolgestörungen (u. a. Depressionen, Angst-, Substanz- und dissoziative Störungen).",
         },
         {
-          text: "Eine Anpassungsstörung setzt zwingend ein katastrophales, lebensbedrohliches Extremtrauma im Sinne der WHO-Traumadefinition voraus.",
+          text: "Wird eine schwere depressive Episode durch eine schmerzhafte Trennung ausgelöst, muss sie wegen des äusseren Auslösers zwingend als PTBS (F43.1) kodiert werden.",
           correct: false,
-          reason: "Falsch (Skript 4, S. 33): F43.2 entsteht nach einschneidenden Lebensveränderungen oder belastenden Lebensereignissen, nicht zwingend nach einem Extremtrauma.",
+          reason: "Falsch (Skript 4, S. 19 & 34): Eine Trennung erfüllt kein Extremtrauma-Kriterium, und wenn volle Kriterien einer depressiven Episode vorliegen, ist F32 (nicht F43.1 und nicht F43.2) zu prüfen.",
+        },
+        {
+          text: "In der Differenzialdiagnostik von F43 spielt es keine Rolle, ob ein Ereignis kausale Ursache war oder bloss eine vorbestehende Störung ausgelöst hat.",
+          correct: false,
+          reason: "Falsch (Skript 4, S. 34): Gerade die Trennung zwischen Auslöse- und Kausalfaktor ist für die F43-Diagnostik zentral.",
         },
       ],
       explanation:
-        "Skript 4 (S. 19, 20, 31, 33) differenziert klar zwischen Extremtrauma, allgemeineren belastenden Lebensereignissen und dem breiten Spektrum möglicher Traumafolgestörungen.",
-      searchTerms: ["Traumatisierung", "Hoyer & Knappe", "dissoziative Störungen", "Anpassungsstörung"],
+        "Die Sonderstellung von F43 als ätiologisch definierte Kategorie und die Unterscheidung von Kausal- vs. Auslösefaktor sind zentrale Leitlinien von Block 3.",
+      searchTerms: ["Auslöse- oder Kausalfaktoren", "dissoziative Störungen", "Hoyer & Knappe"],
     },
 
     // =========================================================================
-    // BELASTUNGSASSOZIIERTE STÖRUNGEN — LZ 3.2: PTBS, ABR, F43.2 & ICD-11 (S. 24–34)
+    // LZ 3.2: PTBS, ABR & Anpassungsstörung (S. 24–34) — 9 Fragen
     // =========================================================================
     {
-      id: "lz3-q06",
+      id: "lz3-q08",
       goalId: "lz-3-bel-ptbs",
       unitId: "belastung",
       skriptNum: 4,
@@ -174,147 +237,38 @@
       pageLabel: "Skript 4 · S. 26",
       type: "match",
       prompt:
-        "Ordnen Sie jede Symptomgruppe dem passenden klinischen Kernbereich der Posttraumatischen Belastungsstörung (PTBS, Skript 4, S. 26) zu.",
+        "Ordnen Sie jede konkrete Patientenschilderung dem entsprechenden Hauptsymptomcluster der PTBS nach ICD-10 (Skript 4, S. 26) zu.",
       pairs: [
         {
-          left: "Sich aufdrängendes Wiedererleben des Traumas durch Flashbacks, Bilder oder Albträume.",
-          right: "Intrusionen / Wiedererleben",
+          left: "Ein Unfallopfer riecht plötzlich Benzin und erlebt mitten im Supermarkt den Aufprall so lebhaft, als passiere er gerade erneut.",
+          right: "Wiedererleben (Intrusionen / Flashbacks)",
         },
         {
-          left: "Gleichgültigkeit gegenüber anderen Menschen, Teilnahmelosigkeit und Anhedonie.",
-          right: "Emotionale Taubheit («Numbing»)",
+          left: "Die Patientin nimmt täglich einen 40-minütigen Umweg in Kauf, um die Kreuzung und jegliche Gespräche über den Vorfall zu umgehen.",
+          right: "Vermeidung",
         },
         {
-          left: "Aktives Ausweichen vor Orten, Gesprächen oder Reizen, die an das Trauma erinnern.",
-          right: "Vermeidung traumaassoziierter Reize",
+          left: "Der Patient fühlt sich seit Wochen innerlich taub, wie hinter einer Glaswand, und empfindet weder Freude noch Nähe zu seiner Familie.",
+          right: "Emotionale Stumpfheit (Numbing)",
         },
         {
-          left: "Vigilanzsteigerung, übermässige Schreckhaftigkeit und Schlaflosigkeit.",
-          right: "Hyperarousal (erhöhtes Erregungsniveau)",
+          left: "Bereits das Zuschlagen einer Autotür lässt die Patientin extrem zusammenzucken; sie scannt permanent den Raum und schläft kaum durch.",
+          right: "Vegetative Übererregbarkeit (Hyperarousal)",
         },
       ],
+      options: [
+        "Wiedererleben (Intrusionen / Flashbacks)",
+        "Vermeidung",
+        "Emotionale Stumpfheit (Numbing)",
+        "Vegetative Übererregbarkeit (Hyperarousal)",
+        "Ich-Störung (Gedankeneingebung)",
+      ],
       explanation:
-        "Skript 4 (S. 26) beschreibt genau diese vier klinischen Hauptbereiche der PTBS nach ICD-10 (plus häufig assoziierte Angst, Depression und Suizidgedanken; Latenz Wochen bis Monate).",
+        "Skript 4 (S. 26) beschreibt die vier klassischen PTBS-Bereiche in der ICD-10: Intrusionen/Flashbacks, Vermeidung, Numbing/Teilnahmslosigkeit sowie Hyperarousal/Vigilanzsteigerung.",
       searchTerms: ["Intrusionen", "numbing", "Hyperarousal", "Vigilanzsteigerung"],
     },
     {
-      id: "lz3-q07",
-      goalId: "lz-3-bel-ptbs",
-      unitId: "belastung",
-      skriptNum: 4,
-      pageStart: 25,
-      pageLabel: "Skript 4 · S. 24–25",
-      type: "kprim",
-      prompt:
-        "Beurteilen Sie folgende Aussagen zu den wichtigsten Änderungen im Kapitel «Störungen, die spezifisch stressassoziiert sind» in der ICD-11 (Skript 4, S. 24–25):",
-      statements: [
-        {
-          text: "Die Komplexe PTBS und die Anhaltende (verlängerte) Trauerstörung wurden neu als eigenständige Störungsbilder aufgenommen.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 24–25): Beide sind zentrale neue Diagnosen im stressassoziierten Kapitel der ICD-11.",
-        },
-        {
-          text: "Die Akute Belastungsreaktion (F43.0) fällt in diesem Kapitel weg, da sie eher als «normale» Reaktion gilt und kein spezifischer Prädiktor für chronische Traumafolgen ist.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 25): Genau diese Begründung für den Wegfall von F43.0 als psychische Störung steht auf Folie 25.",
-        },
-        {
-          text: "Bei der Anpassungsstörung wurden die Kriterien geschärft: gedankliche Überbeschäftigung mit dem Ereignis sowie mangelnde Anpassung mit Funktionsbeeinträchtigung.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 25): Beide neuen Schärfungskriterien für die Anpassungsstörung sind ausdrücklich aufgeführt.",
-        },
-        {
-          text: "Reaktive Bindungsstörung und Bindungsstörung mit enthemmtem Verhalten wurden aus dem stressassoziierten Kapitel entfernt.",
-          correct: false,
-          reason: "Falsch (Skript 4, S. 24–25): Beide Kindheitsdiagnosen sind im Gegenteil NEU in diesem Kapitel aufgeführt.",
-        },
-      ],
-      explanation:
-        "Die Neugliederung der stressassoziierten Störungen in der ICD-11 (kPTBS, anhaltende Trauer, Wegfall ABR, Schärfung F43.2, Bindungsstörungen) ist zentraler Bestandteil von Block 3 (Skript 4, S. 24–25).",
-      searchTerms: ["Komplexe PTBS", "Anhaltende Trauerstörung", "Akute Belastungsreaktion", "Überbeschäftigung"],
-    },
-    {
-      id: "lz3-q08",
-      goalId: "lz-3-bel-ptbs",
-      unitId: "belastung",
-      skriptNum: 4,
-      pageStart: 27,
-      pageLabel: "Skript 4 · S. 27",
-      type: "single",
-      prompt:
-        "Welche drei Zusatzkriterien müssen in der ICD-11 über die drei PTBS-Kernkriterien hinaus erfüllt sein, um eine Komplexe PTBS (kPTBS) zu diagnostizieren (Skript 4, S. 27)?",
-      options: [
-        "Akustische Halluzinationen, formale Denkstörungen sowie fehlende Krankheitseinsicht im Gespräch.",
-        "Emotionsregulationsprobleme, negatives Selbstkonzept und anhaltende Beziehungsprobleme.",
-        "Schwere Alkoholabhängigkeit, chronische Schmerzstörung sowie wiederkehrende Panikattacken.",
-        "Vollständige dissoziative Amnesie, manische Episoden sowie ausgeprägte Zwangshandlungen.",
-        "Anhaltendes Untergewicht, ausgeprägte Körperschemastörung sowie hormonelle Veränderungen.",
-      ],
-      answer: 1,
-      explanation:
-        "Skript 4 (S. 27): In der ICD-11 umfasst PTBS 3 Kernkriterien (Wiedererleben, Vermeidung, anhaltende Bedrohungswahrnehmung) und richtet das Traumakriterium am individuellen Erleben aus; für die kPTBS kommen 3 weitere hinzu: Emotionsregulationsprobleme, negatives Selbstkonzept und anhaltende Probleme in zwischenmenschlichen Beziehungen.",
-      searchTerms: ["Emotionsregulationsprobleme", "Negatives Selbstkonzept", "Bedrohungswahrnehmung", "komplexen PTBS"],
-    },
-    {
       id: "lz3-q09",
-      goalId: "lz-3-bel-ptbs",
-      unitId: "belastung",
-      skriptNum: 4,
-      pageStart: 28,
-      pageLabel: "Skript 4 · S. 28 & 30",
-      type: "single",
-      prompt:
-        "Welche epidemiologischen Kennzahlen zur PTBS nennt Skript 4 (S. 28, Sareen 2014)?",
-      options: [
-        "Lebenszeitprävalenz 15–25 %, Männer doppelt so häufig betroffen, ~75 % der Exponierten erkranken.",
-        "Lebenszeitprävalenz 0,1–0,5 %, gleiche Verteilung nach Geschlecht, ~5 % nach sexuellen Angriffen.",
-        "Lebenszeitprävalenz 1–7 %, Frauen etwa doppelt so häufig betroffen (10,4 % vs. 5 %), Ø 25 %.",
-        "Lebenszeitprävalenz 8–12 %, Männer deutlich häufiger betroffen, Ø 60 % nach Verkehrsunfällen.",
-        "Lebenszeitprävalenz 20–30 %, kein Einfluss der Trauma-Art, Frauen und Männer exakt 1:1.",
-      ],
-      answer: 2,
-      explanation:
-        "Skript 4 (S. 28): Lebenszeitprävalenz 1–7 %, Frauen etwa doppelt so häufig betroffen wie Männer (10,4 % vs. 5 %), und im Mittel entwickeln ca. 25 % der mit einem Trauma konfrontierten Personen eine PTBS.",
-      searchTerms: ["1 % - 7 %", "10.4 %", "doppelt so häufig", "25 %"],
-    },
-    {
-      id: "lz3-q10",
-      goalId: "lz-3-bel-ptbs",
-      unitId: "belastung",
-      skriptNum: 4,
-      pageStart: 30,
-      pageLabel: "Skript 4 · S. 30",
-      type: "kprim",
-      prompt:
-        "Beurteilen Sie folgende Aussagen zu den Ergebnissen der Latent-Class-Analyse von PTBS-Komorbiditäten (Galatzer-Levy et al., 2013; Skript 4, S. 30):",
-      statements: [
-        {
-          text: "Die Analyse identifizierte drei Klassen: Stimmung/Angst, Stimmung/Angst/Substanzabhängigkeit sowie eine relativ reine PTBS-Klasse mit geringer Komorbidität.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 30): Genau diese Drei-Klassen-Lösung wurde bei n = 409 gefunden.",
-        },
-        {
-          text: "Personen in den beiden hochkomorbiden Klassen zeigten nahezu 2,5-mal so hohe Raten an Suizidgedanken und stärkere PTBS-Symptome.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 30): Fast 2,5× höhere Suizidgedanken, schwerere PTBS-Symptomatik und höhere Wahrscheinlichkeit von Partnerschaftsgewalt.",
-        },
-        {
-          text: "Frauen fielen in der Latent-Class-Analyse von Galatzer-Levy et al. deutlich häufiger als Männer in die Klasse mit zusätzlicher Substanzabhängigkeit.",
-          correct: false,
-          reason: "Falsch (Skript 4, S. 30): Männer fielen mit höchster Wahrscheinlichkeit in die Substanzabhängigkeits-Klasse («Men were most likely to fall into the substance dependent class»).",
-        },
-        {
-          text: "Die niedrig-komorbide PTBS-Klasse ging in der Studie mit den höchsten Raten an Suizidgedanken und der stärksten Symptomausprägung einher.",
-          correct: false,
-          reason: "Falsch (Skript 4, S. 30): Die deutlich höheren Suizidgedanken und schwereren PTBS-Symptome traten in den beiden hochkomorbiden Klassen auf.",
-        },
-      ],
-      explanation:
-        "Galatzer-Levy et al. (2013, Skript 4 S. 30) verdeutlichen, wie stark hohe Komorbidität (Stimmung, Angst, Substanz) den Schweregrad und die Suizidalität bei PTBS erhöht.",
-      searchTerms: ["Galatzer-Levy", "Latent Class Analysis", "suicidal ideation", "substance dependent"],
-    },
-    {
-      id: "lz3-q11",
       goalId: "lz-3-bel-ptbs",
       unitId: "belastung",
       skriptNum: 4,
@@ -322,57 +276,224 @@
       pageLabel: "Skript 4 · S. 26, 32–33",
       type: "match",
       prompt:
-        "Ordnen Sie jedes klinische Merkmal der passenden ICD-10-Diagnose innerhalb der belastungsassoziierten Störungen (F43.0, F43.1, F43.2; Skript 4, S. 26 & 32–33) zu.",
+        "Ordnen Sie jedes klinische Szenario der passenden Diagnose nach ICD-10 (F43.0, F43.1, F43.2) zu.",
       pairs: [
         {
-          left: "Vorübergehende Reaktion nach aussergewöhnlicher Belastung; anfängliche «Betäubung», wechselndes Bild (Angst, Ärger, Rückzug), Amnesie möglich.",
-          right: "Akute Belastungsreaktion (F43.0)",
+          left: "Zwei Stunden nach einem schweren Hausbrand wirkt ein Betroffener erst wie betäubt und desorientiert, dann ruhelos; nach 48 Stunden klingen die Symptome weitgehend ab.",
+          right: "F43.0 Akute Belastungsreaktion (ABR)",
         },
         {
-          left: "Folgt einem Trauma mit Latenz von Wochen bis Monaten; Intrusionen, Numbing, Vermeidung und Hyperarousal.",
-          right: "Posttraumatische Belastungsstörung (F43.1)",
+          left: "Drei Monate nach einem gewaltsamen Überfall bestehen quälende Albträume, Flashbacks, massive Vermeidung von Dunkelheit und permanente Schreckhaftigkeit.",
+          right: "F43.1 Posttraumatische Belastungsstörung (PTBS)",
         },
         {
-          left: "Gestörter Anpassungsprozess nach einschneidender Lebensveränderung; meist nicht länger als 6 Monate; Alltagsroutine beeinträchtigt.",
-          right: "Anpassungsstörung (F43.2)",
+          left: "Drei Wochen nach einer unerwarteten Kündigung und Scheidung entwickelt eine Person gedrückte Stimmung, Besorgnis und Überforderung im Alltag, ohne Kriterien einer vollen F32 zu erfüllen.",
+          right: "F43.2 Anpassungsstörung",
         },
         {
-          left: "Fällt in der ICD-11 als eigenständige psychische Störung aus dem stressassoziierten Kapitel weg.",
-          right: "Akute Belastungsreaktion (F43.0)",
+          left: "Zehn Monate nach dem Verlust des Arbeitsplatzes dauern die ängstlich-depressiven Anpassungssymptome noch an, nachdem der Stressor längst beendet ist.",
+          right: "Zeitkriterium von F43.2 überschritten (andere Diagnose prüfen)",
+        },
+      ],
+      options: [
+        "F43.0 Akute Belastungsreaktion (ABR)",
+        "F43.1 Posttraumatische Belastungsstörung (PTBS)",
+        "F43.2 Anpassungsstörung",
+        "Zeitkriterium von F43.2 überschritten (andere Diagnose prüfen)",
+        "F32.2 Schwere depressive Episode",
+      ],
+      explanation:
+        "Skript 4 (S. 26, 32–33): F43.0 setzt unmittelbar (Minuten/Stunden) nach Extrembelastung ein und klingt binnen Stunden bis Tagen ab; F43.1 folgt nach Extremtrauma (Latenz Wochen bis Monate); F43.2 beginnt innerhalb 1 Monats nach normalem Lebensereignis und dauert i. d. R. maximal 6 Monate (Ausnahme längere depressive Reaktion bis 2 J.).",
+      searchTerms: ["Betäubung", "F43.0", "F43.2", "6 Monate"],
+    },
+    {
+      id: "lz3-q10",
+      goalId: "lz-3-bel-ptbs",
+      unitId: "belastung",
+      skriptNum: 4,
+      pageStart: 27,
+      pageLabel: "Skript 4 · S. 27",
+      type: "single",
+      prompt:
+        "Welche drei Zusatzsymptom-Domänen (Störungen der Selbstorganisation) kommen in der ICD-11 zu den drei Kernkriterien der PTBS hinzu, um eine Komplexe PTBS (kPTBS) zu diagnostizieren?",
+      options: [
+        "Akustische Halluzinationen, Wahngewissheit und ausgeprägte formale Denkstörungen.",
+        "Emotionsregulationsprobleme, negatives Selbstkonzept und anhaltende Beziehungsprobleme.",
+        "Wiederkehrende Panikattacken, agoraphobische Vermeidung und chronische Schmerzsymptome.",
+        "Dissoziative Amnesie, Konversionslähmungen und starkes psychotropes Substanz-Craving.",
+        "Ich-dystone Zwangsgedanken, neutralisierende Kontrollrituale und rigider Perfektionismus.",
+      ],
+      answer: 1,
+      explanation:
+        "Skript 4 (S. 27): ICD-11-PTBS = 3 Kernkriterien (Wiedererleben im Hier-und-Jetzt, Vermeidung, anhaltende Bedrohungswahrnehmung). Komplexe PTBS (kPTBS) = diese 3 PLUS 3 Störungen der Selbstorganisation: Emotionsregulationsprobleme, negatives Selbstkonzept (Scham/Schuld/Wertlosigkeit) und Beziehungsprobleme.",
+      searchTerms: ["Emotionsregulationsprobleme", "Negatives Selbstkonzept", "Bedrohungswahrnehmung", "komplexen PTBS"],
+    },
+    {
+      id: "lz3-q11",
+      goalId: "lz-3-bel-ptbs",
+      unitId: "belastung",
+      skriptNum: 4,
+      pageStart: 24,
+      pageLabel: "Skript 4 · S. 24–25",
+      type: "kprim",
+      prompt:
+        "Beurteilen Sie folgende Aussagen zu den strukturellen Veränderungen der stressassoziierten Störungen in der ICD-11 (Skript 4, S. 24–25):",
+      statements: [
+        {
+          text: "Die Akute Belastungsreaktion (bisher F43.0) gilt in der ICD-11 nicht mehr als psychische Störung, sondern als normale Reaktion unter den Faktoren, die den Gesundheitszustand beeinflussen (Kapitel 24).",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 25): Die ABR wird entpathologisiert, weil eine kurzfristige Akutreaktion nach Extremstress nicht per se krankhaft ist.",
+        },
+        {
+          text: "Die Anpassungsstörung wird in der ICD-11 schärfer über zwei positive Kernmerkmale definiert: anhaltende gedankliche Überbeschäftigung mit dem Stressor und Fehlanpassung.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 25): Damit verliert F43.2 den Charakter einer reinen Rest- bzw. Ausschlusskategorie.",
+        },
+        {
+          text: "Die Anhaltende Trauerstörung wird neu aufgenommen und erfordert eine aussergewöhnlich lange (über kulturelle Normen hinaus, mind. 6 Monate) anhaltende, beeinträchtigende Trauerreaktion.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 25): Sie grenzt pathologisch anhaltende Trauer von normaler Trauer ab.",
+        },
+        {
+          text: "In der ICD-11 werden PTBS und Komplexe PTBS so definiert, dass eine Patientin beide Diagnosen gleichzeitig als Doppeldiagnose erhalten soll.",
+          correct: false,
+          reason: "Falsch (Skript 4, S. 25 & 27): PTBS und kPTBS schliessen einander aus — wenn alle 6 Bereiche erfüllt sind, wird allein kPTBS (nicht PTBS + kPTBS) kodiert.",
         },
       ],
       explanation:
-        "Skript 4 (S. 25, 26, 32–33) grenzt F43.0, F43.1 und F43.2 über Auslöser, zeitliche Latenz/Dauer, Leitsymptome und den ICD-11-Status klar voneinander ab.",
-      searchTerms: ["Betäubung", "F43.0", "F43.2", "6 Monate"],
+        "Wegfall der ABR als Störung, positive Neudefinition der Anpassungsstörung, Aufnahme der anhaltenden Trauerstörung und das Ausschlussverhältnis PTBS vs. kPTBS prägen die ICD-11 (Skript 4, S. 24–27).",
+      searchTerms: ["Komplexe PTBS", "Anhaltende Trauerstörung", "Akute Belastungsreaktion", "Überbeschäftigung"],
     },
     {
       id: "lz3-q12",
       goalId: "lz-3-bel-ptbs",
       unitId: "belastung",
       skriptNum: 4,
-      pageStart: 34,
-      pageLabel: "Skript 4 · S. 34",
+      pageStart: 28,
+      pageLabel: "Skript 4 · S. 28–30",
       type: "single",
       prompt:
-        "Welcher Grundsatz ist bei der Differenzialdiagnose belastungsassoziierter Störungen gemäss Skript 4 (S. 34) besonders zentral?",
+        "Welche Aussage zur Epidemiologie der PTBS trifft gemäss Skript 4 (S. 28) zu?",
       options: [
-        "Wegen der vielfältigen Symptomatik ist das ganze Spektrum zu prüfen und Auslöse- von Kausalfaktor zu trennen.",
-        "Belastungsassoziierte Störungen schliessen affektive und psychotische Differenzialdiagnosen meist aus.",
-        "Jedes belastende Lebensereignis gilt diagnostisch automatisch als alleiniger Kausalfaktor einer Psychose.",
-        "Vorbestehende Persönlichkeitsstörungen dürfen bei der Abklärung von Traumafolgen nicht berücksichtigt werden.",
-        "Differenzialdiagnostisch ist vorwiegend zwischen F43.0 und F43.2, nicht aber gegen Angststörungen zu prüfen.",
+        "Männer weisen eine doppelt so hohe PTBS-Lebenszeitprävalenz auf wie Frauen, da sie häufiger Arbeits- und Verkehrsunfälle erleben.",
+        "Prävalenz 1–7 %, Frauen rund doppelt so häufig betroffen (~10 % vs. 5 %), ca. 25 % entwickeln nach Trauma eine PTBS.",
+        "Fast 80 % aller Personen, die ein traumatisches Ereignis erleben, erfüllen im Anschluss die Vollkriterien einer PTBS.",
+        "Die Lebenszeitprävalenz liegt bei 20–25 % ohne relevante Geschlechterunterschiede.",
+        "Frauen entwickeln nur halb so häufig eine PTBS wie Männer, zeigen aber dreimal häufiger eine Akute Belastungsreaktion.",
       ],
-      answer: 0,
+      answer: 1,
       explanation:
-        "Skript 4 (S. 34) betont: Weil die Symptomatik sehr vielfältig ist, muss das gesamte Spektrum (u. a. Angst, Depression, Modifikation vorbestehender PS, Psychosen) erwogen und zwischen belastenden Lebensereignissen als Auslöse- versus Kausalfaktoren differenziert werden.",
-      searchTerms: ["Auslöse- oder Kausalfaktoren", "gesamte Spektrum", "Differenzialdiagnose bei belastungsassoziierten Störungen"],
+        "Skript 4 (S. 28): Lebenszeitprävalenz 1–7 %, Frauen rund doppelt so häufig betroffen (10,4 % vs. 5 %, u. a. durch höhere Exposition gegenüber sexueller Gewalt), bedingte PTBS-Rate nach Trauma im Mittel ~25 %.",
+      searchTerms: ["1 % - 7 %", "10.4 %", "doppelt so häufig", "25 %"],
+    },
+    {
+      id: "lz3-q13",
+      goalId: "lz-3-bel-ptbs",
+      unitId: "belastung",
+      skriptNum: 4,
+      pageStart: 30,
+      pageLabel: "Skript 4 · S. 30",
+      type: "kprim",
+      prompt:
+        "In der Latent-Class-Analyse von Galatzer-Levy et al. (2013, Skript 4 S. 30) wurden Komorbiditätsmuster bei PTBS untersucht. Beurteilen Sie folgende Aussagen:",
+      statements: [
+        {
+          text: "Eine PTBS tritt klinisch nur selten isoliert auf; häufig bestehen komorbide depressive Störungen, Angststörungen oder Substanzabhängigkeiten.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 30): Hohe Komorbidität ist eher die Regel als die Ausnahme.",
+        },
+        {
+          text: "Die Gruppe mit hoher Komorbidität (Stimmungs-, Angst- und Substanzstörungen) weist im Vergleich zu gering komorbiden PTBS-Fällen deutlich höhere Suizidalitätsraten und stärkere Beeinträchtigung auf.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 30): Die hochkomorbide Subgruppe zeigt die stärkste klinische Belastung und höchste Suizidgedankenrate.",
+        },
+        {
+          text: "Komorbider Substanzkonsum (oft als Selbstmedikationsversuch) geht in der Studie mit deutlich stärkerer Beeinträchtigung und höherem Suizidrisiko einher.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 30): Substanzabhängigkeit verschärft Verlauf, Komorbidität und Suizidalität massiv.",
+        },
+        {
+          text: "Komorbide Symptome müssen bei PTBS in der Diagnostik mitabgeklärt werden, weil sie die Behandlungsplanung und Risikoabschätzung wesentlich beeinflussen.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 30 & 34): Breite Diagnostik verhindert das Übersehen schwerer Begleiterkrankungen.",
+        },
+      ],
+      explanation:
+        "Galatzer-Levy et al. (2013, Skript 4 S. 30) zeigen eindrücklich, wie Komorbiditätsprofile Schweregrad und Suizidalität bei PTBS massiv prägen.",
+      searchTerms: ["Galatzer-Levy", "Latent Class Analysis", "suicidal ideation", "substance dependent"],
+    },
+    {
+      id: "lz3-q14",
+      goalId: "lz-3-bel-ptbs",
+      unitId: "belastung",
+      skriptNum: 4,
+      pageStart: 33,
+      pageLabel: "Skript 4 · S. 32–34",
+      type: "single",
+      prompt:
+        "Eine Patientin entwickelt zwei Wochen nach einer unerwarteten Trennung starke Niedergeschlagenheit, Interessenverlust, Schlafstörungen, Gewichtsverlust, Wertlosigkeitsgefühle und Konzentrationsstörungen — alle Kriterien einer mittelgradigen depressiven Episode (F32.1) sind über vier Wochen erfüllt. Welche Diagnoseregel der ICD-10 greift hier?",
+      options: [
+        "Da ein klares Lebensereignis vorausging, darf ausschliesslich F43.2 Anpassungsstörung kodiert werden.",
+        "Da die Vollkriterien einer anderen spezifischen Störung (F32.1) erfüllt sind, wird F32.1 und nicht F43.2 vergeben.",
+        "Weil der Stressor weniger als einen Monat zurückliegt, muss zwingend F43.0 Akute Belastungsreaktion kodiert werden.",
+        "Es werden grundsätzlich F43.2 und F32.1 gemeinsam als Pflicht-Doppeldiagnose verschlüsselt.",
+        "Wegen der hohen subjektiven Verzweiflung ist das Ereignis als Extremtrauma (F43.1 PTBS) zu werten.",
+      ],
+      answer: 1,
+      explanation:
+        "Skript 4 (S. 33–34): Die Anpassungsstörung (F43.2) ist in der ICD-10 nachrangig — sobald die Symptome in Art und Schweregrad die vollen Kriterien einer anderen spezifischen Störung (z. B. F32.1) erfüllen, hat diese Vorrang.",
+      searchTerms: ["F43.2", "Anpassungsstörung", "Differenzialdiagnose", "Auslöse- oder Kausalfaktoren"],
+    },
+    {
+      id: "lz3-q15",
+      goalId: "lz-3-bel-ptbs",
+      unitId: "belastung",
+      skriptNum: 4,
+      pageStart: 27,
+      pageLabel: "Skript 4 · S. 26–27",
+      type: "single",
+      prompt:
+        "Worin liegt ein zentraler Unterschied zwischen der PTBS-Definition in der ICD-11 und derjenigen in der ICD-10 bzw. im DSM-5?",
+      options: [
+        "Die ICD-11 erweitert die PTBS auf über 20 unspezifische Symptome inkl. Schlafstörungen und Konzentrationsprobleme.",
+        "Sie konzentriert sich auf drei spezifische Kernsymptome (Wiedererleben, Vermeidung, Bedrohungswahrnehmung).",
+        "Die ICD-11 streicht das Kriterium des Wiedererlebens (Intrusionen) zugunsten von emotionaler Taubheit.",
+        "Die ICD-11 verlangt für die PTBS zwingend den Nachweis von Beziehungsstörungen und negativem Selbstkonzept.",
+        "Die ICD-11 erlaubt die PTBS-Diagnose erst nach einer Mindestdauer von sechs Monaten.",
+      ],
+      answer: 1,
+      explanation:
+        "Skript 4 (S. 27): Um die klinische Nützlichkeit zu erhöhen und unspezifische Überschneidungen (z. B. Schlafstörungen, Konzentrationsprobleme) zu reduzieren, verdichtet die ICD-11 die PTBS auf 3 eng definierte Kernsymptome (Wiedererleben, Vermeidung, Bedrohungswahrnehmung).",
+      searchTerms: ["Bedrohungswahrnehmung", "ICD-11", "PTBS", "Wiedererleben"],
+    },
+    {
+      id: "lz3-q16",
+      goalId: "lz-3-bel-ptbs",
+      unitId: "belastung",
+      skriptNum: 4,
+      pageStart: 32,
+      pageLabel: "Skript 4 · S. 26 & 32–34",
+      type: "single",
+      prompt:
+        "Welche der folgenden Aussagen zum zeitlichen Verlauf von Akuter Belastungsreaktion (F43.0) und PTBS (F43.1) nach ICD-10 ist FALSCH?",
+      options: [
+        "Die Akute Belastungsreaktion tritt unmittelbar (innerhalb von Minuten bis Stunden) nach dem Extremstressor auf.",
+        "Die Akute Belastungsreaktion klingt nach ICD-10 typischerweise rasch ab (innerhalb von Stunden bis wenigen Tagen).",
+        "Eine PTBS beginnt nach ICD-10 gewöhnlich mit einer Latenz von einigen Wochen bis Monaten (selten mehr als 6 Monate) nach dem Trauma.",
+        "Drei Tage Betäubung und Desorientiertheit direkt nach Trauma mit rascher Remission gelten bereits als PTBS.",
+        "Ein Teil der Betroffenen entwickelt nach einer Akuten Belastungsreaktion im weiteren Verlauf keine PTBS, sondern erholt sich vollständig.",
+      ],
+      answer: 3,
+      explanation:
+        "Eine 3-tägige, rasch abklingende Akutreaktion unmittelbar nach einem Trauma entspricht einer Akuten Belastungsreaktion (F43.0) — keinesfalls einer PTBS (F43.1, Skript 4 S. 26 & 32).",
+      searchTerms: ["F43.0", "F43.1", "Latenz", "Betäubung"],
     },
 
     // =========================================================================
-    // SUBSTANZGEBRAUCHSSTÖRUNGEN — LZ 3.3: DEFINITION & KLASSIFIKATION (S. 35–51)
+    // LZ 3.3: Substanzstörungen — Konzepte, ICD-10 & ICD-11 (S. 38–51) — 8 Fragen
     // =========================================================================
     {
-      id: "lz3-q13",
+      id: "lz3-q17",
       goalId: "lz-3-sub-def",
       unitId: "substanz",
       skriptNum: 4,
@@ -380,89 +501,65 @@
       pageLabel: "Skript 4 · S. 38–39",
       type: "single",
       prompt:
-        "Wie charakterisiert Skript 4 (S. 38, inkl. Lindenmeyer 2001) psychotrope Substanzen und ihr Abhängigkeitspotenzial?",
+        "Nach Lindenmeyer (2001, Skript 4 S. 38): Welche pharmakologisch-lerntheoretische Dynamik macht eine psychotrope Substanz grundsätzlich zu einem Suchtmittel?",
       options: [
-        "Sie wirken nur peripher auf Muskeln und lassen das neuronale Belohnungssystem völlig unbeeinflusst.",
-        "Sie wirken direkt aufs ZNS, aktivieren das Belohnungssystem; erneute Einnahme stoppt Entzug/Nebenwirkung.",
-        "Sie erzeugen zunächst unangenehme Hauptwirkungen und erst nach Jahren eine angenehme Entzugsreaktion.",
-        "Sie umfassen primär illegale synthetische Drogen; legale Stoffe wie Alkohol zählen in der Regel nicht dazu.",
-        "Sie führen nur dann zu Missbrauch, wenn von Beginn an keinerlei kurzfristiger positiver Effekt eintritt.",
+        "Eine Substanz gilt nur dann als Suchtmittel, wenn sie gesetzlich verboten ist und bereits beim ersten Konsum körperliche Entzugssymptome auslöst.",
+        "Auf eine als angenehm erlebte Hauptwirkung folgt eine unangenehme Nach-/Nebenwirkung, die durch erneute Einnahme rasch beseitigt werden kann.",
+        "Die Substanz bewirkt eine dauerhafte Hemmung des neuronalen Belohnungssystems, ohne akute Effekte auf das zentrale Nervensystem.",
+        "Ein Suchtmittel erzeugt ausschliesslich psychische Abhängigkeit, während körperliche Toleranz nur bei Medikamenten auftritt.",
+        "Eine Substanz wird erst dann zum Suchtmittel, wenn gleichzeitig mindestens zwei verschiedene Stoffe kombiniert werden.",
       ],
       answer: 1,
       explanation:
-        "Psychotrope Substanzen wirken direkt auf das ZNS (Wahrnehmung, Denken, Fühlen, Verhalten) und aktivieren bei exzessivem Konsum das neuronale Belohnungssystem. Nach Lindenmeyer (2001) ist ein Stoff ein Suchtmittel, wenn auf eine angenehme Hauptwirkung eine unangenehme Nebenwirkung folgt, die durch erneute Einnahme gestoppt werden kann (Skript 4, S. 38).",
+        "Skript 4 (S. 38): Psychotrope Substanzen wirken auf das ZNS und aktivieren das Belohnungssystem; nach Lindenmeyer (2001) entsteht Suchtpotenzial durch das Zusammenspiel aus angenehmer Hauptwirkung (positive Verstärkung) und unangenehmer Nachwirkung/Entzug, die durch erneuten Konsum gestoppt wird (negative Verstärkung).",
       searchTerms: ["Psychotrope Substanzen", "Lindenmeyer", "Belohnungssystem", "Hauptwirkung"],
     },
     {
-      id: "lz3-q14",
+      id: "lz3-q18",
       goalId: "lz-3-sub-def",
       unitId: "substanz",
       skriptNum: 4,
-      pageStart: 42,
+      pageStart: 41,
       pageLabel: "Skript 4 · S. 41–42",
       type: "match",
       prompt:
-        "Ordnen Sie jede Definition dem passenden suchtmedizinischen Fachbegriff aus Skript 4 (S. 41–42, WHO / Falkai et al.) zu.",
+        "Ordnen Sie jede konkrete klinische Beobachtung dem exakt passenden suchtmedizinischen Grundbegriff (Skript 4, S. 41–42) zu.",
       pairs: [
         {
-          left: "Übermächtiges, unwiderstehliches Verlangen nach einer bestimmten Substanz (Suchtdruck / Craving).",
+          left: "Ein Patient braucht nach zwei Jahren doppelt so viele Gläser Wein wie früher, um denselben beruhigenden Effekt zu spüren.",
+          right: "Toleranzentwicklung",
+        },
+        {
+          left: "Schon beim Gedanken an das Feierabendbier entsteht ein kaum beherrschbares, körperlich spürbares Verlangen, sofort zu trinken.",
+          right: "Craving",
+        },
+        {
+          left: "Trotz erfolgreicher körperlicher Entgiftung kreisen die Gedanken weiter um die Substanz, um Anspannung und negative Gefühle zu regulieren.",
           right: "Psychische Abhängigkeit",
         },
         {
-          left: "Gekennzeichnet durch Toleranzentwicklung (Dosissteigerung) sowie das Auftreten von Entzugserscheinungen.",
-          right: "Physische (körperliche) Abhängigkeit",
+          left: "Eine Patientin konsumiert regelmässig und chaotisch Alkohol, Benzodiazepine und Kokain nebeneinander.",
+          right: "Polytoxikomanie",
         },
         {
-          left: "Konsumverhalten, das bereits zu einer körperlichen und/oder psychischen Gesundheitsschädigung führt.",
-          right: "Missbrauch / schädlicher Gebrauch",
-        },
-        {
-          left: "Mehrfachabhängigkeit durch gleichzeitige Einnahme verschiedener Suchtmittel.",
-          right: "Polytoxikomanie (polyvalente Sucht)",
+          left: "Nach plötzlichem Absetzen des Alkohols treten starkes Zittern, Schweissausbrüche, Übelkeit und innere Unruhe auf.",
+          right: "Körperliches Entzugssyndrom",
         },
       ],
+      options: [
+        "Toleranzentwicklung",
+        "Craving",
+        "Psychische Abhängigkeit",
+        "Polytoxikomanie",
+        "Körperliches Entzugssyndrom",
+        "Schädlicher Gebrauch",
+      ],
       explanation:
-        "Skript 4 (S. 41–42) definiert exakt diese vier Kernbegriffe als Grundlage der Substanzdiagnostik.",
+        "Skript 4 (S. 41–42): Toleranz (Dosissteigerung für gleiche Wirkung), Craving (starkes Verlangen), psychische Abhängigkeit (überdauernde emotionale/kognitive Bindung), Entzugssyndrom (körperliche Gegenregulation) und Polytoxikomanie (multipler Substanzgebrauch).",
       searchTerms: ["Psychische Abhängigkeit", "Craving", "Toleranzentwicklung", "Polytoxikomanie"],
     },
     {
-      id: "lz3-q15",
-      goalId: "lz-3-sub-def",
-      unitId: "substanz",
-      skriptNum: 4,
-      pageStart: 44,
-      pageLabel: "Skript 4 · S. 40 & 44",
-      type: "kprim",
-      prompt:
-        "Beurteilen Sie folgende Aussagen zur Klassifikation von Suchterkrankungen in der ICD-10 und zum Wirkungsspektrum psychotroper Substanzen (Skript 4, S. 40 & 44):",
-      statements: [
-        {
-          text: "Stoffgebundene Suchterkrankungen werden in der ICD-10 unter F10–F19 nach der jeweiligen Substanz und dem klinischen Zustandsbild kodiert.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 44): Zweidimensionale Logik aus psychotroper Substanz (z. B. F10 Alkohol) und klinischem Erscheinungsbild (z. B. Intoxikation).",
-        },
-        {
-          text: "Nicht-stoffgebundene Suchterkrankungen wie pathologisches Spielen (F63.0) stehen in der ICD-10 bereits gemeinsam mit Alkohol im Kapitel F1.",
-          correct: false,
-          reason: "Falsch (Skript 4, S. 44): Pathologisches Spielen, Pyromanie und Kleptomanie stehen in der ICD-10 noch im Kapitel F63 (Impulskontrollstörungen) — erst in der ICD-11 werden sie zusammengeführt.",
-        },
-        {
-          text: "Das psychotrope Wirkungsspektrum einzelner Substanzen bleibt gemäss Skript 4 unabhängig von der konsumierten Dosis weitgehend unverändert identisch.",
-          correct: false,
-          reason: "Falsch (Skript 4, S. 40): Die Übersicht zum Wirkungsspektrum hebt ausdrücklich hervor: «Wirkung stark dosisabhängig».",
-        },
-        {
-          text: "Alkohol, Benzodiazepine und Opioide werden in der ICD-10 als legale bzw. ärztliche Stoffe allesamt ausserhalb des Kapitels F10–F19 eingeordnet.",
-          correct: false,
-          reason: "Falsch (Skript 4, S. 40 & 44): Alle drei gehören zu den psychotropen Substanzen, deren Störungen im ICD-10-Kapitel F10–F19 kodiert werden.",
-        },
-      ],
-      explanation:
-        "Die klare Trennung von F10–F19 (stoffgebunden) vs. F63 (nicht-stoffgebunden) in der ICD-10 bildet die Basis für das Verständnis des ICD-11-Wandels (Skript 4, S. 44 & 48).",
-      searchTerms: ["F10-F19", "F63", "Pathologisches Spielen", "dosisabhängig"],
-    },
-    {
-      id: "lz3-q16",
+      id: "lz3-q19",
       goalId: "lz-3-sub-def",
       unitId: "substanz",
       skriptNum: 4,
@@ -470,71 +567,101 @@
       pageLabel: "Skript 4 · S. 44–45",
       type: "match",
       prompt:
-        "Gemäss Block-3-Lernziel sollen Sie die Logik und das klinische Erscheinungsbild von F10.0 bis F10.5 (Alkohol) aufzeigen können. Ordnen Sie jeden Code dem passenden klinischen Zustandsbild zu.",
+        "In der ICD-10 kombiniert die Codierung F1x.y die Substanz (F10 = Alkohol) mit dem klinischen Zustandsbild (4. Stelle). Ordnen Sie jedes Fallbeispiel dem passenden F10-Code zu.",
       pairs: [
         {
-          left: "Vorübergehender Rauschzustand nach Alkoholaufnahme mit Störungen von Bewusstsein, Kognition, Wahrnehmung oder Verhalten.",
+          left: "Ein Student hat auf einer Party stark getrunken, lallt, schwankt und zeigt vorübergehend enthemmtes Verhalten; sonst unauffälliger Konsum.",
           right: "F10.0 Akute Intoxikation",
         },
         {
-          left: "Konsummuster, das bereits zu nachweislicher körperlicher oder psychischer Gesundheitsschädigung führt (ohne Vollbild Abhängigkeit).",
+          left: "Trotz deutlich erhöhter Leberwerte trinkt ein Mann weiter täglich grössere Mengen, erfüllt jedoch weder Entzug, Toleranz noch Kontrollverlust.",
           right: "F10.1 Schädlicher Gebrauch",
         },
         {
-          left: "Starkes Verlangen (Craving), Kontrollverlust, Toleranzentwicklung, Entzugssymptome und Fortsetzen trotz schädlicher Folgen.",
+          left: "Seit 14 Monaten bestehen starkes Trinkverlangen, Kontrollverlust, Dosissteigerung und Vernachlässigung beruflicher Pflichten.",
           right: "F10.2 Abhängigkeitssyndrom",
         },
         {
-          left: "Typische vegetativ-psychische Symptome (z. B. Tremor, Unruhe, Schwitzen, Angst) nach Absetzen oder Reduktion nach anhaltendem Konsum.",
+          left: "Am zweiten Tag nach Trinkstopp entwickelt ein Patient Tremor, Schwitzen, Blutdruckanstieg und Übelkeit bei klarem Bewusstsein.",
           right: "F10.3 Entzugssyndrom",
         },
         {
-          left: "Halluzinationen, Wahnideen oder Verfolgungsgedanken während oder kurz nach Substanzgebrauch ohne Delir.",
-          right: "F10.5 Psychotische Störung",
+          left: "Am dritten Tag nach Trinkstopp treten zusätzlich Desorientiertheit, Bewusstseinstrübung und optische Halluzinationen («weisse Mäuse») auf.",
+          right: "F10.4 Entzugssyndrom mit Delir",
         },
       ],
+      options: [
+        "F10.0 Akute Intoxikation",
+        "F10.1 Schädlicher Gebrauch",
+        "F10.2 Abhängigkeitssyndrom",
+        "F10.3 Entzugssyndrom",
+        "F10.4 Entzugssyndrom mit Delir",
+        "F10.5 Psychotische Störung",
+      ],
       explanation:
-        "Die ICD-10-Logik kombiniert die Substanz (F10 = Alkohol) mit der Nachkommastelle für das klinische Zustandsbild (.0 Intoxikation, .1 schädlicher Gebrauch, .2 Abhängigkeit, .3 Entzug, .4 Entzug mit Delir, .5 psychotische Störung).",
+        "Die ICD-10-Matrix (Skript 4, S. 44–45) trennt präzise zwischen .0 Intoxikation, .1 schädlichem Gebrauch (körperlicher/psychischer Schaden ohne Abhängigkeit), .2 Abhängigkeit (≥ 3 von 6 Kriterien im letzten Jahr), .3 Entzug und .4 Entzug mit Delir (lebensbedrohlicher Notfall!).",
       searchTerms: ["F10", "Intoxikation", "Entzugssyndrom", "Abhängigkeitssyndrom"],
     },
     {
-      id: "lz3-q17",
+      id: "lz3-q20",
+      goalId: "lz-3-sub-def",
+      unitId: "substanz",
+      skriptNum: 4,
+      pageStart: 45,
+      pageLabel: "Skript 4 · S. 44–46",
+      type: "single",
+      prompt:
+        "Worin liegt der entscheidende diagnostische Unterschied zwischen F10.1 (Schädlicher Gebrauch) und F10.2 (Abhängigkeitssyndrom) in der ICD-10?",
+      options: [
+        "F10.1 setzt zwingend eine tägliche Mindestmenge von über 40 g Alkohol voraus, während F10.2 mengenunabhängig ist.",
+        "F10.1 erfordert eine reale körperliche oder psychische Gesundheitsschädigung ohne erfüllte Abhängigkeit (F10.2).",
+        "F10.1 wird vergeben, wenn nur soziale Konflikte (z. B. Streit mit Partner:in) auftreten, auch ohne gesundheitliche Schädigung.",
+        "F10.2 darf nur vergeben werden, wenn ein körperliches Entzugssyndrom mit Delir dokumentiert ist.",
+        "F10.1 und F10.2 werden in der ICD-10 immer gemeinsam als Doppeldiagnose kodiert.",
+      ],
+      answer: 1,
+      explanation:
+        "In der ICD-10 (Skript 4, S. 45) verlangt F10.1 eine nachweisbare psychische oder physische Gesundheitsschädigung (rein soziale Folgen genügen streng genommen nicht) bei gleichzeitigem Ausschluss von F10.2. Für F10.2 genügen mind. 3 von 6 Kriterien über 12 Monate — ein körperlicher Entzug ist nicht zwingend erforderlich.",
+      searchTerms: ["F10", "schädlicher Gebrauch", "Abhängigkeitssyndrom"],
+    },
+    {
+      id: "lz3-q21",
       goalId: "lz-3-sub-def",
       unitId: "substanz",
       skriptNum: 4,
       pageStart: 48,
-      pageLabel: "Skript 4 · S. 48 & 50–51",
+      pageLabel: "Skript 4 · S. 48–51",
       type: "kprim",
       prompt:
-        "Beurteilen Sie folgende Aussagen zu den wichtigsten Änderungen bei Suchterkrankungen in der ICD-11 (Skript 4, S. 48, 50–51):",
+        "Beurteilen Sie folgende Aussagen zu den wichtigsten Änderungen bei Suchtstörungen beim Wechsel von der ICD-10 zur ICD-11 (Skript 4, S. 48–51):",
       statements: [
         {
-          text: "Stoffgebundene Substanzstörungen und nicht-stoffgebundene Verhaltenssüchte werden in der ICD-11 erstmals gemeinsam in einem übergeordneten Bereich zusammengeführt.",
+          text: "Stoffgebundene Substanzstörungen und bestimmte Verhaltenssüchte (Glücksspielstörung, Computerspielstörung) werden neu in einem gemeinsamen Kapitel gebündelt.",
           correct: true,
-          reason: "Korrekt (Skript 4, S. 48): «Störungen durch Substanzgebrauch oder Verhaltenssüchte».",
+          reason: "Korrekt (Skript 4, S. 48): In der ICD-10 stand pathologisches Spielen noch getrennt unter F63 (Impulskontrollstörungen).",
         },
         {
-          text: "Der schädliche Gebrauch wird in der ICD-11 feiner differenziert in einzelne Episoden versus wiederholten (episodischen oder kontinuierlichen) Gebrauch.",
+          text: "Die sechs ICD-10-Abhängigkeitskriterien werden in der ICD-11 auf drei Kriterienpaare verdichtet, von denen mindestens zwei erfüllt sein müssen.",
           correct: true,
-          reason: "Korrekt (Skript 4, S. 50): Genau diese Differenzierung bildet das Konsumspektrum adäquater ab.",
+          reason: "Korrekt (Skript 4, S. 51): (1) verminderte Kontrollfähigkeit, (2) Priorität des Konsums über Alltag/trotz Schaden, (3) physiologische Merkmale (Toleranz/Entzug).",
         },
         {
-          text: "Die neue Kategorie «gefährlicher Gebrauch» steht in der ICD-11 nicht im Kapitel 6 (psychische Störungen), sondern im Kapitel 24.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 50–51): «Einführung der Kategorie gefährlicher Gebrauch (allerdings in Kapitel 24 und nicht 6)».",
-        },
-        {
-          text: "Für die Diagnose einer Substanzabhängigkeit erhöht die ICD-11 die Anzahl der Kriterien von bisher 6 auf neu 10 Pflichtkriterien.",
+          text: "Der «gefährliche Substanzgebrauch» (riskanter Konsum ohne bereits eingetretenen Schaden) wird in der ICD-11 neu als vollwertige psychische Störung im Kapitel 06 kodiert.",
           correct: false,
-          reason: "Falsch (Skript 4, S. 51): Die Kriterien werden im Gegenteil von 6 (ICD-10) auf 3 vereinfacht, wovon 2 vorliegen müssen.",
+          reason: "Falsch (Skript 4, S. 50): Um riskanten Konsum nicht voreilig zu pathologisieren, steht der gefährliche Substanzgebrauch in Kapitel 24 (Faktoren, die den Gesundheitszustand beeinflussen).",
+        },
+        {
+          text: "Um eine Substanzabhängigkeit in der ICD-11 zu stellen, müssen zwingend physiologische Merkmale (Toleranz und Entzug) nachgewiesen werden.",
+          correct: false,
+          reason: "Falsch (Skript 4, S. 51): Da 2 von 3 Kriterien genügen, kann eine Abhängigkeit auch allein durch verminderte Kontrollfähigkeit plus Priorität des Konsums gestellt werden.",
         },
       ],
       explanation:
-        "Zusammenführung mit Verhaltenssüchten, feinere Abbildung der Konsummuster (inkl. gefährlicher Gebrauch in Kap. 24) und Reduktion von 6 auf 3 Abhängigkeitskriterien prägen die ICD-11 (Skript 4, S. 48–51).",
+        "Zusammenführung mit Verhaltenssüchten, Reduktion auf 2-aus-3-Kriterien und Verortung des gefährlichen Gebrauchs in Kapitel 24 bilden den Kern des ICD-11-Wandels (Skript 4, S. 48–51).",
       searchTerms: ["Verhaltenssüchte", "gefährlicher Gebrauch", "Kapitel 24", "neu 3"],
     },
     {
-      id: "lz3-q18",
+      id: "lz3-q22",
       goalId: "lz-3-sub-def",
       unitId: "substanz",
       skriptNum: 4,
@@ -542,47 +669,83 @@
       pageLabel: "Skript 4 · S. 51",
       type: "single",
       prompt:
-        "Welche drei vereinfachten Kriterien (wovon mindestens zwei vorliegen müssen) definieren eine Substanzabhängigkeit in der ICD-11 gemäss Skript 4 (S. 51)?",
+        "Welche Kombination gibt die exakt drei vereinfachten Abhängigkeitskriterien der ICD-11 (Skript 4, S. 51; mind. 2 müssen vorliegen) korrekt wieder?",
       options: [
-        "1) Täglicher Konsum ab 18 Uhr, 2) Stationäre Entgiftung, 3) Nachweis einer Leberzirrhose im Labor.",
-        "1) Familiäre Vorbelastung, 2) Gleichzeitiger Konsum zweier Stoffe, 3) Verlust des Arbeitsplatzes.",
-        "1) Akute Intoxikation im Spital, 2) Halluzinationen, 3) Fehlende Krankheitseinsicht seit 5 Jahren.",
-        "1) Konsumbeginn vor dem 16. LJ, 2) Schulden durch Konsum, 3) Komorbide depressive Episode (F32).",
-        "1) Kontrollverlust, 2) Konsumpriorität trotz Schaden, 3) Physiologische Merkmale (Toleranz/Entzug).",
-      ],
-      answer: 4,
-      explanation:
-        "Skript 4 (S. 51) nennt exakt die 3 vereinfachten ICD-11-Kriterien (mind. 2 nötig): (1) verminderte Kontrollfähigkeit (mit/ohne Craving), (2) Priorität des Konsums über Alltag & Fortsetzung trotz negativer Konsequenzen, (3) physiologische Merkmale (Toleranz/Entzug oder Konsum zur Entzugslinderung).",
-      searchTerms: ["Verminderte Kontrollfähigkeit", "Priorität des Konsums", "Physiologische Merkmale", "2 müssen vorliegen"],
-    },
-
-    // =========================================================================
-    // SUBSTANZGEBRAUCHSSTÖRUNGEN — LZ 3.4: EPIDEMIOLOGIE, FOLGEN & VERLAUF (S. 52–65)
-    // =========================================================================
-    {
-      id: "lz3-q19",
-      goalId: "lz-3-sub-epi",
-      unitId: "substanz",
-      skriptNum: 4,
-      pageStart: 52,
-      pageLabel: "Skript 4 · S. 52 & 54",
-      type: "single",
-      prompt:
-        "Welche epidemiologischen Basiswerte zu Suchterkrankungen und risikoreichem Alkoholkonsum stimmen mit Skript 4 (S. 52 & 54) überein?",
-      options: [
-        "Rund 1 % der Bevölkerung ist abhängig; Cannabis ist weltweit deutlich häufiger als Alkohol.",
-        "Rund 5–7 % sind abhängig (Alkohol am häufigsten); 12-Monatsprävalenz Substanzstörungen 16,7 % in DE.",
-        "Chronisch risikoreicher Konsum beginnt in der CH bei über 100 g/Tag für Männer und 80 g/Tag für Frauen.",
-        "Rauschtrinken ist in der CH erst ab mindestens 10 Standardgläsern pro Gelegenheit jede Woche definiert.",
-        "Die 12-Monatsprävalenz von Substanzgebrauchsstörungen in Deutschland liegt bei unter 2,5 %.",
+        "1. Körperliche Schädigung, 2. Juristische Konsequenzen und 3. Positive Familienanamnese.",
+        "1. Verminderte Kontrollfähigkeit, 2. Priorität des Konsums und 3. Physiologische Merkmale.",
+        "1. Tägliche Konsummenge über Schwellenwert, 2. Starkes Craving und 3. Polytoxikomanie.",
+        "1. Akute Intoxikation, 2. Körperliches Entzugsdelir und 3. Amnestisches Syndrom.",
+        "1. Psychische Abhängigkeit, 2. Fehlende Krankheitseinsicht und 3. Gescheiterte Entgiftung.",
       ],
       answer: 1,
       explanation:
-        "Skript 4 (S. 52): Sucht-Survey Deutschland 5–7 % abhängig, Alkohol am häufigsten; 12-Monatsprävalenz für Substanzgebrauchsstörungen in DE bei 16,7 % (Verweis auf Skript 1).",
-      searchTerms: ["5-7 %", "Alkohol am häufigsten", "16.7 %", "risikoreicher Alkoholkonsum"],
+        "Skript 4 (S. 51): Die drei verdichteten Kriterien der ICD-11 (2 von 3 über ≥ 12 Monate oder bei kontinuierlichem Konsum ≥ 3 Monate) sind: verminderte Kontrollfähigkeit, Priorität des Konsums über andere Lebensbereiche/trotz negativer Folgen sowie physiologische Merkmale.",
+      searchTerms: ["Verminderte Kontrollfähigkeit", "Priorität des Konsums", "Physiologische Merkmale", "2 müssen vorliegen"],
     },
     {
-      id: "lz3-q20",
+      id: "lz3-q23",
+      goalId: "lz-3-sub-def",
+      unitId: "substanz",
+      skriptNum: 4,
+      pageStart: 44,
+      pageLabel: "Skript 4 · S. 44 & 48",
+      type: "single",
+      prompt:
+        "Wie war das Pathologische Spielen in der ICD-10 klassifiziert und wie ändert sich diese Einordnung in der ICD-11?",
+      options: [
+        "In der ICD-10 stand es unter F10–F19 (Suchtkapitel), in der ICD-11 wird es zu den Zwangsstörungen verschoben.",
+        "In der ICD-10 unter F63 (Impulskontrollstörungen), in der ICD-11 im gemeinsamen Suchtkapitel mit Substanzstörungen.",
+        "In der ICD-10 existierte noch keine Diagnose für Glücksspiel; sie wird in der ICD-11 zusammen mit Kaufsucht und Internetsucht erstmals eingeführt.",
+        "Sowohl in der ICD-10 als auch in der ICD-11 wird es als Unterform der manischen Episode (F30) klassifiziert.",
+        "In der ICD-11 wird Pathologisches Spielen vollständig entpathologisiert und in Kapitel 24 verschoben.",
+      ],
+      answer: 1,
+      explanation:
+        "Skript 4 (S. 44 & 48): In der ICD-10 waren stoffgebundene Süchte (F10–F19) und pathologisches Spielen (F63.0) getrennt; die ICD-11 führt Substanzstörungen und die zwei anerkannten Verhaltenssüchte (Glücksspiel- und Computerspielstörung) in einem Kapitel zusammen.",
+      searchTerms: ["F10-F19", "F63", "Pathologisches Spielen", "Verhaltenssüchte"],
+    },
+    {
+      id: "lz3-q24",
+      goalId: "lz-3-sub-def",
+      unitId: "substanz",
+      skriptNum: 4,
+      pageStart: 40,
+      pageLabel: "Skript 4 · S. 40–45",
+      type: "kprim",
+      prompt:
+        "Beurteilen Sie folgende Aussagen zu Wirkung, Klassifikation und Kriterien psychotroper Substanzen (Skript 4, S. 40–45):",
+      statements: [
+        {
+          text: "Psychotrope Substanzen wirken weitgehend dosisunabhängig — Alkohol erzeugt in jeder Menge ausschliesslich dieselbe sedierende Grundwirkung.",
+          correct: false,
+          reason: "Falsch (Skript 4, S. 40): Psychotrope Substanzen wirken dosisabhängig (z. B. wirkt Alkohol niedrig dosiert enthemmend/anregend, hoch dosiert stark sedierend bis komatös).",
+        },
+        {
+          text: "Die Substanzklasse F10 in der ICD-10 bezeichnet Störungen durch Alkohol, während Opioide (F11), Cannabinoide (F12) und Sedativa (F13) eigene dreistellige Kategorien erhalten.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 44): Die 3. Stelle codiert die jeweilige Substanzklasse, die 4. Stelle das klinische Bild.",
+        },
+        {
+          text: "Eine Alkoholabhängigkeit (F10.2) liegt nach ICD-10 nur vor, wenn alle sechs diagnostischen Kriterien innerhalb der letzten 12 Monate erfüllt sind.",
+          correct: false,
+          reason: "Falsch (Skript 4, S. 45): Es müssen mindestens 3 der 6 Kriterien irgendwann innerhalb der letzten 12 Monate gleichzeitig vorgelegen haben.",
+        },
+        {
+          text: "In der ICD-11 entfällt die Kategorie «schädlicher Gebrauch» vollständig, sodass nur noch zwischen unauffälligem Konsum und Abhängigkeit unterschieden wird.",
+          correct: false,
+          reason: "Falsch (Skript 4, S. 50): Die ICD-11 differenziert im Gegenteil feiner (gefährlicher Gebrauch in Kap. 24, einzelne Episode schädlichen Gebrauchs, schädliches Muster, Abhängigkeit).",
+        },
+      ],
+      explanation:
+        "Dosisabhängigkeit, die 3./4.-Stellen-Logik der ICD-10 (3-aus-6-Regel) und die feinere Differenzierung von Konsummustern in der ICD-11 sind Kernpunkte von LZ 3.3.",
+      searchTerms: ["dosisabhängig", "F10-F19", "Abhängigkeitssyndrom", "gefährlicher Gebrauch"],
+    },
+
+    // =========================================================================
+    // LZ 3.4: Substanzstörungen — Epidemiologie, Verlauf & Folgen (S. 52–65) — 8 Fragen
+    // =========================================================================
+    {
+      id: "lz3-q25",
       goalId: "lz-3-sub-epi",
       unitId: "substanz",
       skriptNum: 4,
@@ -590,31 +753,39 @@
       pageLabel: "Skript 4 · S. 54",
       type: "match",
       prompt:
-        "Ordnen Sie jeden Schweizer Obsan-Grenzwert für risikoreichen Alkoholkonsum (Skript 4, S. 54) der passenden Konsumform und Zielgruppe zu.",
+        "Ordnen Sie jedes im Obsan-Indikator (Skript 4, S. 54) definierte Konsummuster dem exakten Schwellenwert für risikoreichen Alkoholkonsum zu.",
       pairs: [
         {
-          left: "Regelmässig grosse Mengen von über 40 g reinem Alkohol pro Tag.",
-          right: "Chronisch risikoreich — Männer",
+          left: "Chronisch risikoreicher Konsum bei Männern (durchschnittlich pro Tag)",
+          right: "Über 40 g Reinalkohol pro Tag",
         },
         {
-          left: "Regelmässig grosse Mengen von über 20 g reinem Alkohol pro Tag.",
-          right: "Chronisch risikoreich — Frauen",
+          left: "Chronisch risikoreicher Konsum bei Frauen (durchschnittlich pro Tag)",
+          right: "Über 20 g Reinalkohol pro Tag",
         },
         {
-          left: "5 oder mehr Standardgläser bei einer Gelegenheit, mindestens einmal pro Monat.",
-          right: "Episodisch risikoreich (Rauschtrinken) — Männer",
+          left: "Episodisch risikoreicher Konsum / Rauschtrinken bei Männern (mind. 1×/Monat)",
+          right: "Mindestens 5 Standardgläser pro Gelegenheit",
         },
         {
-          left: "4 oder mehr Standardgläser bei einer Gelegenheit, mindestens einmal pro Monat.",
-          right: "Episodisch risikoreich (Rauschtrinken) — Frauen",
+          left: "Episodisch risikoreicher Konsum / Rauschtrinken bei Frauen (mind. 1×/Monat)",
+          right: "Mindestens 4 Standardgläser pro Gelegenheit",
         },
       ],
+      options: [
+        "Über 40 g Reinalkohol pro Tag",
+        "Über 20 g Reinalkohol pro Tag",
+        "Über 80 g Reinalkohol pro Tag",
+        "Mindestens 5 Standardgläser pro Gelegenheit",
+        "Mindestens 4 Standardgläser pro Gelegenheit",
+        "Mindestens 2 Standardgläser pro Gelegenheit",
+      ],
       explanation:
-        "Skript 4 (S. 54, Obsan-Indikator) unterscheidet klar zwischen chronisch risikoreichem Konsum (> 40 g Männer / > 20 g Frauen) und episodisch risikoreichem Konsum / Rauschtrinken (≥ 5 Gläser Männer / ≥ 4 Gläser Frauen mind. 1×/Monat).",
+        "Exakte Obsan-Schwellenwerte (Skript 4, S. 54): Chronisch risikoreich > 40 g/Tag (Männer) bzw. > 20 g/Tag (Frauen); Rauschtrinken ≥ 5 Gläser (Männer) bzw. ≥ 4 Gläser (Frauen) bei einer Gelegenheit mind. 1×/Monat.",
       searchTerms: ["40 g", "20 g", "Rauschtrinken", "Standardgläsern"],
     },
     {
-      id: "lz3-q21",
+      id: "lz3-q26",
       goalId: "lz-3-sub-epi",
       unitId: "substanz",
       skriptNum: 4,
@@ -622,57 +793,21 @@
       pageLabel: "Skript 4 · S. 63",
       type: "single",
       prompt:
-        "Welche Ursache und klassische Symptomentrias kennzeichnen die Wernicke-Enzephalopathie bei chronisch Alkoholabhängigen gemäss Skript 4 (S. 63)?",
+        "Ein 54-jähriger Patient mit langjähriger schwerer Alkoholabhängigkeit wird verwirrt, mit ausgeprägter Gangunsicherheit (Ataxie) und Augenmuskellähmungen (Ophthalmoplegie/Nystagmus) notfallmässig eingeliefert. Welche Komplikation und Ursache liegen gemäss Skript 4 (S. 63) am wahrscheinlichsten vor?",
       options: [
-        "Eisenmangel (~40 % betroffen); Trias aus Haarausfall, Kälteempfindlichkeit und niedriger Pulsfrequenz.",
-        "Vitamin-D-Mangel (~2 % betroffen); Trias aus Knochenbrüchen, Hörverlust und wiederholten Krampfanfällen.",
-        "Vitamin-B1-Mangel (~10 %); Trias aus Bewusstseinstrübung, Ataxie und Augenmuskelstörungen.",
-        "Kaliumüberschuss (~25 % betroffen); Trias aus Bluthochdruck, Ideenflucht und anhaltender Schlaflosigkeit.",
-        "Direkte Leberentzündung (~50 %); Trias aus Hautausschlag, Gelenkschmerzen und komplettem Sprachverlust.",
+        "Alkoholdelir (F10.4) infolge eines akuten Serotoninüberschusses im Hirnstamm.",
+        "Wernicke-Enzephalopathie infolge eines schweren Vitamin-B1-Mangels (Thiamin).",
+        "Alzheimer-Demenz (F00.1) infolge altersbedingter Amyloid-Ablagerungen.",
+        "Alkoholhalluzinose (F10.5) infolge einer isolierten Dopaminblockade.",
+        "Neurasthenie infolge einer leichten Schilddrüsenunterfunktion.",
       ],
-      answer: 2,
+      answer: 1,
       explanation:
-        "Skript 4 (S. 63): Ca. 10 % der chronisch Alkoholabhängigen entwickeln diese durch Thiamin-Mangel (Vitamin B1) bedingte Störung mit der klassischen Trias: Bewusstseinstrübung, Ataxie (Bewegungskoordinationsstörung) und Augenmuskelstörungen (Ophthalmoplegie, Nystagmus).",
+        "Skript 4 (S. 63): Rund 10 % der chronisch Alkoholabhängigen entwickeln eine Wernicke-Enzephalopathie durch Thiaminmangel (Vitamin B1) mit der klassischen Trias Bewusstseinstrübung, Ataxie und Augenmuskelstörungen (Ophthalmoplegie/Nystagmus) — ein absoluter medizinischer Notfall (kann in ein Korsakow-Syndrom übergehen).",
       searchTerms: ["Wernicke", "Thiamin", "Vitamin B1", "Ataxie", "Ophthalmoplegie"],
     },
     {
-      id: "lz3-q22",
-      goalId: "lz-3-sub-epi",
-      unitId: "substanz",
-      skriptNum: 4,
-      pageStart: 62,
-      pageLabel: "Skript 4 · S. 60, 62, 64–65",
-      type: "kprim",
-      prompt:
-        "Beurteilen Sie folgende Aussagen zu Folgen, Komorbiditäten und Versorgung bei Alkohol- und Suchterkrankungen (Skript 4, S. 60–65):",
-      statements: [
-        {
-          text: "Etwa 10–15 % der Alkohol- und Drogenabhängigen begehen Suizid, und die Lebenserwartung Alkoholkranker ist um rund 20 % (ca. 15 Jahre) reduziert.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 62 & 64): Beide Kennzahlen (10–15 % Suizid; −20 % = 15 Jahre Lebenserwartung) sind ausdrücklich aufgeführt.",
-        },
-        {
-          text: "Bei Alkoholabhängigen besteht durch Medikamentenmissbrauch (z. B. zur Entzugsvermeidung oder Wirkungsverstärkung) ein relevantes Risiko für eine Polytoxikomanie.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 64): Medikamentenmissbrauch als Ersatzstoff oder zur Effektverlängerung führt relativ häufig zu Polytoxikomanie.",
-        },
-        {
-          text: "Auch bei pathologischem Glücksspiel treten affektive Störungen und Substanzabhängigkeiten häufig komorbid auf.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 60): «Komorbiditäten bei Glücksspiel: Affektive Störungen und Substanzabhängigkeiten sind häufig».",
-        },
-        {
-          text: "Im Vergleich zu vielen anderen psychischen Störungen bleibt bei Alkoholabhängigkeit eine sehr grosse Versorgungslücke bestehen (Kohn et al., 2004).",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 65): «Sehr wenige Menschen mit Alkoholabhängigkeit werden behandelt!» (Achtung: 4/4 richtig ist bei Kprim möglich!)",
-        },
-      ],
-      explanation:
-        "Erhöhte Mortalität/Suizidalität, Polytoxikomanie-Gefahr und massive Unterversorgung bilden zentrale klinische Herausforderungen der Suchtmedizin (Skript 4, S. 60–65).",
-      searchTerms: ["10–15 %", "15 Jahre", "Polytoxikomanie", "Kohn"],
-    },
-    {
-      id: "lz3-q23",
+      id: "lz3-q27",
       goalId: "lz-3-sub-epi",
       unitId: "substanz",
       skriptNum: 4,
@@ -680,97 +815,229 @@
       pageLabel: "Skript 4 · S. 64",
       type: "single",
       prompt:
-        "Welche Rückfallquoten nach Entgiftung bei Alkoholabhängigkeit nennt Skript 4 (S. 64, Falkai et al., 2022)?",
+        "Welche empirischen Rückfallquoten nennt Skript 4 (S. 64) für entgiftete Alkoholabhängige im Vergleich ohne vs. mit intensiver spezifischer therapeutischer Intervention?",
       options: [
-        "Ohne Therapie ca. 20 % Rückfall; mit intensiver Intervention weniger als 5 % innert 1–2 Jahren.",
-        "Ohne Therapie ca. 50 % Rückfall; mit intensiver Intervention ca. 10 % innert 1–2 Jahren.",
-        "Ohne Therapie ca. 40 % Rückfall; mit intensiver Intervention ca. 35 % innert 1–2 Jahren.",
-        "Ohne spezifische Therapie ca. 85 % Rückfall; auch mit intensiver Intervention ca. 50 % (1–2 J.).",
-        "Ohne Therapie ca. 95 % Rückfall; mit intensiver Intervention sind Rückfälle praktisch ausgeschlossen.",
+        "Ohne Intervention werden ca. 30 % rückfällig, mit intensiver Intervention unter 10 %.",
+        "Ohne Intervention rund 85 % Rückfälle, selbst mit intensiver Intervention noch rund 50 % binnen 1–2 Jahren.",
+        "Ohne und mit Intervention liegt die Rückfallrate gleichermassen stabil bei etwa 25 %.",
+        "Nach einer körperlichen Entgiftung bleiben rund 80 % dauerhaft abstinent, sodass eine Nachbehandlung selten nötig ist.",
+        "Ohne Intervention werden ca. 50 % rückfällig, mit intensiver Intervention steigt die Quote auf 85 %.",
       ],
-      answer: 3,
+      answer: 1,
       explanation:
-        "Skript 4 (S. 64) nennt hohe Rückfallraten: Ca. 85 % aller entgifteten Alkoholabhängigen werden ohne spezifische therapeutische Intervention rückfällig, und auch mit intensiver Intervention liegt das Rückfallrisiko bei ca. 50 % innerhalb von 1–2 Jahren.",
+        "Skript 4 (S. 64): Eine reine körperliche Entgiftung ohne Weiterbehandlung führt bei ~85 % zum Rückfall; selbst mit intensiver spezifischer Therapie bleibt die Rückfallrate hoch (~50 % innerhalb von 1–2 Jahren) — was den chronisch-rezidivierenden Charakter der Suchterkrankung unterstreicht.",
       searchTerms: ["85 %", "50 %", "rückfällig", "intensiver Intervention"],
     },
     {
-      id: "lz3-q24",
+      id: "lz3-q28",
       goalId: "lz-3-sub-epi",
       unitId: "substanz",
       skriptNum: 4,
       pageStart: 62,
-      pageLabel: "Skript 4 · S. 52, 62–64",
-      type: "match",
+      pageLabel: "Skript 4 · S. 60–65",
+      type: "kprim",
       prompt:
-        "Ordnen Sie jede epidemiologische oder klinische Kennzahl zu Alkoholerkrankungen aus Skript 4 dem zutreffenden Wert zu.",
-      pairs: [
+        "Beurteilen Sie folgende Aussagen zu Mortalität, Komorbidität und Versorgungslage bei Alkoholabhängigkeit (Skript 4, S. 52, 60–65):",
+      statements: [
         {
-          left: "Anteil Abhängiger in der Allgemeinbevölkerung (Sucht-Survey Deutschland)",
-          right: "5–7 %",
+          text: "Die Lebenserwartung von Menschen mit schwerer Alkoholabhängigkeit ist im Durchschnitt um etwa 15 Jahre verkürzt.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 62): Neben Organschäden (Leber, Herz-Kreislauf, Krebs) tragen Unfälle und Suizide stark dazu bei.",
         },
         {
-          left: "Anteil chronisch Alkoholabhängiger mit Wernicke-Enzephalopathie",
-          right: "ca. 10 %",
+          text: "Etwa 10–15 % der chronisch Alkoholabhängigen versterben durch Suizid.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 62): Alkoholabhängigkeit zählt neben der Depression zu den stärksten Suizidrisikofaktoren.",
         },
         {
-          left: "Suizidrate bei Alkohol- und Drogenabhängigen",
-          right: "10–15 %",
+          text: "Gemäss der Versorgungslücken-Studie von Kohn et al. erhalten über 80 % der alkoholabhängigen Menschen zeitnah eine fachspezifische Behandlung.",
+          correct: false,
+          reason: "Falsch (Skript 4, S. 65): Umgekehrt weist Alkoholabhängigkeit eine der grössten Behandlungslücken (Treatment Gap) aller psychischen Störungen auf — der überwiegende Teil bleibt unbehandelt.",
         },
         {
-          left: "Reduktion der Lebenserwartung Alkoholkranker gegenüber Allgemeinbevölkerung",
-          right: "20 % (= ca. 15 Jahre)",
-        },
-        {
-          left: "Rückfallquote entgifteter Alkoholabhängiger ohne spezifische Therapie",
-          right: "ca. 85 %",
+          text: "Depressive Störungen, Angststörungen, Persönlichkeitsstörungen sowie der komorbide Gebrauch weiterer Substanzen (Polytoxikomanie) treten bei Alkoholabhängigkeit sehr häufig auf.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 60): Hohe psychische Komorbidität erschwert Diagnostik und Rückfallprophylaxe.",
         },
       ],
       explanation:
-        "Diese fünf Kernwerte aus Skript 4 (S. 52, 62–64) fassen Häufigkeit, neurologische Komplikation, Mortalität und Rückfallrisiko kompakt zusammen.",
+        "Verkürzte Lebenserwartung (~15 Jahre), 10–15 % Suizidmortalität, massive Behandlungslücke (Kohn et al.) und hohe Komorbidität prägen das Bild von LZ 3.4.",
+      searchTerms: ["10–15 %", "15 Jahre", "Polytoxikomanie", "Kohn"],
+    },
+    {
+      id: "lz3-q29",
+      goalId: "lz-3-sub-epi",
+      unitId: "substanz",
+      skriptNum: 4,
+      pageStart: 52,
+      pageLabel: "Skript 4 · S. 52–55",
+      type: "single",
+      prompt:
+        "Welche epidemiologische Aussage zu Häufigkeit und Geschlechterverteilung von Substanzstörungen stimmt gemäss Skript 4 (S. 52–54)?",
+      options: [
+        "Illegale Drogen wie Kokain und Heroin machen den weitaus grössten Teil aller Substanzabhängigkeiten aus, Alkohol liegt deutlich dahinter.",
+        "Alkohol ist am häufigsten (ca. 5–7 % abhängig im Sucht-Survey), wobei Männer häufiger betroffen sind.",
+        "Frauen sind von Alkoholabhängigkeit und Rauschtrinken etwa doppelt so häufig betroffen wie Männer.",
+        "Die 12-Monats-Prävalenz von Substanzgebrauchsstörungen insgesamt liegt in Deutschland unter 2 %.",
+        "Risikoreicher Alkoholkonsum betrifft ausschliesslich Personen mit einer diagnostizierten F10.2-Abhängigkeit.",
+      ],
+      answer: 1,
+      explanation:
+        "Skript 4 (S. 52–54): Alkohol ist das mit Abstand verbreitetste Suchtmittel (5–7 % abhängig im Sucht-Survey; 12-Monats-Prävalenz Substanzgebrauchsstörungen in DE 16,7 %); Männer sind häufiger betroffen als Frauen.",
+      searchTerms: ["5-7 %", "Alkohol am häufigsten", "16.7 %", "risikoreicher Alkoholkonsum"],
+    },
+    {
+      id: "lz3-q30",
+      goalId: "lz-3-sub-epi",
+      unitId: "substanz",
+      skriptNum: 4,
+      pageStart: 62,
+      pageLabel: "Skript 4 · S. 61–64",
+      type: "match",
+      prompt:
+        "Ordnen Sie jede klinische Kennzahl bzw. Komplikation aus Skript 4 (S. 52, 62–64) ihrer zutreffenden Bedeutung zu.",
+      pairs: [
+        {
+          left: "Etwa 10 % der chronisch Alkoholabhängigen betroffen; Ursache ist ein Vitamin-B1-Mangel.",
+          right: "Wernicke-Enzephalopathie",
+        },
+        {
+          left: "Im Schnitt ca. 15 Jahre gegenüber der Allgemeinbevölkerung reduziert.",
+          right: "Lebenserwartung bei schwerer Abhängigkeit",
+        },
+        {
+          left: "Rückfallquote nach reiner Entgiftung ohne spezifische psychotherapeutische Nachbehandlung.",
+          right: "Rund 85 %",
+        },
+        {
+          left: "Anteil der chronisch Alkoholabhängigen, die im Verlauf durch Suizid versterben.",
+          right: "Etwa 10–15 %",
+        },
+        {
+          left: "Anteil der erwachsenen Bevölkerung mit manifester Abhängigkeit laut Sucht-Survey.",
+          right: "Etwa 5–7 %",
+        },
+      ],
+      options: [
+        "Wernicke-Enzephalopathie",
+        "Lebenserwartung bei schwerer Abhängigkeit",
+        "Rund 85 %",
+        "Etwa 10–15 %",
+        "Etwa 5–7 %",
+        "Rund 50 %",
+      ],
+      explanation:
+        "Die wichtigsten Prüfungszahlen aus Skript 4 (S. 52, 62–64) im direkten Überblick: 5–7 % abhängig, ~10 % Wernicke, −15 Jahre Lebenserwartung, 10–15 % Suizid, ~85 % Rückfall ohne Therapie (~50 % mit intensiver Therapie).",
       searchTerms: ["Wernicke", "Lebenserwartung", "85 %", "5-7 %"],
+    },
+    {
+      id: "lz3-q31",
+      goalId: "lz-3-sub-epi",
+      unitId: "substanz",
+      skriptNum: 4,
+      pageStart: 61,
+      pageLabel: "Skript 4 · S. 60–63",
+      type: "single",
+      prompt:
+        "Warum ist bei komorbider Depression und Alkoholabhängigkeit die Reihenfolge und zeitliche Abfolge der Symptome klinisch so wichtig?",
+      options: [
+        "Weil Alkohol eine rein aufputschende Substanz ist, die depressive Symptome unmittelbar verhindert.",
+        "Weil Alkohol selbst depressive Symptome auslösen kann, umgekehrt aber oft als Selbstmedikation dient.",
+        "Weil die ICD-10 verbietet, eine depressive Episode und eine Alkoholabhängigkeit bei derselben Person zu diagnostizieren.",
+        "Weil depressive Symptome nach einem Alkoholentzug grundsätzlich innerhalb von 24 Stunden dauerhaft verschwinden.",
+        "Weil Alkoholabhängige mit Depression eine deutlich niedrigere Suizidrate haben als nicht-depressive Alkoholabhängige.",
+      ],
+      answer: 1,
+      explanation:
+        "Skript 4 (S. 60–62): Bidirektionaler Zusammenhang — Alkohol kann primär depressive Symptome induzieren (was sich oft nach einigen Wochen Abstinenz klärt) ODER sekundär als Selbstmedikation bei vorbestehender Depression/Angst dienen; die Kombination erhöht das Suizidrisiko stark.",
+      searchTerms: ["Komorbidität", "Depression", "Alkoholabhängigkeit", "Suizid"],
+    },
+    {
+      id: "lz3-q32",
+      goalId: "lz-3-sub-epi",
+      unitId: "substanz",
+      skriptNum: 4,
+      pageStart: 62,
+      pageLabel: "Skript 4 · S. 62–64",
+      type: "kprim",
+      prompt:
+        "Beurteilen Sie folgende Aussagen zu körperlichen und psychosozialen Folgen chronischen Alkoholkonsums (Skript 4, S. 62–64):",
+      statements: [
+        {
+          text: "Zu den typischen körperlichen Langzeitfolgen gehören Lebererkrankungen (Fettleber, Zirrhose), Herz-Kreislauf-Erkrankungen, erhöhtes Krebsrisiko sowie neurologische Schäden.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 62–63): Alkohol schädigt nahezu alle Organsysteme.",
+        },
+        {
+          text: "Ein unbehandelter schwerer Alkoholentzug mit Delir (F10.4) ist zwar psychisch belastend, körperlich aber weitgehend harmlos.",
+          correct: false,
+          reason: "Falsch (Skript 4, S. 45 & 63): Das Alkoholdelir (Delirium tremens) ist ein potenziell lebensbedrohlicher internistisch-psychiatrischer Notfall (Kreislaufentgleisung, Krampfanfälle).",
+        },
+        {
+          text: "Psychosoziale Folgen umfassen häufig Arbeitsplatzverlust, finanzielle Notlagen, familiäre Konflikte, soziale Isolation sowie Unfälle und Gewaltdelikte.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 62): Die sozialen Folgeprobleme verstärken ihrerseits Rückfallrisiko und Scham.",
+        },
+        {
+          text: "Da Alkohol in der Gesellschaft kulturell akzeptiert ist, entsteht für Betroffene bei einem Abhängigkeitsproblem kaum Stigma oder Scham.",
+          correct: false,
+          reason: "Falsch (Skript 4, S. 65): Trotz normalisiertem Alkoholkonsum ist manifeste Alkoholabhängigkeit stark stigmatisiert, was wesentlich zur grossen Behandlungslücke beiträgt.",
+        },
+      ],
+      explanation:
+        "Somatische Organschäden, Lebensgefahr beim Entzugsdelir, psychosoziale Abwärtsspirale und hohe Stigmatisierung sind zentrale Aspekte von LZ 3.4.",
+      searchTerms: ["Wernicke", "Entzugssyndrom", "Lebenserwartung", "Kohn"],
     },
 
     // =========================================================================
-    // ESSSTÖRUNGEN — LZ 3.5 (S. 66–83; KEINE ENTSTEHUNGSMODELLE S. 78!)
+    // LZ 3.5: Essstörungen (S. 67–84) — 10 Fragen
     // =========================================================================
     {
-      id: "lz3-q25",
+      id: "lz3-q33",
       goalId: "lz-3-ess",
       unitId: "essstoerung",
       skriptNum: 4,
       pageStart: 69,
-      pageLabel: "Skript 4 · S. 69, 71 & 74",
+      pageLabel: "Skript 4 · S. 69–74",
       type: "match",
       prompt:
-        "Ordnen Sie jedes klinische Bild der passenden Essstörung bzw. dem zutreffenden Subtyp aus Skript 4 (S. 69, 71 & 74) zu.",
+        "Ordnen Sie jedes klinische Patientenbild der exakt passenden Diagnose (ICD-10 bzw. neue ICD-11-Kategorie, Skript 4 S. 69–74) zu.",
       pairs: [
         {
-          left: "Selbst herbeigeführtes Untergewicht ohne aktive Gegenmassnahmen wie Erbrechen oder Abführen.",
-          right: "Anorexia nervosa, restriktiver Typ (F50.00)",
+          left: "17-jährige Patientin, BMI 15,8, strenges Hungern und exzessiver Sport, tiefgreifende Angst vor Gewichtszunahme, KEINE Essanfälle und kein Erbrechen.",
+          right: "F50.00 Anorexia nervosa, restriktiver Typ",
         },
         {
-          left: "Selbst herbeigeführtes Untergewicht mit aktiven Massnahmen (Erbrechen, Laxantien), teils mit Essanfällen.",
-          right: "Anorexia nervosa, Binge-Eating/Purging-Typ (F50.01)",
+          left: "19-jährige Patientin, BMI 16,2, stark untergewichtig mit Körperschemastörung, zusätzlich regelmässige Essanfälle gefolgt von selbstinduziertem Erbrechen.",
+          right: "F50.01 Anorexia nervosa, aktiver (Binge-Purging-)Typ",
         },
         {
-          left: "Wiederkehrende Essanfälle gefolgt von unangemessenen gegensteuernden Massnahmen (z. B. selbstinduziertes Erbrechen).",
-          right: "Bulimia nervosa (F50.2)",
+          left: "24-jährige Patientin, BMI 21,5 (Normalgewicht), wiederholte Essanfälle mit Kontrollverlust, danach Erbrechen und strenges Fasten, Selbstwert stark von Figur abhängig.",
+          right: "F50.2 Bulimia nervosa",
         },
         {
-          left: "Wiederkehrende Essanfälle ohne regelmässige Gegenmassnahmen; Betroffene oft übergewichtig oder adipös.",
-          right: "Binge-Eating-Störung (ICD-11)",
+          left: "32-jähriger Patient, BMI 29, wiederkehrende belastende Essanfälle mit Kontrollverlust und Ekelgefühlen, aber OHNE Erbrechen, Laxanzien oder kompensatorisches Fasten.",
+          right: "Binge-Eating-Störung (neu ICD-11: 6B82)",
         },
         {
-          left: "Einschränkung oder Vermeidung der Nahrungsaufnahme OHNE verstärkte Beschäftigung mit Körpergewicht und -form.",
-          right: "Vermeidende restriktive Ernährungsstörung (ICD-11)",
+          left: "21-jährige Patientin, deutliches Untergewicht durch extreme Einschränkung der Essensauswahl wegen Ekel vor Texturen und Angst vor Verschlucken — OHNE Wunsch nach Schlankheit oder Körperschemastörung.",
+          right: "ARFID / Vermeidend-restriktive Ernährungsstörung (neu ICD-11: 6B83)",
         },
       ],
+      options: [
+        "F50.00 Anorexia nervosa, restriktiver Typ",
+        "F50.01 Anorexia nervosa, aktiver (Binge-Purging-)Typ",
+        "F50.2 Bulimia nervosa",
+        "Binge-Eating-Störung (neu ICD-11: 6B82)",
+        "ARFID / Vermeidend-restriktive Ernährungsstörung (neu ICD-11: 6B83)",
+        "Adipositas (somatische Diagnose)",
+      ],
       explanation:
-        "Skript 4 (S. 69, 71, 74) grenzt die prüfungsrelevanten ICD-10-Diagnosen F50.00, F50.01 und F50.2 sauber gegen die neuen ICD-11-Kategorien Binge-Eating-Störung und ARFID ab.",
+        "Skript 4 (S. 69–74): Der entscheidende Unterschied zwischen F50.01 (AN Binge-Purging) und F50.2 (BN) ist das deutliche Untergewicht; Binge-Eating (6B82) hat keine regelmässige Kompensation; ARFID (6B83) hat KEINE Figur-/Gewichtssorge.",
       searchTerms: ["F50.00", "F50.01", "F50.2", "Binge-Eating", "Vermeidende restriktive"],
     },
     {
-      id: "lz3-q26",
+      id: "lz3-q34",
       goalId: "lz-3-ess",
       unitId: "essstoerung",
       skriptNum: 4,
@@ -778,35 +1045,35 @@
       pageLabel: "Skript 4 · S. 70–71",
       type: "kprim",
       prompt:
-        "Beurteilen Sie folgende Aussagen zu den ICD-10-Kriterien und zur BMI-Schweregradeinteilung der Anorexia nervosa (Skript 4, S. 70–71):",
+        "Beurteilen Sie folgende Aussagen zu den diagnostischen Kriterien und Schweregraden der Anorexia nervosa nach ICD-10 (Skript 4, S. 70–71):",
       statements: [
         {
-          text: "Zu den ICD-10-Kriterien gehören ein BMI < 17,5 (bzw. ≥ 15 % unter Normalgewicht), selbst herbeigeführter Gewichtsverlust und eine Körperschemastörung.",
+          text: "In der ICD-10 gehört ein deutliches Untergewicht (BMI < 17,5 kg/m² bzw. mindestens 15 % unter dem erwarteten Gewicht) zu den diagnostischen Kriterien der Anorexia nervosa.",
           correct: true,
-          reason: "Korrekt (Skript 4, S. 70): Kriterien 1 bis 3 der Anorexia nervosa (F50.0).",
+          reason: "Korrekt (Skript 4, S. 70): Selbst herbeigeführter Gewichtsverlust unter diese Schwelle ist Kernelement der ICD-10-AN.",
         },
         {
-          text: "Auch eine umfassende endokrine Störung der Hypothalamus-Hypophysen-Gonaden-Achse (z. B. Amenorrhoe bzw. Libido-/Potenzverlust) gehört zu den ICD-10-Kriterien.",
+          text: "Eine endokrine Störung (z. B. Amenorrhoe bei Frauen bzw. Libido-/Potenzverlust bei Männern) war in der ICD-10 noch Kriterium, entfällt aber in neueren Systemen wie DSM-5/ICD-11.",
           correct: true,
-          reason: "Korrekt (Skript 4, S. 70): Kriterium 4 der ICD-10-Anorexie.",
+          reason: "Korrekt (Skript 4, S. 70 & 72): Hormonelle Kontrazeptiva oder männliches Geschlecht machten das Amenorrhoe-Kriterium problematisch.",
         },
         {
-          text: "Gemäss der Schweregradeinteilung in Skript 4 (S. 71) gilt ein BMI unter 15 als «extrem», während ein BMI von 15 bis 15,99 als «schwer» eingestuft wird.",
+          text: "Ein BMI unter 15 kg/m² markiert bereits den extremen (höchsten) Schweregrad der Anorexia nervosa.",
           correct: true,
-          reason: "Korrekt (Skript 4, S. 71): Leicht ≥ 17, Mittel 16–16,99, Schwer 15–15,99, Extrem < 15.",
+          reason: "Korrekt (Skript 4, S. 71): Schweregradabstufung (nach DSM-5/Skript): leicht ≥ 17, mittel 16–16,99, schwer 15–15,99, extrem < 15.",
         },
         {
-          text: "Bei der Anorexia nervosa vom Binge-Eating/Purging-Typ (F50.01) tritt definitionsgemäss kein selbstinduziertes Erbrechen oder Abführen auf.",
+          text: "Sobald eine stark untergewichtige Patientin (BMI 15,5) Essanfälle mit anschliessendem Erbrechen zeigt, wird sie statt als Anorexia nervosa zwingend als Bulimia nervosa (F50.2) diagnostiziert.",
           correct: false,
-          reason: "Falsch (Skript 4, S. 71): Gerade F50.01 ist durch aktive Massnahmen wie Erbrechen oder Abführen gekennzeichnet (F50.00 ist der restriktive Typ ohne solche Massnahmen).",
+          reason: "Falsch (Skript 4, S. 70–71): Bei bestehendem AN-Untergewicht hat die Anorexia nervosa Vorrang — es handelt sich um den aktiven/Binge-Purging-Subtyp (F50.01).",
         },
       ],
       explanation:
-        "ICD-10-Vollkriterien (S. 70), Subtypen F50.00/F50.01 und die vier BMI-Schweregrade (S. 71) gehören zum Kernstoff von Block 3.",
+        "BMI < 17,5, Schweregrade (extrem < 15), Wegfall der Amenorrhoe und der Vorrang von F50.01 vor F50.2 bei Untergewicht sind zentrale Prüfungsregeln (Skript 4, S. 70–72).",
       searchTerms: ["BMI < 17.5", "Amenorrhoe", "Schweregrad", "BMI < 15"],
     },
     {
-      id: "lz3-q27",
+      id: "lz3-q35",
       goalId: "lz-3-ess",
       unitId: "essstoerung",
       skriptNum: 4,
@@ -814,21 +1081,21 @@
       pageLabel: "Skript 4 · S. 72–74",
       type: "single",
       prompt:
-        "Welche Kombination fasst zentrale Änderungen bei Essstörungen in der ICD-11 gegenüber der ICD-10 (Skript 4, S. 72–74) korrekt zusammen?",
+        "Welche Veränderung kennzeichnet den Übergang von der ICD-10 zur ICD-11 bei Anorexia nervosa, Bulimia nervosa und neuen Essstörungen (Skript 4, S. 72–74)?",
       options: [
-        "AN streicht den BMI komplett; BN erhöht die Essanfall-Frequenz auf mindestens 4× pro Woche.",
-        "Binge-Eating-Störung wird gestrichen; Fütterstörungen bei Kindern werden ins Kapitel F90 verlegt.",
-        "AN: > 20 % Gewichtsverlust/6 Mon.; BN: 1×/Wo. über 3 Mon.; neu: BED, ARFID und Fütterstörungen.",
-        "Vermeidende restriktive Ernährungsstörung setzt in der ICD-11 zwingend starke Gewichtssorgen voraus.",
-        "AN wird in der ICD-11 über willkürliches Verhalten definiert, um klare Verantwortlichkeit zu betonen.",
+        "Bei der Bulimia nervosa wird die geforderte Mindestfrequenz der Essattacken von 1× auf 4× pro Woche erhöht.",
+        "AN wird entstigmatisiert (inkl. > 20 % Gewichtsverlust in 6 Mon.); bei BN sinkt die Schwelle auf 1×/Woche.",
+        "Die Binge-Eating-Störung wird aus dem Kapitel der Essstörungen gestrichen und dem Kapitel Adipositas zugeordnet.",
+        "Bei der Anorexia nervosa wird das BMI-Kriterium auf < 15,0 kg/m² verschärft und die Körperschemastörung abgeschafft.",
+        "Fütterstörungen des Kindesalters werden weiterhin streng getrennt in einem eigenen Kinderkapitel geführt.",
       ],
-      answer: 2,
+      answer: 1,
       explanation:
-        "Skript 4 (S. 72–74): AN nutzt entstigmatisierende Formulierungen + Zeitkriterium (> 20 % Gewichtsverlust in 6 Monaten); BN reduziert die Essattacken-Frequenz von 2× auf 1×/Woche über 3 Monate; neu im Kapitel sind Kinder-Fütterstörungen, Binge-Eating-Störung (6B82) und ARFID (6B83).",
+        "Skript 4 (S. 72–74): ICD-11 entstigmatisiert die AN-Formulierung («selbst herbeigeführt» entschärft), ergänzt raschen Gewichtsverlust (> 20 % in 6 Monaten), senkt bei BN die Frequenz auf mind. 1×/Woche über mind. 1–3 Monate (Skript: von 2× auf 1×/Woche) und integriert Kinder-Fütterstörungen, Binge-Eating (6B82) sowie ARFID (6B83).",
       searchTerms: ["20 %", "1-mal pro Woche", "Binge-Eating-Störung", "Fütterstörungen"],
     },
     {
-      id: "lz3-q28",
+      id: "lz3-q36",
       goalId: "lz-3-ess",
       unitId: "essstoerung",
       skriptNum: 4,
@@ -836,35 +1103,35 @@
       pageLabel: "Skript 4 · S. 72–74",
       type: "kprim",
       prompt:
-        "Beurteilen Sie folgende Detailaussagen zu den ICD-11-Kriterien bei Anorexie, Bulimie und neuen Essstörungen (Skript 4, S. 72–74):",
+        "Beurteilen Sie folgende Aussagen zur Definition von Essattacken, ARFID und Binge-Eating in der ICD-11 (Skript 4, S. 72–74):",
       statements: [
         {
-          text: "Eine Essattacke ist in Skript 4 definiert durch eine erheblich grössere Nahrungsmenge in begrenztem Zeitraum (z. B. binnen 2 h) verbunden mit Kontrollverlust.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 73): Genau diese zwei Definitionskriterien kennzeichnen eine Essattacke.",
-        },
-        {
-          text: "Bei der Anorexia nervosa vermeidet die ICD-11 Formulierungen, die absichtliches oder willkürliches Verhalten unterstellen, um Stigmatisierung zu verringern.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 72): Entstigmatisierung durch Verzicht auf Unterstellung von Willkür/Absicht.",
-        },
-        {
-          text: "Die vermeidend-restriktive Ernährungsstörung unterscheidet sich von der Anorexie dadurch, dass KEINE verstärkte Beschäftigung mit Körpergewicht und -form vorliegt.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 74): Einschränkung/Vermeidung der Nahrungsaufnahme ohne verstärkte Gewichts-/Figurbeschäftigung.",
-        },
-        {
-          text: "Bei der Bulimia nervosa bleibt die erforderliche Frequenz der Essattacken in der ICD-11 unverändert bei mindestens 2-mal pro Woche über 6 Monate.",
+          text: "In der ICD-11 zählt eine Episode nur dann als Essattacke (Binge), wenn eine objektiv normierte Mindestkalorienmenge überschritten wird; subjektiver Kontrollverlust genügt nicht.",
           correct: false,
-          reason: "Falsch (Skript 4, S. 73): Die Frequenz wird von 2-mal auf 1-mal pro Woche in einem Zeitraum von 3 Monaten reduziert.",
+          reason: "Falsch (Skript 4, S. 73): In der ICD-11 steht gerade das subjektive Erleben von Kontrollverlust im Vordergrund, nicht eine starre objektive Mindestmenge.",
+        },
+        {
+          text: "Bei der vermeidend-restriktiven Ernährungsstörung (ARFID) stehen im Gegensatz zu Anorexia und Bulimia nervosa KEINE Sorgen um Körpergewicht oder Figur im Vordergrund.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 74): Das Fehlen einer Körperschemastörung bzw. Figur-/Gewichtssorge ist das Hauptabgrenzungskriterium von ARFID.",
+        },
+        {
+          text: "Binge-Eating-Störung und Adipositas sind in der ICD-11 synonym, weshalb alle Personen mit einem BMI > 30 eine psychische Diagnose erhalten.",
+          correct: false,
+          reason: "Falsch (Skript 4, S. 79): Adipositas allein ist keine psychische Störung; Binge-Eating erfordert wiederkehrende Essattacken mit Kontrollverlust und deutlichem Leidensdruck (und kann auch ohne Adipositas auftreten).",
+        },
+        {
+          text: "Die ICD-11 verschärft die Formulierung bei der Anorexia nervosa auf «vorsätzlich selbst herbeigeführtes Untergewicht», um die Eigenverantwortung zu betonen.",
+          correct: false,
+          reason: "Falsch (Skript 4, S. 72): Das Gegenteil ist richtig — die ICD-11 nutzt bewusst eine entstigmatisierende Formulierung ohne schuldzuweisendes «selbst herbeigeführt».",
         },
       ],
       explanation:
-        "Diese vier Präzisierungen aus Skript 4 (S. 72–74) bilden die häufigsten Vergleichspunkte zwischen ICD-10 und ICD-11 im Bereich Essstörungen.",
+        "Kontrollverlust bei Essattacken, Figur-Unabhängigkeit bei ARFID, Abgrenzung Binge-Eating vs. Adipositas und Entstigmatisierung sind zentrale ICD-11-Punkte (Skript 4, S. 72–74 & 79).",
       searchTerms: ["Essattacke", "Kontrollverlust", "Stigmatisierung", "Körpergewicht und -form"],
     },
     {
-      id: "lz3-q29",
+      id: "lz3-q37",
       goalId: "lz-3-ess",
       unitId: "essstoerung",
       skriptNum: 4,
@@ -872,93 +1139,57 @@
       pageLabel: "Skript 4 · S. 75–76",
       type: "kprim",
       prompt:
-        "Beurteilen Sie folgende Aussagen zu psychologischen Merkmalen und körperlichen Veränderungen bei Anorexia nervosa (Skript 4, S. 75–76):",
+        "Beurteilen Sie folgende Aussagen zu typischen Begleitsymptomen und somatischen Folgen von Anorexia und Bulimia nervosa (Skript 4, S. 75–76):",
       statements: [
         {
-          text: "Typische psychologische bzw. Verhaltensmerkmale sind selektives Essverhalten, heimliches exzessives Wiegen, andere bekochen und Nicht-in-der-Öffentlichkeit-Essen.",
+          text: "Durch wiederholtes Erbrechen oder Abführmittelmissbrauch drohen schwere Elektrolytstörungen (insbesondere Kaliummangel / Hypokaliämie), die lebensbedrohliche Herzrhythmusstörungen auslösen können.",
           correct: true,
-          reason: "Korrekt (Skript 4, S. 75): Alle diese Verhaltensmuster sind ausdrücklich auf Folie 75 genannt.",
+          reason: "Korrekt (Skript 4, S. 76): Hypokaliämie zählt zu den gefährlichsten akuten medizinischen Komplikationen.",
         },
         {
-          text: "Zu den körperlichen Folgen gehören Amenorrhoe, Stoffwechselverlangsamung mit absinkender Körpertemperatur, Lanugobehaarung, Kaliummangel und vergrösserte Ventrikel.",
+          text: "Bei starkem Untergewicht können feine Körperbehaarung (Lanugobehaarung), Bradykardie, Hypotonie, Kälteempfindlichkeit und Osteoporose auftreten.",
           correct: true,
-          reason: "Korrekt (Skript 4, S. 76): Alle genannten somatischen und neurobiologischen Veränderungen finden sich auf Folie 76 (inkl. Spätrisiken Infertilität und Osteoporose).",
+          reason: "Korrekt (Skript 4, S. 76): Die körperlichen Anpassungen an den Hungerzustand betreffen Herz-Kreislauf, Haut/Haare, Hormonsystem und Knochensubstanz.",
         },
         {
-          text: "Sämtliche körperlichen und neurobiologischen Veränderungen der Anorexie bleiben auch nach mehrmonatigem Normalgewicht dauerhaft irreversibel.",
-          correct: false,
-          reason: "Falsch (Skript 4, S. 76): Viele dieser Zeichen verschwinden in der Regel, wenn Normalgewicht 3 Monate lang erreicht ist.",
+          text: "Während sich viele somatische Folgen nach Gewichtsnormalisierung zurückbilden, können ausgeprägte Osteoporose oder Zahnschmelzschäden langfristig bestehen bleiben.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 76): Viele Hungerfolgen sind reversibel, doch Knochendichteverlust (Osteoporose) und Zahnschäden können dauerhaft bleiben.",
         },
         {
-          text: "Als verdeckte gegensteuernde Massnahmen kommen neben Erbrechen auch Bewegungsdrang, Laxantien, Diuretika und Schilddrüsenpräparate vor.",
+          text: "Verdeckte Verhaltensweisen (z. B. heimliches Kochen für andere, Zerstückeln von Essen, Wassertrinken vor dem Wiegen, weite Kleidung) erschweren im Alltag oft die Früherkennung.",
           correct: true,
-          reason: "Korrekt (Skript 4, S. 75): Genau diese verdeckten Gegenmassnahmen werden auf Folie 75 aufgelistet.",
+          reason: "Korrekt (Skript 4, S. 75): Hohe Scham und Ambivalenz gegenüber Veränderung prägen das klinische Bild.",
         },
       ],
       explanation:
-        "Das Zusammenspiel typischer verdeckter Verhaltensweisen (S. 75) und schwerer, aber oft reversibler somatischer Folgen (S. 76) ist klinisch hochrelevant.",
-      searchTerms: ["Lanugobehaarung", "Osteoporose", "3 Monate", "Kalium"],
+        "Hypokaliämie, Lanugobehaarung, Osteoporose (teils irreversibel) und verdeckte Strategien gehören zu den wichtigsten medizinisch-klinischen Prüfpunkten (Skript 4, S. 75–76).",
+      searchTerms: ["Lanugobehaarung", "Osteoporose", "Kalium", "somatische Folgen"],
     },
     {
-      id: "lz3-q30",
+      id: "lz3-q38",
       goalId: "lz-3-ess",
       unitId: "essstoerung",
       skriptNum: 4,
-      pageStart: 80,
+      pageStart: 79,
       pageLabel: "Skript 4 · S. 79–80",
       type: "single",
       prompt:
-        "Welche epidemiologische Aussage zu Essstörungen und Adipositas stimmt mit Skript 4 (S. 79–80) überein?",
+        "Welche epidemiologische Kombination zu Essstörungen stimmt mit den Zahlen in Skript 4 (S. 79–80) überein?",
       options: [
-        "Adipositas gilt im ICD-10 als häufigste primäre psychische Störung; AN betrifft rund 8 % der Frauen.",
-        "BN tritt typischerweise deutlich früher als AN auf, meist schon zwischen dem 10. und 13. Lebensjahr.",
-        "Männer und Frauen sind bei Anorexia und Bulimia nervosa etwa im Verhältnis 50:50 gleich häufig betroffen.",
-        "Das Binge-Eating-Syndrom betrifft rund 10 % der Männer und weniger als 0,2 % der jungen Frauen.",
-        "AN 0,5–1 % (14./18. LJ), BN 1–3 % (18–35 J.), 85–90 % Frauen; Adipositas nicht primär psychisch.",
+        "AN Prävalenz ~5–7 % (Gipfel 25.–35. LJ), BN Prävalenz ~0,2 %, Geschlechterverhältnis bei beiden 1:1.",
+        "AN ca. 0,5–1 % (Gipfel 14. & 18. LJ), BN ca. 1–3 % (18–35 J.); AN/BN ~85–90 % weiblich; BED 1,5 % w vs. 0,8 % m.",
+        "BN beginnt typischerweise früher (um das 12. LJ) als AN (um das 28. LJ), und Binge-Eating tritt fast ausschliesslich bei Frauen auf.",
+        "Adipositas ist in der Schweiz (ca. 12 %) die häufigste psychische Essstörung im Kapitel F50.",
+        "Männer sind von Anorexia nervosa doppelt so häufig betroffen wie Frauen, werden aber wegen fehlender Amenorrhoe seltener erfasst.",
       ],
-      answer: 4,
+      answer: 1,
       explanation:
-        "Skript 4 (S. 79–80): Adipositas (2022: 12 % in CH) gilt i. d. R. nicht als primäre psychische Störung; AN 0,5–1 % bei jungen Frauen (Gipfel 14. & 18. LJ); BN 1–3 % (Beginn 18–35 J.); Frauen machen 85–90 % aus; Binge-Eating 1,5 % Frauen vs. 0,8 % Männer.",
-      searchTerms: ["Adipositas", "0.5-1 %", "14. und 18.", "85-90 %"],
+        "Skript 4 (S. 79–80): AN 0,5–1 % (Gipfel 14. & 18. LJ), BN 1–3 % (späterer Beginn 18–35 J.), ~85–90 % Frauen bei AN/BN, ausgeglicheneres Verhältnis bei Binge-Eating (1,5 % w vs. 0,8 % m), Adipositas (~12 % CH) keine primäre psychische Störung.",
+      searchTerms: ["0.5-1 %", "14. und 18.", "85-90 %", "Adipositas"],
     },
     {
-      id: "lz3-q31",
-      goalId: "lz-3-ess",
-      unitId: "essstoerung",
-      skriptNum: 4,
-      pageStart: 81,
-      pageLabel: "Skript 4 · S. 81–82",
-      type: "kprim",
-      prompt:
-        "Beurteilen Sie folgende Aussagen zu Differenzialdiagnose und Komorbiditäten von Essstörungen (Skript 4, S. 81–82):",
-      statements: [
-        {
-          text: "Die Abgrenzung zu organischen Ursachen, Depressionen, Schizophrenie oder Zwängen gelingt meist gut, da dort in der Regel keine tiefgreifende Körperschemastörung besteht.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 81): Genau die fehlende tiefgreifende Körperschemastörung erleichtert die Abgrenzung.",
-        },
-        {
-          text: "Zu den häufigen komorbiden Persönlichkeitsstörungen bei Essstörungen zählen die ängstliche (vermeidende), anankastische (zwanghafte) und emotional instabile PS.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 82): Alle drei PS-Formen sind ausdrücklich auf Folie 82 aufgeführt.",
-        },
-        {
-          text: "Heisshungerattacken können differenzialdiagnostisch auch bei bestimmten neurologischen Erkrankungen wie einzelnen Epilepsieformen vorkommen.",
-          correct: true,
-          reason: "Korrekt (Skript 4, S. 81): «Heisshungerattacken bei bestimmten neurologischen Erkrankungen (z. B. bestimmte Epilepsieformen)».",
-        },
-        {
-          text: "Bei Essstörungen besteht im Vergleich zur Allgemeinbevölkerung kein erhöhtes Suizidrisiko, und Substanzstörungen treten kaum komorbid auf.",
-          correct: false,
-          reason: "Falsch (Skript 4, S. 82): Es bestehen sowohl ein erhöhtes Suizidrisiko (12:100'000/Jahr) als auch komorbide Störungen durch psychotrope Substanzen.",
-        },
-      ],
-      explanation:
-        "Das Leitmerkmal der tiefgreifenden Körperschemastörung (S. 81) sowie das breite Komorbiditätsprofil inkl. Suizidrisiko (S. 82) sind zentrale Prüfpunkte.",
-      searchTerms: ["Körperschemastörung", "Epilepsieformen", "Suizidrisiko", "anankastische"],
-    },
-    {
-      id: "lz3-q32",
+      id: "lz3-q39",
       goalId: "lz-3-ess",
       unitId: "essstoerung",
       skriptNum: 4,
@@ -966,18 +1197,98 @@
       pageLabel: "Skript 4 · S. 83",
       type: "single",
       prompt:
-        "Welche Kombination charakterisiert Langzeitverlauf und Prognose von Anorexia nervosa und Bulimia nervosa gemäss Skript 4 (S. 83) korrekt?",
+        "Welche Aussage zu Langzeitverlauf, Mortalität und Behandlungslage von Anorexia nervosa (AN) und Bulimia nervosa (BN) trifft gemäss Skript 4 (S. 83) zu?",
       options: [
-        "AN: Mortalität unter 1 % und kaum chronisch; BN: über 90 % erhalten sofort im ersten Jahr Therapie.",
-        "AN: bis 40 % chronisch, 8–20 % Mortalität, 1/3 zu BN; BN: ~80 % unbehandelt, ~50 % frei nach 5 J.",
-        "AN: Beginn vor dem 11. LJ ist prognostisch besonders günstig; BN: über 70 % verlaufen dauerhaft chronisch.",
-        "AN: vollständige Remission im Mittel nach 6 Monaten; BN: geht in rund 60 % der Fälle in Anorexie über.",
-        "AN und BN zeigen identische Langzeitverläufe mit je 10 % Chronifizierung und unter 2 % Mortalität.",
+        "Die Mortalität der Anorexia nervosa liegt unter 1 % und damit deutlich niedriger als bei Angststörungen.",
+        "AN zeigt 8–20 % Mortalität (über 10–20 J.), bis 40 % Chronifizierung und ca. ein Drittel Übergang in BN.",
+        "Bei der Bulimia nervosa werden rund 80 % der Betroffenen bereits im ersten Jahr erfolgreich stationär behandelt.",
+        "Ein sehr früher Krankheitsbeginn der Anorexia nervosa vor dem 11. Lebensjahr gilt als prognostisch besonders günstig.",
+        "Ein Übergang (Syndromshift) von einer Anorexia nervosa in eine Bulimia nervosa kommt klinisch praktisch nie vor.",
       ],
       answer: 1,
       explanation:
-        "Skript 4 (S. 83): AN — bis 40 % chronisch, ca. 50 % (Teil-)Remission im Mittel nach 10 J., ca. 1/3 Übergang zu BN, Mortalität 8–20 % nach 10–20 J., Beginn < 11 J. prognostisch ungünstig. BN — ca. 80 % unbehandelt, ca. 50 % symptomfrei nach 5 J., ca. 30 % Wechsel Phasen/Rückfälle, ca. 20 % chronisch.",
+        "Skript 4 (S. 83): AN hat mit 8–20 % über 10–20 Jahre eine der höchsten Mortalitäten psychischer Störungen (bis 40 % chronisch, ~50 % (Teil-)Remission nach Ø 10 J., ~1/3 Übergang zu BN, Beginn < 11 J. prognostisch ungünstig). Bei BN bleiben ca. 80 % unbehandelt.",
       searchTerms: ["Mortalität", "8–20 %", "vor dem Alter von 11", "80 % werden nicht behandelt"],
+    },
+    {
+      id: "lz3-q40",
+      goalId: "lz-3-ess",
+      unitId: "essstoerung",
+      skriptNum: 4,
+      pageStart: 81,
+      pageLabel: "Skript 4 · S. 81–82",
+      type: "kprim",
+      prompt:
+        "Beurteilen Sie folgende Aussagen zu Differenzialdiagnostik und Komorbiditäten bei Essstörungen (Skript 4, S. 81–82):",
+      statements: [
+        {
+          text: "Das zentrale Abgrenzungsmerkmal einer Anorexia nervosa gegenüber somatisch bedingtem Gewichtsverlust (z. B. Tumor, Darmerkrankung) oder Depression ist die tiefgreifende Körperschemastörung bzw. intensive Angst vor Gewichtszunahme.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 81): Bei somatischer Auszehrung oder Depression fehlt der aktive Wunsch nach Untergewicht / die Körperschemastörung.",
+        },
+        {
+          text: "Organische Ursachen wie bestimmte Epilepsieformen oder Hirntumoren lösen nie Essanfälle oder Gewichtsverlust aus und müssen nicht mitabgeklärt werden.",
+          correct: false,
+          reason: "Falsch (Skript 4, S. 81): Skript 4 weist explizit auf organische Differenzialdiagnosen (u. a. Epilepsieformen, Hirntumoren, endokrine Störungen) hin.",
+        },
+        {
+          text: "Zwischen Anorexia und Bulimia nervosa unterscheiden sich typische komorbide Persönlichkeitszüge: Bei AN finden sich häufiger anankastische/ängstliche Züge, bei BN häufiger emotional-instabile/impulsive Züge.",
+          correct: true,
+          reason: "Korrekt (Skript 4, S. 82): Neben Depression, Angst, Zwang und Substanzstörungen zeigen sich genau diese komorbiden Persönlichkeitsschwerpunkte.",
+        },
+        {
+          text: "Die erhöhte Sterblichkeit bei Anorexia nervosa entsteht ausschliesslich durch körperliche Entkräftung; Suizidalität spielt kaum eine Rolle.",
+          correct: false,
+          reason: "Falsch (Skript 4, S. 82–83): Sowohl medizinische Komplikationen als auch ein stark erhöhtes Suizidrisiko tragen wesentlich zur hohen Mortalität bei.",
+        },
+      ],
+      explanation:
+        "Körperschemastörung als Leitdifferenzialmerkmal, organische Ausschlussdiagnostik, typische Persönlichkeitskomorbiditäten und Suizidrisiko sind zentrale Punkte von LZ 3.5.",
+      searchTerms: ["Körperschemastörung", "Epilepsieformen", "Suizidrisiko", "anankastische"],
+    },
+    {
+      id: "lz3-q41",
+      goalId: "lz-3-ess",
+      unitId: "essstoerung",
+      skriptNum: 4,
+      pageStart: 70,
+      pageLabel: "Skript 4 · S. 70–75",
+      type: "single",
+      prompt:
+        "Warum bleiben schätzungsweise rund 80 % der Personen mit Bulimia nervosa (Skript 4, S. 83) unbehandelt, während eine Anorexia nervosa dem Umfeld deutlich häufiger auffällt?",
+      options: [
+        "Weil die Bulimia nervosa überhaupt keinen subjektiven Leidensdruck verursacht und stets nach wenigen Wochen spontan abheilt.",
+        "Weil Betroffene meist normalgewichtig sind und Essanfälle sowie Gegenmassnahmen schamvoll verbergen.",
+        "Weil die Bulimia nervosa in der ICD-10 keine abrechnungsfähige Diagnose darstellt.",
+        "Weil bei der Bulimia nervosa im Gegensatz zur Anorexie keinerlei körperliche Folgeprobleme entstehen.",
+        "Weil Bulimia nervosa erst ab dem 50. Lebensjahr auftritt und als normale Altersveränderung gedeutet wird.",
+      ],
+      answer: 1,
+      explanation:
+        "Bei Bulimia nervosa (Skript 4, S. 70, 75 & 83) liegt meist Normalgewicht vor, sodass das Umfeld die Störung kaum äusserlich erkennt; Scham und Heimlichkeit führen zu einer enormen Behandlungslücke (~80 % unbehandelt), obwohl erhebliche körperliche (z. B. Zahnschmelz, Elektrolyte) und psychische Belastungen bestehen.",
+      searchTerms: ["80 % werden nicht behandelt", "Bulimia nervosa", "Normalgewicht", "Scham"],
+    },
+    {
+      id: "lz3-q42",
+      goalId: "lz-3-ess",
+      unitId: "essstoerung",
+      skriptNum: 4,
+      pageStart: 71,
+      pageLabel: "Skript 4 · S. 70–72",
+      type: "single",
+      prompt:
+        "Welche Aussage trifft auf die kompensatorischen Massnahmen bei Bulimia nervosa (F50.2) NICHT zu?",
+      options: [
+        "Selbstinduziertes Erbrechen ist eine häufige, aber keineswegs die einzige Form gegensteuernden Verhaltens.",
+        "Auch Abführmittel- oder Diuretikamissbrauch, periodisches strenges Fasten oder exzessiver Sport zählen als kompensatorische Massnahmen.",
+        "Ohne selbstinduziertes Erbrechen darf die Diagnose einer Bulimia nervosa gemäss ICD-10/11 grundsätzlich nicht gestellt werden.",
+        "Die kompensatorischen Massnahmen dienen dazu, der befürchteten Gewichtszunahme nach Essattacken entgegenzuwirken.",
+        "Wiederkehrendes Erbrechen kann zu Zahnschmelzerosionen, Speicheldrüsenschwellung und Elektrolytstörungen führen.",
+      ],
+      answer: 2,
+      explanation:
+        "Skript 4 (S. 70–72 & 76): Erbrechen ist NICHT zwingend für BN — auch nicht-purgierende Gegenmassnahmen wie Fasten, strikte Diäten oder exzessiver Sport erfüllen das Kriterium kompensatorischen Verhaltens.",
+      searchTerms: ["F50.2", "Bulimia nervosa", "Erbrechen", "Kalium"],
     },
   ];
 })();

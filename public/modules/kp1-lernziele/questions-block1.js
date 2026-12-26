@@ -1,13 +1,12 @@
 /* ============================================================================
- * KP1 Lernziele — Vollständiges Fragenpaket Block 1 (Skript 1 & 2)
- * 34 Fragen über alle 9 Block-1-Lernziele (Block 1A: 20 · Block 1B: 14)
- * Formate: 12x Typ A (5 Optionen), 11x Kprim (4 Aussagen R/F), 11x Zuordnung
- * 100 % folienbasiert (Skript 1 S. 18–79, Skript 2 S. 5–43, Skript 6 S. 11/15/23)
+ * KP1 Lernziele — Prüfungsnahes Fragenpaket Block 1 (Skript 1 & 2)
+ * 54 anspruchsvolle Fragen über alle 9 Block-1-Lernziele (je 6 Fragen pro LZ)
+ * ZHAW-Niveau: plausible Distraktoren, keine Wort-Spoiler, klinische Vignetten
  * ============================================================================ */
 (function () {
   window.KP1_LZ_QUESTIONS_B1 = [
     // =========================================================================
-    // BLOCK 1A · SKRIPT 1 (20 Fragen: LZ 1.1 bis LZ 1.5)
+    // BLOCK 1A · SKRIPT 1 (30 Fragen: LZ 1.1 bis LZ 1.5, je 6 Fragen)
     // =========================================================================
 
     // --- LZ 1.1: Begriff der psychischen Störung (S. 18–26) ---
@@ -20,53 +19,61 @@
       pageLabel: "Skript 1 · S. 23–24",
       type: "single",
       prompt:
-        "Gemäss der im Skript dargestellten DSM-5-Definition psychischer Störungen (APA): Welche Situation erfüllt für sich allein KEINE psychische Störung?",
+        "Nach der im Skript vorgestellten DSM-5-Definition psychischer Störungen (APA): Welche Konstellation schliesst eine psychische Störung aus, obwohl deutliche Belastungen oder Konflikte bestehen?",
       options: [
-        "Ein klinisch bedeutsames Syndrom mit gestörter Emotionsregulation und erheblichem Alltagsleiden.",
-        "Ein psychisches Muster mit dysfunktionalen kognitiven Prozessen und eingeschränkter Berufsfähigkeit.",
-        "Eine kulturell anerkannte, erwartbare Trauerreaktion nach dem kürzlichen Tod einer geliebten Person.",
-        "Eine Verhaltensstörung aufgrund psychobiologischer Dysfunktion mit relevanter sozialer Beeinträchtigung.",
-        "Ein wiederkehrendes Erlebensmuster mit deutlichem Leidensdruck und beeinträchtigter Alltagsfunktion.",
+        "Eine anhaltende Störung der Emotionsregulation, bei der die betroffene Person subjektiv keinen eigenen Leidensdruck angibt.",
+        "Ein wiederkehrendes Verhalten, das in scharfem Konflikt mit gesellschaftlichen Konventionen steht, ohne psychobiologische Dysfunktion.",
+        "Ein psychisches Syndrom mit ausgeprägten körperlichen Beschwerden, für das kein organischer Organbefund nachweisbar ist.",
+        "Eine depressive Episode nach einer schmerzhaften Trennung, die mit deutlicher Beeinträchtigung der Arbeitsfähigkeit einhergeht.",
+        "Ein Syndrom mit veränderter Kognition und Realitätsprüfung, das erst im späteren Erwachsenenalter nach Belastungen auftritt.",
       ],
-      answer: 2,
+      answer: 1,
       explanation:
-        "Nach APA (Skript 1, S. 24) gilt eine normativ erwartete und kulturell anerkannte Reaktion auf übliche Stressoren oder Verlust (wie der Tod einer geliebten Person) explizit nicht als psychische Störung.",
-      searchTerms: ["psychische Störung", "APA", "Verlust", "Trauer"],
+        "Gemäss APA-Definition (Skript 1, S. 24) gelten sozial abweichende Verhaltensweisen (z. B. politischer, religiöser oder sexueller Art) und Konflikte zwischen Individuum und Gesellschaft nicht als psychische Störungen, sofern sie nicht aus einer zugrundeliegenden Dysfunktion resultieren. Ein fehlender subjektiver Leidensdruck (z. B. Manie, Wahn) schliesst hingegen eine Störung nicht aus.",
+      searchTerms: ["psychische Störung", "APA", "Dysfunktion", "sozial abweichende"],
     },
     {
       id: "lz1-q02",
       goalId: "lz-1-1",
       unitId: "b1a",
       skriptNum: 1,
-      pageStart: 22,
+      pageStart: 21,
       pageLabel: "Skript 1 · S. 21–22",
       type: "match",
       prompt:
-        "Devianz beschreibt die Abweichung von einer Norm. Ordnen Sie jede klinische Einschätzung der passenden Normart aus Skript 1 zu.",
+        "Ordnen Sie jedes konkrete klinische Fallbeispiel derjenigen Normart zu, die im jeweiligen Beispiel primär herangezogen wird.",
       pairs: [
         {
-          left: "Ein Symptomwert liegt ausserhalb des üblichen Streubereichs der Bevölkerungsverteilung.",
+          left: "Eine Person erzielt in einem Depressionsfragebogen einen Wert, der mehr als zwei Standardabweichungen über dem Bevölkerungsdurchschnitt liegt.",
           right: "Statistische Norm",
         },
         {
-          left: "Die betroffene Person erlebt ihre anhaltende Niedergeschlagenheit selbst als stark belastend.",
+          left: "Ein Mann schläft trotz hoher Arbeitsleistung seit Monaten kaum noch und leidet stark unter seiner inneren Erschöpfung, obwohl sein Umfeld nichts bemerkt.",
           right: "Subjektive Norm",
         },
         {
-          left: "Ein Verhalten verstösst deutlich gegen kulturell geteilte Konventionen einer Gesellschaft.",
+          left: "In einem kulturellen Kontext wird lautes Weinen auf einer Beerdigung erwartet, während dasselbe Verhalten im Sitzungszimmer als befremdlich bewertet wird.",
           right: "Soziale Norm",
         },
         {
-          left: "Aufgrund der Beschwerden kann die Person Beruf und Alltag nicht mehr bewältigen.",
+          left: "Aufgrund ausgeprägter Ängste kann eine Studentin weder öffentliche Verkehrsmittel nutzen noch ihre Prüfungen absolvieren.",
           right: "Funktionsnorm",
         },
         {
-          left: "Der psychische Zustand wird an einem theoretisch vollkommenen Idealbild von Gesundheit gemessen.",
+          left: "Ein Konzept definiert psychische Gesundheit als vollkommenen Zustand innerer Ausgeglichenheit, Selbstverwirklichung und Konfliktfreiheit.",
           right: "Idealnorm",
         },
       ],
+      options: [
+        "Statistische Norm",
+        "Subjektive Norm",
+        "Soziale Norm",
+        "Funktionsnorm",
+        "Idealnorm",
+        "Biologische Norm",
+      ],
       explanation:
-        "Skript 1 (S. 22) unterscheidet fünf Normarten zur Einordnung von Devianz: Statistische, Subjektive, Soziale, Funktions- und Idealnorm.",
+        "Skript 1 (S. 22) unterscheidet fünf Normarten zur Beurteilung von Devianz: Statistische (Verteilungsabweichung), Subjektive (eigenes Erleben/Leiden), Soziale (kulturelle Konvention), Funktions- (Alltags-/Rollenbewältigung) und Idealnorm (theoretischer Vollkommenheitsmassstab).",
       searchTerms: ["Devianz", "Arten von Normen", "Funktionsnorm", "Idealnorm"],
     },
     {
@@ -74,143 +81,187 @@
       goalId: "lz-1-1",
       unitId: "b1a",
       skriptNum: 1,
-      pageStart: 20,
+      pageStart: 19,
       pageLabel: "Skript 1 · S. 19–24",
       type: "kprim",
       prompt:
-        "Beurteilen Sie folgende Aussagen zu Kennzeichen und Definition psychischer Störungen (Skript 1) jeweils als Richtig oder Falsch:",
+        "Beurteilen Sie folgende Aussagen zur Abgrenzung von «gesund» und «krank» sowie zur Definition psychischer Störungen (Skript 1):",
       statements: [
         {
-          text: "Psychische Erkrankungen zeigen Besonderheiten in Emotionen, Denken, Verhalten sowie körperlichen Funktionen und Empfindungen.",
+          text: "Eine statistische Abweichung von der Bevölkerungsnorm ist für sich genommen weder hinreichend noch zwingend krankheitswertig (z. B. Hochbegabung).",
           correct: true,
-          reason: "Korrekt (Skript 1, S. 20): Genau diese vier Bereiche definieren die klinischen Erscheinungsformen psychischer Erkrankungen.",
+          reason: "Korrekt (Skript 1, S. 21–22): Statistische Seltenheit allein begründet keine Störung; es bedarf zusätzlicher Kriterien wie Dysfunktion, Leidensdruck oder Beeinträchtigung.",
         },
         {
-          text: "Politisch, religiös oder sexuell abweichendes Verhalten gilt nach APA bereits ohne zugrundeliegende Dysfunktion als psychische Störung.",
-          correct: false,
-          reason: "Falsch (Skript 1, S. 24): Sozial abweichende Verhaltensweisen und Konflikte mit der Gesellschaft sind keine psychischen Störungen, sofern keine psychologische, biologische oder entwicklungsbezogene Dysfunktion zugrunde liegt.",
-        },
-        {
-          text: "Zu den vier zentralen Definitionsmerkmalen im Skript gehören Devianz, Leidensdruck, Beeinträchtigung sowie Selbst- oder Fremdgefährdung.",
+          text: "Die kategoriale Betrachtung erleichtert klinische Entscheidungen (z. B. Behandlungsindikation), verliert aber Informationen über Übergangsbereiche und Schweregrade.",
           correct: true,
-          reason: "Korrekt (Skript 1, S. 21): Alle vier Kriterien werden zur Bestimmung psychischer Besonderheiten herangezogen.",
+          reason: "Korrekt (Skript 1, S. 19): Kategoriale Grenzen sind handlungspraktisch, während dimensionale Ansätze kontinuierliche Übergänge abbilden.",
         },
         {
-          text: "Die dimensionale Betrachtung teilt psychische Beschwerden strikt in die zwei getrennten Kategorien «gesund» und «krank» ohne Übergang ein.",
+          text: "Nach APA muss bei jeder psychischen Störung zwingend ein deutlicher subjektiver Leidensdruck der betroffenen Person selbst vorliegen.",
           correct: false,
-          reason: "Falsch (Skript 1, S. 19): Eine strenge Zweiteilung entspricht der kategorialen Einteilung; die dimensionale Sicht beschreibt ein Kontinuum der Symptomausprägung.",
+          reason: "Falsch (Skript 1, S. 23–24): Psychische Störungen gehen «gewöhnlich» mit Leidensdruck ODER Beeinträchtigung einher; bei fehlender Einsicht (z. B. Manie, Demenz) kann subjektiver Leidensdruck fehlen.",
+        },
+        {
+          text: "Eine erwartbare, kulturell anerkannte Reaktion auf einen üblichen Stressor oder den Verlust einer nahestehenden Person erfüllt nach APA keine psychische Störung.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 24): Genau dieses Ausschlusskriterium grenzt normative Trauer- und Belastungsreaktionen von Störungen ab.",
         },
       ],
       explanation:
-        "Skript 1 (S. 19–24) kontrastiert dimensionale vs. kategoriale Sichtweisen, nennt die vier Kennzeichen (Devianz, Leidensdruck, Beeinträchtigung, Gefährdung) und grenzt normatives bzw. sozial abweichendes Verhalten ab.",
-      searchTerms: ["Kennzeichen psychischer Erkrankungen", "Devianz", "Leidensdruck", "dimensional"],
+        "Skript 1 (S. 19–24) zeigt die Grenzen einzelner Normbegriffe, den Kontrast dimensional vs. kategorial sowie die zentralen Ein- und Ausschlussklauseln der APA-Definition.",
+      searchTerms: ["dimensional", "kategorial", "APA", "Leidensdruck"],
     },
     {
       id: "lz1-q04",
       goalId: "lz-1-1",
       unitId: "b1a",
       skriptNum: 1,
-      pageStart: 26,
-      pageLabel: "Skript 1 · S. 25–26",
+      pageStart: 21,
+      pageLabel: "Skript 1 · S. 20–22",
       type: "single",
       prompt:
-        "Welchen Leitgedanken hebt die im Skript zitierte WHO-Leitlinie (2025) zur Weiterentwicklung der psychiatrischen Versorgung besonders hervor?",
+        "Ein 34-jähriger Patient befindet sich in einer ausgeprägten manischen Episode: Er schläft kaum, verschenkt Ersparnisse und erlebt sich als besonders kreativ und beschwerdefrei. Welcher kritische Punkt der vier Definitionsmerkmale nach Skript 1 zeigt sich hier am deutlichsten?",
       options: [
-        "Den Schutz von Menschenrechten, ganzheitliche Behandlung, Prävention und Einbezug von Betroffenen.",
-        "Die Konzentration psychiatrischer Versorgung auf langfristige geschlossene Anstalten zur Sicherheit.",
-        "Die ausschliessliche Fokussierung auf medikamentöse Therapien ohne soziale oder präventive Massnahmen.",
-        "Den Verzicht auf diagnostische Einordnungen zugunsten rein politischer Bewertungen psychischer Krisen.",
-        "Die Beschränkung von Mitbestimmungsrechten bei stationären Aufnahmen zur einheitlichen Steuerung.",
-      ],
-      answer: 0,
-      explanation:
-        "Die WHO-2025-Leitlinie (Skript 1, S. 26) betont den Wandel vom «Wegsperren» hin zu Menschenrechten, holistischer/ambulanter und vernetzter Versorgung, Prävention, sozialen Faktoren sowie aktiver Beteiligung von Menschen mit eigener Erfahrung.",
-      searchTerms: ["WHO 2025", "Mitbestimmung", "Prävention", "Münsterlingen"],
-    },
-
-    // --- LZ 1.2: Modellperspektiven & Integration (S. 28–41) ---
-    {
-      id: "lz1-q05",
-      goalId: "lz-1-2",
-      unitId: "b1a",
-      skriptNum: 1,
-      pageStart: 40,
-      pageLabel: "Skript 1 · S. 28, 40–41",
-      type: "single",
-      prompt:
-        "Welche Aussage charakterisiert das integrative Vulnerabilitäts-Stress-Modell im Vergleich zu einzelnen Modellperspektiven gemäss Skript 1 am treffendsten?",
-      options: [
-        "Es erklärt depressive Erkrankungen primär über ein neurobiologisches Serotonindefizit ohne Umwelteinflüsse.",
-        "Es führt psychische Erkrankungen primär auf unbewusste frühkindliche Verlusterfahrungen zurück.",
-        "Es ersetzt die kognitive Triade nach Beck vollständig durch isolierte genetische Erblichkeitsschätzungen.",
-        "Es verknüpft individuelle Verletzlichkeit und belastende Ereignisse zur Erklärung der Störungsentstehung.",
-        "Es gilt in der modernen Psychopathologie als endgültige, statische und allgemeingültige Gesamttheorie.",
-      ],
-      answer: 3,
-      explanation:
-        "Das Vulnerabilitäts-Stress-Modell (Skript 1, S. 40) integriert Disposition/Verletzlichkeit und akute Stressoren. Zugleich betont S. 41 ausdrücklich, dass keine vorliegende Theorie statisch, endgültig oder allgemeingültig ist.",
-      searchTerms: ["Vulnerabilitäts-Stress-Modell", "Modellperspektiven", "Hoyer"],
-    },
-    {
-      id: "lz1-q06",
-      goalId: "lz-1-2",
-      unitId: "b1a",
-      skriptNum: 1,
-      pageStart: 36,
-      pageLabel: "Skript 1 · S. 36 (+ Skript 2 · S. 6)",
-      type: "single",
-      prompt:
-        "Was beschreibt die kognitive Triade nach Aaron T. Beck im Rahmen der kognitiv-behavioralen Perspektive auf depressive Erkrankungen?",
-      options: [
-        "Die Kombination aus Serotonin-, Noradrenalin- und Dopaminmangel als biologische Hauptursache.",
-        "Negative Grundannahmen einer Person über sich selbst, über die Umwelt bzw. Welt und über die Zukunft.",
-        "Das Zusammenspiel aus genetischer Vererbung, strukturellen Hirnveränderungen und frühem Stress.",
-        "Die Abfolge von objektiver Verlusterfahrung, unbewusster Trauerarbeit und pathologischer Melancholie.",
-        "Das Gleichgewicht aus sozialer Norm, individueller Funktionsnorm und subjektivem Leidensdruck.",
+        "Eine Störung liegt nur vor, wenn alle vier Merkmale (Devianz, Leidensdruck, Beeinträchtigung, Gefährdung) gleichzeitig erfüllt sind.",
+        "Subjektiver Leidensdruck kann trotz schwerer Beeinträchtigung fehlen, weshalb kein einzelnes Merkmal allein ausreicht.",
+        "Da die subjektive Norm nicht verletzt ist, ist eine psychiatrische Diagnose nach kategorialer Logik erst bei Selbstgefährdung zulässig.",
+        "In solchen Fällen greift primär die statistische Norm, weil die Funktionsnorm bei gesteigertem Antrieb unauffällig bleibt.",
+        "Das Beispiel belegt, dass psychische Störungen ausschliesslich über die soziale Norm des Umfelds definiert werden können.",
       ],
       answer: 1,
       explanation:
-        "Die kognitive Triade nach Aaron T. Beck (Skript 1, S. 36 & Skript 2, S. 6) umfasst drei systematisch verzerrte Bereiche: negative Ansichten über sich selbst, die Welt und die Zukunft.",
-      searchTerms: ["kognitive Triade", "Beck", "kognitiv-behavioral"],
+        "Skript 1 (S. 21–22) betont, dass keines der vier Kennzeichen (Devianz, Leidensdruck, Beeinträchtigung, Selbst-/Fremdgefährdung) für sich allein hinreichend oder bei jeder Störung zwingend vorhanden ist — gerade bei Manie oder Psychosen fehlt oft der subjektive Leidensdruck.",
+      searchTerms: ["Kennzeichen psychischer Erkrankungen", "Leidensdruck", "Beeinträchtigung", "Devianz"],
     },
+    {
+      id: "lz1-q05",
+      goalId: "lz-1-1",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 25,
+      pageLabel: "Skript 1 · S. 25–26",
+      type: "single",
+      prompt:
+        "Welche Schwerpunktsetzung unterscheidet die im Skript diskutierte WHO-Leitlinie (2025) vom historischen Modell der psychiatrischen Versorgung am treffendsten?",
+      options: [
+        "Sie schlägt vor, ambulante Angebote zugunsten zentralisierter psychiatrischer Fachkliniken auszubauen, um Qualitätsstandards zu vereinheitlichen.",
+        "Sie fordert die Ablösung standardisierter Diagnosesysteme, da jede diagnostische Einordnung zwangsläufig zu Stigmatisierung führe.",
+        "Sie verlagert den Fokus auf Menschenrechte, ganzheitliche gemeindenahe Versorgung, Prävention, soziale Determinanten und Peer-Beteiligung.",
+        "Sie priorisiert biomedizinische Früherkennung über psychosoziale Faktoren, um die Krankheitslast junger Erwachsener rascher zu senken.",
+        "Sie sieht vor, die Indikation stationärer Aufnahmen stärker an sozialer Devianz statt an funktionaler Beeinträchtigung auszurichten.",
+      ],
+      answer: 2,
+      explanation:
+        "Die WHO-Leitlinie 2025 (Skript 1, S. 26) markiert den Wandel weg von reiner Verwahrung hin zu menschenrechtsbasierter, ganzheitlicher und vernetzter Versorgung, Prävention, Berücksichtigung sozialer Bedingungen sowie aktiver Mitbestimmung von Betroffenen.",
+      searchTerms: ["WHO 2025", "Menschenrechte", "Prävention", "Mitbestimmung"],
+    },
+    {
+      id: "lz1-q06",
+      goalId: "lz-1-1",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 19,
+      pageLabel: "Skript 1 · S. 19–22",
+      type: "kprim",
+      prompt:
+        "Ein Forschungsteam vergleicht dimensionale und kategoriale Ansätze zur Beschreibung psychischer Gesundheit. Welche Aussagen treffen gemäss Skript 1 zu?",
+      statements: [
+        {
+          text: "Im dimensionalen Verständnis werden Symptome als Ausprägungen auf einem Kontinuum betrachtet, sodass zwischen unauffällig und klinisch bedeutsam fliessende Übergänge bestehen.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 19): Die dimensionale Perspektive bildet graduelle Abstufungen ab.",
+        },
+        {
+          text: "Im klinischen Alltag werden kategoriale Entscheidungen heute vollständig durch rein dimensionale Schweregrad-Profile ohne Schwellenwerte ersetzt.",
+          correct: false,
+          reason: "Falsch (Skript 1, S. 19): Behandlungs-, Kostenübernahme- und Forschungsentscheidungen verlangen im klinischen Alltag weiterhin kategoriale Schwellenwerte trotz kontinuierlicher Symptomverteilung.",
+        },
+        {
+          text: "Die Idealnorm ist für die klinische Routinediagnostik besonders hilfreich, weil sie präzise empirische Cut-off-Werte für Störungen liefert.",
+          correct: false,
+          reason: "Falsch (Skript 1, S. 22): Die Idealnorm setzt einen theoretischen Vollkommenheitsmassstab, der kaum erreichbar ist und keine empirischen Schwellenwerte liefert.",
+        },
+        {
+          text: "Veränderungen körperlicher Funktionen (z. B. Schlaf, Appetit, Schmerz) werden im Gegenstandsbereich psychischer Erkrankungen grundsätzlich ausgeklammert und rein somatisch gewertet.",
+          correct: false,
+          reason: "Falsch (Skript 1, S. 20): Neben Emotion, Denken und Verhalten zählen auch Veränderungen körperlicher Funktionen und Empfindungen ausdrücklich zum Erscheinungsbild psychischer Erkrankungen.",
+        },
+      ],
+      explanation:
+        "Skript 1 (S. 19–22) verknüpft die dimensionale/kategoriale Debatte mit den vier klinischen Symptom-Ebenen und den Grenzen der fünf Normarten.",
+      searchTerms: ["dimensional", "kategorial", "Idealnorm", "körperlichen Funktionen"],
+    },
+
+    // --- LZ 1.2: Modellperspektiven & Integration (S. 28–41) ---
     {
       id: "lz1-q07",
       goalId: "lz-1-2",
       unitId: "b1a",
       skriptNum: 1,
       pageStart: 29,
-      pageLabel: "Skript 1 · S. 29–39",
-      type: "kprim",
+      pageLabel: "Skript 1 · S. 29–33",
+      type: "single",
       prompt:
-        "Beurteilen Sie folgende Aussagen zu den verschiedenen Modellperspektiven am Beispiel depressiver Erkrankungen (Skript 1):",
-      statements: [
-        {
-          text: "Die Monoamin-Hypothese postuliert eine verringerte Verfügbarkeit von Serotonin, Noradrenalin und Dopamin, gilt jedoch heute als zu vereinfacht.",
-          correct: true,
-          reason: "Korrekt (Skript 1, S. 29): Rund 90 % der Befragten (Pilkington et al., 2013) glauben an eine einfache «chemische Dysbalance», doch die reine Serotonin-Mangel-These greift zu kurz.",
-        },
-        {
-          text: "Sigmund Freud unterscheidet bei Verlusterfahrungen zwischen gesunder Trauer und pathologischer Melancholie mit herabgesetztem Selbstgefühl und Selbstvorwürfen.",
-          correct: true,
-          reason: "Korrekt (Skript 1, S. 38): In «Trauer und Melancholie» (1917) beschreibt Freud tiefe Verstimmung, Interessenverlust, Leistungshemmung und Selbstbeschimpfungen («Der Schatten des Objekts fiel auf das Ich»).",
-        },
-        {
-          text: "Die kognitiv-behaviorale Perspektive berücksichtigt neben dysfunktionalen Kognitionen (Beck) auch Verstärkerverlust und Rückzugskreisläufe (Lewinsohn).",
-          correct: true,
-          reason: "Korrekt (Skript 1, S. 35–36): Sowohl die Verhaltensaktivierungs-/Verstärkerverlust-Perspektive (Lewinsohn & Graf) als auch Becks kognitive Triade gehören dazu.",
-        },
-        {
-          text: "Laut Skript ersetzen moderne neurobiologische Befunde frühere psychologische Theorien vollständig und machen sie wissenschaftlich wertlos.",
-          correct: false,
-          reason: "Falsch (Skript 1, S. 41): Keine Theorie ist endgültig oder allgemeingültig; unterschiedliche Theorien leisten jeweils eigene aktuelle oder historische Erkenntnisbeiträge.",
-        },
+        "Welche Einschätzung zur neurobiologischen Perspektive auf depressive Erkrankungen (insbesondere zur Monoamin-Hypothese) entspricht der Darstellung in Skript 1 am genauesten?",
+      options: [
+        "Die Monoamin-Hypothese gilt heute als empirisch widerlegt, weshalb Neurotransmitter in aktuellen ätiologischen Modellen keine Rolle mehr spielen.",
+        "Ein isolierter Serotoninmangel erklärt eine Depression nicht hinreichend, obwohl das Bild der chemischen Dysbalance weit verbreitet ist.",
+        "Genetische Faktoren determinieren das Depressionsrisiko weitgehend unabhängig von frühen Stresseffekten oder Umweltbedingungen.",
+        "Neurobiologische Befunde zeigen für die Depression eine eindeutige hirnstrukturelle Signatur, die als diagnostischer Biomarker eingesetzt wird.",
+        "Die Monoamin-Hypothese bezieht sich ausschliesslich auf Dopamin, während Serotonin und Noradrenalin erst im Vulnerabilitäts-Stress-Modell ergänzt wurden.",
       ],
+      answer: 1,
       explanation:
-        "Skript 1 (S. 28–41) stellt neurobiologische, kognitiv-behaviorale und psychodynamische Modelle am Beispiel der Depression gegenüber und plädiert für eine integrative Perspektive.",
-      searchTerms: ["Monoamin-Hypothese", "Freud", "Melancholie", "Lewinsohn"],
+        "Skript 1 (S. 29) zitiert Pilkington et al. (2013): Rund 90 % glauben an eine einfache «chemische Dysbalance», doch die reine Monoamin-Mangel-These (Serotonin, Noradrenalin, Dopamin) greift zu kurz und muss im Zusammenspiel mit Genetik, Hirnnetzwerken und frühen Stresseffekten gesehen werden.",
+      searchTerms: ["Monoamin-Hypothese", "Pilkington", "Serotonin", "chemische Dysbalance"],
     },
     {
       id: "lz1-q08",
+      goalId: "lz-1-2",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 35,
+      pageLabel: "Skript 1 · S. 35–38",
+      type: "single",
+      prompt:
+        "Eine Patientin zieht sich nach dem Verlust ihrer Stelle zunehmend zurück, unternimmt keine angenehmen Aktivitäten mehr und erlebt dadurch noch weniger positive Rückmeldungen, was ihre Niedergeschlagenheit weiter verstärkt. Welchem Erklärungsansatz aus Skript 1 entspricht dieser Mechanismus am präzisesten?",
+      options: [
+        "Der kognitiven Triade nach Aaron T. Beck (negative Sicht auf Selbst, Welt und Zukunft).",
+        "Dem Verstärkerverlust-Modell nach Lewinsohn innerhalb der kognitiv-behavioralen Perspektive.",
+        "Freuds psychoanalytischer Abgrenzung zwischen normaler Trauerarbeit und pathologischer Melancholie.",
+        "Der Monoamin-Hypothese im Rahmen der neurobiologischen Stressachsen- und Neurotransmitter-Regulation.",
+        "Der sozialen Normabweichung im kategorialen Krankheitsmodell nach DSM-5.",
+      ],
+      answer: 1,
+      explanation:
+        "Während Beck auf systematisch verzerrte negative Grundannahmen (Selbst, Welt, Zukunft) fokussiert, beschreibt Lewinsohns Verstärkerverlust-Modell (Skript 1, S. 35) genau die Abwärtsspirale aus Rückzug, reduzierter positiver Verstärkung und zunehmender Depressivität.",
+      searchTerms: ["Lewinsohn", "Verstärkerverlust", "Beck", "kognitiv-behavioral"],
+    },
+    {
+      id: "lz1-q09",
+      goalId: "lz-1-2",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 38,
+      pageLabel: "Skript 1 · S. 38",
+      type: "single",
+      prompt:
+        "Worin liegt gemäss Sigmund Freuds klassischer Arbeit «Trauer und Melancholie» (Skript 1, S. 38) der entscheidende Unterschied zwischen gesunder Trauer und pathologischer Melancholie?",
+      options: [
+        "Bei der Trauer fehlen Schlafstörungen und Interessenverlust, während diese Symptome für die Melancholie charakteristisch sind.",
+        "Bei der Trauer bleibt das Selbstwertgefühl intakt, während bei der Melancholie Selbstvorwürfe und Ich-Verarmung hinzutreten.",
+        "Trauer tritt ausschliesslich nach dem Tod einer Person auf, während Melancholie nur durch genetische Disposition ohne äusseren Anlass entsteht.",
+        "In der Trauer richten sich aggressive Impulse gegen das Umfeld, während in der Melancholie vor allem soziale Normkonflikte dominieren.",
+        "Die Melancholie klingt im Gegensatz zur Trauer typischerweise rascher ab, geht jedoch immer mit psychotischen Sinnestäuschungen einher.",
+      ],
+      answer: 1,
+      explanation:
+        "Nach Freud (1917, Skript 1 S. 38) teilen Trauer und Melancholie tiefe Verstimmung, Interessenverlust und Hemmung — aber die Störung des Selbstgefühls (Selbstbeschimpfungen, «Der Schatten des Objekts fiel auf das Ich») unterscheidet die Melancholie von der Trauer.",
+      searchTerms: ["Freud", "Trauer und Melancholie", "Selbstgefühl", "Schatten des Objekts"],
+    },
+    {
+      id: "lz1-q10",
       goalId: "lz-1-2",
       unitId: "b1a",
       skriptNum: 1,
@@ -218,113 +269,161 @@
       pageLabel: "Skript 1 · S. 28–40",
       type: "match",
       prompt:
-        "Ordnen Sie jeden Erklärungsfokus am Beispiel der Depression der passenden Modellperspektive aus Skript 1 zu.",
+        "Ordnen Sie jedes klinische Konzept bzw. Fallmerkmal dem passenden theoretischen Zugang aus Skript 1 zu.",
       pairs: [
         {
-          left: "Strukturelle/funktionelle Hirnveränderungen, Genetik, frühe Stresseffekte und Neurotransmitter.",
-          right: "Neurobiologische Perspektive",
+          left: "«Ich bin wertlos, niemand kann mir helfen und es wird nie wieder besser werden.»",
+          right: "Kognitives Modell nach Beck",
         },
         {
-          left: "Verlust positiver Verstärker, sozialer Rückzugskreislauf und negative kognitive Triade nach Beck.",
-          right: "Kognitiv-behaviorale Perspektive",
+          left: "Sozialer Rückzug senkt die Rate belohnender Alltagserfahrungen und hält die gedrückte Stimmung aufrecht.",
+          right: "Verstärkerverlust-Modell (Lewinsohn)",
         },
         {
-          left: "Unbewusste Verarbeitung von Verlusterfahrungen, Selbstvorwürfe und Melancholie nach Freud.",
-          right: "Psychodynamische Perspektive",
+          left: "Unbewusste Verarbeitung eines Objektverlusts mündet in gegen das eigene Ich gerichtete Selbstvorwürfe.",
+          right: "Psychodynamischer Zugang (Freud)",
         },
         {
-          left: "Wechselwirkung von individueller Verletzlichkeit (Disposition) und akuten Belastungsfaktoren.",
-          right: "Integrative Perspektive (Vulnerabilitäts-Stress)",
+          left: "Genetische Risikoallele interagieren mit frühen Stresserfahrungen und veränderter Neurotransmission.",
+          right: "Neurobiologischer Zugang",
+        },
+        {
+          left: "Eine geringe anlagebedingte Belastbarkeit führt erst beim Zusammentreffen mit einem akuten Lebensereignis zur Erkrankung.",
+          right: "Vulnerabilitäts-Stress-Modell",
+        },
+      ],
+      options: [
+        "Kognitives Modell nach Beck",
+        "Verstärkerverlust-Modell (Lewinsohn)",
+        "Psychodynamischer Zugang (Freud)",
+        "Neurobiologischer Zugang",
+        "Vulnerabilitäts-Stress-Modell",
+        "Kategoriales Klassifikationsmodell",
+      ],
+      explanation:
+        "Skript 1 (S. 28–40) fächert am Beispiel der Depression die neurobiologischen, verhaltenstherapeutischen (Lewinsohn), kognitiven (Beck), psychodynamischen (Freud) und integrativen (Vulnerabilität-Stress) Zugänge auf.",
+      searchTerms: ["Beck", "Lewinsohn", "Freud", "Vulnerabilitäts-Stress-Modell"],
+    },
+    {
+      id: "lz1-q11",
+      goalId: "lz-1-2",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 40,
+      pageLabel: "Skript 1 · S. 40–41",
+      type: "kprim",
+      prompt:
+        "Beurteilen Sie folgende Aussagen zum Vulnerabilitäts-Stress-Modell und zum wissenschaftstheoretischen Status psychologischer Störungsmodelle (Skript 1, S. 40–41):",
+      statements: [
+        {
+          text: "Im Vulnerabilitäts-Stress-Modell kann eine sehr hohe individuelle Verletzlichkeit bereits bei relativ geringen Alltagsbelastungen eine Episode auslösen.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 40): Entscheidend ist das Wechselspiel aus Disposition (Vulnerabilität) und Ausmass der Belastung (Stress).",
+        },
+        {
+          text: "Umgekehrt kann auch eine Person mit geringer Grundvulnerabilität erkranken, wenn aussergewöhnlich starke oder anhaltende Stressoren einwirken.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 40): Hoher Stress kann die Erkrankungsschwelle auch bei niedriger Ausgangsverletzlichkeit überschreiten.",
+        },
+        {
+          text: "Vulnerabilität umfasst im integrativen Modell nicht nur genetische, sondern auch biographische, kognitive und psychosoziale Risikofaktoren.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 40): Sowohl biologische als auch frühe psychosoziale Erfahrungen, Bindungsmuster und kognitive Schemata tragen zur individuellen Vulnerabilität bei.",
+        },
+        {
+          text: "Gemäss Fazit in Skript 1 (Hoyer) gilt keine vorliegende Störungstheorie als endgültig, statisch oder allgemeingültig.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 41): Theorien bleiben vorläufige Arbeitsmodelle mit jeweils eigenem Erkenntnisbeitrag.",
         },
       ],
       explanation:
-        "Skript 1 (S. 28–40) gliedert die ätiologischen Zugänge in neurobiologische, kognitiv-behaviorale, psychodynamische und integrative Modellperspektiven.",
-      searchTerms: ["Modellperspektiven", "Neurobiologische", "Psychodynamische", "Vulnerabilitäts-Stress"],
+        "Das integrative Vulnerabilitäts-Stress-Modell (Skript 1, S. 40–41) erklärt die Schwellenwert-Interaktion von Disposition und Belastung und warnt vor monokausaler Verabsolutierung einzelner Theorien.",
+      searchTerms: ["Vulnerabilitäts-Stress-Modell", "Hoyer", "endgültig", "Disposition"],
+    },
+    {
+      id: "lz1-q12",
+      goalId: "lz-1-2",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 36,
+      pageLabel: "Skript 1 · S. 36–41",
+      type: "single",
+      prompt:
+        "Welche Aussage trifft auf die drei Komponenten der kognitiven Triade nach Aaron T. Beck NICHT zu?",
+      options: [
+        "Negative Sicht auf die eigene Person (z. B. sich als unfähig oder schuldig erleben).",
+        "Negative Sicht auf die Umwelt bzw. Welt (z. B. Anforderungen als unüberwindbar erleben).",
+        "Negative Sicht auf die Zukunft (z. B. Erwartung anhaltender Hoffnungslosigkeit).",
+        "Die drei negativen Sichtweisen verstärken sich wechselseitig und stabilisieren die depressive Symptomatik.",
+        "Negative Sicht auf die frühkindliche Bindungsgeschichte als primäre Ursache unbewusster Schuldgefühle.",
+      ],
+      answer: 4,
+      explanation:
+        "Becks kognitive Triade (Skript 1, S. 36) bezieht sich auf Selbst, Welt/Umwelt und Zukunft — nicht auf unbewusste frühkindliche Objektbeziehungen (dies entspricht dem psychodynamischen Zugang).",
+      searchTerms: ["kognitive Triade", "Beck", "Selbst", "Zukunft"],
     },
 
     // --- LZ 1.3: Klassifikationssysteme DSM-5 / ICD-10 / ICD-11 (S. 43–55) ---
     {
-      id: "lz1-q09",
+      id: "lz1-q13",
       goalId: "lz-1-3",
       unitId: "b1a",
       skriptNum: 1,
       pageStart: 45,
-      pageLabel: "Skript 1 · S. 45, 52 & 55",
-      type: "kprim",
-      prompt:
-        "Beurteilen Sie folgende Aussagen zur psychiatrischen Klassifikation (Rosenhan-Studie, DSM-5, ICD-10 und ICD-11) jeweils als Richtig oder Falsch:",
-      statements: [
-        {
-          text: "Die Rosenhan-Studie kritisierte Schubladendenken in der Diagnostik und gab einen wichtigen Anstoss für moderne operationalisierte Diagnostik.",
-          correct: true,
-          reason: "Korrekt (Skript 1, S. 45): Rosenhan zeigte die Uneindeutigkeit unstandardisierter Diagnosen auf und förderte operationalisierte Kriterien.",
-        },
-        {
-          text: "Die ICD-10 berücksichtigt im Vergleich zum DSM-5 deutlich expliziter geschlechtsspezifische Unterschiede und kulturelle Besonderheiten.",
-          correct: false,
-          reason: "Falsch (Skript 1, S. 52): Umgekehrt berücksichtigt das DSM-5 im Gegensatz zur ICD-10 geschlechtsspezifische Unterschiede und kulturelle Besonderheiten genauer.",
-        },
-        {
-          text: "In der ICD-11 entfällt die Kategorie «Störungen mit Beginn in der Kindheit», um Störungen umfassender über die Lebensspanne zu berücksichtigen.",
-          correct: true,
-          reason: "Korrekt (Skript 1, S. 55): Dies ist eine der zentralen strukturellen Neuerungen beim Übergang von ICD-10 zu ICD-11.",
-        },
-        {
-          text: "Transsexualität wird in der ICD-11 neu als eigenständige Untergruppe im Kapitel der psychischen Störungen klassifiziert.",
-          correct: false,
-          reason: "Falsch (Skript 1, S. 55): Transsexualität wurde aus den psychischen Störungen entfernt und steht neu als Geschlechtsinkongruenz im Bereich der sexuellen Gesundheit.",
-        },
-      ],
-      explanation:
-        "Zentrale Unterschiede zwischen ICD-10, DSM-5 und ICD-11 sowie die historische Bedeutung der Rosenhan-Studie finden sich in Skript 1 auf den Seiten 45, 52 und 55.",
-      searchTerms: ["Rosenhan", "DSM-5", "ICD-11", "Geschlechtsinkongruenz"],
-    },
-    {
-      id: "lz1-q10",
-      goalId: "lz-1-3",
-      unitId: "b1a",
-      skriptNum: 1,
-      pageStart: 43,
       pageLabel: "Skript 1 · S. 43–46",
       type: "single",
       prompt:
-        "Welche zentrale «Take-Home»-Einsicht vermittelt Skript 1 zur historischen Entwicklung psychiatrischer Klassifikationssysteme?",
+        "Welches historische Problem machte die Rosenhan-Studie («On Being Sane in Insane Places», Skript 1 S. 45) sichtbar und welche zentrale Konsequenz förderte sie?",
       options: [
-        "Psychiatrische Diagnosen bilden unveränderliche biologische Naturgesetze mit endgültiger Trennschärfe ab.",
-        "Klassifikationssysteme sind nie ideal, sondern Konsensus-Systeme mit zeitlich begrenzten Diagnosekonstrukten.",
-        "Unstandardisierte klinische Eindrücke sind zuverlässiger als explizit beschriebene diagnostische Kriterien.",
-        "Die Entwicklung von ICD und DSM verlief unabhängig von gesellschaftlichen oder historischen Einflüssen.",
-        "Seit der Rosenhan-Studie wurde auf kategoriale Diagnosen in Klinik und Forschung vollständig verzichtet.",
+        "Sie zeigte, dass standardisierte Fragebögen zu falsch-negativen Diagnosen führen, und stärkte daher die freie klinische Intuition.",
+        "Sie demonstrierte die geringe Zuverlässigkeit unstandardisierter Diagnosen und gab Anstoss für operationalisierte Kriterien.",
+        "Sie belegte, dass Schizophrenie nicht von affektiven Störungen abgrenzbar ist, und führte zur Abschaffung kategorialer Systeme.",
+        "Sie wies nach, dass stationäre Behandlung grundsätzlich unwirksam ist, und begründete die rein medikamentöse Ambulantisierung.",
+        "Sie deckte auf, dass das DSM-5 strengere Schwellenwerte als die ICD-10 verwendet, was zur Einführung der ICD-11 führte.",
       ],
       answer: 1,
       explanation:
-        "Skript 1 betont auf S. 43 («Klassifikationssysteme sind nie ideal! (Konsensus)») und S. 46 («Take Home: Diagnosen psychischer Störungen sind als zeitlich begrenzte Konstrukte anzusehen»), dass explizite Kriterien die Beurteilungszuverlässigkeit erhöhen, Systeme aber wandelbar bleiben.",
-      searchTerms: ["Klassifikation psychischer Störungen", "Konsensus", "zeitlich begrenzte Konstrukte"],
+        "In Rosenhans Experiment (Skript 1, S. 45) erhielten gesunde Pseudopatient:innen aufgrund einer einzigen erfundenen Halluzination die Diagnose Schizophrenie und ihr normales Verhalten wurde im Licht des Labels umgedeutet — ein starker Impuls für explizite, operationalisierte Diagnosekriterien.",
+      searchTerms: ["Rosenhan", "operationalisierte", "Schubladendenken", "Klassifikation"],
     },
     {
-      id: "lz1-q11",
+      id: "lz1-q14",
       goalId: "lz-1-3",
       unitId: "b1a",
       skriptNum: 1,
-      pageStart: 52,
+      pageStart: 51,
       pageLabel: "Skript 1 · S. 51–52 (+ Skript 2 · S. 5)",
-      type: "single",
+      type: "kprim",
       prompt:
-        "Welche Aussage beschreibt das Verhältnis zwischen ICD-10 und DSM-5 gemäss den Vorlesungsfolien korrekt?",
-      options: [
-        "Das DSM-5 ist das verbindliche Klassifikationssystem der WHO für alle Spitäler im europäischen Raum.",
-        "ICD-10 und DSM-5 sind inhaltlich deckungsgleich und unterscheiden sich lediglich in der deutschen Übersetzung.",
-        "Die ICD-10 besitzt durchwegs härtere und speziellere Kriterien als das amerikanische Forschungssystem DSM-5.",
-        "Das DSM-5 wird vorwiegend im europäischen Klinikalltag verwendet, während die ICD in den USA dominiert.",
-        "Das DSM-5 enthält teils explizitere Kriterien, ist forschungsrelevant und diente als Wegweiser für die ICD-11.",
+        "Beurteilen Sie folgende Aussagen zum Vergleich zwischen ICD-10 und DSM-5 (Skript 1, S. 51–52 & Skript 2, S. 5):",
+      statements: [
+        {
+          text: "Die ICD-10 wird von der WHO herausgegeben und bildet im europäischen bzw. schweizerischen Klinikalltag das verbindliche Verschlüsselungssystem.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 51–52): Die ICD ist das internationale WHO-System und im klinischen Alltag (inkl. Abrechnung) massgeblich.",
+        },
+        {
+          text: "Das DSM-5 weist gegenüber der ICD-10 häufig explizitere bzw. strengere Kriterien auf und spielt international eine zentrale Rolle in der Forschung.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 52 & Skript 2, S. 5): Genau diese beiden Punkte (explizitere/härtere Kriterien, Forschungsrelevanz) hebt das Skript hervor.",
+        },
+        {
+          text: "Die ICD-10 berücksichtigt kulturelle Besonderheiten und geschlechtsspezifische Unterschiede differenzierter als das DSM-5.",
+          correct: false,
+          reason: "Falsch (Skript 1, S. 52): Umgekehrt geht das DSM-5 expliziter auf Geschlechts- und Kulturbesonderheiten ein als die ICD-10.",
+        },
+        {
+          text: "Das DSM-5 entstand historisch erst nach der ICD-11 und übernahm deren strukturelle Neuerungen für den US-amerikanischen Raum.",
+          correct: false,
+          reason: "Falsch (Skript 1, S. 52): Das DSM-5 erschien 2013 deutlich vor der ICD-11 und diente ausdrücklich als «Wegweiser» für die ICD-11.",
+        },
       ],
-      answer: 4,
       explanation:
-        "Gemäss Skript 1 (S. 51–52) und Skript 2 (S. 5) ist das DSM-5 das US-System mit spezielleren, teils expliziteren und «härteren» Kriterien, zentral für die Forschung, sensibler für Geschlecht/Kultur und ein Wegweiser für die ICD-11.",
-      searchTerms: ["ICD-10 versus DSM-5", "Forschung", "Wegweiser"],
+        "Skript 1 (S. 51–52) und Skript 2 (S. 5) stellen ICD-10 (WHO, klinischer Alltag) und DSM-5 (APA, forschungsleitend, teils härtere Kriterien, kultur-/geschlechtssensibler, Wegweiser für ICD-11) gegenüber.",
+      searchTerms: ["ICD-10 versus DSM-5", "WHO", "Forschung", "Wegweiser"],
     },
     {
-      id: "lz1-q12",
+      id: "lz1-q15",
       goalId: "lz-1-3",
       unitId: "b1a",
       skriptNum: 1,
@@ -332,37 +431,126 @@
       pageLabel: "Skript 1 · S. 55",
       type: "match",
       prompt:
-        "Ordnen Sie jede wesentliche Neuerung der ICD-11 (im Vergleich zur ICD-10) dem jeweils betroffenen Störungsbereich zu.",
+        "Ordnen Sie jede konkrete Neuerung der ICD-11 dem jeweils betroffenen Kapitel bzw. Konzept zu.",
       pairs: [
         {
-          left: "Übergang zu einer dimensionalen Schweregraddiagnostik statt isolierter Einzelkategorien.",
+          left: "Statt starrer Einzeltypen steht neu ein übergreifender Schweregrad (leicht, mittel, schwer) mit optionalen Merkmalsdomänen im Zentrum.",
           right: "Persönlichkeitsstörungen",
         },
         {
-          left: "Neuaufnahme der komplexen PTBS sowie der anhaltenden Trauerstörung.",
-          right: "Belastungs- / stressassoziierte Störungen",
+          left: "Neu aufgenommen werden eine chronifizierte Form nach anhaltender Traumatisierung sowie pathologisch anhaltende Verlustreaktionen.",
+          right: "Stressassoziierte Störungen",
         },
         {
-          left: "Zusammenfassung als Fütter- und Essstörungen inkl. neuer Diagnose Binge-Eating-Störung.",
-          right: "Essstörungen",
+          left: "Wiederkehrende Essanfälle ohne kompensatorische Massnahmen erhalten eine eigenständige Hauptdiagnose.",
+          right: "Fütter- und Essstörungen",
         },
         {
-          left: "Erweiterung der Substanzklassen sowie Vereinfachung der Abhängigkeitskriterien (3 statt 6).",
-          right: "Suchtstörungen",
+          left: "Die bisherigen sechs Abhängigkeitskriterien werden auf drei zentrale Kriterienpaare verdichtet und die Stoffklassen erweitert.",
+          right: "Störungen durch Substanzgebrauch",
         },
         {
-          left: "Verlagerung aus den psychischen Störungen in den Bereich der sexuellen Gesundheit.",
-          right: "Geschlechtsinkongruenz (vormals Transsexualität)",
+          left: "Ein Phänomen wird entpathologisiert, aus dem Psychiatriekapitel herausgelöst und der sexuellen Gesundheit zugeordnet.",
+          right: "Geschlechtsinkongruenz",
+        },
+      ],
+      options: [
+        "Persönlichkeitsstörungen",
+        "Stressassoziierte Störungen",
+        "Fütter- und Essstörungen",
+        "Störungen durch Substanzgebrauch",
+        "Geschlechtsinkongruenz",
+        "Affektive Störungen",
+        "Zwangsspektrumstörungen",
+      ],
+      explanation:
+        "Diese fünf strukturellen Hauptänderungen von ICD-10 zu ICD-11 sind auf Skript 1, S. 55 im Überblick dargestellt.",
+      searchTerms: ["Änderungen von ICD-10 zu ICD-11", "dimensional", "komplexe PTBS", "Binge-Eating"],
+    },
+    {
+      id: "lz1-q16",
+      goalId: "lz-1-3",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 55,
+      pageLabel: "Skript 1 · S. 55",
+      type: "single",
+      prompt:
+        "Welche der folgenden Aussagen zu den allgemeinen Veränderungen beim Übergang von der ICD-10 zur ICD-11 trifft NICHT zu?",
+      options: [
+        "Die eigenständige Kategorie «Störungen mit Beginn in der Kindheit und Jugend» entfällt zugunsten einer Lebensspannen-Perspektive.",
+        "Bei Persönlichkeitsstörungen wird der kategoriale Ansatz weitgehend durch ein dimensionales Schweregradmodell abgelöst.",
+        "Neu werden unter anderem die komplexe PTBS, die anhaltende Trauerstörung und die Binge-Eating-Störung explizit aufgenommen.",
+        "Zur Schärfung der Trennschärfe werden dimensionale Elemente gestrichen und strengere Kategorien eingeführt.",
+        "Transsexualität wird aus dem Kapitel der psychischen Störungen entfernt und neu als Geschlechtsinkongruenz geführt.",
+      ],
+      answer: 3,
+      explanation:
+        "Das Gegenteil ist der Fall (Skript 1, S. 55): Die ICD-11 stärkt dimensionale Elemente (z. B. Schweregrad bei Persönlichkeitsstörungen, Symptomdomänen bei Schizophrenie, Gewichtung bei Depression), statt sie zu entfernen.",
+      searchTerms: ["Änderungen von ICD-10 zu ICD-11", "Lebensspanne", "dimensional", "Geschlechtsinkongruenz"],
+    },
+    {
+      id: "lz1-q17",
+      goalId: "lz-1-3",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 43,
+      pageLabel: "Skript 1 · S. 43–46",
+      type: "single",
+      prompt:
+        "Warum bezeichnet Skript 1 psychiatrische Diagnosen als «zeitlich begrenzte Konstrukte» und Klassifikationssysteme als «Konsensus-Systeme»?",
+      options: [
+        "Weil psychiatrische Diagnosen aus Datenschutzgründen nach spätestens fünf Jahren aus der Krankenakte gelöscht werden müssen.",
+        "Weil sie auf fachlicher Übereinkunft nach aktuellem Wissensstand beruhen und sich mit neuer Evidenz wandeln.",
+        "Weil die Validität psychiatrischer Diagnosen heute vollständig über biologische Laborparameter abgesichert ist und nur die Codes wechseln.",
+        "Weil diagnostische Kriterien nur für Forschungsstudien verbindlich sind, im klinischen Alltag jedoch frei interpretiert werden dürfen.",
+        "Weil psychische Störungen grundsätzlich selbstlimitierend verlaufen und daher nur zeitlich befristet vergeben werden können.",
+      ],
+      answer: 1,
+      explanation:
+        "Skript 1 (S. 43 & 46) unterstreicht: Klassifikationssysteme sind nie ideal, sondern historisch und gesellschaftlich geprägte Konsensus-Systeme (z. B. Entpathologisierung von Homosexualität und Transsexualität, Neuaufnahme komplexer PTBS).",
+      searchTerms: ["Konsensus", "zeitlich begrenzte Konstrukte", "Klassifikationssysteme"],
+    },
+    {
+      id: "lz1-q18",
+      goalId: "lz-1-3",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 45,
+      pageLabel: "Skript 1 · S. 43–55",
+      type: "kprim",
+      prompt:
+        "Beurteilen Sie folgende Aussagen zu Nutzen und Grenzen operationalisierter Klassifikationssysteme (Skript 1):",
+      statements: [
+        {
+          text: "Explizite diagnostische Kriterien senken typischerweise die Beurteilerübereinstimmung (Reliabilität), weil sie den klinischen Ermessensspielraum zu stark einengen.",
+          correct: false,
+          reason: "Falsch (Skript 1, S. 43–46): Das Gegenteil trifft zu — gerade die Erhöhung der Interrater-Reliabilität war das zentrale Ziel operationalisierter Kriterien.",
+        },
+        {
+          text: "Hohe Reliabilität einer Diagnose garantiert automatisch auch eine hohe inhaltliche Validität des zugrundeliegenden Störungskonstrukts.",
+          correct: false,
+          reason: "Falsch (Skript 1, S. 43–46): Zwei Fachpersonen können sich streng an dieselben Kriterien halten (hohe Reliabilität), auch wenn das Konstrukt selbst noch unscharf oder revisionsbedürftig ist.",
+        },
+        {
+          text: "Klassifikationssysteme können eine hilfreiche gemeinsame Fachsprache schaffen, bergen aber auch das Risiko von Stigmatisierung und Schubladendenken.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 43–45): Das Skript stellt genau diesen Nutzen-Risiko-Zielkonflikt heraus.",
+        },
+        {
+          text: "Neue Diagnosen in der ICD-11 (wie Gaming Disorder oder Binge-Eating) werden erst aufgenommen, wenn für sie ein eindeutiger Labor-Biomarker nachgewiesen wurde.",
+          correct: false,
+          reason: "Falsch (Skript 1, S. 43 & 55): Änderungen in ICD/DSM entstehen durch internationale Experten- und Konsensusverfahren auf klinisch-empirischer Basis, nicht über einzelne Labor-Biomarker.",
         },
       ],
       explanation:
-        "Alle fünf strukturellen Hauptänderungen von ICD-10 zu ICD-11 sind auf Skript 1, S. 55 zusammengefasst.",
-      searchTerms: ["Änderungen von ICD-10 zu ICD-11", "dimensional", "komplexe PTBS", "Binge-Eating"],
+        "Operationalisierte Diagnostik (Skript 1, S. 43–55) erhöht Transparenz und Reliabilität, bleibt aber ein fortlaufend zu prüfendes Konsensus-Werkzeug.",
+      searchTerms: ["Klassifikation", "Reliabilität", "Stigmatisierung", "Konsensus"],
     },
 
     // --- LZ 1.4: Wichtige epidemiologische Begriffe (S. 57–65 + Skript 6 S. 11 & 23) ---
     {
-      id: "lz1-q13",
+      id: "lz1-q19",
       goalId: "lz-1-4",
       unitId: "b1a",
       skriptNum: 1,
@@ -370,71 +558,44 @@
       pageLabel: "Skript 1 · S. 60–62",
       type: "match",
       prompt:
-        "Ordnen Sie jede epidemiologische Definition aus Skript 1 dem jeweils zutreffenden Fachbegriff zu.",
+        "Ordnen Sie jedes konkrete epidemiologische Rechen- oder Forschungsbeispiel dem passenden Fachbegriff zu.",
       pairs: [
         {
-          left: "Zahl der Neuerkrankungen in einem bestimmten Zeitraum innerhalb einer definierten Population.",
+          left: "Von 10'000 Einwohner:innen entwickeln 80 Personen im Verlauf des Jahres 2024 erstmals eine depressive Episode.",
           right: "Inzidenz",
         },
         {
-          left: "Anteil der Erkrankungsfälle zu einem genau festgelegten Zeitpunkt in einer definierten Population.",
+          left: "Am Stichtag 1. Oktober erfüllen 4,5 % einer repräsentativen Stichprobe die Kriterien einer Angststörung.",
           right: "Punktprävalenz",
         },
         {
-          left: "Gleichzeitiges Vorliegen mehrerer verschiedener psychischer oder somatischer Erkrankungen.",
+          left: "Eine Patientin erfüllt gleichzeitig die Kriterien einer sozialen Phobie und einer Alkoholabhängigkeit.",
           right: "Komorbidität",
         },
         {
-          left: "Summenmass der Krankheitslast aus Lebensjahren mit Behinderung (YLD) und vorzeitigem Tod (YLL).",
+          left: "Eine Gesundheitsanalyse addiert durch chronische Depression beeinträchtigte Lebensjahre und durch Suizid verlorene Lebensjahre.",
           right: "DALY",
         },
         {
-          left: "Verbleibende Lebensjahre gewichtet nach Lebensqualität (1 = volle Gesundheit, 0 = Versterben).",
+          left: "Eine Therapie gewinnt zwei zusätzliche Lebensjahre, die jeweils mit dem Lebensqualitätsgewicht 0,75 bewertet werden (1,5 Einheiten).",
           right: "QALY",
         },
       ],
+      options: [
+        "Inzidenz",
+        "Punktprävalenz",
+        "Lebenszeitprävalenz",
+        "Komorbidität",
+        "DALY",
+        "QALY",
+        "Odds Ratio",
+      ],
       explanation:
-        "Die Kernbegriffe Prävalenzarten, Inzidenz, Komorbidität sowie DALY und QALY sind in Skript 1 auf den Seiten 60–62 definiert.",
+        "Skript 1 (S. 60–62) unterscheidet Inzidenz (Neuerkrankungen im Zeitraum), Punkt-/12-Monats-/Lebenszeitprävalenz, Komorbidität sowie die Gesundheitsmasse DALY (verlorene gesunde Jahre: YLL + YLD) und QALY (qualitätsgewichtete gewonnene/verbleibende Lebensjahre).",
       searchTerms: ["Inzidenz", "Punktprävalenz", "Komorbidität", "DALY", "QALY"],
     },
     {
-      id: "lz1-q14",
-      goalId: "lz-1-4",
-      unitId: "b1a",
-      skriptNum: 1,
-      pageStart: 64,
-      pageLabel: "Skript 1 · S. 63–65 (+ Skript 6 · S. 11)",
-      type: "kprim",
-      prompt:
-        "In einer Studie (Skript 1, S. 65) entwickeln unter Medikament A 20 von 100 Personen eine Nebenwirkung, unter Placebo 50 von 100 Personen. Beurteilen Sie folgende Aussagen zu Risk Ratio (RR) und Odds Ratio (OR):",
-      statements: [
-        {
-          text: "Das Risk Ratio (RR) beträgt 0,40, was einem um 60 % niedrigeren Nebenwirkungsrisiko unter Medikament A entspricht.",
-          correct: true,
-          reason: "Korrekt (Skript 1, S. 65): RR = (20/100) / (50/100) = 0,40, also ein um 60 % reduziertes Risiko.",
-        },
-        {
-          text: "Die Odds in der Placebo-Gruppe betragen 1,00, weil die Wahrscheinlichkeit für das Ereignis exakt bei p = 0,50 liegt.",
-          correct: true,
-          reason: "Korrekt (Skript 1, S. 64–65): Odds = 50 / 50 = 1,00 (Ereignis tritt gleich wahrscheinlich ein wie nicht ein).",
-        },
-        {
-          text: "Ein Odds Ratio (OR) von 2 zwischen Frauen und Männern bedeutet direkt, dass Frauen ein exakt doppelt so hohes Risiko haben.",
-          correct: false,
-          reason: "Falsch (Skript 1, S. 64): OR = 2 bedeutet ein doppeltes Odds (Chancenverhältnis), ausdrücklich nicht automatisch ein doppeltes Risiko.",
-        },
-        {
-          text: "Risk Ratio und Odds Ratio weichen besonders bei sehr seltenen Ereignissen stark voneinander ab und stimmen bei häufigen überein.",
-          correct: false,
-          reason: "Falsch (Skript 1, S. 65): Umgekehrt liegen RR und OR bei seltenen Ereignissen nahe beieinander, weichen aber bei häufigen Ereignissen deutlich ab.",
-        },
-      ],
-      explanation:
-        "RR vergleicht Wahrscheinlichkeiten (Risiken), OR vergleicht Chancen (p/(1−p)). Bei häufigen Ereignissen (wie 20 % vs. 50 %) weichen RR (0,40) und OR (0,25) erheblich voneinander ab (Skript 1, S. 63–65).",
-      searchTerms: ["Risk Ratio", "Odds Ratio", "Chancenverhältnis"],
-    },
-    {
-      id: "lz1-q15",
+      id: "lz1-q20",
       goalId: "lz-1-4",
       unitId: "b1a",
       skriptNum: 1,
@@ -442,117 +603,161 @@
       pageLabel: "Skript 1 · S. 60–61 (+ Skript 2 · S. 7)",
       type: "single",
       prompt:
-        "In einer Gemeinde sind im Jahr 2024 insgesamt 500 von 10'000 Personen an einer Depression erkrankt. 80 davon entwickelten die Erkrankung im Jahr 2024 neu, 420 waren bereits vor 2024 erkrankt. Welche Aussage trifft zu?",
+        "In einer Stadt mit 10'000 Personen sind im Jahr 2024 insgesamt 500 Personen an einer Depression erkrankt. 420 waren bereits vor 2024 erkrankt, 80 erkrankten 2024 neu. Welche Aussage ist korrekt?",
       options: [
-        "Die 12-Monats-Prävalenz liegt bei 80/10'000 und die Inzidenz bei 500/10'000 Einwohner:innen.",
-        "Die 12-Monats-Prävalenz liegt bei 500/10'000 und die Inzidenz bei 80/10'000 Einwohner:innen.",
-        "Prävalenz und Inzidenz sind mit 500/10'000 identisch, weil beide denselben Jahreszeitraum betrachten.",
-        "Die Inzidenz liegt bei 420/10'000, da nur bereits bestehende Fälle die Inzidenzrate bestimmen.",
-        "Die Punktprävalenz liegt bei 80/10'000 und das Erkrankungsrisiko exakt bei 420/10'000 Personen.",
+        "Die 12-Monats-Prävalenz beträgt 5,0 % und die 12-Monats-Inzidenz beträgt 0,8 %.",
+        "Die 12-Monats-Prävalenz beträgt 4,2 % und die 12-Monats-Inzidenz beträgt 0,8 %.",
+        "Die Punktprävalenz beträgt 5,0 % und die Lebenszeitprävalenz beträgt 4,2 %.",
+        "Die 12-Monats-Prävalenz beträgt 0,8 % und die 12-Monats-Inzidenz beträgt 5,0 %.",
+        "Die 12-Monats-Inzidenz beträgt 4,2 %, weil chronische Verläufe bei der Berechnung mitgezählt werden.",
       ],
-      answer: 1,
+      answer: 0,
       explanation:
-        "Originalbeispiel aus Skript 2, S. 7 (zu Skript 1, S. 60–61): Prävalenz umfasst alle erkrankten Personen im Zeitraum (500/10'000), während Inzidenz ausschliesslich die Neuerkrankungen zählt (80/10'000).",
+        "Originalbeispiel aus Skript 2, S. 7 (zu Skript 1, S. 60–61): Die 12-Monats-Prävalenz erfasst alle im Zeitraum Erkrankten (500 / 10'000 = 5,0 %), die Inzidenz nur die Neuerkrankungen (80 / 10'000 = 0,8 %).",
       searchTerms: ["Prävalenz", "Inzidenz", "Neuerkrankungen"],
     },
     {
-      id: "lz1-q16",
+      id: "lz1-q21",
+      goalId: "lz-1-4",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 64,
+      pageLabel: "Skript 1 · S. 63–65 (+ Skript 6 · S. 11)",
+      type: "single",
+      prompt:
+        "In einer Kohorte erkranken 40 von 100 Personen mit Kindheitstrauma an einer Depression, aber nur 20 von 100 Personen ohne Kindheitstrauma. Welche Werte ergeben sich für Risk Ratio (RR) und Odds Ratio (OR)?",
+      options: [
+        "RR = 2,00 und OR = 2,00 (beide Kennzahlen sind identisch).",
+        "RR = 2,00 und OR ≈ 2,67 (das OR überschätzt das relative Risiko).",
+        "RR ≈ 2,67 und OR = 2,00 (das RR ist bei häufigen Ereignissen grösser).",
+        "RR = 0,50 und OR ≈ 0,38 (das Risiko ist in der exponierten Gruppe halbiert).",
+        "RR = 1,50 und OR = 2,00 (die Basisrate wird vom Zähler abgezogen).",
+      ],
+      answer: 1,
+      explanation:
+        "Originalbeispiel aus Skript 6, S. 11 (zu Skript 1, S. 63–65): RR = 0,40 / 0,20 = 2,00. Odds mit Trauma = 40/60 = 0,667; Odds ohne Trauma = 20/80 = 0,25; OR = 0,667 / 0,25 = 2,67. Bei häufigen Ereignissen entfernt sich das OR weiter von 1 als das RR.",
+      searchTerms: ["Risk Ratio", "Odds Ratio", "Kindheitstrauma"],
+    },
+    {
+      id: "lz1-q22",
+      goalId: "lz-1-4",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 64,
+      pageLabel: "Skript 1 · S. 63–65",
+      type: "kprim",
+      prompt:
+        "Unter Medikament A entwickeln 20 von 100 Personen eine Nebenwirkung, unter Placebo 50 von 100 (Skript 1, S. 65). Beurteilen Sie folgende Aussagen zu Risk Ratio (RR) und Odds Ratio (OR):",
+      statements: [
+        {
+          text: "Das Risk Ratio beträgt 0,40; das Nebenwirkungsrisiko ist unter Medikament A somit um 60 % tiefer als unter Placebo.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 65): RR = 0,20 / 0,50 = 0,40 (60 % relative Risikoreduktion).",
+        },
+        {
+          text: "Das Odds Ratio beträgt in diesem Beispiel 0,25 und weicht damit deutlich vom Risk Ratio ab.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 65): Odds A = 20/80 = 0,25; Odds Placebo = 50/50 = 1,00; OR = 0,25 / 1,00 = 0,25.",
+        },
+        {
+          text: "Bei sehr seltenen Erkrankungen (z. B. 0,1 % vs. 0,2 %) liegen Risk Ratio und Odds Ratio numerisch sehr nahe beieinander.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 65): Weil 1 − p bei kleinem p nahe 1 liegt, gilt OR ≈ RR bei seltenen Ereignissen.",
+        },
+        {
+          text: "Ein Odds Ratio von 2,5 darf bei häufigen psychischen Störungen direkt als «2,5-fach höheres Erkrankungsrisiko» interpretiert werden.",
+          correct: false,
+          reason: "Falsch (Skript 1, S. 64–65): OR ist ein Chancenverhältnis (p/(1−p)), kein Risikoverhältnis — bei häufigen Störungen überschätzt OR das RR systematisch.",
+        },
+      ],
+      explanation:
+        "Skript 1 (S. 63–65) schärft die Unterscheidung von Risiko (p) vs. Odds (p/(1−p)) und zeigt, weshalb OR nur bei seltenen Ereignissen näherungsweise als RR gelesen werden darf.",
+      searchTerms: ["Risk Ratio", "Odds Ratio", "Chancenverhältnis", "seltenen"],
+    },
+    {
+      id: "lz1-q23",
+      goalId: "lz-1-4",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 60,
+      pageLabel: "Skript 1 · S. 60–64 (+ Skript 6 · S. 23)",
+      type: "kprim",
+      prompt:
+        "Prüfungsnahe Kprim-Aufgabe (vgl. Skript 6, S. 23): Beurteilen Sie folgende Aussagen zu epidemiologischen Kennzahlen:",
+      statements: [
+        {
+          text: "Wenn eine neue Therapie das Überleben chronisch Erkrankter verbessert, ohne die Heilungsrate zu erhöhen, kann die Prävalenz steigen, obwohl die Inzidenz unverändert bleibt.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 60–61): Prävalenz hängt von Inzidenz UND Krankheitsdauer ab; längere Dauer erhöht die Prävalenz bei konstanter Inzidenz.",
+        },
+        {
+          text: "Die Punktprävalenz einer kurz dauernden, episodischen Störung ist in der Regel deutlich höher als deren 12-Monats-Prävalenz.",
+          correct: false,
+          reason: "Falsch (Skript 1, S. 60): Umgekehrt ist die Punktprävalenz immer kleiner oder höchstens gleich gross wie die 12-Monats- und Lebenszeitprävalenz.",
+        },
+        {
+          text: "Hohe DALY-Werte einer Erkrankung signalisieren eine hohe Krankheitslast, während hohe QALY-Werte für viele qualitätsgewichtete Lebensjahre stehen.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 62): DALYs messen verlorene gesunde Jahre (niedriger = besser), QALYs messen gewonnene/erlebte gesunde Jahre (höher = besser).",
+        },
+        {
+          text: "Ein Risk Ratio von 1,0 bedeutet, dass in beiden untersuchten Gruppen überhaupt niemand erkrankt ist.",
+          correct: false,
+          reason: "Falsch (Skript 1, S. 64): RR = 1,0 bedeutet lediglich, dass das Risiko in beiden Gruppen gleich hoch ist (z. B. je 20 %).",
+        },
+      ],
+      explanation:
+        "Prävalenz vs. Inzidenz, die umgekehrte Polung von DALY und QALY sowie der Nullwert (1,0) von RR/OR sind zentrale Prüfungsfallen in Block 1A und Skript 6.",
+      searchTerms: ["QALY", "DALY", "Prävalenz", "Inzidenz"],
+    },
+    {
+      id: "lz1-q24",
       goalId: "lz-1-4",
       unitId: "b1a",
       skriptNum: 1,
       pageStart: 62,
-      pageLabel: "Skript 1 · S. 60–64 (+ Skript 6 · S. 11 & 23)",
-      type: "kprim",
+      pageLabel: "Skript 1 · S. 61–62",
+      type: "single",
       prompt:
-        "Prüfungsnahe Kprim-Aufgabe (vgl. Skript 6, S. 11 & 23): Beurteilen Sie folgende Aussagen zu epidemiologischen Kennzahlen:",
-      statements: [
-        {
-          text: "Prävalenz kann ausschliesslich für einen einzelnen Zeitpunkt bestimmt werden, während Inzidenz immer einen Zeitraum voraussetzt.",
-          correct: false,
-          reason: "Falsch (Skript 1, S. 60 & Skript 6, S. 23): Prävalenz gibt es sowohl für einen Zeitpunkt (Punktprävalenz) als auch für Zeiträume (12-Monats- und Lebenszeitprävalenz).",
-        },
-        {
-          text: "Ein QALY-Wert von 0,7 für ein Jahr mit Depression bedeutet, dass dieses Jahr als äquivalent zu 0,7 Jahren in voller Gesundheit gewertet wird.",
-          correct: true,
-          reason: "Korrekt (Skript 1, S. 62 & Skript 6, S. 23): QALY gewichtet Lebensjahre zwischen 1 (volle Gesundheit) und 0 (Tod).",
-        },
-        {
-          text: "Erkranken in einer Gruppe mit Kindheitstrauma 40 von 100 und ohne Trauma 20 von 100 an Depression, liegt das Risk Ratio bei 2,0 und das Odds Ratio bei rund 2,67.",
-          correct: true,
-          reason: "Korrekt (Skript 6, S. 11): RR = 0,40 / 0,20 = 2,0; OR = (40/60) / (20/80) = 0,67 / 0,25 ≈ 2,67.",
-        },
-        {
-          text: "Sowohl beim Risk Ratio als auch beim Odds Ratio bedeutet ein Wert von 1, dass zwischen Merkmal und Erkrankung kein Zusammenhang besteht.",
-          correct: true,
-          reason: "Korrekt (Skript 1, S. 64 & Skript 6, S. 11): RR = 1 bzw. OR = 1 zeigt identische Risiken bzw. Chancen in beiden Gruppen an.",
-        },
+        "Worin liegt der konzeptionelle Kernunterschied zwischen DALY und QALY gemäss Skript 1 (S. 62)?",
+      options: [
+        "DALY erfasst ausschliesslich somatische Erkrankungen, während QALY speziell für psychische Störungen entwickelt wurde.",
+        "DALY misst durch Behinderung und Tod verlorene Jahre, QALY die lebensqualitätsgewichteten gelebten Jahre.",
+        "DALY bezieht sich auf die Punktprävalenz einer Klinikstichprobe, QALY auf die Lebenszeitinzidenz der Gesamtbevölkerung.",
+        "DALY berücksichtigt nur vorzeitige Mortalität (YLL), während QALY nur die subjektive Krankheitsdauer (YLD) einbezieht.",
+        "Bei DALY entspricht 1 voller Gesundheit und 0 dem Tod, während bei QALY 1 einem verlorenen Lebensjahr entspricht.",
       ],
+      answer: 1,
       explanation:
-        "Diese vier Prüfpunkte verbinden die Definitionen aus Skript 1 (S. 60–64) direkt mit den Prüfungsbeispielen aus Skript 6 (S. 11 & 23).",
-      searchTerms: ["QALY", "Prävalenz", "Risk Ratio", "Odds Ratio"],
+        "DALY (Disability-Adjusted Life Years = YLL + YLD) quantifiziert verlorene gesunde Lebensjahre (Krankheitslast); QALY (Quality-Adjusted Life Years, 1 = volle Gesundheit, 0 = Tod) quantifiziert qualitätsgewichtete Lebensjahre (Skript 1, S. 62).",
+      searchTerms: ["DALY", "QALY", "YLL", "YLD"],
     },
 
     // --- LZ 1.5: Häufigkeit, Ersterkrankungsalter & Bevölkerungsgruppen (S. 66–76) ---
     {
-      id: "lz1-q17",
+      id: "lz1-q25",
       goalId: "lz-1-5",
       unitId: "b1a",
       skriptNum: 1,
       pageStart: 66,
-      pageLabel: "Skript 1 · S. 66",
+      pageLabel: "Skript 1 · S. 66–68",
       type: "single",
       prompt:
-        "Welchen Rang nehmen psychische Störungen gemäss Global Burden of Disease (2017, Skript 1 S. 66) bei den verlorenen Lebensjahren durch Tod oder Behinderung (DALY) ein?",
+        "Warum stehen psychische Störungen bei Jugendlichen und jungen Erwachsenen gemessen an DALYs weltweit an Platz 1 (über alle Altersgruppen Platz 6, Skript 1 S. 66)?",
       options: [
-        "Weltweit Rang 12 über alle Altersgruppen sowie Rang 4 bei Jugendlichen und jungen Erwachsenen.",
-        "Weltweit Rang 2 über alle Altersgruppen sowie Rang 6 bei Jugendlichen und jungen Erwachsenen.",
-        "Weltweit Rang 6 über alle Altersgruppen und Rang 1 bei Jugendlichen und jungen Erwachsenen.",
-        "Weltweit Rang 1 über alle Altersgruppen und Rang 3 bei Jugendlichen und jungen Erwachsenen.",
-        "Weltweit Rang 10 über alle Altersgruppen sowie Rang 2 bei Personen über 65 Lebensjahren.",
+        "Weil die Mortalität psychischer Störungen im Jugendalter höher ist als die kombinierte Sterblichkeit durch Herz-Kreislauf-Erkrankungen im Alter.",
+        "Weil viele psychische Störungen bereits früh im Lebensverlauf beginnen und über Jahre starke Beeinträchtigungen (YLD) verursachen.",
+        "Weil Global-Burden-of-Disease-Analysen bei Jugendlichen ausschliesslich QALY-Werte und keine körperlichen Erkrankungen erheben.",
+        "Weil Angststörungen und Demenzen ihre höchste Inzidenz gemeinsam zwischen dem 15. und 25. Lebensjahr erreichen.",
+        "Weil die Lebenszeitprävalenz psychischer Störungen im Jugendalter rechnerisch höher ist als im höheren Erwachsenenalter.",
       ],
-      answer: 2,
+      answer: 1,
       explanation:
-        "Laut Global Burden of Disease 2017 (Skript 1, S. 66) stehen psychische Störungen gemessen an DALYs weltweit an Platz 6 und in der Altersgruppe der Jugendlichen und jungen Erwachsenen sogar an Platz 1.",
-      searchTerms: ["DALY", "Global Burden of Disease", "Platz 1", "Jugendlichen"],
+        "Gemäss Skript 1 (S. 66–69) setzen viele psychische Störungen früh (Kindheit, Jugend, junges Erwachsenenalter) ein und führen bei geringer somatischer Konkurrenzlast im jungen Alter zu enormen YLD/DALY-Werten (Rang 1 bei Jugendlichen/jungen Erwachsenen, Rang 6 gesamt).",
+      searchTerms: ["Global Burden of Disease", "DALY", "Jugendlichen", "Platz 1"],
     },
     {
-      id: "lz1-q18",
-      goalId: "lz-1-5",
-      unitId: "b1a",
-      skriptNum: 1,
-      pageStart: 68,
-      pageLabel: "Skript 1 · S. 68, 71, 73 & 76",
-      type: "kprim",
-      prompt:
-        "Beurteilen Sie folgende Aussagen zur Epidemiologie und Krankheitslast psychischer Erkrankungen (Skript 1):",
-      statements: [
-        {
-          text: "Gemäss einer ZHAW-Studie (Stucki et al., 2023) bilden psychische und Suchterkrankungen mit 14,6 % die grösste Krankheitsgruppe bei den Schweizer Gesundheitskosten.",
-          correct: true,
-          reason: "Korrekt (Skript 1, S. 76): Bei Gesamtausgaben von CHF 77,7 Mrd. (2017) entfallen CHF 11,4 Mrd. (14,6 %) auf psychische und Suchterkrankungen (Platz 1 noch vor muskuloskelettalen Erkrankungen mit 14,1 %).",
-        },
-        {
-          text: "In der niederländischen Studie (Ten Have et al., 2023) stiegen die psychischen Störungen während Covid-19 in allen Altersgruppen gleichmässig stark an.",
-          correct: false,
-          reason: "Falsch (Skript 1, S. 71): Über die Gesamtbevölkerung unterschieden sich die Raten vor vs. während Covid-19 nicht signifikant — aber es zeigte sich ein deutlicher Anstieg bei Kindern/Jugendlichen, insbesondere jungen Frauen.",
-        },
-        {
-          text: "In europäischen Übersichten (Wittchen et al., 2011) kann eine Störung trotz höherer Prävalenz absolut weniger Betroffene zählen, wenn unterschiedliche Altersgruppen untersucht wurden.",
-          correct: true,
-          reason: "Korrekt (Skript 1, S. 68 & Skript 6, S. 15): Genau auf diesen Effekt weist die Bildlegende ausdrücklich hin.",
-        },
-        {
-          text: "Prävalenzunterschiede zwischen Studien entstehen unter anderem durch unterschiedliche Erhebungsmethoden, Klassifikationssysteme, Zeiträume und kulturelle Faktoren.",
-          correct: true,
-          reason: "Korrekt (Skript 1, S. 73): Fremd- vs. Selbsteinschätzung, DSM vs. ICD, Untersuchungszeiträume sowie Stichprobe/Geschlecht/Stigma führen zu abweichenden Raten.",
-        },
-      ],
-      explanation:
-        "Die vier Aussagen greifen die zentralen epidemiologischen Kernfolien aus Skript 1 (S. 68, 71, 73 und 76) auf.",
-      searchTerms: ["Gesundheitskosten", "Stucki", "Ten Have", "Wittchen"],
-    },
-    {
-      id: "lz1-q19",
+      id: "lz1-q26",
       goalId: "lz-1-5",
       unitId: "b1a",
       skriptNum: 1,
@@ -560,21 +765,79 @@
       pageLabel: "Skript 1 · S. 73",
       type: "single",
       prompt:
-        "Welche Kombination nennt ausschliesslich im Skript aufgeführte Ursachen für unterschiedliche Prävalenzangaben psychischer Erkrankungen in der Literatur?",
+        "Zwei europäische Studien finden für dieselbe Störung deutlich unterschiedliche 12-Monats-Prävalenzen (8 % vs. 15 %). Welcher Faktor zählt gemäss Skript 1 (S. 73) NICHT zu den vier zentralen methodischen/kontextuellen Ursachen dafür?",
       options: [
-        "Fremd- vs. Selbsteinschätzung, DSM vs. ICD, Untersuchungszeiträume sowie Bevölkerungsgruppen und Kultur.",
-        "Medikamentenpreise, Spitalbettenanzahl, Ausbildungsdauer der Behandelnden sowie Krankenkassenprämien.",
-        "Ausschlusskriterien nach APA, Anzahl der AMDP-Bereiche, Therapieschule sowie Dauer des Erstgesprächs.",
-        "Kognitive Triade nach Beck, Vererbbarkeitsindex, Serotoninspiegel sowie Anzahl früherer Episoden.",
-        "Verhältnis von Typ-A- zu Kprim-Fragen, klinischer Eindruck, Jahreszeit sowie Stichproben-Randomisierung.",
+        "Unterschiedliche Erhebungsmethoden (z. B. klinische Fremdeinschätzung vs. Selbstbeurteilungsfragebogen).",
+        "Verwendung unterschiedlicher Klassifikationssysteme mit abweichenden Schwellenwerten (z. B. DSM vs. ICD).",
+        "Abweichende Untersuchungszeiträume (z. B. Erhebung vor vs. während gesellschaftlicher Krisen).",
+        "Unterschiede in der untersuchten Bevölkerungsgruppe sowie kulturelle Faktoren wie Stigma oder Geschlechterrollen.",
+        "Die Verwendung unterschiedlicher psychotherapeutischer Behandlungsverfahren in der jeweiligen Versorgungsregion.",
       ],
-      answer: 0,
+      answer: 4,
       explanation:
-        "Skript 1 (S. 73) benennt exakt vier Ursachenblöcke: Untersuchungsmethoden (Fremd-/Selbsteinschätzung), Klassifikationssysteme (DSM vs. ICD), Untersuchungszeiträume sowie untersuchte Bevölkerungsgruppen und kulturelle Faktoren (z. B. Geschlecht, Stigma).",
+        "Skript 1 (S. 73) nennt exakt vier Ursachenblöcke für abweichende Prävalenzangaben: Untersuchungsmethoden (Fremd-/Selbsteinschätzung), Klassifikationssysteme (DSM vs. ICD), Untersuchungszeiträume sowie untersuchte Bevölkerungsgruppen und kulturelle Faktoren (z. B. Geschlecht, Stigma).",
       searchTerms: ["Ursachen für unterschiedliche Angaben", "Prävalenz", "Fremd-", "Stigma"],
     },
     {
-      id: "lz1-q20",
+      id: "lz1-q27",
+      goalId: "lz-1-5",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 68,
+      pageLabel: "Skript 1 · S. 68–76",
+      type: "kprim",
+      prompt:
+        "Beurteilen Sie folgende Aussagen zu epidemiologischen Befunden und Versorgungsdaten aus Skript 1 (S. 68–76):",
+      statements: [
+        {
+          text: "Laut der ZHAW-Kostenstudie (Stucki et al., 2023) stellen psychische und Suchterkrankungen mit 14,6 % (CHF 11,4 Mrd.) den grössten Ausgabenposten im Schweizer Gesundheitswesen dar.",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 76): Sie liegen knapp vor den muskuloskelettalen Erkrankungen (14,1 %) auf Platz 1.",
+        },
+        {
+          text: "In der niederländischen Verlaufsstudie (Ten Have et al., 2023) verdoppelte sich die Gesamtprävalenz psychischer Störungen während der Covid-19-Pandemie über alle Altersgruppen.",
+          correct: false,
+          reason: "Falsch (Skript 1, S. 71): Über die Gesamtbevölkerung zeigte sich kein signifikanter Anstieg — wohl aber eine deutliche Zunahme bei Kindern/Jugendlichen und jungen Frauen.",
+        },
+        {
+          text: "Wenn in einer Übersichtstabelle (Wittchen et al., 2011) Störung A eine höhere Prozent-Prävalenz als Störung B zeigt, muss Störung A zwingend auch mehr absolut Betroffene aufweisen.",
+          correct: false,
+          reason: "Falsch (Skript 1, S. 68 & Skript 6, S. 15): Wenn die Prozentangaben auf unterschiedlich grossen Altersgruppen basieren (z. B. nur 65+ bei Demenz), kann eine höhere Prozentrate einer kleineren absoluten Fallzahl entsprechen.",
+        },
+        {
+          text: "Geschlechtsunterschiede in Prävalenzen betreffen je nach Störungsgruppe unterschiedliche Richtungen (z. B. häufiger Depression/Angst bei Frauen, häufiger Alkoholstörungen bei Männern).",
+          correct: true,
+          reason: "Korrekt (Skript 1, S. 70–73): Internalisierende Störungen (Depression, Angst, Essstörungen) sind bei Frauen häufiger, externalisierende/Substanzstörungen häufiger bei Männern.",
+        },
+      ],
+      explanation:
+        "Die vier Aussagen prüfen den kritischen Umgang mit Schweizer Kostendaten (Stucki), Pandemie-Verläufen (Ten Have), Altersgruppen-Bezugsgrössen (Wittchen) und Geschlechtsmustern (Skript 1, S. 68–76).",
+      searchTerms: ["Stucki", "Ten Have", "Wittchen", "Gesundheitskosten"],
+    },
+    {
+      id: "lz1-q28",
+      goalId: "lz-1-5",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 68,
+      pageLabel: "Skript 1 · S. 68 (+ Skript 6 · S. 15)",
+      type: "single",
+      prompt:
+        "In einer epidemiologischen Übersicht (Wittchen et al., 2011; Skript 1 S. 68) wird für Störung X eine Prävalenz von 5,4 % bei 6,3 Mio. Betroffenen angegeben, für Störung Y jedoch 3,4 % bei 11,1 Mio. Betroffenen. Was erklärt diesen scheinbaren Widerspruch?",
+      options: [
+        "Bei Störung X wurde die Punktprävalenz berichtet, bei Störung Y hingegen die kumulierte Lebenszeitinzidenz.",
+        "Die beiden Prozentangaben beziehen sich auf unterschiedlich grosse Alters-Teilpopulationen (z. B. 65+ vs. 18–65).",
+        "Störung X weist eine höhere Komorbiditätsrate auf, sodass Betroffene in der Prozentrate doppelt gezählt wurden.",
+        "Die Angaben für Störung X stammen aus dem DSM-5, während für Störung Y die weiter gefasste ICD-10 verwendet wurde.",
+        "Störung Y verläuft überwiegend chronisch, weshalb die absolute Zahl höher ausfällt als der prozentuale Anteil.",
+      ],
+      answer: 1,
+      explanation:
+        "Original-Prüfungshinweis aus Skript 1, S. 68 und Skript 6, S. 15: Eine höhere Prozentzahl (z. B. Demenz ab 65 Jahren) kann auf eine deutlich kleinere Bezugspopulation bezogen sein und daher weniger absolute Betroffene ergeben als eine niedrigere Prozentrate in der breiten Gesamtpopulation.",
+      searchTerms: ["Wittchen", "Altersgruppen", "Prävalenz", "Fallzahl"],
+    },
+    {
+      id: "lz1-q29",
       goalId: "lz-1-5",
       unitId: "b1a",
       skriptNum: 1,
@@ -582,37 +845,66 @@
       pageLabel: "Skript 1 · S. 66–76",
       type: "match",
       prompt:
-        "Ordnen Sie jeden im Skript vorgestellten epidemiologischen Schwerpunkt dem jeweils passenden zentralen Befund zu.",
+        "Ordnen Sie jedes epidemiologische Muster dem jeweils passenden empirischen Befund bzw. der zugrundeliegenden Erhebung zu.",
       pairs: [
         {
-          left: "Global Burden of Disease (2017) — DALYs",
-          right: "Psychische Störungen: weltweit Rang 6, bei Jugendlichen/jungen Erwachsenen Rang 1",
+          left: "Weltweit Platz 6 über alle Altersgruppen, aber Platz 1 bei 10- bis 24-Jährigen gemessen an verlorenen gesunden Lebensjahren.",
+          right: "Global Burden of Disease (2017)",
         },
         {
-          left: "ZHAW-Kostenstudie Schweiz (Stucki et al., 2023)",
-          right: "Psychische & Suchterkrankungen mit 14,6 % (CHF 11,4 Mrd.) grösste Krankheitsgruppe",
+          left: "Mit 14,6 % bzw. CHF 11,4 Mrd. grösster Einzelposten unter den Krankheitsgruppen noch vor muskuloskelettalen Leiden.",
+          right: "Schweizer Gesundheitskosten (Stucki et al., 2023)",
         },
         {
-          left: "Covid-19-Verlauf Niederlande (Ten Have et al., 2023)",
-          right: "Gesamtprävalenz nicht signifikant verändert, aber Anstieg bei jungen Frauen & Jugendlichen",
+          left: "Kein signifikanter Anstieg über alle Erwachsenen insgesamt, wohl aber deutliche Zunahme bei jungen Frauen und Jugendlichen.",
+          right: "Covid-19-Längsschnitt (Ten Have et al., 2023)",
         },
         {
-          left: "Europäische Prävalenzdaten (Wittchen et al., 2011)",
-          right: "Höhere Prozentrate kann kleinere Fallzahl bedeuten, da teils andere Altersgruppen erfasst sind",
+          left: "Angststörungen bilden die häufigste Störungsgruppe insgesamt, wobei Prozentraten je nach Altersbasis verschieden viele Personen bedeuten.",
+          right: "Europäische Übersicht (Wittchen et al., 2011)",
         },
       ],
+      options: [
+        "Global Burden of Disease (2017)",
+        "Schweizer Gesundheitskosten (Stucki et al., 2023)",
+        "Covid-19-Längsschnitt (Ten Have et al., 2023)",
+        "Europäische Übersicht (Wittchen et al., 2011)",
+        "Rosenhan-Feldstudie (1973)",
+      ],
       explanation:
-        "Diese vier Kernbefunde fassen die gesellschaftliche und epidemiologische Relevanz psychischer Erkrankungen aus Skript 1 (S. 66–76) zusammen.",
-      searchTerms: ["Stucki", "Ten Have", "Global Burden of Disease", "Wittchen"],
+        "Die vier grossen empirischen Referenzstudien in Skript 1 (S. 66–76) beleuchten Krankheitslast (GBD), volkswirtschaftliche Kosten (Stucki), Pandemieeffekte (Ten Have) und europäische Prävalenzen (Wittchen).",
+      searchTerms: ["Global Burden of Disease", "Stucki", "Ten Have", "Wittchen"],
+    },
+    {
+      id: "lz1-q30",
+      goalId: "lz-1-5",
+      unitId: "b1a",
+      skriptNum: 1,
+      pageStart: 69,
+      pageLabel: "Skript 1 · S. 69–73",
+      type: "single",
+      prompt:
+        "Welche Aussage zum typischen Ersterkrankungsalter (Age of Onset) psychischer Störungen trifft gemäss epidemiologischen Befunden im Skript zu?",
+      options: [
+        "Die Mehrheit aller psychischen Störungen manifestiert sich erstmals nach dem 40. Lebensjahr im Zuge beruflicher Belastungen.",
+        "Ein Grossteil der psychischen Störungen beginnt bereits vor dem 25. Lebensjahr.",
+        "Angst- und Impulskontrollstörungen treten typischerweise später auf als affektive Störungen und Demenzen.",
+        "Schizophrenie und Substanzstörungen beginnen in der Regel vor dem 12. Lebensjahr, Depressionen erst ab dem 50. Lebensjahr.",
+        "Das Ersterkrankungsalter verteilt sich gleichmässig über alle Lebensdekaden ohne erkennbare Häufung.",
+      ],
+      answer: 1,
+      explanation:
+        "Epidemiologische Studien (Skript 1, S. 66–70) belegen einen frühen Krankheitsbeginn: Ein Grossteil psychischer Störungen beginnt vor dem 25. Lebensjahr (Angststörungen oft schon in Kindheit/Jugend, Psychosen/Substanzstörungen im jungen Erwachsenenalter; Demenzen hingegen im höheren Alter).",
+      searchTerms: ["Ersterkrankungsalter", "Jugendlichen", "Prävalenz"],
     },
 
     // =========================================================================
-    // BLOCK 1B · SKRIPT 2 (14 Fragen: LZ 1.6 bis LZ 1.9)
+    // BLOCK 1B · SKRIPT 2 (24 Fragen: LZ 1.6 bis LZ 1.9, je 6 Fragen)
     // =========================================================================
 
     // --- LZ 1.6: Ziele, Struktur & Inhalt psychiatrisches Erstgespräch (S. 12–27) ---
     {
-      id: "lz1-q21",
+      id: "lz1-q31",
       goalId: "lz-1-6",
       unitId: "b1b",
       skriptNum: 2,
@@ -620,21 +912,21 @@
       pageLabel: "Skript 2 · S. 15–16 (+ Skript 3 · S. 5)",
       type: "single",
       prompt:
-        "Welche Abfolge beschreibt die drei zentralen Phasen des psychiatrischen Erstgesprächs gemäss Skript 2 korrekt?",
+        "Welche Zuordnung beschreibt die drei Hauptphasen des psychiatrischen Erstgesprächs und ihren jeweiligen Schwerpunkt gemäss Skript 2 (S. 16) korrekt?",
       options: [
-        "Anamnese erheben, psychopathologischen Befund notieren und ICD-10-Diagnose stellen.",
-        "Begrüssung, standardisierter Symptomtest und Festlegung der medikamentösen Therapie.",
-        "Fremdanamnese einholen, freie Assoziation zulassen und ohne Zusammenfassung enden.",
-        "Eröffnung (Setting & offene Frage), Exploration (Erhebung) sowie Abschluss.",
-        "Krankheitskonzept klären, Familienanamnese prüfen und erst am Ende Risiken klären.",
+        "1. Anamnese (Vorgeschichte), 2. Befund (AMDP-Checkliste), 3. Diagnosestellung (ICD-10-Codierung).",
+        "1. Eröffnung (Setting & offene Frage), 2. Exploration (Anamnese & Befund), 3. Abschluss (Zusammenfassung & Procedere).",
+        "1. Beziehungsaufbau (freies Erzählen ohne Zeitrahmen), 2. Risikoprüfung (Suizidalität), 3. Fremdanamnese mit Angehörigen.",
+        "1. Eröffnung (somatische Abklärung), 2. Exploration (Familienanamnese), 3. Abschluss (verbindliche Therapieplanung).",
+        "1. Settingklärung, 2. Standardisierte Testdiagnostik, 3. Offene Rückfrage zum Hauptanlass.",
       ],
-      answer: 3,
+      answer: 1,
       explanation:
-        "Skript 2 (S. 16, auch Aufwärmquiz Skript 3 S. 5) strukturiert das psychiatrische Erstgespräch klar in 1. Eröffnung, 2. Exploration und 3. Abschluss.",
+        "Skript 2 (S. 16, auch Aufwärmquiz Skript 3 S. 5) strukturiert das Erstgespräch in 1. Eröffnung (Setting, Schweigepflicht, offene Frage), 2. Exploration (Strukturierung, Nachfragen, Anamnese & Befund) und 3. Abschluss (Zusammenfassung, Rückfrage zum Erleben, Dank & weiteres Vorgehen).",
       searchTerms: ["Struktur des psychiatrischen Erstgesprächs", "Eröffnung", "Exploration", "Abschluss"],
     },
     {
-      id: "lz1-q22",
+      id: "lz1-q32",
       goalId: "lz-1-6",
       unitId: "b1b",
       skriptNum: 2,
@@ -642,35 +934,41 @@
       pageLabel: "Skript 2 · S. 16",
       type: "match",
       prompt:
-        "Ordnen Sie jedes Element bzw. jede Beispielfrage der passenden Phase des psychiatrischen Erstgesprächs (Skript 2, S. 16) zu.",
+        "Ordnen Sie jede konkrete Gesprächshandlung bzw. Beispielfrage derjenigen Phase des Erstgesprächs (Skript 2, S. 16) zu, in die sie typischerweise gehört.",
       pairs: [
         {
-          left: "Klärung von Ziel, Dauer und Schweigepflicht sowie offene Frage («Was führt Sie hierher?»).",
-          right: "1. Eröffnung",
+          left: "Rahmenbedingungen zu Dauer und Vertraulichkeit benennen und mit «Was führt Sie heute zu mir?» beginnen.",
+          right: "Eröffnung",
         },
         {
-          left: "Strukturierung der Aussagen des Gegenübers und gezieltes Nachfragen zu Beschwerden.",
-          right: "2. Exploration",
+          left: "Schilderungen ordnen, gezielt nach Beginn, Auslösern und Verlauf fragen und den psychischen Zustand beobachten.",
+          right: "Exploration",
         },
         {
-          left: "Erhebung der Anamnese sowie des psychopathologischen Befunds im Gespräch.",
-          right: "2. Exploration",
+          left: "Gehörtes gebündelt spiegeln und prüfen: «Habe ich das so richtig verstanden, oder fehlt etwas Wichtiges?»",
+          right: "Abschluss",
         },
         {
-          left: "Zusammenfassen des Gesprächsinhalts und Rückfrage, ob dies dem eigenen Erleben entspricht.",
-          right: "3. Abschluss",
+          left: "Nach der Belastung durch das Gespräch fragen («Wie war das jetzt für Sie?»), danken und nächste Schritte vereinbaren.",
+          right: "Abschluss",
         },
         {
-          left: "Nachfrage zum Befinden nach dem Gespräch («Wie war das jetzt für Sie?»), Dank & Procedere.",
-          right: "3. Abschluss",
+          left: "Systematisch nach früheren Behandlungen, Medikamenten, Substanzkonsum und familiären Vorbelastungen fragen.",
+          right: "Exploration",
         },
       ],
+      options: [
+        "Eröffnung",
+        "Exploration",
+        "Abschluss",
+        "Nachbesprechung im Team",
+      ],
       explanation:
-        "Die konkrete Aufgabenverteilung auf Eröffnung, Exploration und Abschluss inklusive der wörtlichen Beispielfragen steht auf Skript 2, S. 16.",
+        "Skript 2 (S. 16) teilt die konkreten Gesprächsaufgaben klar auf Eröffnung, Exploration und Abschluss auf.",
       searchTerms: ["Eröffnung", "Exploration", "Abschluss", "Schweigepflicht"],
     },
     {
-      id: "lz1-q23",
+      id: "lz1-q33",
       goalId: "lz-1-6",
       unitId: "b1b",
       skriptNum: 2,
@@ -678,73 +976,125 @@
       pageLabel: "Skript 2 · S. 20–27",
       type: "match",
       prompt:
-        "Skript 2 gliedert die Anamneseerhebung in fünf Bereiche. Ordnen Sie die jeweiligen Leitfragen dem passenden Anamnesebereich zu.",
+        "Ordnen Sie jede konkrete Information aus einem Erstgespräch dem passenden der fünf Anamnesebereiche aus Skript 2 (S. 20–27) zu.",
       pairs: [
         {
-          left: "Beschwerden, Auslöser, Verlauf, Fremd-/Selbstgefährdung, Freiwilligkeit, subjektives Krankheitskonzept.",
+          left: "Patient kommt auf Drängen seiner Partnerin, glaubt selbst an ein «Burnout durch den Chef» und verneint akute Suizidgedanken.",
           right: "Anlass & Hauptproblem",
         },
         {
-          left: "Genussmittel und Drogen: aktuell oder anamnestisch, regelmässig oder gelegentlich, wie viel?",
+          left: "Trinkt abends 3–4 Bier «zum Abschalten», früher gelegentlich Cannabis, aktueller Konsum seit zwei Monaten gesteigert.",
           right: "Substanzanamnese",
         },
         {
-          left: "Frühere stationäre/ambulante Behandlungen, weitere psychische sowie somatische Leiden und Medikamente.",
+          left: "Vor fünf Jahren teilstationäre Behandlung, aktuelle Schilddrüsenmedikation sowie Migräne bekannt.",
           right: "Psychiatrische & somatische Vorgeschichte",
         },
         {
-          left: "Psychiatrische Erkrankungen und Suizide/Suizidversuche bei Angehörigen; Eltern & Geschwister aktuell.",
+          left: "Mutter litt wiederholt an depressiven Phasen, ein Onkel mütterlicherseits starb durch Suizid.",
           right: "Familienanamnese",
         },
         {
-          left: "Arbeit, Wohnsituation, soziales Umfeld, Familie sowie ggf. einschneidende Lebensereignisse.",
+          left: "Lebt allein, arbeitet 80 % in der Logistik, nach Scheidung vor einem Jahr kaum noch Kontakte zu Freunden oder Bekannten.",
           right: "Biographie & aktuelle soziale Situation",
         },
       ],
+      options: [
+        "Anlass & Hauptproblem",
+        "Substanzanamnese",
+        "Psychiatrische & somatische Vorgeschichte",
+        "Familienanamnese",
+        "Biographie & aktuelle soziale Situation",
+        "Psychopathologischer Befund",
+      ],
       explanation:
-        "Alle fünf Anamnesebereiche und ihre konkreten Unterfragen sind in Skript 2 auf den Seiten 20–27 detailliert dargestellt.",
+        "Skript 2 (S. 20–27) ordnet Freiwilligkeit, Krankheitskonzept und Gefährdung dem Bereich «Anlass & Hauptproblem» zu, Konsumgewohnheiten der Substanzanamnese, frühere Behandlungen/Somatik/Medikamente der Vorgeschichte, Erkrankungen/Suizide bei Angehörigen der Familienanamnese und Beruf/Wohnen/Umfeld der Biographie & sozialen Situation.",
       searchTerms: ["Erhebung der Anamnese", "Substanzanamnese", "Familienanamnese", "Krankheitskonzept"],
     },
     {
-      id: "lz1-q24",
+      id: "lz1-q34",
       goalId: "lz-1-6",
       unitId: "b1b",
       skriptNum: 2,
       pageStart: 15,
-      pageLabel: "Skript 2 · S. 15–27",
+      pageLabel: "Skript 2 · S. 15–25",
       type: "kprim",
       prompt:
-        "Beurteilen Sie folgende Aussagen zu Zielen, Ablauf und Inhalten eines psychiatrischen Erstgesprächs (Skript 2):",
+        "Beurteilen Sie folgende Aussagen zu Zielen und Inhalten des psychiatrischen Erstgesprächs (Skript 2):",
       statements: [
         {
-          text: "Zu den drei Hauptzielen gehören Beziehungsaufbau, Erhebung von Anamnese/Befund sowie Entwicklung eines Verständnisses für die Situation.",
+          text: "Der Beziehungsaufbau ist kein blosses Beiwerk, sondern eines der drei expliziten Hauptziele des Erstgesprächs neben Datenerhebung und Situationsverständnis.",
           correct: true,
-          reason: "Korrekt (Skript 2, S. 15): Genau diese drei Ziele bilden die Grundlage des Erstgesprächs.",
+          reason: "Korrekt (Skript 2, S. 15): Beziehungsaufbau, Erhebung von Anamnese/Befund und Entwicklung eines Verständnisses für die Situation stehen gleichrangig.",
         },
         {
-          text: "Die Abklärung von Selbst- und Fremdgefährdung sowie des subjektiven Krankheitskonzepts gehört zum Bereich «Anlass & Hauptproblem».",
+          text: "Das subjektive Krankheitskonzept der betroffenen Person wird im Bereich «Biographie & aktuelle soziale Situation» erst am Gesprächsende erfasst.",
+          correct: false,
+          reason: "Falsch (Skript 2, S. 22): Das subjektive Krankheitskonzept gehört bereits zum ersten Anamnesebereich «Anlass & Hauptproblem».",
+        },
+        {
+          text: "Die Frage nach aktuellen somatischen Erkrankungen und Medikamenten gehört in die psychiatrische Anamnese, da körperliche Faktoren psychische Symptome verursachen oder beeinflussen können.",
           correct: true,
-          reason: "Korrekt (Skript 2, S. 22): Ebenso wie Notfall vs. geplant, Freiwilligkeit, Auslöser, Verlauf und bisherige Behandlungsversuche.",
+          reason: "Korrekt (Skript 2, S. 25): Somatische Vorgeschichte und Medikation sind Pflichtbestandteil der Erhebung.",
         },
         {
-          text: "Somatische Vorerkrankungen und aktuelle Medikamente werden im psychiatrischen Erstgespräch bewusst ausgeklammert, da sie rein ärztlich sind.",
+          text: "Fragen zu Freiwilligkeit, Zuweisungskontext und Gefährdung werden im Erstgespräch bewusst zurückgestellt, bis ein vollständiger AMDP-Befund vorliegt.",
           correct: false,
-          reason: "Falsch (Skript 2, S. 25): Somatische Erkrankungen (aktuell/anamnestisch) und Medikamente sind fester Bestandteil der Vorgeschichte.",
-        },
-        {
-          text: "Ein psychiatrisches Erstgespräch sollte im Klinikalltag nach demselben starren Fragenkatalog ablaufen, unabhängig von der Verfassung des Gegenübers.",
-          correct: false,
-          reason: "Falsch (Skript 2, S. 17): Die Form des Gesprächs muss flexibel an die aktuellen Möglichkeiten des Gegenübers angepasst werden.",
+          reason: "Falsch (Skript 2, S. 22): Notfall/geplant, Freiwilligkeit sowie Selbst- und Fremdgefährdung gehören bereits zum ersten Bereich «Anlass & Hauptproblem».",
         },
       ],
       explanation:
-        "Ziele (S. 15), flexible Anpassung (S. 17) und die Anamnesebereiche (S. 20–27) sichern sowohl Beziehung als auch klinische Vollständigkeit.",
-      searchTerms: ["Ziele des psychiatrischen Erstgesprächs", "Selbstgefährdung", "somatische Vorgeschichte"],
+        "Skript 2 (S. 15–25) verbindet Beziehungsaufbau, strukturiertes Erfassen aller fünf Anamnesebereiche und klinische Sicherheitsabklärung.",
+      searchTerms: ["Ziele des psychiatrischen Erstgesprächs", "Krankheitskonzept", "Freiwilligkeit", "somatische"],
+    },
+    {
+      id: "lz1-q35",
+      goalId: "lz-1-6",
+      unitId: "b1b",
+      skriptNum: 2,
+      pageStart: 22,
+      pageLabel: "Skript 2 · S. 20–27",
+      type: "single",
+      prompt:
+        "Welche Information gehört gemäss der Gliederung in Skript 2 (S. 22) in den Bereich «Anlass & Hauptproblem» und NICHT erst in die «Psychiatrische & somatische Vorgeschichte»?",
+      options: [
+        "Frühere stationäre Aufenthalte vor mehreren Jahren wegen anderer Beschwerden.",
+        "Aktuell bestehende chronische körperliche Erkrankungen wie Hypertonie oder Diabetes.",
+        "Regelmässig eingenommene Dauermedikation für somatische Vorerkrankungen.",
+        "Akute Selbst-/Fremdgefährdung und das subjektive Krankheitskonzept.",
+        "Psychiatrische Diagnosen und Suizidversuche bei Eltern oder Geschwistern.",
+      ],
+      answer: 3,
+      explanation:
+        "Skript 2 (S. 22) verortet Beschwerden, Auslöser, Verlauf, bisherige Bewältigungsversuche, Freiwilligkeit, Selbst-/Fremdgefährdung und subjektives Krankheitskonzept direkt unter «Anlass & Hauptproblem».",
+      searchTerms: ["Anlass", "Hauptproblem", "Selbstgefährdung", "Krankheitskonzept"],
+    },
+    {
+      id: "lz1-q36",
+      goalId: "lz-1-6",
+      unitId: "b1b",
+      skriptNum: 2,
+      pageStart: 17,
+      pageLabel: "Skript 2 · S. 16–18",
+      type: "single",
+      prompt:
+        "Ein Patient kommt stark erregt, misstrauisch und mit rasendem Gedankengang ins Erstgespräch. Wie sollte die Gesprächsführung gemäss Skript 2 (S. 17) angepasst werden?",
+      options: [
+        "Alle fünf Anamnesebereiche sollten dennoch in fester Reihenfolge vollständig durchgearbeitet werden, damit keine Lücken entstehen.",
+        "Gesprächsdauer, Struktur und Fragetiefe werden flexibel an die Belastbarkeit angepasst; Beziehung und Sicherheit haben Vorrang.",
+        "Die Exploration wird ohne Eröffnungsphase abgebrochen, bis der Patient ein standardisiertes Selbstbeurteilungsinstrument ausgefüllt hat.",
+        "Setting und Schweigepflicht sollten zunächst unerwähnt bleiben, um das Misstrauen nicht zusätzlich zu aktivieren.",
+        "Das Gespräch sollte vollständig offen und unstrukturiert geführt werden, damit der Patient seinen Gedankengang frei ausbreiten kann.",
+      ],
+      answer: 1,
+      explanation:
+        "Skript 2 (S. 17) betont die flexible Anpassung der Gesprächsform an die aktuelle Belastbarkeit des Gegenübers: Bei akuter Erregung oder Denkzerfahrenheit braucht es klare, knappe Strukturierung, Transparenz und Priorisierung statt starrer Checklisten oder völliger Strukturlosigkeit.",
+      searchTerms: ["Anpassung", "Erstgespräch", "Möglichkeiten des Gegenübers"],
     },
 
     // --- LZ 1.7: Informationen im Erstgespräch einholen (S. 16–17, 29–30) ---
     {
-      id: "lz1-q25",
+      id: "lz1-q37",
       goalId: "lz-1-7",
       unitId: "b1b",
       skriptNum: 2,
@@ -752,95 +1102,183 @@
       pageLabel: "Skript 2 · S. 16–17",
       type: "single",
       prompt:
-        "Wie sollten wichtige Informationen zu Beginn eines psychiatrischen Erstgesprächs gemäss Skript 2 idealerweise eröffnet und eingeholt werden?",
+        "Welche Kombination von Gesprächstechniken entspricht dem empfohlenen Vorgehen beim Übergang von der Eröffnung zur Exploration (Skript 2, S. 16)?",
       options: [
-        "Mit geschlossenen Ja/Nein-Checklisten ohne vorherige Klärung von Dauer oder Schweigepflicht.",
-        "Durch sofortige Fremdanamnese der Angehörigen vor dem ersten Gespräch mit der betroffenen Person.",
-        "Mit Klärung von Setting/Schweigepflicht, offener Einstiegsfrage und späterem gezieltem Nachfragen.",
-        "Durch direkte Konfrontation mit der Verdachtsdiagnose, um die Krankheitseinsicht frühzeitig zu testen.",
-        "Mit einer starren Abfolge biographischer Fragen ab der Kindheit vor jeder Klärung des Hauptanlasses.",
+        "Zuerst geschlossene Ja/Nein-Fragen zur schnellen Eingrenzung, danach eine offene Frage zum Gesamtbefinden.",
+        "Zuerst offene Einstiegsfrage für das freie Schildern, danach schrittweises Strukturieren und gezieltes Nachfragen.",
+        "Durchgehend offene Fragen während des gesamten Gesprächs, um Suggestiveffekte vollständig zu vermeiden.",
+        "Durchgehend geschlossene Kriterienfragen aus dem Klassifikationsmanual, um sofort alle Ausschlusskriterien zu prüfen.",
+        "Zuerst vollständige Fremdanamnese mit Bezugspersonen, danach Konfrontation der betroffenen Person mit den Ergebnissen.",
       ],
-      answer: 2,
+      answer: 1,
       explanation:
-        "Nach Skript 2 (S. 16) startet die Eröffnung mit Settingklärung (Ziel, Dauer, Schweigepflicht) und einer offenen Frage; erst in der Exploration folgen Strukturierung und gezieltes Nachfragen, angepasst an das Gegenüber (S. 17).",
-      searchTerms: ["Setting", "Schweigepflicht", "Offene Frage", "Exploration"],
+        "Nach dem Trichterprinzip (Skript 2, S. 16) startet man nach der Settingklärung mit einer offenen Frage, lässt die Person zunächst frei schildern und strukturiert bzw. vertieft in der Exploration über gezielte (auch geschlossene) Nachfragen.",
+      searchTerms: ["Offene Frage", "Exploration", "Strukturierung", "gezieltes Nachfragen"],
     },
     {
-      id: "lz1-q26",
+      id: "lz1-q38",
       goalId: "lz-1-7",
       unitId: "b1b",
       skriptNum: 2,
       pageStart: 30,
-      pageLabel: "Skript 2 · S. 30",
+      pageLabel: "Skript 2 · S. 29–30",
       type: "match",
       prompt:
-        "Skript 2 (S. 30) unterscheidet Informationsquellen und Erfassungsmethoden für den psychopathologischen Befund. Ordnen Sie jeden Ansatz korrekt zu.",
+        "Ordnen Sie jedes konkrete klinische Vorgehen der passenden Kategorie (Informationsquelle vs. Erfassungsmethode, Skript 2 S. 30) zu.",
       pairs: [
         {
-          left: "Direkte Befragung und Verhaltensbeobachtung der betroffenen Person im Gespräch.",
-          right: "Informationsquelle: Betroffene Person",
+          left: "Eine Therapeutin achtet während der Schilderungen gezielt auf Mimik, Blickkontakt, Sprechtempo und Haltung.",
+          right: "Quelle: Betroffene Person (Beobachtung)",
         },
         {
-          left: "Einholen von Schilderungen naher Bezugspersonen (z. B. Partner:in, Familie).",
-          right: "Informationsquelle: Fremdanamnese",
+          left: "Mit Einwilligung des Patienten schildert die Ehefrau, dass er seit drei Wochen nachts kaum schläft und ungewöhnlich gereizt ist.",
+          right: "Quelle: Nahe Bezugspersonen (Fremdanamnese)",
         },
         {
-          left: "Einbezug von Berichten oder Rückmeldungen vorbehandelnder Ärzt:innen oder Therapeut:innen.",
-          right: "Informationsquelle: Andere Fachpersonen",
+          left: "Der Hausarzt übermittelt Laborbefunde und die Liste früherer Verordnungsversuche.",
+          right: "Quelle: Andere Fachpersonen",
         },
         {
-          left: "Offenes klinisches Gespräch ohne fix vorgegebene Frageformulierung.",
-          right: "Methode: Freie Exploration",
+          left: "Die Diagnostikerin nutzt einen Leitfaden mit vorgegebenen Einstiegsfragen, formuliert aber klinische Vertiefungsfragen flexibel selbst.",
+          right: "Methode: Semistandardisiertes Interview",
         },
         {
-          left: "Standardisierte Erfassung von Symptomen und Schweregrad mittels Tests, Checklisten oder Fragebögen.",
+          left: "Der Patient füllt vor dem Termin einen 21-Item-Depressionsfragebogen zur quantitativen Schweregradeinschätzung aus.",
           right: "Methode: Standardisierte Verfahren",
         },
       ],
+      options: [
+        "Quelle: Betroffene Person (Beobachtung)",
+        "Quelle: Nahe Bezugspersonen (Fremdanamnese)",
+        "Quelle: Andere Fachpersonen",
+        "Methode: Freie Exploration",
+        "Methode: Semistandardisiertes Interview",
+        "Methode: Standardisierte Verfahren",
+      ],
       explanation:
-        "Skript 2 (S. 30) listet exakt drei Personen-Informationsquellen (Betroffene, nahe Bezugspersonen/Fremdanamnese, andere Fachpersonen) sowie drei Erfassungsmethoden (freie Exploration, semistandardisierte Interviews, standardisierte Tests/Checklisten/Fragebögen).",
-      searchTerms: ["Informationsquellen", "Fremdanamnese", "Erfassungsmethoden", "Exploration"],
+        "Skript 2 (S. 30) gliedert die Datengewinnung in drei Quellen (Betroffene via Befragung/Beobachtung, nahe Bezugspersonen/Fremdanamnese, andere Fachpersonen) und drei Methoden (freie Exploration, semistandardisierte Interviews, standardisierte Tests/Checklisten/Fragebögen).",
+      searchTerms: ["Informationsquellen", "Fremdanamnese", "Semistandardisierte Interviews", "Standardisierte"],
     },
     {
-      id: "lz1-q27",
+      id: "lz1-q39",
+      goalId: "lz-1-7",
+      unitId: "b1b",
+      skriptNum: 2,
+      pageStart: 29,
+      pageLabel: "Skript 2 · S. 29–30",
+      type: "kprim",
+      prompt:
+        "Beurteilen Sie folgende Aussagen zur Kombination verschiedener Informationskanäle und Methoden im Erstgespräch (Skript 2, S. 29–30):",
+      statements: [
+        {
+          text: "Im psychopathologischen Befund werden sowohl Selbstauskünfte (Befragung) als auch objektive Verhaltensbeobachtungen (z. B. Mimik, Psychomotorik, Sprechweise) zusammengeführt.",
+          correct: true,
+          reason: "Korrekt (Skript 2, S. 29–30): Erst die Verbindung aus Befragung und Beobachtung erlaubt ein vollständiges Bild.",
+        },
+        {
+          text: "Eine Fremdanamnese durch Angehörige ist bei fehlender Krankheitseinsicht (z. B. akute Manie) aus methodischen Gründen nicht zulässig und bleibt auf freiwillige Selbstberichte beschränkt.",
+          correct: false,
+          reason: "Falsch (Skript 2, S. 30): Gerade bei eingeschränkter Krankheitseinsicht, kognitiven Defiziten oder akuten Manien/Psychosen liefern Bezugspersonen entscheidende Verlaufsdaten (unter Beachtung der Schweigepflicht/Notfallregeln).",
+        },
+        {
+          text: "Standardisierte Fragebögen ersetzen im Erstgespräch die freie Exploration, weil sie eine höhere Reliabilität und geringere Verzerrung aufweisen.",
+          correct: false,
+          reason: "Falsch (Skript 2, S. 30): Standardisierte Verfahren ergänzen das klinische Gespräch, ersetzen aber weder Beziehungsaufbau noch Verhaltensbeobachtung und klinische Exploration.",
+        },
+        {
+          text: "Im AMDP-System wird kein Unterschied gemacht, ob ein Symptom subjektiv berichtet oder äusserlich beobachtet wird, da beide Quellen identisch kodiert werden.",
+          correct: false,
+          reason: "Falsch (Skript 2, S. 29–32): Viele AMDP-Symptome (z. B. Denkhemmung = subjektiv vs. verlangsamt = beobachtbar) trennen genau diese beiden Informationsquellen.",
+        },
+      ],
+      explanation:
+        "Befragung, Beobachtung, Fremdanamnese und (semi-)standardisierte Verfahren ergänzen sich systematisch (Skript 2, S. 29–30).",
+      searchTerms: ["Befragung und Beobachtung", "Fremdanamnese", "Standardisierte", "AMDP"],
+    },
+    {
+      id: "lz1-q40",
+      goalId: "lz-1-7",
+      unitId: "b1b",
+      skriptNum: 2,
+      pageStart: 16,
+      pageLabel: "Skript 2 · S. 16",
+      type: "single",
+      prompt:
+        "Welchen klinischen Zweck erfüllt das aktive Zusammenfassen mit Rückfrage («Habe ich Sie da richtig verstanden?») im Abschluss des Erstgesprächs (Skript 2, S. 16)?",
+      options: [
+        "Es dient primär der juristischen Absicherung der Schweigepflichtsentbindung gegenüber Zuweisenden.",
+        "Es überprüft das gemeinsame Problemverständnis, korrigiert Missverständnisse und stärkt die therapeutische Arbeitsbeziehung.",
+        "Es ersetzt die schriftliche Dokumentation des psychopathologischen Befunds nach AMDP.",
+        "Es prüft standardisiert die kognitive Merkfähigkeit und Auffassungsgabe der betroffenen Person.",
+        "Es dient dazu, die betroffene Person von der gestellten Verdachtsdiagnose zu überzeugen.",
+      ],
+      answer: 1,
+      explanation:
+        "Skript 2 (S. 16) betont im Abschluss das Zusammenfassen und Rückfragen, ob die Zusammenfassung dem eigenen Erleben entspricht — dies sichert Korrektheit der Daten und das Gefühl des Verstandenwerdens.",
+      searchTerms: ["Abschluss", "Zusammenfassen", "Erleben", "Beziehungsaufbau"],
+    },
+    {
+      id: "lz1-q41",
       goalId: "lz-1-7",
       unitId: "b1b",
       skriptNum: 2,
       pageStart: 30,
-      pageLabel: "Skript 2 · S. 16, 29–30",
+      pageLabel: "Skript 2 · S. 30 (+ Skript 6 · S. 5)",
+      type: "single",
+      prompt:
+        "Worin liegt der wesentliche Vorteil eines semistandardisierten Interviews gegenüber einer rein freien Exploration bei der Informationsgewinnung?",
+      options: [
+        "Es verzichtet vollständig auf klinische Beurteilung durch Fachpersonen und kann von Betroffenen selbstständig ausgefüllt werden.",
+        "Es verbindet systematische Vollständigkeit bei Komorbiditäten mit flexiblem klinischem Nachfragen.",
+        "Es dauert im klinischen Alltag stets weniger als zehn Minuten und ersetzt jede somatische Abklärung.",
+        "Es erfasst ausschliesslich querschnittliche Symptome der letzten 24 Stunden, ohne biographische Verzerrung.",
+        "Es garantiert eine 100-prozentige diagnostische Validität unabhängig von der Kooperationsbereitschaft des Gegenübers.",
+      ],
+      answer: 1,
+      explanation:
+        "Semistandardisierte Interviews (Skript 2, S. 30 & Skript 6, S. 4–5) reduzieren Auslassungs- und Bestätigungsfehler gegenüber rein freien Gesprächen, lassen der Fachperson aber Raum für klinisches Nachfragen und Klärung.",
+      searchTerms: ["Semistandardisierte Interviews", "freie Exploration", "Komorbidität"],
+    },
+    {
+      id: "lz1-q42",
+      goalId: "lz-1-7",
+      unitId: "b1b",
+      skriptNum: 2,
+      pageStart: 30,
+      pageLabel: "Skript 2 · S. 16–30",
       type: "kprim",
       prompt:
-        "Beurteilen Sie folgende Aussagen zur Informationsgewinnung im psychiatrischen Erstgespräch (Skript 2):",
+        "Eine Psychologin erhebt im Erstgespräch den Eindruck, dass ein Patient suizidale Gedanken andeutet, aber ausweicht. Welche Aussagen zum professionellen Einholen sensibler Informationen treffen zu?",
       statements: [
         {
-          text: "Der psychopathologische Befund stützt sich im Gespräch ausschliesslich auf direkte Befragung, nicht auf Verhaltensbeobachtung.",
-          correct: false,
-          reason: "Falsch (Skript 2, S. 29–30): Beide Kanäle — aktive Befragung und direkte Verhaltensbeobachtung — fliessen in den Befund ein.",
-        },
-        {
-          text: "Unter Fremdanamnese versteht man die Befragung naher Bezugspersonen als ergänzende Informationsquelle.",
+          text: "Selbst- und Fremdgefährdung müssen im Erstgespräch aktiv und klar angesprochen werden, auch wenn die betroffene Person das Thema nicht von sich aus vertieft.",
           correct: true,
-          reason: "Korrekt (Skript 2, S. 30): Neben der betroffenen Person und anderen Fachpersonen liefern nahe Bezugspersonen wichtige Fremdanamnese-Daten.",
+          reason: "Korrekt (Skript 2, S. 22): Die Klärung von Selbst- und Fremdgefährdung ist unverzichtbarer Teil des Erstgesprächs.",
         },
         {
-          text: "Im Gesprächsabschluss sollte bewusst auf eine Zusammenfassung verzichtet werden, um das Gegenüber nicht zu beeinflussen.",
+          text: "Das direkte Ansprechen von Suizidgedanken gilt klinisch als riskant, weil es erst die Idee einer Selbsttötung wecken kann.",
           correct: false,
-          reason: "Falsch (Skript 2, S. 16): Im Abschluss wird der Gesprächsinhalt zusammengefasst und rückgefragt, ob dies dem Erleben entspricht.",
+          reason: "Falsch: Direktes, empathisches Nachfragen löst keine Suizidalität aus, sondern entlastet Betroffene häufig und ist diagnostisch zwingend.",
         },
         {
-          text: "Semistandardisierte Interviews sind gemäss Skript für die Erhebung psychopathologischer Symptome ungeeignet.",
-          correct: false,
-          reason: "Falsch (Skript 2, S. 30): Semistandardisierte Interviews gehören ausdrücklich zu den drei zentralen Erfassungsmethoden.",
+          text: "Beim Einholen von Fremdanamnese (z. B. Angehörige) ist die Schweigepflicht bzw. eine Einwilligung zu beachten, ausser bei akuter Notlage/Gefährdung.",
+          correct: true,
+          reason: "Korrekt (Skript 2, S. 16 & 30): Schweigepflicht wird bereits in der Eröffnung transparent geklärt.",
+        },
+        {
+          text: "Auch fehlende oder unauffällige Befunde (z. B. glaubhafte Distanzierung von Suizidalität) sollten explizit dokumentiert werden.",
+          correct: true,
+          reason: "Korrekt (Skript 2, S. 31): Das Befundbeispiel dokumentiert ausdrücklich sowohl pathologische als auch negative Befunde (z. B. Distanzierung von selbst-/fremdaggressiven Tendenzen).",
         },
       ],
       explanation:
-        "Skript 2 (S. 16 & 29–30) zeigt, wie offene Gesprächsführung, gezieltes Nachfragen, verschiedene Informationsquellen und Erfassungsmethoden ineinandergreifen.",
-      searchTerms: ["Fremdanamnese", "Semistandardisierte Interviews", "Befragung und Beobachtung"],
+        "Aktive Risikoklärung, Beachtung der Schweigepflicht und Dokumentation negativer Befunde gehören zu den Kernstandards des Erstgesprächs (Skript 2, S. 16, 22, 30–31).",
+      searchTerms: ["Selbstgefährdung", "Schweigepflicht", "Distanzierung", "Fremdanamnese"],
     },
 
     // --- LZ 1.8: Verhältnis psychopathologischer Befund vs. Diagnose (S. 33–39) ---
     {
-      id: "lz1-q28",
+      id: "lz1-q43",
       goalId: "lz-1-8",
       unitId: "b1b",
       skriptNum: 2,
@@ -848,21 +1286,21 @@
       pageLabel: "Skript 2 · S. 34 & 37 (+ Skript 3 · S. 6)",
       type: "single",
       prompt:
-        "Wie verhalten sich der psychopathologische Befund und die psychiatrische Diagnose (nach ICD/DSM) gemäss Skript 2 zueinander?",
+        "Warum reicht ein noch so sorgfältig erhobener psychopathologischer Befund (AMDP) allein für eine gesicherte ICD-10-Diagnose in der Regel NICHT aus?",
       options: [
-        "Der Befund beschreibt die Krankheitsgeschichte seit der Kindheit, die Diagnose den aktuellen Moment.",
-        "Psychopathologischer Befund und ICD-10-Diagnose sind synonym, sobald mindestens drei Symptome vorliegen.",
-        "Die Diagnose wird in der Regel vor dem Befund gestellt, um danach gezielt passende Symptome zu suchen.",
-        "Der Befund liefert bereits alle Verlaufskriterien, sodass keine ergänzende Anamnese mehr erforderlich ist.",
-        "Der Befund beschreibt den aktuellen psychischen Zustand; die Diagnose ordnet in ein System ein.",
+        "Weil der psychopathologische Befund nur subjektive Beschwerden dokumentiert und keine beobachtbaren Merkmale enthält.",
+        "Weil der Befund nur den Querschnitt zeigt, Diagnosen aber zusätzlich Verlauf, Dauer und Ausschlusskriterien verlangen.",
+        "Weil das AMDP-System ausschliesslich für das DSM-5 entwickelt wurde und nicht auf ICD-10-Kategorien übertragbar ist.",
+        "Weil der psychopathologische Befund erst nach Festlegung einer vorläufigen Hauptdiagnose regelkonform erhoben werden darf.",
+        "Weil der Befund nur unspezifische Nebensymptome abbildet, während spezifische Leitsymptome allein durch Laborwerte bestimmbar sind.",
       ],
-      answer: 4,
+      answer: 1,
       explanation:
-        "Skript 2 (S. 29 & 37): Der psychopathologische Befund ist die detaillierte, querschnittliche Beschreibung des aktuellen psychischen Zustands; die Diagnose ordnet gesammelte Befunde (inkl. Verlauf/Anamnese) in ein Klassifikationssystem ein und prüft Kriterien.",
-      searchTerms: ["psychopathologischer Befund", "Diagnose", "Klassifikationssystem"],
+        "Skript 2 (S. 29 & 37): Der psychopathologische Befund ist querschnittlich (aktueller Zustand). Für eine Diagnose braucht es zusätzlich Längsschnitt-/Anamneseinformationen (z. B. Dauer ≥ 2 Wochen, frühere Episoden, Ausschluss organischer/substanzbedingter Ursachen).",
+      searchTerms: ["psychopathologischer Befund", "Diagnose", "querschnittlich", "Verlauf"],
     },
     {
-      id: "lz1-q29",
+      id: "lz1-q44",
       goalId: "lz-1-8",
       unitId: "b1b",
       skriptNum: 2,
@@ -870,31 +1308,38 @@
       pageLabel: "Skript 2 · S. 34–35",
       type: "match",
       prompt:
-        "Skript 2 (S. 34–35) unterscheidet die Ebenen des diagnostischen Prozesses sowie spezifische vs. unspezifische Symptome. Ordnen Sie die Beispiele korrekt zu.",
+        "Ordnen Sie jedes klinische Beispiel der passenden Ebene bzw. Symptomart im diagnostischen Prozess (Skript 2, S. 34–35) zu.",
       pairs: [
         {
-          left: "Kommentierende oder dialogische Stimmen, Intrusionen, Kontrollverlust beim Essen/Trinken.",
-          right: "Spezifische / obligate Symptome (Leitsymptome)",
+          left: "Dialogische Stimmen, die über den Patienten sprechen, oder sich aufdrängende Intrusionen nach einem Trauma.",
+          right: "Spezifisches / obligates Symptom",
         },
         {
-          left: "Grübeln, sozialer Rückzug, Schlafstörungen (bei vielen verschiedenen Störungen möglich).",
-          right: "Unspezifische / fakultative Symptome (Nebensymptome)",
+          left: "Einschlafprobleme, sozialer Rückzug und anhaltendes Grübeln (treten quer über viele Störungen hinweg auf).",
+          right: "Unspezifisches / fakultatives Symptom",
         },
         {
-          left: "Depressives Syndrom oder paranoid-halluzinatorisches Syndrom.",
-          right: "Ebene 2: Syndrom",
+          left: "Regelmässig gemeinsam auftretendes Muster aus gedrückter Stimmung, Antriebsmangel, Interessenverlust und Schlafstörungen.",
+          right: "Syndrom",
         },
         {
-          left: "F20.0 Paranoide Schizophrenie (Bezeichnung einer klassifizierten Erkrankung).",
-          right: "Ebene 3: Diagnose",
+          left: "Klassifikatorische Einordnung als «F32.1 Mittelgradige depressive Episode» nach Prüfung von Dauer und Ausschlusskriterien.",
+          right: "Diagnose",
         },
       ],
+      options: [
+        "Spezifisches / obligates Symptom",
+        "Unspezifisches / fakultatives Symptom",
+        "Syndrom",
+        "Diagnose",
+        "Komorbidität",
+      ],
       explanation:
-        "Der diagnostische Prozess verläuft über Symptome (spezifisch vs. unspezifisch) → Syndrome → Diagnose als Krankheitsbezeichnung (Skript 2, S. 34–35).",
+        "Skript 2 (S. 34–35) unterscheidet die Stufen Symptom (spezifisch/obligat vs. unspezifisch/fakultativ) → Syndrom (Symptomkomplex) → Diagnose (klassifizierte Erkrankung).",
       searchTerms: ["Ebenen des diagnostischen Prozesses", "Syndrom", "obligate", "fakultative"],
     },
     {
-      id: "lz1-q30",
+      id: "lz1-q45",
       goalId: "lz-1-8",
       unitId: "b1b",
       skriptNum: 2,
@@ -902,131 +1347,189 @@
       pageLabel: "Skript 2 · S. 38 (+ Skript 3 · S. 7)",
       type: "match",
       prompt:
-        "Wie gut eignet sich das AMDP-System für die klassifikatorische Diagnostik nach ICD-10 (Stieglitz et al., 2023; Skript 2, S. 38)? Ordnen Sie die Störungsgruppen korrekt zu.",
+        "Wie stuft Skript 2 (S. 38, nach Stieglitz et al., 2023) die Eignung des AMDP-Systems für die klassifikatorische ICD-10-Diagnostik der folgenden Störungen ein?",
       pairs: [
         {
-          left: "Depressive Episode, Manische Episode, Bipolare affektive Störung",
+          left: "Schizophrenie (F20)",
           right: "Geeignet",
         },
         {
-          left: "Schizophrenie und Zwangsstörung",
+          left: "Depressive und manische Episoden (F30–F33)",
           right: "Geeignet",
         },
         {
-          left: "Angststörungen",
+          left: "Zwangsstörung (F42)",
+          right: "Geeignet",
+        },
+        {
+          left: "Angststörungen (F40–F41) und organische Störungen (F0)",
           right: "Bedingt geeignet",
         },
         {
-          left: "Organische Störungen",
-          right: "Bedingt geeignet",
-        },
-        {
-          left: "Persönlichkeitsstörungen und Störungen durch psychotrope Substanzen",
+          left: "Persönlichkeitsstörungen (F60) und Störungen durch psychotrope Substanzen (F1)",
           right: "Ungeeignet",
         },
       ],
+      options: [
+        "Geeignet",
+        "Bedingt geeignet",
+        "Ungeeignet",
+      ],
       explanation:
-        "Gemäss Skript 2, S. 38 (Stieglitz et al., 2023, S. 72) ist AMDP geeignet für affektive Störungen, Schizophrenie und Zwangsstörung; bedingt geeignet für Angst- und organische Störungen; ungeeignet für Persönlichkeitsstörungen und Substanzstörungen.",
+        "Exakte Eignungstabelle nach Stieglitz et al. (2023, Skript 2 S. 38): Geeignet für affektive Störungen, Schizophrenie und Zwangsstörung; bedingt geeignet für Angst- und organische Störungen; ungeeignet für Persönlichkeits- und Substanzstörungen.",
       searchTerms: ["AMDP-System", "geeignet", "bedingt geeignet", "ungeeignet"],
     },
     {
-      id: "lz1-q31",
+      id: "lz1-q46",
+      goalId: "lz-1-8",
+      unitId: "b1b",
+      skriptNum: 2,
+      pageStart: 38,
+      pageLabel: "Skript 2 · S. 37–38",
+      type: "single",
+      prompt:
+        "Warum wird das AMDP-System im Skript (S. 38) für die klassifikatorische Diagnostik von Persönlichkeitsstörungen und Substanzstörungen als «ungeeignet» eingestuft?",
+      options: [
+        "Weil Betroffene dieser beiden Gruppen grundsätzlich keine Krankheitseinsicht haben und daher nicht exploriert werden können.",
+        "Weil AMDP akute Querschnittssymptome erfasst, diese Störungen aber überdauernde Muster und Konsumverläufe verlangen.",
+        "Weil im AMDP-System keinerlei Begriffe für Affektivität, Antrieb oder Impulsivität enthalten sind.",
+        "Weil Persönlichkeits- und Substanzstörungen in der ICD-10 nicht zum Kapitel F der psychischen Störungen zählen.",
+        "Weil das AMDP-System ausschliesslich bei stationär behandelten Patient:innen angewendet werden darf.",
+      ],
+      answer: 1,
+      explanation:
+        "AMDP beschreibt den aktuellen psychischen Querschnitt (Skript 2, S. 29 & 38). Persönlichkeitsstörungen (langfristige, durchgängige Verhaltens- und Beziehungsmuster seit Jugend) und Substanzstörungen (Konsummuster, Toleranz, Entzug, Kontrollverlust) lassen sich darüber nicht klassifikatorisch abbilden.",
+      searchTerms: ["AMDP-System", "Persönlichkeitsstörungen", "ungeeignet", "querschnittlich"],
+    },
+    {
+      id: "lz1-q47",
+      goalId: "lz-1-8",
+      unitId: "b1b",
+      skriptNum: 2,
+      pageStart: 34,
+      pageLabel: "Skript 2 · S. 34–38",
+      type: "kprim",
+      prompt:
+        "Beurteilen Sie folgende Aussagen zum Verhältnis von Symptom, Syndrom, Befund und Diagnose (Skript 2, S. 34–38):",
+      statements: [
+        {
+          text: "Dasselbe Syndrom (z. B. ein depressives Syndrom) kann bei unterschiedlichen Diagnosen auftreten (z. B. unipolare Depression, bipolare Störung oder organische Störung).",
+          correct: true,
+          reason: "Korrekt (Skript 2, S. 34–37): Ein Syndrom ist diagnostisch noch nicht eindeutig; erst Verlauf, Kontext und Ausschlusskriterien bestimmen die Diagnose.",
+        },
+        {
+          text: "Unspezifische (fakultative) Symptome wie Schlafstörungen oder Grübeln sind klinisch wertlos und werden im Befund weggelassen.",
+          correct: false,
+          reason: "Falsch (Skript 2, S. 35): Unspezifische Symptome liefern wichtige Hinweise auf Schweregrad, Belastung und Verlauf — sie reichen nur allein nicht für eine spezifische Diagnose.",
+        },
+        {
+          text: "Für die Diagnostik von Angststörungen und organischen Störungen gilt das AMDP-System als «bedingt geeignet».",
+          correct: true,
+          reason: "Korrekt (Skript 2, S. 38): Beide Gruppen stehen in der mittleren Spalte «bedingt geeignet».",
+        },
+        {
+          text: "Ein psychopathologischer Befund verfolgt eine deskriptive Logik und verzichtet bewusst auf ätiologische Ursachenzuschreibungen.",
+          correct: true,
+          reason: "Korrekt (Skript 2, S. 29 & 37): Der Befund beschreibt beobachtete und erfragte Phänomene theoriefrei, ohne bereits Ursachen zu deuten.",
+        },
+      ],
+      explanation:
+        "Skript 2 (S. 29, 34–38) trennt deskriptiven Querschnitt (Befund), Symptomkombination (Syndrom) und klassifikatorische Einordnung (Diagnose).",
+      searchTerms: ["Syndrom", "Diagnose", "AMDP", "deskriptiv"],
+    },
+    {
+      id: "lz1-q48",
       goalId: "lz-1-8",
       unitId: "b1b",
       skriptNum: 2,
       pageStart: 35,
-      pageLabel: "Skript 2 · S. 35, 37–38",
-      type: "kprim",
+      pageLabel: "Skript 2 · S. 35",
+      type: "single",
       prompt:
-        "Beurteilen Sie folgende Aussagen zur Rolle spezifischer Symptome und zur AMDP-Eignung für ICD-10-Diagnosen (Skript 2):",
-      statements: [
-        {
-          text: "Schlafstörungen und sozialer Rückzug gelten als unspezifische (fakultative) Symptome, da sie bei zahlreichen psychischen Störungen auftreten.",
-          correct: true,
-          reason: "Korrekt (Skript 2, S. 35): Ebenso wie Grübeln sind sie nicht störungsspezifisch.",
-        },
-        {
-          text: "Das AMDP-System ist für die klassifikatorische ICD-10-Diagnostik von Persönlichkeitsstörungen besonders gut geeignet.",
-          correct: false,
-          reason: "Falsch (Skript 2, S. 38): Persönlichkeitsstörungen (und Störungen durch psychotrope Substanzen) sind mit AMDP explizit als «ungeeignet» eingestuft, da AMDP querschnittlich-symptomatisch erfasst.",
-        },
-        {
-          text: "Für die ICD-10-Diagnostik von Schizophrenie, Zwangsstörung und depressiver Episode gilt das AMDP-System als geeignet.",
-          correct: true,
-          reason: "Korrekt (Skript 2, S. 38): Alle drei stehen in der Spalte «geeignet».",
-        },
-        {
-          text: "Intrusionen (unwillkürliche belastende Erinnerungen) werden im Skript als Beispiel für spezifische bzw. obligate Leitsymptome aufgeführt.",
-          correct: true,
-          reason: "Korrekt (Skript 2, S. 35): Zusammen mit kommentierenden/dialogischen Stimmen und Kontrollverlust beim Essen/Trinken.",
-        },
+        "Welches der folgenden Symptome zählt im diagnostischen Prozess gemäss Skript 2 (S. 35) zu den UNSPEZIFISCHEN (fakultativen) Symptomen statt zu den spezifischen Leitsymptomen?",
+      options: [
+        "Kommentierende oder dialogische akustische Halluzinationen.",
+        "Sich aufdrängende traumatische Intrusionen (Flashbacks).",
+        "Wiederkehrender Kontrollverlust beim Essen oder Substanzkonsum.",
+        "Anhaltendes Grübeln und sozialer Rückzug.",
+        "Gedankenausbreitung und Gedankeneingebung.",
       ],
+      answer: 3,
       explanation:
-        "Die Unterscheidung spezifischer vs. unspezifischer Symptome (S. 35) und die AMDP-Eignungstabelle (S. 38) sind zentrale KP1-Prüfungspunkte aus Block 1B.",
-      searchTerms: ["spezifisch", "unspezifisch", "AMDP", "Persönlichkeitsstörungen"],
+        "Skript 2 (S. 35) nennt Grübeln, sozialen Rückzug und Schlafstörungen als klassische Beispiele für unspezifische (fakultative) Symptome, da sie bei zahlreichen Störungsbildern vorkommen.",
+      searchTerms: ["spezifisch", "unspezifisch", "Grübeln", "sozialer Rückzug"],
     },
 
     // --- LZ 1.9: AMDP-Bereiche, Vorgehen & Befunderhebung (S. 29–32) ---
     {
-      id: "lz1-q32",
+      id: "lz1-q49",
       goalId: "lz-1-9",
       unitId: "b1b",
       skriptNum: 2,
       pageStart: 29,
-      pageLabel: "Skript 2 · S. 29 & 32",
+      pageLabel: "Skript 2 · S. 29–32",
       type: "single",
       prompt:
-        "Welche Charakterisierung beschreibt das Vorgehen beim psychopathologischen Befund nach dem AMDP-System (Skript 2) zutreffend?",
+        "Welche Beschreibung charakterisiert Aufbau und Anwendungslogik des psychischen Befunds nach dem AMDP-System (wie in KP1 gelehrt, Skript 2 S. 29 & 32) zutreffend?",
       options: [
-        "Eine tiefenpsychologische Deutung unbewusster Konflikte entlang der gesamten bisherigen Biographie.",
-        "Eine standardisierte Schweregrad-Skala von 0 bis 10 für alle 200 somatischen und psychischen Symptome.",
-        "Eine retrospektive Familienbefragung ohne Einbezug des gegenwärtigen Erlebens oder Gesprächsverhaltens.",
-        "Eine deskriptive, querschnittliche Beschreibung aktueller Symptome in 12 Bereichen (100 Merkmale).",
-        "Eine rein freie Prosa-Notiz ohne fest definierte Begriffe, die jede Fachperson individuell formuliert.",
+        "Es umfasst 12 psychische Bereiche mit 100 fest definierten Einzelsymptomen und dokumentiert den aktuellen Querschnitt deskriptiv.",
+        "Es umfasst 6 psychische Bereiche mit 50 Symptomen und bewertet vorrangig lebensgeschichtliche Auslösefaktoren.",
+        "Es erhebt ausschliesslich vom Patienten selbst berichtete Symptome, um subjektive Bewertungen durch Untersucher:innen zu vermeiden.",
+        "Es kombiniert psychische und somatische Symptome zu einem Summen-Score, ab dem automatisch eine ICD-10-Diagnose vergeben wird.",
+        "Es erlaubt bewusst freie, alltagssprachliche Formulierungen ohne feste Glossardefinitionen, um Individualität zu wahren.",
       ],
-      answer: 3,
+      answer: 0,
       explanation:
-        "Skript 2 (S. 29 & 32): Der psychopathologische Befund ist deskriptiv und aktuell/querschnittlich, nutzt fest definierte Begriffe und umfasst im psychischen Teil des AMDP-Systems 12 Bereiche mit 100 Einzelsymptomen (in KP1 ohne Somatik & ohne Graduierung).",
-      searchTerms: ["Definition psychopathologischer Befund", "12 Bereiche", "100 Einzelsymptome", "querschnittlich"],
+        "Gemäss Skript 2 (S. 29 & 32) ist der AMDP-Befund deskriptiv, querschnittlich, stützt sich auf präzise definierte Begriffe und gliedert den psychischen Befund in 12 Bereiche mit 100 Einzelsymptomen (in KP1 ohne Somatik-Teil und ohne Graduierung).",
+      searchTerms: ["Definition psychopathologischer Befund", "12 Bereiche", "100 Einzelsymptome"],
     },
     {
-      id: "lz1-q33",
+      id: "lz1-q50",
       goalId: "lz-1-9",
       unitId: "b1b",
       skriptNum: 2,
-      pageStart: 31,
-      pageLabel: "Skript 2 · S. 31–32",
-      type: "kprim",
+      pageStart: 32,
+      pageLabel: "Skript 2 · S. 32",
+      type: "match",
       prompt:
-        "Im Befundbeispiel von Skript 2 (S. 31) zeigt sich der Patient «wach, bewusstseinsklar, allseits orientiert», mit «gut systematisiertem Wahngebäude mit hoher Wahndynamik», «Verlangsamung und Inkohärenz im Denken», «Konzentrationsschwierigkeiten», «ängstlich-besorgter Grundhaltung mit Herabgestimmtheit bei gut erhaltener Schwingungsfähigkeit», ohne eruierbare Sinnestäuschungen/Ich-Störungen und ohne Krankheitseinsicht. Beurteilen Sie folgende Aussagen:",
-      statements: [
+        "Ordnen Sie jedes klinische Patientenphänomen dem zutreffenden AMDP-Bereich (Skript 2, S. 32) zu.",
+      pairs: [
         {
-          text: "Im Bereich Bewusstsein und Orientierung liegt gemäss dem Befundtext kein pathologischer Befund vor.",
-          correct: true,
-          reason: "Korrekt (Skript 2, S. 31): «wach, bewusstseinsklar, allseits orientiert» beschreibt einen unauffälligen Befund in den Bereichen 1 und 2.",
+          left: "Eine Patientin beschreibt, ihr Denken laufe «wie gegen einen zähen Widerstand», obwohl sie äusserlich fliessend spricht.",
+          right: "Formale Denkstörungen",
         },
         {
-          text: "Verlangsamung und Inkohärenz im Denken gehören im AMDP-System zum Bereich der formalen Denkstörungen.",
-          correct: true,
-          reason: "Korrekt (Skript 2, S. 31–32): «Formal fallen eine deutliche Verlangsamung und Inkohärenz im Denken auf» (Bereich 4).",
+          left: "Ein Patient ist unkorrigierbar überzeugt, dass sein Nachbar über die Heizungsrohre geheime Botschaften sendet.",
+          right: "Wahn",
         },
         {
-          text: "Der Befund belegt ausgeprägte akustische Halluzinationen und psychotische Ich-Störungen.",
-          correct: false,
-          reason: "Falsch (Skript 2, S. 31): Im Text heisst es ausdrücklich, dass Sinnestäuschungen oder psychotische Ich-Störungen im Gespräch «nicht eruierbar» sind.",
+          left: "Ein Patient hört im leeren Zimmer deutlich zwei Stimmen, die sein Verhalten laufend kommentieren.",
+          right: "Sinnestäuschungen",
         },
         {
-          text: "Fehlende Krankheitseinsicht wird im AMDP-System dem Bereich 12 («Andere Störungen») zugeordnet.",
-          correct: true,
-          reason: "Korrekt (Skript 2, S. 31–32): Mangel an Krankheitseinsicht zählt zu den «Anderen Störungen» (Bereich 12).",
+          left: "Eine Patientin erlebt ihre eigenen Gedanken plötzlich als von fremder Hand in ihren Kopf eingesetzt.",
+          right: "Ich-Störungen",
+        },
+        {
+          left: "Ein Patient zeigt im gesamten Gespräch kaum mimische Regung und berichtet über tiefes Gefühl der Gefühllosigkeit.",
+          right: "Affektstörungen",
         },
       ],
+      options: [
+        "Aufmerksamkeits- und Gedächtnisstörungen",
+        "Formale Denkstörungen",
+        "Befürchtungen und Zwänge",
+        "Wahn",
+        "Sinnestäuschungen",
+        "Ich-Störungen",
+        "Affektstörungen",
+      ],
       explanation:
-        "Das Original-Befundbeispiel auf Skript 2 (S. 31) veranschaulicht, wie sowohl pathologische als auch unauffällige (negative) Befunde systematisch entlang der 12 AMDP-Bereiche (S. 32) dokumentiert werden.",
-      searchTerms: ["Beispiel Psychopathologischer Befund", "Wahndynamik", "Inkohärenz", "Krankheitseinsicht"],
+        "Denkhemmung (subjektiv «wie gegen Widerstand») = Formale Denkstörungen (Bereich 4); unkorrigierbare Fehlüberzeugung = Wahn (6); Wahrnehmung ohne äusseren Reiz = Sinnestäuschungen (7); Gedankeneingebung = Ich-Störungen (8); Affektarmut/Gefühl der Gefühllosigkeit = Affektstörungen (9).",
+      searchTerms: ["12 Bereiche", "Formale Denkstörungen", "Ich-Störungen", "Sinnestäuschungen"],
     },
     {
-      id: "lz1-q34",
+      id: "lz1-q51",
       goalId: "lz-1-9",
       unitId: "b1b",
       skriptNum: 2,
@@ -1034,32 +1537,120 @@
       pageLabel: "Skript 2 · S. 31–32",
       type: "match",
       prompt:
-        "Ordnen Sie jeden Befundabschnitt aus dem Beispiel in Skript 2 (S. 31) dem zutreffenden AMDP-Bereich (S. 32) zu.",
+        "Ordnen Sie auch diese häufig verwechselten Phänomene dem jeweils korrekten AMDP-Bereich (Skript 2, S. 32) zu.",
       pairs: [
         {
-          left: "Konzentrationsschwierigkeiten und beeinträchtigte Auffassung bei unauffälliger Merkfähigkeit.",
-          right: "3. Aufmerksamkeits- und Gedächtnisstörungen",
+          left: "Ein Patient weiss nicht mehr, welches Jahr wir haben und in welchem Spital er sich gerade befindet.",
+          right: "Orientierungsstörungen",
         },
         {
-          left: "Deutliche Verlangsamung und Inkohärenz im Gedankengang.",
-          right: "4. Formale Denkstörungen",
+          left: "Eine Patientin muss gegen ihren Willen wiederholt kontrollieren, ob der Herd aus ist, obwohl sie dies selbst als unsinnig erkennt.",
+          right: "Befürchtungen und Zwänge",
         },
         {
-          left: "Gut systematisiertes Wahngebäude mit hoher Wahndynamik, Beziehungs- und Verfolgungsideen.",
-          right: "6. Wahn",
+          left: "Ein Patient berichtet, jede noch so kleine Handlung koste enorme innere Überwindung und Energie.",
+          right: "Antriebs- und psychomotorische Störungen",
         },
         {
-          left: "Ängstlich-besorgte Grundhaltung mit deutlicher Herabgestimmtheit bei erhaltener Schwingungsfähigkeit.",
-          right: "9. Affektstörungen",
+          left: "Eine Patientin äussert konkrete Lebensüberdrussgedanken und verweigert gleichzeitig jegliche Behandlungseinsicht.",
+          right: "Andere Störungen",
         },
         {
-          left: "Fehlende Krankheitseinsicht bei glaubhafter Distanzierung von fremd-/selbstaggressiven Tendenzen.",
-          right: "12. Andere Störungen",
+          left: "Ein Patient fühlt sich morgens wie gelähmt und deutlich niedergeschlagener als am späten Abend.",
+          right: "Circadiane Besonderheiten",
+        },
+      ],
+      options: [
+        "Bewusstseinsstörungen",
+        "Orientierungsstörungen",
+        "Befürchtungen und Zwänge",
+        "Antriebs- und psychomotorische Störungen",
+        "Circadiane Besonderheiten",
+        "Andere Störungen",
+      ],
+      explanation:
+        "Zeit-/Ortsdesorientierung = Bereich 2; Kontrollzwang = Bereich 5; Antriebshemmung = Bereich 10; Morgentief = Bereich 11 (Circadiane Besonderheiten); Suizidalität & Mangel an Krankheitseinsicht = Bereich 12 (Andere Störungen).",
+      searchTerms: ["Orientierungsstörungen", "Befürchtungen und Zwänge", "Circadiane Besonderheiten", "Andere Störungen"],
+    },
+    {
+      id: "lz1-q52",
+      goalId: "lz-1-9",
+      unitId: "b1b",
+      skriptNum: 2,
+      pageStart: 32,
+      pageLabel: "Skript 2 · S. 31–32",
+      type: "single",
+      prompt:
+        "Ein Patient spricht im Erstgespräch extrem langsam, macht lange Pausen und braucht lange für Antworten. Auf Nachfrage verneint er jedoch, dass ihm das Denken innerlich schwerfalle. Welches AMDP-Symptom liegt vor?",
+      options: [
+        "Gehemmtes Denken (weil das Denken subjektiv wie gegen einen inneren Widerstand erlebt wird).",
+        "Verlangsamtes Denken (weil der verzögerte Ablauf beobachtbar ist, ohne subjektives Bremserleben).",
+        "Grübeln (weil der Patient gedanklich beharrlich an unangenehmen Alltagsthemen hängenbleibt).",
+        "Gedankenabreissen (weil der Gedankengang plötzlich und ohne erkennbaren Anlass vollständig abbricht).",
+        "Antriebshemmung (weil der Bereich der formalen Denkstörungen nur inhaltliche Sprachfehler erfasst).",
+      ],
+      answer: 1,
+      explanation:
+        "Eine klassische AMDP-Differenzierung (Skript 2, S. 31–32): «Verlangsamt» ist ein objektiver Beobachtungsbefund (Fremdbeurteilung des verzögerten Ablaufs), während «Gehemmt» das subjektiv berichtete Erleben beschreibt, wie gegen einen Widerstand zu denken.",
+      searchTerms: ["Formale Denkstörungen", "Verlangsamung", "Gehemmt", "AMDP"],
+    },
+    {
+      id: "lz1-q53",
+      goalId: "lz-1-9",
+      unitId: "b1b",
+      skriptNum: 2,
+      pageStart: 31,
+      pageLabel: "Skript 2 · S. 31–32",
+      type: "kprim",
+      prompt:
+        "Beurteilen Sie folgende Aussagen zur Zuordnung und Abgrenzung von AMDP-Symptomen (Skript 2, S. 31–32):",
+      statements: [
+        {
+          text: "Grübeln (kreisende, unangenehme Gedanken) gehört im AMDP-System zu den formalen Denkstörungen und nicht zu «Befürchtungen und Zwängen».",
+          correct: true,
+          reason: "Korrekt (Skript 2, S. 32): Grübeln wird im AMDP-System im Bereich 4 (Formale Denkstörungen) erfasst, Zwangsgedanken im Bereich 5.",
+        },
+        {
+          text: "Depersonalisation und Derealisation werden im AMDP-System dem Bereich der Ich-Störungen (Bereich 8) und nicht den Sinnestäuschungen zugeordnet.",
+          correct: true,
+          reason: "Korrekt (Skript 2, S. 32): Beide Phänomene betreffen das Erleben des eigenen Selbst bzw. der Umweltrealität und stehen unter den Ich-Störungen (Bereich 8).",
+        },
+        {
+          text: "Suizidalität, Selbstbeschädigung und Mangel an Krankheitseinsicht fallen gemeinsam in den AMDP-Bereich 12 («Andere Störungen»).",
+          correct: true,
+          reason: "Korrekt (Skript 2, S. 31–32): Genau diese klinisch zentralen Merkmale sind im 12. Bereich gebündelt.",
+        },
+        {
+          text: "Unauffällige Bereiche (z. B. «wach, bewusstseinsklar, allseits orientiert») werden in einem vollständigen psychopathologischen Befund explizit mitdokumentiert.",
+          correct: true,
+          reason: "Korrekt (Skript 2, S. 31): Das Originalbeispiel im Skript zeigt, dass negative Befunde systematisch festgehalten werden.",
         },
       ],
       explanation:
-        "Jeder Abschnitt des strukturierten Befunds (S. 31) entspricht einer der 12 AMDP-Kategorien auf S. 32.",
-      searchTerms: ["12 Bereiche", "Formale Denkstörungen", "Affektstörungen", "Andere Störungen"],
+        "Die saubere Zuordnung von Grenzbegriffen (Grübeln = formal, Depersonalisation = Ich-Störung, Suizidalität/Einsicht = Andere Störungen) sowie negative Befunde sind Kernkompetenzen von LZ 1.9.",
+      searchTerms: ["12 Bereiche", "Formale Denkstörungen", "Ich-Störungen", "Andere Störungen"],
+    },
+    {
+      id: "lz1-q54",
+      goalId: "lz-1-9",
+      unitId: "b1b",
+      skriptNum: 2,
+      pageStart: 32,
+      pageLabel: "Skript 2 · S. 31–32",
+      type: "single",
+      prompt:
+        "Worin besteht der entscheidende Unterschied zwischen «Affektarm» und «Affektstarr» im AMDP-Bereich Affektstörungen?",
+      options: [
+        "Affektarm meint reduzierte Gefühlsvielfalt; affektstarr meint fehlende Schwingungsfähigkeit bei Verharren in einer Stimmung.",
+        "Affektarm tritt ausschliesslich bei Depressionen auf; affektstarr kommt ausschliesslich bei der paranoiden Schizophrenie vor.",
+        "Affektarm ist ein rein subjektives Erleben des Patienten; affektstarr bezeichnet den schnellen Wechsel von Weinen zu Lachen.",
+        "Affektarm meint mangelnden Antrieb zur Alltagsbewältigung; affektstarr meint eine motorische Bewegungslosigkeit (Stupor).",
+        "Affektarm bedeutet, dass Gefühle nicht zur Situation passen (Parathymie); affektstarr bedeutet übermässige Gereiztheit.",
+      ],
+      answer: 0,
+      explanation:
+        "Im AMDP-Bereich 9 (Affektstörungen, Skript 2 S. 31–32) meint «affektarm» eine Verminderung der Anzahl und Tiefe gezeigter Affekte, während «affektstarr» die fehlende affektive Modulations-/Schwingungsfähigkeit trotz äusserer Anregung bezeichnet (z. B. im Befundbeispiel S. 31: «bei gut erhaltener Schwingungsfähigkeit» = nicht affektstarr).",
+      searchTerms: ["Affektstörungen", "Schwingungsfähigkeit", "Affektarm", "AMDP"],
     },
   ];
 })();
