@@ -27,6 +27,7 @@ import { MODULES, MODULE_MAP } from '../data/modules';
 import { useSourceViewer } from '../context/SourceViewerContext';
 import { ModuleSourcesPanel } from './ModuleSourcesPanel';
 import {
+  findMatchingScriptSource,
   getPageRotation,
   getSourceRecord,
   normalizeForSearch,
@@ -35,6 +36,7 @@ import {
   setPageRotation,
   sortSourcesByPriority,
   type LocalSourceMeta,
+  type SourcePageTarget,
   type SourceRotation,
   type SourceSearchHit,
 } from '../utils/pdfSourceStore';
@@ -189,6 +191,7 @@ export function SourceViewerPopup() {
     lookupTerms,
     lookupTitle,
     lookupSourceId,
+    lookupPageTarget,
     lookupNonce,
     sourcesByModule,
     setActiveView,
@@ -211,6 +214,11 @@ export function SourceViewerPopup() {
   const [selectedHitIdx, setSelectedHitIdx] = useState(0);
   const [activeSourceId, setActiveSourceId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [pinnedTarget, setPinnedTarget] = useState<{
+    nonce: number;
+    target: SourcePageTarget;
+  } | null>(null);
+  const appliedPinNonceRef = useRef<number | null>(null);
   const [zoom, setZoom] = useState(1.0);
   const [pageRotation, setPageRotationState] = useState<SourceRotation>(0);
   const [showHitsDrawer, setShowHitsDrawer] = useState(false);
@@ -302,6 +310,8 @@ export function SourceViewerPopup() {
     if (!isOpen) return;
 
     if (lookupSourceId) {
+      setPinnedTarget(null);
+      appliedPinNonceRef.current = null;
       setAvailableTerms([]);
       setSelectedTerms([]);
       setSearchInput('');
@@ -334,6 +344,24 @@ export function SourceViewerPopup() {
     setAvailableTerms(deduped);
     setSelectedHitIdx(0);
 
+    const hasExplicitPageTarget = Boolean(
+      lookupPageTarget &&
+        (lookupPageTarget.pageStart || lookupPageTarget.skriptNum || lookupPageTarget.fileHint),
+    );
+
+    if (hasExplicitPageTarget && lookupPageTarget) {
+      // Pin exact cited Skript PDF & slide page (while keeping keywords active for on-page highlighting)
+      setPinnedTarget({ nonce: lookupNonce, target: lookupPageTarget });
+      appliedPinNonceRef.current = null;
+      setSelectedTerms(deduped.slice(0, 4));
+      setSearchInput('');
+      setActiveQuery('');
+      return;
+    }
+
+    setPinnedTarget(null);
+    appliedPinNonceRef.current = null;
+
     if (deduped.length === 0) {
       setSelectedTerms([]);
       setSearchInput(lookupQuery);
@@ -349,7 +377,7 @@ export function SourceViewerPopup() {
       setSearchInput('');
       setActiveQuery('');
     }
-  }, [lookupNonce, lookupQuery, lookupTerms, lookupSourceId, isOpen]);
+  }, [lookupNonce, lookupQuery, lookupTerms, lookupSourceId, lookupPageTarget, isOpen]);
 
   const hasActiveSearchCriteria = Boolean(activeQuery.trim() || selectedTerms.length > 0);
 
@@ -369,6 +397,33 @@ export function SourceViewerPopup() {
         return;
       }
     }
+
+    // Priority 1: Direct cited Skript + exact slide page (e.g. "Skript 1 · S. 66–68")
+    if (pinnedTarget) {
+      if (appliedPinNonceRef.current === pinnedTarget.nonce) {
+        return;
+      }
+      const matchedSource = findMatchingScriptSource(
+        moduleSources,
+        pinnedTarget.target,
+        selectedTerms,
+      );
+      if (matchedSource) {
+        const exactPage = Math.max(
+          1,
+          Math.min(pinnedTarget.target.pageStart ?? 1, matchedSource.pageCount),
+        );
+        appliedPinNonceRef.current = pinnedTarget.nonce;
+        setActiveSourceId(matchedSource.id);
+        setCurrentPage(exactPage);
+        const matchingHitIdx = searchHits.findIndex(
+          (h) => h.sourceId === matchedSource.id && h.pageNumber === exactPage,
+        );
+        setSelectedHitIdx(matchingHitIdx >= 0 ? matchingHitIdx : 0);
+        return;
+      }
+    }
+
     if (searchHits.length > 0 && hasActiveSearchCriteria) {
       const best = searchHits[0];
       setSelectedHitIdx(0);
@@ -385,7 +440,7 @@ export function SourceViewerPopup() {
       setCurrentPage(1);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchHits, activeModuleId, activeView, isOpen, hasActiveSearchCriteria]);
+  }, [searchHits, activeModuleId, activeView, isOpen, hasActiveSearchCriteria, pinnedTarget, moduleSources]);
 
   const activeSourceMeta = useMemo(
     () => moduleSources.find((s) => s.id === activeSourceId) ?? moduleSources[0] ?? null,
@@ -849,6 +904,8 @@ export function SourceViewerPopup() {
   const jumpToHit = (index: number) => {
     const hit = searchHits[index];
     if (!hit) return;
+    setPinnedTarget(null);
+    appliedPinNonceRef.current = null;
     setSelectedHitIdx(index);
     setActiveSourceId(hit.sourceId);
     setCurrentPage(hit.pageNumber);
@@ -856,12 +913,16 @@ export function SourceViewerPopup() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setPinnedTarget(null);
+    appliedPinNonceRef.current = null;
     const cleaned = searchInput.trim();
     setActiveQuery(cleaned);
     setSelectedHitIdx(0);
   };
 
   const toggleTerm = (term: string) => {
+    setPinnedTarget(null);
+    appliedPinNonceRef.current = null;
     setSelectedTerms((prev) => {
       const exists = prev.includes(term);
       return exists ? prev.filter((t) => t !== term) : [...prev, term];
@@ -870,11 +931,15 @@ export function SourceViewerPopup() {
   };
 
   const selectAllTerms = () => {
+    setPinnedTarget(null);
+    appliedPinNonceRef.current = null;
     setSelectedTerms(availableTerms);
     setSelectedHitIdx(0);
   };
 
   const clearSelectedTerms = () => {
+    setPinnedTarget(null);
+    appliedPinNonceRef.current = null;
     setSelectedTerms([]);
     setSelectedHitIdx(0);
   };

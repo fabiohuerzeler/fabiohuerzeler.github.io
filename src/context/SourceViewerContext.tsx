@@ -6,6 +6,7 @@ import {
   classifySourceOrigin,
   deleteSourceRecord,
   expandIncomingSourceFiles,
+  findMatchingScriptSource,
   indexUploadedFile,
   listAllSourcesMeta,
   updateSourceKeywordsRecord,
@@ -13,6 +14,7 @@ import {
   type IncomingSourceFile,
   type LocalSourceMeta,
   type SourceOriginType,
+  type SourcePageTarget,
 } from '../utils/pdfSourceStore';
 
 const ADMIN_EMAIL = 'fabio.huerzeler@gmail.com';
@@ -22,6 +24,7 @@ export interface SourceLookupRequest {
   query: string;
   terms: string[];
   title?: string;
+  pageTarget?: SourcePageTarget | null;
 }
 
 export interface IndexingProgress {
@@ -46,6 +49,7 @@ interface SourceViewerContextValue {
   lookupTerms: string[];
   lookupTitle: string;
   lookupSourceId: string | null;
+  lookupPageTarget: SourcePageTarget | null;
   lookupNonce: number;
   pendingOverviewSources: PendingOverviewSources | null;
   sourcesByModule: Record<string, LocalSourceMeta[]>;
@@ -88,6 +92,7 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
   const [lookupTerms, setLookupTerms] = useState<string[]>([]);
   const [lookupTitle, setLookupTitle] = useState('');
   const [lookupSourceId, setLookupSourceId] = useState<string | null>(null);
+  const [lookupPageTarget, setLookupPageTarget] = useState<SourcePageTarget | null>(null);
   const [lookupNonce, setLookupNonce] = useState(0);
   const [pendingOverviewSources, setPendingOverviewSources] =
     useState<PendingOverviewSources | null>(null);
@@ -103,6 +108,10 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
   );
 
   const [sourcesByModule, setSourcesByModule] = useState<Record<string, LocalSourceMeta[]>>({});
+  const sourcesByModuleRef = useRef<Record<string, LocalSourceMeta[]>>({});
+  useEffect(() => {
+    sourcesByModuleRef.current = sourcesByModule;
+  }, [sourcesByModule]);
   const [isLoadingStore, setIsLoadingStore] = useState(true);
   const [indexing, setIndexing] = useState<IndexingProgress | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -250,11 +259,35 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
   const openSourceLookup = useCallback((req: SourceLookupRequest) => {
     setUploadError(null);
     setUploadNote(null);
-    setActiveModuleId(req.moduleId);
+
+    let resolvedModuleId: ModuleId = req.moduleId;
+    if (req.pageTarget) {
+      const store = sourcesByModuleRef.current;
+      const currentSources = store[req.moduleId] ?? [];
+      if (!findMatchingScriptSource(currentSources, req.pageTarget, req.terms)) {
+        const sibling: ModuleId | null =
+          req.moduleId === 'amdpdle' ? 'icddle' : req.moduleId === 'icddle' ? 'amdpdle' : null;
+        const candidates: ModuleId[] = [
+          ...(sibling ? [sibling] : []),
+          ...(Object.keys(store) as ModuleId[]).filter(
+            (m) => m !== req.moduleId && m !== sibling,
+          ),
+        ];
+        for (const candMod of candidates) {
+          if (findMatchingScriptSource(store[candMod] ?? [], req.pageTarget, req.terms)) {
+            resolvedModuleId = candMod;
+            break;
+          }
+        }
+      }
+    }
+
+    setActiveModuleId(resolvedModuleId);
     setLookupQuery(req.query.trim());
     setLookupTerms(req.terms.filter(Boolean));
     setLookupTitle(req.title?.trim() || '');
     setLookupSourceId(null);
+    setLookupPageTarget(req.pageTarget ?? null);
     setLookupNonce((n) => n + 1);
     setActiveView('viewer');
     setIsOpen(true);
@@ -268,6 +301,7 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
     setLookupTerms([]);
     setLookupTitle('');
     setLookupSourceId(sourceId);
+    setLookupPageTarget(null);
     setLookupNonce((n) => n + 1);
     setActiveView('viewer');
     setIsOpen(true);
@@ -474,6 +508,7 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       lookupTerms,
       lookupTitle,
       lookupSourceId,
+      lookupPageTarget,
       lookupNonce,
       pendingOverviewSources,
       sourcesByModule,
@@ -509,6 +544,7 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       lookupTerms,
       lookupTitle,
       lookupSourceId,
+      lookupPageTarget,
       lookupNonce,
       pendingOverviewSources,
       sourcesByModule,

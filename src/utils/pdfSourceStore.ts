@@ -856,6 +856,167 @@ export function sortSourcesByPriority(sources: LocalSourceMeta[]): LocalSourceMe
   });
 }
 
+export interface SourcePageTarget {
+  skriptNum?: number | null;
+  pageStart?: number | null;
+  pageEnd?: number | null;
+  fileHint?: string | null;
+  expectedPageCount?: number | null;
+}
+
+function normalizeFileStem(raw: string): string {
+  return normalizeForSearch(raw.replace(/\.[^.]+$/, ''))
+    .replace(/[^a-z0-9äöü]+/g, ' ')
+    .trim();
+}
+
+/**
+ * Resolves the exact uploaded PDF corresponding to a specific course script (e.g. Skript 1 / KP1_Vorlesungstermin1_Voll.pdf)
+ * so "Originalfolie" / "Im Skript nachschlagen" jumps directly to the exact cited slide page.
+ */
+export function findMatchingScriptSource(
+  sources: LocalSourceMeta[],
+  target: SourcePageTarget | null | undefined,
+  hintTerms: string[] = [],
+): LocalSourceMeta | null {
+  if (!sources.length || !target) return null;
+  const pdfSources = sources.filter((s) => s.mimeType.includes('pdf'));
+  const pool = pdfSources.length ? pdfSources : sources;
+
+  const targetNum =
+    typeof target.skriptNum === 'number' && Number.isFinite(target.skriptNum) && target.skriptNum > 0
+      ? Math.floor(target.skriptNum)
+      : null;
+  const targetPage =
+    typeof target.pageStart === 'number' && Number.isFinite(target.pageStart) && target.pageStart > 0
+      ? Math.floor(target.pageStart)
+      : null;
+  const expectedPages =
+    typeof target.expectedPageCount === 'number' &&
+    Number.isFinite(target.expectedPageCount) &&
+    target.expectedPageCount > 0
+      ? Math.floor(target.expectedPageCount)
+      : null;
+  const hintStem = target.fileHint ? normalizeFileStem(target.fileHint) : '';
+  const hintCompact = hintStem.replace(/\s+/g, '');
+
+  const normTerms = hintTerms
+    .map((t) => normalizeForSearch(t))
+    .filter((t) => t.length >= 4)
+    .slice(0, 6);
+
+  let best: LocalSourceMeta | null = null;
+  let bestScore = 0;
+
+  for (const src of pool) {
+    let score = 0;
+    const stem = normalizeFileStem(src.name);
+    const compact = stem.replace(/\s+/g, '');
+    const metaCombined = `${stem} ${normalizeForSearch(src.keywords || '')}`.trim();
+    const frontMatter = normalizeForSearch((src.pagesText || []).slice(0, 3).join(' '));
+
+    // 1. Exact or near-exact filename match against known script fileHint
+    if (hintCompact && compact) {
+      if (compact === hintCompact) {
+        score += 240;
+      } else if (compact.includes(hintCompact) || hintCompact.includes(compact)) {
+        score += 185;
+      }
+    }
+
+    // 2. Explicit script / Vorlesungstermin / Termin / VL number detection
+    if (targetNum !== null) {
+      const explicitNumMatches = Array.from(
+        metaCombined.matchAll(
+          /\b(?:kp\s*1[\s_-]*)?(?:vorlesungstermin|vorlesung|termin|skript|script|vl|teil|einheit|woche)[\s._-]*0?(\d{1,2})\b/gi,
+        ),
+      ).map((m) => Number(m[1]));
+
+      // Also catch compact tokens like "vorlesungstermin1", "skript1", "vl1"
+      const compactNumMatches = Array.from(
+        compact.matchAll(/(?:vorlesungstermin|vorlesung|termin|skript|script|vl|teil)0?(\d{1,2})(?!\d)/gi),
+      ).map((m) => Number(m[1]));
+
+      const allNamedNums = Array.from(new Set([...explicitNumMatches, ...compactNumMatches]));
+      if (allNamedNums.length > 0) {
+        if (allNamedNums.includes(targetNum)) {
+          score += 165;
+        } else {
+          // Explicitly names a different script number -> disqualify strongly
+          score -= 500;
+        }
+      } else {
+        // Fallback: leading index like "01_Grundlagen.pdf" or "1 - Einführung.pdf"
+        const leadMatch = src.name.trim().match(/^0?(\d{1,2})(?:[\s._-]|$)/);
+        if (leadMatch) {
+          const leadNum = Number(leadMatch[1]);
+          if (leadNum === targetNum) {
+            score += 75;
+          } else if (leadNum >= 1 && leadNum <= 12) {
+            score -= 220;
+          }
+        }
+      }
+
+      // Check front-matter slides (pages 1–3) for explicit Vorlesungstermin / Termin / Skript number
+      if (frontMatter) {
+        const frontMatches = Array.from(
+          frontMatter.matchAll(
+            /\b(?:vorlesungstermin|termin|skript|vorlesung|teil)\s*0?(\d{1,2})\b/gi,
+          ),
+        ).map((m) => Number(m[1]));
+        if (frontMatches.includes(targetNum)) {
+          score += 80;
+        } else if (frontMatches.length > 0 && score <= 0) {
+          score -= 120;
+        }
+      }
+    }
+
+    // 3. Page count consistency check
+    if (expectedPages !== null && src.pageCount > 0) {
+      const diff = Math.abs(src.pageCount - expectedPages);
+      if (diff === 0) score += 45;
+      else if (diff <= 2) score += 20;
+    }
+
+    if (targetPage !== null && src.pageCount > 0) {
+      if (src.pageCount < targetPage) {
+        score -= 140;
+      } else {
+        score += 10;
+      }
+    }
+
+    // 4. Tie-breaker: check whether the target page (or ±2 neighbor pages) actually contains our topic terms
+    if (score > 0 && targetPage !== null && src.pagesText.length > 0 && normTerms.length > 0) {
+      const idx = Math.min(src.pagesText.length - 1, Math.max(0, targetPage - 1));
+      const windowText = normalizeForSearch(
+        src.pagesText.slice(Math.max(0, idx - 1), Math.min(src.pagesText.length, idx + 3)).join(' '),
+      );
+      let termHits = 0;
+      for (const t of normTerms) {
+        if (windowText.includes(t)) termHits += 1;
+      }
+      if (termHits > 0) {
+        score += Math.min(35, termHits * 12);
+      }
+    }
+
+    // 5. Subtle preference for course scripts over textbooks
+    if (score > 0 && classifySourceOrigin(src) === 'skript') {
+      score += 8;
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = src;
+    }
+  }
+
+  return bestScore > 0 ? best : null;
+}
+
 export function searchModuleSources(
   sources: LocalSourceMeta[],
   query: string,

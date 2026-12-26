@@ -592,11 +592,44 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
           preferred && getModuleSourceCount(moduleId) === 0 && getModuleSourceCount(preferred) > 0
             ? preferred
             : moduleId;
+
+        const targetSkriptNum =
+          typeof data.targetSkriptNum === 'number' && Number.isFinite(data.targetSkriptNum) && data.targetSkriptNum > 0
+            ? Math.floor(data.targetSkriptNum)
+            : null;
+        const targetPage =
+          typeof data.targetPage === 'number' && Number.isFinite(data.targetPage) && data.targetPage > 0
+            ? Math.floor(data.targetPage)
+            : null;
+        const targetPageEnd =
+          typeof data.targetPageEnd === 'number' && Number.isFinite(data.targetPageEnd) && data.targetPageEnd > 0
+            ? Math.floor(data.targetPageEnd)
+            : null;
+        const targetFileHint =
+          typeof data.targetFileHint === 'string' && data.targetFileHint.trim()
+            ? data.targetFileHint.trim()
+            : null;
+        const targetPageCount =
+          typeof data.targetPageCount === 'number' && Number.isFinite(data.targetPageCount) && data.targetPageCount > 0
+            ? Math.floor(data.targetPageCount)
+            : null;
+        const pageTarget =
+          targetSkriptNum || targetPage || targetFileHint
+            ? {
+                skriptNum: targetSkriptNum,
+                pageStart: targetPage,
+                pageEnd: targetPageEnd,
+                fileHint: targetFileHint,
+                expectedPageCount: targetPageCount,
+              }
+            : null;
+
         openSourceLookup({
           moduleId: targetSourceModule,
           query: typeof data.query === 'string' ? data.query : terms[0] ?? '',
           terms,
           title: typeof data.title === 'string' ? data.title : undefined,
+          pageTarget,
         });
       }
     };
@@ -624,7 +657,7 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
     if (isThisMod && p.item) qs.set('item', p.item);
     if (isThisMod && p.subapp !== null) qs.set('subapp', String(p.subapp));
     if (isThisMod && p.q !== null) qs.set('q', String(p.q));
-    qs.set('v', '77');
+    qs.set('v', '78');
     return `${mod.iframeSrc}?${qs.toString()}`;
   }, [mod.id, mod.iframeSrc, firstModeId, iframeVersion]);
 

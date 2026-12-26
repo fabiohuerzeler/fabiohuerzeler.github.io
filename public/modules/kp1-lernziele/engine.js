@@ -105,17 +105,40 @@
     return "Aufgabe";
   }
 
-  function openOriginalSource(moduleId, question, goal) {
+  function parseDisplayedPageRange(pageLabel, fallbackStart) {
+    var txt = String(pageLabel || "");
+    var m = txt.match(/S\.\s*(\d+)(?:\s*[–-]\s*(\d+))?/i);
+    if (m) {
+      var start = parseInt(m[1], 10);
+      var end = m[2] ? parseInt(m[2], 10) : start;
+      if (start > 0) {
+        return { start: start, end: end >= start ? end : start };
+      }
+    }
+    var fb = typeof fallbackStart === "number" && fallbackStart > 0 ? Math.floor(fallbackStart) : null;
+    return { start: fb, end: fb };
+  }
+
+  function openOriginalSource(moduleId, question, goal, skriptInfo) {
     var terms = [];
     if (question && Array.isArray(question.searchTerms)) {
       terms = question.searchTerms.slice();
     } else if (goal && goal.title) {
       terms = [goal.title];
     }
-    var skriptQuery = question
-      ? "Skript " + question.skriptNum + " " + (terms[0] || "")
-      : goal
-      ? "Skript " + goal.skriptNum + " " + (goal.title || "")
+    var skriptNum = question && question.skriptNum
+      ? question.skriptNum
+      : goal && goal.skriptNum
+      ? goal.skriptNum
+      : skriptInfo && skriptInfo.num
+      ? skriptInfo.num
+      : null;
+    var range = parseDisplayedPageRange(
+      question ? question.pageLabel : goal ? goal.pageLabel : "",
+      question ? question.pageStart : goal ? goal.pageStart : null
+    );
+    var skriptQuery = skriptNum
+      ? "Skript " + skriptNum + " " + (terms[0] || "")
       : "";
     var title = question
       ? question.pageLabel + " · " + (goal ? goal.code : "KP1 Lernziel")
@@ -133,6 +156,11 @@
             query: terms[0] || skriptQuery.trim(),
             terms: terms,
             title: title,
+            targetSkriptNum: skriptNum,
+            targetPage: range.start,
+            targetPageEnd: range.end,
+            targetFileHint: skriptInfo && skriptInfo.file ? skriptInfo.file : null,
+            targetPageCount: skriptInfo && skriptInfo.pages ? skriptInfo.pages : null,
           },
           window.location.origin
         );
@@ -1367,11 +1395,12 @@
       // Question nav & source lookup
       var curQ = session.queue[session.idx];
       var curGoal = curQ ? goalMap[curQ.goalId] : null;
+      var curSkript = curQ ? skriptMap[curQ.skriptNum] : curGoal ? skriptMap[curGoal.skriptNum] : null;
 
       var openSrc = container.querySelector("#kp1lz-open-source");
-      if (openSrc && curQ) openSrc.onclick = function () { openOriginalSource(moduleId, curQ, curGoal); };
+      if (openSrc && curQ) openSrc.onclick = function () { openOriginalSource(moduleId, curQ, curGoal, curSkript); };
       var openSrcFb = container.querySelector("#kp1lz-open-source-fb");
-      if (openSrcFb && curQ) openSrcFb.onclick = function () { openOriginalSource(moduleId, curQ, curGoal); };
+      if (openSrcFb && curQ) openSrcFb.onclick = function () { openOriginalSource(moduleId, curQ, curGoal, curSkript); };
 
       var prevBtn = container.querySelector("#kp1lz-prev");
       if (prevBtn) prevBtn.onclick = function () {
