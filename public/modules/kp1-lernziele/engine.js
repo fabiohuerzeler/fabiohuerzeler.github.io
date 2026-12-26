@@ -840,11 +840,26 @@
         ? 'Nächste Frage →'
         : (nextTarget ? ('Weiter zu ' + esc(nextTarget.codeLabel) + ' →') : 'Auswertung anzeigen →');
 
+      var globalStats = computeStats(questions);
+      var globalSolved = globalStats.mastered + globalStats.partial + globalStats.learning;
+      var globalWrong = globalStats.learning + globalStats.partial;
+      var globalProgressHtml =
+        '<div class="kp1lz-history-inline kp1lz-global-progress" title="Gesamtfortschritt über alle ' + globalStats.total + ' Aufgaben">' +
+          '<span>Gesamt gelöst: <strong>' + globalSolved + ' / ' + globalStats.total + '</strong></span>' +
+          '<span aria-hidden="true">·</span>' +
+          '<span>Noch nie: <strong>' + globalStats.open + '</strong></span>' +
+          '<span aria-hidden="true">·</span>' +
+          '<span class="kp1lz-hist-ok">Richtig: <strong>' + globalStats.mastered + '</strong></span>' +
+          '<span aria-hidden="true">·</span>' +
+          '<span class="kp1lz-hist-err">Falsch: <strong>' + globalWrong + '</strong></span>' +
+        '</div>';
+
       var navHtml =
         '<div class="kp1lz-qnav">' +
           '<div class="kp1lz-qnav-left">' +
             '<button type="button" id="kp1lz-prev" class="kp1lz-btn kp1lz-btn-sm"' + (prevDisabled ? ' disabled' : '') + prevTitle + '>' + prevLabel + '</button>' +
             '<span class="kp1lz-qcounter">Frage ' + (session.idx + 1) + ' / ' + total + '</span>' +
+            globalProgressHtml +
           '</div>' +
           '<div class="kp1lz-qnav-right">' +
             '<button type="button" id="kp1lz-open-source" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-subtle">Im Skript nachschlagen</button>' +

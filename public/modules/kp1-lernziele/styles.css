@@ -615,6 +615,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.kp1lz-global-progress {
+  margin-left: 4px;
+  background: #f8fafc;
+}
+
 /* Kompakte Quellen-, Lernziel- & Historien-Leiste (1 kombinierter Balken) */
 .kp1lz-source-strip {
   display: flex;
