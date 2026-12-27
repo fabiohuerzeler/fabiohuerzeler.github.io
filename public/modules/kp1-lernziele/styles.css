@@ -829,6 +829,43 @@
   white-space: nowrap;
 }
 
+/* Typ N: Mehrfachauswahl (2-Spalten-Raster auf Desktop, kompakt ohne Scrollen) */
+.kp1lz-multi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 10px;
+}
+
+.kp1lz-opt.is-picked {
+  border-color: #0064a6;
+  background: #eff6ff;
+}
+
+.kp1lz-opt.is-picked .kp1lz-opt-key {
+  background: #0064a6;
+  color: #ffffff;
+}
+
+.kp1lz-opt.is-missed {
+  border-color: #059669;
+  border-style: dashed;
+  background: #f0fdf4;
+}
+
+.kp1lz-opt.is-missed .kp1lz-opt-key {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.kp1lz-multi-box {
+  font-size: 0.92rem;
+}
+
+.kp1lz-status-hint.is-warn {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
 /* Kprim (4 Aussagen Richtig/Falsch) */
 .kp1lz-kprim-list {
   display: flex;
@@ -1208,6 +1245,18 @@ html[data-kp1lz-practice="1"] #sec-lernziele {
     scrollbar-color: #cbd5e1 transparent;
   }
 
+  .kp1lz-root.is-practice .kp1lz-multi-grid {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(42px, 1fr);
+    gap: clamp(6px, 0.9vh, 12px) clamp(8px, 1vw, 14px);
+    overflow-y: auto;
+    overflow-x: clip;
+    overscroll-behavior: contain;
+  }
+
   .kp1lz-root.is-practice .kp1lz-opt {
     flex: 1 0 auto;
     min-height: 40px;
@@ -1279,7 +1328,8 @@ html[data-kp1lz-practice="1"] #sec-lernziele {
     padding: 14px 16px;
   }
 
-  .kp1lz-match-row {
+  .kp1lz-match-row,
+  .kp1lz-multi-grid {
     grid-template-columns: 1fr;
   }
 

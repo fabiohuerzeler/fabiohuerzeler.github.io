@@ -241,8 +241,8 @@ export const MODULES: ModuleConfig[] = [
     itemLabel: 'Konzepte',
     totalCases: 12,
     caseLabel: 'Therapie-Fälle',
-    modesCount: 5,
-    highlights: ['81 Konzepte', '12 Fälle & Matrix', 'A-Typ / Kprim'],
+    modesCount: 6,
+    highlights: ['81 Konzepte', '12 Fälle & Matrix', '24 Lernziele · A/Kprim'],
     modes: [
       {
         id: 'tab1',
@@ -291,6 +291,14 @@ export const MODULES: ModuleConfig[] = [
           'MC-Prüfungspool (16 A-Typ + 10 Kprim)',
         ],
       },
+      {
+        id: 'lernziele',
+        emoji: '🎯',
+        label: 'Lernziele',
+        description:
+          'Alle 24 PS1-1 Lernziele über 6 Themenblöcke, 8 Mikroscripts & TAB1–TAB6 nach Dr. Christine Widmer im ZHAW-Format (Typ A+/A-, Kprim & 1:1-Dropdowns) trainieren.',
+        category: 'lernen',
+      },
     ],
   },
   {
@@ -311,8 +319,8 @@ export const MODULES: ModuleConfig[] = [
     itemLabel: 'Konzepte',
     totalCases: 8,
     caseLabel: 'Praxisfälle',
-    modesCount: 5,
-    highlights: ['44 Kernkonzepte', '8 Praxisfälle', 'A+/A-, Typ N & Kprim'],
+    modesCount: 6,
+    highlights: ['44 Kernkonzepte', '20 offizielle Lernziele', 'A+/A-, Typ N & Kprim'],
     modes: [
       {
         id: 'tab1',
@@ -357,6 +365,14 @@ export const MODULES: ModuleConfig[] = [
           '📝 Prüfungsfragen-Pool',
           '🎓 30er-Prüfung & Verlauf',
         ],
+      },
+      {
+        id: 'lernziele',
+        emoji: '🎯',
+        label: 'Lernziele',
+        description:
+          'Alle 20 offiziellen PS1-3 Lernziele über 4 Prüfungsblöcke (inkl. aller 15 Original-Beispielfragen von Dr. Tondorf) mit Typ A+/A-, Typ N (4 aus 8), Kprim und Dropdown-Zuordnung trainieren.',
+        category: 'lernen',
       },
     ],
   },

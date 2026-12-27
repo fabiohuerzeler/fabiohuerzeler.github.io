@@ -5,7 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HUMANdle — Humanistische Psychotherapie &amp; Ansätze (PS1-3 · ZHAW)</title>
   <script src="/modules/psychdle-bridge.js?v=30" data-module="humandle"></script>
+  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=11" />
   <script src="./data.js?v=2"></script>
+  <script src="/modules/ps13-lernziele/catalog.js?v=1"></script>
+  <script src="/modules/ps13-lernziele/questions-block1.js?v=1"></script>
+  <script src="/modules/ps13-lernziele/questions-block2.js?v=1"></script>
+  <script src="/modules/ps13-lernziele/questions-block3.js?v=1"></script>
+  <script src="/modules/ps13-lernziele/questions-block4.js?v=2"></script>
+  <script src="/modules/ps13-lernziele/questions-original.js?v=1"></script>
+  <script src="/modules/ps13-lernziele/engine.js?v=1"></script>
   <style>
     :root {
       color-scheme: light;
@@ -462,7 +470,7 @@
     }
 
     window.switchTab = function (tabId) {
-      const valid = ["tab1", "tab2", "tab3", "tab4", "tab5"];
+      const valid = ["tab1", "tab2", "tab3", "tab4", "tab5", "lernziele"];
       const next = valid.includes(tabId) ? tabId : "tab1";
       if (next === "tab1" && (S.sub.tab1 || "overview") === "overview" && S.tab !== "tab1") {
         xpGuard.resetAll();
@@ -560,7 +568,10 @@
       render();
     }
     window.closeHumandleStudio = closeHumandleStudio;
-    window.zhawOpenDeepItem = function (key) {
+    window.zhawOpenDeepItem = function (key, subapp) {
+      if (S.tab === "lernziele" && typeof window.ps13OpenDeepGoal === "function" && window.ps13OpenDeepGoal(key, subapp)) {
+        return;
+      }
       if (!key) { closeHumandleStudio(); return; }
       const k = String(key).trim();
       const target = (D.items || []).find(it => String(it.id) === k);
@@ -3636,6 +3647,16 @@
           }
         });
       }
+      if (S.tab === "lernziele") {
+        root.dataset.renderedTab = "lernziele";
+        if (window.PS13Lernziele && typeof window.PS13Lernziele.mount === "function") {
+          window.PS13Lernziele.mount(root, { moduleId: "humandle" });
+        } else {
+          root.innerHTML = '<div class="kp1lz-empty"><h3>PS1-3 Lernziele-Trainer wird geladen…</h3></div>';
+        }
+        return;
+      }
+      document.documentElement.removeAttribute("data-kp1lz-practice");
       let html = "";
       if (S.tab === "tab1") html = renderTab1();
       else if (S.tab === "tab2") html = renderTab2();

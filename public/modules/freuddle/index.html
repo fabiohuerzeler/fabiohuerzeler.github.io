@@ -16,6 +16,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PsyDyn Coach – PS1-1 Psychodynamik (Vollversion)</title>
+  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=11" />
+  <script src="/modules/ps11-lernziele/catalog.js?v=1"></script>
+  <script src="/modules/ps11-lernziele/questions-block1.js?v=1"></script>
+  <script src="/modules/ps11-lernziele/questions-block2.js?v=1"></script>
+  <script src="/modules/ps11-lernziele/questions-block3.js?v=2"></script>
+  <script src="/modules/ps11-lernziele/questions-block4.js?v=2"></script>
+  <script src="/modules/ps11-lernziele/questions-block5.js?v=1"></script>
+  <script src="/modules/ps11-lernziele/questions-block6.js?v=1"></script>
+  <script src="/modules/ps11-lernziele/engine.js?v=1"></script>
 <style>
 :root {
   color-scheme: light;
@@ -1475,6 +1484,7 @@ button:disabled {
       <button class="tab-btn" id="nav-tab3" onclick="switchTab('tab3')">Abgrenzungs-Duelle &amp; Freitext</button>
       <button class="tab-btn" id="nav-tab4" onclick="switchTab('tab4')">Fall- &amp; Therapielabor</button>
       <button class="tab-btn" id="nav-tab5" onclick="switchTab('tab5')">Sprint, Wandel &amp; A-Typ/Kprim</button>
+      <button class="tab-btn" id="nav-lernziele" onclick="switchTab('lernziele')">🎯 Lernziele</button>
     </nav>
 
     <!-- ==================== TAB 1 ==================== -->
@@ -1764,6 +1774,11 @@ button:disabled {
           <div id="mc-body"></div>
         </div>
       </div>
+    </div>
+
+    <!-- ==================== TAB 6: PS1-1 LERNZIELE ==================== -->
+    <div id="lernziele" class="hidden">
+      <div id="ps11-lernziele-root"></div>
     </div>
   </section>
 
@@ -2775,16 +2790,28 @@ function openApp(tab, sub) {
   switchTab(tab, sub);
 }
 
+let ps11LernzieleMounted = false;
 function switchTab(tab, sub) {
-  ['tab1', 'tab2', 'tab3', 'tab4', 'tab5'].forEach(t => {
-    document.getElementById(t).classList.toggle('hidden', t !== tab);
-    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  ['tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'lernziele'].forEach(t => {
+    const el = document.getElementById(t);
+    const nav = document.getElementById('nav-' + t);
+    if (el) el.classList.toggle('hidden', t !== tab);
+    if (nav) nav.classList.toggle('active', t === tab);
   });
   if (tab === 'tab1') switchSub('tab1', sub || 'overview');
   else if (tab === 'tab2') switchSub('tab2', sub || 'match');
   else if (tab === 'tab3') switchSub('tab3', sub || 'duel');
   else if (tab === 'tab4') renderCaseLab();
   else if (tab === 'tab5') switchSub('tab5', sub || 'sprint');
+  else if (tab === 'lernziele') {
+    const root = document.getElementById('ps11-lernziele-root');
+    if (root && window.PS11Lernziele && !ps11LernzieleMounted) {
+      ps11LernzieleMounted = true;
+      window.PS11Lernziele.mount(root, { moduleId: 'freuddle' });
+    } else if (root && typeof root.__kp1lzSyncStage === 'function') {
+      root.__kp1lzSyncStage();
+    }
+  }
 }
 
 function switchSub(tab, sub) {
@@ -2844,9 +2871,20 @@ function closeFreudStudio() {
   renderOverview();
 }
 window.closeFreudStudio = closeFreudStudio;
-window.zhawOpenDeepItem = function (key) {
+window.zhawOpenDeepItem = function (key, subapp) {
   if (!key) { closeFreudStudio(); return; }
   const k = String(key).trim();
+  const lzEl = document.getElementById('lernziele');
+  const isLzGoal = /^fr\d+-\d+$/.test(k);
+  if ((lzEl && !lzEl.classList.contains('hidden')) || isLzGoal) {
+    if (lzEl && lzEl.classList.contains('hidden')) {
+      showScreen('app');
+      switchTab('lernziele');
+    }
+    if (typeof window.ps11OpenDeepGoal === 'function' && window.ps11OpenDeepGoal(k, subapp)) {
+      return;
+    }
+  }
   const target = CONCEPTS.find(c => String(c.id) === k);
   if (target) openFreudStudio(target.block, target.id);
 };
