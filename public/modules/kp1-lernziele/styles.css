@@ -667,6 +667,25 @@
   color: #0f172a;
 }
 
+.kp1lz-origin-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 5px;
+  border: 1px solid #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.35;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.kp1lz-goal-orig {
+  font-weight: 700;
+  color: #92400e;
+}
+
 /* Inline Aufgaben-Historie (schon gelöst? richtig/falsch + Zähler) */
 .kp1lz-history-inline {
   display: inline-flex;
@@ -1120,7 +1139,8 @@
 /* ============================================================================
  * FULL-VIEWPORT DESKTOP STAGE IM ÜBUNGSMODUS (kein Leerraum unten, kein Scrollen)
  * ============================================================================ */
-html[data-kp1lz-practice="1"] main {
+html[data-kp1lz-practice="1"] main,
+html[data-kp1lz-practice="1"] .wrap {
   padding-top: 8px !important;
   padding-bottom: 8px !important;
 }

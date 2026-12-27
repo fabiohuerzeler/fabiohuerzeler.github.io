@@ -910,16 +910,22 @@ export function findMatchingScriptSource(
 
   for (const src of pool) {
     let score = 0;
+    const baseName = src.name.split('/').pop() || src.name;
     const stem = normalizeFileStem(src.name);
     const compact = stem.replace(/\s+/g, '');
+    const baseStem = normalizeFileStem(baseName);
+    const baseCompact = baseStem.replace(/\s+/g, '');
     const metaCombined = `${stem} ${normalizeForSearch(src.keywords || '')}`.trim();
     const frontMatter = normalizeForSearch((src.pagesText || []).slice(0, 3).join(' '));
 
-    // 1. Exact or near-exact filename match against known script fileHint
-    if (hintCompact && compact) {
-      if (compact === hintCompact) {
-        score += 240;
-      } else if (compact.includes(hintCompact) || hintCompact.includes(compact)) {
+    // 1. Exact or near-exact filename match against known script fileHint (supports folder prefixes like "Teil 1 / ...")
+    if (hintCompact && (compact || baseCompact)) {
+      if (baseCompact === hintCompact || compact === hintCompact) {
+        score += 280;
+      } else if (
+        (baseCompact && (baseCompact.includes(hintCompact) || hintCompact.includes(baseCompact))) ||
+        (compact && (compact.includes(hintCompact) || hintCompact.includes(compact)))
+      ) {
         score += 185;
       }
     }

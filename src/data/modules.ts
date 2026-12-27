@@ -378,8 +378,8 @@ export const MODULES: ModuleConfig[] = [
     itemLabel: 'Konzepte',
     totalCases: 8,
     caseLabel: 'Praxisfälle',
-    modesCount: 5,
-    highlights: ['60 Kernkonzepte (2:1)', '11 Original-Mentimeter', '24er-Moodle-Prüfung'],
+    modesCount: 6,
+    highlights: ['60 Kernkonzepte (2:1)', '33 offizielle Lernziele', '24er-Moodle-Prüfung'],
     modes: [
       {
         id: 'tab1',
@@ -424,6 +424,14 @@ export const MODULES: ModuleConfig[] = [
           '📝 Prüfungsfragen-Pool',
           '🎓 24er-Moodle-Prüfung & Verlauf',
         ],
+      },
+      {
+        id: 'lernziele',
+        emoji: '🎯',
+        label: 'Lernziele',
+        description:
+          'Alle 33 offiziellen PS1-2 Lernziele (22 Hartmann-Riemer + 11 Andrea Rey, 2:1 gewichtet) linear nach Foliensatz oder nach Themenblock mit Typ A, Kprim und Dropdown-Zuordnung trainieren.',
+        category: 'lernen',
       },
     ],
   },

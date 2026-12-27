@@ -272,6 +272,52 @@ function loadExternalDataModule(moduleId: 'humandle' | 'systemdle'): ModuleKnowl
     };
   });
 
+  if (moduleId === 'systemdle') {
+    const catalogPath = path.resolve(process.cwd(), 'public/modules/ps12-lernziele/catalog.js');
+    if (fs.existsSync(catalogPath)) {
+      const catSandbox: { window: Record<string, unknown> } = { window: {} };
+      vm.runInNewContext(fs.readFileSync(catalogPath, 'utf8'), catSandbox, { timeout: 1500 });
+      const cat = catSandbox.window.PS12_LZ_CATALOG as {
+        units?: Array<{ id: string; short?: string; title?: string }>;
+        goals?: Array<{
+          id: string;
+          code: string;
+          unitId: string;
+          pageLabel?: string;
+          title: string;
+          detail?: string;
+        }>;
+      } | undefined;
+      const unitToBlockId: Record<string, string> = {
+        'hr-grundlagen': 'sys-b4',
+        'hr-pioniere': 'sys-b5',
+        'hr-schulen2': 'sys-b6',
+        'hr-haltung-erstgespraech': 'sys-b7',
+        'hr-methoden-settings': 'sys-b8',
+        'rey-systemtheorie': 'sys-b1',
+        'rey-kommunikation-kopplung': 'sys-b2',
+        'rey-konstruktivismus': 'sys-b3',
+      };
+      const unitMap = new Map((cat?.units || []).map((u) => [u.id, u]));
+      for (const g of cat?.goals || []) {
+        const mappedBlock = unitToBlockId[g.unitId] || 'sys-b4';
+        const u = unitMap.get(g.unitId);
+        entries.push({
+          moduleId: 'systemdle',
+          blockId: mappedBlock,
+          blockCode: g.code,
+          blockTitle: cleanSnippet(u?.title || g.unitId),
+          title: cleanSnippet(`${g.code}: ${g.title}`),
+          details: cleanSnippet(
+            [g.detail || '', g.pageLabel ? `Originalfolien: ${g.pageLabel}.` : '']
+              .filter(Boolean)
+              .join(' '),
+          ),
+        });
+      }
+    }
+  }
+
   return {
     moduleId,
     moduleTitle: moduleId === 'humandle' ? 'HUMANdle' : 'SYSTEMdle',

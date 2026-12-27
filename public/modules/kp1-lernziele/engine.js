@@ -42,7 +42,8 @@
     var b2 = Array.isArray(window.KP1_LZ_QUESTIONS_B2) ? window.KP1_LZ_QUESTIONS_B2 : [];
     var b3 = Array.isArray(window.KP1_LZ_QUESTIONS_B3) ? window.KP1_LZ_QUESTIONS_B3 : [];
     var b4 = Array.isArray(window.KP1_LZ_QUESTIONS_B4) ? window.KP1_LZ_QUESTIONS_B4 : [];
-    return [].concat(b1, b2, b3, b4);
+    var orig = Array.isArray(window.KP1_LZ_QUESTIONS_ORIG) ? window.KP1_LZ_QUESTIONS_ORIG : [];
+    return [].concat(b1, b2, b3, b4, orig);
   }
 
   function loadMastery() {
@@ -126,13 +127,30 @@
     } else if (goal && goal.title) {
       terms = [goal.title];
     }
-    var skriptNum = question && question.skriptNum
-      ? question.skriptNum
-      : goal && goal.skriptNum
-      ? goal.skriptNum
-      : skriptInfo && skriptInfo.num
-      ? skriptInfo.num
-      : null;
+    var skriptNum =
+      question && typeof question.sourceSkriptNum === "number"
+        ? question.sourceSkriptNum
+        : question && question.skriptNum
+        ? question.skriptNum
+        : goal && goal.skriptNum
+        ? goal.skriptNum
+        : skriptInfo && skriptInfo.num
+        ? skriptInfo.num
+        : null;
+    var resolvedSkriptInfo = skriptInfo;
+    if (
+      skriptNum &&
+      (!resolvedSkriptInfo || resolvedSkriptInfo.num !== skriptNum) &&
+      window.KP1_LZ_CATALOG &&
+      Array.isArray(window.KP1_LZ_CATALOG.skripts)
+    ) {
+      for (var si = 0; si < window.KP1_LZ_CATALOG.skripts.length; si++) {
+        if (window.KP1_LZ_CATALOG.skripts[si].num === skriptNum) {
+          resolvedSkriptInfo = window.KP1_LZ_CATALOG.skripts[si];
+          break;
+        }
+      }
+    }
     var range = parseDisplayedPageRange(
       question ? question.pageLabel : goal ? goal.pageLabel : "",
       question ? question.pageStart : goal ? goal.pageStart : null
@@ -159,8 +177,8 @@
             targetSkriptNum: skriptNum,
             targetPage: range.start,
             targetPageEnd: range.end,
-            targetFileHint: skriptInfo && skriptInfo.file ? skriptInfo.file : null,
-            targetPageCount: skriptInfo && skriptInfo.pages ? skriptInfo.pages : null,
+            targetFileHint: (question && question.sourceFile) || (resolvedSkriptInfo && resolvedSkriptInfo.file) || null,
+            targetPageCount: (question && question.sourcePages) || (resolvedSkriptInfo && resolvedSkriptInfo.pages) || null,
           },
           window.location.origin
         );
@@ -215,7 +233,9 @@
     function sortQuestionsLinear(list) {
       return list.slice().sort(function (a, b) {
         if (a.skriptNum !== b.skriptNum) return a.skriptNum - b.skriptNum;
-        if (a.pageStart !== b.pageStart) return a.pageStart - b.pageStart;
+        var pa = typeof a.sortPage === "number" ? a.sortPage : a.pageStart;
+        var pb = typeof b.sortPage === "number" ? b.sortPage : b.pageStart;
+        if (pa !== pb) return pa - pb;
         return String(a.id).localeCompare(String(b.id));
       });
     }
@@ -225,7 +245,9 @@
         var ua = unitMap[a.unitId] ? unitMap[a.unitId].order : 99;
         var ub = unitMap[b.unitId] ? unitMap[b.unitId].order : 99;
         if (ua !== ub) return ua - ub;
-        if (a.pageStart !== b.pageStart) return a.pageStart - b.pageStart;
+        var pa = typeof a.sortPage === "number" ? a.sortPage : a.pageStart;
+        var pb = typeof b.sortPage === "number" ? b.sortPage : b.pageStart;
+        if (pa !== pb) return pa - pb;
         return String(a.id).localeCompare(String(b.id));
       });
     }
@@ -281,7 +303,11 @@
             if (q.unitId !== groupId) return false;
           }
         }
-        if (prefs.filterType !== "all" && q.type !== prefs.filterType) return false;
+        if (prefs.filterType === "orig") {
+          if (!q.originBadge) return false;
+        } else if (prefs.filterType !== "all" && q.type !== prefs.filterType) {
+          return false;
+        }
         if (prefs.filterStatus !== "all") {
           var st = getStatus(q.id);
           if (prefs.filterStatus === "todo" && st === "mastered") return false;
@@ -731,6 +757,8 @@
         if (gQs.some(function (q) { return q.type === "kprim"; })) typesPresent.push("Kprim");
         if (gQs.some(function (q) { return q.type === "match"; })) typesPresent.push("Zuordnung");
 
+        var origCnt = gQs.filter(function (q) { return Boolean(q.originBadge); }).length;
+
         var rightHtml = gQs.length > 0
           ? '<div class="kp1lz-goal-mastery"><strong>' + gst.pct + ' %</strong>' + gst.mastered + '/' + gst.total + ' Fragen</div>' +
             '<button type="button" data-practice-goal="' + esc(g.id) + '" class="kp1lz-btn kp1lz-btn-sm kp1lz-btn-primary">Üben</button>'
@@ -744,6 +772,7 @@
                 '<span aria-hidden="true">·</span>' +
                 '<span class="kp1lz-goal-page">' + esc(g.pageLabel) + '</span>' +
                 (typesPresent.length ? '<span aria-hidden="true">·</span><span>' + esc(typesPresent.join(" / ")) + '</span>' : '') +
+                (origCnt > 0 ? '<span aria-hidden="true">·</span><span class="kp1lz-goal-orig">inkl. ' + origCnt + ' ' + (origCnt === 1 ? 'Original-Vorlesungsfrage' : 'Original-Vorlesungsfragen') + '</span>' : '') +
               '</div>' +
               '<h4 class="kp1lz-goal-title">' + esc(g.title) + '</h4>' +
               '<p class="kp1lz-goal-detail">' + esc(g.detail) + '</p>' +
@@ -814,6 +843,7 @@
             '<option value="single"' + (prefs.filterType === "single" ? " selected" : "") + '>Typ A (Single Choice)</option>' +
             '<option value="kprim"' + (prefs.filterType === "kprim" ? " selected" : "") + '>Kprim (4 Aussagen R/F)</option>' +
             '<option value="match"' + (prefs.filterType === "match" ? " selected" : "") + '>Dropdown / Zuordnung</option>' +
+            '<option value="orig"' + (prefs.filterType === "orig" ? " selected" : "") + '>Nur Original-Vorlesungsfragen</option>' +
           '</select>' +
           '<select id="kp1lz-f-status" class="kp1lz-select" aria-label="Status filtern">' +
             '<option value="all"' + (prefs.filterStatus === "all" ? " selected" : "") + '>Alle Status</option>' +
@@ -929,6 +959,9 @@
       var sourceStripHtml =
         '<div class="kp1lz-source-strip">' +
           '<div class="kp1lz-source-main">' +
+            (q.originBadge
+              ? '<span class="kp1lz-origin-badge">' + esc(q.originBadge) + '</span><span class="kp1lz-source-sep" aria-hidden="true">·</span>'
+              : '') +
             (goal
               ? '<span class="kp1lz-source-goal-code">' + esc(goal.code) + ':</span> <span class="kp1lz-source-goal-title">' + esc(goal.title) + '</span>'
               : '') +
