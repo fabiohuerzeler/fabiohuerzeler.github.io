@@ -943,7 +943,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=32';
+    themeLink.href = '/modules/zhaw-theme.css?v=33';
     themeLink.onload = function () {
       themeCssLoaded = true;
     };
@@ -1237,8 +1237,12 @@
     restoreScrollLockIfActive();
   }
 
-  // Universal Interaction Scroll-Lock: prevents any game re-render from jumping scrollTop back to 0
+  // Universal Interaction Scroll-Lock: prevents button/card re-renders from jumping scrollTop back to 0
+  // Strictly touch-scroll-safe: NEVER arms on touch-scroll drags and cancels immediately on touchmove/wheel.
   var activeScrollLock = null;
+  var touchStartX = 0;
+  var touchStartY = 0;
+  var touchScrollingUntil = 0;
   var SCROLL_PANE_SELECTOR =
     '.sort-pool, [data-zhaw-sort-pool="1"], .sort-bucket, .dzone, [data-sz], [data-iz], [data-cz], [data-zhaw-bucket-items="1"], .sort-bucket-items, .zhaw-lab-konzept-scroll, .lab-diag-list, .case-text-panel, .zhaw-amdp-vig-accordions, #fa-dom-scroll, #fa-sel-scroll, #ifd-crit-scroll, #ifd-diag-scroll, #fd-crit-scroll, #fd-diag-scroll';
 
@@ -1258,6 +1262,15 @@
       }
     }
     return 'idx:' + idx;
+  }
+
+  function isInteractiveLockTarget(target) {
+    if (!target || !target.closest) return false;
+    return Boolean(
+      target.closest(
+        'button, input, select, textarea, label, summary, [role="button"], [role="checkbox"], [role="radio"], [role="option"], .opt, .ex-opt, .choice-btn, .option-btn, .sort-card, .sort-item, .dcard, .lab-chip, .fd-chip, [data-sc], [data-ic], [data-cc], [data-sz], [data-iz], [data-cz], [data-fdlock], .zhaw-mb-btn'
+      )
+    );
   }
 
   function isNavigationTrigger(target) {
@@ -1284,8 +1297,20 @@
 
   function captureScrollLock(e) {
     try {
+      if (Date.now() < touchScrollingUntil) {
+        activeScrollLock = null;
+        return;
+      }
+      // On touch devices, NEVER lock scroll on pointerdown (that catches every scroll swipe!);
+      // tap interactions are captured cleanly on click/change instead.
+      if (e && e.type === 'pointerdown' && e.pointerType === 'touch') {
+        return;
+      }
       if (e && isNavigationTrigger(e.target)) {
         activeScrollLock = null;
+        return;
+      }
+      if (e && !isInteractiveLockTarget(e.target)) {
         return;
       }
       var stageEl = document.querySelector('[data-zhaw-stage-card="1"]');
@@ -1301,14 +1326,15 @@
         winY: window.scrollY || document.documentElement.scrollTop || 0,
         stageY: stageEl ? stageEl.scrollTop || 0 : 0,
         panes: panes,
-        expiresAt: Date.now() + 450,
+        isTouchMode: (window.innerWidth || 1280) < 768,
+        expiresAt: Date.now() + 320,
       };
     } catch (err) {}
   }
 
   function restoreScrollLockIfActive() {
     if (!activeScrollLock) return;
-    if (Date.now() > activeScrollLock.expiresAt) {
+    if (Date.now() < touchScrollingUntil || Date.now() > activeScrollLock.expiresAt) {
       activeScrollLock = null;
       return;
     }
@@ -1321,14 +1347,19 @@
         }
       }
       var curWinY = window.scrollY || document.documentElement.scrollTop || 0;
-      if (lock.winY > 0 && Math.abs(curWinY - lock.winY) > 1) {
+      // On mobile/touch viewports, only restore winY if a DOM re-render genuinely snapped scroll back to top (0);
+      // never fight incremental user scroll movement.
+      var shouldRestoreWinY = lock.isTouchMode
+        ? lock.winY > 60 && curWinY <= 4
+        : lock.winY > 0 && Math.abs(curWinY - lock.winY) > 1;
+      if (shouldRestoreWinY) {
         try {
           window.scrollTo({ top: lock.winY, behavior: 'instant' });
         } catch (e2) {
           window.scrollTo(0, lock.winY);
         }
       }
-      if (lock.panes && Object.keys(lock.panes).length > 0) {
+      if (!lock.isTouchMode && lock.panes && Object.keys(lock.panes).length > 0) {
         var paneNodes = document.querySelectorAll(SCROLL_PANE_SELECTOR);
         for (var i = 0; i < paneNodes.length; i++) {
           var key = getScrollPaneKey(paneNodes[i], i);
@@ -1342,18 +1373,61 @@
     } catch (err) {}
   }
 
+  window.addEventListener(
+    'touchstart',
+    function (e) {
+      if (e.touches && e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    },
+    { passive: true, capture: true }
+  );
+  window.addEventListener(
+    'touchmove',
+    function (e) {
+      if (e.touches && e.touches.length === 1) {
+        var dx = Math.abs(e.touches[0].clientX - touchStartX);
+        var dy = Math.abs(e.touches[0].clientY - touchStartY);
+        if (dx > 6 || dy > 6) {
+          activeScrollLock = null;
+          touchScrollingUntil = Date.now() + 450;
+        }
+      }
+    },
+    { passive: true, capture: true }
+  );
+  window.addEventListener(
+    'wheel',
+    function () {
+      activeScrollLock = null;
+    },
+    { passive: true, capture: true }
+  );
+
   document.addEventListener('pointerdown', captureScrollLock, true);
+  document.addEventListener('click', captureScrollLock, true);
   document.addEventListener('change', captureScrollLock, true);
   document.addEventListener('drop', captureScrollLock, true);
 
   var mmResizeTimer = null;
+  var lastResizeVw = Math.max(320, window.innerWidth || 1280);
+  var lastResizeVh = Math.max(360, window.innerHeight || 800);
   function handleViewportResize() {
+    var vwPx = Math.max(320, window.innerWidth || 1280);
+    var vhPx = Math.max(360, window.innerHeight || 800);
+    // On mobile (<768px), ignore vertical-only height jitter caused by browser URL bar hiding/showing during scroll
+    if (vwPx < 768 && Math.abs(vwPx - lastResizeVw) < 4 && Math.abs(vhPx - lastResizeVh) < 180) {
+      return;
+    }
+    lastResizeVw = vwPx;
+    lastResizeVh = vhPx;
     syncViewportStage();
     if (mmResizeTimer) window.clearTimeout(mmResizeTimer);
     mmResizeTimer = window.setTimeout(function () {
-      var vwPx = Math.max(320, window.innerWidth || 1280);
-      var vhPx = Math.max(360, window.innerHeight || 800);
-      var sig = Math.round(vwPx / 48) + 'x' + Math.round(vhPx / 48);
+      var curVw = Math.max(320, window.innerWidth || 1280);
+      var curVh = Math.max(360, window.innerHeight || 800);
+      var sig = Math.round(curVw / 48) + 'x' + Math.round(curVh / 48);
       if (sig !== lastViewportSig) {
         lastViewportSig = sig;
         if (typeof window.__zhawOnMindmapResize === 'function') {

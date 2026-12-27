@@ -657,11 +657,20 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
     if (isThisMod && p.item) qs.set('item', p.item);
     if (isThisMod && p.subapp !== null) qs.set('subapp', String(p.subapp));
     if (isThisMod && p.q !== null) qs.set('q', String(p.q));
-    qs.set('v', '93');
+    qs.set('v', '94');
     return `${mod.iframeSrc}?${qs.toString()}`;
   }, [mod.id, mod.iframeSrc, firstModeId, iframeVersion]);
 
   const showOverviewLayer = activeTab === 'overview' || pendingRevealFromOverview;
+
+  // On mobile (<768px), lock outer document scroll while a full-screen module iframe is active so only the iframe scrolls (zero parent/iframe fighting or bottom gray gap)
+  useEffect(() => {
+    if (!isActive || showOverviewLayer) return;
+    document.documentElement.classList.add('psychdle-mobile-iframe-lock');
+    return () => {
+      document.documentElement.classList.remove('psychdle-mobile-iframe-lock');
+    };
+  }, [isActive, showOverviewLayer]);
 
   // If keyboard focus sits on the parent window (e.g. after closing a popup or switching tabs),
   // forward plain Enter to the active module iframe so Enter still triggers «Weiter →».
@@ -704,8 +713,8 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
         !isActive
           ? 'pointer-events-none invisible fixed inset-x-0 top-13 bottom-0 -z-10 flex w-full max-w-full min-w-0 flex-col overflow-hidden bg-[#F8FAFC]'
           : showOverviewLayer
-            ? 'relative flex min-h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom,0px))] w-full max-w-full min-w-0 flex-col overflow-x-hidden bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1 md:overflow-y-auto'
-            : 'relative flex h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom,0px))] w-full max-w-full min-w-0 flex-col overflow-hidden bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1'
+            ? 'relative flex w-full max-w-full min-w-0 flex-1 flex-col overflow-x-clip bg-[#F8FAFC] md:h-full md:min-h-0 md:flex-1 md:overflow-y-auto'
+            : 'fixed inset-x-0 top-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom,0px))] z-10 flex w-full max-w-full min-w-0 flex-col overflow-hidden bg-[#F8FAFC] md:static md:inset-auto md:z-auto md:h-full md:min-h-0 md:flex-1'
       }
     >
       {/* Unified ZHAW Subject Overview ("Was möchtest du heute trainieren?") */}
@@ -939,8 +948,8 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
         style={{ width: '1px', minWidth: '100%', maxWidth: '100%' }}
         className={
           showOverviewLayer
-            ? 'pointer-events-none invisible absolute inset-0 -z-10 h-full border-0 bg-[#F8FAFC]'
-            : `min-h-0 flex-1 border-0 bg-[#F8FAFC] ${iframeBooted ? 'opacity-100' : 'opacity-0'}`
+            ? 'pointer-events-none invisible absolute inset-0 -z-10 h-full w-full border-0 bg-[#F8FAFC]'
+            : `h-full min-h-0 w-full flex-1 border-0 bg-[#F8FAFC] ${iframeBooted ? 'opacity-100' : 'opacity-0'}`
         }
       />
     </div>

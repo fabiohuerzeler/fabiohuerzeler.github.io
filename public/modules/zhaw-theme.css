@@ -60,8 +60,9 @@ body {
   -webkit-font-smoothing: antialiased;
   width: 100% !important;
   max-width: 100% !important;
-  min-height: 100dvh;
+  min-height: 100%;
   overflow-x: clip !important;
+  overscroll-behavior-y: contain;
 }
 
 /* Proportional root font scaling on large external desktop / ultrawide displays */
@@ -180,53 +181,85 @@ main .max-w-2xl,
   }
 }
 
-/* Smooth, isolated inner scroll containers across ALL 6 modules (prevents sticky/fighting nested scroll) */
-#ifd-crit-scroll,
-#ifd-diag-scroll,
-#fd-crit-scroll,
-#fd-diag-scroll,
-#fa-dom-scroll,
-#fa-sel-scroll,
-.zhaw-amdp-vig-accordions,
-.sheet-box,
-.sheet-groups-scroll,
-.zhaw-lab-konzept-scroll,
-.lab-diag-list,
-.lab-group-body,
-.case-text-panel,
-.mindmap-detail,
-.sort-bucket,
-.dzone,
-[data-zhaw-scroll-pane="1"] {
-  overscroll-behavior: contain !important;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: #CBD5E1 transparent;
+/* Smooth, isolated inner scroll containers on desktop/tablet split-panes (never trap touch scrolling on mobile) */
+@media (min-width: 768px) {
+  #ifd-crit-scroll,
+  #ifd-diag-scroll,
+  #fd-crit-scroll,
+  #fd-diag-scroll,
+  #fa-dom-scroll,
+  #fa-sel-scroll,
+  .zhaw-amdp-vig-accordions,
+  .sheet-box,
+  .sheet-groups-scroll,
+  .zhaw-lab-konzept-scroll,
+  .lab-diag-list,
+  .lab-group-body,
+  .case-text-panel,
+  .mindmap-detail,
+  .sort-bucket,
+  .dzone,
+  [data-zhaw-scroll-pane="1"] {
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #CBD5E1 transparent;
+  }
 }
 
-/* Full-viewport Radial Mindmap Card & SVG Fill (scales cleanly on MacBook, Desktop, and Ultrawide without outer scroll) */
-[data-zhaw-mm-card="1"] {
-  display: flex !important;
-  flex-direction: column !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: var(--zhaw-mm-card-h, calc(100dvh - 140px)) !important;
-  max-height: var(--zhaw-mm-card-h, calc(100dvh - 140px)) !important;
-  padding: clamp(10px, 1vw, 18px) clamp(14px, 1.4vw, 24px) !important;
-  margin-bottom: 0 !important;
-  overflow: hidden !important;
+/* On mobile (< 768px), release nested max-height scroll traps so one continuous native swipe scrolls the whole page */
+@media (max-width: 767px) {
+  #ifd-crit-scroll,
+  #ifd-diag-scroll,
+  #fd-crit-scroll,
+  #fd-diag-scroll,
+  #fd-saved-scroll,
+  #fa-dom-scroll,
+  #fa-sel-scroll,
+  .zhaw-amdp-vig-accordions,
+  .sheet-box,
+  .sheet-groups-scroll,
+  .zhaw-lab-konzept-scroll,
+  .lab-diag-list,
+  .lab-group-body,
+  .case-text-panel,
+  .mindmap-detail,
+  .sort-bucket,
+  .dzone,
+  [data-zhaw-scroll-pane="1"] {
+    max-height: none !important;
+    height: auto !important;
+    overflow-y: visible !important;
+    overscroll-behavior: auto !important;
+    position: static !important;
+  }
 }
 
-[data-zhaw-mm-card="1"] > svg,
-svg[data-zhaw-mindmap="1"] {
-  flex: 1 1 0 !important;
-  min-height: 0 !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: 100% !important;
-  max-height: none !important;
-  display: block !important;
-  margin: 0 auto !important;
+/* Full-viewport Radial Mindmap Card & SVG Fill (tablet/desktop only — on mobile flows naturally without clipping) */
+@media (min-width: 640px) {
+  [data-zhaw-mm-card="1"] {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: var(--zhaw-mm-card-h, calc(100dvh - 140px)) !important;
+    max-height: var(--zhaw-mm-card-h, calc(100dvh - 140px)) !important;
+    padding: clamp(10px, 1vw, 18px) clamp(14px, 1.4vw, 24px) !important;
+    margin-bottom: 0 !important;
+    overflow: hidden !important;
+  }
+
+  [data-zhaw-mm-card="1"] > svg,
+  svg[data-zhaw-mindmap="1"] {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    display: block !important;
+    margin: 0 auto !important;
+  }
 }
 
 /* Full-viewport Single-Card Interactive Exercise Stage (strictly bounded to viewport — zero clipped buttons, zero outer scroll) */
@@ -701,11 +734,13 @@ svg[data-zhaw-mindmap="1"] {
   }
 }
 
-.zhaw-amdp-vig-accordions {
-  max-height: clamp(220px, 36dvh, 460px) !important;
-  overflow-y: auto !important;
-  overflow-x: clip !important;
-  padding-right: 4px !important;
+@media (min-width: 768px) {
+  .zhaw-amdp-vig-accordions {
+    max-height: clamp(220px, 36dvh, 460px) !important;
+    overflow-y: auto !important;
+    overflow-x: clip !important;
+    padding-right: 4px !important;
+  }
 }
 
 /* 2. Remove Disparate Internal Headers, Navs, Legacy Start Screens & Footers

@@ -22,7 +22,7 @@
         "email": {
           "type": "string",
           "maxLength": 160,
-          "description": "Private user email address, visible only to the owner."
+          "description": "Private user email address, visible only to the owner and verified platform admin."
         },
         "xp": {
           "type": "integer",
@@ -468,7 +468,7 @@
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "Private user profile and gamification state, readable and writable only by the authenticated owner."
+      "description": "Private user profile and gamification state, writable only by the authenticated owner and readable by the owner or verified platform admin."
     },
     "/users/{userId}/modules/{moduleId}": {
       "schema": { "$ref": "#/entities/ModuleSave" },

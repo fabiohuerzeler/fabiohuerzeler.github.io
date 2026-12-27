@@ -1,11 +1,16 @@
-import { useEffect, useState } from 'react';
-import { Flame, RefreshCw, ShieldCheck, Trophy } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { collection, getDocs, limit, query } from 'firebase/firestore';
+import { Eye, EyeOff, Flame, Mail, RefreshCw, ShieldCheck, Trophy } from 'lucide-react';
 import { usePlatform } from '../context/PlatformContext';
+import { OperationType, auth, db, handleFirestoreError } from '../firebase';
 import { getIsoWeekId } from '../utils/gamification';
+
+const ADMIN_EMAIL = 'fabio.huerzeler@gmail.com';
 
 export function LeaderboardPage() {
   const {
     profile,
+    authReady,
     firebaseEnabled,
     setAuthModalOpen,
     leaderboardAllTime,
@@ -17,13 +22,61 @@ export function LeaderboardPage() {
   } = usePlatform();
 
   const [scope, setScope] = useState<'all' | 'week'>('all');
+  const [showAdminEmails, setShowAdminEmails] = useState(true);
+  const [adminEmailsByUid, setAdminEmailsByUid] = useState<Record<string, string>>({});
+  const [adminEmailsLoading, setAdminEmailsLoading] = useState(false);
   const currentWeek = getIsoWeekId();
+
+  const currentUser = auth?.currentUser ?? null;
+  const isAdmin =
+    !profile.isGuest &&
+    currentUser?.email === ADMIN_EMAIL &&
+    currentUser?.emailVerified === true;
+
+  const loadAdminEmails = useCallback(async () => {
+    if (!firebaseEnabled || !authReady || !isAdmin) {
+      setAdminEmailsByUid({});
+      return;
+    }
+    setAdminEmailsLoading(true);
+    try {
+      const snap = await getDocs(query(collection(db, 'users'), limit(200)));
+      const map: Record<string, string> = {};
+      snap.forEach((docSnap) => {
+        const data = docSnap.data();
+        const email = typeof data.email === 'string' ? data.email.trim() : '';
+        if (email) {
+          map[docSnap.id] = email;
+        }
+      });
+      setAdminEmailsByUid(map);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.LIST, 'users');
+    } finally {
+      setAdminEmailsLoading(false);
+    }
+  }, [firebaseEnabled, authReady, isAdmin]);
 
   useEffect(() => {
     if (firebaseEnabled && !profile.isGuest) {
       void refreshLeaderboard();
     }
   }, [firebaseEnabled, profile.isGuest, refreshLeaderboard]);
+
+  useEffect(() => {
+    if (firebaseEnabled && authReady && isAdmin) {
+      void loadAdminEmails();
+    } else {
+      setAdminEmailsByUid({});
+    }
+  }, [firebaseEnabled, authReady, isAdmin, loadAdminEmails]);
+
+  const handleRefresh = () => {
+    void refreshLeaderboard();
+    if (isAdmin) {
+      void loadAdminEmails();
+    }
+  };
 
   const entries = scope === 'all' ? leaderboardAllTime : leaderboardWeekly;
   const myRank = scope === 'all' ? myAllTimeRank : myWeeklyRank;
@@ -41,7 +94,7 @@ export function LeaderboardPage() {
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-xl bg-slate-100 p-1">
             <button
               type="button"
@@ -69,15 +122,32 @@ export function LeaderboardPage() {
             </button>
           </div>
 
+          {firebaseEnabled && isAdmin ? (
+            <button
+              type="button"
+              onClick={() => setShowAdminEmails((prev) => !prev)}
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                showAdminEmails
+                  ? 'border-[#005A9C]/30 bg-[#EBF4FB] text-[#005A9C] hover:bg-[#dcecf9]'
+                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              }`}
+            >
+              {showAdminEmails ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              {showAdminEmails ? 'E-Mails ausblenden' : 'E-Mails zeigen'}
+            </button>
+          ) : null}
+
           {firebaseEnabled && !profile.isGuest ? (
             <button
               type="button"
-              onClick={() => void refreshLeaderboard()}
-              disabled={leaderboardLoading}
+              onClick={handleRefresh}
+              disabled={leaderboardLoading || adminEmailsLoading}
               aria-label="Rangliste aktualisieren"
               className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50"
             >
-              <RefreshCw className={`h-4 w-4 ${leaderboardLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`h-4 w-4 ${leaderboardLoading || adminEmailsLoading ? 'animate-spin' : ''}`}
+              />
             </button>
           ) : null}
         </div>
@@ -128,7 +198,9 @@ export function LeaderboardPage() {
           <div className="flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-white p-4 text-xs leading-relaxed text-slate-600">
             <ShieldCheck className="mt-0.5 h-4 w-4 text-emerald-700 shrink-0" />
             <span>
-              Privatsphäre: Es werden ausschliesslich dein selbst gewähltes Pseudonym, Level, Streak und XP angezeigt.
+              {isAdmin
+                ? 'Admin-Ansicht aktiv: Nur für dich als verifizierten Admin werden die hinterlegten E-Mail-Adressen aus den Nutzerprofilen eingeblendet. Reguläre Studierende sehen weiterhin ausschliesslich Pseudonyme.'
+                : 'Privatsphäre: Es werden ausschliesslich dein selbst gewähltes Pseudonym, Level, Streak und XP angezeigt.'}
             </span>
           </div>
         </div>
@@ -171,7 +243,9 @@ export function LeaderboardPage() {
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
                     <th className="w-16 px-4 py-3">Rang</th>
-                    <th className="px-4 py-3">Anzeigename</th>
+                    <th className="px-4 py-3">
+                      {isAdmin && showAdminEmails ? 'Anzeigename & E-Mail (Admin)' : 'Anzeigename'}
+                    </th>
                     <th className="w-24 px-4 py-3 text-right">Level</th>
                     <th className="hidden w-24 px-4 py-3 text-right sm:table-cell">Streak</th>
                     <th className="w-32 px-4 py-3 text-right">
@@ -183,6 +257,7 @@ export function LeaderboardPage() {
                   {entries.map((entry, idx) => {
                     const isMe = profile.uid && entry.uid === profile.uid;
                     const score = scope === 'all' ? entry.xp : entry.weeklyXp;
+                    const adminEmail = isAdmin && showAdminEmails ? adminEmailsByUid[entry.uid] : undefined;
                     return (
                       <tr
                         key={entry.uid}
@@ -192,10 +267,20 @@ export function LeaderboardPage() {
                           {idx + 1}.
                         </td>
                         <td className="px-4 py-3 text-slate-900">
-                          <span className="truncate">{entry.displayName}</span>
-                          {isMe ? (
-                            <span className="ml-2 text-xs font-semibold text-[#005A9C]">(Du)</span>
-                          ) : null}
+                          <div className="min-w-0">
+                            <span className="truncate">{entry.displayName}</span>
+                            {isMe ? (
+                              <span className="ml-2 text-xs font-semibold text-[#005A9C]">(Du)</span>
+                            ) : null}
+                            {isAdmin && showAdminEmails ? (
+                              <div className="mt-0.5 flex items-center gap-1 text-xs font-normal text-slate-500">
+                                <Mail className="h-3 w-3 shrink-0 text-slate-400" />
+                                <span className="truncate">
+                                  {adminEmail || (adminEmailsLoading ? 'Lade E-Mail …' : 'Keine E-Mail hinterlegt')}
+                                </span>
+                              </div>
+                            ) : null}
+                          </div>
                         </td>
                         <td className="font-mono-num px-4 py-3 text-right text-slate-700">
                           Lv.{entry.level}

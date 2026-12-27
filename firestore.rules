@@ -420,10 +420,10 @@ service cloud.firestore {
 
     // ==================== COLLECTION RULES ====================
 
-    // Private User Profile (strictly owner-only, no list scraping)
+    // Private User Profile (owner-only writes; readable by owner or verified platform admin)
     match /users/{userId} {
-      allow get: if isSignedIn() && isValidId(userId) && isOwner(userId);
-      allow list: if false;
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && isAdmin();
 
       allow create: if isSignedIn()
         && isValidId(userId)

@@ -244,7 +244,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className={`flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-[#F8FAFC] text-[#0F172A] ${
+      className={`flex min-h-dvh w-full max-w-full flex-col overflow-x-clip bg-[#F8FAFC] text-[#0F172A] ${
         isModuleRoute ? 'md:h-dvh md:overflow-hidden' : ''
       }`}
     >
@@ -601,7 +601,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
         <div
           aria-hidden="true"
           onPointerDown={closeBarImmediate}
-          className="fixed inset-0 bottom-14 z-30 bg-slate-900/20 backdrop-blur-[2px] md:hidden"
+          className="fixed inset-x-0 top-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom,0px))] z-30 bg-slate-900/20 backdrop-blur-[2px] md:hidden"
         />
       ) : null}
 
@@ -613,10 +613,10 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
             closeBarImmediate();
           }
         }}
-        className={`fixed inset-x-0 top-13 bottom-14 z-40 flex flex-col justify-end transition-all duration-200 ease-out md:hidden ${
+        className={`fixed inset-x-0 top-13 bottom-[calc(3.5rem+env(safe-area-inset-bottom,0px))] z-40 flex flex-col justify-end transition-all duration-200 ease-out md:hidden ${
           isOpen
-            ? 'pointer-events-auto translate-y-0 opacity-100'
-            : 'pointer-events-none translate-y-3 opacity-0'
+            ? 'pointer-events-auto visible translate-y-0 opacity-100'
+            : 'pointer-events-none invisible translate-y-3 opacity-0'
         }`}
       >
         <div
@@ -632,7 +632,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
               ? { transform: `translateY(${sheetDragY}px)` }
               : undefined
           }
-          className={`max-h-full overflow-y-auto rounded-t-2xl border-t border-slate-200 bg-white/98 shadow-[0_-12px_36px_rgba(15,23,42,0.14)] backdrop-blur-md ${
+          className={`max-h-full overflow-y-auto overscroll-contain rounded-t-2xl border-t border-slate-200 bg-white shadow-[0_-12px_36px_rgba(15,23,42,0.14)] ${
             isDraggingSheet ? 'transition-none' : 'transition-transform duration-200 ease-out'
           }`}
         >
@@ -807,7 +807,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       <main
         className={
           isModuleRoute
-            ? 'relative flex min-h-0 w-full max-w-full min-w-0 flex-1 flex-col overflow-x-hidden pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:pb-0'
+            ? 'relative flex min-h-0 w-full max-w-full min-w-0 flex-1 flex-col overflow-x-clip pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:pb-0'
             : 'w-full max-w-full min-w-0 flex-1 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:pb-10'
         }
       >
@@ -824,7 +824,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Bottom Tab Bar (Thumb Zone, >= 44px hitboxes, compact 56px height) */}
       <nav
         aria-label="Mobile Navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-md md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom,0px)] md:hidden"
       >
         <div className="grid h-14 grid-cols-6 items-center">
           {NAV_ITEMS.map((item) => {

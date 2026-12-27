@@ -17,17 +17,28 @@
 }
 
 @layer base {
-  html,
-  body {
-    overflow-x: clip;
-    max-width: 100%;
-  }
-
   html {
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
     color: var(--color-ink);
     color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    overflow-x: clip;
+    max-width: 100%;
+    min-height: 100%;
+  }
+
+  @media (max-width: 767px) {
+    html.psychdle-mobile-iframe-lock,
+    html.psychdle-mobile-iframe-lock body {
+      overflow: hidden;
+      height: 100%;
+      overscroll-behavior: none;
+    }
   }
 
   @media (min-width: 1720px) {
