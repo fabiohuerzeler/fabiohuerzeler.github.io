@@ -775,11 +775,12 @@
 
       blk.kachelIds.forEach(function (kId) {
         var k = catalog.kachelMap[kId];
-        var isWide = k.isMatrix || k.fields.length >= 5;
+        var isWide = k.isMatrix || k.fields.length === 3 || k.fields.length >= 5 || k.id === "k10";
         var hintOpen = !!state.openLeitfragen[k.id];
         var wrapCls = "ps14-fields-wrap";
         if (k.isMatrix) wrapCls += " is-matrix";
         else if (k.fields.length === 1) wrapCls += " is-single";
+        else if (k.fields.length === 3 || k.fields.length === 6) wrapCls += " is-three";
 
         rightHtml +=
           '<div class="ps14-kachel blk-' + esc(k.block) + (isWide ? " is-wide" : "") + '">' +

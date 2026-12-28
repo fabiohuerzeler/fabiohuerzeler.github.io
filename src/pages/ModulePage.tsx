@@ -657,7 +657,7 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
     if (isThisMod && p.item) qs.set('item', p.item);
     if (isThisMod && p.subapp !== null) qs.set('subapp', String(p.subapp));
     if (isThisMod && p.q !== null) qs.set('q', String(p.q));
-    qs.set('v', '95');
+    qs.set('v', '97');
     return `${mod.iframeSrc}?${qs.toString()}`;
   }, [mod.id, mod.iframeSrc, firstModeId, iframeVersion]);
 

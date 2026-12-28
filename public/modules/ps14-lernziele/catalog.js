@@ -1,5 +1,5 @@
 /* ============================================================================
- * PS1-4 KVTdle Lernziele — Katalog aller 10 Fallkonzeptions-Kacheln & 32 Felder
+ * PS1-4 KVTdle Lernziele — Katalog aller 10 Fallkonzeptions-Kacheln & 34 Felder
  * Exakt nach dem ZHAW IAP Prüfungsschema (Ukaegbu Okere / Kanfer et al. / Reinecker)
  * Schweizer Hochdeutsch (konsequent «ss», kein «ß»).
  * ============================================================================ */
@@ -41,21 +41,21 @@
       block: "situativ",
       title: "Vorausgehende Bedingungen (S)",
       shortTitle: "Vorausgehende Bed. (S)",
-      hint: "In welcher Situation (S) tritt das Problemverhalten unmittelbar auf? Unterscheide internale Bedingungen (Grübeln, Drang, gescheiterte Ablenkung vor R) und externale Reize (Ort, Zeit, Personen, Objekte, vorangehender Konflikt).",
+      hint: "In welcher Situation (S) tritt das Problemverhalten unmittelbar auf? Abgrenzung: Internal = nur subjektiv innen erlebbar (Grübeln, innere Unruhe, Körperwahrnehmung, gescheiterte Ablenkung, steigender Drang vor R) vs. External = objektiv von aussen beobachtbar (Ort, Tageszeit, Alleinsein, Personen, verfügbare Objekte, vorangehender Konflikt).",
       fields: [
         {
           id: "s_int",
           kachelId: "k1",
-          label: "S-Internal",
-          shortLabel: "Internal",
-          rule: "Innere Zustände, Grübeln, Vorwegnahmen, gescheiterte Ablenkungsversuche oder ansteigender Handlungsdrang UNMITTELBAR VOR dem Problemverhalten (S-internal)."
+          label: "S-Internal (innere Reize)",
+          shortLabel: "Internal (innere Reize)",
+          rule: "Innere, nur subjektiv erlebbare Zustände UNMITTELBAR VOR dem Problemverhalten (Grübeln, Vorwegnahmen, Körperwahrnehmung, gescheiterte Ablenkung, ansteigender Handlungsdrang) – klar abzugrenzen von S-External (objektiv beobachtbare äussere Situationsmerkmale)."
         },
         {
           id: "s_ext",
           kachelId: "k1",
-          label: "S-External",
-          shortLabel: "External",
-          rule: "Beobachtbare äussere Situationsmerkmale unmittelbar vor dem Verhalten: Ort, Tageszeit, Alleinsein, anwesende Personen, verfügbare Objekte/Reize oder ein soeben stattgefundener Konflikt (S-external)."
+          label: "S-External (äussere Reize)",
+          shortLabel: "External (äussere Reize)",
+          rule: "Objektiv von aussen beobachtbare Situationsmerkmale UNMITTELBAR VOR dem Verhalten (Ort, Tageszeit, Alleinsein, anwesende Personen, verfügbare Objekte/Reize, soeben stattgefundener Konflikt) – klar abzugrenzen von S-Internal (innere Gedanken, Gefühle, Drang)."
         }
       ]
     },
@@ -170,7 +170,7 @@
       block: "situativ",
       title: "Relevante Schemata (O)",
       shortTitle: "Relevante Schemata (O)",
-      hint: "Welche überdauernden Grundannahmen über sich selbst oder andere (O) sowie habituellen Bewältigungsstrategien (inkl. dahinterstehendem Grundbedürfnis) liegen dem Problemverhalten zugrunde?",
+      hint: "Welche überdauernden Grundannahmen über sich/andere (O), habituellen Bewältigungsstrategien UND das jeweils dahinterstehende Grundbedürfnis (Bindung, Selbstwert, Kontrolle/Orientierung, Autonomie) steuern das Problemverhalten?",
       fields: [
         {
           id: "o_ga",
@@ -182,9 +182,16 @@
         {
           id: "o_bs",
           kachelId: "k4",
-          label: "Bewältigungsstrategie (+ Bedürfnis)",
+          label: "Bewältigungsstrategie (O)",
           shortLabel: "Bewältigungsstrategie",
-          rule: "Situationsübergreifendes, habituelles Schutz- oder Bewältigungsmuster (Fight/Überkompensation, Flight/Vermeidung, Freeze-Fawn/Überanpassung, Faint/Abschalten), das ein zentrales Grundbedürfnis schützen oder sichern soll."
+          rule: "Situationsübergreifendes, habituelles Schutz- oder Bewältigungsmuster (Fight/Überkompensation, Flight/Vermeidung, Freeze-Fawn/Überanpassung, Faint/Abschalten) – abzugrenzen vom dahinterstehenden Grundbedürfnis (O) und von einzelnen R-Handlungen."
+        },
+        {
+          id: "o_bed",
+          kachelId: "k4",
+          label: "Dahinterstehendes Bedürfnis (O)",
+          shortLabel: "Bedürfnis (O)",
+          rule: "Das leitende psychische Grundbedürfnis (Bindung, Selbstwert, Kontrolle/Orientierung, Autonomie), das hinter einer überdauernden Bewältigungsstrategie bzw. Grundannahme in O steht und geschützt oder gesichert werden soll – abzugrenzen von der biografischen Bedürfnisverletzung in K7."
         }
       ]
     },
@@ -297,7 +304,7 @@
       block: "therapie",
       title: "Ressourcen & Therapieplanung",
       shortTitle: "Ressourcen & Therapie",
-      hint: "Welche personalen oder sozialen Ressourcen können genutzt werden – und welcher therapeutischen Welle (1. Behaviorismus, 2. Kognitive Wende, 3. Achtsamkeit/ACT/DBT/Schema/Emotion) entspricht eine Intervention samt Ziel?",
+      hint: "Welche personalen oder sozialen Ressourcen können genutzt werden, welcher Welle (1. Verhalten, 2. Kognitiv, 3. Achtsamkeit/ACT/DBT/Schema) entspricht eine Intervention – und welches konkrete Behandlungsziel (Ziel) wird verfolgt?",
       fields: [
         {
           id: "res_p",
@@ -333,6 +340,13 @@
           label: "Therapieplanung · 3. Welle",
           shortLabel: "3. Welle (Achts./Schema)",
           rule: "Interventionen der 3. Welle: Achtsamkeit, Akzeptanz, kognitive Defusion und Werteorientierung (ACT), DBT-Stresstoleranz & Radikale Akzeptanz, Schematherapie/Modusarbeit/Stühlearbeit, emotionsfokussierte Arbeit oder Selbstmitgefühl."
+        },
+        {
+          id: "ther_ziel",
+          kachelId: "k9",
+          label: "Therapieplanung · Behandlungsziel",
+          shortLabel: "Behandlungsziel (Ziel)",
+          rule: "Konkret formuliertes therapeutisches Behandlungsziel bzw. angestrebtes Veränderungsergebnis (Wozu wird interveniert? z. B. Habituation an Drang, realistischere Bewertung, Werteorientierung, Abbau von Vermeidung) – abzugrenzen von der gewählten Methode/Welle und von Ressourcen."
         }
       ]
     },

@@ -1107,7 +1107,7 @@
         // Only promote cards that contain real interactive exercise content (not tiny top filter/mode bars)
         var hasExerciseContent = Boolean(
           el.querySelector(
-            '.zhaw-task-nav-bar, .opt, .ex-opt, .choice-btn, .option-btn, textarea, .code-prev, .lboard, .conn-board, .match-board, .dzone, [data-cz], [data-iz], [data-sz], .sort-buckets, [data-zhaw-sort-grid="1"], .pbar, .progress-bar, .zhaw-action-bar, .zhaw-game-source-bar, .ex-footer'
+            '.zhaw-task-nav-bar, .opt, .ex-opt, .choice-btn, .option-btn, .kprim-row, .kprim-list, .kp-btn, .kprim-btn, textarea, .code-prev, .lboard, .conn-board, .match-board, .dzone, [data-cz], [data-iz], [data-sz], .sort-buckets, [data-zhaw-sort-grid="1"], .pbar, .progress-bar, .zhaw-action-bar, .zhaw-game-source-bar, .ex-footer'
           )
         );
         if (!hasExerciseContent) continue;
@@ -1232,6 +1232,21 @@
       lastSortPoolSig = '';
       lastSortPoolLockPx = 0;
       document.documentElement.removeAttribute('data-zhaw-locked-stage');
+    }
+
+    // Synchronize any mounted Lernziele practice stage immediately after layout/cloak/theme updates
+    var lzHosts = document.querySelectorAll('#sec-lernziele, #ps11-lernziele-root, #app, [id*="lernziele"]');
+    for (var lh = 0; lh < lzHosts.length; lh++) {
+      var host = lzHosts[lh];
+      if (host && typeof host.__kp1lzSyncStage === 'function') {
+        try {
+          host.__kp1lzSyncStage();
+        } catch (e) {}
+      } else if (host && typeof host.__ps12lzSyncStage === 'function') {
+        try {
+          host.__ps12lzSyncStage();
+        } catch (e) {}
+      }
     }
 
     restoreScrollLockIfActive();

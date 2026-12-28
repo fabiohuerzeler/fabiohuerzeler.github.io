@@ -829,6 +829,42 @@
   white-space: nowrap;
 }
 
+.kp1lz-opt.has-reason {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.kp1lz-opt-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.kp1lz-opt-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.kp1lz-opt-reason {
+  margin-top: 2px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: #334155;
+  line-height: 1.38;
+}
+
+.kp1lz-opt.is-right .kp1lz-opt-reason strong {
+  color: #047857;
+}
+
+.kp1lz-opt.is-wrong .kp1lz-opt-reason strong {
+  color: #b91c1c;
+}
+
 /* Typ N: Mehrfachauswahl (2-Spalten-Raster auf Desktop, kompakt ohne Scrollen) */
 .kp1lz-multi-grid {
   display: grid;
@@ -1177,26 +1213,43 @@
  * FULL-VIEWPORT DESKTOP STAGE IM ÜBUNGSMODUS (kein Leerraum unten, kein Scrollen)
  * ============================================================================ */
 html[data-kp1lz-practice="1"] main,
-html[data-kp1lz-practice="1"] .wrap {
+html[data-kp1lz-practice="1"] .wrap,
+html[data-kp1lz-practice="1"] .container {
   padding-top: 8px !important;
   padding-bottom: 8px !important;
 }
 
-html[data-kp1lz-practice="1"] #sec-lernziele {
+html[data-kp1lz-practice="1"] #sec-lernziele,
+html[data-kp1lz-practice="1"] #lernziele,
+html[data-kp1lz-practice="1"] #ps11-lernziele-root {
+  margin-top: 0 !important;
   margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+html[data-kp1lz-practice="1"] footer,
+html[data-kp1lz-practice="1"] .footer {
+  display: none !important;
 }
 
 @media (min-width: 768px) {
+  html[data-kp1lz-practice="1"],
+  html[data-kp1lz-practice="1"] body {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
   .kp1lz-root.is-practice .kp1lz-quiz-card,
   .kp1lz-root.is-practice .kp1lz-empty {
     display: flex;
     flex-direction: column;
-    height: var(--kp1lz-stage-h, calc(100dvh - 108px));
-    max-height: var(--kp1lz-stage-h, calc(100dvh - 108px));
+    height: var(--kp1lz-stage-h, calc(100dvh - 124px));
+    max-height: var(--kp1lz-stage-h, calc(100dvh - 124px));
     min-height: 0;
     overflow: hidden;
     margin-bottom: 0;
-    padding: clamp(10px, 1.2vh, 16px) clamp(14px, 1.5vw, 22px);
+    padding: clamp(10px, 1.15vh, 16px) clamp(14px, 1.5vw, 22px);
   }
 
   .kp1lz-root.is-practice .kp1lz-empty {
@@ -1237,7 +1290,7 @@ html[data-kp1lz-practice="1"] #sec-lernziele {
     min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: clamp(5px, 0.85vh, 11px);
+    gap: clamp(5px, 0.8vh, 10px);
     overflow-y: auto;
     overflow-x: clip;
     overscroll-behavior: contain;
@@ -1265,23 +1318,35 @@ html[data-kp1lz-practice="1"] #sec-lernziele {
     line-height: 1.38;
   }
 
+  .kp1lz-root.is-practice .kp1lz-opt.has-reason {
+    flex: 0 0 auto;
+    padding: 8px 13px;
+  }
+
   .kp1lz-root.is-practice .kp1lz-kprim-row {
-    flex: 1 0 auto;
-    min-height: 44px;
+    flex: 1 1 auto;
+    min-height: 40px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: clamp(7px, 0.9vh, 13px) clamp(12px, 1.2vw, 16px);
+    padding: clamp(6px, 0.8vh, 11px) clamp(11px, 1.15vw, 15px);
+  }
+
+  .kp1lz-root.is-practice .kp1lz-kprim-row.is-ok,
+  .kp1lz-root.is-practice .kp1lz-kprim-row.is-err {
+    flex: 0 0 auto;
+    padding: 7px 12px;
   }
 
   .kp1lz-root.is-practice .kp1lz-kprim-text {
-    font-size: clamp(0.84rem, 0.91vw, 0.95rem);
+    font-size: clamp(0.83rem, 0.9vw, 0.94rem);
+    line-height: 1.36;
   }
 
   .kp1lz-root.is-practice .kp1lz-match-row {
     flex: 1 0 auto;
-    min-height: 38px;
-    padding: clamp(5px, 0.72vh, 11px) clamp(10px, 1.1vw, 15px);
+    min-height: 36px;
+    padding: clamp(5px, 0.7vh, 10px) clamp(10px, 1.1vw, 15px);
   }
 
   .kp1lz-root.is-practice .kp1lz-match-left {
@@ -1290,21 +1355,21 @@ html[data-kp1lz-practice="1"] #sec-lernziele {
   }
 
   .kp1lz-root.is-practice .kp1lz-match-select {
-    min-height: clamp(32px, 3.6vh, 42px);
+    min-height: clamp(32px, 3.5vh, 40px);
     font-size: clamp(0.79rem, 0.85vw, 0.88rem);
   }
 
   .kp1lz-root.is-practice .kp1lz-action-row {
     position: static;
     bottom: auto;
-    margin-top: clamp(6px, 0.9vh, 12px);
+    margin-top: clamp(6px, 0.8vh, 10px);
     box-shadow: none;
   }
 
   .kp1lz-root.is-practice .kp1lz-feedback {
     position: static;
     bottom: auto;
-    margin-top: clamp(6px, 0.9vh, 12px);
+    margin-top: clamp(6px, 0.8vh, 10px);
     box-shadow: none;
     max-height: 30%;
     overflow-y: auto;

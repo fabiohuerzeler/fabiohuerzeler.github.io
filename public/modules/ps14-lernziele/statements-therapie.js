@@ -179,10 +179,11 @@
       fieldId: "w1",
       difficulty: "direkt",
       context: "Herr M. (47 J., Kontrollzwänge)",
-      statement: "Exposition mit Reaktionsverhinderung (ERP): Herr M. verlässt die Wohnung nach nur einmaligem Abschliessen ohne Foto-Kontrolle und erlebt die Angst bis zur deutlichen Habituation aus. Ziel: Abbau des Zwangsrituals und Löschung der Angstreaktion.",
-      hint: "Exposition, Reaktionsverhinderung und Habituation – welcher VT-Welle entspricht das?",
+      statement: "Exposition mit Reaktionsverhinderung (ERP): Herr M. verlässt die Wohnung nach nur einmaligem Abschliessen ohne Foto-Kontrolle und erlebt die Angst bis zur deutlichen Habituation aus.",
+      hint: "Exposition, Reaktionsverhinderung und Habituation – welcher VT-Welle entspricht diese Methode?",
       whyRight: "Exposition mit Reaktionsverhinderung (ERP) zur Habituation und Löschung konditionierter Ängste ist eine klassische Kernintervention der 1. Welle (Verhaltenstherapie / Lerntheorie).",
       traps: {
+        ther_ziel: "Hier wird eine konkrete psychotherapeutische Methode (ERP) beschrieben, die der 1. Welle zuzuordnen ist – nicht bloss das isolierte Behandlungsziel.",
         w2: "Kognitive Umstrukturierung gehört zur 2. Welle; Exposition mit Reaktionsverhinderung und Habituation ist klassisch 1. Welle.",
         w3: "Zwar erfordert Exposition auch Aushalten, ERP mit Habituationsziel zählt in der PS1-4-Systematik eindeutig zur 1. Welle."
       }
@@ -192,11 +193,12 @@
       fieldId: "w1",
       difficulty: "direkt",
       context: "Alina (27 J., Impulsives Online-Shopping)",
-      statement: "Stimuluskontrolle: Alle Shopping-Apps und gespeicherten Kreditkartendaten werden gelöscht, Newsletter abbestellt und eine 48-Stunden-Sperrliste vor jedem Kauf eingeführt. Ziel: Unterbrechung der unmittelbaren Kaufauslöser.",
+      statement: "Stimuluskontrolle: Alle Shopping-Apps und gespeicherten Kreditkartendaten werden gelöscht, Newsletter abbestellt und eine 48-Stunden-Sperrliste vor jedem Kauf eingeführt.",
       hint: "Vergleiche mit Folie 18 des Prüfungsbeispiels («Stimuluskontrolle»).",
       whyRight: "Stimuluskontrolle (systematische Veränderung oder Entfernung äusserer Auslösereize) gehört gemäss Folie 18 eindeutig zur 1. Welle.",
       traps: {
-        s_ext: "Das Vorhandensein der Apps in der Analyse war S-external; das gezielte therapeutische Entfernen inkl. Behandlungsziel ist eine Intervention der 1. Welle.",
+        ther_ziel: "Die Aussage benennt konkrete verhaltenstherapeutische Massnahmen (Stimuluskontrolle = 1. Welle), nicht das übergeordnete Behandlungsziel allein.",
+        s_ext: "Das Vorhandensein der Apps in der Analyse war S-external; das gezielte therapeutische Entfernen ist eine Intervention der 1. Welle.",
         w2: "Es werden äussere Auslösebedingungen (Stimuli) modifiziert, nicht kognitive Bewertungen hinterfragt."
       }
     },
@@ -205,10 +207,11 @@
       fieldId: "w1",
       difficulty: "direkt",
       context: "Mira (23 J., Haareausreissen bei Anspannung)",
-      statement: "Habit-Reversal-Training & Skillstraining: Bei erstem Kribbeln an der Kopfhaut wendet Mira sofort eine konkurrierende motorische Reaktion (Fäuste ballen / Igelball kneten) an. Ziel: Einüben alternativer Verhaltensweisen bei Anspannung.",
+      statement: "Habit-Reversal-Training & Skillstraining: Bei erstem Kribbeln an der Kopfhaut wendet Mira sofort eine konkurrierende motorische Reaktion (Fäuste ballen / Igelball kneten) an.",
       hint: "Welcher Welle werden Habit-Reversal und konkretes Verhaltens-/Skillstraining zugeordnet?",
       whyRight: "Das systematische Einüben konkurrierender motorischer Alternativhandlungen (Habit Reversal / Skillstraining bei Drang) gehört gemäss Folie 18 zur 1. Welle.",
       traps: {
+        ther_ziel: "Es wird eine spezifische Trainingsmethode der 1. Welle benannt (Habit-Reversal / Skillstraining), nicht nur ein abstraktes Therapieziel.",
         w3: "DBT-Achtsamkeit oder Akzeptanz wäre 3. Welle; konkretes verhaltensorientiertes Skillstraining gegen akuten Drang wird in PS1-4 (Folie 18) der 1. Welle zugeordnet.",
         w2: "Der Ansatz setzt direkt am offenen motorischen Verhalten an, nicht an kognitiven Überzeugungen."
       }
@@ -218,10 +221,11 @@
       fieldId: "w1",
       difficulty: "direkt",
       context: "Frau K. (52 J., Chronische Schlafstörungen)",
-      statement: "Schlaf-Stimuluskontrolle und Progressive Muskelrelaxation (PMR): Frau K. verlässt das Bett konsequent, wenn sie länger als 20 Minuten wach liegt, entfernt den roten Wecker aus dem Blickfeld und übt PMR. Ziel: Wiederverknüpfung des Bettes mit Schlaf und Senkung des körperlichen Arousals.",
+      statement: "Schlaf-Stimuluskontrolle und Progressive Muskelrelaxation (PMR): Frau K. verlässt das Bett konsequent, wenn sie länger als 20 Minuten wach liegt, entfernt den roten Wecker aus dem Blickfeld und übt abends PMR.",
       hint: "Rekonditionierung des Bettes und physiologische Entspannung (PMR) – welche Welle?",
       whyRight: "Stimuluskontrolle (klassische Konditionierung) und Progressive Muskelrelaxation zur direkten physiologischen Arousal-Reduktion sind typische Interventionen der 1. Welle.",
       traps: {
+        ther_ziel: "Stimuluskontrolle und PMR sind konkrete verhaltenstherapeutische Methoden der 1. Welle, nicht das Feld Behandlungsziel.",
         w3: "Achtsamkeitsmeditation wäre 3. Welle; PMR und verhaltenstherapeutische Schlaf-Stimuluskontrolle gehören zur 1. Welle.",
         w2: "Es geht hier nicht um kognitive Umstrukturierung nächtlicher Gedanken, sondern um Konditionierung und Körperentspannung."
       }
@@ -231,12 +235,13 @@
       fieldId: "w1",
       difficulty: "ableiten",
       context: "Frau S. (61 J., Rückzug nach Pensionierung)",
-      statement: "Systematischer Aktivitätsaufbau mit Wochenplan und Selbstverstärkung: Frau S. plant täglich zwei kleine angenehme Aktivitäten ein (z. B. Spaziergang, Quartiertreff) und protokolliert ihre Stimmung danach. Ziel: Steigerung der Rate positiver Verstärker im Alltag.",
+      statement: "Systematischer Aktivitätsaufbau mit Wochenplan und Selbstverstärkung: Frau S. plant täglich zwei kleine angenehme Aktivitäten ein (z. B. Spaziergang, Quartiertreff) und protokolliert ihre Stimmung danach.",
       hint: "Verhaltensaktivierung nach Lewinsohn basiert auf operanter Verstärkung – welche Welle?",
       whyRight: "Der systematische Aufbau positiver Aktivitäten zur Erhöhung der Verstärkerrate (Verhaltensaktivierung nach Lewinsohn) stammt aus der lerntheoretischen 1. Welle.",
       traps: {
+        ther_ziel: "Im Vordergrund steht die konkrete Methode (Wochenplan + Selbstverstärkung = 1. Welle), nicht die blosse Zielformulierung.",
         w2: "Ressourcenaktivierung über Selbstwertkognitionen wäre 2. Welle; gezielter Aktivitätsaufbau zur Erhöhung positiver Verstärker ist 1. Welle.",
-        res_s: "Der Wochenplan ist eine gezielte therapeutische Intervention mit Behandlungsziel, keine blosse Bestandsaufnahme."
+        res_s: "Der Wochenplan ist eine gezielte therapeutische Intervention, keine blosse Bestandsaufnahme."
       }
     },
     {
@@ -244,12 +249,13 @@
       fieldId: "w1",
       difficulty: "ableiten",
       context: "Herr R. (58 J., Herzangst & Schonverhalten)",
-      statement: "Interozeptive Exposition nach kardiologischer Freigabe: In der Sitzung erzeugt Herr R. durch zügiges Treppensteigen gezielt Herzklopfen, ohne seinen Puls zu tasten oder abzubrechen. Ziel: Habituation an ungefährliche Körperempfindungen und Abbau von Sicherheitsverhalten.",
+      statement: "Interozeptive Exposition nach kardiologischer Freigabe: In der Sitzung erzeugt Herr R. durch zügiges Treppensteigen gezielt Herzklopfen, ohne seinen Puls zu tasten oder abzubrechen.",
       hint: "Gezieltes Hervorrufen von Körperreizen ohne Sicherheitsverhalten (Habituation) – welche Welle?",
       whyRight: "Interozeptive Exposition mit Abbau von Sicherheitsverhalten zur Habituation und Korrektur klassisch konditionierter Angstreaktionen gehört zur 1. Welle.",
       traps: {
+        ther_ziel: "Hier wird die konkrete Konfrontationsübung (interozeptive Exposition) beschrieben – das gehört zur 1. Welle.",
         w2: "Wird der Fokus primär auf Habituation und Löschung ohne Sicherheitsverhalten gelegt, zählt die Exposition zur 1. Welle (als gezieltes Hypothesenprüfen wäre sie ein Verhaltensexperiment der 2. Welle).",
-        r_phy: "Es handelt sich um eine geplante therapeutische Übung mit Ziel, nicht um die spontane Problemsituation."
+        r_phy: "Es handelt sich um eine geplante therapeutische Übung, nicht um die spontane Problemsituation."
       }
     },
     {
@@ -257,10 +263,11 @@
       fieldId: "w1",
       difficulty: "ableiten",
       context: "Nadia (34 J., Soziale Ängste im Berufsalltag)",
-      statement: "Rollenspiel und gestuftes Selbstsicherheitstraining mit Videofeedback: Nadia übt konkretes Blickkontakthalten, lautes Sprechen und das Einbringen kurzer Wortmeldungen. Ziel: Aufbau konkreter sozialer Verhaltenskompetenzen durch Modelllernen und Übung.",
+      statement: "Rollenspiel und gestuftes Selbstsicherheitstraining mit Videofeedback: Nadia übt konkretes Blickkontakthalten, lautes Sprechen und das Einbringen kurzer Wortmeldungen.",
       hint: "Einüben offener sozialer Verhaltensweisen über Rollenspiel und Übung – welche Welle?",
       whyRight: "Kompetenz- und Selbstsicherheitstraining über Verhaltensübungen, Rollenspiele und konkretes Feedback gehört zu den verhaltensorientierten Verfahren der 1. Welle.",
       traps: {
+        ther_ziel: "Rollenspiel und Videofeedback benennen konkrete Verfahren der 1. Welle, nicht das Behandlungsziel allein.",
         w2: "Hier steht der konkrete Verhaltensaufbau (Blickkontakt, Stimme, Üben) im Zentrum, nicht das sokratische Hinterfragen von Grundannahmen.",
         bez_m: "Das Rollenspiel ist eine spezifische Trainingsmethode (K9), keine generelle Haltung der Beziehungsgestaltung (K10)."
       }
@@ -270,10 +277,11 @@
       fieldId: "w1",
       difficulty: "ableiten",
       context: "Lea (16 J., Schulvermeidung)",
-      statement: "Gestufte Wiederannäherung an die Schule mit klarem Kontingenzmanagement zu Hause: An Schultagen entfallen tagsüber Unterhaltungsmedien zu Hause, während jeder besuchte Schulhalbtag direkt verstärkt wird. Ziel: Beendigung der Vermeidung und Abbau der sekundären Verstärkung.",
+      statement: "Gestufte Wiederannäherung an die Schule mit klarem Kontingenzmanagement zu Hause: An Schultagen entfallen tagsüber Unterhaltungsmedien zu Hause, während jeder besuchte Schulhalbtag direkt verstärkt wird.",
       hint: "Kontingenzmanagement (operante Verstärkungspläne) und gestufte Konfrontation – welche Welle?",
       whyRight: "Operantes Kontingenzmanagement (Veränderung von C-Konsequenzen) und gestufte schulische Konfrontation sind klassische Verfahren der 1. Welle.",
       traps: {
+        ther_ziel: "Die Aussage beschreibt den konkreten operanten Verstärkungsplan (1. Welle), nicht bloss das übergeordnete Therapieziel.",
         c_ke_p: "C kurz extern + beschreibt den problematischen Ist-Zustand; das gezielte Umstellen der Verstärkungsbedingungen als Therapieplan ist 1. Welle.",
         w2: "Der Ansatz arbeitet über operante Verstärkungspläne und gestufte Exposition, nicht über kognitive Umstrukturierung."
       }
@@ -287,12 +295,13 @@
       fieldId: "w2",
       difficulty: "direkt",
       context: "Nadia (34 J., Soziale Ängste im Berufsalltag)",
-      statement: "Kognitive Umstrukturierung im sokratischen Dialog: Die Grundannahme «Wenn ich unsicher wirke, halten mich alle für völlig inkompetent» wird gemeinsam anhand von Belegen und Gegenbelegen überprüft. Ziel: Entwicklung realistischerer und hilfreicherer Bewertungen.",
+      statement: "Kognitive Umstrukturierung im sokratischen Dialog: Die Grundannahme «Wenn ich unsicher wirke, halten mich alle für völlig inkompetent» wird gemeinsam anhand von Belegen und Gegenbelegen überprüft.",
       hint: "Sokratischer Dialog und Überprüfen von Grundannahmen – welche VT-Welle?",
       whyRight: "Das gezielte Hinterfragen und Realitätsprüfen dysfunktionaler Gedanken und Grundannahmen (Beck / Ellis) ist der Kern der 2. Welle (kognitive Wende).",
       traps: {
+        ther_ziel: "Sokratischer Dialog und Realitätsprüfung sind konkrete kognitive Methoden der 2. Welle, nicht das isolierte Behandlungsziel.",
         w3: "Die 3. Welle zielt auf Akzeptanz und Defusion (Abstand statt inhaltliche Korrektur); das inhaltliche Überprüfen auf Realitätsgehalt ist klassisch 2. Welle.",
-        o_ga: "Die Grundannahme allein wäre K4; das therapeutische Hinterfragen samt Behandlungsziel ist eine Intervention der 2. Welle."
+        o_ga: "Die Grundannahme allein wäre K4; das therapeutische Hinterfragen ist eine Intervention der 2. Welle."
       }
     },
     {
@@ -300,10 +309,11 @@
       fieldId: "w2",
       difficulty: "direkt",
       context: "Jonas (21 J., Aufschiebeverhalten im Studium)",
-      statement: "Entkatastrophisierung und Überprüfung von Schwarz-Weiss-Denken («Entweder makellos oder Totalversager») mittels Gedankenprotokoll. Ziel: Abbau perfektionistischer Denkverzerrungen und Reduktion von Versagensangst.",
+      statement: "Entkatastrophisierung und Überprüfung von Schwarz-Weiss-Denken («Entweder makellos oder Totalversager») mittels strukturiertem Gedankenprotokoll.",
       hint: "Arbeit an kognitiven Verzerrungen (Schwarz-Weiss-Denken) mit Gedankenprotokoll – welche Welle?",
       whyRight: "Das Identifizieren und Korrigieren kognitiver Verzerrungen (wie dichotomes Denken) mittels Gedankenprotokoll gehört direkt zur 2. Welle.",
       traps: {
+        ther_ziel: "Entkatastrophisierung und Gedankenprotokoll sind konkrete Interventionen der 2. Welle, kein isoliertes Behandlungsziel.",
         w1: "Ein Gedankenprotokoll zur Korrektur von Denkverzerrungen ist eine kognitive Intervention (2. Welle), keine reine Verhaltensübung.",
         w3: "Es geht um das inhaltliche Entkräften einer Denkverzerrung (2. Welle), nicht um achtsames Vorbeiziehenlassen (3. Welle)."
       }
@@ -313,10 +323,11 @@
       fieldId: "w2",
       difficulty: "direkt",
       context: "Céline (25 J., Krankheitsängste)",
-      statement: "Psychoedukation zum Teufelskreis der Krankheitsangst und zur selektiven Aufmerksamkeitslenkung auf Körperempfindungen. Ziel: Aufbau eines plausiblen psychologischen Störungsmodells und Stärkung der Problemeinsicht.",
+      statement: "Psychoedukation zum Teufelskreis der Krankheitsangst und zur selektiven Aufmerksamkeitslenkung auf Körperempfindungen anhand eines individuellen Erklärungsmodells.",
       hint: "Vergleiche mit Folie 18 des Prüfungsbeispiels («Psychoedukation um Problemeinsicht und Bewusstsein zu stärken»).",
-      whyRight: "Psychoedukation zum kognitiv-emotionalen Störungsmodell zur Stärkung von Problemeinsicht und Bewusstsein wird im PS1-4-Schema (Folie 18) explizit der 2. Welle zugeordnet.",
+      whyRight: "Psychoedukation zum kognitiv-emotionalen Störungsmodell wird im PS1-4-Schema (Folie 18) explizit der 2. Welle zugeordnet.",
       traps: {
+        ther_ziel: "Psychoedukation anhand eines Erklärungsmodells ist eine benannte Intervention der 2. Welle (Folie 18), nicht bloss das Ziel.",
         w1: "Im offiziellen Prüfungsbeispiel (Folie 18) steht Psychoedukation klar unter den kognitiven Interventionen der 2. Welle.",
         bez_r: "Psychoedukation vermittelt Störungswissen (K9 2. Welle) und ist nicht mit der Motivationsrolle in K10 zu verwechseln."
       }
@@ -326,10 +337,11 @@
       fieldId: "w2",
       difficulty: "direkt",
       context: "Herr M. (47 J., Kontrollzwänge)",
-      statement: "Kuchenstück-Technik (Verantwortlichkeitsverteilung): Herr M. schätzt grafisch ein, welche anderen Faktoren neben ihm selbst zu einem allfälligen Wohnungsbrand beitragen würden. Ziel: Relativierung der überhöhten Verantwortlichkeitsüberzeugung.",
+      statement: "Kuchenstück-Technik (Verantwortlichkeitsverteilung): Herr M. schätzt grafisch ein, welche anderen Faktoren neben ihm selbst zu einem allfälligen Wohnungsbrand beitragen würden.",
       hint: "Grafische Relativierung einer überhöhten Verantwortungsannahme – welche Welle?",
       whyRight: "Die Kuchenstück-Technik zur gezielten Modifikation überhöhter Verantwortlichkeitskognitionen ist eine klassische kognitive Intervention der 2. Welle.",
       traps: {
+        ther_ziel: "Die Kuchenstück-Technik ist eine konkrete kognitive Methode (2. Welle), nicht die Formulierung des Behandlungsziels.",
         w1: "Hier wird nicht exponiert, sondern eine kognitive Grundannahme über Verantwortung gezielt umstrukturiert (2. Welle).",
         w3: "Es handelt sich um eine kognitive Korrekturtechnik nach Beck/Salkovskis (2. Welle), nicht um Akzeptanz- oder Achtsamkeitsarbeit."
       }
@@ -339,10 +351,11 @@
       fieldId: "w2",
       difficulty: "ableiten",
       context: "Nadia (34 J., Soziale Ängste im Berufsalltag)",
-      statement: "Gezieltes Verhaltensexperiment zur Hypothesenprüfung: Nadia macht in einer Besprechung bewusst eine kleine Denkpause und überprüft anschliessend ihre Vorhersage («Alle lachen mich aus oder halten mich für unfähig»). Ziel: Korrektur katastrophisierender Erwartungen durch neue Erfahrung.",
+      statement: "Gezieltes Verhaltensexperiment zur Hypothesenprüfung: Nadia macht in einer Besprechung bewusst eine kleine Denkpause und überprüft anschliessend ihre Vorhersage («Alle lachen mich aus oder halten mich für unfähig»).",
       hint: "Achtung Klassiker! Warum gehört ein hypothesenprüfendes Verhaltensexperiment in die 2. Welle statt in die 1. Welle?",
       whyRight: "Obwohl Verhalten gezeigt wird, dient das Verhaltensexperiment primär dem empirischen Testen und Widerlegen einer konkreten kognitiven Vorhersage (nicht blosser Habituation) – deshalb zählt es zur 2. Welle.",
       traps: {
+        ther_ziel: "Das Verhaltensexperiment ist die therapeutische Intervention (2. Welle), nicht das isolierte Behandlungsziel.",
         w1: "Reine Exposition mit Habituationsziel ist 1. Welle; ein Verhaltensexperiment zur gezielten Überprüfung einer kognitiven Hypothese gehört zur 2. Welle!",
         w3: "Der Fokus liegt auf der kognitiven Erwartungskorrektur (2. Welle), nicht auf Defusion oder Werteorientierung."
       }
@@ -352,11 +365,12 @@
       fieldId: "w2",
       difficulty: "ableiten",
       context: "Frau B. (44 J., Burnout & Pflichtbewusstsein)",
-      statement: "Systematische Ressourcenaktivierung und Erarbeitung einer realistischen Selbstwertbilanz jenseits reiner Arbeitsleistung. Ziel: Stärkung eines unabhängigeren Selbstwertgefühls und Aufbau von Selbstwirksamkeit.",
+      statement: "Systematische Ressourcenaktivierung und gemeinsames Erarbeiten einer realistischen Selbstwertbilanz jenseits reiner Arbeitsleistung.",
       hint: "Vergleiche mit Folie 18 des Prüfungsbeispiels: Welcher Welle wird «Ressourcenaktivierung» dort zugeordnet?",
       whyRight: "Wie auf Folie 18 des Prüfungsbeispiels werden Ressourcenaktivierung und die kognitive Neuausrichtung des Selbstwerts der 2. Welle zugeordnet.",
       traps: {
-        res_p: "Die blosse Auflistung von Stärken ist K9 personale Ressourcen; die gezielte therapeutische Intervention «Ressourcenaktivierung + Ziel» gehört laut Folie 18 in die 2. Welle.",
+        ther_ziel: "Ressourcenaktivierung und Selbstwertbilanz sind konkrete Interventionen der 2. Welle (Folie 18), nicht nur ein allgemeines Therapieziel.",
+        res_p: "Die blosse Auflistung von Stärken ist K9 personale Ressourcen; die gezielte therapeutische Intervention «Ressourcenaktivierung» gehört laut Folie 18 in die 2. Welle.",
         w3: "Die Arbeit an einer realistischen Selbstwertbilanz ist kognitiv-umstrukturierend (2. Welle)."
       }
     },
@@ -365,12 +379,13 @@
       fieldId: "w2",
       difficulty: "ableiten",
       context: "Marco (39 J., Impulsive Wutausbrüche)",
-      statement: "Strukturiertes Problemlösetraining und kognitives Perspektivenwechseln («Welche harmloseren Gründe könnte die Bemerkung meiner Partnerin noch haben?»). Ziel: Abbau feindseliger Zuschreibungen und Erweiterung konstruktiver Konfliktlösungen.",
+      statement: "Strukturiertes Problemlösetraining und kognitives Perspektivenwechseln («Welche harmloseren Gründe könnte die Bemerkung meiner Partnerin noch haben?»).",
       hint: "Perspektivenwechsel gegen feindselige Attributionen und Problemlösetraining – welche Welle?",
       whyRight: "Reattributionstraining (alternative Erklärungen prüfen) und kognitives Problemlösetraining gehören klassisch zur 2. Welle.",
       traps: {
+        ther_ziel: "Problemlösetraining und Perspektivenwechsel sind konkrete kognitive Verfahren (2. Welle), nicht bloss das Behandlungsziel.",
         w1: "Hier wird kognitiv an alternativen Deutungen und Problemlöseschritten gearbeitet (2. Welle), nicht über klassische Konditionierung.",
-        w3: "Ziel ist die inhaltliche Korrektur einer verzerrten Zuschreibung (2. Welle), nicht blosses achtsames Beobachten."
+        w3: "Es geht um die inhaltliche Korrektur einer verzerrten Zuschreibung (2. Welle), nicht blosses achtsames Beobachten."
       }
     },
     {
@@ -378,11 +393,12 @@
       fieldId: "w2",
       difficulty: "ableiten",
       context: "Timon (15 J., Leistungsdruck im Gymnasium)",
-      statement: "Einbezug der Eltern mittels Psychoedukation und Beratung zum hilfreichen, druckentlastenden Umgang mit schulischen Rückschlägen. Ziel: Veränderung leistungsbezogener Interaktionsmuster und Stärkung familiärer Unterstützung.",
+      statement: "Einbezug der Eltern mittels Psychoedukation und Beratung zum hilfreichen, druckentlastenden Umgang mit schulischen Rückschlägen.",
       hint: "Schau auf Folie 18 des Prüfungsbeispiels: Wo steht «mehr Unterstützung durch Eltern im Umgang mit dem Problemverhalten»?",
       whyRight: "Genau wie auf Folie 18 des offiziellen Prüfungsbeispiels wird die gezielte psychoedukative Elternunterstützung im Umgang mit der Symptomatik den kognitiv-edukativen Interventionen der 2. Welle zugeordnet.",
       traps: {
-        res_s: "Das geplante therapeutische Elterncoaching mit Ziel ist eine Intervention (2. Welle), nicht bloss eine bereits gegebene Ressource.",
+        ther_ziel: "Psychoedukation und Elternberatung benennen die therapeutische Intervention (2. Welle), nicht nur das angestrebte Ziel.",
+        res_s: "Das geplante therapeutische Elterncoaching ist eine Intervention (2. Welle), nicht bloss eine bereits gegebene Ressource.",
         w1: "Die Arbeit zielt hier auf Einsicht, Verständnis und kommunikative Unterstützung (2. Welle), nicht auf einen operanten Token-Plan."
       }
     },
@@ -395,10 +411,11 @@
       fieldId: "w3",
       difficulty: "direkt",
       context: "Céline (25 J., Krankheitsängste)",
-      statement: "Achtsamkeitsbasierte Übung zur kognitiven Defusion (ACT): Céline übt, den Satz «Ich habe eine unentdeckte Krankheit» als blossen Gedanken zu benennen («Ich bemerke den Gedanken, dass...») und wie eine Wolke weiterziehen zu lassen. Ziel: Distanzierung von angstauslösenden Gedanken ohne inhaltliche Diskussion.",
+      statement: "Achtsamkeitsbasierte Übung zur kognitiven Defusion (ACT): Céline übt, den Satz «Ich habe eine unentdeckte Krankheit» als blossen Gedanken zu benennen («Ich bemerke den Gedanken, dass...») und wie eine Wolke weiterziehen zu lassen.",
       hint: "Kognitive Defusion, Achtsamkeit und Abstand statt inhaltlichem Streit – welche Welle?",
       whyRight: "Kognitive Defusion und achtsame Distanzierung von Gedanken (ACT) sind Paradebeispiele für die 3. Welle der Verhaltenstherapie.",
       traps: {
+        ther_ziel: "Hier wird die spezifische ACT-Übung (kognitive Defusion) als Methode der 3. Welle beschrieben, nicht das Behandlungsziel allein.",
         w2: "Die 2. Welle würde den Gedanken inhaltlich auf Wahrheitsgehalt prüfen; die 3. Welle verändert die Beziehung zum Gedanken (Defusion/Distanzierung).",
         w1: "Es handelt sich nicht um Exposition oder Konditionierung, sondern um Achtsamkeit und Defusion (3. Welle)."
       }
@@ -408,10 +425,11 @@
       fieldId: "w3",
       difficulty: "direkt",
       context: "Tobias (28 J., Abendlicher Alkoholkonsum)",
-      statement: "«Urge Surfing» (Achtsamkeits- und Akzeptanzübung): Tobias lernt, aufkommenden Suchtdruck wie eine Welle neugierig und nicht-bewertend zu beobachten, bis dieser von selbst abebbt. Ziel: Erhöhung der Akzeptanz unangenehmer innerer Zustände ohne impulsives Gegensteuern.",
+      statement: "«Urge Surfing» (Achtsamkeits- und Akzeptanzübung): Tobias lernt, aufkommenden Suchtdruck wie eine Welle neugierig und nicht-bewertend zu beobachten, bis dieser von selbst abebbt.",
       hint: "Wohin gehört nicht-bewertendes Beobachten und Akzeptieren von Drang («Urge Surfing»)?",
       whyRight: "Urge Surfing basiert auf Achtsamkeit und Akzeptanz unangenehmer innerer Zustände und gehört eindeutig zur 3. Welle.",
       traps: {
+        ther_ziel: "Urge Surfing ist eine konkrete Achtsamkeits- und Akzeptanzintervention (3. Welle), nicht das isolierte Feld Behandlungsziel.",
         w1: "Ablenkung oder Stimuluskontrolle wären 1. Welle; achtsam-akzeptierendes «Mitschwimmen» ohne Kampf ist 3. Welle.",
         w2: "Der Suchtdruck wird nicht kognitiv wegdiskutiert, sondern achtsam akzeptiert (3. Welle)."
       }
@@ -421,10 +439,11 @@
       fieldId: "w3",
       difficulty: "direkt",
       context: "Frau S. (61 J., Rückzug nach Pensionierung)",
-      statement: "Werteklärung und engagiertes Handeln nach ACT: Unabhängig von ihrer früheren Berufsrolle klärt Frau S., wofür sie im nächsten Lebensabschnitt stehen möchte (z. B. Verbundenheit, Kreativität), und richtet konkrete Schritte daran aus. Ziel: Sinnstiftende Orientierung an persönlichen Werten.",
+      statement: "Werteklärung und engagiertes Handeln nach ACT: Unabhängig von ihrer früheren Berufsrolle klärt Frau S., wofür sie im nächsten Lebensabschnitt stehen möchte (z. B. Verbundenheit, Kreativität), und richtet konkrete Schritte daran aus.",
       hint: "Vergleiche mit Folie 18 des Prüfungsbeispiels («Orientierung an eigenen Werten»).",
       whyRight: "Werteklärung und wertorientiertes Handeln (ACT) sind gemäss Folie 18 zentrale Interventionen der 3. Welle.",
       traps: {
+        ther_ziel: "Werteklärung nach ACT benennt die konkrete therapeutische Methode (3. Welle), nicht bloss ein abstraktes Behandlungsziel.",
         w1: "Im Gegensatz zu reinem Aktivitätsaufbau nach Verstärkerprinzip (1. Welle) steht hier die sinnstiftende Werteorientierung (ACT, 3. Welle) im Mittelpunkt.",
         w2: "Es geht nicht um kognitive Umstrukturierung einer Denkverzerrung, sondern um persönliche Lebenswerte (3. Welle)."
       }
@@ -434,10 +453,11 @@
       fieldId: "w3",
       difficulty: "direkt",
       context: "Mira (23 J., Haareausreissen bei Anspannung)",
-      statement: "Übungen zur Entwicklung von Selbstmitgefühl (Compassion-Focused Therapy): Mira lernt, auf ihre Scham nach einem Rückfall nicht mit Selbsthass, sondern mit einer wohlwollenden, mitfühlenden inneren Stimme zu reagieren. Ziel: Abbau chronischer Selbstabwertung und Förderung emotionaler Sicherheit.",
+      statement: "Übungen zur Entwicklung von Selbstmitgefühl (Compassion-Focused Therapy): Mira lernt, auf ihre Scham nach einem Rückfall nicht mit Selbsthass, sondern mit einer wohlwollenden, mitfühlenden inneren Stimme zu reagieren.",
       hint: "Selbstmitgefühl (CFT / Mindful Self-Compassion) – welcher VT-Welle gehört das an?",
       whyRight: "Die gezielte Kultivierung von Selbstmitgefühl (Compassion-Focused Therapy) ist ein etablierter Ansatz der 3. Welle.",
       traps: {
+        ther_ziel: "Compassion-Focused Therapy ist ein spezifisches Verfahren der 3. Welle, kein isoliertes Behandlungsziel.",
         w2: "Statt rationaler Gegenbeweise (2. Welle) steht hier eine mitfühlende, akzeptierende Haltung gegenüber eigenem Leid im Zentrum (3. Welle).",
         bez_r: "Validierung durch die Therapeut:in wäre K10; das gezielte Einüben von Selbstmitgefühl als Therapiemethode gehört in K9 (3. Welle)."
       }
@@ -447,10 +467,11 @@
       fieldId: "w3",
       difficulty: "ableiten",
       context: "Frau K. (52 J., Chronische Schlafstörungen)",
-      statement: "Radikale Akzeptanz nächtlicher Wachphasen: Statt krampfhaft einzuschlafen und gegen das Wachliegen anzukämpfen, übt Frau K., das nächtliche Wachsein ohne innere Gegenwehr anzunehmen und den Atem achtsam wahrzunehmen. Ziel: Durchbrechung des anspannungsverstärkenden Kampfes gegen die Schlaflosigkeit.",
+      statement: "Radikale Akzeptanz nächtlicher Wachphasen: Statt krampfhaft einzuschlafen und gegen das Wachliegen anzukämpfen, übt Frau K., das nächtliche Wachsein ohne innere Gegenwehr anzunehmen und den Atem achtsam wahrzunehmen.",
       hint: "Aufgeben des inneren Kampfes zugunsten bewusster Akzeptanz – 1., 2. oder 3. Welle?",
       whyRight: "Radikale Akzeptanz und das Loslassen von Kontrollkämpfen über nicht erzwingbare innere Zustände sind typische Prinzipien der 3. Welle (DBT/ACT).",
       traps: {
+        ther_ziel: "Radikale Akzeptanz und Atemachtsamkeit benennen das spezifische Verfahren der 3. Welle, nicht das Feld Behandlungsziel.",
         w1: "Das Verlassen des Bettes nach 20 Minuten wäre Stimuluskontrolle (1. Welle); das innere Loslassen des Kampfes durch Akzeptanz ist 3. Welle.",
         w2: "Es wird kein Gedanke logisch widerlegt, sondern eine akzeptierende Haltung kultiviert (3. Welle)."
       }
@@ -460,10 +481,11 @@
       fieldId: "w3",
       difficulty: "ableiten",
       context: "Marco (39 J., Impulsive Wutausbrüche)",
-      statement: "Schematherapeutische Modusarbeit (Stuhldialog): Marco lernt, seinen «wütenden Beschützer-Modus» von seinem dahinterliegenden «verletzten Kind-Modus» zu unterscheiden und aus dem «gesunden Erwachsenen» heraus für sich zu sorgen. Ziel: Integration abgespaltener emotionaler Bedürfnisse und nachhaltige Impulskontrolle.",
+      statement: "Schematherapeutische Modusarbeit (Stuhldialog): Marco lernt, seinen «wütenden Beschützer-Modus» von seinem dahinterliegenden «verletzten Kind-Modus» zu unterscheiden und aus dem «gesunden Erwachsenen» heraus für sich zu sorgen.",
       hint: "Welcher Welle der Verhaltenstherapie wird die Schematherapie mit Modusarbeit zugeordnet?",
       whyRight: "Die Schematherapie (Young) mit erlebnisorientierter Modus- und Stuhlarbeit zählt zu den zentralen Verfahren der 3. Welle.",
       traps: {
+        ther_ziel: "Schematherapeutische Modus- und Stuhlarbeit ist eine konkrete Intervention der 3. Welle, kein isoliertes Behandlungsziel.",
         w2: "Während klassische kognitive Schemata nach Beck (2. Welle) rational hinterfragt werden, gehört die emotions- und modusorientierte Schematherapie (Stuhldialog) zur 3. Welle.",
         bez_m: "Stuhldialoge zur Modusarbeit sind eine spezifische Methode der Therapieplanung (K9 3. Welle), nicht die allgemeine Beziehungshaltung (K10)."
       }
@@ -473,10 +495,11 @@
       fieldId: "w3",
       difficulty: "ableiten",
       context: "Jonas (21 J., Aufschiebeverhalten im Studium)",
-      statement: "Bereitschaftsübung (Willingness nach ACT): Jonas lernt, das unangenehme Gefühl von Unvollkommenheit bewusst «mit an den Schreibtisch zu nehmen», statt erst anzufangen, wenn alle Zweifel verschwunden sind. Ziel: Erhöhung der psychischen Flexibilität trotz unangenehmer Gefühle.",
+      statement: "Bereitschaftsübung (Willingness nach ACT): Jonas lernt, das unangenehme Gefühl von Unvollkommenheit bewusst «mit an den Schreibtisch zu nehmen», statt erst anzufangen, wenn alle Zweifel verschwunden sind.",
       hint: "Psychische Flexibilität und Handeln MIT statt OHNE unangenehme Gefühle – welche Welle?",
       whyRight: "Das Konzept der psychischen Flexibilität und Bereitschaft (Willingness), trotz unangenehmer Gefühle wertegeleitet zu handeln, stammt direkt aus der ACT (3. Welle).",
       traps: {
+        ther_ziel: "Willingness nach ACT ist eine spezifische Methode der 3. Welle, nicht bloss die Formulierung des Therapieziels.",
         w2: "Die 2. Welle versucht, unangenehme Gefühle durch veränderte Gedanken zu reduzieren; die 3. Welle fördert Handlungsfähigkeit trotz anwesender Gefühle.",
         w1: "Hier geht es nicht um Stimuluskontrolle, sondern um eine veränderte innere Haltung (Akzeptanz/Bereitschaft) gegenüber Unvollkommenheit."
       }
@@ -486,12 +509,122 @@
       fieldId: "w3",
       difficulty: "ableiten",
       context: "Herr M. (47 J., Kontrollzwänge)",
-      statement: "Metakognitive Distanzierung (MCT / Detached Mindfulness): Herr M. übt, den auftauchenden Zweifelgedanken an den Herd wie ein Hintergrundradio laufen zu lassen, ohne ihn zu bewerten, zu prüfen oder wegzudrücken. Ziel: Veränderung der Reaktion auf Zweifelgedanken statt inhaltlicher Klärung.",
+      statement: "Metakognitive Distanzierung (MCT / Detached Mindfulness): Herr M. übt, den auftauchenden Zweifelgedanken an den Herd wie ein Hintergrundradio laufen zu lassen, ohne ihn zu bewerten, zu prüfen oder wegzudrücken.",
       hint: "Detached Mindfulness – den Gedanken wie ein Hintergrundradio laufen lassen, ohne ihn zu diskutieren.",
       whyRight: "Detached Mindfulness (metakognitive Distanzierung ohne inhaltliche Auseinandersetzung) gehört klar zu den Ansätzen der 3. Welle.",
       traps: {
+        ther_ziel: "Detached Mindfulness (MCT) ist eine konkrete Methode der 3. Welle, nicht nur das Behandlungsziel.",
         w2: "Die 2. Welle diskutiert den Inhalt des Gedankens (Wahrscheinlichkeit eines Brandes); die 3. Welle verändert den Umgang mit dem Denken selbst (Detached Mindfulness).",
         w1: "Der Fokus liegt auf der inneren metakognitiven Haltung gegenüber dem Gedanken, nicht auf klassischer Habituation."
+      }
+    },
+
+    // =========================================================================
+    // K9 · THERAPIEPLANUNG – BEHANDLUNGSZIEL / ZIEL (8 Aussagen: 4 direkt, 4 ableiten)
+    // =========================================================================
+    {
+      id: "kvt_ther_ziel_01",
+      fieldId: "ther_ziel",
+      difficulty: "direkt",
+      context: "Tobias (28 J., Abendlicher Alkoholkonsum)",
+      statement: "Übergeordnetes Behandlungsziel ist es, dass Tobias nach Feierabend ein besseres Coping mit dem Konsumdrang entwickelt und innere Leere bewältigen kann, ohne zur Bierflasche zu greifen.",
+      hint: "Vergleiche mit Folie 18 des Prüfungsbeispiels («Was wäre jeweils das Behandlungsziel der Intervention?»).",
+      whyRight: "Hier wird weder eine spezifische Technik (1.–3. Welle) noch eine Ressource benannt, sondern klar das angestrebte Veränderungsergebnis (besseres Coping mit Drang ohne Alkohol) – exakt das Behandlungsziel in Kachel 9.",
+      traps: {
+        w1: "Es wird keine konkrete 1.-Welle-Methode (wie Stimuluskontrolle oder PMR) benannt, sondern das angestrebte Behandlungsziel formuliert.",
+        w3: "Zwar passt das Ziel auch zu Achtsamkeit, die Aussage formuliert jedoch rein das gewünschte Veränderungsergebnis (Behandlungsziel), nicht das Verfahren.",
+        res_p: "Das gewünschte künftige Coping ist noch keine bestehende Ressource, sondern das therapeutische Behandlungsziel (K9)."
+      }
+    },
+    {
+      id: "kvt_ther_ziel_02",
+      fieldId: "ther_ziel",
+      difficulty: "direkt",
+      context: "Nadia (34 J., Soziale Ängste im Berufsalltag)",
+      statement: "Als konkretes Behandlungsziel wird vereinbart, dass Nadia ihre katastrophisierenden Bewertungen in Teamsitzungen realistischer einschätzen und sich mindestens einmal pro Woche aktiv zu Wort melden kann.",
+      hint: "Wozu wird interveniert? Achte auf die Unterscheidung zwischen Methode (Welle) und angestrebtem Ergebnis (Ziel).",
+      whyRight: "Die messbare Zielvereinbarung (realistischere Bewertung + aktive Wortmeldung pro Woche) beschreibt das therapeutische Behandlungsziel in Kachel 9, nicht eine bestimmte Interventionstechnik.",
+      traps: {
+        w2: "Zwar zielt «realistischer einschätzen» inhaltlich auf Kognitionen, es wird jedoch keine Methode (z. B. Sokratischer Dialog, Protokoll) benannt, sondern das vereinbarte Behandlungsziel.",
+        w1: "Eine aktive Wortmeldung ist hier als künftiger Zielzustand formuliert, nicht als konkrete Trainingsmethode (z. B. Rollenspiel)."
+      }
+    },
+    {
+      id: "kvt_ther_ziel_03",
+      fieldId: "ther_ziel",
+      difficulty: "direkt",
+      context: "Mira (23 J., Haareausreissen bei Anspannung)",
+      statement: "Zentrales Therapieziel ist der Aufbau alternativer, nicht-schädigender Verhaltensweisen bei Langeweile und innerer Unruhe sowie eine spürbare Reduktion der wöchentlichen Zupf-Episoden.",
+      hint: "Vergleiche mit Folie 18: «alternative Verhaltensweisen im Kontext Drang einsetzen» als Behandlungsziel.",
+      whyRight: "Der Aufbau funktionaler Alternativhandlungen und die messbare Symptomreduktion formulieren exakt das Behandlungsziel in Kachel 9.",
+      traps: {
+        w1: "Es wird noch keine spezifische Methode (wie Habit Reversal oder Igelball-Übung) beschrieben, sondern das übergeordnete Behandlungsziel.",
+        o_bs: "Hier geht es nicht um Miras bisheriges maladaptives Bewältigungsmuster (O), sondern um das künftige Behandlungsziel in der Therapieplanung (K9)."
+      }
+    },
+    {
+      id: "kvt_ther_ziel_04",
+      fieldId: "ther_ziel",
+      difficulty: "direkt",
+      context: "Frau S. (61 J., Rückzug nach Pensionierung)",
+      statement: "Langfristiges Behandlungsziel ist es, dass Frau S. ihren Alltag nach der Pensionierung wieder sinnstiftend an persönlichen Werten ausrichtet und verlässliche soziale Kontakte pflegt.",
+      hint: "Sinnstiftende Orientierung an eigenen Werten und Kontaktpflege als angestrebter Endzustand – welches Feld in K9?",
+      whyRight: "Die Formulierung beschreibt das gewünschte langfristige Therapieergebnis (Werteorientierung und gelebte soziale Einbindung) und gehört damit ins Feld «Behandlungsziel (Ziel)» in Kachel 9.",
+      traps: {
+        w3: "Es wird keine konkrete ACT-Übung beschrieben, sondern das langfristige Behandlungsziel benannt.",
+        res_s: "Verlässliche soziale Kontakte werden hier als künftiges Ziel formuliert, nicht als bereits ausgeschöpfte Ressource."
+      }
+    },
+    {
+      id: "kvt_ther_ziel_05",
+      fieldId: "ther_ziel",
+      difficulty: "ableiten",
+      context: "Herr M. (47 J., Kontrollzwänge)",
+      statement: "Am Ende der Behandlung soll Herr M. das Haus nach einmaligem Abschliessen verlassen und eine Restunsicherheit von 20 Prozent aushalten können, ohne ein Kontrollfoto anzufertigen.",
+      hint: "Woran erkennst du, dass diese Aussage das Behandlungsziel und nicht eine einzelne Expositionsübung beschreibt?",
+      whyRight: "Die Formulierung «Am Ende der Behandlung soll ... können» definiert präzise den angestrebten Zielzustand (Verhaltenskriterium + Unsicherheitstoleranz) – also das Behandlungsziel (K9).",
+      traps: {
+        w1: "Hier wird nicht der Ablauf einer ERP-Übung (Methode der 1. Welle) erklärt, sondern das abschliessende Erfolgskriterium der Therapie (Behandlungsziel).",
+        r_mot: "Das Verlassen ohne Foto ist kein aktuelles Problemverhalten (R), sondern das angestrebte Zielverhalten."
+      }
+    },
+    {
+      id: "kvt_ther_ziel_06",
+      fieldId: "ther_ziel",
+      difficulty: "ableiten",
+      context: "Lea (16 J., Schulvermeidung)",
+      statement: "Bis zu den kommenden Herbstferien soll Lea wieder an mindestens vier von fünf Tagen selbstständig die Schule besuchen und dabei die morgendliche Anspannung ohne elterliche Entschuldigung bewältigen.",
+      hint: "Zeitlich fixiertes, beobachtbares Veränderungsergebnis – Methode, Ressource oder Behandlungsziel?",
+      whyRight: "Ein zeitlich und inhaltlich konkret operationalisierter Zielzustand («Bis zu den Herbstferien ... mindestens vier von fünf Tagen») ist der Prototyp eines Behandlungsziels (K9).",
+      traps: {
+        w1: "Wie der Weg dorthin gestaltet wird (z. B. gestufte Annäherung, Verstärkerplan), bleibt offen – benannt wird ausschliesslich das Behandlungsziel.",
+        bez_r: "Die Aussage legt das konkrete Zielkriterium fest (K9), nicht die therapeutische Rolle im Umgang mit Ambivalenz (K10)."
+      }
+    },
+    {
+      id: "kvt_ther_ziel_07",
+      fieldId: "ther_ziel",
+      difficulty: "ableiten",
+      context: "Marco (39 J., Impulsive Wutausbrüche)",
+      statement: "Gemeinsam wird festgehalten, dass Marco künftig erste körperliche Warnsignale von Wut rechtzeitig bemerkt, eine Eskalation unterbricht und Konflikte mit seiner Partnerin ohne Anschreien klärt.",
+      hint: "Fehlt hier die Methode – und was genau wird stattdessen «gemeinsam festgehalten»?",
+      whyRight: "Das erwünschte künftige Können (Frühwarnzeichen bemerken, Eskalation stoppen, sachlich klären) beschreibt das vereinbarte Behandlungsziel (K9), unabhängig davon, mit welcher Welle es erarbeitet wird.",
+      traps: {
+        w2: "Es wird keine kognitive Methode (wie Reattribution oder Problemlösetraining) benannt, sondern das angestrebte Endergebnis im Alltag (Behandlungsziel).",
+        w3: "Auch ohne Nennung von Stuhlarbeit oder Achtsamkeit steht hier das reine Veränderungsergebnis (Behandlungsziel) im Zentrum."
+      }
+    },
+    {
+      id: "kvt_ther_ziel_08",
+      fieldId: "ther_ziel",
+      difficulty: "ableiten",
+      context: "Céline (25 J., Krankheitsängste)",
+      statement: "Die Therapie verfolgt das Anliegen, dass Céline harmlose Körperempfindungen wieder ohne stundenlanges Online-Recherchieren einordnen kann und mehr Distanz zu angstauslösenden Katastrophengedanken gewinnt.",
+      hint: "Achte auf «verfolgt das Anliegen, dass ...»: Wird hier das Wie (Methode) oder das Wozu (Ziel) formuliert?",
+      whyRight: "Die Formulierung beschreibt das übergeordnete Wozu der Behandlung (Distanz zu Katastrophengedanken, Verzicht auf Recherchezwang) und gehört daher klar ins Feld «Behandlungsziel (Ziel)» in Kachel 9.",
+      traps: {
+        w3: "«Distanz gewinnen» nennt das angestrebte Zielergebnis, ohne eine spezifische 3.-Welle-Technik (wie Defusion oder Urge Surfing) auszuführen.",
+        w2: "Ebenso wird keine 2.-Welle-Technik beschrieben; im Fokus steht rein das formulierte Behandlungsziel."
       }
     },
 

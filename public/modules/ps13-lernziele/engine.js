@@ -1049,26 +1049,40 @@
     function renderSingleBody(q) {
       if (!session.singleOrder) prepareCurrentQuestionState();
       var letters = ["A", "B", "C", "D", "E", "F"];
+      var reasonsMap = window.PS13_LZ_OPTION_REASONS || {};
+      var qReasons = Array.isArray(q.optionReasons) ? q.optionReasons : reasonsMap[q.id];
       var html = '<div class="kp1lz-opts">';
       session.singleOrder.forEach(function (item, viewIdx) {
         var cls = "kp1lz-opt";
         var stateLabel = "";
+        var reasonHtml = "";
         if (session.answered) {
           var isRight = item.origIdx === q.answer;
           var isChosen = session.singleChoice === viewIdx;
           if (isRight) {
             cls += " is-right";
-            stateLabel = "✓ Richtig";
+            stateLabel = isChosen ? "✓ Richtig gewählt" : "✓ Richtig";
           } else if (isChosen) {
             cls += " is-wrong";
             stateLabel = "✕ Gewählt";
           }
+          var optReason = Array.isArray(qReasons) && qReasons[item.origIdx] ? qReasons[item.origIdx] : "";
+          if (optReason) {
+            cls += " has-reason";
+            var prefix = isRight
+              ? (isChosen ? "✓ Korrekt gewählt" : "✓ Gesuchte Lösung")
+              : (isChosen ? "✕ Deine Wahl" : "• Einordnung");
+            reasonHtml = '<div class="kp1lz-opt-reason"><strong>' + prefix + ':</strong> ' + esc(optReason) + '</div>';
+          }
         }
         html +=
           '<button type="button" class="' + cls + '" data-single-opt="' + viewIdx + '"' + (session.answered ? ' disabled' : '') + '>' +
-            '<span class="kp1lz-opt-key">' + (letters[viewIdx] || (viewIdx + 1)) + '</span>' +
-            '<span>' + esc(item.text) + '</span>' +
-            (stateLabel ? '<span class="kp1lz-opt-state">' + stateLabel + '</span>' : '') +
+            '<div class="kp1lz-opt-top">' +
+              '<span class="kp1lz-opt-key">' + (letters[viewIdx] || (viewIdx + 1)) + '</span>' +
+              '<span class="kp1lz-opt-text">' + esc(item.text) + '</span>' +
+              (stateLabel ? '<span class="kp1lz-opt-state">' + stateLabel + '</span>' : '') +
+            '</div>' +
+            reasonHtml +
           '</button>';
       });
       html += '</div>';
@@ -1225,12 +1239,15 @@
 
     var stageSyncRaf = null;
     var stageSyncTimer = null;
+    var stageSyncTimer2 = null;
+    var lastRenderedQId = null;
 
     function syncPracticeStageHeight() {
       var isVisible = Boolean(
         container &&
         container.offsetParent !== null &&
-        !container.classList.contains("hidden")
+        !container.classList.contains("hidden") &&
+        (!container.parentElement || !container.parentElement.classList.contains("hidden"))
       );
       var isPracticeDesktop = Boolean(
         isVisible &&
@@ -1243,26 +1260,28 @@
         if (document.documentElement.hasAttribute("data-kp1lz-practice")) {
           document.documentElement.removeAttribute("data-kp1lz-practice");
         }
-        if (stageEl) {
-          stageEl.style.removeProperty("--kp1lz-stage-h");
-        }
+        if (container) container.style.removeProperty("--kp1lz-stage-h");
+        if (stageEl) stageEl.style.removeProperty("--kp1lz-stage-h");
         return;
       }
 
       if (document.documentElement.getAttribute("data-kp1lz-practice") !== "1") {
         document.documentElement.setAttribute("data-kp1lz-practice", "1");
       }
+      if ((window.scrollY || 0) > 0) {
+        window.scrollTo(0, 0);
+      }
 
       if (stageEl) {
         var rect = stageEl.getBoundingClientRect();
-        var docTop = Math.max(0, Math.round(rect.top + (window.scrollY || 0)));
-        var availH = Math.max(360, Math.floor(window.innerHeight - docTop - 8));
+        var topPx = Math.max(0, Math.round(rect.top));
+        var availH = Math.max(240, Math.floor(window.innerHeight - topPx - 10));
         var nextVal = availH + "px";
+        if (container && container.style.getPropertyValue("--kp1lz-stage-h") !== nextVal) {
+          container.style.setProperty("--kp1lz-stage-h", nextVal);
+        }
         if (stageEl.style.getPropertyValue("--kp1lz-stage-h") !== nextVal) {
           stageEl.style.setProperty("--kp1lz-stage-h", nextVal);
-        }
-        if ((window.scrollY || 0) > 0 && document.documentElement.scrollHeight <= window.innerHeight + 4) {
-          window.scrollTo(0, 0);
         }
       }
     }
@@ -1279,27 +1298,47 @@
         stageSyncTimer = null;
         syncPracticeStageHeight();
       }, 120);
+      if (stageSyncTimer2) window.clearTimeout(stageSyncTimer2);
+      stageSyncTimer2 = window.setTimeout(function () {
+        stageSyncTimer2 = null;
+        syncPracticeStageHeight();
+      }, 320);
     }
 
     container.__kp1lzSyncStage = scheduleSyncStage;
     if (!container.__kp1lzStageBound) {
       container.__kp1lzStageBound = true;
-      window.addEventListener("resize", function () {
+      var triggerSync = function () {
         if (typeof container.__kp1lzSyncStage === "function") {
           container.__kp1lzSyncStage();
         }
-      });
+      };
+      window.addEventListener("resize", triggerSync);
+      window.addEventListener("load", triggerSync);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(triggerSync);
+      }
       if (typeof MutationObserver !== "undefined") {
-        var visObs = new MutationObserver(function () {
-          if (typeof container.__kp1lzSyncStage === "function") {
-            container.__kp1lzSyncStage();
-          }
-        });
+        var visObs = new MutationObserver(triggerSync);
         visObs.observe(container, { attributes: true, attributeFilter: ["class", "style"] });
+        if (container.parentElement && container.parentElement !== document.body) {
+          visObs.observe(container.parentElement, { attributes: true, attributeFilter: ["class", "style"] });
+        }
+        visObs.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-zhaw-booting"] });
+      }
+      if (typeof ResizeObserver !== "undefined") {
+        var rObs = new ResizeObserver(triggerSync);
+        rObs.observe(document.documentElement);
+        rObs.observe(container);
       }
     }
 
     function render() {
+      var curQNow = prefs.subTab === "practice" && session.queue && session.queue[session.idx] ? session.queue[session.idx] : null;
+      var curQIdNow = curQNow ? curQNow.id : null;
+      var prevScrollEl = container ? container.querySelector(".kp1lz-kprim-list, .kp1lz-match-list, .kp1lz-opts") : null;
+      var savedListScroll = (prevScrollEl && curQIdNow && curQIdNow === lastRenderedQId) ? prevScrollEl.scrollTop : 0;
+
       var allStats = computeStats(questions);
       var subTabsHtml =
         '<div class="kp1lz-subtabs" role="tablist" aria-label="Lernziele-Ansicht">' +
@@ -1315,9 +1354,14 @@
       var innerHtml = prefs.subTab === "overview" ? renderOverviewHtml() : renderPracticeHtml();
       var rootCls = "kp1lz-root" + (prefs.subTab === "practice" ? " is-practice" : "");
       container.innerHTML = '<div class="' + rootCls + '">' + subTabsHtml + innerHtml + '</div>';
+      lastRenderedQId = curQIdNow;
       bindEvents();
       syncDeepLink();
       scheduleSyncStage();
+      if (savedListScroll > 0) {
+        var nextScrollEl = container.querySelector(".kp1lz-kprim-list, .kp1lz-match-list, .kp1lz-opts");
+        if (nextScrollEl) nextScrollEl.scrollTop = savedListScroll;
+      }
     }
 
     function bindEvents() {

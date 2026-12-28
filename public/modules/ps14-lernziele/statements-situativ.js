@@ -1,6 +1,6 @@
 /**
  * PS1-4 KVTdle Lernziele – Block I: Situative Verhaltensanalyse (Kacheln 1–4)
- * 112 Aussagen (s_int:10, s_ext:10, r_kog..r_mot:6x4=24, c_ki_p..c_le_n:6x8=48, o_ga:10, o_bs:10)
+ * 124 Aussagen (s_int:12, s_ext:12, r_kog..r_mot:6x4=24, c_ki_p..c_le_n:6x8=48, o_ga:10, o_bs:10, o_bed:8)
  * Null Ueberlappung mit den 6 Faellen im Fall-Nachweis-Labor.
  */
 (function () {
@@ -8,7 +8,7 @@
 
   window.PS14_LZ_STATEMENTS_SITUATIV = [
     // =========================================================================
-    // K1 · S-INTERNAL (10 Aussagen: 5 direkt, 5 ableiten)
+    // K1 · S-INTERNAL (12 Aussagen: 5 direkt, 7 ableiten – inkl. Abgrenzung zu S-External)
     // =========================================================================
     {
       id: "kvt_s_int_01",
@@ -16,9 +16,10 @@
       difficulty: "direkt",
       context: "Jonas (21 J., Aufschiebeverhalten im Studium)",
       statement: "Bevor Jonas das Lernportal überhaupt öffnet, kreisen seine Gedanken bereits diffus um den möglichen Studienabbruch, und ein wachsendes Gefühl innerer Beklemmung baut sich auf.",
-      hint: "Achte auf die zeitliche Position: Was geschieht unmittelbar VOR dem eigentlichen Problemverhalten?",
-      whyRight: "Diffuses Grübeln und die sich aufbauende innere Beklemmung treten bereits vor dem Aufschiebeverhalten auf und bilden den inneren Auslösezustand (S-internal).",
+      hint: "Achte auf die zeitliche Position und den Ort des Reizes: Was geschieht innerlich unmittelbar VOR dem eigentlichen Problemverhalten?",
+      whyRight: "Diffuses Grübeln und die sich aufbauende innere Beklemmung treten bereits vor dem Aufschiebeverhalten auf und sind nur subjektiv innen erlebbar (S-internal – nicht S-external).",
       traps: {
+        s_ext: "Das Lernportal ist noch nicht einmal geöffnet – der eigentliche Auslöser liegt hier im Inneren (Grübeln und innere Beklemmung), nicht in einem äusseren Umgebungsreiz.",
         r_kog: "R-kognitiv erfasst die konkreten automatischen Gedanken während der Problemreaktion selbst, nicht den bereits vorgelagerten inneren Ausgangszustand.",
         r_emo: "Emotionen in R gehören zur abhängigen Reaktion auf den Auslöser; hier beschreibt die Aussage explizit den Vorlauf («Bevor ... überhaupt öffnet»)."
       }
@@ -30,10 +31,10 @@
       context: "Céline (25 J., Krankheitsängste & Symptom-Checken)",
       statement: "Nach einem anstrengenden Arbeitstag nimmt Céline ein leichtes Ziehen in der linken Brust wahr; ihr innerer Drang, sofort medizinische Foren zu durchsuchen, steigt rasch an.",
       hint: "Wodurch wird das anschliessende Verhalten (Symptom-Checken) aus dem Inneren der Person angestossen?",
-      whyRight: "Die wahrgenommene Körperempfindung (leichtes Ziehen) und der ansteigende Drang sind interne vorausgehende Bedingungen (S-internal), die das Kontrollverhalten auslösen.",
+      whyRight: "Die wahrgenommene Körperempfindung (leichtes Ziehen) und der ansteigende Drang sind interne vorausgehende Bedingungen (S-internal), keine von aussen beobachtbaren Umweltreize (S-external).",
       traps: {
         r_phy: "Ein vorangehender Körperreiz, der die Problemkette erst in Gang setzt, zählt als S-internal; R-physiologisch beschreibt die körperliche Stressreaktion innerhalb der Problemreaktion.",
-        s_ext: "Der anstrengende Arbeitstag ist nur der Rahmen; der unmittelbare Auslöser ist das innere Ziehen und der steigende Drang (internal)."
+        s_ext: "Der anstrengende Arbeitstag ist nur der Rahmen; der unmittelbare Auslöser ist das innere Ziehen und der steigende Drang (internal, nicht external)."
       }
     },
     {
@@ -43,8 +44,9 @@
       context: "Tobias (28 J., Abendlicher Alkoholkonsum)",
       statement: "Nach Feierabend macht sich bei Tobias eine bleierne innere Leere breit; sein Versuch, sich mit einer Serie abzulenken, reicht nicht aus, und der Suchtdruck nimmt stetig zu.",
       hint: "Vergleiche mit der Leitfrage zu S: Welche inneren Zustände gehen dem Konsum direkt voraus?",
-      whyRight: "Bleierne innere Leere, gescheiterte interne Ablenkung und steigender Konsumdrang sind klassische interne vorausgehende Bedingungen (S-internal).",
+      whyRight: "Bleierne innere Leere, gescheiterte interne Ablenkung und steigender Konsumdrang sind klassische interne vorausgehende Bedingungen (S-internal) und klar von äusseren Reizen wie griffbereiten Flaschen (S-external) abzugrenzen.",
       traps: {
+        s_ext: "Zwar wird eine Serie erwähnt, doch der wirksame Auslöser sind innere Leere, ungenügende Emotionsregulation und steigender Suchtdruck – also S-internal, nicht S-external.",
         r_emo: "Hier geht es nicht um die akute emotionale Reaktion während des Trinkens, sondern um den vorgelagerten inneren Ausgangszustand inklusive steigendem Drang.",
         c_ki_p: "Die Erleichterung nach dem Trinken wäre C kurzfristig intern positiv; der steigende Drang davor ist S-internal."
       }
@@ -55,9 +57,10 @@
       difficulty: "direkt",
       context: "Mira (23 J., Haareausreissen bei Anspannung)",
       statement: "Während längerer Phasen der Langeweile spürt Mira ein zunehmendes Kribbeln an der Kopfhaut und eine innere Ruhelosigkeit, die sie kaum noch ignorieren kann.",
-      hint: "Wann tritt dieses Kribbeln auf – vor, während oder nach dem Problemverhalten?",
-      whyRight: "Kribbeln an der Kopfhaut und wachsende Ruhelosigkeit bilden die interne Auslösebedingung (S-internal), die dem Haareausreissen vorausgeht.",
+      hint: "Wann tritt dieses Kribbeln auf – und ist es von aussen sichtbar oder rein innerlich spürbar?",
+      whyRight: "Kribbeln an der Kopfhaut und wachsende Ruhelosigkeit sind rein subjektiv erlebte innere Reize vor der Handlung und bilden die interne Auslösebedingung (S-internal, nicht S-external).",
       traps: {
+        s_ext: "Langeweile, Kribbeln und innere Ruhelosigkeit sind von aussen nicht als Umweltreize beobachtbar – sie entspringen dem inneren Erleben (S-internal, nicht S-external).",
         r_phy: "Obwohl es körperlich spürbar ist, fungiert das Kribbeln hier als vorausgehender innerer Reiz (Trigger), nicht als Folge- oder Begleitreaktion R.",
         r_mot: "Es wird noch keine Handlung (Haareausreissen) beschrieben, sondern der innere Vorlauf."
       }
@@ -69,8 +72,9 @@
       context: "Herr M. (47 J., Kontrollzwänge beim Verlassen der Wohnung)",
       statement: "Schon beim Anziehen der Schuhe drängt sich bei Herrn M. ein unsicheres Zweifelgefühl auf, begleitet vom vagen Bild einer brennenden Herdplatte.",
       hint: "Welcher innere Reiz startet das anschliessende Kontrollritual?",
-      whyRight: "Das aufdrängende Zweifelgefühl und das innere Bild einer brennenden Herdplatte wirken als interne auslösende Reize (S-internal) für das Kontrollverhalten.",
+      whyRight: "Das aufdrängende Zweifelgefühl und das innere Bild einer brennenden Herdplatte wirken als interne auslösende Reize (S-internal) – im Unterschied zu einer tatsächlich sichtbaren Herdplatte (S-external).",
       traps: {
+        s_ext: "Die Herdplatte brennt nicht real in der Umgebung, sondern taucht als mentales Vorstellungsbild samt Zweifelgefühl im Kopf auf – daher S-internal, nicht S-external.",
         r_kog: "Ein vorgelagertes aufdrängendes Bild bzw. Zweifelsgefühl, das die Zwangshandlung überhaupt erst anstösst, gehört im SORCK-Modell zu S-internal.",
         o_ga: "Es handelt sich um ein situativ auftauchendes inneres Bild, nicht um eine zeitstabile Grundannahme über sich oder die Welt."
       }
@@ -82,10 +86,10 @@
       context: "Alina (27 J., Impulsives Online-Shopping)",
       statement: "Abends nach einem eintönigen Tag fühlt sich Alina innerlich unterstimuliert und einsam; das kurze Scrollen in News-Apps dämpft das Unbehagen nicht, sodass die Unruhe weiter wächst.",
       hint: "Was zeigt die Bemerkung an, dass der erste Ablenkungsversuch nicht ausreicht?",
-      whyRight: "Wie im Prüfungsbeispiel zählt eine ungenügende Vorab-Ablenkung bei ansteigendem innerem Unbehagen zu den internen vorausgehenden Bedingungen (S-internal), weil sie das Problemverhalten unmittelbar triggert.",
+      whyRight: "Wie im Prüfungsbeispiel zählt eine ungenügende Vorab-Ablenkung bei ansteigendem innerem Unbehagen zu den internen vorausgehenden Bedingungen (S-internal), weil der Auslöser in ihrem inneren Zustand liegt und nicht in äusseren Kaufreizen (S-external).",
       traps: {
-        o_bs: "Eine Bewältigungsstrategie in O wäre ein überdauerndes Muster inkl. Grundbedürfnis; hier wird der situative Anstieg von Unruhe unmittelbar vor dem Kauf beschrieben.",
-        s_ext: "Die News-App ist nicht der äussere Auslöser, sondern das Misslingen der inneren Emotionsregulation bei Einsamkeit und wachsender Unruhe."
+        o_bs: "Eine Bewältigungsstrategie in O wäre ein überdauerndes Muster; hier wird der situative Anstieg von Unruhe unmittelbar vor dem Kauf beschrieben.",
+        s_ext: "Die News-App ist nicht der äussere Kaufauslöser, sondern das Misslingen der inneren Emotionsregulation bei Einsamkeit und wachsender Unruhe (S-internal)."
       }
     },
     {
@@ -94,9 +98,10 @@
       difficulty: "ableiten",
       context: "Frau K. (52 J., Chronische Schlafstörungen)",
       statement: "Noch bevor Frau K. das Licht löscht, bemerkt sie eine quälende gedankliche Vorwegnahme des nächsten Arbeitstages und die körperliche Erwartung, wieder hellwach zu liegen.",
-      hint: "Abgrenzung zu O und R: Ist dies eine dauerhafte Überzeugung, die eigentliche Reaktion oder der situative Vorlauf?",
-      whyRight: "Die gedankliche Vorwegnahme und innere Erwartungsspannung vor dem Zubettgehen stellen die interne Ausgangsbedingung (S-internal) dar, aus der die nächtliche Wachreaktion hervorgeht.",
+      hint: "Abgrenzung zu S-External, O und R: Ist dies ein äusserer Raumreiz, eine dauerhafte Überzeugung oder der innere situative Vorlauf?",
+      whyRight: "Die gedankliche Vorwegnahme und innere Erwartungsspannung vor dem Zubettgehen sind rein interne Ausgangsbedingungen (S-internal) – abzugrenzen von äusseren Schlafzimmerreizen wie Licht oder Wecker (S-external).",
       traps: {
+        s_ext: "Das Lichtlöschen markiert nur den Zeitpunkt; der eigentliche Auslöser sind die innere gedankliche Vorwegnahme und Erwartungsspannung (S-internal, nicht S-external).",
         o_ga: "Die konkrete Vorwegnahme des morgigen Tages ist situativ gebunden und keine generelle Grundannahme über den eigenen Wert oder andere Menschen.",
         r_kog: "Die zeitliche Markierung «Noch bevor ...» verweist klar auf die vorausgehende Bedingung (S-internal) und noch nicht auf die akute Reaktion im Bett."
       }
@@ -107,9 +112,10 @@
       difficulty: "ableiten",
       context: "Fabian (36 J., Eifersuchtskontrolle in der Partnerschaft)",
       statement: "Als ihm plötzlich Erinnerungen an die frühere Untreue einer Ex-Partnerin hochkommen, verspürt Fabian einen rasch steigenden Impuls, nach Beweisen zu suchen.",
-      hint: "Ist eine plötzlich auftauchende Erinnerung ein biografischer Kontextfaktor oder ein situativer Trigger?",
-      whyRight: "Auch wenn der Inhalt biografisch ist, wirkt die plötzlich auftauchende Erinnerung im aktuellen Moment als interner Auslösereiz (S-internal) für das Kontrollverhalten.",
+      hint: "Ist eine plötzlich auftauchende Erinnerung ein biografischer Kontextfaktor, ein äusserer Trigger oder ein innerer Auslösereiz?",
+      whyRight: "Auch wenn der Inhalt biografisch ist, wirkt die plötzlich hochkommende Erinnerung im aktuellen Moment als rein interner Auslösereiz (S-internal) – ganz ohne äusseren Reiz in der Umgebung (S-external).",
       traps: {
+        s_ext: "Es passiert hier gar nichts im äusseren Umfeld (keine Nachricht, kein Streit); der Auslöser entsteht rein innerlich durch Erinnerungen und steigenden Kontrollimpuls (S-internal).",
         uf_soz: "Die damalige Untreue als Lebensereignis gehört zur Anamnese (Kontext); das akute Hochkommen der Erinnerung samt Kontrollimpuls ist der situative S-internal-Auslöser.",
         r_mot: "Der Impuls zu suchen ist noch nicht die ausgeführte motorische Handlung, sondern der innere Auslösedrang."
       }
@@ -120,11 +126,11 @@
       difficulty: "ableiten",
       context: "Noemi (29 J., Angst vor Erbrechen im Restaurant)",
       statement: "Nach dem ersten Bissen registriert Noemi ein leichtes Völlegefühl im Magen und scannt daraufhin intensiv ihren Körper nach Anzeichen von Übelkeit.",
-      hint: "Welche Rolle spielt die frühe Körperwahrnehmung im Störungskreislauf der Angst?",
-      whyRight: "Das leichte Völlegefühl und die einsetzende interozeptive Aufmerksamkeit lösen die Angstreaktion erst aus und gehören daher zu S-internal.",
+      hint: "Welche Rolle spielt die frühe Körperwahrnehmung im Störungskreislauf – und ist sie internal oder external?",
+      whyRight: "Das leichte Völlegefühl und die einsetzende interozeptive Aufmerksamkeit sind innere Wahrnehmungen (S-internal), die die Angstreaktion erst antriggern – abzugrenzen vom äusseren Setting Restaurant (S-external).",
       traps: {
         r_phy: "Ein normales Völlegefühl als Auslöser (Trigger) unterscheidet sich von den eigentlichen vegetativen Angstsymptomen in R-physiologisch.",
-        s_ext: "Das Restaurant wäre S-external; die hier beschriebene Magenempfindung und das innere Scannen sind eindeutig internal."
+        s_ext: "Das Restaurant oder der Teller wären S-external; die hier beschriebene innere Magenempfindung und das Körperscannen sind eindeutig S-internal."
       }
     },
     {
@@ -133,16 +139,43 @@
       difficulty: "ableiten",
       context: "Marco (39 J., Impulsive Wutausbrüche in der Partnerschaft)",
       statement: "Nach einem stressigen Tag schleppt Marco bereits eine gereizte innere Grundanspannung mit nach Hause und grübelt noch im Treppenhaus über empfundene Ungerechtigkeiten im Team.",
-      hint: "Warum gehört diese Aussage in Block I und nicht in den aktuellen Auslöser (K8)?",
-      whyRight: "Die mitgebrachte innere Grundanspannung und das Grübeln unmittelbar vor der Konfliktsituation sind interne situative Vorbedingungen (S-internal), keine übergeordnete Lebenskrise (K8).",
+      hint: "Achte auf die Abgrenzung S-internal vs. S-external und K8: Was trägt Marco in sich selbst mit?",
+      whyRight: "Die mitgebrachte gereizte innere Grundanspannung und das Grübeln vor der Konfliktsituation sind interne situative Vorbedingungen (S-internal) – nicht der Ort Treppenhaus (S-external) und keine übergeordnete Lebenskrise (K8).",
       traps: {
+        s_ext: "Das Treppenhaus ist nur der beiläufige Ort; der eigentliche Auslöser ist Marcos innere Grundanspannung und sein Grübeln (S-internal, nicht S-external).",
         af: "K8 (Auslösender Faktor) meint den lebensgeschichtlichen Wendepunkt der aktuellen Störungsepisode, nicht die situative Anspannung vor einem einzelnen Wutausbruch.",
         r_emo: "Die gereizte Grundanspannung besteht schon vor dem eigentlichen Streit und fungiert als S-internal-Vorbedingung."
       }
     },
+    {
+      id: "kvt_s_int_11",
+      fieldId: "s_int",
+      difficulty: "ableiten",
+      context: "Sandro (31 J., Höhen- und Flugangst)",
+      statement: "Obwohl das Flugzeug noch ruhig am Gate steht, spürt Sandro beim Gedanken an mögliche Turbulenzen ein flaues Gefühl im Bauch und den wachsenden Wunsch, sofort wieder auszusteigen.",
+      hint: "Abgrenzung S-internal vs. S-external: Löst hier ein reales äusseres Ereignis oder eine innere Vorwegnahme den Drang aus?",
+      whyRight: "Entscheidend für die Abgrenzung: Draussen geschieht noch nichts Besonderes (das Flugzeug steht ruhig); der Auslöser sind die gedankliche Vorwegnahme von Turbulenzen, das flaue Bauchgefühl und der steigende Fluchtimpuls – also klar S-internal.",
+      traps: {
+        s_ext: "Eine schliessende Tür oder reale Turbulenzen wären S-external; hier betont die Aussage ausdrücklich, dass das Flugzeug ruhig steht und der Reiz aus Gedanken, Bauchgefühl und innerem Drang entsteht (S-internal).",
+        r_emo: "Der beschriebene Zustand geht dem eigentlichen Problemverhalten (Panik/Verlassen des Flugzeugs) als innerer Auslöser unmittelbar voraus (S-internal)."
+      }
+    },
+    {
+      id: "kvt_s_int_12",
+      fieldId: "s_int",
+      difficulty: "ableiten",
+      context: "Lea (16 J., Schulvermeidung)",
+      statement: "Bereits beim Aufwachen fühlt sich Lea innerlich wie gelähmt vor Erschöpfung und stellt sich in lebhaften Bildern vor, wie alle in der Klasse sie nach drei Fehltagen anstarren.",
+      hint: "Abgrenzung S-internal vs. S-external: Ist die morgendliche Uhrzeit das Thema oder ihr inneres Erleben?",
+      whyRight: "Gefühlte Erschöpfung und lebhafte mentale Vorstellungsbilder vor dem Aufstehen sind rein subjektive innere Auslösebedingungen (S-internal) – abzugrenzen von äusseren Morgenreizen wie Wecker oder Stundenplan (S-external).",
+      traps: {
+        s_ext: "Im Gegensatz zu Wecker, Dunkelheit oder Stundenplan (S-external) beschreibt diese Aussage ausschliesslich innere Zustände (Erschöpfungsgefühl und Vorstellungsbilder = S-internal).",
+        r_kog: "Die Vorstellungsbilder beim Aufwachen bilden den unmittelbaren inneren Vorlauf, der das anschliessende Fernbleiben von der Schule überhaupt erst auslöst (S-internal)."
+      }
+    },
 
     // =========================================================================
-    // K1 · S-EXTERNAL (10 Aussagen: 5 direkt, 5 ableiten)
+    // K1 · S-EXTERNAL (12 Aussagen: 5 direkt, 7 ableiten – inkl. Abgrenzung zu S-Internal)
     // =========================================================================
     {
       id: "kvt_s_ext_01",
@@ -150,9 +183,10 @@
       difficulty: "direkt",
       context: "Jonas (21 J., Aufschiebeverhalten im Studium)",
       statement: "Jonas sitzt allein in seinem WG-Zimmer, der Schreibtisch ist voller unordentlicher Skripte, und das entsperrte Smartphone liegt direkt neben der Tastatur.",
-      hint: "Welche beobachtbaren Umgebungsbedingungen liegen unmittelbar vor dem Problemverhalten vor?",
-      whyRight: "Alleinsein im Zimmer, unordentliche Unterlagen und das griffbereite Smartphone sind beobachtbare äussere Rahmen- und Auslösebedingungen (S-external).",
+      hint: "Welche objektiv beobachtbaren Umgebungsbedingungen liegen unmittelbar vor dem Problemverhalten vor?",
+      whyRight: "Alleinsein im Zimmer, unordentliche Unterlagen und das griffbereite Smartphone sind objektiv von aussen beobachtbare äussere Rahmen- und Auslösebedingungen (S-external, nicht S-internal).",
       traps: {
+        s_int: "Hier wird kein einziger innerer Gedanke und kein Gefühl genannt, sondern ausschliesslich objektiv sichtbare Raum- und Objektreize (S-external, nicht S-internal).",
         uf_soz: "Umweltfaktoren (K6) betreffen die biografische Entstehung; die konkrete Schreibtischsituation unmittelbar vor dem Prokrastinieren ist S-external.",
         w1: "Die Aussage beschreibt den vorhandenen äusseren Reiz, nicht eine therapeutische Massnahme zur Stimuluskontrolle."
       }
@@ -164,8 +198,9 @@
       context: "Nadia (34 J., Soziale Ängste im Berufsalltag)",
       statement: "In der wöchentlichen Teamsitzung richtet der Abteilungsleiter unerwartet das Wort an Nadia und bittet sie vor zwölf Kolleg:innen um eine spontane Einschätzung.",
       hint: "Was genau geschieht im äusseren Umfeld, das Nadias Problemreaktion anstösst?",
-      whyRight: "Die unerwartete Ansprache durch den Vorgesetzten vor der gesamten Gruppe ist ein klassischer äusserer sozialer Auslöser (S-external).",
+      whyRight: "Die unerwartete Ansprache durch den Vorgesetzten vor der gesamten Gruppe ist ein objektiv beobachtbarer äusserer sozialer Auslöser (S-external, abzugrenzen von inneren Befürchtungen in S-internal).",
       traps: {
+        s_int: "Die Ansprache durch den Vorgesetzten vor zwölf Personen ist ein reales Ereignis im Aussen (S-external), kein innerer Gedanke oder Körperreiz (S-internal).",
         af: "Eine einzelne wiederkehrende Alltagssituation (Teamsitzung) ist ein situativer S-external-Trigger, kein lebensgeschichtlicher Auslöser der Gesamtstörung.",
         c_ke_n: "Es handelt sich um die Situation VOR Nadias Reaktion, nicht um eine Konsequenz danach."
       }
@@ -177,9 +212,9 @@
       context: "Tobias (28 J., Abendlicher Alkoholkonsum)",
       statement: "Im Kühlschrank stehen stets mehrere gekühlte Bierflaschen griffbereit, und Tobias verbringt den Freitagabend allein in seiner Wohnung.",
       hint: "Welche konkreten Umweltreize begünstigen das Problemverhalten unmittelbar?",
-      whyRight: "Griffbereiter Alkohol im Kühlschrank und das Alleinsein am Freitagabend sind äussere situative Bedingungen (S-external).",
+      whyRight: "Griffbereiter Alkohol im Kühlschrank und das Alleinsein am Freitagabend sind äussere situative Bedingungen (S-external) – im Unterschied zum subjektiven Einsamkeitsgefühl (S-internal).",
       traps: {
-        s_int: "Alleinsein in der Wohnung und verfügbare Flaschen sind objektiv von aussen beobachtbare Bedingungen (external), nicht innere Gefühle.",
+        s_int: "Alleinsein in der Wohnung und verfügbare Flaschen sind objektiv von aussen beobachtbare Bedingungen (S-external), nicht innere Gefühle wie Einsamkeit oder Suchtdruck (S-internal).",
         uf_fam: "Es wird die konkrete abendliche Auslösesituation beschrieben, keine familiäre Entwicklungsgeschichte."
       }
     },
@@ -190,9 +225,9 @@
       context: "Lea (16 J., Schulvermeidung)",
       statement: "Montagmorgen um 06:45 Uhr klingelt der Wecker, draussen ist es noch dunkel, und auf dem Pult liegt der Stundenplan mit der doppelten Mathematiklektion.",
       hint: "Achte auf Ort, Zeit und konkrete äussere Hinweisreize.",
-      whyRight: "Uhrzeit, Wochenbeginn und der sichtbare Stundenplan sind äussere situative Hinweisreize (S-external), die Leas Vermeidungsreaktion auslösen.",
+      whyRight: "Uhrzeit, Wochenbeginn und der sichtbare Stundenplan sind objektiv beobachtbare äussere Hinweisreize (S-external), die Leas Vermeidungsreaktion auslösen – ohne dass innere Zustände (S-internal) beschrieben werden.",
       traps: {
-        s_int: "Hier werden ausschliesslich äussere Fakten (Uhrzeit, Dunkelheit, Stundenplan) benannt, keine inneren Gedanken oder Empfindungen.",
+        s_int: "Hier werden ausschliesslich äussere Fakten (Uhrzeit, Dunkelheit, Stundenplan) benannt, keine inneren Gedanken, Bilder oder Empfindungen (S-internal).",
         af: "Der Montagmorgen wiederholt sich wöchentlich als situativer Trigger (S-external) und ist kein übergeordneter Auslöser der Störung (K8)."
       }
     },
@@ -203,10 +238,10 @@
       context: "Sandro (31 J., Höhen- und Flugangst)",
       statement: "Nach dem Einsteigen schliesst die Crew die Flugzeugtür mit einem lauten Klacken, und die Sicherheitsdurchsage ertönt aus den Lautsprechern.",
       hint: "Wodurch wird die akute Angstreaktion im äusseren Kontext unmittelbar getriggert?",
-      whyRight: "Das Schliessen der Tür und die Durchsage sind konkrete äussere Reize (S-external), die das Angsterleben auslösen.",
+      whyRight: "Das Schliessen der Tür und die Durchsage sind konkrete äussere akustische und räumliche Reize (S-external), die das Angsterleben von aussen antriggern.",
       traps: {
         r_phy: "Die Aussage beschreibt akustische und räumliche Umweltreize, noch keine körperliche Reaktion von Sandro.",
-        s_int: "Geräusche und die geschlossene Tür gehören zur äusseren Situation (external)."
+        s_int: "Geräusche und die geschlossene Tür sind von aussen messbare Situationsmerkmale (S-external), keine inneren Vorstellungen oder Körperempfindungen (S-internal)."
       }
     },
     {
@@ -215,9 +250,10 @@
       difficulty: "ableiten",
       context: "Alina (27 J., Impulsives Online-Shopping)",
       statement: "Auf Alinas Sperrbildschirm ploppen abends mehrere Push-Meldungen mit zeitlich begrenzten Rabattcodes auf, während ihre Kreditkartendaten im Browser automatisch gespeichert sind.",
-      hint: "Warum gehören gespeicherte Kreditkartendaten in diese Kachel?",
-      whyRight: "Push-Benachrichtigungen und die sofortige Verfügbarkeit der Zahlungsdaten wirken analog zu gehorteten Objekten als äussere situative Verfügbarkeits- und Auslösebedingungen (S-external).",
+      hint: "Warum gehören Push-Meldungen und gespeicherte Kreditkartendaten in S-External statt S-Internal?",
+      whyRight: "Push-Benachrichtigungen und die sofortige Verfügbarkeit der Zahlungsdaten wirken analog zu gehorteten Objekten als äussere situative Verfügbarkeits- und Auslösebedingungen (S-external, nicht S-internal).",
       traps: {
+        s_int: "Die Push-Meldungen auf dem Display und gespeicherte Kreditkartendaten existieren objektiv im Aussen (Gerät/Umgebung) und sind damit S-external, nicht innere Unruhe (S-internal).",
         r_mot: "Das Speichern der Daten und die Push-Meldungen bestehen schon vor dem aktuellen Kaufakt und erleichtern ihn als S-external.",
         w1: "Eine Sperrung dieser Trigger wäre Stimuluskontrolle (1. Welle); das Vorhandensein der Trigger in der Analyse ist S-external."
       }
@@ -228,9 +264,10 @@
       difficulty: "ableiten",
       context: "Marco (39 J., Impulsive Wutausbrüche in der Partnerschaft)",
       statement: "Kurz vor dem Abendessen bemerkt seine Partnerin in beiläufigem Ton, dass die Steuererklärung immer noch unerledigt auf dem Sideboard liegt.",
-      hint: "Handelt es sich um eine Konsequenz (C) oder um den Auslöser (S)?",
-      whyRight: "Die kritisch erlebte Bemerkung der Partnerin geht dem Wutausbruch unmittelbar voraus und ist damit der interpersonelle äussere Auslöser (S-external).",
+      hint: "Handelt es sich um einen inneren Reiz, eine Konsequenz (C) oder den äusseren Auslöser (S-external)?",
+      whyRight: "Die hörbare Bemerkung der Partnerin geht dem Wutausbruch unmittelbar voraus und ist damit ein interpersoneller äusserer Auslöser (S-external) – im Unterschied zu Marcos eigenem Grübeln davor (S-internal).",
       traps: {
+        s_int: "Hier wird das beobachtbare Verhalten einer anderen Person (die Bemerkung der Partnerin) beschrieben – ein interpersoneller äusserer Reiz (S-external), kein innerer Zustand (S-internal).",
         c_ke_n: "Konsequenzen (C) folgen zeitlich NACH dem Problemverhalten; diese Bemerkung löst die Eskalation erst aus.",
         uf_fam: "Es geht um den unmittelbaren Auslösemoment einer Episode, nicht um die langfristige Familienanamnese."
       }
@@ -241,9 +278,10 @@
       difficulty: "ableiten",
       context: "David (19 J., Exzessives Online-Gaming)",
       statement: "Um 22:30 Uhr schickt seine Online-Gilde eine Einladung für einen nächtlichen Gruppen-Raid, während seine Eltern bereits im Nebenzimmer schlafen.",
-      hint: "Welche Rolle spielen Einladung und fehlende soziale Kontrolle am Abend?",
-      whyRight: "Die direkte Einladung der Gilde und die Abwesenheit elterlicher Kontrolle bilden die äussere Auslöse- und Gelegenheitsstruktur (S-external).",
+      hint: "Welche Rolle spielen Einladung und fehlende soziale Kontrolle am Abend – internal oder external?",
+      whyRight: "Die eingehende Nachricht der Gilde, die späte Uhrzeit und die Abwesenheit elterlicher Kontrolle bilden die objektiv beobachtbare äussere Gelegenheits- und Auslösestruktur (S-external).",
       traps: {
+        s_int: "Nachricht der Gilde, Uhrzeit und schlafende Eltern sind rein äussere Umgebungsfaktoren (S-external) – nicht Davids innere Lust oder Anspannung (S-internal).",
         c_ke_p: "Die Einladung steht vor dem Spielen als Auslöser (S-external); erst das gemeinsame Lob während/nach dem Raid wäre eine positive externe Konsequenz.",
         uf_soz: "Die konkrete abendliche Einladung gehört zur situativen Mikroanalyse (S-external), nicht zur allgemeinen biografischen Sozialanamnese."
       }
@@ -255,9 +293,9 @@
       context: "Fabian (36 J., Eifersuchtskontrolle in der Partnerschaft)",
       statement: "Seine Partnerin legt ihr Smartphone kurz entsperrt auf den Küchentisch, geht duschen, und kurz darauf leuchtet eine Nachricht eines männlichen Arbeitskollegen auf.",
       hint: "Welche Funktion hat diese konkrete Konstellation im SORCK-Schema?",
-      whyRight: "Das entsperrte Handy und die aufleuchtende Nachricht sind unmittelbar vorausgehende äussere Reize (S-external), die Fabians Kontrollverhalten triggern.",
+      whyRight: "Das entsperrte Handy und die aufleuchtende Nachricht sind unmittelbar vorausgehende, objektiv beobachtbare äussere Reize (S-external), die Fabians Kontrollverhalten triggern.",
       traps: {
-        s_int: "Zwar löst die Szene Eifersucht aus, beschrieben sind hier jedoch rein äussere, objektiv beobachtbare Reize (external).",
+        s_int: "Zwar löst die Szene gleich Eifersucht aus, beschrieben sind hier jedoch rein äussere, objektiv beobachtbare Reize (S-external), keine inneren Gedanken oder Erinnerungen (S-internal).",
         r_mot: "Es wird noch nicht beschrieben, dass Fabian das Handy tatsächlich in die Hand nimmt."
       }
     },
@@ -267,11 +305,38 @@
       difficulty: "ableiten",
       context: "Frau K. (52 J., Chronische Schlafstörungen)",
       statement: "Auf dem Nachttisch leuchtet ein digitaler Wecker mit grossen roten Ziffern direkt in ihr Blickfeld, während das Schlafzimmer durch eine Strassenlaterne nur halb abgedunkelt ist.",
-      hint: "Sind Schlafumgebung und leuchtender Wecker ein Personenfaktor oder eine äussere Bedingung?",
-      whyRight: "Der sichtbare digitale Wecker und die fehlende Abdunkelung sind äussere situative Bedingungen (S-external), die das nächtliche Wachliegen und Zeitprüfen triggern.",
+      hint: "Sind Schlafumgebung und leuchtender Wecker ein innerer Reiz, ein Personenfaktor oder eine äussere Bedingung?",
+      whyRight: "Der sichtbare digitale Wecker und die fehlende Abdunkelung sind physikalisch messbare äussere Situationsbedingungen (S-external), die das nächtliche Wachliegen und Zeitprüfen triggern.",
       traps: {
+        s_int: "Licht der Strassenlaterne und rote Weckerziffern sind reale Umweltreize im Raum (S-external) – abzugrenzen von inneren Sorgen oder Erwartungsspannung (S-internal).",
         pf_bio: "Es handelt sich um Umgebungsreize im Raum, nicht um biologische Personenmerkmale.",
         c_li_n: "Dies sind keine langfristigen Folgen des Schlafproblems, sondern direkte situative Auslösebedingungen."
+      }
+    },
+    {
+      id: "kvt_s_ext_11",
+      fieldId: "s_ext",
+      difficulty: "ableiten",
+      context: "Noemi (29 J., Angst vor Erbrechen im Restaurant)",
+      statement: "Das gut besuchte Restaurant ist eng bestuhlt, der Tisch liegt weit weg von der Toilette, und vom Nachbartisch zieht starker Geruch nach fettigem Essen herüber.",
+      hint: "Abgrenzung S-external vs. S-internal: Was genau löst hier die Anspannung aus – Körperempfindungen oder Raumreize?",
+      whyRight: "Enge Bestuhlung, grosse Distanz zur Toilette und intensiver Essensgeruch sind allesamt objektiv von aussen feststellbare Umgebungsreize (S-external) – klar abzugrenzen vom inneren Völlegefühl oder Körperscannen (S-internal).",
+      traps: {
+        s_int: "Im Unterschied zu einem inneren Völlegefühl (S-internal) sind Sitzplatz, Raumenge und Essensgeruch reale Merkmale der äusseren Umgebung (S-external).",
+        r_phy: "Es werden ausschliesslich Merkmale des Restaurants beschrieben, noch keine körperliche Angstreaktion Noemis."
+      }
+    },
+    {
+      id: "kvt_s_ext_12",
+      fieldId: "s_ext",
+      difficulty: "ableiten",
+      context: "Herr R. (58 J., Herzangst & Schonverhalten)",
+      statement: "Beim Spaziergang durch die Innenstadt fährt mit lautem Martinshorn ein Rettungswagen direkt an Herrn R. vorbei, und auf dem Smartphone erscheint eine Eilmeldung über einen plötzlichen Herztod.",
+      hint: "Abgrenzung S-external vs. S-internal: Woher stammen Martinshorn und Eilmeldung?",
+      whyRight: "Der vorbeifahrende Rettungswagen und die sichtbare Eilmeldung sind eindeutige äussere Auslösereize (S-external), die die Angstspirale von aussen anstossen – abzugrenzen von inneren Körperwahrnehmungen oder Grübeln (S-internal).",
+      traps: {
+        s_int: "Martinshorn und Eilmeldung treffen von aussen auf Herrn R. ein (S-external) und entstehen nicht erst in seinem Körper oder seinen Gedanken (S-internal).",
+        af: "Ein einzelnes Ereignis auf einem Spaziergang ist ein situativer S-external-Trigger, nicht der lebensgeschichtliche Störungsauslöser (K8)."
       }
     },
 
@@ -1401,12 +1466,13 @@
       fieldId: "o_bs",
       difficulty: "direkt",
       context: "Frau B. (44 J., Burnout & Pflichtbewusstsein)",
-      statement: "Überangepasstes Ja-Sagen und ständiges Zurückstellen eigener Grenzen zur Sicherung von Zugehörigkeit und Anerkennung (Bedürfnis nach Bindung und Selbstwert, bei Frustration von Autonomie).",
-      hint: "Achte auf die Prüfungsstruktur von Folie 13: Überdauerndes Verhaltensmuster + dahinterstehendes Grundbedürfnis.",
-      whyRight: "Genau so formuliert das PS1-4-Schema Bewältigungsstrategien in Kachel 4 (O): überdauerndes Bewältigungsmuster verknüpft mit dem dahinterstehenden Grundbedürfnis.",
+      statement: "Überangepasstes Ja-Sagen, Konfliktvermeidung und ständiges Zurückstellen eigener Grenzen im Berufs- und Privatleben, um Zurückweisung abzuwenden.",
+      hint: "Steht hier das überdauernde Verhaltensmuster (Strategie) oder das abstrakte Grundbedürfnis im Vordergrund?",
+      whyRight: "Überangepasstes Ja-Sagen und Konfliktvermeidung als transsituational stabiles Schutzmuster gehören exakt zu den O-Bewältigungsstrategien.",
       traps: {
-        r_mot: "R-motorisch beschreibt eine konkrete einzelne Handlung in einer Szene; hier geht es um das allgemeine, bedürfnisgeleitete Bewältigungsmuster (O).",
-        gb_aut: "K7 betrachtet biografische Verletzungen der Grundbedürfnisse; hier steht die aktive Bewältigungsstrategie samt Zielbedürfnis im Fokus (O)."
+        o_bed: "Hier wird konkret das habituelle Schutzverhalten (Überanpassung/Ja-Sagen) beschrieben – also die Bewältigungsstrategie (O), nicht das dahinterstehende Grundbedürfnis allein.",
+        r_mot: "R-motorisch beschreibt eine konkrete einzelne Handlung in einer Szene; hier geht es um das allgemeine, situationsübergreifende Bewältigungsmuster (O).",
+        gb_aut: "K7 betrachtet biografische Verletzungen der Grundbedürfnisse; hier steht die aktive Bewältigungsstrategie in O im Fokus."
       }
     },
     {
@@ -1414,10 +1480,11 @@
       fieldId: "o_bs",
       difficulty: "direkt",
       context: "Herr M. (47 J., Kontrollzwänge)",
-      statement: "Wiederholtes Überprüfen und Absichern möglicher Gefahrenquellen als überdauernde Strategie zur Herstellung von Vorhersagbarkeit (Bedürfnis nach Kontrolle/Orientierung).",
-      hint: "Einzelne Handlung in R oder übergeordnete Bewältigungsstrategie mit Grundbedürfnis in O?",
-      whyRight: "Die allgemeine Strategie des Absicherns in Verbindung mit dem Grundbedürfnis nach Kontrolle/Orientierung gehört exakt in O-Bewältigungsstrategien.",
+      statement: "Wiederholtes Überprüfen, Absichern und Nachkontrollieren möglicher Gefahrenquellen als überdauerndes Verhaltensmuster in unsicheren Alltagssituationen.",
+      hint: "Einzelne Handlung in R oder übergeordnete Bewältigungsstrategie in O?",
+      whyRight: "Die allgemeine Strategie des wiederholten Überprüfens und Absicherns als situationsübergreifendes Coping-Muster gehört exakt in O-Bewältigungsstrategien.",
       traps: {
+        o_bed: "Das dahinterstehende Kontrollbedürfnis wäre O-Bedürfnis; hier steht das aktive Schutz- und Absicherungsverhalten (Bewältigungsstrategie) im Mittelpunkt.",
         r_mot: "Hier wird keine konkrete Einzelhandlung (z. B. Foto vom Herd) beschrieben, sondern das übergeordnete Coping-Muster in O.",
         o_ga: "Es beschreibt eine Verhaltensstrategie, keine kognitive Grundannahme."
       }
@@ -1427,10 +1494,11 @@
       fieldId: "o_bs",
       difficulty: "direkt",
       context: "Tobias (28 J., Abendlicher Alkoholkonsum)",
-      statement: "Regelmässiger Einsatz von Alkohol zur raschen Dämpfung unangenehmer Gefühle und innerer Leere (Bedürfnis nach Kontrolle/Orientierung bzw. emotionaler Regulation).",
-      hint: "Welche Kachel ordnet ein Verhaltensmuster seiner grundlegenden Bewältigungsfunktion und dem Grundbedürfnis zu?",
-      whyRight: "Die Einordnung des Konsums als überdauernde Regulationsstrategie in Bezug auf das zugrunde liegende Grundbedürfnis gehört zu O-Bewältigungsstrategien.",
+      statement: "Regelmässiger Einsatz von Alkohol als überdauernde Regulationsstrategie zur raschen Dämpfung unangenehmer Gefühle und innerer Leere.",
+      hint: "Welche Kachel ordnet ein Verhaltensmuster als zeitstabile Bewältigungsstrategie ein?",
+      whyRight: "Die Einordnung des Konsums als überdauernde Regulationsstrategie gehört zu O-Bewältigungsstrategien.",
       traps: {
+        o_bed: "Im Fokus steht die konkrete Strategie (Einsatz von Alkohol zur Gefühlsregulation), nicht das abstrakte Grundbedürfnis dahinter.",
         c_ki_p: "C kurz intern + beschreibt die unmittelbare Folge nach einer einzelnen Episode; O-Bewältigungsstrategien benennen die zeitstabile Strategie der Person.",
         r_mot: "Das einzelne Trinken am Freitagabend wäre R-motorisch; das generelle Bewältigungsmuster gehört in O."
       }
@@ -1440,12 +1508,13 @@
       fieldId: "o_bs",
       difficulty: "direkt",
       context: "Fabian (36 J., Eifersuchtskontrolle)",
-      statement: "Kontrollierendes Nachforschen und wiederholtes Einfordern von Treuebeweisen in Partnerschaften, um Verlassenwerden frühzeitig abzuwenden (Bedürfnis nach Bindung und Kontrolle/Orientierung).",
-      hint: "Welcher Teil von Kachel 4 verknüpft ein Beziehungsmuster mit Bindung und Kontrolle?",
-      whyRight: "Das wiederkehrende Kontroll- und Rückversicherungsmuster zur Sicherung von Bindung und Kontrolle ist eine klassische O-Bewältigungsstrategie.",
+      statement: "Kontrollierendes Nachforschen und wiederholtes Einfordern von Treuebeweisen in Partnerschaften, um ein mögliches Verlassenwerden frühzeitig abzuwenden.",
+      hint: "Welcher Teil von Kachel 4 erfasst dieses wiederkehrende aktive Beziehungsverhalten?",
+      whyRight: "Das wiederkehrende Kontroll- und Rückversicherungsmuster ist eine klassische O-Bewältigungsstrategie.",
       traps: {
+        o_bed: "Das dahinterstehende Bindungs- und Kontrollbedürfnis wäre O-Bedürfnis; hier wird die aktive Handlungstrategie (Nachforschen/Einfordern) beschrieben.",
         o_ga: "Die Annahme «Niemand ist treu» wäre O-Grundannahme; das aktive Nachforschen und Einfordern ist die Bewältigungsstrategie.",
-        gb_bin: "K7 beschreibt, wie Bindung früher verletzt wurde; K4 (O) beschreibt, wie Fabian heute versucht, dieses Bedürfnis zu schützen."
+        gb_bin: "K7 beschreibt, wie Bindung früher verletzt wurde; K4 (O) beschreibt Fabians heutiges Schutzmuster."
       }
     },
     {
@@ -1453,10 +1522,11 @@
       fieldId: "o_bs",
       difficulty: "direkt",
       context: "Nadia (34 J., Soziale Ängste im Berufsalltag)",
-      statement: "Stilles Zurücknehmen, Perfektionieren schriftlicher Beiträge im Voraus und Meiden spontaner Auftritte zur Abwehr von Blossstellung (Bedürfnis nach Selbstwert und Kontrolle).",
-      hint: "Achte auf die Kombination mehrerer allgemeiner Schutzstrategien und des zugrunde liegenden Bedürfnisses.",
-      whyRight: "Diese stabilen Schutz- und Vermeidungsstrategien zur Wahrung von Selbstwert und Kontrolle gehören zu O-Bewältigungsstrategien.",
+      statement: "Stilles Zurücknehmen, Perfektionieren schriftlicher Beiträge im Voraus und Meiden spontaner Auftritte als durchgängige Schutzstrategie gegen Blossstellung.",
+      hint: "Achte auf die Kombination mehrerer allgemeiner Schutzstrategien.",
+      whyRight: "Diese stabilen Schutz- und Vermeidungsstrategien gehören zu O-Bewältigungsstrategien.",
       traps: {
+        o_bed: "Die Aussage benennt Nadias konkrete Schutzhandlungen (Zurücknehmen, Perfektionieren, Meiden) – also die Bewältigungsstrategie, nicht das Bedürfnis allein.",
         r_mot: "Hier geht es nicht um eine einzelne Sitzung, sondern um ihr übergreifendes Repertoire an Bewältigungsstrategien (O).",
         w1: "Dies sind Nadias problematische Schutzstrategien, keine therapeutischen Interventionen."
       }
@@ -1467,10 +1537,11 @@
       difficulty: "ableiten",
       context: "Marco (39 J., Impulsive Wutausbrüche)",
       statement: "In Gesprächen, in denen er sich unterlegen fühlt, geht Marco gewohnheitsmässig sofort in den lauten Gegenangriff über, um sich Respekt zu verschaffen und Ohnmacht abzuwehren.",
-      hint: "Gegenangriff als wiederkehrendes Schutzmuster (Ohnmacht abwehren / Respekt sichern) – R-motorisch oder O?",
-      whyRight: "Die Beschreibung als gewohnheitsmässiges Muster («geht ... gewohnheitsmässig ... über») inklusive der Schutzfunktion für Autonomie/Kontrolle und Selbstwert kennzeichnet eine O-Bewältigungsstrategie.",
+      hint: "Gegenangriff als wiederkehrendes Schutzmuster (Fight) – R-motorisch oder O-Bewältigungsstrategie?",
+      whyRight: "Die Beschreibung als gewohnheitsmässiges Muster («geht ... gewohnheitsmässig ... über») kennzeichnet eine überdauernde Fight-Bewältigungsstrategie auf O-Ebene.",
       traps: {
-        r_mot: "Das Wort «gewohnheitsmässig» und die übergeordnete Bedürfnisfunktion (Respekt/Ohnmachtsabwehr) verweisen auf die Organismusvariable O, nicht auf eine Einzelszene.",
+        o_bed: "Der Kern der Aussage ist das aktive Gegenangriffsmuster (Bewältigungsstrategie), nicht die isolierte Bestimmung des dahinterstehenden Grundbedürfnisses.",
+        r_mot: "Das Wort «gewohnheitsmässig» verweist auf die Organismusvariable O, nicht auf eine Einzelszene.",
         o_ga: "Es wird ein gewohnheitsmässiges Handlungsmuster beschrieben, keine kognitive Grundannahme."
       }
     },
@@ -1479,11 +1550,12 @@
       fieldId: "o_bs",
       difficulty: "ableiten",
       context: "Jonas (21 J., Aufschiebeverhalten im Studium)",
-      statement: "Wann immer Leistungsbewertungen drohen, weicht Jonas systematisch auf nebensächliche Beschäftigungen aus, um seinen Selbstwert nicht durch ein unperfektes Ergebnis zu gefährden.",
-      hint: "Ist «systematisches Ausweichen zum Selbstwertschutz» ein aktueller Auslöser, ein R-Verhalten oder eine O-Strategie?",
-      whyRight: "Das situationsübergreifende («Wann immer...») systematische Ausweichen zur Verteidigung des Selbstwerts beschreibt eine typische Bewältigungsstrategie auf O-Ebene.",
+      statement: "Wann immer Leistungsbewertungen drohen, weicht Jonas systematisch auf nebensächliche Beschäftigungen aus, um sich keiner Kritik auszusetzen.",
+      hint: "Ist «systematisches Ausweichen» ein aktueller Auslöser, ein R-Verhalten oder eine O-Strategie?",
+      whyRight: "Das situationsübergreifende («Wann immer...») systematische Ausweichen beschreibt eine typische Flight-/Vermeidungs-Bewältigungsstrategie auf O-Ebene.",
       traps: {
-        r_mot: "Ein einzelner Nachmittag mit Kurzvideos wäre R-motorisch; das generelle, bedürfnisgeleitete Muster gehört in O-Bewältigungsstrategien.",
+        o_bed: "Beschrieben wird die konkrete Vermeidungsstrategie (Ausweichen auf Nebensächliches), nicht primär das dahinterliegende Selbstwertbedürfnis.",
+        r_mot: "Ein einzelner Nachmittag mit Kurzvideos wäre R-motorisch; das generelle Muster gehört in O-Bewältigungsstrategien.",
         c_li_p: "Hier steht die aktive Strategie des Ausweichens im Zentrum, nicht bloss deren spätere Auswirkung."
       }
     },
@@ -1492,10 +1564,11 @@
       fieldId: "o_bs",
       difficulty: "ableiten",
       context: "Céline (25 J., Krankheitsängste)",
-      statement: "Bei jeder ungewohnten Körperempfindung sucht Céline habituell nach sofortiger medizinischer Rückversicherung durch Recherchen und Bezugspersonen, um Unsicherheit wieder in den Griff zu bekommen.",
+      statement: "Bei jeder ungewohnten Körperempfindung sucht Céline habituell nach sofortiger medizinischer Rückversicherung durch Recherchen und Bezugspersonen.",
       hint: "Wodurch unterscheidet sich diese Aussage von einem situativen S- oder R-Eintrag?",
-      whyRight: "Die habituelle Suche nach Rückversicherung bei jeder Unsicherheit zur Wiederherstellung von Kontrolle/Orientierung ist eine klassische O-Bewältigungsstrategie.",
+      whyRight: "Die habituelle Suche nach Rückversicherung bei jeder Unsicherheit ist eine klassische O-Bewältigungsstrategie.",
       traps: {
+        o_bed: "Das Kontroll-/Orientierungsbedürfnis steht dahinter, aber die Aussage fokussiert das habituelle Rückversicherungsverhalten (Bewältigungsstrategie).",
         r_mot: "Die Formulierung «Bei jeder ... habituell» abstrahiert über Einzelsituationen hinweg auf die überdauernde Strategie in O.",
         o_ga: "Es handelt sich um ein aktives Bewältigungsverhalten, nicht um eine Grundannahme."
       }
@@ -1505,12 +1578,13 @@
       fieldId: "o_bs",
       difficulty: "ableiten",
       context: "David (19 J., Exzessives Online-Gaming)",
-      statement: "Bei Frustrationen im realen Alltag zieht sich David regelmässig in klar strukturierte Spielwelten zurück, um dort Erleben von Selbstwirksamkeit und Zugehörigkeit wiederherzustellen.",
-      hint: "Welche Kachel verknüpft ein regelmässiges Rückzugsmuster mit den dahinterliegenden Grundbedürfnissen?",
-      whyRight: "Der regelmässige Rückzug in strukturierte Spielwelten zur Kompensation von Selbstwert-, Kontroll- und Bindungsbedürfnissen ist eine O-Bewältigungsstrategie.",
+      statement: "Bei Frustrationen im realen Alltag zieht sich David regelmässig in klar strukturierte Spielwelten zurück, um unangenehmen Anforderungen zu entkommen.",
+      hint: "Welche Kachel erfasst dieses regelmässige Rückzugsmuster auf Ebene O?",
+      whyRight: "Der regelmässige Rückzug in strukturierte Spielwelten bei Frustrationen ist eine überdauernde Flight-Bewältigungsstrategie (O).",
       traps: {
+        o_bed: "Im Zentrum steht die aktive Rückzugsstrategie; das dahinterstehende Grundbedürfnis (Selbstwert/Kontrolle) ist ein eigenes Feld in K4.",
         c_li_p: "Die Formulierung beschreibt das aktive, regelmässige Coping-Verhalten Davids bei Frustrationen (O-Bewältigungsstrategie).",
-        res_p: "Obwohl Gaming kurzfristig Kompetenz vermittelt, ist der gewohnheitsmässige Fluchtrückzug hier als maladaptive Bewältigungsstrategie (O) einzuordnen."
+        res_p: "Der gewohnheitsmässige Fluchtrückzug ist hier als maladaptive Bewältigungsstrategie (O) einzuordnen."
       }
     },
     {
@@ -1518,12 +1592,126 @@
       fieldId: "o_bs",
       difficulty: "ableiten",
       context: "Timon (15 J., Leistungsdruck im Gymnasium)",
-      statement: "Um elterliche Anerkennung nicht zu verlieren, kompensiert Timon jede Unsicherheit durch exzessives nächtliches Auswendiglernen und strenge Selbstdisziplinierung.",
+      statement: "Sobald Stofflücken drohen, kompensiert Timon jede Unsicherheit durch exzessives nächtliches Auswendiglernen und strenge Selbstdisziplinierung.",
       hint: "Wohin gehört ein kompensatorisches Leistungs- und Selbstdisziplinierungsmuster?",
-      whyRight: "Das überkompensierende Leistungs- und Lernmuster zur Sicherung von Bindung und Selbstwert ist eine klassische O-Bewältigungsstrategie.",
+      whyRight: "Das überkompensierende Leistungs- und Lernmuster ist eine klassische O-Bewältigungsstrategie (Überkompensation).",
       traps: {
-        pf_psy: "Hier geht es nicht um eine frühe Entwicklungsauffälligkeit, sondern um die aktive Bewältigungsstrategie zur Bedürfnissicherung (O).",
+        o_bed: "Hier wird das aktive Überkompensationsverhalten beschrieben (O-Bewältigungsstrategie), nicht das dahinterstehende Bedürfnis nach Bindung und Selbstwert.",
+        pf_psy: "Hier geht es nicht um eine frühe Entwicklungsauffälligkeit, sondern um die aktive Bewältigungsstrategie (O).",
         o_ga: "Exzessives Lernen und Selbstdisziplinierung sind Bewältigungsstrategien, die auf einer Grundannahme aufbauen."
+      }
+    },
+
+    // =========================================================================
+    // K4 · DAHINTERSTEHENDES BEDÜRFNIS IN O (8 Aussagen: 4 direkt, 4 ableiten)
+    // =========================================================================
+    {
+      id: "kvt_o_bed_01",
+      fieldId: "o_bed",
+      difficulty: "direkt",
+      context: "Frau B. (44 J., Burnout & Pflichtbewusstsein)",
+      statement: "Hinter Frau B.s überangepasstem Ja-Sagen und ihrer ständigen Konfliktvermeidung steht das leitende Bedürfnis nach Bindung und Selbstwert – bei gleichzeitiger Frustration des Autonomiebedürfnisses.",
+      hint: "Vergleiche mit Folie 13 des Prüfungsbeispiels: Welches Element in K4 benennt das Zielmotiv hinter der Bewältigungsstrategie?",
+      whyRight: "Analog zu Folie 13 benennt diese Aussage das dahinterstehende Grundbedürfnis (Bindung & Selbstwert bei Frustration von Autonomie), das die O-Bewältigungsstrategie antreibt (K4 Bedürfnis in O).",
+      traps: {
+        o_bs: "Die Bewältigungsstrategie (Ja-Sagen) wird nur als Ausgangspunkt erwähnt; Kern der Aussage ist die Bestimmung des dahinterstehenden Grundbedürfnisses in O.",
+        gb_bin: "K7 beschreibt biografische Verletzungen der Grundbedürfnisse in der Lerngeschichte; hier geht es um das leitende Bedürfnis hinter einer aktuellen O-Strategie (K4).",
+        gb_aut: "Die gleichzeitige Autonomiefrustration durch Überanpassung gehört gemäss Folie 13 direkt zur Bedürfnisanalyse der O-Strategie in K4."
+      }
+    },
+    {
+      id: "kvt_o_bed_02",
+      fieldId: "o_bed",
+      difficulty: "direkt",
+      context: "Herr M. (47 J., Kontrollzwänge)",
+      statement: "Die überdauernde Strategie des wiederholten Absicherns und Kontrollierens wird auf Ebene O primär vom Bedürfnis nach Kontrolle und Orientierung gesteuert.",
+      hint: "Hier wird nicht das Verhalten selbst beschrieben, sondern was es auf Schema-Ebene O antreibt.",
+      whyRight: "Die Zuordnung des leitenden Grundbedürfnisses nach Kontrolle/Orientierung zu einer Bewältigungsstrategie gehört exakt ins Feld «Dahinterstehendes Bedürfnis (O)» in Kachel 4.",
+      traps: {
+        o_bs: "Das Kontrollieren ist die Strategie; die zentrale Aussage benennt das steuernde Bedürfnis dahinter (O-Bedürfnis).",
+        gb_kon: "K7 fragt nach der biografischen Verletzung des Kontrollbedürfnisses; K4 ordnet das aktuell wirksame Grundbedürfnis der O-Strategie zu."
+      }
+    },
+    {
+      id: "kvt_o_bed_03",
+      fieldId: "o_bed",
+      difficulty: "direkt",
+      context: "Fabian (36 J., Eifersuchtskontrolle)",
+      statement: "Als treibende Motive hinter Fabians Eifersuchtskontrolle und seiner Suche nach Treuebeweisen wirken auf O-Ebene das Bedürfnis nach sicherer Bindung sowie das Bedürfnis nach Kontrolle und Orientierung.",
+      hint: "Achte auf die Prüfungsfrage auf Folie 13: «Bewältigungsstrategie + dahinterstehendes Grundbedürfnis».",
+      whyRight: "Bindung sowie Kontrolle/Orientierung als treibende Motive hinter der Bewältigungsstrategie gehören direkt in K4 «Bedürfnis (O)».",
+      traps: {
+        o_bs: "Die Aussage erklärt ausdrücklich die dahinterstehenden Grundbedürfnisse (Bindung & Kontrolle/Orientierung), nicht primär das sichtbare Verhalten.",
+        gb_bin: "Hier wird keine frühkindliche Bindungsverletzung aus der Anamnese (K7) genannt, sondern das aktuell antreibende Bedürfnis in der Organismusvariable O (K4)."
+      }
+    },
+    {
+      id: "kvt_o_bed_04",
+      fieldId: "o_bed",
+      difficulty: "direkt",
+      context: "Marco (39 J., Impulsive Wutausbrüche)",
+      statement: "Durch sein agierendes, lautes Gegenangreifen versucht Marco auf Ebene der Organismusvariable vor allem sein Bedürfnis nach Kontrolle/Orientierung und nach Autonomie zu schützen.",
+      hint: "Vergleiche mit Folie 13 («agierendes Verhalten -> Bedürfnis nach Kontrolle/Orientierung und Autonomie»).",
+      whyRight: "Die funktionale Rückführung von agierendem Verhalten auf die geschützten Grundbedürfnisse Kontrolle/Orientierung und Autonomie gehört genau ins Feld «Bedürfnis (O)» in Kachel 4.",
+      traps: {
+        o_bs: "Das Gegenangreifen dient nur als Bezugspunkt; das zu klassifizierende Kernelement sind die dahinterstehenden Grundbedürfnisse (Kontrolle/Orientierung & Autonomie).",
+        gb_aut: "K7 analysiert die biografische Entstehung/Verletzung; K4 benennt das aktuell durch die O-Strategie geschützte Bedürfnis."
+      }
+    },
+    {
+      id: "kvt_o_bed_05",
+      fieldId: "o_bed",
+      difficulty: "ableiten",
+      context: "Nadia (34 J., Soziale Ängste im Berufsalltag)",
+      statement: "Indem Nadia jede spontane Wortmeldung meidet und Texte bis spät in die Nacht perfektioniert, versucht sie innerlich vor allem, nicht als unfähig entlarvt zu werden und ihr Erleben von eigenem Wert und Vorhersagbarkeit aufrechtzuerhalten.",
+      hint: "Welches Element von K4 muss hier aus dem Satz «Erleben von eigenem Wert und Vorhersagbarkeit aufrechtzuerhalten» abgeleitet werden?",
+      whyRight: "Aus dem Schutz vor Entlarvung und dem Ringen um Wert und Vorhersagbarkeit lassen sich die dahinterstehenden O-Grundbedürfnisse nach Selbstwert und Kontrolle/Orientierung ableiten (K4 Bedürfnis in O).",
+      traps: {
+        o_bs: "Meiden und Perfektionieren sind die Strategien; der Kern der Aussage zielt aber auf das innere Motiv dahinter (Selbstwert & Kontrolle/Orientierung = O-Bedürfnis).",
+        o_ga: "Es wird keine wörtliche Grundannahme («Ich bin unfähig») formuliert, sondern das zugrunde liegende Schutzbedürfnis (O-Bedürfnis).",
+        gb_sw: "Hier geht es um die aktuelle Schutzfunktion in der Organismusvariable O, nicht um ein biografisches Verletzungsereignis in K7."
+      }
+    },
+    {
+      id: "kvt_o_bed_06",
+      fieldId: "o_bed",
+      difficulty: "ableiten",
+      context: "David (19 J., Exzessives Online-Gaming)",
+      statement: "In den nächtlichen Gilden-Raids sucht David im Kern genau das, was ihm im realen Alltag fehlt: das Gefühl, dazuzugehören, wirksam steuern zu können und für seine Leistung geschätzt zu werden.",
+      hint: "Leite ab: Welche psychischen Grundbedürfnisse stehen hier hinter seinem aktuellen Bewältigungsmuster?",
+      whyRight: "Dazugehören (Bindung), wirksam steuern (Kontrolle/Orientierung) und geschätzt werden (Selbstwert) sind die dahinterstehenden Grundbedürfnisse auf Ebene O, die Davids Gaming-Strategie speisen (K4 Bedürfnis in O).",
+      traps: {
+        c_ki_p: "C kurz intern + erfasst die akute Erleichterung nach einer Einzelsitzung; hier werden die tief liegenden Grundbedürfnisse hinter dem gesamten Muster auf O-Ebene herausgearbeitet.",
+        o_bs: "Die Gilden-Raids sind nur der Kontext – inhaltlich benennt die Aussage die gesuchten Grundbedürfnisse (Bindung, Kontrolle, Selbstwert).",
+        gb_sw: "K7 fragt, wodurch Bedürfnisse biografisch verletzt wurden; K4 fragt, welche Bedürfnisse durch die heutige O-Strategie befriedigt werden sollen."
+      }
+    },
+    {
+      id: "kvt_o_bed_07",
+      fieldId: "o_bed",
+      difficulty: "ableiten",
+      context: "Timon (15 J., Leistungsdruck im Gymnasium)",
+      statement: "Tief unter Timons pausenlosem Pauken liegt der stille Wunsch, durch Bestnoten die emotionale Nähe der Eltern zu sichern und sich überhaupt als genügend erleben zu dürfen.",
+      hint: "Was liegt «tief unter» der Bewältigungsstrategie – eine Grundannahme, ein Umweltfaktor oder das dahinterstehende Grundbedürfnis in O?",
+      whyRight: "Der Wunsch nach emotionaler Nähe (Bindung) und nach dem Gefühl zu genügen (Selbstwert) benennt exakt die dahinterstehenden Grundbedürfnisse hinter Timons Leistungsstrategie (K4 Bedürfnis in O).",
+      traps: {
+        o_ga: "Es wird keine kognitive Regel («Nur mit einer 6 bin ich etwas wert») zitiert, sondern die tieferliegende Bedürfnisebene (Bindung und Selbstwert).",
+        o_bs: "Das pausenlose Pauken ist die Bewältigungsstrategie; die Aussage arbeitet explizit das darunterliegende Bedürfnis heraus.",
+        gb_bin: "Hier wird keine biografische Verletzungsepisode (K7), sondern das aktuell handlungsleitende Grundbedürfnis in O (K4) beschrieben."
+      }
+    },
+    {
+      id: "kvt_o_bed_08",
+      fieldId: "o_bed",
+      difficulty: "ableiten",
+      context: "Alina (27 J., Impulsives Online-Shopping)",
+      statement: "Im Kern dient Alinas nächtliches Bestellen dem Versuch, über schnelle Kaufentscheidungen wenigstens für kurze Zeit wieder das Gefühl von Eigenständigkeit und innerer Steuerbarkeit herzustellen.",
+      hint: "Abgrenzung zu C und O-Strategie: Welche beiden Grundbedürfnisse schimmern hinter «Eigenständigkeit und innerer Steuerbarkeit» durch?",
+      whyRight: "Eigenständigkeit (Autonomie) und innere Steuerbarkeit (Kontrolle/Orientierung) sind die zentralen psychischen Grundbedürfnisse hinter Alinas Shopping-Bewältigungsstrategie (K4 Bedürfnis in O).",
+      traps: {
+        c_ki_p: "Während C kurz intern + den unmittelbaren Spannungsabfall nach einem Klick erfasst, benennt diese Aussage die überdauernden Grundbedürfnisse (Autonomie & Kontrolle/Orientierung) hinter dem Muster auf O-Ebene.",
+        o_bs: "Die Aussage beantwortet nicht das Wie (Strategie), sondern das Wozu auf Bedürfnisebene (Autonomie & Kontrolle in O).",
+        gb_kon: "K7 betrachtet biografische Verletzungen; K4 ordnet der aktuellen O-Strategie das leitende Grundbedürfnis zu."
       }
     }
   ];
