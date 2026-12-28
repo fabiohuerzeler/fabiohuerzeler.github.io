@@ -520,15 +520,36 @@
 
 .ps14-train-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 9px 12px;
   margin-bottom: 12px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
+}
+
+.ps14-train-toolbar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ps14-train-progress-track {
+  height: 5px;
+  width: 100%;
+  border-radius: 999px;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.ps14-train-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #005a9c;
+  transition: width 0.22s ease;
 }
 
 .ps14-train-toolbar-left,
@@ -558,12 +579,22 @@
   border-color: #fecdd3;
 }
 
+.ps14-mode-tag.is-skipped {
+  background: #fffbeb;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
 .ps14-counter {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 0.8rem;
   font-weight: 700;
   color: #475569;
   font-variant-numeric: tabular-nums;
+}
+
+.ps14-counter-skip {
+  color: #b45309;
 }
 
 .ps14-train-grid {
@@ -593,6 +624,9 @@
   .ps14-stmt-panel {
     position: sticky;
     top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 
@@ -718,11 +752,24 @@
 .ps14-fb-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   font-size: 0.93rem;
   font-weight: 800;
+}
+
+.ps14-fb-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.ps14-fb-next-top {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .ps14-fb-diff {
@@ -1132,26 +1179,31 @@
   opacity: 1 !important;
 }
 
-/* Mobile floating bottom confirm/next bar so user doesn't have to scroll back up after picking a Kachel */
+/* Mobile floating bottom confirm/next bar so user never has to scroll to continue */
 .ps14-mobile-sticky-cta {
   display: none;
 }
 
 @media (max-width: 1020px) {
+  .ps14-lz-root.is-train {
+    padding-bottom: 78px;
+  }
   .ps14-mobile-sticky-cta {
     display: flex;
-    position: sticky;
-    bottom: 8px;
-    z-index: 25;
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 45;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     padding: 10px 12px;
-    margin-top: 10px;
+    margin-top: 0;
     border-radius: 12px;
     border: 1.5px solid #bfdbfe;
     background: #ffffff;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
   }
 }
 

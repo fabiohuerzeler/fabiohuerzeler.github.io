@@ -77,6 +77,8 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
   const revealTimerRef = useRef<number | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const iframeReadyRef = useRef(false);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const overviewScrollRef = useRef<{ winY: number; boxY: number }>({ winY: 0, boxY: 0 });
   const lastSyncedUrlRef = useRef<string>('');
   const deepStateRef = useRef<{
     subIndex: number | null;
@@ -269,6 +271,12 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
   const openMode = useCallback(
     (tabId: string, explicitSubIndex?: number) => {
       const wasOverview = activeTabRef.current === 'overview';
+      if (wasOverview && tabId !== 'overview') {
+        overviewScrollRef.current = {
+          winY: window.scrollY || document.documentElement.scrollTop || 0,
+          boxY: wrapperRef.current?.scrollTop ?? 0,
+        };
+      }
       const modeObj = mod.modes.find((m) => m.id === tabId);
       const targetSub =
         tabId === 'overview'
@@ -657,11 +665,65 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
     if (isThisMod && p.item) qs.set('item', p.item);
     if (isThisMod && p.subapp !== null) qs.set('subapp', String(p.subapp));
     if (isThisMod && p.q !== null) qs.set('q', String(p.q));
-    qs.set('v', '99');
+    qs.set('v', '101');
     return `${mod.iframeSrc}?${qs.toString()}`;
   }, [mod.id, mod.iframeSrc, firstModeId, iframeVersion]);
 
   const showOverviewLayer = activeTab === 'overview' || pendingRevealFromOverview;
+
+  // Track overview scroll position while visible and restore it immediately when returning to overview
+  useEffect(() => {
+    if (!isActive || !showOverviewLayer) return;
+    const target = { ...overviewScrollRef.current };
+    let restoring = target.winY > 0 || target.boxY > 0;
+    const apply = () => {
+      const el = wrapperRef.current;
+      if (el && target.boxY > 0 && el.scrollHeight > el.clientHeight) {
+        el.scrollTop = target.boxY;
+      }
+      if (target.winY > 0) {
+        try {
+          window.scrollTo({ top: target.winY, behavior: 'instant' as ScrollBehavior });
+        } catch {
+          window.scrollTo(0, target.winY);
+        }
+      }
+    };
+    let raf2 = 0;
+    let restoreTimer = 0;
+    if (restoring) {
+      apply();
+    }
+    const raf1 = window.requestAnimationFrame(() => {
+      if (restoring) apply();
+      raf2 = window.requestAnimationFrame(() => {
+        if (restoring) apply();
+        restoreTimer = window.setTimeout(() => {
+          restoring = false;
+        }, 80);
+      });
+    });
+    const el = wrapperRef.current;
+    const onWinScroll = () => {
+      if (restoring) return;
+      overviewScrollRef.current.winY = window.scrollY || document.documentElement.scrollTop || 0;
+    };
+    const onBoxScroll = () => {
+      if (restoring) return;
+      if (wrapperRef.current) {
+        overviewScrollRef.current.boxY = wrapperRef.current.scrollTop;
+      }
+    };
+    window.addEventListener('scroll', onWinScroll, { passive: true });
+    el?.addEventListener('scroll', onBoxScroll, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      if (restoreTimer) window.clearTimeout(restoreTimer);
+      window.removeEventListener('scroll', onWinScroll);
+      el?.removeEventListener('scroll', onBoxScroll);
+    };
+  }, [isActive, showOverviewLayer]);
 
   // On mobile (<768px), lock outer document scroll while a full-screen module iframe is active so only the iframe scrolls (zero parent/iframe fighting or bottom gray gap)
   useEffect(() => {
@@ -708,6 +770,7 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
 
   return (
     <div
+      ref={wrapperRef}
       aria-hidden={!isActive}
       className={
         !isActive

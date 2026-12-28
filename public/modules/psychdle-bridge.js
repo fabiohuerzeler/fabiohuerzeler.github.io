@@ -1294,21 +1294,68 @@
     if (!btn) return false;
     if (
       btn.matches(
-        '.ntab, .stab, .tab-btn, .nav-tab, .subtab-btn, [data-tab], .zhaw-task-nav-bar button, .zhaw-mastery-bar button, #ex-nx, #mnx, #hnx, #dnx, #tnx, #s-again, #l-next, #lnx, #t2-new, #lnew, #sort-reset-btn, #s-reset-done, #sort-mode-all, #sort-mode-err'
+        '.ntab, .stab, .tab-btn, .nav-tab, .subtab-btn, [data-tab], [data-act="go-overview"], [data-act="go-train"], [data-act="next"], #kp1lz-tab-ov, #kp1lz-tab-tr, #kp1lz-back-overview, .zhaw-studio-back, .zhaw-task-nav-bar button, .zhaw-mastery-bar button, #ex-nx, #mnx, #hnx, #dnx, #tnx, #s-again, #l-next, #lnx, #t2-new, #lnew, #sort-reset-btn, #s-reset-done, #sort-mode-all, #sort-mode-err'
       )
     ) {
       return true;
     }
-    var txt = (btn.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    var txt = (btn.textContent || '').replace(/^[\s←→↺🔁🎯📊🗺️]+/, '').replace(/\s+/g, ' ').trim().toLowerCase();
     if (
       /^(weiter|nächste|zurück|überspringen|neue runde|neu starten|nochmals|mischen|zurücksetzen|alle \d+ neu)/.test(txt) ||
       txt.indexOf('weiter →') >= 0 ||
-      txt.indexOf('nächste ') >= 0
+      txt.indexOf('nächste ') >= 0 ||
+      txt.indexOf('zurück zur') >= 0 ||
+      txt.indexOf('zurück zum') >= 0
     ) {
       return true;
     }
     return false;
   }
+
+  function cancelScrollLock() {
+    activeScrollLock = null;
+  }
+
+  var savedScrollPositions = {};
+  function getCurrentScrollY() {
+    return window.scrollY || document.documentElement.scrollTop || (document.body ? document.body.scrollTop : 0) || 0;
+  }
+  function saveScrollPosition(key) {
+    var k = String(key || 'default');
+    savedScrollPositions[k] = getCurrentScrollY();
+  }
+  function applyInstantScrollY(y) {
+    var targetY = Math.max(0, Number(y) || 0);
+    cancelScrollLock();
+    try {
+      window.scrollTo({ top: targetY, behavior: 'instant' });
+    } catch (e) {
+      window.scrollTo(0, targetY);
+    }
+  }
+  function restoreScrollPosition(key) {
+    var k = String(key || 'default');
+    if (savedScrollPositions[k] === undefined) return;
+    var targetY = savedScrollPositions[k];
+    applyInstantScrollY(targetY);
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(function () {
+        applyInstantScrollY(targetY);
+        window.requestAnimationFrame(function () {
+          applyInstantScrollY(targetY);
+        });
+      });
+    }
+    window.setTimeout(function () {
+      applyInstantScrollY(targetY);
+    }, 60);
+  }
+  window.zhawScrollMemory = {
+    save: saveScrollPosition,
+    restore: restoreScrollPosition,
+    cancelLock: cancelScrollLock,
+    get: function (key) { return savedScrollPositions[String(key || 'default')]; }
+  };
 
   function captureScrollLock(e) {
     try {
@@ -8021,7 +8068,13 @@
       renderStudio: renderStudio,
       getQuizIndex: getQuizIndex,
       setQuizIndex: setQuizIndex,
-      scrollToStudioTop: scrollToStudioTop
+      scrollToStudioTop: scrollToStudioTop,
+      saveOverviewScroll: function (key) {
+        if (window.zhawScrollMemory) window.zhawScrollMemory.save(key || 'studio');
+      },
+      restoreOverviewScroll: function (key) {
+        if (window.zhawScrollMemory) window.zhawScrollMemory.restore(key || 'studio');
+      }
     };
   })();
 })();

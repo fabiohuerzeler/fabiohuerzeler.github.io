@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=34" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=35" data-module="icddle"></script>
   <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=13" />
   <script src="/modules/kp1-lernziele/catalog.js?v=1"></script>
   <script src="/modules/kp1-lernziele/questions-block1.js?v=5"></script>
@@ -10,7 +10,7 @@
   <script src="/modules/kp1-lernziele/questions-block4.js?v=5"></script>
   <script src="/modules/kp1-lernziele/questions-original.js?v=1"></script>
   <script src="/modules/kp1-lernziele/option-reasons.js?v=1"></script>
-  <script src="/modules/kp1-lernziele/engine.js?v=14"></script>
+  <script src="/modules/kp1-lernziele/engine.js?v=15"></script>
   <script src="/modules/icddle/lab60-data.js?v=2"></script>
   <script src="/modules/icddle/exam61-data.js"></script>
   <script src="/modules/icddle/data/icd10-full-f00-f19.js"></script>
@@ -1777,6 +1777,9 @@
       const grpItems = ITEMS.filter(d => d.groupId === groupId).sort((a, b) => labCompareCodes(a.code, b.code));
       const target = itemId != null ? IMAP[itemId] : grpItems[0];
       if (!target) return;
+      if (window.__icdStudioItemId == null && window.zhawScrollMemory) {
+        window.zhawScrollMemory.save("studio");
+      }
       S.mmLay = "list";
       window.__icdStudioItemId = target.id;
       rT1Ov();
@@ -1789,6 +1792,9 @@
     function closeIcdStudio() {
       window.__icdStudioItemId = null;
       rT1Ov();
+      if (window.zhawScrollMemory) {
+        window.zhawScrollMemory.restore("studio");
+      }
     }
     window.closeIcdStudio = closeIcdStudio;
     window.zhawOpenDeepItem = function (key) {

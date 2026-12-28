@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=34" data-module="kvtdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=35" data-module="kvtdle"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KVTdle – PS1-4 KVT-Fallkonzeption & Nachweis</title>
-<link rel="stylesheet" href="/modules/ps14-lernziele/styles.css?v=4">
+<link rel="stylesheet" href="/modules/ps14-lernziele/styles.css?v=6">
 <style>
   /* === DESIGN TOKENS & LIGHT-MODE KONTRASTSCHUTZ === */
   :root {
@@ -546,7 +546,7 @@
 <script src="/modules/ps14-lernziele/statements-situativ.js?v=3"></script>
 <script src="/modules/ps14-lernziele/statements-kontext.js?v=3"></script>
 <script src="/modules/ps14-lernziele/statements-therapie.js?v=3"></script>
-<script src="/modules/ps14-lernziele/engine.js?v=4"></script>
+<script src="/modules/ps14-lernziele/engine.js?v=6"></script>
 <script>
 /* =========================================================================
    KVTdle - VOLLSTÄNDIGE SINGLE-FILE-LERNAPP (PS1-4 ZHAW IAP)
@@ -2682,7 +2682,7 @@ function getKachelProgress(k) {
 function renderBoardSubtabsHtml() {
   return `
     <div class="subtabs" style="margin-bottom:14px;">
-      <button type="button" class="stab ${BOARD_SUB === "overview" ? "act" : ""}" onclick="BOARD_SUB='overview';ACTIVE_KACHEL=null;renderBoard()">🗺️ Übersicht</button>
+      <button type="button" class="stab ${BOARD_SUB === "overview" ? "act" : ""}" onclick="closeKachel()">🗺️ Übersicht</button>
       <button type="button" class="stab ${BOARD_SUB === "defs" ? "act" : ""}" onclick="BOARD_SUB='defs';ACTIVE_KACHEL=null;renderBoard()">✍️ KVT Definitions-Check (1–${DEFINITIONS.length})</button>
     </div>
   `;
@@ -3109,9 +3109,13 @@ window.kvtMmReset = function() {
   syncKvtMmDom();
 };
 function openKachelSub(kid, si) {
+  if (!ACTIVE_KACHEL && window.zhawScrollMemory) {
+    window.zhawScrollMemory.save("board");
+  }
   ACTIVE_KACHEL = KACHELN.find(k => k.id === kid);
   ACTIVE_SUB_IDX = si || 0;
   renderBoard();
+  try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
 }
 window.zhawOpenDeepItem = function (key, subapp1) {
   if (!key) {
@@ -3271,6 +3275,9 @@ function resetSubQuiz(sid) {
 }
 
 function openKachel(kid) {
+  if (!ACTIVE_KACHEL && window.zhawScrollMemory) {
+    window.zhawScrollMemory.save("board");
+  }
   if (!ACTIVE_KACHEL || ACTIVE_KACHEL.id !== kid) {
     xpGuard.resetScope("subquiz");
     SUB_QUIZ_STATE = {};
@@ -3278,6 +3285,18 @@ function openKachel(kid) {
   ACTIVE_KACHEL = KACHELN.find(k => k.id === kid);
   ACTIVE_SUB_IDX = 0;
   renderBoard();
+  try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
+}
+
+function closeKachel() {
+  const wasInStudio = Boolean(ACTIVE_KACHEL);
+  BOARD_SUB = "overview";
+  ACTIVE_KACHEL = null;
+  window.zhawDeepItemState = null;
+  renderBoard();
+  if (wasInStudio && window.zhawScrollMemory) {
+    window.zhawScrollMemory.restore("board");
+  }
 }
 
 function renderKachelStudio(el) {
@@ -3317,7 +3336,7 @@ function renderKachelStudio(el) {
 
   el.innerHTML = `
     <div class="flex-between mb-1">
-      <button class="sm" onclick="ACTIVE_KACHEL=null;renderBoard()">← Zurück zum 10-Kachel-Board</button>
+      <button class="sm" onclick="closeKachel()">← Zurück zum 10-Kachel-Board</button>
       <span class="slot-badge">Pflicht-Slots: ${esc(k.slotBadge)}</span>
     </div>
     <div class="card">

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HUMANdle — Humanistische Psychotherapie &amp; Ansätze (PS1-3 · ZHAW)</title>
-  <script src="/modules/psychdle-bridge.js?v=34" data-module="humandle"></script>
+  <script src="/modules/psychdle-bridge.js?v=35" data-module="humandle"></script>
   <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=13" />
   <script src="./data.js?v=2"></script>
   <script src="/modules/ps13-lernziele/catalog.js?v=1"></script>
@@ -14,7 +14,7 @@
   <script src="/modules/ps13-lernziele/questions-block4.js?v=2"></script>
   <script src="/modules/ps13-lernziele/questions-original.js?v=1"></script>
   <script src="/modules/ps13-lernziele/option-reasons.js?v=1"></script>
-  <script src="/modules/ps13-lernziele/engine.js?v=3"></script>
+  <script src="/modules/ps13-lernziele/engine.js?v=4"></script>
   <style>
     :root {
       color-scheme: light;
@@ -553,6 +553,9 @@
       const bItems = (D.items || []).filter(it => it.blockId === blockId);
       const target = itemId ? itemById(itemId) : bItems[0];
       if (!target) return;
+      if (!UI.studioItemId && window.zhawScrollMemory) {
+        window.zhawScrollMemory.save("studio");
+      }
       UI.studioBlockId = target.blockId;
       UI.studioItemId = target.id;
       UI.ovLayout = "grid";
@@ -567,6 +570,9 @@
       UI.studioBlockId = null;
       UI.studioItemId = null;
       render();
+      if (window.zhawScrollMemory) {
+        window.zhawScrollMemory.restore("studio");
+      }
     }
     window.closeHumandleStudio = closeHumandleStudio;
     window.zhawOpenDeepItem = function (key, subapp) {

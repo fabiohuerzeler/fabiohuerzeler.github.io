@@ -7,14 +7,14 @@
   "use strict";
 
   var STORAGE_KEY = "kvtdle_lernziele_v1";
-  var BATCH_SIZE = 20;
 
   var state = {
     rootEl: null,
     subview: "overview", // "overview" | "train"
     mode: "random", // "random" | "errors"
-    queue: [],
-    index: 0,
+    errorQueue: [],
+    errorIndex: 0,
+    errorSkippedCount: 0,
     selectedFieldId: null,
     checked: false,
     lastResult: null, // { isCorrect, chosenId, correctId, xpAwarded }
@@ -77,16 +77,18 @@
             var nk = a + "::" + b;
             confusions[nk] = (confusions[nk] || 0) + cnt;
           });
+          var deck = parsed.deck && typeof parsed.deck === "object" ? parsed.deck : null;
           return {
             byStmt: byStmt,
-            confusions: confusions
+            confusions: confusions,
+            deck: deck
           };
         }
       }
     } catch (e) {
       // fallback to clean state
     }
-    return { byStmt: {}, confusions: {} };
+    return { byStmt: {}, confusions: {}, deck: null };
   }
 
   function saveProgress(prog) {
@@ -97,6 +99,130 @@
     }
   }
 
+  /**
+   * Stellt sicher, dass ein persistenter, randomisierter Gesamtdurchlauf über alle Aussagen existiert:
+   * - currentId bleibt fixiert, bis der Nutzende antwortet + weitergeht ODER überspringt.
+   * - order enthält alle noch nicht bearbeiteten, nicht übersprungenen Aussagen (randomisiert).
+   * - skipped enthält übersprungene Aussagen – sie kommen ganz am Schluss nach allen übrigen.
+   * - doneIds enthält die im aktuellen Gesamtdurchlauf bereits erledigten Aussagen.
+   */
+  function ensureDeck(prog, allStmts) {
+    var stmtMap = {};
+    var allIds = [];
+    allStmts.forEach(function (st) {
+      stmtMap[st.id] = true;
+      allIds.push(st.id);
+    });
+
+    var changed = false;
+    var deck = prog.deck;
+
+    if (!deck || !Array.isArray(deck.order) || !Array.isArray(deck.skipped) || !Array.isArray(deck.doneIds)) {
+      // Erst-Initialisierung oder Migration aus bestehendem Fortschritt
+      var doneInit = [];
+      var unseenInit = [];
+      allStmts.forEach(function (st) {
+        var entry = prog.byStmt[st.id];
+        if (entry && entry.attempts > 0) {
+          doneInit.push(st.id);
+        } else {
+          unseenInit.push(st.id);
+        }
+      });
+      var shuffledInit = shuffle(unseenInit);
+      var firstId = shuffledInit.length > 0 ? shuffledInit.shift() : null;
+      deck = {
+        order: shuffledInit,
+        skipped: [],
+        doneIds: doneInit,
+        currentId: firstId,
+        currentFromSkipped: false
+      };
+      prog.deck = deck;
+      saveProgress(prog);
+      return deck;
+    }
+
+    // Bestehendes Deck gegen aktuellen Aussagen-Pool bereinigen & neue Aussagen anhängen
+    var seen = {};
+    var cleanDone = [];
+    deck.doneIds.forEach(function (id) {
+      if (stmtMap[id] && !seen[id]) {
+        seen[id] = true;
+        cleanDone.push(id);
+      } else {
+        changed = true;
+      }
+    });
+
+    var cleanCurrent = null;
+    var fromSkipped = !!deck.currentFromSkipped;
+    if (deck.currentId && stmtMap[deck.currentId] && !seen[deck.currentId]) {
+      cleanCurrent = deck.currentId;
+      seen[cleanCurrent] = true;
+    } else if (deck.currentId) {
+      changed = true;
+      fromSkipped = false;
+    }
+
+    var cleanOrder = [];
+    deck.order.forEach(function (id) {
+      if (stmtMap[id] && !seen[id]) {
+        seen[id] = true;
+        cleanOrder.push(id);
+      } else {
+        changed = true;
+      }
+    });
+
+    var cleanSkipped = [];
+    deck.skipped.forEach(function (id) {
+      if (stmtMap[id] && !seen[id]) {
+        seen[id] = true;
+        cleanSkipped.push(id);
+      } else {
+        changed = true;
+      }
+    });
+
+    // Neu hinzugekommene Aussagen zufällig in den Rest einreihen
+    var missing = [];
+    allIds.forEach(function (id) {
+      if (!seen[id]) {
+        missing.push(id);
+      }
+    });
+    if (missing.length > 0) {
+      cleanOrder = cleanOrder.concat(shuffle(missing));
+      changed = true;
+    }
+
+    // Falls keine aktive Aussage fixiert ist, nächste aus order (oder sonst skipped) ziehen
+    if (!cleanCurrent) {
+      if (cleanOrder.length > 0) {
+        cleanCurrent = cleanOrder.shift();
+        fromSkipped = false;
+        changed = true;
+      } else if (cleanSkipped.length > 0) {
+        cleanCurrent = cleanSkipped.shift();
+        fromSkipped = true;
+        changed = true;
+      }
+    }
+
+    deck.doneIds = cleanDone;
+    deck.order = cleanOrder;
+    deck.skipped = cleanSkipped;
+    deck.currentId = cleanCurrent;
+    deck.currentFromSkipped = fromSkipped;
+    prog.deck = deck;
+
+    if (changed) {
+      saveProgress(prog);
+    }
+    return deck;
+  }
+
   function resetProgress() {
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -104,11 +230,16 @@
       // ignore
     }
     state.confirmReset = false;
-    state.queue = [];
-    state.index = 0;
+    state.mode = "random";
+    state.errorQueue = [];
+    state.errorIndex = 0;
+    state.errorSkippedCount = 0;
     state.selectedFieldId = null;
     state.checked = false;
     state.lastResult = null;
+    state.showHint = false;
+    state.sessionRight = 0;
+    state.sessionWrong = 0;
     state.subview = "overview";
     render();
   }
@@ -285,34 +416,25 @@
     };
   }
 
-  function startTraining(mode) {
+  function startNewFullPass() {
+    if (state.subview === "overview" && window.zhawScrollMemory) {
+      window.zhawScrollMemory.save("ps14-lz-ov");
+    }
     var prog = loadProgress();
     var allStmts = getAllStatements();
-    var queue = [];
+    var allIds = allStmts.map(function (st) { return st.id; });
+    var shuffled = shuffle(allIds);
+    var firstId = shuffled.length > 0 ? shuffled.shift() : null;
+    prog.deck = {
+      order: shuffled,
+      skipped: [],
+      doneIds: [],
+      currentId: firstId,
+      currentFromSkipped: false
+    };
+    saveProgress(prog);
 
-    if (mode === "errors") {
-      var errIds = getOpenErrorIds(prog, allStmts);
-      queue = shuffle(errIds);
-      state.mode = "errors";
-    } else {
-      // Zufälliger Mix über alle 10 Kacheln: Ungelöste priorisieren, dann Rest auffüllen
-      var unseen = [];
-      var seen = [];
-      allStmts.forEach(function (st) {
-        var entry = prog.byStmt[st.id];
-        if (!entry || entry.attempts === 0) {
-          unseen.push(st.id);
-        } else {
-          seen.push(st.id);
-        }
-      });
-      var pool = shuffle(unseen).concat(shuffle(seen));
-      queue = pool.slice(0, Math.min(BATCH_SIZE, pool.length));
-      state.mode = "random";
-    }
-
-    state.queue = queue;
-    state.index = 0;
+    state.mode = "random";
     state.selectedFieldId = null;
     state.checked = false;
     state.lastResult = null;
@@ -327,10 +449,79 @@
     render();
   }
 
-  function getCurrentStmt() {
-    if (state.index < 0 || state.index >= state.queue.length) return null;
+  function startTraining(mode) {
+    if (state.subview === "overview" && window.zhawScrollMemory) {
+      window.zhawScrollMemory.save("ps14-lz-ov");
+    }
+    var prog = loadProgress();
+    var allStmts = getAllStatements();
+
+    if (mode === "errors") {
+      var errIds = getOpenErrorIds(prog, allStmts);
+      state.errorQueue = shuffle(errIds);
+      state.errorIndex = 0;
+      state.errorSkippedCount = 0;
+      state.mode = "errors";
+      state.selectedFieldId = null;
+      state.checked = false;
+      state.lastResult = null;
+      state.showHint = false;
+      if (!state.keepAllOpen) {
+        state.openKacheln = {};
+      }
+      state.sessionRight = 0;
+      state.sessionWrong = 0;
+      state.subview = "train";
+      state.confirmReset = false;
+      render();
+      return;
+    }
+
+    // Random-Modus: immer exakt beim fixierten Stand im Gesamtdurchlauf weitermachen
+    var deck = ensureDeck(prog, allStmts);
+    var stayingOnSame =
+      state.mode === "random" &&
+      deck.currentId &&
+      state.lastResult &&
+      state.checked;
+
+    state.mode = "random";
+    if (!stayingOnSame) {
+      state.selectedFieldId = null;
+      state.checked = false;
+      state.lastResult = null;
+      state.showHint = false;
+      if (!state.keepAllOpen) {
+        state.openKacheln = {};
+      }
+    }
+    state.subview = "train";
+    state.confirmReset = false;
+    render();
+  }
+
+  function getCurrentStmt(progOpt, allStmtsOpt) {
     var map = getStmtMap();
-    return map[state.queue[state.index]] || null;
+    if (state.mode === "errors") {
+      if (state.errorIndex < 0 || state.errorIndex >= state.errorQueue.length) return null;
+      return map[state.errorQueue[state.errorIndex]] || null;
+    }
+    var prog = progOpt || loadProgress();
+    var allStmts = allStmtsOpt || getAllStatements();
+    var deck = ensureDeck(prog, allStmts);
+    return deck.currentId ? (map[deck.currentId] || null) : null;
+  }
+
+  function canSkipCurrent(progOpt, allStmtsOpt) {
+    if (state.checked) return false;
+    if (state.mode === "errors") {
+      return state.errorQueue.length - state.errorIndex > 1;
+    }
+    var prog = progOpt || loadProgress();
+    var allStmts = allStmtsOpt || getAllStatements();
+    var deck = ensureDeck(prog, allStmts);
+    if (!deck.currentId) return false;
+    return deck.order.length > 0 || deck.skipped.length > 0;
   }
 
   function selectField(fieldId) {
@@ -416,18 +607,42 @@
     if (chosenFieldObj) state.openKacheln[chosenFieldObj.kachelId] = true;
     render();
 
-    // Auf kleinen Bildschirmen sanft zur Aussage/Feedback zurückscrollen
+    // Auf kleinen Bildschirmen sanft zum Feedback (inkl. Weiter-Button) scrollen
     if (window.innerWidth <= 1020 && state.rootEl) {
-      var panel = state.rootEl.querySelector(".ps14-stmt-panel");
-      if (panel && typeof panel.scrollIntoView === "function") {
-        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      var fbEl = state.rootEl.querySelector(".ps14-fb") || state.rootEl.querySelector(".ps14-stmt-panel");
+      if (fbEl && typeof fbEl.scrollIntoView === "function") {
+        fbEl.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
   }
 
   function nextStatement() {
     if (!state.checked) return;
-    state.index += 1;
+    if (state.mode === "errors") {
+      state.errorIndex += 1;
+    } else {
+      var prog = loadProgress();
+      var allStmts = getAllStatements();
+      var deck = ensureDeck(prog, allStmts);
+      if (deck.currentId) {
+        if (deck.doneIds.indexOf(deck.currentId) === -1) {
+          deck.doneIds.push(deck.currentId);
+        }
+        if (deck.order.length > 0) {
+          deck.currentId = deck.order.shift();
+          deck.currentFromSkipped = false;
+        } else if (deck.skipped.length > 0) {
+          deck.currentId = deck.skipped.shift();
+          deck.currentFromSkipped = true;
+        } else {
+          deck.currentId = null;
+          deck.currentFromSkipped = false;
+        }
+        prog.deck = deck;
+        saveProgress(prog);
+      }
+    }
+
     state.selectedFieldId = null;
     state.checked = false;
     state.lastResult = null;
@@ -443,6 +658,43 @@
         toolbar.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
+  }
+
+  function skipStatement() {
+    if (state.checked) return;
+    if (state.mode === "errors") {
+      if (state.errorQueue.length - state.errorIndex <= 1) return;
+      var skippedErr = state.errorQueue.splice(state.errorIndex, 1)[0];
+      state.errorQueue.push(skippedErr);
+      state.errorSkippedCount += 1;
+    } else {
+      var prog = loadProgress();
+      var allStmts = getAllStatements();
+      var deck = ensureDeck(prog, allStmts);
+      if (!deck.currentId) return;
+      if (deck.order.length === 0 && deck.skipped.length === 0) return;
+
+      // Aktuelle Aussage ans Ende der Übersprungen-Liste legen (kommt nach allen anderen dran)
+      deck.skipped.push(deck.currentId);
+      if (deck.order.length > 0) {
+        deck.currentId = deck.order.shift();
+        deck.currentFromSkipped = false;
+      } else {
+        deck.currentId = deck.skipped.shift();
+        deck.currentFromSkipped = true;
+      }
+      prog.deck = deck;
+      saveProgress(prog);
+    }
+
+    state.selectedFieldId = null;
+    state.checked = false;
+    state.lastResult = null;
+    state.showHint = false;
+    if (!state.keepAllOpen) {
+      state.openKacheln = {};
+    }
+    render();
   }
 
   function toggleLeitfrage(kachelId) {
@@ -508,7 +760,7 @@
   function handleAdvanceKey() {
     if (!isViewVisible()) return;
     if (state.subview !== "train") return;
-    if (state.index >= state.queue.length) return;
+    if (!getCurrentStmt()) return;
     if (!state.checked) {
       if (state.selectedFieldId) {
         submitChoice();
@@ -553,8 +805,14 @@
     return "is-bad";
   }
 
-  function renderSubnav(openErrorsCount) {
+  function renderSubnav(openErrorsCount, deck, totalStmts) {
     var isOv = state.subview === "overview";
+    var doneCnt = deck ? deck.doneIds.length : 0;
+    var hasActive = deck && !!deck.currentId;
+    var quickTrainLabel = hasActive
+      ? (doneCnt > 0 ? "🎯 Weitertrainieren (" + doneCnt + "/" + totalStmts + ")" : "🎯 Training starten (" + totalStmts + ")")
+      : "🔄 Neuer Durchlauf (" + totalStmts + ")";
+    var quickTrainAct = hasActive ? "start-random" : "new-full-pass";
     return (
       '<div class="ps14-lz-subnav">' +
         '<div class="ps14-lz-subtabs">' +
@@ -562,7 +820,7 @@
           '<button type="button" class="ps14-lz-tab ' + (!isOv ? "is-active" : "") + '" data-act="go-train">🎯 Zuordnungs-Training</button>' +
         '</div>' +
         '<div class="ps14-lz-quick-actions">' +
-          '<button type="button" class="ps14-btn ps14-btn-primary ps14-btn-sm" data-act="start-random">🎯 Zufällig trainieren</button>' +
+          '<button type="button" class="ps14-btn ps14-btn-primary ps14-btn-sm" data-act="' + quickTrainAct + '">' + quickTrainLabel + '</button>' +
           '<button type="button" class="ps14-btn ps14-btn-warn ps14-btn-sm" data-act="start-errors" ' + (openErrorsCount === 0 ? "disabled" : "") + '>' +
             '🔁 Falsche wiederholen (' + openErrorsCount + ')' +
           '</button>' +
@@ -571,15 +829,23 @@
     );
   }
 
-  function renderOverview(analytics, catalog) {
+  function renderOverview(analytics, catalog, deck) {
     var solvedPct = analytics.totalStmts > 0
       ? Math.round((analytics.attemptedUnique / analytics.totalStmts) * 100)
       : 0;
     var fieldCount = catalog.fields.length;
     var totalElements = catalog.nachweisTotalElements || 44;
+    var doneCnt = deck ? deck.doneIds.length : 0;
+    var hasActive = deck && !!deck.currentId;
+    var heroCtaLabel = hasActive
+      ? (doneCnt > 0
+          ? "🎯 Zufälliges Training fortsetzen (Aussage " + Math.min(doneCnt + 1, analytics.totalStmts) + " / " + analytics.totalStmts + ")"
+          : "🎯 Zufälliges Training starten (" + analytics.totalStmts + " Aussagen)")
+      : "🔄 Neuen Gesamtdurchlauf starten (" + analytics.totalStmts + " Aussagen)";
+    var heroCtaAct = hasActive ? "start-random" : "new-full-pass";
 
     var hardestTitle = "Noch keine Daten";
-    var hardestSub = "Starte eine erste Runde, um Schwächen zu erkennen.";
+    var hardestSub = "Starte das Training, um Schwächen zu erkennen.";
     if (analytics.hardestKachel) {
       hardestTitle = "K" + analytics.hardestKachel.kachel.num + " · " + analytics.hardestKachel.pct + "%";
       hardestSub = analytics.hardestKachel.kachel.shortTitle;
@@ -604,12 +870,12 @@
             '<p class="ps14-hero-desc">' +
               'Die ' + fieldCount + ' eindeutigen Zuordnungsfelder decken sämtliche ' + totalElements + ' Prüfungs-Elemente aus dem Fall-Nachweis-Labor ab ' +
               '(42 Pflicht-Slots inkl. doppelt vorkommender Nummernslots wie S-Int 1/2, GA 1–3 oder W1–W3 1/2 plus Bedürfnis in O und Behandlungsziel). ' +
-              'Nach jeder Wahl zeigt dir die <strong>Passungs-Rangliste</strong> den 100%-Fit sowie argumentierbare Alternativen mit Prozentwerten und Dafür/Dagegen-Abwägung – nur der 100%-Fit gilt als sicher gelöst.' +
+              'Alle ' + analytics.totalStmts + ' Aussagen laufen randomisiert als durchgehender Gesamtpool – du machst immer genau dort weiter, wo du aufgehört hast, und übersprungene Aussagen kommen am Schluss.' +
             '</p>' +
           '</div>' +
         '</div>' +
         '<div class="ps14-cta-row">' +
-          '<button type="button" class="ps14-btn ps14-btn-primary" data-act="start-random">🎯 Zufälliges Training starten (' + BATCH_SIZE + ' Aussagen)</button>' +
+          '<button type="button" class="ps14-btn ps14-btn-primary" data-act="' + heroCtaAct + '">' + heroCtaLabel + '</button>' +
           '<button type="button" class="ps14-btn ps14-btn-warn" data-act="start-errors" ' + (analytics.openErrors === 0 ? "disabled" : "") + '>' +
             '🔁 Alle offenen Fehler wiederholen (' + analytics.openErrors + ')' +
           '</button>' +
@@ -748,25 +1014,35 @@
     return html;
   }
 
-  function renderTrainFinished(openErrorsCount) {
+  function renderTrainFinished(openErrorsCount, totalStmts) {
     var totalDone = state.sessionRight + state.sessionWrong;
     var acc = totalDone > 0 ? Math.round((state.sessionRight / totalDone) * 100) : 0;
-    var title = state.mode === "errors"
+    var isErrMode = state.mode === "errors";
+    var title = isErrMode
       ? (openErrorsCount === 0 ? "Alle offenen Fehler gemeistert!" : "Fehler-Wiederholung abgeschlossen")
-      : "Trainingsrunde abgeschlossen!";
-    var desc = totalDone === 0
-      ? "Aktuell liegen keine offenen fehlerhaften Aussagen vor. Starte einfach eine neue zufällige Runde über alle 10 Kacheln."
-      : "Du hast " + state.sessionRight + " von " + totalDone + " Aussagen direkt mit 100% Fit zugeordnet (" + acc + "%). " +
+      : "Alle " + totalStmts + " Aussagen durchgearbeitet!";
+    var desc = isErrMode
+      ? (totalDone === 0
+          ? "Aktuell liegen keine offenen fehlerhaften Aussagen vor. Du kannst im Gesamtdurchlauf weitertrainieren."
+          : "Du hast in dieser Fehler-Runde " + state.sessionRight + " von " + totalDone + " Aussagen direkt mit 100% Fit zugeordnet (" + acc + "%). " +
+            (openErrorsCount > 0
+              ? "Aktuell stehen noch " + openErrorsCount + " offene Aussagen bereit."
+              : "Stark! Du hast aktuell null offene Fehler in der Übersicht."))
+      : "Du hast alle " + totalStmts + " Aussagen inklusive übersprungener Aufgaben im Gesamtdurchlauf bearbeitet. " +
         (openErrorsCount > 0
-          ? "Aktuell stehen noch " + openErrorsCount + " Aussagen (inkl. Teil-Fits) für die gesammelte Wiederholung bereit."
+          ? "Aktuell stehen noch " + openErrorsCount + " Aussagen (inkl. Teil-Fits) für die gesammelte Fehler-Wiederholung bereit."
           : "Stark! Du hast aktuell null offene Fehler in der Übersicht.");
+
+    var primaryBtn = isErrMode
+      ? '<button type="button" class="ps14-btn ps14-btn-primary" data-act="start-random">🎯 Zurück zum Gesamtdurchlauf</button>'
+      : '<button type="button" class="ps14-btn ps14-btn-primary" data-act="new-full-pass">🔄 Neuen Gesamtdurchlauf starten (' + totalStmts + ' Aussagen)</button>';
 
     return (
       '<div class="ps14-empty-card">' +
         '<h3>' + esc(title) + '</h3>' +
         '<p>' + esc(desc) + '</p>' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">' +
-          '<button type="button" class="ps14-btn ps14-btn-primary" data-act="start-random">🎯 Neue Zufallsrunde starten</button>' +
+          primaryBtn +
           (openErrorsCount > 0
             ? '<button type="button" class="ps14-btn ps14-btn-warn" data-act="start-errors">🔁 Offene Fehler wiederholen (' + openErrorsCount + ')</button>'
             : '') +
@@ -839,13 +1115,24 @@
     return html;
   }
 
-  function renderTrainer(prog, catalog, openErrorsCount) {
-    if (!state.queue.length || state.index >= state.queue.length) {
-      return renderTrainFinished(openErrorsCount);
+  function renderTrainer(prog, catalog, openErrorsCount, allStmts, deck) {
+    var totalStmts = allStmts.length;
+    var stmt = getCurrentStmt(prog, allStmts);
+    if (!stmt) {
+      return renderTrainFinished(openErrorsCount, totalStmts);
     }
 
-    var stmt = getCurrentStmt();
-    if (!stmt) return renderTrainFinished(openErrorsCount);
+    var isErrMode = state.mode === "errors";
+    var curPos = isErrMode ? (state.errorIndex + 1) : Math.min(deck.doneIds.length + 1, totalStmts);
+    var curTotal = isErrMode ? state.errorQueue.length : totalStmts;
+    var isLast = isErrMode
+      ? (state.errorIndex >= state.errorQueue.length - 1)
+      : (deck.order.length === 0 && deck.skipped.length === 0);
+    var skippedWaiting = isErrMode ? 0 : deck.skipped.length;
+    var isFromSkipped = !isErrMode && !!deck.currentFromSkipped;
+    var allowSkip = canSkipCurrent(prog, allStmts);
+    var overallDoneForBar = isErrMode ? state.errorIndex : deck.doneIds.length;
+    var overallPct = curTotal > 0 ? Math.round((overallDoneForBar / curTotal) * 100) : 0;
 
     var prevEntry = prog.byStmt[stmt.id];
     var prevTag = "";
@@ -855,21 +1142,35 @@
         : '<span class="ps14-prev-note is-bad">↺ Noch im Fehler-Training</span>';
     }
 
-    var modeTag = state.mode === "errors"
+    var modeTag = isErrMode
       ? '<span class="ps14-mode-tag is-errors">🔁 Fehler-Wiederholung</span>'
-      : '<span class="ps14-mode-tag">🎯 Zufallsmix · Alle 10 Kacheln</span>';
+      : '<span class="ps14-mode-tag">🎯 Gesamtdurchlauf · Alle 10 Kacheln</span>';
+    var skippedTag = isFromSkipped
+      ? '<span class="ps14-mode-tag is-skipped">⏭ Übersprungene Aussage</span>'
+      : '';
+
+    var topActionBtn = state.checked && state.lastResult
+      ? '<button type="button" class="ps14-btn ' + (state.lastResult.isCorrect ? "ps14-btn-ok" : "ps14-btn-primary") + ' ps14-btn-sm" data-act="next">' +
+          (isLast ? "Durchlauf abschliessen →" : "Nächste Aussage →") +
+        '</button>'
+      : '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="skip" ' + (!allowSkip ? "disabled" : "") + ' title="Ans Ende des Durchlaufs schieben">⏭ Überspringen</button>';
 
     var html =
       '<div class="ps14-train-toolbar">' +
-        '<div class="ps14-train-toolbar-left">' +
-          modeTag +
-          '<span class="ps14-counter">Aussage ' + (state.index + 1) + ' / ' + state.queue.length + '</span>' +
-          '<span class="ps14-counter">· ' + state.sessionRight + ' ✓ / ' + state.sessionWrong + ' ✕</span>' +
+        '<div class="ps14-train-toolbar-top">' +
+          '<div class="ps14-train-toolbar-left">' +
+            modeTag +
+            skippedTag +
+            '<span class="ps14-counter">Aussage ' + curPos + ' / ' + curTotal + '</span>' +
+            '<span class="ps14-counter">· ' + overallDoneForBar + ' erledigt (' + overallPct + '%)</span>' +
+            (skippedWaiting > 0 ? '<span class="ps14-counter ps14-counter-skip">· ' + skippedWaiting + ' übersprungen</span>' : '') +
+          '</div>' +
+          '<div class="ps14-train-toolbar-right">' +
+            topActionBtn +
+            '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="go-overview">📊 Übersicht</button>' +
+          '</div>' +
         '</div>' +
-        '<div class="ps14-train-toolbar-right">' +
-          '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="reshuffle">🔀 Neu mischen</button>' +
-          '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="go-overview">📊 Übersicht</button>' +
-        '</div>' +
+        '<div class="ps14-train-progress-track"><div class="ps14-train-progress-fill" style="width:' + overallPct + '%"></div></div>' +
       '</div>';
 
     // Linke Seite: Fallkontext + Aussage + Hint + Auswahl/Feedback mit Passungs-Rangliste
@@ -909,6 +1210,7 @@
           '</div>' +
           '<div class="ps14-pick-actions">' +
             '<button type="button" class="ps14-btn ps14-btn-primary" data-act="submit" ' + (!selectedField ? "disabled" : "") + '>Zuordnung prüfen ↵</button>' +
+            '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="skip" ' + (!allowSkip ? "disabled" : "") + '>⏭ Überspringen</button>' +
           '</div>' +
         '</div>';
     } else {
@@ -921,11 +1223,19 @@
           : "✕ " + res.chosenPct + "% Fit · Nicht passend";
       var diffText = stmt.difficulty === "ableiten" ? "Klinische Ableitung" : "Direkte Angabe";
 
+      var nextBtnLabel = isLast ? "Durchlauf abschliessen →" : "Nächste Aussage →";
+      var nextBtnCls = res.isCorrect ? "ps14-btn-ok" : "ps14-btn-primary";
+
       leftHtml += '<div class="ps14-fb ' + fbStateCls + '">';
       leftHtml +=
         '<div class="ps14-fb-head">' +
-          '<span>' + esc(fbHeadline) + '</span>' +
-          '<span class="ps14-fb-diff">' + esc(diffText) + '</span>' +
+          '<div class="ps14-fb-head-text">' +
+            '<span>' + esc(fbHeadline) + '</span>' +
+            '<span class="ps14-fb-diff">' + esc(diffText) + '</span>' +
+          '</div>' +
+          '<button type="button" class="ps14-btn ' + nextBtnCls + ' ps14-btn-sm ps14-fb-next-top" data-act="next">' +
+            nextBtnLabel +
+          '</button>' +
         '</div>';
 
       if (res.isPartial) {
@@ -938,11 +1248,10 @@
 
       leftHtml += renderFitRanking(res.ranking, catalog);
 
-      var isLast = state.index >= state.queue.length - 1;
       leftHtml +=
         '<div style="display:flex;justify-content:flex-end;">' +
-          '<button type="button" class="ps14-btn ' + (res.isCorrect ? "ps14-btn-ok" : "ps14-btn-primary") + '" data-act="next">' +
-            (isLast ? "Runde abschliessen →" : "Nächste Aussage →") +
+          '<button type="button" class="ps14-btn ' + nextBtnCls + '" data-act="next">' +
+            nextBtnLabel +
           '</button>' +
         '</div>';
       leftHtml += '</div>';
@@ -1079,10 +1388,12 @@
               ? '<strong>K' + selectedKachel.num + ' · ' + esc(selectedField.shortLabel) + '</strong>'
               : 'Feld in Kachel wählen') +
           '</div>' +
-          '<button type="button" class="ps14-btn ps14-btn-primary ps14-btn-sm" data-act="submit" ' + (!selectedField ? "disabled" : "") + '>Prüfen ↵</button>' +
+          '<div style="display:flex;gap:6px;flex-shrink:0;">' +
+            '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="skip" ' + (!allowSkip ? "disabled" : "") + '>⏭</button>' +
+            '<button type="button" class="ps14-btn ps14-btn-primary ps14-btn-sm" data-act="submit" ' + (!selectedField ? "disabled" : "") + '>Prüfen ↵</button>' +
+          '</div>' +
         '</div>';
     } else {
-      var isLastMob = state.index >= state.queue.length - 1;
       var mobColor = state.lastResult.isCorrect
         ? "#047857"
         : state.lastResult.isPartial
@@ -1100,7 +1411,7 @@
           '</div>' +
           '<div style="display:flex;gap:6px;">' +
             '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="scroll-stmt">↑ Rangliste</button>' +
-            '<button type="button" class="ps14-btn ps14-btn-primary ps14-btn-sm" data-act="next">' + (isLastMob ? "Fertig →" : "Weiter →") + '</button>' +
+            '<button type="button" class="ps14-btn ps14-btn-primary ps14-btn-sm" data-act="next">' + (isLast ? "Fertig →" : "Weiter →") + '</button>' +
           '</div>' +
         '</div>';
     }
@@ -1119,14 +1430,16 @@
     }
 
     var prog = loadProgress();
+    var deck = ensureDeck(prog, allStmts);
     var analytics = computeAnalytics(prog, allStmts, catalog);
 
-    var html = '<div class="ps14-lz-root">';
-    html += renderSubnav(analytics.openErrors);
+    var rootCls = "ps14-lz-root" + (state.subview === "train" ? " is-train" : "");
+    var html = '<div class="' + rootCls + '">';
+    html += renderSubnav(analytics.openErrors, deck, allStmts.length);
     if (state.subview === "overview") {
-      html += renderOverview(analytics, catalog);
+      html += renderOverview(analytics, catalog, deck);
     } else {
-      html += renderTrainer(prog, catalog, analytics.openErrors);
+      html += renderTrainer(prog, catalog, analytics.openErrors, allStmts, deck);
     }
     html += '</div>';
 
@@ -1139,22 +1452,31 @@
     var act = btn.getAttribute("data-act");
 
     if (act === "go-overview") {
+      var wasTrain = state.subview !== "overview";
       state.subview = "overview";
       state.confirmReset = false;
       render();
+      if (wasTrain && window.zhawScrollMemory) {
+        window.zhawScrollMemory.restore("ps14-lz-ov");
+      }
     } else if (act === "go-train") {
-      if (!state.queue.length || state.index >= state.queue.length) {
-        startTraining("random");
-      } else {
+      if (state.mode === "errors" && state.errorIndex < state.errorQueue.length) {
+        if (state.subview === "overview" && window.zhawScrollMemory) {
+          window.zhawScrollMemory.save("ps14-lz-ov");
+        }
         state.subview = "train";
         render();
+      } else {
+        startTraining("random");
       }
     } else if (act === "start-random") {
       startTraining("random");
+    } else if (act === "new-full-pass") {
+      startNewFullPass();
     } else if (act === "start-errors") {
       startTraining("errors");
-    } else if (act === "reshuffle") {
-      startTraining(state.mode);
+    } else if (act === "skip") {
+      skipStatement();
     } else if (act === "pick-field") {
       selectField(btn.getAttribute("data-field"));
     } else if (act === "submit") {

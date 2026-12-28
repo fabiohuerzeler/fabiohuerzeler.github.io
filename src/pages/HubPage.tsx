@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Award, Cloud, Compass, Flame, TrendingUp } from 'lucide-react';
 import { BADGES, MODULES, createEmptyModuleProgress } from '../data/modules';
@@ -5,11 +6,54 @@ import { useGuidedTour } from '../context/GuidedTourContext';
 import { usePlatform } from '../context/PlatformContext';
 import { computeLevelProgress, computeOverallProgress } from '../utils/gamification';
 
+let savedHubScrollY = 0;
+
 export function HubPage() {
   const { profile, setAuthModalOpen } = usePlatform();
   const { startTour } = useGuidedTour();
   const overall = computeOverallProgress(profile.modules);
   const levelInfo = computeLevelProgress(profile.xp);
+
+  useEffect(() => {
+    const targetY = savedHubScrollY;
+    let restoring = targetY > 0;
+    const apply = () => {
+      try {
+        window.scrollTo({ top: targetY, behavior: 'instant' as ScrollBehavior });
+      } catch {
+        window.scrollTo(0, targetY);
+      }
+    };
+    let raf1 = 0;
+    let raf2 = 0;
+    let timer = 0;
+    if (restoring) {
+      apply();
+      raf1 = window.requestAnimationFrame(() => {
+        apply();
+        raf2 = window.requestAnimationFrame(() => {
+          apply();
+          timer = window.setTimeout(() => {
+            restoring = false;
+          }, 80);
+        });
+      });
+    }
+    const onScroll = () => {
+      if (restoring) return;
+      savedHubScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (raf1) window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      if (timer) window.clearTimeout(timer);
+      if (!restoring) {
+        savedHubScrollY = window.scrollY || document.documentElement.scrollTop || savedHubScrollY;
+      }
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
 
   return (
     <div className="mx-auto w-full px-4 py-5 sm:px-6 sm:py-6 lg:px-8">

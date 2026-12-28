@@ -575,6 +575,9 @@
     }
 
     function startPracticeWithFilter(optsFilter) {
+      if (prefs.subTab === "overview" && window.zhawScrollMemory) {
+        window.zhawScrollMemory.save("lernziele-ov");
+      }
       if (optsFilter.sortMode) prefs.sortMode = optsFilter.sortMode;
       prefs.filterGroup = optsFilter.group != null ? optsFilter.group : "all";
       prefs.filterGoal = optsFilter.goal != null ? optsFilter.goal : "all";
@@ -588,6 +591,9 @@
     }
 
     function resumePractice() {
+      if (prefs.subTab === "overview" && window.zhawScrollMemory) {
+        window.zhawScrollMemory.save("lernziele-ov");
+      }
       prefs.subTab = "practice";
       var qList = getFilteredQuestions();
       var hasTargetInCurrent =
@@ -1308,15 +1314,22 @@
       var ovBtn = container.querySelector("#kp1lz-tab-ov");
       var trBtn = container.querySelector("#kp1lz-tab-tr");
       if (ovBtn) ovBtn.onclick = function () {
+        var wasPractice = prefs.subTab !== "overview";
         prefs.subTab = "overview";
         session.confirmReset = false;
         savePrefs(prefs);
         render();
+        if (wasPractice && window.zhawScrollMemory) {
+          window.zhawScrollMemory.restore("lernziele-ov");
+        }
       };
       if (trBtn) trBtn.onclick = function () {
         if (!session.queue.length) {
           resumePractice();
         } else {
+          if (prefs.subTab === "overview" && window.zhawScrollMemory) {
+            window.zhawScrollMemory.save("lernziele-ov");
+          }
           prefs.subTab = "practice";
           savePrefs(prefs);
           render();
@@ -1468,9 +1481,13 @@
 
       var backOv = container.querySelector("#kp1lz-back-overview");
       if (backOv) backOv.onclick = function () {
+        var wasPractice = prefs.subTab !== "overview";
         prefs.subTab = "overview";
         savePrefs(prefs);
         render();
+        if (wasPractice && window.zhawScrollMemory) {
+          window.zhawScrollMemory.restore("lernziele-ov");
+        }
       };
 
       var repErr = container.querySelector("#kp1lz-repeat-err");

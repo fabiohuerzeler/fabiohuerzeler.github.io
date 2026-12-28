@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=34" data-module="amdpdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=35" data-module="amdpdle"></script>
   <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=13" />
   <script src="/modules/kp1-lernziele/catalog.js?v=1"></script>
   <script src="/modules/kp1-lernziele/questions-block1.js?v=5"></script>
@@ -10,7 +10,7 @@
   <script src="/modules/kp1-lernziele/questions-block4.js?v=5"></script>
   <script src="/modules/kp1-lernziele/questions-original.js?v=1"></script>
   <script src="/modules/kp1-lernziele/option-reasons.js?v=1"></script>
-  <script src="/modules/kp1-lernziele/engine.js?v=14"></script>
+  <script src="/modules/kp1-lernziele/engine.js?v=15"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMDPdle beta · Psychischer Befund (KP1 ZHAW)</title>
@@ -2561,6 +2561,9 @@
       const dSyms = SYMPTOMS.filter(s => s.domain === domId);
       const target = symId != null ? SYM_MAP[symId] : dSyms[0];
       if (!target) return;
+      if (window.__amdpStudioSymId == null && window.zhawScrollMemory) {
+        window.zhawScrollMemory.save("studio");
+      }
       S.mmLayout = "grid";
       window.__amdpStudioSymId = target.id;
       renderTab1Overview();
@@ -2573,6 +2576,9 @@
     function closeAmdpStudio() {
       window.__amdpStudioSymId = null;
       renderTab1Overview();
+      if (window.zhawScrollMemory) {
+        window.zhawScrollMemory.restore("studio");
+      }
     }
     window.closeAmdpStudio = closeAmdpStudio;
     window.zhawOpenDeepItem = function (key) {
