@@ -792,10 +792,13 @@ export const MODULE_EXAM_CURRICULA: Record<ModuleId, ModuleExamCurriculum> = {
   kvtdle: {
     moduleId: 'kvtdle',
     moduleTitle: 'KVTdle',
-    courseCode: 'Kognitive Verhaltenstherapie · Fallkonzeption',
-    curriculumSource: 'In-App Mindmap, 10 Fallkonzeptions-Kacheln & 36 Kernkonzepte (1.–3. Welle)',
+    courseCode: 'PS1-4 · Kognitiv-verhaltensorientierte Ansätze (Ukaegbu Okere · ZHAW IAP)',
+    curriculumSource:
+      'Offizielles ZHAW IAP PS1-4 Prüfungsbeispiel (Kanfer et al. 2012; Reinecker 2015) · 10 Fallkonzeptions-Kacheln, 32 Zuordnungsfelder, 216 Lernziele-Fall-Aussagen & 36 Kernkonzepte',
     examRelevanceSummary:
-      'Basierend auf den 10 prüfungsrelevanten KVT-Kacheln (SORKC-Mikroanalyse, Kontextfaktoren, Therapieplanung über alle 3 Wellen und Beziehungsgestaltung).',
+      'Ausgerichtet an der offiziellen PS1-4 Fallkonzeptions-Prüfung nach Ukaegbu Okere (ZHAW IAP): Situative Verhaltensanalyse (S, R, C-Matrix, O-Schemata inkl. Grundbedürfnis), kontextuelle Analyse (Personen-, Umweltfaktoren, 4 Grundbedürfnis-Verletzungen, aktueller Auslöser) sowie Therapieplanung (Ressourcen, 1.–3. Welle inkl. Behandlungsziel) und Beziehungsgestaltung (motivorientiert & Rolle nach Veränderungsmotivation).',
+    promptGuardrailNote:
+      'PS1-4 PRÜFUNGSSCOPE (Ukaegbu Okere, ZHAW IAP · Fallkonzeptions-Prüfung über 10 Kacheln nach Kanfer et al. 2012 & Reinecker 2015): Prüfe strikt entlang der 3 Blöcke und 10 Kacheln: Block I Situativ (S internal/external, R kognitiv/emotional/physiologisch/motorisch, C kurz/lang × intern/extern × positiv/negativ, O Grundannahmen & Bewältigungsstrategien jeweils mit Grundbedürfnis), Block II Kontext (Personenfaktoren bio/psy, Umweltfaktoren familiär/sozial, Verletzung der 4 Grundbedürfnisse Bindung/Selbstwert/Kontrolle-Orientierung/Autonomie, aktueller Auslöser/Chronifizierung), Block III Therapie (personale/soziale Ressourcen, Interventionen + Ziel nach 1./2./3. Welle, schema-/motivorientierte Beziehungsgestaltung & Rolle nach Veränderungsmotivation/Validierung). Betone klinische Ableitung und präzise Abgrenzungen (z. B. S-internal vs. R-kognitiv vs. O-Grundannahme; 1. vs. 2. vs. 3. Welle).',
     blocks: [
       {
         id: 'kvt-k1',

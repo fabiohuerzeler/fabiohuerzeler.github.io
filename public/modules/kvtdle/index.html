@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KVTdle – PS1-4 KVT-Fallkonzeption & Nachweis</title>
+<link rel="stylesheet" href="/modules/ps14-lernziele/styles.css?v=1">
 <style>
   /* === DESIGN TOKENS & LIGHT-MODE KONTRASTSCHUTZ === */
   :root {
@@ -510,6 +511,7 @@
     <button class="nav-tab" data-tab="duel">3. Abgrenzungs-Duell &amp; Freitext</button>
     <button class="nav-tab" data-tab="cases">4. Fall-Nachweis-Labor (6 Fälle)</button>
     <button class="nav-tab" data-tab="sprint">5. Sprint, Vergleiche &amp; 30er-Prüfung</button>
+    <button class="nav-tab" data-tab="lernziele">6. Lernziele (Fall-Zuordnung)</button>
   </div>
 </nav>
 
@@ -535,8 +537,16 @@
 
   <!-- TAB 6: SPRINT, VERGLEICHE & 30ER-PRÜFUNG -->
   <section id="view-sprint" class="hidden"></section>
+
+  <!-- TAB 7: LERNZIELE (FALL-ZUORDNUNG ÜBER ALLE 10 KACHELN) -->
+  <section id="view-lernziele" class="hidden"></section>
 </main>
 
+<script src="/modules/ps14-lernziele/catalog.js?v=1"></script>
+<script src="/modules/ps14-lernziele/statements-situativ.js?v=1"></script>
+<script src="/modules/ps14-lernziele/statements-kontext.js?v=1"></script>
+<script src="/modules/ps14-lernziele/statements-therapie.js?v=1"></script>
+<script src="/modules/ps14-lernziele/engine.js?v=1"></script>
 <script>
 /* =========================================================================
    KVTdle - VOLLSTÄNDIGE SINGLE-FILE-LERNAPP (PS1-4 ZHAW IAP)
@@ -2532,7 +2542,7 @@ function showView(view) {
     view = "board";
   }
   CURRENT_VIEW = view;
-  const views = ["start","board","defs","sys","duel","cases","sprint"];
+  const views = ["start","board","defs","sys","duel","cases","sprint","lernziele"];
   views.forEach(v => document.getElementById("view-"+v).classList.toggle("hidden", v !== view));
   document.getElementById("main-nav").classList.toggle("hidden", view === "start");
   document.querySelectorAll(".nav-tab").forEach(btn => {
@@ -2544,6 +2554,9 @@ function showView(view) {
   if (view === "duel") renderDuel();
   if (view === "cases") renderCases();
   if (view === "sprint") renderSprint();
+  if (view === "lernziele" && typeof window.renderPs14Lernziele === "function") {
+    window.renderPs14Lernziele(document.getElementById("view-lernziele"));
+  }
 }
 
 document.getElementById("btn-open-start").onclick = () => showView("start");

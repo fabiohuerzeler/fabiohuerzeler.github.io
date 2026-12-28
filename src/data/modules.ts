@@ -168,15 +168,15 @@ export const MODULES: ModuleConfig[] = [
     courseCode: 'PS1-4 · ZHAW',
     subtitle: 'KVT-Fallkonzeption & Nachweis',
     description:
-      '10-Kachel-Board, 36 Kern-Definitionen, Sortier- & Matrix-Training, Abgrenzungs-Duelle, 6 Fall-Nachweise und 30er-Prüfung.',
+      '10-Kachel-Board, 36 Kern-Definitionen, Sortier- & Matrix-Training, Abgrenzungs-Duelle, 6 Fall-Nachweise, 30er-Prüfung und 216 Lernziele-Fall-Aussagen.',
     accentColor: '#047857',
     accentSoft: '#ECFDF5',
     totalItems: 36,
     itemLabel: 'Definitionen',
     totalCases: 6,
     caseLabel: 'Fall-Nachweise',
-    modesCount: 5,
-    highlights: ['10-Kachel-Board', '6 Fall-Nachweise', '30er-Prüfung'],
+    modesCount: 6,
+    highlights: ['10-Kachel-Board', '216 Fall-Aussagen · Lernziele', '6 Fall-Nachweise'],
     modes: [
       {
         id: 'board',
@@ -220,6 +220,14 @@ export const MODULES: ModuleConfig[] = [
           '2. Vergleichskarten ohne Spoiler (6)',
           '3. 30-Aufgaben-Prüfung & Verlauf',
         ],
+      },
+      {
+        id: 'lernziele',
+        emoji: '🎯',
+        label: 'Lernziele',
+        description:
+          '216 eigenständige Fall-Aussagen (ohne Überschneidung mit dem Fall-Nachweis-Labor) zufällig den 10 Nachweis-Kacheln und 32 Feldern zuordnen – mit Erklärungen, Schwächenanalyse und gesammelter Fehler-Wiederholung.',
+        category: 'lernen',
       },
     ],
   },
