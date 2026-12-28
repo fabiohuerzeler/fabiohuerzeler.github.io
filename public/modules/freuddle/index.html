@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=35" data-module="freuddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=37" data-module="freuddle"></script>
 <script>
   try {
     let _fetch = window.fetch;
@@ -3714,8 +3714,8 @@ function renderConceptCheck() {
         <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:8px;">Welches psychodynamische Konzept bzw. welche Person entspricht dieser Beschreibung?</div>
         <blockquote style="margin:0;padding:14px 16px;background:#F8FAFC;border-left:4px solid #005A9C;border-radius:0 10px 10px 0;font-size:0.97rem;font-weight:600;line-height:1.55;color:#0F172A;">${esc(rev ? rev.prompt : c.summary)}</blockquote>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:12px;">
-        <input id="cc-input" type="text" placeholder="Konzept oder Autor:in eintippen (z. B. Topisches Modell, Winnicott, Abstinenzregel)..." style="flex:1;padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;font-size:0.93rem;font-family:inherit;" onkeydown="if(event.key==='Enter'){event.preventDefault();evaluateCCRev('${c.id}');}" />
+      <div class="zhaw-input-action-row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;">
+        <input id="cc-input" type="text" placeholder="Konzept oder Autor:in eintippen (z. B. Topisches Modell, Winnicott, Abstinenzregel)..." style="flex:1 1 240px;padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;font-size:0.93rem;font-family:inherit;" onkeydown="if(event.key==='Enter'){event.preventDefault();evaluateCCRev('${c.id}');}" />
         <button class="btn btn-primary" id="cc-eval-btn" style="white-space:nowrap;" onclick="evaluateCCRev('${c.id}')">✓ Prüfen</button>
       </div>
       <div class="action-row" style="margin-top:10px;">
@@ -6190,7 +6190,7 @@ function renderFreetext() {
       </div>
       <div style="font-size:1.03rem;font-weight:700;margin-top:8px;color:var(--text);">${esc(item.clue)}</div>
     </div>
-    <div class="ft-input-row">
+    <div class="ft-input-row zhaw-input-action-row">
       <input type="text" id="ft-input" class="ft-input" placeholder="Gesuchten Begriff oder Autor:in eintippen..." onkeydown="if(event.key==='Enter'){event.preventDefault();checkFreetext('${item.id}');}">
       <button class="btn btn-primary" id="ft-check-btn" onclick="checkFreetext('${item.id}')">Prüfen</button>
     </div>
@@ -8280,7 +8280,7 @@ function renderExamTask() {
       ${examNav}
       <div class="check-prompt">${headerBadges}<div style="font-size:0.82rem;color:var(--text-muted);font-weight:700;">Tippe den gesuchten Fachbegriff bzw. die Autor:in ein:</div>
       <div style="font-size:1.03rem;font-weight:700;margin-top:6px;color:var(--text);">${esc(ft.clue)}</div></div>
-      <div class="ft-input-row">
+      <div class="ft-input-row zhaw-input-action-row">
         <input type="text" id="ex-ft-input" class="ft-input" placeholder="Antwort eintippen..." onkeydown="if(event.key==='Enter'){event.preventDefault();submitExamFreetext('${ft.id}');}">
         <button class="btn btn-primary" id="ex-ft-btn" onclick="submitExamFreetext('${ft.id}')">Prüfen</button>
       </div>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HUMANdle — Humanistische Psychotherapie &amp; Ansätze (PS1-3 · ZHAW)</title>
-  <script src="/modules/psychdle-bridge.js?v=35" data-module="humandle"></script>
+  <script src="/modules/psychdle-bridge.js?v=37" data-module="humandle"></script>
   <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=13" />
   <script src="./data.js?v=2"></script>
   <script src="/modules/ps13-lernziele/catalog.js?v=1"></script>
@@ -1496,8 +1496,8 @@
           <p class="mut" style="margin:0 0 8px;font-size:13.5px;">Welches humanistische Konzept bzw. Verfahren entspricht dieser Beschreibung?</p>
           <blockquote style="margin:0 0 12px;padding:12px 15px;background:#F8FAFC;border-left:4px solid #005A9C;border-radius:0 10px 10px 0;font-size:15px;font-weight:600;line-height:1.55;color:#0F172A;">${esc(rev ? rev.prompt : it.shortDef)}</blockquote>
           ${UI.defHint ? `<div class="hint-box">💡 Themenblock: <b>${esc(blk.title)}</b></div>` : ""}
-          <div class="row" style="flex-wrap:nowrap;gap:8px;">
-            <input type="text" id="def-in" style="flex:1;padding:10px 12px;font-size:14.5px;" placeholder="Konzept oder Verfahren eintippen (z. B. VEE, Inkongruenzmodell, EFT)..." value="${esc(UI.defInput)}" ${UI.defRes ? "disabled" : ""} oninput="UI.defInput=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();checkDefRev();}" />
+          <div class="row zhaw-input-action-row" style="gap:8px;">
+            <input type="text" id="def-in" style="flex:1 1 240px;padding:10px 12px;font-size:14.5px;" placeholder="Konzept oder Verfahren eintippen (z. B. VEE, Inkongruenzmodell, EFT)..." value="${esc(UI.defInput)}" ${UI.defRes ? "disabled" : ""} oninput="UI.defInput=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();checkDefRev();}" />
             ${!UI.defRes ? `<button type="button" class="btn btn-primary" style="white-space:nowrap;" onclick="checkDefRev()">✓ Prüfen</button>` : ""}
           </div>
           <div class="row" style="margin-top:10px;">

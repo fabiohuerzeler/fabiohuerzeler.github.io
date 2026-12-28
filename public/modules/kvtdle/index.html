@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=35" data-module="kvtdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=37" data-module="kvtdle"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KVTdle – PS1-4 KVT-Fallkonzeption & Nachweis</title>
-<link rel="stylesheet" href="/modules/ps14-lernziele/styles.css?v=6">
+<link rel="stylesheet" href="/modules/ps14-lernziele/styles.css?v=7">
+<script src="/modules/kvtdle/case-lab-fit.js?v=1"></script>
 <style>
   /* === DESIGN TOKENS & LIGHT-MODE KONTRASTSCHUTZ === */
   :root {
@@ -387,9 +388,99 @@
   .case-kachel-box.blk-situativ { border-left: 4px solid var(--situativ); }
   .case-kachel-box.blk-kontext { border-left: 4px solid var(--kontext); }
   .case-kachel-box.blk-therapie { border-left: 4px solid var(--therapie); }
-  .slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.55rem; margin-top: 0.5rem; align-items: start; }
-  .slot-field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.2rem; }
-  .slot-field input, .slot-field textarea { width: 100%; font-size: 0.86rem; padding: 0.45rem 0.6rem; line-height: 1.45; }
+  .slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 0.6rem; margin-top: 0.5rem; align-items: start; }
+  .slot-field {
+    border: 1px solid var(--border); border-radius: 10px; padding: 0.55rem 0.65rem;
+    background: #fcfdff; transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  .slot-field label {
+    display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;
+    font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.3rem;
+  }
+  .slot-field input, .slot-field textarea { width: 100%; font-size: 0.84rem; padding: 0.4rem 0.55rem; line-height: 1.4; }
+
+  /* Direkte Textmarkierungs-Zuweisung */
+  .kvt-assign-banner {
+    position: sticky; top: 76px; z-index: 12;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    padding: 0.6rem 0.8rem; margin-bottom: 0.7rem;
+    background: #eff6ff; border: 1.5px solid #2563eb; border-radius: 11px;
+    color: #1e3a8a; font-size: 0.82rem; box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.35);
+  }
+  .kvt-assign-banner[hidden] { display: none; }
+  .kvt-assign-banner-quote { font-style: italic; font-weight: 700; color: #0f172a; }
+  .kvt-assign-banner-close {
+    border: 1px solid #93c5fd; background: #ffffff; color: #1e3a8a;
+    border-radius: 7px; padding: 0.22rem 0.5rem; font-size: 0.75rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
+  }
+  .case-kacheln-panel.is-assigning .case-kachel-box:not(.is-checked) {
+    border-color: #93c5fd;
+  }
+  .case-kacheln-panel.is-assigning .slot-field.is-targetable {
+    cursor: pointer; border: 1.5px dashed #2563eb; background: #eff6ff;
+  }
+  .case-kacheln-panel.is-assigning .slot-field.is-targetable:hover {
+    border-style: solid; background: #dbeafe; box-shadow: 0 4px 12px -6px rgba(37, 99, 235, 0.35);
+  }
+  .kvt-slot-assign-cta {
+    display: none; width: 100%; margin: 0 0 0.35rem 0; padding: 0.35rem 0.55rem;
+    border: 1px solid #2563eb; border-radius: 7px; background: #2563eb; color: #ffffff;
+    font-size: 0.76rem; font-weight: 700; text-align: center; cursor: pointer;
+  }
+  .case-kacheln-panel.is-assigning .slot-field.is-targetable .kvt-slot-assign-cta {
+    display: block;
+  }
+  .kvt-slot-ev-list { display: flex; flex-direction: column; gap: 0.32rem; margin-bottom: 0.35rem; }
+  .kvt-slot-ev-chip {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 0.45rem;
+    padding: 0.36rem 0.5rem; border-radius: 8px;
+    background: #fef9c3; border: 1px solid #fde047; color: #422006; font-size: 0.78rem; line-height: 1.38;
+  }
+  .kvt-slot-ev-chip.c-blue { background: #e0f2fe; border-color: #7dd3fc; color: #0c4a6e; }
+  .kvt-slot-ev-chip.c-green { background: #dcfce7; border-color: #86efac; color: #14532d; }
+  .kvt-slot-ev-chip.c-pink { background: #fce7f3; border-color: #f9a8d4; color: #831843; }
+  .kvt-slot-ev-body { flex: 1; min-width: 0; }
+  .kvt-slot-ev-quote { display: block; font-style: italic; font-weight: 600; word-break: break-word; }
+  .kvt-slot-ev-note { display: block; margin-top: 2px; font-style: normal; font-size: 0.74rem; opacity: 0.9; }
+  .kvt-slot-ev-rm {
+    border: none; background: transparent; color: inherit; opacity: 0.7; cursor: pointer;
+    font-weight: 800; font-size: 0.85rem; padding: 0 3px; line-height: 1; flex-shrink: 0;
+  }
+  .kvt-slot-ev-rm:hover { opacity: 1; color: #b91c1c; }
+  .kvt-slot-empty-hint {
+    font-size: 0.73rem; color: #64748b; margin-bottom: 0.3rem;
+  }
+  .kvt-kachel-body[hidden] { display: none; }
+
+  /* Prozentualer Fit & Passungs-Rangliste im Fall-Nachweis-Labor */
+  .kvt-fit-badge {
+    display: inline-flex; align-items: center; gap: 0.25rem;
+    padding: 0.14rem 0.48rem; border-radius: 6px; font-size: 0.72rem; font-weight: 800;
+  }
+  .kvt-fit-badge.is-ok { background: #dcfce7; color: #15803d; }
+  .kvt-fit-badge.is-partial { background: #fef3c7; color: #b45309; }
+  .kvt-fit-badge.is-bad { background: #fee2e2; color: #b91c1c; }
+  .kvt-fit-badge.is-empty { background: #f1f5f9; color: #64748b; }
+  .kvt-fit-rank-list {
+    margin-top: 0.45rem; display: flex; flex-direction: column; gap: 0.35rem;
+  }
+  .kvt-fit-rank-row {
+    border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.45rem 0.55rem; background: #ffffff;
+    font-size: 0.76rem; line-height: 1.42;
+  }
+  .kvt-fit-rank-row.is-primary { border-left: 3px solid #16a34a; background: #f0fdf4; }
+  .kvt-fit-rank-row.is-user-partial { border-left: 3px solid #d97706; background: #fffbeb; }
+  .kvt-fit-rank-row.is-user-bad { border-left: 3px solid #dc2626; background: #fef2f2; }
+  .kvt-fit-rank-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;
+    font-weight: 700; color: #0f172a; margin-bottom: 0.2rem;
+  }
+  .kvt-fit-rank-quote {
+    font-style: italic; color: #334155; background: rgba(255,255,255,0.75);
+    border-radius: 5px; padding: 0.2rem 0.4rem; margin: 0.2rem 0; display: block;
+  }
+  .kvt-fit-pro { color: #166534; margin-top: 2px; }
+  .kvt-fit-con { color: #9a3412; margin-top: 2px; }
 
   .pool-chip {
     display: inline-flex; align-items: center; gap: 0.35rem;
@@ -546,7 +637,7 @@
 <script src="/modules/ps14-lernziele/statements-situativ.js?v=3"></script>
 <script src="/modules/ps14-lernziele/statements-kontext.js?v=3"></script>
 <script src="/modules/ps14-lernziele/statements-therapie.js?v=3"></script>
-<script src="/modules/ps14-lernziele/engine.js?v=6"></script>
+<script src="/modules/ps14-lernziele/engine.js?v=7"></script>
 <script>
 /* =========================================================================
    KVTdle - VOLLSTÄNDIGE SINGLE-FILE-LERNAPP (PS1-4 ZHAW IAP)
@@ -3546,8 +3637,8 @@ function renderDefs() {
       <blockquote style="margin:0 0 0.8rem 0;padding:0.9rem 1.05rem;background:#F8FAFC;border-left:4px solid #005A9C;border-radius:0 10px 10px 0;font-size:0.96rem;font-weight:600;line-height:1.55;color:#0F172A;">${esc(revObj ? revObj.prompt : item.model)}</blockquote>
       ${DEF_HINT ? `<div class="hint-box mb-1"><strong>Hinweis:</strong> Kachel ${kObj.num} · ${esc(kObj.title)}</div>` : ""}
 
-      <div class="flex-row" style="flex-wrap:nowrap;gap:0.5rem;">
-        <input type="text" id="def-input" value="${esc(DEF_INP)}" ${DEF_RESULT ? "disabled" : ""} placeholder="KVT-Konzept eintippen (z. B. Sokratischer Dialog, DBT, 4F)..." style="flex:1;min-width:200px;" oninput="DEF_INP=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();checkDefRev();}" />
+      <div class="flex-row zhaw-input-action-row" style="gap:0.5rem;">
+        <input type="text" id="def-input" value="${esc(DEF_INP)}" ${DEF_RESULT ? "disabled" : ""} placeholder="KVT-Konzept eintippen (z. B. Sokratischer Dialog, DBT, 4F)..." style="flex:1 1 240px;" oninput="DEF_INP=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();checkDefRev();}" />
         <button class="primary" style="white-space:nowrap;" ${DEF_RESULT ? "disabled" : ""} onclick="checkDefRev()">✓ Prüfen</button>
       </div>
 
@@ -4332,8 +4423,8 @@ function renderFreetextCard() {
     <div class="card">
       ${window.zhawTaskNav({ prevClick: "prevFreetext()", skipClick: "nextFreetext()", shuffleClick: "shuffleFreetext()", canPrev: FT_IDX > 0, canSkip: FT_IDX < list.length - 1, canShuffle: list.length > 1, label: `${FT_IDX+1} / ${list.length}` })}
       <p style="font-size:1.02rem; font-weight:600; margin:0.8rem 0;">${esc(it.desc)}</p>
-      <div class="flex-row">
-        <input type="text" id="ft-in" ${FT_RES ? "disabled" : ""} placeholder="Gesuchtes KVT-Konzept eintippen..." style="flex:1; min-width:220px;" onkeydown="if(event.key==='Enter')checkFreetext()">
+      <div class="flex-row zhaw-input-action-row">
+        <input type="text" id="ft-in" ${FT_RES ? "disabled" : ""} placeholder="Gesuchtes KVT-Konzept eintippen..." style="flex:1 1 240px;" onkeydown="if(event.key==='Enter')checkFreetext()">
         <button class="primary" ${FT_RES ? "disabled" : ""} onclick="checkFreetext()">Prüfen</button>
       </div>
       ${FT_RES ? `<div class="fb-box ${FT_RES.ok?'fb-ok':'fb-bad'}"><strong>${FT_RES.ok ? (FT_RES.retry ? 'Richtig erkannt! (Korrektur · 0 XP)' : 'Richtig erkannt! (+20 XP)') : 'Lösung:'}</strong> ${esc(it.ans)}</div>` : ""}
@@ -4370,10 +4461,11 @@ function checkFreetext() {
 let CASE_SIM_IDX = null; // null = normaler sequenzieller Modus (STATE.caseIdx)
 let CASE_INPUT_MODE = "freitext"; // pool | freitext
 let CASE_PICKS = {};     // kachelId -> Set of indices
-let CASE_TEXTS = {};     // slotKey -> string
+let CASE_TEXTS = {};     // slotKey -> string (optionale Freitext-Notiz)
 let CASE_CHECKED = false;
 let CASE_CHECKED_KACHELN = new Set(); // einzeln geprüfte Oberkacheln (k1..k10)
 let CASE_SCORES = {};    // kachelId -> pct
+let CASE_EVALS = {};     // kachelId -> KvtCaseFit.evaluateKachel result
 let CASE_STAGE2 = {};    // qIdx -> pickedOpt
 
 function getActiveCaseIdx() { return CASE_SIM_IDX !== null ? CASE_SIM_IDX : STATE.caseIdx; }
@@ -4392,27 +4484,111 @@ const KACHEL_EXAM_HINTS = {
   k9: "Welche personalen und sozialen Ressourcen könnten in der Behandlung genützt werden? Leite zudem mögliche psychotherapeutische Interventionen aus den situativen und kontextuellen Problemanalysen ab, ordne sie der entsprechenden «Welle» («1.», «2.» oder «3.» Welle) zu und benenne jeweils das Behandlungsziel.",
   k10: "Was sollte in der psychotherapeutischen Beziehungsgestaltung beachtet werden (schema- bzw. motivorientierte Beziehungsgestaltung)? Welche Rolle gilt es als Therapeutenperson unter Berücksichtigung der Veränderungsmotivation einzunehmen, um Widerstand im Therapieprozess zu vermeiden?"
 };
+
+function syncCaseKachelAccordionDom() {
+  const root = document.getElementById("view-cases");
+  if (!root) return;
+  KACHELN.forEach(k => {
+    const box = root.querySelector(`.case-kachel-box[data-kid="${k.id}"]`);
+    if (!box) return;
+    const isOpen = CASE_OPEN_KACHELN.has(k.id);
+    const isHintOpen = CASE_HINT_KACHELN.has(k.id);
+    const body = box.querySelector(".kvt-kachel-body");
+    const arrow = box.querySelector(".kvt-kachel-arrow");
+    const hint = box.querySelector(".kvt-kachel-hint");
+    const bulb = box.querySelector(".kvt-kachel-bulb");
+    if (body) body.hidden = !isOpen;
+    if (arrow) arrow.textContent = isOpen ? "▲" : "▼";
+    if (hint) hint.hidden = !isHintOpen;
+    if (bulb) {
+      bulb.classList.toggle("is-open", isHintOpen);
+      bulb.setAttribute("aria-expanded", String(isHintOpen));
+    }
+    box.style.paddingTop = (isOpen || isHintOpen) ? "" : "0.55rem";
+    box.style.paddingBottom = (isOpen || isHintOpen) ? "" : "0.55rem";
+  });
+}
+
 function toggleCaseKachel(kid) {
   if (CASE_OPEN_KACHELN.has(kid)) CASE_OPEN_KACHELN.delete(kid);
   else CASE_OPEN_KACHELN.add(kid);
-  renderCases();
+  syncCaseKachelAccordionDom();
 }
 function toggleCaseKachelHint(kid, ev) {
   if (ev) ev.stopPropagation();
   if (CASE_HINT_KACHELN.has(kid)) CASE_HINT_KACHELN.delete(kid);
   else CASE_HINT_KACHELN.add(kid);
-  renderCases();
+  syncCaseKachelAccordionDom();
 }
 function expandAllCaseKacheln() {
   CASE_OPEN_KACHELN = new Set(KACHELN.map(k => k.id));
-  renderCases();
+  syncCaseKachelAccordionDom();
 }
 function collapseAllCaseKacheln() {
   CASE_OPEN_KACHELN = new Set();
-  renderCases();
+  syncCaseKachelAccordionDom();
 }
-function resetCaseWork() {
-  CASE_PICKS = {}; CASE_TEXTS = {}; CASE_CHECKED = false; CASE_CHECKED_KACHELN = new Set(); CASE_SCORES = {}; CASE_STAGE2 = {}; CASE_OPEN_KACHELN = new Set(); CASE_HINT_KACHELN = new Set();
+function resetCaseWork(clearHighlights) {
+  if (clearHighlights && window.zhawCaseAnnotator) {
+    const c = getOrderedCase(getActiveCaseIdx());
+    if (c && c.id) window.zhawCaseAnnotator.setAnns("kvtdle", c.id, []);
+  }
+  CASE_PICKS = {}; CASE_TEXTS = {}; CASE_CHECKED = false; CASE_CHECKED_KACHELN = new Set(); CASE_SCORES = {}; CASE_EVALS = {}; CASE_STAGE2 = {}; CASE_OPEN_KACHELN = new Set(); CASE_HINT_KACHELN = new Set();
+}
+
+function getCaseEvidenceBySlot(c) {
+  if (!window.zhawCaseAnnotator || !window.KvtCaseFit || !c) return {};
+  const anns = window.zhawCaseAnnotator.getAnns("kvtdle", c.id);
+  return window.KvtCaseFit.getEvidenceBySlotFromAnns(anns);
+}
+
+function handleCasePendingSelection(pending) {
+  const root = document.getElementById("view-cases");
+  if (!root) return;
+  const panel = root.querySelector(".case-kacheln-panel");
+  const banner = root.querySelector("#kvt-assign-banner");
+  const quoteEl = root.querySelector("#kvt-assign-banner-quote");
+  const active = Boolean(pending && pending.text && pending.text.trim());
+  if (panel) panel.classList.toggle("is-assigning", active);
+  if (banner) {
+    banner.hidden = !active;
+    if (active && quoteEl) {
+      const txt = pending.text.trim();
+      quoteEl.textContent = "«" + (txt.length > 72 ? txt.slice(0, 71) + "…" : txt) + "»";
+    }
+  }
+}
+
+function assignPendingToCaseSlot(sk, ev) {
+  if (ev) ev.stopPropagation();
+  if (!window.zhawCaseAnnotator) return;
+  const pending = window.zhawCaseAnnotator.getPending();
+  if (!pending) return;
+  const c = getOrderedCase(getActiveCaseIdx());
+  const meta = window.KvtCaseFit && window.KvtCaseFit.SLOT_META[sk];
+  const kid = meta ? meta.kachel : null;
+  if (CASE_CHECKED || (kid && CASE_CHECKED_KACHELN.has(kid))) return;
+  const label = (c && c.slots && c.slots[sk] && c.slots[sk].l) ? c.slots[sk].l : (meta ? meta.label : sk);
+  if (kid) CASE_OPEN_KACHELN.add(kid);
+  window.zhawCaseAnnotator.assignPendingToSlot(sk, label);
+}
+
+function removeCaseSlotEvidence(sk, annId, ev) {
+  if (ev) ev.stopPropagation();
+  if (!window.zhawCaseAnnotator) return;
+  const c = getOrderedCase(getActiveCaseIdx());
+  if (!c) return;
+  window.zhawCaseAnnotator.detachSlotFromAnn("kvtdle", c.id, annId, sk);
+}
+
+function handleCaseSlotClick(sk, ev) {
+  if (!window.zhawCaseAnnotator) return;
+  const pending = window.zhawCaseAnnotator.getPending();
+  if (!pending) return;
+  if (ev && ev.target && (ev.target.tagName === "TEXTAREA" || ev.target.tagName === "INPUT" || ev.target.closest(".kvt-slot-ev-rm"))) {
+    return;
+  }
+  assignPendingToCaseSlot(sk, ev);
 }
 
 function highlightCaseText(txt, highlights) {
@@ -4461,6 +4637,31 @@ function shuffleCases() {
   CASE_SIM_IDX = null; STATE.caseIdx = 0; resetCaseWork(); saveState(); renderCases();
 }
 
+function renderSlotFitFeedback(evRes) {
+  if (!evRes || !Array.isArray(evRes.ranking)) return "";
+  return `
+    <div class="kvt-fit-rank-list">
+      ${evRes.ranking.map(row => {
+        const rowCls = row.isPrimary
+          ? "is-primary"
+          : (row.pct >= 45 ? "is-user-partial" : "is-user-bad");
+        const badgeCls = row.pct >= 95 ? "is-ok" : (row.pct >= 45 ? "is-partial" : "is-bad");
+        return `
+          <div class="kvt-fit-rank-row ${rowCls}">
+            <div class="kvt-fit-rank-head">
+              <span>#${row.rank} ${esc(row.label)}</span>
+              <span class="kvt-fit-badge ${badgeCls}">${row.pct}% Fit</span>
+            </div>
+            ${row.quote ? `<span class="kvt-fit-rank-quote">«${esc(row.quote)}»</span>` : ""}
+            ${row.pro ? `<div class="kvt-fit-pro"><strong>Dafür:</strong> ${esc(row.pro)}</div>` : ""}
+            ${row.con ? `<div class="kvt-fit-con"><strong>Dagegen:</strong> ${esc(row.con)}</div>` : ""}
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
 function renderCases() {
   const el = document.getElementById("view-cases");
   const gt = window.zhawGameTracker;
@@ -4494,7 +4695,14 @@ function renderCases() {
   const prevRightTop = prevRightEl ? prevRightEl.scrollTop : 0;
   const pctSeq = Math.round(((idx + (STATE.caseDone[c.id]?1:0)) / list.length) * 100);
   const stage2Done = CASE_CHECKED && c.transfer.every((_, qi) => CASE_STAGE2[qi] !== undefined);
-  const filledKachelnCount = KACHELN.filter(k => (KACHEL_SLOT_KEYS[k.id] || []).some(sk => (CASE_TEXTS[sk] || "").trim().length > 0)).length;
+  const evBySlot = getCaseEvidenceBySlot(c);
+  const isSlotFilled = sk => ((evBySlot[sk] && evBySlot[sk].length > 0) || (CASE_TEXTS[sk] || "").trim().length > 0);
+  const filledKachelnCount = KACHELN.filter(k => (KACHEL_SLOT_KEYS[k.id] || []).some(isSlotFilled)).length;
+  const totalSlotsFilled = Object.keys(c.slots).filter(isSlotFilled).length;
+  const anyChecked = CASE_CHECKED || CASE_CHECKED_KACHELN.size > 0;
+  const annSections = (window.KvtCaseFit)
+    ? window.KvtCaseFit.buildSolutionSections(c, CASE_CHECKED_KACHELN, CASE_CHECKED)
+    : c.sections.map(s => ({ heading: s.h, plainText: s.t, solutions: [] }));
 
   el.innerHTML = mBar + `
     ${window.zhawTaskNav({ prevClick: "stepCase(-1)", skipClick: "stepCase(1)", shuffleClick: "shuffleCases()", canPrev: idx > 0, canSkip: idx < list.length - 1, canShuffle: list.length > 1, label: `Fall ${idx+1} / ${list.length}` })}
@@ -4518,29 +4726,31 @@ function renderCases() {
         ${window.zhawCaseAnnotator ? window.zhawCaseAnnotator.render({
           moduleId: "kvtdle",
           caseId: c.id,
-          checked: CASE_CHECKED,
+          checked: anyChecked,
+          keepOpenSelector: ".case-kacheln-panel",
+          hintText: "Markiere Textstellen im Fall — optional kommentieren & direkt rechts einer Kachel zuweisen.",
+          popoverHint: "Optional kommentieren & rechts ein Feld anklicken zum Zuweisen",
+          onPendingChange: handleCasePendingSelection,
           legendHtml: '<mark class="hl-S">S</mark> <mark class="hl-R">R</mark> <mark class="hl-C">C</mark> <mark class="hl-O">O</mark> <mark class="hl-K">Kontext</mark> <mark class="hl-T">Therapie/Res.</mark>',
-          sections: c.sections.map(s => ({
-            heading: s.h,
-            plainText: s.t,
-            solutions: window.zhawCaseAnnotator.fromQuotes(s.t, (c.highlights || []).map(h => ({
-              txt: h.txt,
-              cls: h.cls,
-              label: h.label || h.cls,
-              status: "info",
-              tooltip: (h.label || h.cls) + ": " + h.txt
-            })))
-          }))
+          sections: annSections
         }) : c.sections.map(s => `
           <div class="case-sec-title">${esc(s.h)}</div>
           <p class="case-p">${highlightCaseText(s.t, c.highlights)}</p>
         `).join("")}
       </div>
 
-      <!-- RECHTS: ALLE 10 NACHWEIS-KACHELN (STANDARDMÄSSIG EINGEKLAPPT) -->
+      <!-- RECHTS: ALLE 10 NACHWEIS-KACHELN -->
       <div class="case-kacheln-panel">
+        <div id="kvt-assign-banner" class="kvt-assign-banner" hidden>
+          <div>
+            <strong>Stelle markiert:</strong> <span id="kvt-assign-banner-quote" class="kvt-assign-banner-quote"></span>
+            <div style="font-size:0.76rem;margin-top:2px;">Klicke eine Kachel an (klappt auf) &amp; wähle das passende Feld zum Zuweisen.</div>
+          </div>
+          <button type="button" class="kvt-assign-banner-close" onclick="window.zhawCaseAnnotator && window.zhawCaseAnnotator.closePopover()">Abbrechen</button>
+        </div>
+
         <div class="flex-between mb-1" style="padding:0.45rem 0.75rem;border:1px solid var(--border);border-radius:12px;background:#fff;">
-          <span style="font-size:0.82rem;font-weight:700;color:#334155;">10 Nachweis-Kacheln (${filledKachelnCount}/${KACHELN.length} begonnen)</span>
+          <span style="font-size:0.82rem;font-weight:700;color:#334155;">10 Nachweis-Kacheln (${filledKachelnCount}/${KACHELN.length} Kacheln · ${totalSlotsFilled}/42 Felder)</span>
           <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
             <button type="button" class="xs" onclick="expandAllCaseKacheln()">Alles ausklappen</button>
             <button type="button" class="xs" onclick="collapseAllCaseKacheln()">Alles einklappen</button>
@@ -4549,62 +4759,83 @@ function renderCases() {
         ${KACHELN.map(k => {
           const sKeys = KACHEL_SLOT_KEYS[k.id];
           const sc = CASE_SCORES[k.id];
+          const evalObj = CASE_EVALS[k.id];
           const isKachelChecked = CASE_CHECKED || CASE_CHECKED_KACHELN.has(k.id);
-          const filledCnt = sKeys.filter(sk => (CASE_TEXTS[sk] || "").trim().length > 0).length;
+          const filledCnt = sKeys.filter(isSlotFilled).length;
           const isOpen = CASE_OPEN_KACHELN.has(k.id);
           const isHintOpen = CASE_HINT_KACHELN.has(k.id);
           const pillCls = sc >= 80 ? "ok" : sc >= 50 ? "warn" : "bad";
-          const hitCnt = isKachelChecked
-            ? sKeys.filter(sk => {
-                const txt = norm(CASE_TEXTS[sk] || "");
-                return c.slots[sk].kw.some(w => txt.includes(norm(w)));
-              }).length
+          const exactCnt = isKachelChecked && evalObj
+            ? sKeys.filter(sk => evalObj.slots[sk] && evalObj.slots[sk].pct >= 95).length
+            : 0;
+          const partialCnt = isKachelChecked && evalObj
+            ? sKeys.filter(sk => evalObj.slots[sk] && evalObj.slots[sk].pct >= 45 && evalObj.slots[sk].pct < 95).length
             : 0;
           return `
-            <div class="case-kachel-box blk-${k.block}" style="${isOpen || isHintOpen ? '' : 'padding-top:0.55rem;padding-bottom:0.55rem;'}">
+            <div class="case-kachel-box blk-${k.block} ${isKachelChecked ? 'is-checked' : ''}" data-kid="${k.id}" style="${isOpen || isHintOpen ? '' : 'padding-top:0.55rem;padding-bottom:0.55rem;'}">
               <div class="kvt-kachel-head">
                 <button type="button" class="kvt-kachel-toggle" onclick="toggleCaseKachel('${k.id}')">
                   <strong>${k.num}. ${esc(k.title)}</strong>
                   <span style="display:flex;align-items:center;gap:0.45rem;flex-shrink:0;">
                     ${filledCnt > 0 && !isKachelChecked ? `<span style="font-size:0.74rem;font-weight:700;color:#005a9c;">${filledCnt}/${sKeys.length}</span>` : ""}
-                    ${isKachelChecked ? `<span class="zhaw-kachel-pill ${pillCls}">✓ ${sc}%</span>` : `<span class="slot-badge">${esc(k.slotBadge)}</span>`}
-                    <span style="font-size:0.78rem;color:#64748b;font-weight:700;">${isOpen ? "▲" : "▼"}</span>
+                    ${isKachelChecked ? `<span class="zhaw-kachel-pill ${pillCls}">✓ ${sc}% Fit</span>` : `<span class="slot-badge">${esc(k.slotBadge)}</span>`}
+                    <span class="kvt-kachel-arrow" style="font-size:0.78rem;color:#64748b;font-weight:700;">${isOpen ? "▲" : "▼"}</span>
                   </span>
                 </button>
                 <button type="button" class="kvt-kachel-bulb ${isHintOpen ? "is-open" : ""}" onclick="toggleCaseKachelHint('${k.id}', event)" title="${isHintOpen ? "Erklärung / Leitfrage ausblenden" : "Erklärung / Leitfrage einblenden"}" aria-label="Erklärung ein- oder ausblenden" aria-expanded="${isHintOpen}">💡</button>
               </div>
-              ${isHintOpen && KACHEL_EXAM_HINTS[k.id] ? `
-                <div class="kvt-kachel-hint">
+              ${KACHEL_EXAM_HINTS[k.id] ? `
+                <div class="kvt-kachel-hint" ${isHintOpen ? "" : "hidden"}>
                   <strong>💡 Leitfrage:</strong> ${esc(KACHEL_EXAM_HINTS[k.id])}
                 </div>
               ` : ""}
-              ${isOpen ? `
+              <div class="kvt-kachel-body" ${isOpen ? "" : "hidden"}>
                 <div class="slot-grid" style="margin-top:0.65rem;">
                   ${sKeys.map(sk => {
                     const sl = c.slots[sk];
                     const val = CASE_TEXTS[sk] || "";
-                    const slotOk = isKachelChecked && sl.kw.some(w => norm(val).includes(norm(w)));
+                    const evItems = evBySlot[sk] || [];
+                    const slotEval = isKachelChecked && evalObj ? evalObj.slots[sk] : null;
+                    const badgeCls = !slotEval ? "" : (slotEval.pct >= 95 ? "is-ok" : slotEval.pct >= 45 ? "is-partial" : slotEval.pct === 0 ? "is-empty" : "is-bad");
+                    const badgeTxt = !slotEval ? "" : (slotEval.pct >= 95 ? "100% Fit" : slotEval.pct >= 45 ? `${slotEval.pct}% Teil-Fit` : slotEval.pct === 0 ? "0% Offen" : `${slotEval.pct}% Unpassend`);
                     return `
-                      <div class="slot-field">
-                        <label>${esc(sl.l)} ${isKachelChecked ? (slotOk ? '<span style="color:#15803d;">✓</span>' : '<span style="color:#b91c1c;">✕</span>') : ""}</label>
+                      <div class="slot-field ${!isKachelChecked ? 'is-targetable' : ''}" data-slot-key="${sk}" onclick="handleCaseSlotClick('${sk}', event)">
+                        <label>
+                          <span>${esc(sl.l)}</span>
+                          ${slotEval ? `<span class="kvt-fit-badge ${badgeCls}">${badgeTxt}</span>` : ""}
+                        </label>
+                        ${!isKachelChecked ? `<button type="button" class="kvt-slot-assign-cta" onclick="assignPendingToCaseSlot('${sk}', event)">+ Markierte Stelle hier zuweisen</button>` : ""}
+                        ${evItems.length > 0 ? `
+                          <div class="kvt-slot-ev-list">
+                            ${evItems.map(ev => `
+                              <div class="kvt-slot-ev-chip c-${esc(ev.color || 'yellow')}">
+                                <div class="kvt-slot-ev-body">
+                                  <span class="kvt-slot-ev-quote">«${esc(ev.text)}»</span>
+                                  ${ev.comment ? `<span class="kvt-slot-ev-note">💬 ${esc(ev.comment)}</span>` : ""}
+                                </div>
+                                ${!isKachelChecked ? `<button type="button" class="kvt-slot-ev-rm" title="Zuweisung entfernen" onclick="removeCaseSlotEvidence('${sk}','${esc(ev.annId)}',event)">×</button>` : ""}
+                              </div>
+                            `).join("")}
+                          </div>
+                        ` : (!isKachelChecked ? `<div class="kvt-slot-empty-hint">Text links markieren &amp; hier klicken</div>` : "")}
                         <textarea rows="1" class="zhaw-autogrow-compact" ${isKachelChecked?'disabled':''}
-                          oninput="CASE_TEXTS['${sk}']=this.value" placeholder="Stichpunkte...">${esc(val)}</textarea>
-                        ${isKachelChecked ? `<div class="muted" style="font-size:0.75rem; margin-top:2px;"><strong>Muster:</strong> ${esc(sl.m)}</div>` : ""}
+                          oninput="CASE_TEXTS['${sk}']=this.value" placeholder="Optional: eigene Notiz / Begründung...">${esc(val)}</textarea>
+                        ${slotEval ? renderSlotFitFeedback(slotEval) : ""}
                       </div>
                     `;
                   }).join("")}
                 </div>
                 ${!isKachelChecked ? `
                   <div class="zhaw-kachel-foot">
-                    <span class="muted" style="font-size:0.76rem;">${filledCnt}/${sKeys.length} Felder ausgefüllt</span>
-                    <button type="button" class="zhaw-kachel-check-btn" onclick="checkSingleCaseKachel('${k.id}')">✓ Kachel prüfen</button>
+                    <span class="muted" style="font-size:0.76rem;">${filledCnt}/${sKeys.length} Felder belegt</span>
+                    <button type="button" class="zhaw-kachel-check-btn" onclick="checkSingleCaseKachel('${k.id}')">✓ Kachel prüfen (Fit %)</button>
                   </div>
                 ` : `
                   <div class="zhaw-kachel-res ${pillCls}">
-                    <strong>✓ Kachel geprüft:</strong> ${hitCnt}/${sKeys.length} Felder erkannt (${sc}%). Die Musterlösungen siehst du direkt unter jedem Feld.
+                    <strong>✓ Kachel geprüft:</strong> Durchschnittlicher Fit <strong>${sc}%</strong> (${exactCnt}× 100% Fit${partialCnt ? `, ${partialCnt}× Teil-Fit` : ""} von ${sKeys.length} Feldern). Die Lösungsstellen sind jetzt auch im Falltext links markiert.
                   </div>
                 `}
-              ` : ""}
+              </div>
             </div>
           `;
         }).join("")}
@@ -4612,15 +4843,15 @@ function renderCases() {
         <div class="card">
           ${!CASE_CHECKED ? `
             <div class="flex-between">
-              <span class="muted">Stufe 1: ${CASE_CHECKED_KACHELN.size > 0 ? `${CASE_CHECKED_KACHELN.size}/${KACHELN.length} Kacheln einzeln geprüft · restliche gemeinsam auswerten` : "Nachweis für alle 10 Kacheln auswerten"}</span>
+              <span class="muted">Stufe 1: ${CASE_CHECKED_KACHELN.size > 0 ? `${CASE_CHECKED_KACHELN.size}/${KACHELN.length} Kacheln einzeln geprüft · restliche gemeinsam auswerten` : "Prozentualen Fit für alle 10 Kacheln auswerten"}</span>
               <button class="emerald" onclick="checkFullCase()">${CASE_CHECKED_KACHELN.size > 0 ? "Stufe 1: Restliche &amp; Gesamt prüfen" : "Stufe 1: Alle 10 Kacheln prüfen"}</button>
             </div>
           ` : `
-            <h3 style="margin:0 0 0.5rem 0;">Stufe 1 Auswertung &amp; Kachel-Schwächenanalyse</h3>
+            <h3 style="margin:0 0 0.5rem 0;">Stufe 1 Auswertung &amp; Kachel-Fit-Analyse</h3>
             ${KACHELN.map(k => {
               const p = CASE_SCORES[k.id] || 0;
               const col = p>=80?"g":p>=50?"y":"r";
-              return `<div class="bar-row"><span class="bar-label">${k.num}. ${esc(k.title)}</span><div class="bar-track"><div class="bar-fill ${col}" style="width:${p}%"></div></div><strong>${p}%</strong></div>`;
+              return `<div class="bar-row"><span class="bar-label">${k.num}. ${esc(k.title)}</span><div class="bar-track"><div class="bar-fill ${col}" style="width:${p}%"></div></div><strong>${p}% Fit</strong></div>`;
             }).join("")}
 
             <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;">
@@ -4643,7 +4874,7 @@ function renderCases() {
             }).join("")}
 
             <div class="flex-between mt-2">
-              <button class="sm" onclick="resetCaseWork();renderCases()">Fall nochmal lösen</button>
+              <button class="sm" onclick="resetCaseWork(true);renderCases()">Fall nochmal lösen</button>
               <button class="primary" ${stage2Done?'':'disabled'} onclick="advanceCase()">
                 ${idx < CASES.length-1 ? "Nächster Fall →" : "Alle 6 Fälle abgeschlossen! (Zurück zu Fall 1)"}
               </button>
@@ -4655,6 +4886,7 @@ function renderCases() {
   `;
   if (window.zhawCaseAnnotator) {
     window.zhawCaseAnnotator.bind(el, renderCases);
+    handleCasePendingSelection(window.zhawCaseAnnotator.getPending());
   }
   el.dataset.caseRenderedKey = curCaseKey;
   if (sameCase) {
@@ -4676,21 +4908,31 @@ function toggleCasePick(kid, oi) {
   renderCases();
 }
 
-function scoreSingleCaseKachel(c, kid) {
+function evaluateSingleCaseKachel(c, kid) {
   const keys = KACHEL_SLOT_KEYS[kid] || [];
-  if (!keys.length) return 0;
+  if (window.KvtCaseFit) {
+    const evBySlot = getCaseEvidenceBySlot(c);
+    return window.KvtCaseFit.evaluateKachel(c, kid, keys, evBySlot, CASE_TEXTS);
+  }
   let slotHits = 0;
   keys.forEach(sk => {
     const txt = norm(CASE_TEXTS[sk] || "");
     if (c.slots[sk].kw.some(w => txt.includes(norm(w)))) slotHits++;
   });
-  return Math.round((slotHits / keys.length) * 100);
+  return { kachelId: kid, pct: keys.length ? Math.round((slotHits / keys.length) * 100) : 0, slots: {} };
+}
+
+function scoreSingleCaseKachel(c, kid) {
+  return evaluateSingleCaseKachel(c, kid).pct;
 }
 
 function checkSingleCaseKachel(kid) {
   if (CASE_CHECKED || CASE_CHECKED_KACHELN.has(kid)) return;
+  if (window.zhawCaseAnnotator) window.zhawCaseAnnotator.closePopover();
   const c = getOrderedCase(getActiveCaseIdx());
-  CASE_SCORES[kid] = scoreSingleCaseKachel(c, kid);
+  const evRes = evaluateSingleCaseKachel(c, kid);
+  CASE_EVALS[kid] = evRes;
+  CASE_SCORES[kid] = evRes.pct;
   CASE_CHECKED_KACHELN.add(kid);
   CASE_OPEN_KACHELN.add(kid);
   if (KACHELN.every(k => CASE_CHECKED_KACHELN.has(k.id))) {
@@ -4702,15 +4944,18 @@ function checkSingleCaseKachel(kid) {
 
 function checkFullCase() {
   if (CASE_CHECKED) return;
+  if (window.zhawCaseAnnotator) window.zhawCaseAnnotator.closePopover();
   const c = getOrderedCase(getActiveCaseIdx());
   let sum = 0;
   KACHELN.forEach(k => {
-    const pct = CASE_CHECKED_KACHELN.has(k.id) && CASE_SCORES[k.id] !== undefined
-      ? CASE_SCORES[k.id]
-      : scoreSingleCaseKachel(c, k.id);
-    CASE_SCORES[k.id] = pct;
+    let evRes = CASE_EVALS[k.id];
+    if (!CASE_CHECKED_KACHELN.has(k.id) || !evRes) {
+      evRes = evaluateSingleCaseKachel(c, k.id);
+      CASE_EVALS[k.id] = evRes;
+    }
+    CASE_SCORES[k.id] = evRes.pct;
     CASE_CHECKED_KACHELN.add(k.id);
-    sum += pct;
+    sum += evRes.pct;
   });
   const totalPct = Math.round(sum / KACHELN.length);
   CASE_CHECKED = true;
@@ -4725,7 +4970,7 @@ function checkFullCase() {
     byKachel: { ...CASE_SCORES }
   });
   const caseXp = firstTry && totalPct >= 20 ? Math.min(95, Math.max(15, Math.round(totalPct * 0.75) + (totalPct >= 80 ? 20 : 0))) : 0;
-  addXP(totalPct >= 60, caseXp, `Fall-Nachweis (${totalPct}%)`, { allowPartial: caseXp > 0, correctDelta: firstTry ? (totalPct >= 60 ? 3 : 1) : 0, casesDelta: newlyDone ? 1 : 0 });
+  addXP(totalPct >= 60, caseXp, `Fall-Nachweis (${totalPct}% Fit)`, { allowPartial: caseXp > 0, correctDelta: firstTry ? (totalPct >= 60 ? 3 : 1) : 0, casesDelta: newlyDone ? 1 : 0 });
   saveState();
   renderCases();
 }

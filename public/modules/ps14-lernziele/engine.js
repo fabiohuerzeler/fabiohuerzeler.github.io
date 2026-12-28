@@ -23,6 +23,7 @@
     openKacheln: {}, // { kachelId: true } im Trainer (standardmässig eingeklappt)
     keepAllOpen: false, // true nach «Alles ausklappen», bleibt über Aussagen erhalten
     openOverviewKacheln: {}, // { kachelId: true } in der Übersicht
+    ovSort: "schema", // "schema" | "weakest"
     sessionRight: 0,
     sessionWrong: 0,
     confirmReset: false,
@@ -400,6 +401,43 @@
       return b.count - a.count;
     });
 
+    // Schwächste Einzelfelder (mind. 1 Versuch, nach tiefster Quote sortiert)
+    var weakestFields = [];
+    catalog.fields.forEach(function (f) {
+      var fs = fieldStats[f.id];
+      if (!fs || fs.attempts === 0) return;
+      var acc = fs.correctAttempts / fs.attempts;
+      weakestFields.push({
+        field: f,
+        kachel: catalog.kachelMap[f.kachelId],
+        stats: fs,
+        acc: acc,
+        pct: Math.round(acc * 100)
+      });
+    });
+    weakestFields.sort(function (a, b) {
+      if (a.acc !== b.acc) return a.acc - b.acc;
+      if (b.stats.openErrors !== a.stats.openErrors) return b.stats.openErrors - a.stats.openErrors;
+      if (b.stats.wrongAttempts !== a.stats.wrongAttempts) return b.stats.wrongAttempts - a.stats.wrongAttempts;
+      return a.kachel.num - b.kachel.num;
+    });
+
+    // Kacheln nach Schwäche sortiert (geübte zuerst: tiefste Quote / meiste Fehler; ungeübte am Schluss)
+    var kachelnByWeakness = catalog.kacheln.slice().sort(function (a, b) {
+      var ka = kachelStats[a.id];
+      var kb = kachelStats[b.id];
+      var aHas = ka.attempts > 0;
+      var bHas = kb.attempts > 0;
+      if (aHas && !bHas) return -1;
+      if (!aHas && bHas) return 1;
+      if (!aHas && !bHas) return a.num - b.num;
+      var aAcc = ka.correctAttempts / ka.attempts;
+      var bAcc = kb.correctAttempts / kb.attempts;
+      if (aAcc !== bAcc) return aAcc - bAcc;
+      if (kb.openErrors !== ka.openErrors) return kb.openErrors - ka.openErrors;
+      return a.num - b.num;
+    });
+
     return {
       totalStmts: totalStmts,
       attemptedUnique: attemptedUnique,
@@ -412,7 +450,9 @@
       kachelStats: kachelStats,
       hardestKachel: hardestKachel,
       hardestField: hardestField,
-      topConfusions: confList.slice(0, 6)
+      weakestFields: weakestFields.slice(0, 5),
+      kachelnByWeakness: kachelnByWeakness,
+      topConfusions: confList.slice(0, 5)
     };
   }
 
@@ -808,209 +848,277 @@
   function renderSubnav(openErrorsCount, deck, totalStmts) {
     var isOv = state.subview === "overview";
     var doneCnt = deck ? deck.doneIds.length : 0;
-    var hasActive = deck && !!deck.currentId;
-    var quickTrainLabel = hasActive
-      ? (doneCnt > 0 ? "🎯 Weitertrainieren (" + doneCnt + "/" + totalStmts + ")" : "🎯 Training starten (" + totalStmts + ")")
-      : "🔄 Neuer Durchlauf (" + totalStmts + ")";
-    var quickTrainAct = hasActive ? "start-random" : "new-full-pass";
+    var trainLabel = doneCnt > 0
+      ? "Zuordnungs-Training (" + doneCnt + "/" + totalStmts + ")"
+      : "Zuordnungs-Training";
+
+    var rightHtml = "";
+    if (!isOv && openErrorsCount > 0 && state.mode !== "errors") {
+      rightHtml =
+        '<div class="ps14-lz-quick-actions">' +
+          '<button type="button" class="ps14-btn ps14-btn-warn ps14-btn-sm" data-act="start-errors">' +
+            'Fehler wiederholen (' + openErrorsCount + ')' +
+          '</button>' +
+        '</div>';
+    }
+
     return (
       '<div class="ps14-lz-subnav">' +
-        '<div class="ps14-lz-subtabs">' +
-          '<button type="button" class="ps14-lz-tab ' + (isOv ? "is-active" : "") + '" data-act="go-overview">📊 Übersicht &amp; Schwächenanalyse</button>' +
-          '<button type="button" class="ps14-lz-tab ' + (!isOv ? "is-active" : "") + '" data-act="go-train">🎯 Zuordnungs-Training</button>' +
+        '<div class="ps14-lz-subtabs" role="tablist">' +
+          '<button type="button" role="tab" aria-selected="' + (isOv ? "true" : "false") + '" class="ps14-lz-tab ' + (isOv ? "is-active" : "") + '" data-act="go-overview">Übersicht &amp; Schwächenanalyse</button>' +
+          '<button type="button" role="tab" aria-selected="' + (!isOv ? "true" : "false") + '" class="ps14-lz-tab ' + (!isOv ? "is-active" : "") + '" data-act="go-train">' + esc(trainLabel) + '</button>' +
         '</div>' +
-        '<div class="ps14-lz-quick-actions">' +
-          '<button type="button" class="ps14-btn ps14-btn-primary ps14-btn-sm" data-act="' + quickTrainAct + '">' + quickTrainLabel + '</button>' +
-          '<button type="button" class="ps14-btn ps14-btn-warn ps14-btn-sm" data-act="start-errors" ' + (openErrorsCount === 0 ? "disabled" : "") + '>' +
-            '🔁 Falsche wiederholen (' + openErrorsCount + ')' +
-          '</button>' +
-        '</div>' +
+        rightHtml +
       '</div>'
     );
   }
 
-  function renderOverview(analytics, catalog, deck) {
-    var solvedPct = analytics.totalStmts > 0
-      ? Math.round((analytics.attemptedUnique / analytics.totalStmts) * 100)
-      : 0;
-    var fieldCount = catalog.fields.length;
-    var totalElements = catalog.nachweisTotalElements || 44;
-    var doneCnt = deck ? deck.doneIds.length : 0;
-    var hasActive = deck && !!deck.currentId;
-    var heroCtaLabel = hasActive
-      ? (doneCnt > 0
-          ? "🎯 Zufälliges Training fortsetzen (Aussage " + Math.min(doneCnt + 1, analytics.totalStmts) + " / " + analytics.totalStmts + ")"
-          : "🎯 Zufälliges Training starten (" + analytics.totalStmts + " Aussagen)")
-      : "🔄 Neuen Gesamtdurchlauf starten (" + analytics.totalStmts + " Aussagen)";
-    var heroCtaAct = hasActive ? "start-random" : "new-full-pass";
+  function renderOverviewKachelRow(k, analytics) {
+    var ks = analytics.kachelStats[k.id];
+    var accPct = ks.attempts > 0 ? Math.round((ks.correctAttempts / ks.attempts) * 100) : null;
+    var accCls = getAccClass(accPct);
+    var coverPct = ks.total > 0 ? Math.round((ks.attempted / ks.total) * 100) : 0;
+    var isOvOpen = !!state.openOverviewKacheln[k.id];
+    var fieldCount = k.fields.length;
 
-    var hardestTitle = "Noch keine Daten";
-    var hardestSub = "Starte das Training, um Schwächen zu erkennen.";
-    if (analytics.hardestKachel) {
-      hardestTitle = "K" + analytics.hardestKachel.kachel.num + " · " + analytics.hardestKachel.pct + "%";
-      hardestSub = analytics.hardestKachel.kachel.shortTitle;
-      if (analytics.hardestField) {
-        hardestSub += " · Kniffligstes Feld: " + analytics.hardestField.field.label + " (" + analytics.hardestField.pct + "%)";
-      }
-    }
-
-    var resetHtml = state.confirmReset
-      ? '<span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-          '<button type="button" class="ps14-btn ps14-btn-warn ps14-btn-sm" data-act="confirm-reset">Wirklich alles zurücksetzen</button>' +
-          '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="cancel-reset">Abbrechen</button>' +
-        '</span>'
-      : '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="ask-reset" ' + (analytics.totalAttempts === 0 ? "disabled" : "") + '>Fortschritt zurücksetzen</button>';
+    var accText = accPct != null ? (accPct + "%") : "Offen";
+    var errText = ks.openErrors > 0 ? (ks.openErrors + " offen") : "";
 
     var html =
-      '<div class="ps14-hero">' +
-        '<div class="ps14-hero-top">' +
-          '<div>' +
-            '<div class="ps14-hero-kicker">PS1-4 KVT · ZHAW IAP Fallprüfungs-Schema · 10 Kacheln · ' + fieldCount + ' Felder (' + totalElements + ' Nachweis-Elemente)</div>' +
-            '<h2>Fall-Aussagen treffsicher den 10 Nachweis-Kacheln zuordnen</h2>' +
-            '<p class="ps14-hero-desc">' +
-              'Die ' + fieldCount + ' eindeutigen Zuordnungsfelder decken sämtliche ' + totalElements + ' Prüfungs-Elemente aus dem Fall-Nachweis-Labor ab ' +
-              '(42 Pflicht-Slots inkl. doppelt vorkommender Nummernslots wie S-Int 1/2, GA 1–3 oder W1–W3 1/2 plus Bedürfnis in O und Behandlungsziel). ' +
-              'Alle ' + analytics.totalStmts + ' Aussagen laufen randomisiert als durchgehender Gesamtpool – du machst immer genau dort weiter, wo du aufgehört hast, und übersprungene Aussagen kommen am Schluss.' +
-            '</p>' +
+      '<div class="ps14-acc-item' + (isOvOpen ? " is-open" : "") + '">' +
+        '<button type="button" class="ps14-acc-row" data-act="toggle-ov-kachel" data-kachel="' + esc(k.id) + '" aria-expanded="' + (isOvOpen ? "true" : "false") + '">' +
+          '<div class="ps14-acc-main">' +
+            '<span class="ps14-acc-code blk-' + esc(k.block) + '">K' + k.num + '</span>' +
+            '<div class="ps14-acc-titles">' +
+              '<span class="ps14-acc-title">' + esc(k.title) + '</span>' +
+              '<span class="ps14-acc-sub">' + fieldCount + (fieldCount === 1 ? " Feld" : " Felder") +
+                (ks.attempts > 0 ? " · " + ks.attempts + (ks.attempts === 1 ? " Versuch" : " Versuche") : "") +
+              '</span>' +
+            '</div>' +
           '</div>' +
-        '</div>' +
-        '<div class="ps14-cta-row">' +
-          '<button type="button" class="ps14-btn ps14-btn-primary" data-act="' + heroCtaAct + '">' + heroCtaLabel + '</button>' +
-          '<button type="button" class="ps14-btn ps14-btn-warn" data-act="start-errors" ' + (analytics.openErrors === 0 ? "disabled" : "") + '>' +
-            '🔁 Alle offenen Fehler wiederholen (' + analytics.openErrors + ')' +
-          '</button>' +
-          resetHtml +
-        '</div>' +
-      '</div>';
-
-    // KPI Grid
-    html +=
-      '<div class="ps14-kpi-grid">' +
-        '<div class="ps14-kpi">' +
-          '<div class="ps14-kpi-label">Bearbeitete Aussagen</div>' +
-          '<div class="ps14-kpi-val">' + analytics.attemptedUnique + ' / ' + analytics.totalStmts + '</div>' +
-          '<div class="ps14-bar-track"><div class="ps14-bar-fill is-pri" style="width:' + solvedPct + '%"></div></div>' +
-          '<div class="ps14-kpi-sub">' + solvedPct + '% des gesamten Pools geübt</div>' +
-        '</div>' +
-        '<div class="ps14-kpi">' +
-          '<div class="ps14-kpi-label">100%-Fit-Quote</div>' +
-          '<div class="ps14-kpi-val">' + (analytics.overallAcc != null ? analytics.overallAcc + "%" : "—") + '</div>' +
-          '<div class="ps14-bar-track"><div class="ps14-bar-fill ' + getAccClass(analytics.overallAcc) + '" style="width:' + (analytics.overallAcc || 0) + '%"></div></div>' +
-          '<div class="ps14-kpi-sub">' + analytics.totalCorrectAttempts + ' von ' + analytics.totalAttempts + ' Zuordnungen 100% passend</div>' +
-        '</div>' +
-        '<div class="ps14-kpi">' +
-          '<div class="ps14-kpi-label">Offene Fehler</div>' +
-          '<div class="ps14-kpi-val">' + analytics.openErrors + '</div>' +
-          '<div class="ps14-kpi-sub">' + (analytics.openErrors > 0 ? "Bereit zur gemeinsamen Fehler-Wiederholung" : "Aktuell keine offenen Fehler") + '</div>' +
-        '</div>' +
-        '<div class="ps14-kpi">' +
-          '<div class="ps14-kpi-label">Schwierigste Kachel</div>' +
-          '<div class="ps14-kpi-val">' + esc(hardestTitle) + '</div>' +
-          '<div class="ps14-kpi-sub">' + esc(hardestSub) + '</div>' +
-        '</div>' +
-      '</div>';
-
-    // Top Verwechslungen
-    if (analytics.topConfusions.length > 0) {
-      html +=
-        '<div class="ps14-confusions">' +
-          '<div class="ps14-sec-head">' +
-            '<h3>Häufigste Verwechslungen (100%-Fit → stattdessen gewählt)</h3>' +
-            '<span class="ps14-badge is-bad">Typische Prüfungsfallen</span>' +
+          '<div class="ps14-acc-prog">' +
+            '<span class="ps14-acc-frac">' + ks.attempted + '/' + ks.total + '</span>' +
+            '<span class="ps14-acc-bar"><span class="ps14-bar-fill ' + (accPct != null ? accCls : "is-pri") + '" style="width:' + coverPct + '%"></span></span>' +
           '</div>' +
-          '<div class="ps14-conf-list">';
-      analytics.topConfusions.forEach(function (c) {
+          '<div class="ps14-acc-metrics">' +
+            '<span class="ps14-acc-pct ' + accCls + '">' + esc(accText) + '</span>' +
+            (errText ? '<span class="ps14-acc-err">' + esc(errText) + '</span>' : '') +
+          '</div>' +
+          '<span class="ps14-acc-chev" aria-hidden="true">▸</span>' +
+        '</button>';
+
+    if (isOvOpen) {
+      html += '<div class="ps14-acc-body">';
+      k.fields.forEach(function (f) {
+        var fs = analytics.fieldStats[f.id];
+        var fPct = fs.attempts > 0 ? Math.round((fs.correctAttempts / fs.attempts) * 100) : null;
+        var fCls = getAccClass(fPct);
+        var fStatus = "";
+        if (fs.openErrors > 0) {
+          fStatus = '<span class="ps14-field-row-err">' + fs.openErrors + ' offen</span>';
+        } else if (fPct != null) {
+          fStatus = '<span class="ps14-field-row-ok">✓</span>';
+        } else {
+          fStatus = '<span class="ps14-field-row-muted">—</span>';
+        }
         html +=
-          '<div class="ps14-conf-item">' +
-            '<span><strong>' + esc(c.correct.label) + '</strong> → verwechselt mit <strong>' + esc(c.chosen.label) + '</strong></span>' +
-            '<span class="ps14-conf-cnt">' + c.count + '×</span>' +
+          '<div class="ps14-acc-field">' +
+            '<span class="ps14-acc-field-name">' + esc(f.shortLabel) + '</span>' +
+            '<span class="ps14-acc-field-frac">' + fs.attempted + '/' + fs.total + '</span>' +
+            '<span class="ps14-acc-field-pct ' + fCls + '">' + (fPct != null ? fPct + "%" : "—") + '</span>' +
+            '<span class="ps14-acc-field-st">' + fStatus + '</span>' +
           '</div>';
       });
-      html += '</div></div>';
+      html += '</div>';
     }
 
-    // Steuerleiste für die 10 Kachel-Statistikkarten (Ein-/Ausklappen)
+    html += '</div>';
+    return html;
+  }
+
+  function renderOverview(analytics, catalog, deck) {
+    var fieldCount = catalog.fields.length;
+    var doneCnt = deck ? deck.doneIds.length : 0;
+    var skippedCnt = deck ? deck.skipped.length : 0;
+    var hasActive = deck && !!deck.currentId;
+    var deckPct = analytics.totalStmts > 0 ? Math.round((doneCnt / analytics.totalStmts) * 100) : 0;
+
+    var heroCtaLabel = hasActive
+      ? (doneCnt > 0
+          ? "Training fortsetzen · Aussage " + Math.min(doneCnt + 1, analytics.totalStmts) + " / " + analytics.totalStmts
+          : "Training starten")
+      : "Neuen Durchlauf starten";
+    var heroCtaAct = hasActive ? "start-random" : "new-full-pass";
+
+    var hardestVal = "—";
+    var hardestSub = "Nach dem ersten Versuch sichtbar";
+    if (analytics.hardestKachel) {
+      hardestVal = "K" + analytics.hardestKachel.kachel.num + " · " + analytics.hardestKachel.pct + "%";
+      hardestSub = analytics.hardestKachel.kachel.shortTitle;
+    }
+
+    var html =
+      '<div class="ps14-ov">' +
+        // 1. Kompakter Kopfbereich mit klarem Hauptfokus
+        '<div class="ps14-ov-head">' +
+          '<div class="ps14-ov-title-wrap">' +
+            '<h2>Übersicht &amp; Schwächenanalyse</h2>' +
+            '<p class="ps14-ov-sub">' +
+              analytics.totalStmts + ' Aussagen · 10 Kacheln · ' + fieldCount + ' Felder · Fortschritt bleibt automatisch gespeichert' +
+            '</p>' +
+          '</div>' +
+          '<div class="ps14-ov-actions">' +
+            '<button type="button" class="ps14-btn ps14-btn-primary" data-act="' + heroCtaAct + '">' + esc(heroCtaLabel) + '</button>' +
+            '<button type="button" class="ps14-btn ' + (analytics.openErrors > 0 ? "ps14-btn-warn" : "ps14-btn-ghost") + '" data-act="start-errors" ' + (analytics.openErrors === 0 ? "disabled" : "") + '>' +
+              'Fehler wiederholen (' + analytics.openErrors + ')' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+
+        // 2. Einheitliche 4-Kennzahlen-Leiste (1 flache Fläche mit feinen Trennlinien)
+        '<div class="ps14-kpi-strip">' +
+          '<div class="ps14-kpi-cell">' +
+            '<div class="ps14-kpi-label">Gesamtfortschritt</div>' +
+            '<div class="ps14-kpi-val">' + doneCnt + ' <span class="ps14-kpi-denom">/ ' + analytics.totalStmts + '</span></div>' +
+            '<div class="ps14-bar-track"><div class="ps14-bar-fill is-pri" style="width:' + deckPct + '%"></div></div>' +
+            '<div class="ps14-kpi-sub">' + deckPct + '% erledigt' + (skippedCnt > 0 ? ' · ' + skippedCnt + ' übersprungen' : '') + '</div>' +
+          '</div>' +
+          '<div class="ps14-kpi-cell">' +
+            '<div class="ps14-kpi-label">100%-Fit-Quote</div>' +
+            '<div class="ps14-kpi-val ' + getAccClass(analytics.overallAcc) + '">' + (analytics.overallAcc != null ? analytics.overallAcc + "%" : "—") + '</div>' +
+            '<div class="ps14-kpi-sub">' + (analytics.totalAttempts > 0 ? analytics.totalCorrectAttempts + ' von ' + analytics.totalAttempts + ' Zuordnungen' : 'Noch keine Zuordnungen') + '</div>' +
+          '</div>' +
+          '<div class="ps14-kpi-cell">' +
+            '<div class="ps14-kpi-label">Offene Fehler</div>' +
+            '<div class="ps14-kpi-val' + (analytics.openErrors > 0 ? ' is-bad' : '') + '">' + analytics.openErrors + '</div>' +
+            '<div class="ps14-kpi-sub">' + (analytics.openErrors > 0 ? 'Gemeinsam wiederholbar' : 'Aktuell keine offenen Fehler') + '</div>' +
+          '</div>' +
+          '<div class="ps14-kpi-cell">' +
+            '<div class="ps14-kpi-label">Grösster Fokus</div>' +
+            '<div class="ps14-kpi-val">' + esc(hardestVal) + '</div>' +
+            '<div class="ps14-kpi-sub">' + esc(hardestSub) + '</div>' +
+          '</div>' +
+        '</div>';
+
+    // 3. Schwächenanalyse (2-spaltig, nur sobald Daten vorhanden sind)
+    if (analytics.totalAttempts > 0) {
+      var weakRowsHtml = "";
+      var realWeak = analytics.weakestFields.filter(function (w) {
+        return w.pct < 100 || w.stats.openErrors > 0;
+      });
+      if (realWeak.length > 0) {
+        realWeak.forEach(function (w) {
+          var cls = getAccClass(w.pct);
+          weakRowsHtml +=
+            '<div class="ps14-weak-row">' +
+              '<span class="ps14-weak-code blk-' + esc(w.kachel.block) + '">K' + w.kachel.num + '</span>' +
+              '<span class="ps14-weak-name">' + esc(w.field.shortLabel) + '</span>' +
+              '<span class="ps14-weak-nums">' +
+                '<span class="ps14-acc-pct ' + cls + '">' + w.pct + '%</span>' +
+                (w.stats.openErrors > 0 ? '<span class="ps14-acc-err">' + w.stats.openErrors + ' offen</span>' : '') +
+              '</span>' +
+            '</div>';
+        });
+      } else {
+        weakRowsHtml = '<div class="ps14-weak-empty">Alle bisher geprüften Felder sitzen bei 100%.</div>';
+      }
+
+      var confRowsHtml = "";
+      if (analytics.topConfusions.length > 0) {
+        analytics.topConfusions.forEach(function (c) {
+          confRowsHtml +=
+            '<div class="ps14-weak-row">' +
+              '<span class="ps14-conf-pair">' +
+                '<strong>' + esc(c.correct.shortLabel) + '</strong>' +
+                '<span class="ps14-conf-arrow" aria-hidden="true">→</span>' +
+                '<span>' + esc(c.chosen.shortLabel) + '</span>' +
+              '</span>' +
+              '<span class="ps14-conf-count">' + c.count + '×</span>' +
+            '</div>';
+        });
+      } else {
+        confRowsHtml = '<div class="ps14-weak-empty">Noch keine Verwechslungsmuster erfasst.</div>';
+      }
+
+      html +=
+        '<div class="ps14-weak-grid">' +
+          '<div class="ps14-panel">' +
+            '<div class="ps14-panel-head">' +
+              '<h3>Schwierigste Felder</h3>' +
+              '<span class="ps14-panel-note">Tiefste Trefferquote</span>' +
+            '</div>' +
+            '<div class="ps14-weak-list">' + weakRowsHtml + '</div>' +
+          '</div>' +
+          '<div class="ps14-panel">' +
+            '<div class="ps14-panel-head">' +
+              '<h3>Häufigste Verwechslungen</h3>' +
+              '<span class="ps14-panel-note">100%-Fit → gewählt</span>' +
+            '</div>' +
+            '<div class="ps14-weak-list">' + confRowsHtml + '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // 4. Fortschritt nach Kachel (saubere tabellarische Akkordeon-Zeilen)
     var ovOpenCount = catalog.kacheln.filter(function (k) {
       return !!state.openOverviewKacheln[k.id];
     }).length;
+    var isWeakSort = state.ovSort === "weakest";
+
     html +=
-      '<div class="ps14-fold-bar">' +
-        '<span class="ps14-fold-title">10 Nachweis-Kacheln · Einzelfeld-Details (' + ovOpenCount + '/' + catalog.kacheln.length + ' ausgeklappt)</span>' +
-        '<div class="ps14-fold-actions">' +
-          '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="expand-all-ov-kacheln" ' + (ovOpenCount === catalog.kacheln.length ? "disabled" : "") + '>Alles ausklappen</button>' +
-          '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="collapse-all-ov-kacheln" ' + (ovOpenCount === 0 ? "disabled" : "") + '>Alles einklappen</button>' +
+      '<div class="ps14-list-head">' +
+        '<h3>Fortschritt nach Kachel</h3>' +
+        '<div class="ps14-list-controls">' +
+          '<div class="ps14-seg" role="group" aria-label="Sortierung">' +
+            '<button type="button" class="ps14-seg-btn' + (!isWeakSort ? " is-active" : "") + '" data-act="ov-sort" data-sort="schema">Nach Schema</button>' +
+            '<button type="button" class="ps14-seg-btn' + (isWeakSort ? " is-active" : "") + '" data-act="ov-sort" data-sort="weakest">Schwächste zuerst</button>' +
+          '</div>' +
+          '<div class="ps14-fold-links">' +
+            '<button type="button" class="ps14-link-btn" data-act="expand-all-ov-kacheln" ' + (ovOpenCount === catalog.kacheln.length ? "disabled" : "") + '>Alle ausklappen</button>' +
+            '<span class="ps14-link-sep" aria-hidden="true">·</span>' +
+            '<button type="button" class="ps14-link-btn" data-act="collapse-all-ov-kacheln" ' + (ovOpenCount === 0 ? "disabled" : "") + '>Alle einklappen</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
 
-    // 10-Kachel Statistik-Grid nach den 3 Blöcken
-    catalog.blocks.forEach(function (blk) {
-      html +=
-        '<div class="ps14-block-group">' +
-          '<div class="ps14-block-banner" style="color:' + esc(blk.accent) + '">' +
-            '<span class="ps14-block-dot" style="background:' + esc(blk.accent) + '"></span>' +
-            '<span>' + esc(blk.code + " · " + blk.title) + '</span>' +
-          '</div>' +
-          '<div class="ps14-stat-grid">';
-
-      blk.kachelIds.forEach(function (kId) {
-        var ks = analytics.kachelStats[kId];
-        var k = ks.kachel;
-        var accPct = ks.attempts > 0 ? Math.round((ks.correctAttempts / ks.attempts) * 100) : null;
-        var badgeCls = getAccClass(accPct);
-        var badgeText = accPct != null ? accPct + "% sicher" : "Noch offen";
-        var coverPct = ks.total > 0 ? Math.round((ks.attempted / ks.total) * 100) : 0;
-        var isOvOpen = !!state.openOverviewKacheln[k.id];
-
-        html +=
-          '<div class="ps14-stat-card blk-' + esc(k.block) + (isOvOpen ? " is-open" : " is-collapsed") + '">' +
-            '<button type="button" class="ps14-stat-toggle" data-act="toggle-ov-kachel" data-kachel="' + esc(k.id) + '" aria-expanded="' + (isOvOpen ? "true" : "false") + '">' +
-              '<div class="ps14-stat-top">' +
-                '<div class="ps14-stat-head-left">' +
-                  '<div class="ps14-stat-title">K' + k.num + ' · ' + esc(k.title) + '</div>' +
-                  (k.nachweisNote ? '<div class="ps14-stat-nachweis">' + esc(k.nachweisNote) + '</div>' : '') +
-                  '<div class="ps14-stat-meta">' + ks.attempted + ' / ' + ks.total + ' Aussagen geübt · ' + ks.attempts + ' Versuche' +
-                    (ks.openErrors > 0 ? ' · <strong style="color:#be123c">' + ks.openErrors + ' offen</strong>' : '') +
-                  '</div>' +
-                '</div>' +
-                '<div class="ps14-stat-head-right">' +
-                  '<span class="ps14-badge ' + badgeCls + '">' + esc(badgeText) + '</span>' +
-                  '<span class="ps14-chevron" aria-hidden="true">' + (isOvOpen ? "▲" : "▼") + '</span>' +
-                '</div>' +
-              '</div>' +
-              '<div class="ps14-bar-track"><div class="ps14-bar-fill ' + (accPct != null ? badgeCls : "is-pri") + '" style="width:' + coverPct + '%"></div></div>' +
-            '</button>';
-
-        if (isOvOpen) {
-          html += '<div class="ps14-field-rows">';
-          k.fields.forEach(function (f) {
-            var fs = analytics.fieldStats[f.id];
-            var fPct = fs.attempts > 0 ? Math.round((fs.correctAttempts / fs.attempts) * 100) : null;
-            var statusPart = "";
-            if (fs.openErrors > 0) {
-              statusPart = '<span class="ps14-field-row-err">' + fs.openErrors + ' offen</span>';
-            } else if (fPct != null) {
-              statusPart = '<span class="ps14-field-row-ok">' + fPct + '%</span>';
-            } else {
-              statusPart = '<span>—</span>';
-            }
-            html +=
-              '<div class="ps14-field-row">' +
-                '<span class="ps14-field-row-name">' + esc(f.shortLabel) + '</span>' +
-                '<span class="ps14-field-row-nums">' +
-                  '<span>' + fs.attempted + '/' + fs.total + '</span>' +
-                  statusPart +
-                '</span>' +
-              '</div>';
-          });
-          html += '</div>';
-        }
-
-        html += '</div>';
+    if (isWeakSort) {
+      html += '<div class="ps14-acc-group">';
+      analytics.kachelnByWeakness.forEach(function (k) {
+        html += renderOverviewKachelRow(k, analytics);
       });
+      html += '</div>';
+    } else {
+      catalog.blocks.forEach(function (blk) {
+        html +=
+          '<div class="ps14-block-section">' +
+            '<div class="ps14-block-label blk-' + esc(blk.id) + '">' +
+              '<span>' + esc(blk.code + " · " + blk.title) + '</span>' +
+            '</div>' +
+            '<div class="ps14-acc-group">';
+        blk.kachelIds.forEach(function (kId) {
+          var k = catalog.kachelMap[kId];
+          if (k) html += renderOverviewKachelRow(k, analytics);
+        });
+        html += '</div></div>';
+      });
+    }
 
-      html += '</div></div>';
-    });
+    // 5. Ruhige Fusszeile für Reset
+    var resetHtml = state.confirmReset
+      ? '<span class="ps14-reset-confirm">' +
+          '<span class="ps14-reset-warn">Gesamten Lernstand löschen?</span>' +
+          '<button type="button" class="ps14-btn ps14-btn-warn ps14-btn-sm" data-act="confirm-reset">Wirklich zurücksetzen</button>' +
+          '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="cancel-reset">Abbrechen</button>' +
+        '</span>'
+      : '<button type="button" class="ps14-link-btn" data-act="ask-reset" ' + (analytics.totalAttempts === 0 && doneCnt === 0 ? "disabled" : "") + '>Fortschritt zurücksetzen</button>';
 
+    html +=
+      '<div class="ps14-ov-footer">' +
+        '<span class="ps14-ov-footer-note">Klicke eine Kachel an, um die einzelnen Felder anzuzeigen.</span>' +
+        resetHtml +
+      '</div>';
+
+    html += '</div>';
     return html;
   }
 
@@ -1494,6 +1602,12 @@
       collapseAllKacheln();
     } else if (act === "toggle-ov-kachel") {
       toggleOverviewKachel(btn.getAttribute("data-kachel"));
+    } else if (act === "ov-sort") {
+      var sortVal = btn.getAttribute("data-sort");
+      if (sortVal === "schema" || sortVal === "weakest") {
+        state.ovSort = sortVal;
+        render();
+      }
     } else if (act === "expand-all-ov-kacheln") {
       expandAllOverviewKacheln();
     } else if (act === "collapse-all-ov-kacheln") {

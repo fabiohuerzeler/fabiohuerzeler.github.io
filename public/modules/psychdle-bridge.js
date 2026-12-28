@@ -943,7 +943,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=33';
+    themeLink.href = '/modules/zhaw-theme.css?v=35';
     themeLink.onload = function () {
       themeCssLoaded = true;
     };
@@ -2225,6 +2225,15 @@
     var parent = anchorBtn.parentElement;
     if (!parent) return;
 
+    var hasDirectInput = Boolean(
+      parent.querySelector(
+        ':scope > input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"])'
+      )
+    );
+    if (hasDirectInput) {
+      parent.classList.add('zhaw-input-action-row');
+    }
+
     // If this action container already has a source button, mark anchor bound and avoid duplicates
     if (
       parent.querySelector(':scope > button[data-zhaw-role="source"]') ||
@@ -3022,6 +3031,9 @@
     var listCollapsedKeys = {}; // key -> boolean
     var rerenderMap = {}; // key -> fn
     var lastSectionsMap = {}; // key -> sections array (for overlap lookup)
+    var keepOpenSelectorMap = {}; // key -> CSS selector where mousedown keeps popover open
+    var popoverHintMap = {}; // key -> optional hint text shown inside popover
+    var pendingChangeCbMap = {}; // key -> callback(pendingOrNull)
 
     function escHtml(s) {
       return String(s == null ? '' : s)
@@ -3104,7 +3116,8 @@
               start: Math.max(0, Math.min(len, a.start)),
               end: Math.max(0, Math.min(len, a.end)),
               color: a.color || 'yellow',
-              comment: a.comment || ''
+              comment: a.comment || '',
+              slots: Array.isArray(a.slots) ? a.slots : []
             };
           })
         : [];
@@ -3181,9 +3194,12 @@
         } else if (sHits.length) {
           var s = sHits[0];
           var sKvtCls = s.cls ? ' zhaw-ann-kvt-' + escHtml(s.cls) : '';
+          var sTip = sHits.length > 1
+            ? sHits.map(function (x) { return x.tooltip || x.label; }).filter(Boolean).join(' | ')
+            : s.tooltip;
           out.push(
             '<mark class="zhaw-ann-mark zhaw-ann-sol zhaw-ann-sol-' + escHtml(s.status) + sKvtCls +
-            '" title="' + escHtml(s.tooltip) + '">' + chunk + '</mark>'
+            '" title="' + escHtml(sTip) + '">' + chunk + '</mark>'
           );
         } else {
           out.push(chunk);
@@ -3194,14 +3210,29 @@
           if (uList[ue].end === b) {
             var ann = uList[ue];
             var hasNote = Boolean(ann.comment && ann.comment.trim());
-            out.push(
-              '<button type="button" class="zhaw-ann-note-tag zhaw-ann-c-' + escHtml(ann.color) +
-              (hasNote ? ' has-note' : '') +
-              '" data-ann-ignore="1" data-zhaw-normalized="1" data-ann-edit="' + escHtml(ann.id) +
-              '" title="' + escHtml(hasNote ? ann.comment : 'Kommentar hinzufügen') + '">' +
-              '💬' + (hasNote ? ' ' + escHtml(truncateText(ann.comment, 34)) : '') +
-              '</button>'
-            );
+            var annSlots = Array.isArray(ann.slots) ? ann.slots : [];
+            if (annSlots.length > 0) {
+              for (var asl = 0; asl < annSlots.length; asl++) {
+                var stItem = annSlots[asl];
+                if (!stItem || !stItem.label) continue;
+                out.push(
+                  '<button type="button" class="zhaw-ann-slot-tag" data-ann-ignore="1" data-zhaw-normalized="1" data-ann-edit="' +
+                  escHtml(ann.id) + '" title="Zugewiesen zu: ' + escHtml(stItem.label) + ' (Klicken zum Bearbeiten)">' +
+                  escHtml(stItem.label) +
+                  '</button>'
+                );
+              }
+            }
+            if (hasNote || annSlots.length === 0) {
+              out.push(
+                '<button type="button" class="zhaw-ann-note-tag zhaw-ann-c-' + escHtml(ann.color) +
+                (hasNote ? ' has-note' : '') +
+                '" data-ann-ignore="1" data-zhaw-normalized="1" data-ann-edit="' + escHtml(ann.id) +
+                '" title="' + escHtml(hasNote ? ann.comment : 'Kommentar hinzufügen') + '">' +
+                '💬' + (hasNote ? ' ' + escHtml(truncateText(ann.comment, 34)) : '') +
+                '</button>'
+              );
+            }
           }
         }
 
@@ -3325,6 +3356,11 @@
       var listCollapsed = Boolean(listCollapsedKeys[key]);
 
       lastSectionsMap[key] = sections;
+      keepOpenSelectorMap[key] = opts.keepOpenSelector || '';
+      popoverHintMap[key] = opts.popoverHint || '';
+      if (typeof opts.onPendingChange === 'function') {
+        pendingChangeCbMap[key] = opts.onPendingChange;
+      }
 
       // Count overlaps when checked
       var overlapCount = 0;
@@ -3406,12 +3442,21 @@
                 ? '<span class="zhaw-ann-match-badge ok">✓ Lösung: ' + escHtml(matchedLabels.join(', ')) + '</span>'
                 : '<span class="zhaw-ann-match-badge neutral">Eigene Markierung</span>')
             : '';
+          var slotBadgesHtml = '';
+          if (Array.isArray(a.slots) && a.slots.length > 0) {
+            slotBadgesHtml = a.slots.map(function (stItem) {
+              return stItem && stItem.label
+                ? '<span class="zhaw-ann-slot-chip">' + escHtml(stItem.label) + '</span>'
+                : '';
+            }).join(' ');
+          }
           return (
             '<div class="zhaw-ann-note-row">' +
               '<span class="zhaw-ann-note-dot" style="background:' + colObj.dot + '"></span>' +
               '<div class="zhaw-ann-note-main">' +
                 '<div class="zhaw-ann-note-quote">«' + escHtml(truncateText(a.text, 90)) + '»' +
                   (secTitle ? ' <span class="zhaw-ann-note-sec">(' + escHtml(secTitle) + ')</span>' : '') +
+                  (slotBadgesHtml ? ' ' + slotBadgesHtml : '') +
                   ' ' + matchBadge +
                 '</div>' +
                 (a.comment ? '<div class="zhaw-ann-note-body">💬 ' + escHtml(a.comment) + '</div>' : '') +
@@ -3439,7 +3484,7 @@
           '<div class="zhaw-ann-bar">' +
             '<div class="zhaw-ann-bar-left">' +
               '<div class="zhaw-ann-swatches">' + colorBtns + '</div>' +
-              '<span class="zhaw-ann-hint">Text markieren zum Hervorheben &amp; Kommentieren</span>' +
+              '<span class="zhaw-ann-hint">' + escHtml(opts.hintText || 'Text markieren zum Hervorheben & Kommentieren') + '</span>' +
             '</div>' +
             '<div class="zhaw-ann-bar-right">' +
               layerHtml +
@@ -3461,11 +3506,23 @@
     var popEl = null;
     var popState = null;
 
+    function notifyPending(prevState, nextState) {
+      var target = nextState || prevState;
+      if (!target) return;
+      var k = stateKey(target.modId, target.caseId);
+      var cb = pendingChangeCbMap[k];
+      if (typeof cb === 'function') {
+        try { cb(nextState ? Object.assign({}, nextState) : null); } catch (e) {}
+      }
+    }
+
     function closePopover() {
+      var prev = popState;
       if (popEl) {
         popEl.style.display = 'none';
       }
       popState = null;
+      if (prev) notifyPending(prev, null);
     }
 
     function ensurePopover() {
@@ -3479,6 +3536,13 @@
       document.addEventListener('mousedown', function (e) {
         if (!popEl || popEl.style.display === 'none') return;
         if (popEl.contains(e.target)) return;
+        if (popState) {
+          var k = stateKey(popState.modId, popState.caseId);
+          var keepSel = keepOpenSelectorMap[k];
+          if (keepSel && e.target && e.target.closest && e.target.closest(keepSel)) {
+            return;
+          }
+        }
         closePopover();
       }, true);
 
@@ -3528,12 +3592,16 @@
         );
       }).join('');
 
+      var popKey = stateKey(cfg.modId, cfg.caseId);
+      var popHint = popoverHintMap[popKey] || '';
+
       pop.innerHTML =
         '<div class="zhaw-ann-pop-head">' +
           '<span class="zhaw-ann-pop-title">' + (cfg.editId ? 'Markierung bearbeiten' : 'Stelle markieren &amp; kommentieren') + '</span>' +
           '<div class="zhaw-ann-swatches">' + swatches + '</div>' +
         '</div>' +
         '<div class="zhaw-ann-pop-quote">«' + escHtml(truncateText(cfg.text, 100)) + '»</div>' +
+        (popHint ? '<div class="zhaw-ann-pop-assign-hint">' + escHtml(popHint) + '</div>' : '') +
         '<textarea class="zhaw-ann-pop-input" rows="2" placeholder="Kommentar oder Begründung dazuschreiben (optional)...">' +
           escHtml(cfg.comment || '') +
         '</textarea>' +
@@ -3548,6 +3616,7 @@
         '</div>';
 
       positionPopover(cfg.rect);
+      notifyPending(null, cfg);
 
       var ta = pop.querySelector('.zhaw-ann-pop-input');
       if (ta) {
@@ -3628,6 +3697,106 @@
       } catch (e) {}
       closePopover();
       if (typeof rerenderMap[key] === 'function') rerenderMap[key]();
+    }
+
+    function getPending() {
+      if (!popState || !popEl || popEl.style.display === 'none') return null;
+      var ta = popEl.querySelector('.zhaw-ann-pop-input');
+      return Object.assign({}, popState, {
+        comment: ta ? ta.value.trim() : (popState.comment || '')
+      });
+    }
+
+    function assignPendingToSlot(slotKey, slotLabel, opts) {
+      var cur = getPending();
+      if (!cur) return null;
+      var list = getAnns(cur.modId, cur.caseId).slice();
+      var color = cur.color || activeColor;
+      var saved = null;
+
+      if (cur.editId) {
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === cur.editId) {
+            var slots = Array.isArray(list[i].slots) ? list[i].slots.slice() : [];
+            if (!slots.some(function (s) { return s && s.key === slotKey; })) {
+              slots.push({ key: slotKey, label: slotLabel });
+            }
+            saved = Object.assign({}, list[i], {
+              color: color,
+              comment: cur.comment,
+              slots: slots
+            });
+            list[i] = saved;
+            break;
+          }
+        }
+      }
+      if (!saved) {
+        // Check if an existing annotation covers the exact same range in the same section
+        for (var j = 0; j < list.length; j++) {
+          if (list[j].secIdx === cur.secIdx && list[j].start === cur.start && list[j].end === cur.end) {
+            var exSlots = Array.isArray(list[j].slots) ? list[j].slots.slice() : [];
+            if (!exSlots.some(function (s) { return s && s.key === slotKey; })) {
+              exSlots.push({ key: slotKey, label: slotLabel });
+            }
+            saved = Object.assign({}, list[j], {
+              color: color,
+              comment: cur.comment || list[j].comment || '',
+              slots: exSlots
+            });
+            list[j] = saved;
+            break;
+          }
+        }
+      }
+      if (!saved) {
+        saved = {
+          id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          secIdx: cur.secIdx,
+          start: cur.start,
+          end: cur.end,
+          text: cur.text,
+          color: color,
+          comment: cur.comment,
+          slots: [{ key: slotKey, label: slotLabel }]
+        };
+        list.push(saved);
+      }
+
+      setAnns(cur.modId, cur.caseId, list);
+      var key = stateKey(cur.modId, cur.caseId);
+      try {
+        var sel = window.getSelection();
+        if (sel) sel.removeAllRanges();
+      } catch (e) {}
+      closePopover();
+      if (!(opts && opts.skipRerender) && typeof rerenderMap[key] === 'function') {
+        rerenderMap[key]();
+      }
+      return saved;
+    }
+
+    function detachSlotFromAnn(modId, caseId, annId, slotKey, opts) {
+      var list = getAnns(modId, caseId).slice();
+      var next = [];
+      for (var i = 0; i < list.length; i++) {
+        var item = list[i];
+        if (item.id !== annId) {
+          next.push(item);
+          continue;
+        }
+        var remSlots = (Array.isArray(item.slots) ? item.slots : []).filter(function (s) {
+          return s && s.key !== slotKey;
+        });
+        if (remSlots.length > 0 || (item.comment && item.comment.trim())) {
+          next.push(Object.assign({}, item, { slots: remSlots }));
+        }
+      }
+      setAnns(modId, caseId, next);
+      var key = stateKey(modId, caseId);
+      if (!(opts && opts.skipRerender) && typeof rerenderMap[key] === 'function') {
+        rerenderMap[key]();
+      }
     }
 
     function isIgnoredNode(node, stopEl) {
@@ -3859,7 +4028,11 @@
       fromQuotes: fromQuotes,
       buildSectionHtml: buildSectionHtml,
       getAnns: getAnns,
-      setAnns: setAnns
+      setAnns: setAnns,
+      getPending: getPending,
+      assignPendingToSlot: assignPendingToSlot,
+      detachSlotFromAnn: detachSlotFromAnn,
+      closePopover: closePopover
     };
   })();
 

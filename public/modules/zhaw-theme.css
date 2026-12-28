@@ -995,6 +995,33 @@ button.bg-slate-900:hover:not(:disabled) {
   gap: 8px !important;
 }
 
+/* Input + action button rows (all 6 modules): never squeeze text inputs beside Prüfen / Originalquellen */
+.zhaw-input-action-row,
+.ft-input-row,
+.row:has(> input[type="text"]),
+.row:has(> input[type="search"]),
+.flex-row:has(> input[type="text"]),
+.flex-row:has(> input[type="search"]),
+.flex:has(> input[type="text"]),
+.flex:has(> input[type="search"]) {
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.zhaw-input-action-row > input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.ft-input-row > input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
+  flex: 1 1 240px !important;
+  min-width: min(240px, 100%) !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+}
+
+.zhaw-input-action-row > .zhaw-next-pair,
+.ft-input-row > .zhaw-next-pair {
+  margin-left: auto !important;
+}
+
 .zhaw-mm-source-row,
 .zhaw-game-source-bar {
   display: flex !important;
@@ -1368,6 +1395,64 @@ nav[data-zhaw-hoisted-subtabs="1"],
     max-width: 100% !important;
   }
 
+  /* Mobile: stack full-width input above action buttons so inputs are NEVER squished */
+  .zhaw-input-action-row,
+  .ft-input-row,
+  .row:has(> input[type="text"]),
+  .row:has(> input[type="search"]),
+  .flex-row:has(> input[type="text"]),
+  .flex-row:has(> input[type="search"]),
+  .flex:has(> input[type="text"]),
+  .flex:has(> input[type="search"]) {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .zhaw-input-action-row > input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .ft-input-row > input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .row > input[type="text"],
+  .row > input[type="search"],
+  .flex-row > input[type="text"],
+  .flex-row > input[type="search"],
+  .flex > input[type="text"],
+  .flex > input[type="search"] {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    min-height: 46px !important;
+    padding: 10px 14px !important;
+    font-size: 16px !important;
+    line-height: 1.35 !important;
+    box-sizing: border-box !important;
+  }
+
+  .zhaw-input-action-row > .zhaw-next-pair,
+  .ft-input-row > .zhaw-next-pair,
+  .row:has(> input[type="text"]) > .zhaw-next-pair,
+  .flex:has(> input[type="text"]) > .zhaw-next-pair,
+  .flex-row:has(> input[type="text"]) > .zhaw-next-pair {
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-left: 0 !important;
+  }
+
+  .zhaw-input-action-row > .zhaw-next-pair > button,
+  .ft-input-row > .zhaw-next-pair > button {
+    max-width: 100% !important;
+  }
+
+  textarea:not(.zhaw-ann-pop-input) {
+    font-size: 16px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
   table {
     display: block !important;
     width: 100% !important;
@@ -1649,6 +1734,53 @@ button.zhaw-ann-note-tag.zhaw-ann-c-yellow { background: #fef9c3 !important; bor
 button.zhaw-ann-note-tag.zhaw-ann-c-blue   { background: #e0f2fe !important; border-color: #0284c7 !important; color: #0c4a6e !important; }
 button.zhaw-ann-note-tag.zhaw-ann-c-green  { background: #dcfce7 !important; border-color: #16a34a !important; color: #14532d !important; }
 button.zhaw-ann-note-tag.zhaw-ann-c-pink   { background: #fce7f3 !important; border-color: #db2777 !important; color: #831843 !important; }
+
+/* Inline assigned Kachel/Slot tag on highlighted case text */
+button.zhaw-ann-slot-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  vertical-align: middle;
+  margin: 0 3px 0 2px !important;
+  padding: 1px 7px !important;
+  min-height: 20px !important;
+  border-radius: 5px !important;
+  border: 1px solid #93c5fd !important;
+  background: #ebf4fb !important;
+  color: #005a9c !important;
+  font-size: 0.69rem !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  cursor: pointer;
+  user-select: none;
+}
+
+button.zhaw-ann-slot-tag:hover {
+  background: #dbeafe !important;
+  border-color: #005a9c !important;
+}
+
+.zhaw-ann-slot-chip {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #ebf4fb;
+  border: 1px solid #bfdbfe;
+  color: #005a9c;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.zhaw-ann-pop-assign-hint {
+  margin: 4px 0 6px 0;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #ebf4fb;
+  border: 1px solid #bfdbfe;
+  color: #004377;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
 
 /* Inline official solution label badge */
 .zhaw-ann-sol-tag {
@@ -2222,8 +2354,9 @@ button.zhaw-cloze-bulb:hover {
     line-height: 2.15;
   }
   input.zhaw-cloze-inp {
-    font-size: 0.86rem !important;
-    min-width: 72px !important;
+    font-size: 0.94rem !important;
+    min-width: 92px !important;
+    min-height: 34px !important;
     max-width: calc(100% - 28px) !important;
   }
   .zhaw-cloze-extra-item {

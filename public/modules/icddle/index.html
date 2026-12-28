@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=35" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=37" data-module="icddle"></script>
   <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=13" />
   <script src="/modules/kp1-lernziele/catalog.js?v=1"></script>
   <script src="/modules/kp1-lernziele/questions-block1.js?v=5"></script>
@@ -2464,7 +2464,7 @@
       <div class="mb2">${lbdg(d.level)} <span class="tx-xs mut" style="margin-left:6px;">Welche ICD-10 Diagnose entspricht diesen Kernkriterien / diesem Erscheinungsbild?</span></div>
       <blockquote class="bq mb3" style="border-left-color:#005A9C;">${d.revPrompt}</blockquote>
       <div class="mb3">${c.tip?`<span class="bdg" style="background:${g.bg};color:${g.color};border-color:${g.bd};">Tipp: Block ${d.block} · ${g.name} (${g.code})</span>`:`<button id="ck-tp" class="btn btn-sm">💡 Störungsgruppe anzeigen</button>`}</div>
-      <div class="row" style="flex-wrap:nowrap;">
+      <div class="row zhaw-input-action-row">
         <input id="ck-in" type="text" value="${c.inp.replace(/"/g,"&quot;")}" ${c.done?"disabled":""} placeholder="ICD-10 Code ODER Diagnosename eintippen (z. B. F32.1, Hypomanie, PTBS)..." />
         ${!c.done?`<button id="ck-go" class="btn btn-p" style="white-space:nowrap;">✓ Prüfen</button>`:""}
       </div>
@@ -3221,7 +3221,7 @@
       <div class="pbar mb3"><div class="pfill" style="width:${Math.round(f.i/tot*100)}%"></div></div>
       <blockquote class="bq mb3" style="border-left-color:#0D9488;">${d.quote}</blockquote>
       <div class="mb3">${f.tip?`<span class="bdg" style="background:${g.bg};color:${g.color};border-color:${g.bd};">Tipp: Block ${d.block} · ${g.name} (${g.code})</span>`:`<button id="ftip" class="btn btn-sm">💡 Störungsgruppe anzeigen</button>`}</div>
-      <div class="row" style="flex-wrap:nowrap;">
+      <div class="row zhaw-input-action-row">
         <input id="fin" type="text" value="${f.inp.replace(/"/g,"&quot;")}" ${f.done?"disabled":""} placeholder="ICD-10 Code ODER Name eintippen (z. B. F43.1, PTBS, Borderline)..." />
         ${!f.done?`<button id="fgo" class="btn btn-p" style="white-space:nowrap;">✓ Prüfen</button>`:""}
       </div>
