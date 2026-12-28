@@ -794,7 +794,7 @@ export const MODULE_EXAM_CURRICULA: Record<ModuleId, ModuleExamCurriculum> = {
     moduleTitle: 'KVTdle',
     courseCode: 'PS1-4 · Kognitiv-verhaltensorientierte Ansätze (Ukaegbu Okere · ZHAW IAP)',
     curriculumSource:
-      'Offizielles ZHAW IAP PS1-4 Prüfungsbeispiel (Kanfer et al. 2012; Reinecker 2015) · 10 Fallkonzeptions-Kacheln, 34 Zuordnungsfelder, 236 Lernziele-Fall-Aussagen & 36 Kernkonzepte',
+      'Offizielles ZHAW IAP PS1-4 Prüfungsbeispiel (Kanfer et al. 2012; Reinecker 2015) · 10 Fallkonzeptions-Kacheln, 35 Zuordnungsfelder (44 Nachweis-Elemente), 240 Lernziele-Fall-Aussagen & 36 Kernkonzepte',
     examRelevanceSummary:
       'Ausgerichtet an der offiziellen PS1-4 Fallkonzeptions-Prüfung nach Ukaegbu Okere (ZHAW IAP): Situative Verhaltensanalyse (S, R, C-Matrix, O-Schemata inkl. Grundbedürfnis), kontextuelle Analyse (Personen-, Umweltfaktoren, 4 Grundbedürfnis-Verletzungen, aktueller Auslöser) sowie Therapieplanung (Ressourcen, 1.–3. Welle inkl. Behandlungsziel) und Beziehungsgestaltung (motivorientiert & Rolle nach Veränderungsmotivation).',
     promptGuardrailNote:

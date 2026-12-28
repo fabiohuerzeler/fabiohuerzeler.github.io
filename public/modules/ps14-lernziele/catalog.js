@@ -1,7 +1,8 @@
 /* ============================================================================
- * PS1-4 KVTdle Lernziele — Katalog aller 10 Fallkonzeptions-Kacheln & 34 Felder
- * Exakt nach dem ZHAW IAP Prüfungsschema (Ukaegbu Okere / Kanfer et al. / Reinecker)
- * Schweizer Hochdeutsch (konsequent «ss», kein «ß»).
+ * PS1-4 KVTdle Lernziele — Katalog aller 10 Fallkonzeptions-Kacheln & 35 Felder
+ * Deckt alle 42 Pflicht-Slots + Bedürfnis (O) + Behandlungsziel (= 44 Elemente)
+ * aus dem ZHAW IAP Prüfungsschema (Ukaegbu Okere / Kanfer et al. / Reinecker) ab.
+ * Schweizer Hochdeutsch (konsequent «ss»).
  * ============================================================================ */
 (function () {
   var BLOCKS = [
@@ -41,6 +42,7 @@
       block: "situativ",
       title: "Vorausgehende Bedingungen (S)",
       shortTitle: "Vorausgehende Bed. (S)",
+      nachweisNote: "4 Slots im Nachweis (2× Int · 2× Ext)",
       hint: "In welcher Situation (S) tritt das Problemverhalten unmittelbar auf? Abgrenzung: Internal = nur subjektiv innen erlebbar (Grübeln, innere Unruhe, Körperwahrnehmung, gescheiterte Ablenkung, steigender Drang vor R) vs. External = objektiv von aussen beobachtbar (Ort, Tageszeit, Alleinsein, Personen, verfügbare Objekte, vorangehender Konflikt).",
       fields: [
         {
@@ -65,6 +67,7 @@
       block: "situativ",
       title: "Problemverhalten (R)",
       shortTitle: "Problemverhalten (R)",
+      nachweisNote: "4 Slots im Nachweis",
       hint: "Beschreibe die abhängige Reaktion (R) in der akuten Problemsituation auf den vier Ebenen: Kognitionen (Gedanken), Emotionen (Gefühle), Physiologie (Körper/Dissoziation) und Motorik (beobachtbare Handlung/Unterlassen).",
       fields: [
         {
@@ -103,6 +106,7 @@
       block: "situativ",
       title: "Nachfolgende Bedingungen (C)",
       shortTitle: "Nachfolgende Bed. (C)",
+      nachweisNote: "8 Slots im Nachweis (2×4 Matrix)",
       hint: "Welche kurzfristigen (unmittelbare Funktionalität) und langfristigen Konsequenzen folgen AUF das Problemverhalten? Trenne strikt intern (in der Person) vs. extern (im Umfeld) sowie positiv (erleichternd/gewinnbringend) vs. negativ (belastend/schädigend).",
       isMatrix: true,
       fields: [
@@ -170,6 +174,7 @@
       block: "situativ",
       title: "Relevante Schemata (O)",
       shortTitle: "Relevante Schemata (O)",
+      nachweisNote: "6 Slots + Bedürfnis im Nachweis (3× GA · 3× BS)",
       hint: "Welche überdauernden Grundannahmen über sich/andere (O), habituellen Bewältigungsstrategien UND das jeweils dahinterstehende Grundbedürfnis (Bindung, Selbstwert, Kontrolle/Orientierung, Autonomie) steuern das Problemverhalten?",
       fields: [
         {
@@ -201,6 +206,7 @@
       block: "kontext",
       title: "Personenfaktoren",
       shortTitle: "Personenfaktoren",
+      nachweisNote: "2 Slots im Nachweis",
       hint: "Welche prädisponierenden personalen Belastungsfaktoren (biologisch/hereditär/Temperament ODER psychisch/entwicklungsbezogen) erhöhten langfristig die Vulnerabilität?",
       fields: [
         {
@@ -225,6 +231,7 @@
       block: "kontext",
       title: "Umweltfaktoren",
       shortTitle: "Umweltfaktoren",
+      nachweisNote: "2 Slots im Nachweis",
       hint: "Welche prädisponierenden familiären/institutionellen oder sozialen/Peer-Belastungsfaktoren in der Lerngeschichte begünstigten die Störungsentstehung?",
       fields: [
         {
@@ -249,6 +256,7 @@
       block: "kontext",
       title: "Grundbedürfnisse (Verletzung)",
       shortTitle: "Grundbedürfnisse",
+      nachweisNote: "4 Slots im Nachweis",
       hint: "Welches der 4 psychischen Grundbedürfnisse (Bindung, Selbstwert, Kontrolle/Orientierung, Autonomie nach Grawe/Epstein/Deci & Ryan) wird hier zentral verletzt oder frustriert?",
       fields: [
         {
@@ -287,14 +295,22 @@
       block: "kontext",
       title: "Auslösender Faktor",
       shortTitle: "Auslösender Faktor",
-      hint: "Welcher aktuelle Stressor, Umbruch oder welche Zuspitzung/Chronifizierung brachte das Fass zum Überlaufen und löste die akute Symptomatik bzw. Behandlungsanmeldung aus?",
+      nachweisNote: "2 Slots im Nachweis",
+      hint: "Was brachte das Fass aktuell zum Überlaufen? Trenne nach Folie 16: Akuter Stressor / kritisches Lebensereignis (z. B. Trennung, Rollenwechsel, Konflikteskalation, Heimdrohung) vs. Chronifizierung / Eskalationsschwelle (Zunahme Schweregrad, wiederholte Krisen, Wegfall letzter Strukturen).",
       fields: [
         {
-          id: "af",
+          id: "af_akut",
           kachelId: "k8",
-          label: "Aktueller Auslöser",
-          shortLabel: "Aktueller Auslöser",
-          rule: "Aktuelles Lebensereignis, akute Zuspitzung oder Chronifizierungsschwelle (Vulnerabilitäts-Stress-Modell), die den aktuellen Störungsausbruch, die Dekompensation oder Anmeldung auslöst – nicht ein einzelner Abend-Trigger (S-external) und nicht frühe Kindheitsfaktoren (K5/K6)."
+          label: "Auslösender Faktor · Akuter Stressor / Ereignis",
+          shortLabel: "Akuter Stressor / Ereignis",
+          rule: "Zeitnahes kritisches Lebensereignis, Rollenwechsel oder akuter äusserer Stressor (z. B. Pensionierung, Infarkt, Beförderung, Schulwechsel, drohende Platzierung), der die aktuelle Dekompensation auslöst – kein einzelner Alltagstrigger (S-external) und kein früher Kindheitsfaktor (K5/K6)."
+        },
+        {
+          id: "af_chron",
+          kachelId: "k8",
+          label: "Auslösender Faktor · Chronifizierung / Eskalation",
+          shortLabel: "Chronifizierung / Eskalation",
+          rule: "Schleichende Zuspitzung, Chronifizierung, Schweregradzunahme oder Wegfall letzter Schutzstrukturen bis zur akuten Krisen- oder Anmeldeschwelle (analog Folie 16: wiederholte Kriseninterventionen) – abzugrenzen von langfristigen Einzelfolgen in C."
         }
       ]
     },
@@ -304,6 +320,7 @@
       block: "therapie",
       title: "Ressourcen & Therapieplanung",
       shortTitle: "Ressourcen & Therapie",
+      nachweisNote: "8 Slots + Ziel im Nachweis (2 Res · 3×2 Wellen)",
       hint: "Welche personalen oder sozialen Ressourcen können genutzt werden, welcher Welle (1. Verhalten, 2. Kognitiv, 3. Achtsamkeit/ACT/DBT/Schema) entspricht eine Intervention – und welches konkrete Behandlungsziel (Ziel) wird verfolgt?",
       fields: [
         {
@@ -356,6 +373,7 @@
       block: "therapie",
       title: "Beziehungsgestaltung",
       shortTitle: "Beziehungsgestaltung",
+      nachweisNote: "2 Slots im Nachweis",
       hint: "Was ist für eine schema-/motivorientierte Beziehungsgestaltung (Sachse: Wichtigkeit, Verlässlichkeit, Solidarität, Anerkennung, Autonomie, Grenzen) zentral – und welche Therapeutenrolle passt zur aktuellen Veränderungsmotivation (TTMC)?",
       fields: [
         {
@@ -391,7 +409,7 @@
     });
   });
 
-  // Präzise Abgrenzungserklärung, warum ein FALSCH gewähltes Feld hier nicht greift
+  // Präzise Abgrenzungserklärung, warum ein unpassendes Feld hier nicht greift
   function explainWrongField(chosenId, correctId) {
     var chosen = FIELD_MAP[chosenId];
     var correct = FIELD_MAP[correctId];
@@ -404,14 +422,139 @@
     );
   }
 
+  // Klinische Nähe-Heuristik für Fallback-Fit-Werte, falls eine Aussage kein explizites ranking[] für ein Trap-Feld hat
+  var CLOSE_PAIRS = {
+    "gb_aut|uf_fam": 60, "gb_bin|uf_fam": 60, "gb_kon|uf_fam": 60, "gb_sw|uf_fam": 55,
+    "gb_sw|uf_soz": 60, "gb_bin|uf_soz": 55, "gb_aut|o_bs": 55, "gb_aut|o_ga": 45,
+    "gb_sw|o_ga": 50, "gb_bin|o_ga": 45, "gb_kon|pf_psy": 50, "gb_sw|pf_psy": 50,
+    "o_ga|r_kog": 55, "o_bs|r_mot": 55, "o_bed|o_bs": 60, "o_bed|gb_bin": 55,
+    "o_bed|gb_sw": 55, "o_bed|gb_kon": 55, "o_bed|gb_aut": 55, "o_bed|c_ki_p": 45,
+    "s_int|r_kog": 45, "s_int|r_emo": 45, "s_int|r_phy": 45, "s_int|s_ext": 25,
+    "r_emo|c_ki_n": 40, "r_phy|pf_bio": 30, "c_le_n|af_chron": 60, "c_le_n|af_akut": 45,
+    "af_akut|af_chron": 55, "af_akut|uf_soz": 40, "af_akut|uf_fam": 40, "af_chron|c_li_n": 55,
+    "pf_psy|o_ga": 45, "pf_psy|o_bs": 45, "pf_bio|uf_fam": 35,
+    "w1|w2": 45, "w2|w3": 45, "w1|w3": 35, "w1|ther_ziel": 50, "w2|ther_ziel": 50, "w3|ther_ziel": 50,
+    "res_p|res_s": 35, "res_p|w2": 40, "res_s|w2": 40, "bez_m|bez_r": 50, "bez_r|w2": 35, "bez_r|w3": 35
+  };
+
+  function pairScore(a, b) {
+    if (a === b) return 100;
+    var k1 = a + "|" + b;
+    var k2 = b + "|" + a;
+    if (CLOSE_PAIRS[k1] != null) return CLOSE_PAIRS[k1];
+    if (CLOSE_PAIRS[k2] != null) return CLOSE_PAIRS[k2];
+    var fa = FIELD_MAP[a];
+    var fb = FIELD_MAP[b];
+    if (fa && fb) {
+      if (fa.kachelId === fb.kachelId) return 40;
+      var ka = KACHEL_MAP[fa.kachelId];
+      var kb = KACHEL_MAP[fb.kachelId];
+      if (ka && kb && ka.block === kb.block) return 25;
+    }
+    return 15;
+  }
+
+  function defaultProForTrap(trapId, correctId) {
+    var tf = FIELD_MAP[trapId];
+    var cf = FIELD_MAP[correctId];
+    if (!tf || !cf) return "Berührt einen angrenzenden Aspekt des Fallbeispiels.";
+    if (tf.kachelId === cf.kachelId) {
+      return "Liegt in derselben Kachel (K" + KACHEL_MAP[tf.kachelId].num + ") und grenzt inhaltlich unmittelbar an die Primärlösung an.";
+    }
+    var tk = KACHEL_MAP[tf.kachelId];
+    var ck = KACHEL_MAP[cf.kachelId];
+    if (tk && ck && tk.block === ck.block) {
+      return "Gehört zum selben Analyseblock (" + BLOCK_MAP[tk.block].code + ") und lässt sich im Fallzusammenhang mitdenken.";
+    }
+    return "Einzelne Stichworte im Fallkontext oder in der Aussage streifen diesen Bereich am Rande.";
+  }
+
+  // Erstellt die vollständige, sortierte Passungs-Rangliste (100% Fit + Alternativen mit Dafür/Dagegen)
+  function buildFitRanking(stmt, chosenId) {
+    var list = [];
+    var seen = {};
+
+    // Rang 1: Immer der 100%-Fit
+    list.push({
+      fieldId: stmt.fieldId,
+      pct: 100,
+      isPrimary: true,
+      isChosen: chosenId === stmt.fieldId,
+      pro: stmt.whyRight,
+      con: null
+    });
+    seen[stmt.fieldId] = true;
+
+    // Explizite Ranking-Einträge bevorzugen (mit spezifischem pct, pro, con)
+    if (Array.isArray(stmt.ranking) && stmt.ranking.length) {
+      stmt.ranking.forEach(function (r) {
+        if (!r || !r.fieldId || seen[r.fieldId] || !FIELD_MAP[r.fieldId]) return;
+        seen[r.fieldId] = true;
+        list.push({
+          fieldId: r.fieldId,
+          pct: Math.max(5, Math.min(85, Number(r.pct) || pairScore(stmt.fieldId, r.fieldId))),
+          isPrimary: false,
+          isChosen: chosenId === r.fieldId,
+          pro: r.pro || defaultProForTrap(r.fieldId, stmt.fieldId),
+          con: r.con || (stmt.traps && stmt.traps[r.fieldId]) || explainWrongField(r.fieldId, stmt.fieldId)
+        });
+      });
+    }
+
+    // Weitere hinterlegte Traps ergänzen, sofern noch nicht im Ranking
+    if (stmt.traps && typeof stmt.traps === "object") {
+      Object.keys(stmt.traps).forEach(function (tid) {
+        if (seen[tid] || !FIELD_MAP[tid]) return;
+        seen[tid] = true;
+        list.push({
+          fieldId: tid,
+          pct: pairScore(stmt.fieldId, tid),
+          isPrimary: false,
+          isChosen: chosenId === tid,
+          pro: defaultProForTrap(tid, stmt.fieldId),
+          con: stmt.traps[tid]
+        });
+      });
+    }
+
+    // Falls der Nutzer ein ganz anderes Feld gewählt hat, ebenfalls klar einordnen
+    if (chosenId && !seen[chosenId] && FIELD_MAP[chosenId]) {
+      seen[chosenId] = true;
+      var lowPct = Math.min(20, pairScore(stmt.fieldId, chosenId));
+      list.push({
+        fieldId: chosenId,
+        pct: lowPct,
+        isPrimary: false,
+        isChosen: true,
+        pro: lowPct >= 15
+          ? "Liegt im selben übergeordneten Analysebereich, bildet aber nicht das Kernelement dieser Aussage."
+          : "Kaum direkter Anknüpfungspunkt in dieser Aussage – gehört zu einer anderen Ebene des Fallmodells.",
+        con: explainWrongField(chosenId, stmt.fieldId)
+      });
+    }
+
+    // Absteigend nach Fit-% sortieren (100% immer ganz oben)
+    list.sort(function (a, b) {
+      if (a.isPrimary) return -1;
+      if (b.isPrimary) return 1;
+      if (b.pct !== a.pct) return b.pct - a.pct;
+      return a.isChosen ? -1 : b.isChosen ? 1 : 0;
+    });
+
+    return list;
+  }
+
   window.PS14_LZ_CATALOG = {
-    version: "1.0",
+    version: "2.0",
+    nachweisTotalElements: 44,
+    nachweisSlotCount: 42,
     blocks: BLOCKS,
     kacheln: KACHELN,
     fields: ALL_FIELDS,
     blockMap: BLOCK_MAP,
     kachelMap: KACHEL_MAP,
     fieldMap: FIELD_MAP,
-    explainWrongField: explainWrongField
+    explainWrongField: explainWrongField,
+    buildFitRanking: buildFitRanking
   };
 })();

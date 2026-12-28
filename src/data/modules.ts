@@ -168,7 +168,7 @@ export const MODULES: ModuleConfig[] = [
     courseCode: 'PS1-4 · ZHAW',
     subtitle: 'KVT-Fallkonzeption & Nachweis',
     description:
-      '10-Kachel-Board, 36 Kern-Definitionen, Sortier- & Matrix-Training, Abgrenzungs-Duelle, 6 Fall-Nachweise, 30er-Prüfung und 236 Lernziele-Fall-Aussagen.',
+      '10-Kachel-Board, 36 Kern-Definitionen, Sortier- & Matrix-Training, Abgrenzungs-Duelle, 6 Fall-Nachweise, 30er-Prüfung und 240 Lernziele-Fall-Aussagen.',
     accentColor: '#047857',
     accentSoft: '#ECFDF5',
     totalItems: 36,
@@ -176,7 +176,7 @@ export const MODULES: ModuleConfig[] = [
     totalCases: 6,
     caseLabel: 'Fall-Nachweise',
     modesCount: 6,
-    highlights: ['10-Kachel-Board', '236 Fall-Aussagen · Lernziele', '6 Fall-Nachweise'],
+    highlights: ['10-Kachel-Board', '240 Fall-Aussagen · Lernziele', '6 Fall-Nachweise'],
     modes: [
       {
         id: 'board',
@@ -226,7 +226,7 @@ export const MODULES: ModuleConfig[] = [
         emoji: '🎯',
         label: 'Lernziele',
         description:
-          '236 eigenständige Fall-Aussagen (ohne Überschneidung mit dem Fall-Nachweis-Labor) zufällig den 10 Nachweis-Kacheln und 34 Feldern zuordnen – mit Erklärungen, Schwächenanalyse und gesammelter Fehler-Wiederholung.',
+          '240 eigenständige Fall-Aussagen (ohne Überschneidung mit dem Fall-Nachweis-Labor) zufällig den 10 Nachweis-Kacheln und 35 Feldern (alle 44 Nachweis-Elemente) zuordnen – mit Passungs-Rangliste (100%-Fit & Dafür/Dagegen), Schwächenanalyse und Fehler-Wiederholung.',
         category: 'lernen',
       },
     ],

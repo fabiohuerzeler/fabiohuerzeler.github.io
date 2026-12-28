@@ -20,6 +20,9 @@
     lastResult: null, // { isCorrect, chosenId, correctId, xpAwarded }
     showHint: false,
     openLeitfragen: {}, // { kachelId: true }
+    openKacheln: {}, // { kachelId: true } im Trainer (standardmässig eingeklappt)
+    keepAllOpen: false, // true nach «Alles ausklappen», bleibt über Aussagen erhalten
+    openOverviewKacheln: {}, // { kachelId: true } in der Übersicht
     sessionRight: 0,
     sessionWrong: 0,
     confirmReset: false,
@@ -45,15 +48,38 @@
     return map;
   }
 
+  function normalizeLegacyFieldId(id) {
+    return id === "af" ? "af_akut" : id;
+  }
+
   function loadProgress() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
+          var byStmt = parsed.byStmt && typeof parsed.byStmt === "object" ? parsed.byStmt : {};
+          Object.keys(byStmt).forEach(function (sid) {
+            if (byStmt[sid] && byStmt[sid].lastChosen === "af") {
+              byStmt[sid].lastChosen = "af_akut";
+            }
+          });
+          var rawConf = parsed.confusions && typeof parsed.confusions === "object" ? parsed.confusions : {};
+          var confusions = {};
+          Object.keys(rawConf).forEach(function (key) {
+            var cnt = rawConf[key];
+            if (!cnt || cnt <= 0) return;
+            var parts = key.split("::");
+            if (parts.length !== 2) return;
+            var a = normalizeLegacyFieldId(parts[0]);
+            var b = normalizeLegacyFieldId(parts[1]);
+            if (a === b) return;
+            var nk = a + "::" + b;
+            confusions[nk] = (confusions[nk] || 0) + cnt;
+          });
           return {
-            byStmt: parsed.byStmt && typeof parsed.byStmt === "object" ? parsed.byStmt : {},
-            confusions: parsed.confusions && typeof parsed.confusions === "object" ? parsed.confusions : {}
+            byStmt: byStmt,
+            confusions: confusions
           };
         }
       }
@@ -291,6 +317,9 @@
     state.checked = false;
     state.lastResult = null;
     state.showHint = false;
+    if (!state.keepAllOpen) {
+      state.openKacheln = {};
+    }
     state.sessionRight = 0;
     state.sessionWrong = 0;
     state.subview = "train";
@@ -313,12 +342,25 @@
   function submitChoice() {
     if (state.checked || !state.selectedFieldId) return;
     var stmt = getCurrentStmt();
-    if (!stmt) return;
+    var catalog = getCatalog();
+    if (!stmt || !catalog) return;
 
     var prog = loadProgress();
     var chosenId = state.selectedFieldId;
     var correctId = stmt.fieldId;
     var isCorrect = chosenId === correctId;
+    var ranking = typeof catalog.buildFitRanking === "function"
+      ? catalog.buildFitRanking(stmt, chosenId)
+      : [];
+    var chosenEntry = null;
+    for (var i = 0; i < ranking.length; i++) {
+      if (ranking[i].fieldId === chosenId) {
+        chosenEntry = ranking[i];
+        break;
+      }
+    }
+    var chosenPct = chosenEntry ? chosenEntry.pct : (isCorrect ? 100 : 0);
+    var isPartial = !isCorrect && chosenPct >= 45;
 
     var entry = prog.byStmt[stmt.id] || {
       attempts: 0,
@@ -340,6 +382,7 @@
       var confKey = correctId + "::" + chosenId;
       prog.confusions[confKey] = (prog.confusions[confKey] || 0) + 1;
     }
+    // Strenge 100%-Regel: Nur der 100%-Fit zählt als vollständig gelöst; Teil-Fits bleiben trainierbar
     entry.lastCorrect = isCorrect;
     entry.lastChosen = chosenId;
     entry.updatedAt = Date.now();
@@ -359,10 +402,18 @@
     state.checked = true;
     state.lastResult = {
       isCorrect: isCorrect,
+      isPartial: isPartial,
+      chosenPct: chosenPct,
       chosenId: chosenId,
       correctId: correctId,
-      xpAwarded: xpAwarded
+      xpAwarded: xpAwarded,
+      ranking: ranking
     };
+    // Kachel des 100%-Fits (und der eigenen Wahl) automatisch aufklappen, damit die Markierung sichtbar ist
+    var correctFieldObj = catalog.fieldMap[correctId];
+    var chosenFieldObj = catalog.fieldMap[chosenId];
+    if (correctFieldObj) state.openKacheln[correctFieldObj.kachelId] = true;
+    if (chosenFieldObj) state.openKacheln[chosenFieldObj.kachelId] = true;
     render();
 
     // Auf kleinen Bildschirmen sanft zur Aussage/Feedback zurückscrollen
@@ -381,6 +432,9 @@
     state.checked = false;
     state.lastResult = null;
     state.showHint = false;
+    if (!state.keepAllOpen) {
+      state.openKacheln = {};
+    }
     render();
 
     if (window.innerWidth <= 1020 && state.rootEl) {
@@ -393,6 +447,55 @@
 
   function toggleLeitfrage(kachelId) {
     state.openLeitfragen[kachelId] = !state.openLeitfragen[kachelId];
+    render();
+  }
+
+  function toggleKachel(kachelId) {
+    if (state.openKacheln[kachelId]) {
+      delete state.openKacheln[kachelId];
+      state.keepAllOpen = false;
+    } else {
+      state.openKacheln[kachelId] = true;
+    }
+    render();
+  }
+
+  function expandAllKacheln() {
+    var catalog = getCatalog();
+    if (!catalog) return;
+    catalog.kacheln.forEach(function (k) {
+      state.openKacheln[k.id] = true;
+    });
+    state.keepAllOpen = true;
+    render();
+  }
+
+  function collapseAllKacheln() {
+    state.openKacheln = {};
+    state.keepAllOpen = false;
+    render();
+  }
+
+  function toggleOverviewKachel(kachelId) {
+    if (state.openOverviewKacheln[kachelId]) {
+      delete state.openOverviewKacheln[kachelId];
+    } else {
+      state.openOverviewKacheln[kachelId] = true;
+    }
+    render();
+  }
+
+  function expandAllOverviewKacheln() {
+    var catalog = getCatalog();
+    if (!catalog) return;
+    catalog.kacheln.forEach(function (k) {
+      state.openOverviewKacheln[k.id] = true;
+    });
+    render();
+  }
+
+  function collapseAllOverviewKacheln() {
+    state.openOverviewKacheln = {};
     render();
   }
 
@@ -444,6 +547,12 @@
     return "is-bad";
   }
 
+  function getFitTierClass(pct, isPrimary) {
+    if (isPrimary || pct >= 100) return "is-ok";
+    if (pct >= 45) return "is-partial";
+    return "is-bad";
+  }
+
   function renderSubnav(openErrorsCount) {
     var isOv = state.subview === "overview";
     return (
@@ -466,6 +575,8 @@
     var solvedPct = analytics.totalStmts > 0
       ? Math.round((analytics.attemptedUnique / analytics.totalStmts) * 100)
       : 0;
+    var fieldCount = catalog.fields.length;
+    var totalElements = catalog.nachweisTotalElements || 44;
 
     var hardestTitle = "Noch keine Daten";
     var hardestSub = "Starte eine erste Runde, um Schwächen zu erkennen.";
@@ -488,18 +599,19 @@
       '<div class="ps14-hero">' +
         '<div class="ps14-hero-top">' +
           '<div>' +
-            '<div class="ps14-hero-kicker">PS1-4 KVT · ZHAW IAP Fallprüfungs-Schema (10 Kacheln)</div>' +
-            '<h2>Fall-Aussagen sicher den 10 Nachweis-Kacheln zuordnen</h2>' +
+            '<div class="ps14-hero-kicker">PS1-4 KVT · ZHAW IAP Fallprüfungs-Schema · 10 Kacheln · ' + fieldCount + ' Felder (' + totalElements + ' Nachweis-Elemente)</div>' +
+            '<h2>Fall-Aussagen treffsicher den 10 Nachweis-Kacheln zuordnen</h2>' +
             '<p class="ps14-hero-desc">' +
-              'Du erhältst jeweils eine zufällige klinische Aussage aus eigenständigen Fallvignetten (ohne Überschneidung mit dem Fall-Nachweis-Labor) und wählst das exakte Feld in den 10 Kacheln. ' +
-              'Einzelne Kacheln lassen sich bewusst nicht isoliert trainieren – alle falsch zugeordneten Aussagen kannst du jedoch gesammelt wiederholen.' +
+              'Die ' + fieldCount + ' eindeutigen Zuordnungsfelder decken sämtliche ' + totalElements + ' Prüfungs-Elemente aus dem Fall-Nachweis-Labor ab ' +
+              '(42 Pflicht-Slots inkl. doppelt vorkommender Nummernslots wie S-Int 1/2, GA 1–3 oder W1–W3 1/2 plus Bedürfnis in O und Behandlungsziel). ' +
+              'Nach jeder Wahl zeigt dir die <strong>Passungs-Rangliste</strong> den 100%-Fit sowie argumentierbare Alternativen mit Prozentwerten und Dafür/Dagegen-Abwägung – nur der 100%-Fit gilt als sicher gelöst.' +
             '</p>' +
           '</div>' +
         '</div>' +
         '<div class="ps14-cta-row">' +
           '<button type="button" class="ps14-btn ps14-btn-primary" data-act="start-random">🎯 Zufälliges Training starten (' + BATCH_SIZE + ' Aussagen)</button>' +
           '<button type="button" class="ps14-btn ps14-btn-warn" data-act="start-errors" ' + (analytics.openErrors === 0 ? "disabled" : "") + '>' +
-            '🔁 Alle falschen Aussagen wiederholen (' + analytics.openErrors + ')' +
+            '🔁 Alle offenen Fehler wiederholen (' + analytics.openErrors + ')' +
           '</button>' +
           resetHtml +
         '</div>' +
@@ -515,10 +627,10 @@
           '<div class="ps14-kpi-sub">' + solvedPct + '% des gesamten Pools geübt</div>' +
         '</div>' +
         '<div class="ps14-kpi">' +
-          '<div class="ps14-kpi-label">Trefferquote gesamt</div>' +
+          '<div class="ps14-kpi-label">100%-Fit-Quote</div>' +
           '<div class="ps14-kpi-val">' + (analytics.overallAcc != null ? analytics.overallAcc + "%" : "—") + '</div>' +
           '<div class="ps14-bar-track"><div class="ps14-bar-fill ' + getAccClass(analytics.overallAcc) + '" style="width:' + (analytics.overallAcc || 0) + '%"></div></div>' +
-          '<div class="ps14-kpi-sub">' + analytics.totalCorrectAttempts + ' von ' + analytics.totalAttempts + ' Zuordnungen richtig</div>' +
+          '<div class="ps14-kpi-sub">' + analytics.totalCorrectAttempts + ' von ' + analytics.totalAttempts + ' Zuordnungen 100% passend</div>' +
         '</div>' +
         '<div class="ps14-kpi">' +
           '<div class="ps14-kpi-label">Offene Fehler</div>' +
@@ -537,7 +649,7 @@
       html +=
         '<div class="ps14-confusions">' +
           '<div class="ps14-sec-head">' +
-            '<h3>Häufigste Verwechslungen (Soll → fälschlich gewählt)</h3>' +
+            '<h3>Häufigste Verwechslungen (100%-Fit → stattdessen gewählt)</h3>' +
             '<span class="ps14-badge is-bad">Typische Prüfungsfallen</span>' +
           '</div>' +
           '<div class="ps14-conf-list">';
@@ -550,6 +662,19 @@
       });
       html += '</div></div>';
     }
+
+    // Steuerleiste für die 10 Kachel-Statistikkarten (Ein-/Ausklappen)
+    var ovOpenCount = catalog.kacheln.filter(function (k) {
+      return !!state.openOverviewKacheln[k.id];
+    }).length;
+    html +=
+      '<div class="ps14-fold-bar">' +
+        '<span class="ps14-fold-title">10 Nachweis-Kacheln · Einzelfeld-Details (' + ovOpenCount + '/' + catalog.kacheln.length + ' ausgeklappt)</span>' +
+        '<div class="ps14-fold-actions">' +
+          '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="expand-all-ov-kacheln" ' + (ovOpenCount === catalog.kacheln.length ? "disabled" : "") + '>Alles ausklappen</button>' +
+          '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="collapse-all-ov-kacheln" ' + (ovOpenCount === 0 ? "disabled" : "") + '>Alles einklappen</button>' +
+        '</div>' +
+      '</div>';
 
     // 10-Kachel Statistik-Grid nach den 3 Blöcken
     catalog.blocks.forEach(function (blk) {
@@ -568,43 +693,53 @@
         var badgeCls = getAccClass(accPct);
         var badgeText = accPct != null ? accPct + "% sicher" : "Noch offen";
         var coverPct = ks.total > 0 ? Math.round((ks.attempted / ks.total) * 100) : 0;
+        var isOvOpen = !!state.openOverviewKacheln[k.id];
 
         html +=
-          '<div class="ps14-stat-card blk-' + esc(k.block) + '">' +
-            '<div class="ps14-stat-top">' +
-              '<div>' +
-                '<div class="ps14-stat-title">K' + k.num + ' · ' + esc(k.title) + '</div>' +
-                '<div class="ps14-stat-meta">' + ks.attempted + ' / ' + ks.total + ' Aussagen geübt · ' + ks.attempts + ' Versuche' +
-                  (ks.openErrors > 0 ? ' · <strong style="color:#be123c">' + ks.openErrors + ' offen falsch</strong>' : '') +
+          '<div class="ps14-stat-card blk-' + esc(k.block) + (isOvOpen ? " is-open" : " is-collapsed") + '">' +
+            '<button type="button" class="ps14-stat-toggle" data-act="toggle-ov-kachel" data-kachel="' + esc(k.id) + '" aria-expanded="' + (isOvOpen ? "true" : "false") + '">' +
+              '<div class="ps14-stat-top">' +
+                '<div class="ps14-stat-head-left">' +
+                  '<div class="ps14-stat-title">K' + k.num + ' · ' + esc(k.title) + '</div>' +
+                  (k.nachweisNote ? '<div class="ps14-stat-nachweis">' + esc(k.nachweisNote) + '</div>' : '') +
+                  '<div class="ps14-stat-meta">' + ks.attempted + ' / ' + ks.total + ' Aussagen geübt · ' + ks.attempts + ' Versuche' +
+                    (ks.openErrors > 0 ? ' · <strong style="color:#be123c">' + ks.openErrors + ' offen</strong>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<div class="ps14-stat-head-right">' +
+                  '<span class="ps14-badge ' + badgeCls + '">' + esc(badgeText) + '</span>' +
+                  '<span class="ps14-chevron" aria-hidden="true">' + (isOvOpen ? "▲" : "▼") + '</span>' +
                 '</div>' +
               '</div>' +
-              '<span class="ps14-badge ' + badgeCls + '">' + esc(badgeText) + '</span>' +
-            '</div>' +
-            '<div class="ps14-bar-track"><div class="ps14-bar-fill ' + (accPct != null ? badgeCls : "is-pri") + '" style="width:' + coverPct + '%"></div></div>' +
-            '<div class="ps14-field-rows">';
+              '<div class="ps14-bar-track"><div class="ps14-bar-fill ' + (accPct != null ? badgeCls : "is-pri") + '" style="width:' + coverPct + '%"></div></div>' +
+            '</button>';
 
-        k.fields.forEach(function (f) {
-          var fs = analytics.fieldStats[f.id];
-          var fPct = fs.attempts > 0 ? Math.round((fs.correctAttempts / fs.attempts) * 100) : null;
-          var statusPart = "";
-          if (fs.openErrors > 0) {
-            statusPart = '<span class="ps14-field-row-err">' + fs.openErrors + ' falsch</span>';
-          } else if (fPct != null) {
-            statusPart = '<span class="ps14-field-row-ok">' + fPct + '%</span>';
-          } else {
-            statusPart = '<span>—</span>';
-          }
-          html +=
-            '<div class="ps14-field-row">' +
-              '<span class="ps14-field-row-name">' + esc(f.shortLabel) + '</span>' +
-              '<span class="ps14-field-row-nums">' +
-                '<span>' + fs.attempted + '/' + fs.total + '</span>' +
-                statusPart +
-              '</span>' +
-            '</div>';
-        });
+        if (isOvOpen) {
+          html += '<div class="ps14-field-rows">';
+          k.fields.forEach(function (f) {
+            var fs = analytics.fieldStats[f.id];
+            var fPct = fs.attempts > 0 ? Math.round((fs.correctAttempts / fs.attempts) * 100) : null;
+            var statusPart = "";
+            if (fs.openErrors > 0) {
+              statusPart = '<span class="ps14-field-row-err">' + fs.openErrors + ' offen</span>';
+            } else if (fPct != null) {
+              statusPart = '<span class="ps14-field-row-ok">' + fPct + '%</span>';
+            } else {
+              statusPart = '<span>—</span>';
+            }
+            html +=
+              '<div class="ps14-field-row">' +
+                '<span class="ps14-field-row-name">' + esc(f.shortLabel) + '</span>' +
+                '<span class="ps14-field-row-nums">' +
+                  '<span>' + fs.attempted + '/' + fs.total + '</span>' +
+                  statusPart +
+                '</span>' +
+              '</div>';
+          });
+          html += '</div>';
+        }
 
-        html += '</div></div>';
+        html += '</div>';
       });
 
       html += '</div></div>';
@@ -621,9 +756,9 @@
       : "Trainingsrunde abgeschlossen!";
     var desc = totalDone === 0
       ? "Aktuell liegen keine offenen fehlerhaften Aussagen vor. Starte einfach eine neue zufällige Runde über alle 10 Kacheln."
-      : "Du hast " + state.sessionRight + " von " + totalDone + " Aussagen direkt richtig zugeordnet (" + acc + "%). " +
+      : "Du hast " + state.sessionRight + " von " + totalDone + " Aussagen direkt mit 100% Fit zugeordnet (" + acc + "%). " +
         (openErrorsCount > 0
-          ? "Aktuell stehen noch " + openErrorsCount + " falsche Aussagen für die gesammelte Wiederholung bereit."
+          ? "Aktuell stehen noch " + openErrorsCount + " Aussagen (inkl. Teil-Fits) für die gesammelte Wiederholung bereit."
           : "Stark! Du hast aktuell null offene Fehler in der Übersicht.");
 
     return (
@@ -641,6 +776,69 @@
     );
   }
 
+  function renderFitRanking(ranking, catalog) {
+    if (!ranking || !ranking.length) return "";
+    var html =
+      '<div class="ps14-ranking-wrap">' +
+        '<div class="ps14-ranking-head">' +
+          '<span class="ps14-ranking-title">Passungs-Rangliste · Prüfungs-Einordnung</span>' +
+          '<span class="ps14-ranking-legend">100% = beste Hauptzuordnung</span>' +
+        '</div>' +
+        '<div class="ps14-ranking-list">';
+
+    ranking.forEach(function (item, idx) {
+      var field = catalog.fieldMap[item.fieldId];
+      if (!field) return;
+      var kachel = catalog.kachelMap[field.kachelId];
+      var tierCls = getFitTierClass(item.pct, item.isPrimary);
+      var itemCls = "ps14-rank-item " + tierCls + (item.isChosen ? " is-chosen" : "");
+      var rankNum = idx + 1;
+
+      html +=
+        '<div class="' + itemCls + '">' +
+          '<div class="ps14-rank-top">' +
+            '<div class="ps14-rank-label-wrap">' +
+              '<span class="ps14-rank-num">#' + rankNum + '</span>' +
+              '<span class="ps14-rank-field">K' + kachel.num + ' · ' + esc(field.label) + '</span>' +
+              (item.isChosen ? '<span class="ps14-rank-chosen-mark">· Deine Wahl</span>' : '') +
+            '</div>' +
+            '<span class="ps14-rank-pct ' + tierCls + '">' + item.pct + '%</span>' +
+          '</div>' +
+          '<div class="ps14-rank-bar-track">' +
+            '<div class="ps14-rank-bar-fill ' + tierCls + '" style="width:' + item.pct + '%"></div>' +
+          '</div>' +
+          '<div class="ps14-rank-reasons">';
+
+      if (item.isPrimary) {
+        html +=
+          '<div class="ps14-rank-line">' +
+            '<span class="ps14-rank-key is-ok">Entscheidend:</span> ' +
+            '<span>' + esc(item.pro) + '</span>' +
+          '</div>';
+      } else {
+        if (item.pro) {
+          html +=
+            '<div class="ps14-rank-line">' +
+              '<span class="ps14-rank-key is-pro">Dafür:</span> ' +
+              '<span>' + esc(item.pro) + '</span>' +
+            '</div>';
+        }
+        if (item.con) {
+          html +=
+            '<div class="ps14-rank-line">' +
+              '<span class="ps14-rank-key is-con">Dagegen:</span> ' +
+              '<span>' + esc(item.con) + '</span>' +
+            '</div>';
+        }
+      }
+
+      html += '</div></div>';
+    });
+
+    html += '</div></div>';
+    return html;
+  }
+
   function renderTrainer(prog, catalog, openErrorsCount) {
     if (!state.queue.length || state.index >= state.queue.length) {
       return renderTrainFinished(openErrorsCount);
@@ -653,8 +851,8 @@
     var prevTag = "";
     if (prevEntry && prevEntry.attempts > 0) {
       prevTag = prevEntry.lastCorrect
-        ? '<span class="ps14-badge is-ok">Bereits gelöst</span>'
-        : '<span class="ps14-badge is-bad">Zuvor falsch</span>';
+        ? '<span class="ps14-prev-note is-ok">✓ Bereits 100% gelöst</span>'
+        : '<span class="ps14-prev-note is-bad">↺ Noch im Fehler-Training</span>';
     }
 
     var modeTag = state.mode === "errors"
@@ -674,18 +872,20 @@
         '</div>' +
       '</div>';
 
-    // Linke Seite: Aussage + Hint + Auswahl/Feedback
+    // Linke Seite: Fallkontext + Aussage + Hint + Auswahl/Feedback mit Passungs-Rangliste
     var selectedField = state.selectedFieldId ? catalog.fieldMap[state.selectedFieldId] : null;
     var selectedKachel = selectedField ? catalog.kachelMap[selectedField.kachelId] : null;
 
     var leftHtml =
       '<div class="ps14-stmt-panel">' +
-        '<div class="ps14-stmt-context">' +
-          '<span>Fallvignette · ' + esc(stmt.context) + '</span>' +
+        '<div class="ps14-stmt-meta-row">' +
+          '<span class="ps14-stmt-kicker">Fallkontext</span>' +
           prevTag +
         '</div>' +
+        '<div class="ps14-context-box">' + esc(stmt.context) + '</div>' +
+        '<div class="ps14-stmt-kicker">Aussage zum Zuordnen</div>' +
         '<div class="ps14-stmt-quote">«' + esc(stmt.statement) + '»</div>' +
-        '<p class="ps14-stmt-prompt">Wähle rechts in den 10 Kacheln das genaue Feld aus, in das diese Aussage gehört.</p>';
+        '<p class="ps14-stmt-prompt">Wähle rechts in den 10 Kacheln das Feld mit der besten Passung (100%-Fit) für diese Aussage.</p>';
 
     if (stmt.hint && !state.checked) {
       leftHtml +=
@@ -713,42 +913,30 @@
         '</div>';
     } else {
       var res = state.lastResult;
-      var corrField = catalog.fieldMap[res.correctId];
-      var corrKachel = catalog.kachelMap[corrField.kachelId];
-      var chField = catalog.fieldMap[res.chosenId];
-      var chKachel = catalog.kachelMap[chField.kachelId];
-      var diffBadge = stmt.difficulty === "ableiten"
-        ? '<span class="ps14-badge is-warn">Klinische Ableitung</span>'
-        : '<span class="ps14-badge is-muted">Direkte Angabe</span>';
+      var fbStateCls = res.isCorrect ? "is-ok" : (res.isPartial ? "is-partial" : "is-bad");
+      var fbHeadline = res.isCorrect
+        ? "✓ 100% Fit · Beste Zuordnung" + (res.xpAwarded ? " (+10 XP)" : "")
+        : res.isPartial
+          ? "◐ " + res.chosenPct + "% Fit · Argumentierbar, aber nicht der beste Fit"
+          : "✕ " + res.chosenPct + "% Fit · Nicht passend";
+      var diffText = stmt.difficulty === "ableiten" ? "Klinische Ableitung" : "Direkte Angabe";
 
-      leftHtml += '<div class="ps14-fb ' + (res.isCorrect ? "is-ok" : "is-bad") + '">';
+      leftHtml += '<div class="ps14-fb ' + fbStateCls + '">';
       leftHtml +=
         '<div class="ps14-fb-head">' +
-          '<span>' + (res.isCorrect ? "✓ Richtig zugeordnet!" + (res.xpAwarded ? " (+10 XP)" : "") : "✕ Nicht ganz richtig") + '</span>' +
-          diffBadge +
+          '<span>' + esc(fbHeadline) + '</span>' +
+          '<span class="ps14-fb-diff">' + esc(diffText) + '</span>' +
         '</div>';
 
-      if (!res.isCorrect) {
-        var wrongExplain = (stmt.traps && stmt.traps[res.chosenId])
-          ? stmt.traps[res.chosenId]
-          : catalog.explainWrongField(res.chosenId, res.correctId);
-
+      if (res.isPartial) {
         leftHtml +=
-          '<div class="ps14-fb-section">' +
-            '<div class="ps14-fb-section-title is-bad">Warum «K' + chKachel.num + ' · ' + esc(chField.label) + '» hier nicht passt</div>' +
-            '<div>' + esc(wrongExplain) + '</div>' +
+          '<div class="ps14-fb-subnote">' +
+            'An der Prüfung liesse sich dieser Aspekt teilweise mitargumentieren – die treffsicherste Hauptzuordnung ist jedoch der 100%-Fit. ' +
+            'Die Aussage bleibt für dein Präzisionstraining in der Fehler-Wiederholung.' +
           '</div>';
       }
 
-      leftHtml +=
-        '<div class="ps14-fb-section">' +
-          '<div class="ps14-fb-section-title is-ok">' +
-            (res.isCorrect ? "Begründung · " : "Warum «") +
-            'K' + corrKachel.num + ' · ' + esc(corrField.label) +
-            (res.isCorrect ? "" : "» richtig ist") +
-          '</div>' +
-          '<div>' + esc(stmt.whyRight) + '</div>' +
-        '</div>';
+      leftHtml += renderFitRanking(res.ranking, catalog);
 
       var isLast = state.index >= state.queue.length - 1;
       leftHtml +=
@@ -762,8 +950,28 @@
 
     leftHtml += '</div>';
 
-    // Rechte Seite: Alle 10 Nachweis-Kacheln in den 3 Blöcken
-    var rightHtml = '<div class="ps14-board-panel">';
+    // Lookup für Runner-ups nach Prüfung
+    var rankById = {};
+    if (state.checked && state.lastResult && Array.isArray(state.lastResult.ranking)) {
+      state.lastResult.ranking.forEach(function (r) {
+        rankById[r.fieldId] = r;
+      });
+    }
+
+    // Rechte Seite: Alle 10 Nachweis-Kacheln in den 3 Blöcken (einzeln & gesammelt ein-/ausklappbar)
+    var openBoardCount = catalog.kacheln.filter(function (k) {
+      return !!state.openKacheln[k.id];
+    }).length;
+    var rightHtml =
+      '<div class="ps14-board-panel">' +
+        '<div class="ps14-fold-bar">' +
+          '<span class="ps14-fold-title">10 Nachweis-Kacheln (' + openBoardCount + '/' + catalog.kacheln.length + ' aufgeklappt)</span>' +
+          '<div class="ps14-fold-actions">' +
+            '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="expand-all-kacheln" ' + (openBoardCount === catalog.kacheln.length ? "disabled" : "") + '>Alles ausklappen</button>' +
+            '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="collapse-all-kacheln" ' + (openBoardCount === 0 ? "disabled" : "") + '>Alles einklappen</button>' +
+          '</div>' +
+        '</div>';
+
     catalog.blocks.forEach(function (blk) {
       rightHtml +=
         '<div class="ps14-board-block">' +
@@ -776,41 +984,85 @@
       blk.kachelIds.forEach(function (kId) {
         var k = catalog.kachelMap[kId];
         var isWide = k.isMatrix || k.fields.length === 3 || k.fields.length >= 5 || k.id === "k10";
+        var isOpen = !!state.openKacheln[k.id];
         var hintOpen = !!state.openLeitfragen[k.id];
         var wrapCls = "ps14-fields-wrap";
         if (k.isMatrix) wrapCls += " is-matrix";
         else if (k.fields.length === 1) wrapCls += " is-single";
         else if (k.fields.length === 3 || k.fields.length === 6) wrapCls += " is-three";
 
+        // Status-Hinweis im Kachel-Header (besonders hilfreich im eingeklappten Zustand)
+        var statusChip = "";
+        var hasSelected = !state.checked && selectedField && selectedField.kachelId === k.id;
+        if (hasSelected) {
+          statusChip = '<span class="ps14-kachel-chip is-sel">✓ Gewählt</span>';
+        } else if (state.checked && state.lastResult) {
+          var kHasCorrect = k.fields.some(function (f) { return f.id === state.lastResult.correctId; });
+          var kHasChosenWrong = !state.lastResult.isCorrect && k.fields.some(function (f) { return f.id === state.lastResult.chosenId; });
+          var bestAltPct = 0;
+          k.fields.forEach(function (f) {
+            var r = rankById[f.id];
+            if (r && !r.isPrimary && r.pct >= 45 && r.pct > bestAltPct) bestAltPct = r.pct;
+          });
+          if (kHasCorrect) {
+            statusChip = '<span class="ps14-kachel-chip is-ok">✓ 100%</span>';
+          } else if (kHasChosenWrong) {
+            statusChip = '<span class="ps14-kachel-chip ' + (state.lastResult.isPartial ? "is-partial" : "is-bad") + '">' +
+              (state.lastResult.isPartial ? "◐ " : "✕ ") + state.lastResult.chosenPct + '%</span>';
+          } else if (bestAltPct >= 45) {
+            statusChip = '<span class="ps14-kachel-chip is-partial">' + bestAltPct + '%</span>';
+          }
+        }
+
         rightHtml +=
-          '<div class="ps14-kachel blk-' + esc(k.block) + (isWide ? " is-wide" : "") + '">' +
+          '<div class="ps14-kachel blk-' + esc(k.block) + (isWide ? " is-wide" : "") + (isOpen ? " is-open" : " is-collapsed") + (hasSelected ? " has-selected" : "") + '">' +
             '<div class="ps14-kachel-head">' +
-              '<div class="ps14-kachel-title">K' + k.num + ' · ' + esc(k.title) + '</div>' +
-              '<button type="button" class="ps14-bulb ' + (hintOpen ? "is-open" : "") + '" title="Leitfrage anzeigen" data-act="toggle-kachel-hint" data-kachel="' + esc(k.id) + '">💡</button>' +
+              '<button type="button" class="ps14-kachel-toggle" data-act="toggle-kachel" data-kachel="' + esc(k.id) + '" aria-expanded="' + (isOpen ? "true" : "false") + '">' +
+                '<div class="ps14-kachel-title-wrap">' +
+                  '<div class="ps14-kachel-title">K' + k.num + ' · ' + esc(k.title) + '</div>' +
+                  (k.nachweisNote ? '<div class="ps14-kachel-submeta">' + esc(k.nachweisNote) + '</div>' : '') +
+                '</div>' +
+                '<span class="ps14-kachel-toggle-meta">' +
+                  statusChip +
+                  '<span class="ps14-chevron" aria-hidden="true">' + (isOpen ? "▲" : "▼") + '</span>' +
+                '</span>' +
+              '</button>' +
+              '<button type="button" class="ps14-bulb ' + (hintOpen ? "is-open" : "") + '" title="Leitfrage anzeigen" aria-label="Leitfrage ein- oder ausblenden" aria-expanded="' + (hintOpen ? "true" : "false") + '" data-act="toggle-kachel-hint" data-kachel="' + esc(k.id) + '">💡</button>' +
             '</div>';
 
         if (hintOpen) {
           rightHtml += '<div class="ps14-kachel-hint">' + esc(k.hint) + '</div>';
         }
 
-        rightHtml += '<div class="' + wrapCls + '">';
-        k.fields.forEach(function (f) {
-          var btnCls = "ps14-field-btn";
-          if (!state.checked && state.selectedFieldId === f.id) {
-            btnCls += " is-selected";
-          } else if (state.checked && state.lastResult) {
-            if (f.id === state.lastResult.correctId) {
-              btnCls += " is-correct";
-            } else if (f.id === state.lastResult.chosenId && !state.lastResult.isCorrect) {
-              btnCls += " is-wrong";
+        if (isOpen) {
+          rightHtml += '<div class="' + wrapCls + '">';
+          k.fields.forEach(function (f) {
+            var btnCls = "ps14-field-btn";
+            var pctSuffix = "";
+            if (!state.checked && state.selectedFieldId === f.id) {
+              btnCls += " is-selected";
+            } else if (state.checked && state.lastResult) {
+              var rEntry = rankById[f.id];
+              if (f.id === state.lastResult.correctId) {
+                btnCls += " is-correct";
+                pctSuffix = ' <span class="ps14-field-pct">100%</span>';
+              } else if (f.id === state.lastResult.chosenId && !state.lastResult.isCorrect) {
+                btnCls += state.lastResult.isPartial ? " is-partial" : " is-wrong";
+                pctSuffix = ' <span class="ps14-field-pct">' + state.lastResult.chosenPct + '%</span>';
+              } else if (rEntry && rEntry.pct >= 45) {
+                btnCls += " is-alt";
+                pctSuffix = ' <span class="ps14-field-pct">' + rEntry.pct + '%</span>';
+              }
             }
-          }
-          rightHtml +=
-            '<button type="button" class="' + btnCls + '" data-act="pick-field" data-field="' + esc(f.id) + '" ' + (state.checked ? "disabled" : "") + '>' +
-              esc(f.shortLabel) +
-            '</button>';
-        });
-        rightHtml += '</div></div>';
+            rightHtml +=
+              '<button type="button" class="' + btnCls + '" data-act="pick-field" data-field="' + esc(f.id) + '" ' + (state.checked ? "disabled" : "") + '>' +
+                esc(f.shortLabel) + pctSuffix +
+              '</button>';
+          });
+          rightHtml += '</div>';
+        }
+
+        rightHtml += '</div>';
       });
 
       rightHtml += '</div></div>';
@@ -831,13 +1083,23 @@
         '</div>';
     } else {
       var isLastMob = state.index >= state.queue.length - 1;
+      var mobColor = state.lastResult.isCorrect
+        ? "#047857"
+        : state.lastResult.isPartial
+          ? "#b45309"
+          : "#be123c";
+      var mobText = state.lastResult.isCorrect
+        ? "✓ 100% Fit · Beste Zuordnung"
+        : state.lastResult.isPartial
+          ? "◐ " + state.lastResult.chosenPct + "% Fit · Siehe Rangliste"
+          : "✕ " + state.lastResult.chosenPct + "% Fit · Siehe Rangliste";
       mobileBar =
         '<div class="ps14-mobile-sticky-cta">' +
-          '<div class="ps14-pick-summary" style="font-weight:700;color:' + (state.lastResult.isCorrect ? "#047857" : "#be123c") + '">' +
-            (state.lastResult.isCorrect ? "✓ Richtig zugeordnet" : "✕ Siehe Begründung oben") +
+          '<div class="ps14-pick-summary" style="font-weight:700;color:' + mobColor + '">' +
+            esc(mobText) +
           '</div>' +
           '<div style="display:flex;gap:6px;">' +
-            '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="scroll-stmt">↑ Text</button>' +
+            '<button type="button" class="ps14-btn ps14-btn-ghost ps14-btn-sm" data-act="scroll-stmt">↑ Rangliste</button>' +
             '<button type="button" class="ps14-btn ps14-btn-primary ps14-btn-sm" data-act="next">' + (isLastMob ? "Fertig →" : "Weiter →") + '</button>' +
           '</div>' +
         '</div>';
@@ -902,6 +1164,18 @@
     } else if (act === "toggle-hint") {
       state.showHint = !state.showHint;
       render();
+    } else if (act === "toggle-kachel") {
+      toggleKachel(btn.getAttribute("data-kachel"));
+    } else if (act === "expand-all-kacheln") {
+      expandAllKacheln();
+    } else if (act === "collapse-all-kacheln") {
+      collapseAllKacheln();
+    } else if (act === "toggle-ov-kachel") {
+      toggleOverviewKachel(btn.getAttribute("data-kachel"));
+    } else if (act === "expand-all-ov-kacheln") {
+      expandAllOverviewKacheln();
+    } else if (act === "collapse-all-ov-kacheln") {
+      collapseAllOverviewKacheln();
     } else if (act === "toggle-kachel-hint") {
       toggleLeitfrage(btn.getAttribute("data-kachel"));
     } else if (act === "ask-reset") {
