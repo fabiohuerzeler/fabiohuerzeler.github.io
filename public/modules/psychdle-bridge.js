@@ -1000,7 +1000,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=40';
+    themeLink.href = '/modules/zhaw-theme.css?v=41';
     themeLink.onload = function () {
       themeCssLoaded = true;
     };
@@ -8342,6 +8342,8 @@
     var capturedOptionIndex = -1;
     var capturedAnswerKind = 'other'; // 'mc' | 'freetext' | 'connect' | 'other'
     var capturedDetailJson = '';
+    var preSubmitKprimPicks = null;
+    var preSubmitClozeVals = null;
     var capturedXp = 0;
     var capturedCorrectDelta = 0;
     var capturedTrackerResult = null; // null | true | false
@@ -8487,7 +8489,8 @@
       for (var i = 0; i < nodes.length; i++) {
         var el = nodes[i];
         if (!isBranchVisible(el)) continue;
-        if (el.closest('.zhaw-ann-pop, .zhaw-dd-bar, .kp1lz-filterbar, header, nav, #cmodal, #zhaw-duel-curtain')) continue;
+        if (el.closest('.zhaw-ann-pop, .zhaw-dd-bar, .kp1lz-filterbar, header, nav, #cmodal, #zhaw-duel-curtain, [data-zhaw-cloze-root="1"]')) continue;
+        if (el.classList.contains('zhaw-cloze-inp')) continue;
         var type = (el.getAttribute('type') || '').toLowerCase();
         if (type === 'search' || type === 'hidden' || type === 'checkbox' || type === 'radio') continue;
         var ph = (el.getAttribute('placeholder') || '').toLowerCase();
@@ -8496,6 +8499,213 @@
         if (!best) best = el;
       }
       return best;
+    }
+
+    function findVisibleKprimRows() {
+      return Array.prototype.slice.call(
+        document.querySelectorAll('.kp1lz-kprim-row, .kprim-row')
+      ).filter(isBranchVisible);
+    }
+
+    function getKprimRowButtons(row) {
+      if (!row) return { trueBtn: null, falseBtn: null };
+      var btns = Array.prototype.slice.call(
+        row.querySelectorAll('.kp1lz-tf-btn, .kp-btn, .kprim-btn')
+      );
+      var trueBtn = null;
+      var falseBtn = null;
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        var v = b.getAttribute('data-kp-val');
+        if (v === '1') trueBtn = b;
+        else if (v === '0') falseBtn = b;
+        else {
+          var t = cleanLabel(b.textContent, 30).toLowerCase();
+          if (t.indexOf('richtig') !== -1 || t === '+') trueBtn = b;
+          else if (t.indexOf('falsch') !== -1 || t === '-' || t === '–') falseBtn = b;
+        }
+      }
+      if (!trueBtn && btns.length >= 1) trueBtn = btns[0];
+      if (!falseBtn && btns.length >= 2) falseBtn = btns[1];
+      return { trueBtn: trueBtn, falseBtn: falseBtn };
+    }
+
+    function snapshotPreSubmitMultiInputs() {
+      var kRows = findVisibleKprimRows();
+      if (kRows.length > 0) {
+        preSubmitKprimPicks = kRows.map(function (row) {
+          var pair = getKprimRowButtons(row);
+          if (pair.trueBtn && /\b(sel-true|sel-t|on|sel|active)\b/.test(pair.trueBtn.className || '')) return 1;
+          if (pair.falseBtn && /\b(sel-false|sel-f|on|sel|active)\b/.test(pair.falseBtn.className || '')) return 0;
+          return null;
+        });
+      } else {
+        preSubmitKprimPicks = null;
+      }
+
+      var cInps = Array.prototype.slice.call(
+        document.querySelectorAll('[data-zhaw-cloze-root="1"] .zhaw-cloze-inp, .zhaw-cloze-inp')
+      ).filter(isBranchVisible);
+      if (cInps.length > 0) {
+        preSubmitClozeVals = cInps.map(function (inp) {
+          return cleanLabel(inp.value, 28);
+        });
+      } else {
+        preSubmitClozeVals = null;
+      }
+    }
+
+    function findVisibleMatchRows() {
+      return Array.prototype.slice.call(
+        document.querySelectorAll('.kp1lz-match-row, .ex-match-row')
+      ).filter(isBranchVisible);
+    }
+
+    function findVisibleDropdownClozeSelects() {
+      return Array.prototype.slice.call(
+        document.querySelectorAll('select.ex-cloze-sel')
+      ).filter(isBranchVisible);
+    }
+
+    function findVisibleClozeResultSpans() {
+      return Array.prototype.slice.call(
+        document.querySelectorAll('[data-zhaw-cloze-root="1"] .zhaw-cloze-ok, [data-zhaw-cloze-root="1"] .zhaw-cloze-bad')
+      ).filter(isBranchVisible);
+    }
+
+    function findVisibleEvaluatedSortCards() {
+      var cards = Array.prototype.slice.call(
+        document.querySelectorAll('.sort-card, .dcard, [data-sc], [data-ic], [data-cc]')
+      ).filter(isBranchVisible);
+      var evaluated = cards.filter(function (c) {
+        var cls = (c.className || '').toLowerCase();
+        return /\b(ok|bad|er|err|correct|wrong|is-ok|is-err|border-emerald-|border-rose-)\b/.test(cls);
+      });
+      return evaluated.length >= 2 ? evaluated : [];
+    }
+
+    function captureMultiItemDetailFromDom() {
+      // 1. Kprim rows
+      var kRows = findVisibleKprimRows();
+      if (kRows.length > 0) {
+        var kItems = [];
+        var hasEval = false;
+        for (var i = 0; i < kRows.length; i++) {
+          var row = kRows[i];
+          var rCls = (row.className || '').toLowerCase();
+          var isOk = /\b(is-ok|ok|kp-ok|correct)\b/.test(rCls);
+          var isErr = /\b(is-err|bad|er|err|kp-bad|wrong)\b/.test(rCls);
+          if (isOk || isErr) hasEval = true;
+          var pair = getKprimRowButtons(row);
+          var pick = preSubmitKprimPicks && typeof preSubmitKprimPicks[i] === 'number' ? preSubmitKprimPicks[i] : null;
+          if (pick === null && pair.trueBtn && pair.falseBtn) {
+            var tCls = (pair.trueBtn.className || '').toLowerCase();
+            var fCls = (pair.falseBtn.className || '').toLowerCase();
+            if (/\bans-err\b/.test(tCls)) pick = 1;
+            else if (/\bans-err\b/.test(fCls)) pick = 0;
+            else if (isOk && /\bans-ok\b/.test(tCls)) pick = 1;
+            else if (isOk && /\bans-ok\b/.test(fCls)) pick = 0;
+            else if (/\b(sel-true|sel-t|on|sel|active)\b/.test(tCls)) pick = 1;
+            else if (/\b(sel-false|sel-f|on|sel|active)\b/.test(fCls)) pick = 0;
+          }
+          kItems.push({ o: isOk ? 1 : 0, p: pick === 1 ? 1 : 0 });
+        }
+        if (hasEval) {
+          try {
+            return JSON.stringify({ t: 'kprim', items: kItems }).slice(0, 1550);
+          } catch (e) {}
+        }
+      }
+
+      // 2. Dropdown-Match rows (.kp1lz-match-row, .ex-match-row)
+      var mRows = findVisibleMatchRows();
+      if (mRows.length > 0) {
+        var mItems = [];
+        var mEval = false;
+        for (var m = 0; m < mRows.length; m++) {
+          var mRow = mRows[m];
+          var mrCls = (mRow.className || '').toLowerCase();
+          var mOk = /\b(is-ok|ok|correct)\b/.test(mrCls);
+          var mErr = /\b(is-err|er|err|bad|wrong)\b/.test(mrCls);
+          if (mOk || mErr) mEval = true;
+          var sel = mRow.querySelector('select');
+          var key = (sel && (sel.getAttribute('data-match-row') || sel.getAttribute('data-msel'))) || String(m);
+          var pickTxt = '';
+          if (sel) {
+            pickTxt = cleanLabel(
+              (sel.selectedOptions && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : sel.value),
+              36
+            );
+            if (/^—.*—$/.test(pickTxt)) pickTxt = '';
+          }
+          mItems.push({ k: String(key), o: mOk ? 1 : 0, p: pickTxt });
+        }
+        if (mEval) {
+          try {
+            return JSON.stringify({ t: 'match', items: mItems }).slice(0, 1550);
+          } catch (e) {}
+        }
+      }
+
+      // 3. Dropdown-Cloze (.ex-cloze-sel)
+      var dSels = findVisibleDropdownClozeSelects();
+      if (dSels.length > 0) {
+        var dItems = [];
+        var dEval = false;
+        for (var d = 0; d < dSels.length; d++) {
+          var ds = dSels[d];
+          var dsOk = ds.classList.contains('ok');
+          var dsErr = ds.classList.contains('er');
+          if (dsOk || dsErr) dEval = true;
+          var dKey = ds.getAttribute('data-csel') || String(d);
+          var dPick = cleanLabel(
+            (ds.selectedOptions && ds.selectedOptions[0] ? ds.selectedOptions[0].textContent : ds.value),
+            30
+          );
+          if (/^—.*—$/.test(dPick)) dPick = '';
+          dItems.push({ k: String(dKey), o: dsOk ? 1 : 0, p: dPick });
+        }
+        if (dEval) {
+          try {
+            return JSON.stringify({ t: 'dcloze', items: dItems }).slice(0, 1550);
+          } catch (e) {}
+        }
+      }
+
+      // 4. Text-Cloze (window.zhawCloze)
+      var cSpans = findVisibleClozeResultSpans();
+      if (cSpans.length > 0) {
+        var cItems = [];
+        for (var c = 0; c < cSpans.length; c++) {
+          var cOk = cSpans[c].classList.contains('zhaw-cloze-ok');
+          var cPick = preSubmitClozeVals && preSubmitClozeVals[c] ? cleanLabel(preSubmitClozeVals[c], 24) : '';
+          cItems.push({ o: cOk ? 1 : 0, p: cPick });
+        }
+        try {
+          return JSON.stringify({ t: 'cloze', items: cItems }).slice(0, 1550);
+        } catch (e) {}
+      }
+
+      // 5. Sort / Category Assignment cards
+      var sCards = findVisibleEvaluatedSortCards();
+      if (sCards.length > 0) {
+        var sItems = [];
+        for (var s = 0; s < sCards.length; s++) {
+          var card = sCards[s];
+          var sCls = (card.className || '').toLowerCase();
+          var sOk = /\b(ok|correct|is-ok|border-emerald-)\b/.test(sCls);
+          var sKey = normalizeMatchText(extractCleanOptionText(card)).slice(0, 32);
+          var bucketEl = card.closest('.sort-bucket, .dzone, [data-sz], [data-iz], [data-cz]');
+          var bHead = bucketEl ? bucketEl.querySelector('.sort-bucket-head, h4, h3, strong') : null;
+          var sPick = bHead ? cleanLabel(bHead.textContent, 26) : '';
+          sItems.push({ k: sKey, o: sOk ? 1 : 0, p: sPick });
+        }
+        try {
+          return JSON.stringify({ t: 'sort', items: sItems }).slice(0, 1550);
+        } catch (e) {}
+      }
+
+      return '';
     }
 
     function findVisibleConnectBoard() {
@@ -8784,20 +8994,13 @@
     function clearDuelPickMarkersAndOverlays() {
       isMutatingDuelUi = true;
       try {
-        var picked = document.querySelectorAll('[data-zhaw-duel-picked]');
-        for (var i = 0; i < picked.length; i++) {
-          picked[i].removeAttribute('data-zhaw-duel-picked');
-        }
-        var states = document.querySelectorAll('[data-zhaw-duel-state]');
-        for (var s = 0; s < states.length; s++) {
-          states[s].removeAttribute('data-zhaw-duel-state');
-        }
-        var ftInputs = document.querySelectorAll('[data-zhaw-duel-ft-input]');
-        for (var f = 0; f < ftInputs.length; f++) {
-          ftInputs[f].removeAttribute('data-zhaw-duel-ft-input');
+        var attrs = ['data-zhaw-duel-picked', 'data-zhaw-duel-state', 'data-zhaw-duel-ft-input', 'data-zhaw-duel-row', 'data-zhaw-duel-btn', 'data-zhaw-duel-sel'];
+        for (var a = 0; a < attrs.length; a++) {
+          var els = document.querySelectorAll('[' + attrs[a] + ']');
+          for (var i = 0; i < els.length; i++) els[i].removeAttribute(attrs[a]);
         }
         var overlays = document.querySelectorAll(
-          '.zhaw-duel-pick-overlay, .zhaw-duel-ft-panel, .zhaw-duel-inline-summary, .zhaw-duel-svg-other'
+          '.zhaw-duel-pick-overlay, .zhaw-duel-multi-badges, .zhaw-duel-cloze-badge, .zhaw-duel-ft-panel, .zhaw-duel-inline-summary, .zhaw-duel-svg-other'
         );
         for (var j = 0; j < overlays.length; j++) {
           if (overlays[j].parentNode) overlays[j].parentNode.removeChild(overlays[j]);
@@ -8808,25 +9011,48 @@
 
     function reapplyPickedHighlight() {
       if (!(pendingSubmissionLock || roundSubmitted) || roundRevealed) return;
-      if (capturedOptionIndex < 0 && !capturedSummary) return;
-      var opts = getVisibleOptionButtons();
-      if (!opts.length) return;
-      var targetBtn = null;
-      var normTarget = normalizeMatchText(capturedSummary);
-      if (normTarget) {
-        for (var i = 0; i < opts.length; i++) {
-          var cand = normalizeMatchText(extractCleanOptionText(opts[i]));
-          if (cand && (cand === normTarget || cand.indexOf(normTarget) === 0 || normTarget.indexOf(cand) === 0)) {
-            targetBtn = opts[i];
-            break;
-          }
-        }
-      }
-      if (!targetBtn && capturedOptionIndex >= 0 && capturedOptionIndex < opts.length) {
-        targetBtn = opts[capturedOptionIndex];
-      }
       isMutatingDuelUi = true;
       try {
+        // Re-apply neutral blue pick marker on Kprim rows while waiting
+        if (Array.isArray(preSubmitKprimPicks) && preSubmitKprimPicks.length > 0) {
+          var kRows = findVisibleKprimRows();
+          for (var r = 0; r < kRows.length; r++) {
+            var pair = getKprimRowButtons(kRows[r]);
+            var pv = preSubmitKprimPicks[r];
+            if (pair.trueBtn) {
+              if (pv === 1) pair.trueBtn.setAttribute('data-zhaw-duel-picked', '1');
+              else pair.trueBtn.removeAttribute('data-zhaw-duel-picked');
+            }
+            if (pair.falseBtn) {
+              if (pv === 0) pair.falseBtn.setAttribute('data-zhaw-duel-picked', '1');
+              else pair.falseBtn.removeAttribute('data-zhaw-duel-picked');
+            }
+          }
+        }
+
+        if (capturedOptionIndex < 0 && !capturedSummary) {
+          isMutatingDuelUi = false;
+          return;
+        }
+        var opts = getVisibleOptionButtons();
+        if (!opts.length) {
+          isMutatingDuelUi = false;
+          return;
+        }
+        var targetBtn = null;
+        var normTarget = normalizeMatchText(capturedSummary);
+        if (normTarget) {
+          for (var i = 0; i < opts.length; i++) {
+            var cand = normalizeMatchText(extractCleanOptionText(opts[i]));
+            if (cand && (cand === normTarget || cand.indexOf(normTarget) === 0 || normTarget.indexOf(cand) === 0)) {
+              targetBtn = opts[i];
+              break;
+            }
+          }
+        }
+        if (!targetBtn && capturedOptionIndex >= 0 && capturedOptionIndex < opts.length) {
+          targetBtn = opts[capturedOptionIndex];
+        }
         for (var k = 0; k < opts.length; k++) {
           if (opts[k] === targetBtn) {
             opts[k].setAttribute('data-zhaw-duel-picked', '1');
@@ -8836,6 +9062,30 @@
         }
       } catch (e) {}
       isMutatingDuelUi = false;
+    }
+
+    function formatDuelNameList(subs) {
+      if (!Array.isArray(subs) || subs.length === 0) return '';
+      var others = [];
+      var hasMe = false;
+      for (var i = 0; i < subs.length; i++) {
+        var s = subs[i];
+        if (!s) continue;
+        if (s.isMe) hasMe = true;
+        else others.push(String(s.displayName || 'Spieler:in'));
+      }
+      var names = others.slice();
+      if (hasMe) names.push('Du');
+      if (names.length <= 1) return names[0] || '';
+      if (names.length === 2) return names[0] + ' & ' + names[1];
+      return names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1];
+    }
+
+    function makeSimpleBadge(text, cls, inlineCloze) {
+      var el = document.createElement('span');
+      el.className = (inlineCloze ? 'zhaw-duel-cloze-badge ' : 'zhaw-duel-pick-chip ') + cls;
+      el.textContent = text;
+      return el;
     }
 
     function makePlayerChip(item, overrideVerdict) {
@@ -9001,16 +9251,17 @@
 
       var hasAnyPairs = parsedSubs.some(function (x) { return Boolean(x.pairs && x.pairs.length); });
       if (!hasAnyPairs) {
-        // Fallback: if we have a connect board but no detailed pair array, show inline summary right below board
         return 0;
       }
 
-      // Color each left node & add per-pair player chips
+      var showNames = submissions.length > 2;
+
+      // Apply 2-layer Kachel + Einordnung logic to every connection row
       for (var li = 0; li < cb.leftBtns.length; li++) {
         var node = cb.leftBtns[li];
         var myPair = null;
-        var otherWrong = false;
-        var chips = [];
+        var rightSubs = [];
+        var wrongOtherSubs = [];
 
         for (var p = 0; p < parsedSubs.length; p++) {
           var entry = parsedSubs[p];
@@ -9025,29 +9276,41 @@
           if (!found) continue;
           if (entry.sub.isMe) {
             myPair = found;
-          } else if (!found.ok) {
-            otherWrong = true;
           }
-          chips.push({ sub: entry.sub, ok: Boolean(found.ok), r: found.r });
+          if (found.ok) {
+            rightSubs.push(entry.sub);
+          } else if (!entry.sub.isMe) {
+            wrongOtherSubs.push(entry.sub);
+          }
         }
 
-        if (myPair && !myPair.ok) {
-          node.setAttribute('data-zhaw-duel-state', 'wrong-me');
-        } else if (otherWrong) {
-          node.setAttribute('data-zhaw-duel-state', 'wrong-other');
-        } else if (chips.length > 0) {
-          node.setAttribute('data-zhaw-duel-state', 'correct');
+        var myOk = myPair ? Boolean(myPair.ok) : true;
+        node.setAttribute('data-zhaw-duel-row', myOk ? 'me-ok' : 'me-err');
+
+        var row = document.createElement('div');
+        row.className = 'zhaw-duel-multi-badges';
+
+        if (showNames) {
+          if (rightSubs.length > 0) {
+            row.appendChild(makeSimpleBadge('✓ ' + formatDuelNameList(rightSubs), 'is-correct', false));
+          }
+          if (!myOk) {
+            row.appendChild(makeSimpleBadge('✕ Du', 'is-wrong-me', false));
+          }
+          if (wrongOtherSubs.length > 0) {
+            row.appendChild(makeSimpleBadge('✕ ' + formatDuelNameList(wrongOtherSubs), 'is-wrong-other', false));
+          }
+        } else {
+          if (myOk && wrongOtherSubs.length > 0) {
+            row.appendChild(makeSimpleBadge('✕ ' + String(wrongOtherSubs[0].displayName || 'Andere'), 'is-wrong-other', false));
+          } else if (!myOk && rightSubs.length > 0) {
+            row.appendChild(makeSimpleBadge('✓ ' + String(rightSubs[0].displayName || 'Andere'), 'is-correct', false));
+          } else if (!myOk && rightSubs.length === 0) {
+            row.appendChild(makeSimpleBadge('✕ Beide falsch', 'is-wrong-me', false));
+          }
         }
 
-        if (chips.length > 0) {
-          chips.sort(function (a, b) {
-            return (b.sub.isMe ? 1 : 0) - (a.sub.isMe ? 1 : 0);
-          });
-          var row = document.createElement('div');
-          row.className = 'zhaw-duel-pick-overlay';
-          for (var c = 0; c < chips.length; c++) {
-            row.appendChild(makePlayerChip(chips[c].sub, chips[c].ok ? 'correct' : 'wrong'));
-          }
+        if (row.childNodes.length > 0) {
           node.appendChild(row);
         }
       }
@@ -9082,6 +9345,314 @@
       }
 
       return parsedSubs.length;
+    }
+
+    function appendMultiRowBadges(container, myOk, rightSubs, wrongOtherEntries, showNames, inlineCloze) {
+      var target = container;
+      if (!target) return;
+
+      function add(text, cls) {
+        target.appendChild(makeSimpleBadge(text, cls, inlineCloze));
+      }
+
+      if (showNames) {
+        if (rightSubs.length > 0) {
+          add('✓ ' + formatDuelNameList(rightSubs), 'is-correct');
+        }
+        if (!myOk) {
+          add('✕ Du', 'is-wrong-me');
+        }
+        if (wrongOtherEntries.length > 0) {
+          var wrongSubs = wrongOtherEntries.map(function (e) { return e.sub; });
+          var distinctPicks = [];
+          for (var w = 0; w < wrongOtherEntries.length; w++) {
+            var pk = wrongOtherEntries[w].pick;
+            if (pk && distinctPicks.indexOf(pk) === -1) distinctPicks.push(pk);
+          }
+          if (wrongOtherEntries.length === 1 && wrongOtherEntries[0].pick) {
+            add('✕ ' + String(wrongOtherEntries[0].sub.displayName || 'Andere') + ': ' + wrongOtherEntries[0].pick, 'is-wrong-other');
+          } else {
+            add('✕ ' + formatDuelNameList(wrongSubs), 'is-wrong-other');
+          }
+        }
+        return;
+      }
+
+      // 2-player concise 2-layer logic
+      if (myOk && wrongOtherEntries.length === 0) {
+        // Both right -> pure green tile, zero extra clutter
+        return;
+      }
+      if (myOk && wrongOtherEntries.length > 0) {
+        // Me right, other wrong -> Green tile + Yellow badge
+        var wPick = wrongOtherEntries[0].pick;
+        add(wPick ? '✕ ' + wPick : '✕ Andere falsch', 'is-wrong-other');
+        return;
+      }
+      if (!myOk && rightSubs.length > 0) {
+        // Me wrong, other right -> Red tile + Green badge
+        add('✓ ' + String(rightSubs[0].displayName || 'Andere') + ' richtig', 'is-correct');
+        return;
+      }
+      // Both wrong -> Red tile + Red badge (no green!)
+      var oPick = wrongOtherEntries.length > 0 ? wrongOtherEntries[0].pick : '';
+      add(oPick ? '✕ Beide falsch (' + oPick + ')' : '✕ Beide falsch', 'is-wrong-me');
+    }
+
+    function renderDuelMultiItemOverlays(submissions) {
+      if (!Array.isArray(submissions) || submissions.length === 0) return 0;
+
+      var parsed = [];
+      var multiType = '';
+      for (var s = 0; s < submissions.length; s++) {
+        var sub = submissions[s];
+        if (!sub || typeof sub.detailJson !== 'string' || !sub.detailJson) continue;
+        try {
+          var obj = JSON.parse(sub.detailJson);
+          if (obj && !Array.isArray(obj) && typeof obj.t === 'string' && Array.isArray(obj.items)) {
+            if (!multiType) multiType = obj.t;
+            parsed.push({ sub: sub, items: obj.items });
+          }
+        } catch (e) {}
+      }
+      if (!multiType || parsed.length === 0) return 0;
+
+      var showNames = submissions.length > 2;
+
+      // ---- 1. KPRIM ----
+      if (multiType === 'kprim') {
+        var kRows = findVisibleKprimRows();
+        if (!kRows.length) return 0;
+
+        for (var i = 0; i < kRows.length; i++) {
+          var row = kRows[i];
+          var myItem = null;
+          var rightSubs = [];
+          var wrongOtherSubs = [];
+
+          for (var p = 0; p < parsed.length; p++) {
+            var it = parsed[p].items[i];
+            if (!it) continue;
+            if (parsed[p].sub.isMe) myItem = it;
+            if (it.o) rightSubs.push(parsed[p].sub);
+            else if (!parsed[p].sub.isMe) wrongOtherSubs.push(parsed[p].sub);
+          }
+
+          var rCls = (row.className || '').toLowerCase();
+          var myOk = myItem ? Boolean(myItem.o) : /\b(is-ok|ok|kp-ok|correct)\b/.test(rCls);
+
+          // Layer 1: Whole tile (Green = I'm right, Red = I'm wrong)
+          row.setAttribute('data-zhaw-duel-row', myOk ? 'me-ok' : 'me-err');
+
+          // Layer 2: Buttons (Richtig / Falsch)
+          var pair = getKprimRowButtons(row);
+          if (pair.trueBtn && pair.falseBtn) {
+            var corrBtn = null;
+            var wrongBtn = null;
+            if (pair.trueBtn.classList.contains('ans-ok')) {
+              corrBtn = pair.trueBtn;
+              wrongBtn = pair.falseBtn;
+            } else if (pair.falseBtn.classList.contains('ans-ok')) {
+              corrBtn = pair.falseBtn;
+              wrongBtn = pair.trueBtn;
+            } else if (myItem) {
+              var pickedTrue = myItem.p === 1;
+              if (myOk) {
+                corrBtn = pickedTrue ? pair.trueBtn : pair.falseBtn;
+                wrongBtn = pickedTrue ? pair.falseBtn : pair.trueBtn;
+              } else {
+                wrongBtn = pickedTrue ? pair.trueBtn : pair.falseBtn;
+                corrBtn = pickedTrue ? pair.falseBtn : pair.trueBtn;
+              }
+            }
+
+            if (corrBtn && wrongBtn) {
+              // Correct button: GREEN if >=1 player got it right; NEUTRAL WHITE if BOTH/ALL got it wrong!
+              corrBtn.setAttribute('data-zhaw-duel-btn', rightSubs.length > 0 ? 'correct' : 'correct-none');
+              // Wrong button: RED if I picked it; YELLOW if I was right & other(s) picked it; NEUTRAL if nobody picked it!
+              if (!myOk) {
+                wrongBtn.setAttribute('data-zhaw-duel-btn', 'wrong-me');
+              } else if (wrongOtherSubs.length > 0) {
+                wrongBtn.setAttribute('data-zhaw-duel-btn', 'wrong-other');
+              } else {
+                wrongBtn.setAttribute('data-zhaw-duel-btn', 'neutral');
+              }
+            }
+          }
+
+          // For > 2 players: label each color group clearly with names ('Person Y & Du' in green, 'Person X' in yellow, 'Du' in red)
+          if (showNames) {
+            var badges = document.createElement('div');
+            badges.className = 'zhaw-duel-multi-badges is-right';
+            if (rightSubs.length > 0) {
+              badges.appendChild(makeSimpleBadge('✓ ' + formatDuelNameList(rightSubs), 'is-correct', false));
+            }
+            if (!myOk) {
+              badges.appendChild(makeSimpleBadge('✕ Du', 'is-wrong-me', false));
+            }
+            if (wrongOtherSubs.length > 0) {
+              badges.appendChild(makeSimpleBadge('✕ ' + formatDuelNameList(wrongOtherSubs), 'is-wrong-other', false));
+            }
+            var topBar = row.querySelector('.kp1lz-kprim-top');
+            if (topBar && topBar.parentNode) {
+              topBar.parentNode.insertBefore(badges, topBar.nextSibling);
+            } else {
+              row.appendChild(badges);
+            }
+          }
+        }
+        return kRows.length;
+      }
+
+      // ---- 2. DROPDOWN MATCH (.kp1lz-match-row, .ex-match-row) ----
+      if (multiType === 'match') {
+        var mRows = findVisibleMatchRows();
+        if (!mRows.length) return 0;
+
+        for (var m = 0; m < mRows.length; m++) {
+          var mRow = mRows[m];
+          var sel = mRow.querySelector('select');
+          var rowKey = (sel && (sel.getAttribute('data-match-row') || sel.getAttribute('data-msel'))) || String(m);
+
+          var mMyItem = null;
+          var mRightSubs = [];
+          var mWrongOther = [];
+          for (var mp = 0; mp < parsed.length; mp++) {
+            var foundM = null;
+            for (var mq = 0; mq < parsed[mp].items.length; mq++) {
+              if (String(parsed[mp].items[mq].k) === String(rowKey)) {
+                foundM = parsed[mp].items[mq];
+                break;
+              }
+            }
+            if (!foundM) foundM = parsed[mp].items[m];
+            if (!foundM) continue;
+            if (parsed[mp].sub.isMe) mMyItem = foundM;
+            if (foundM.o) mRightSubs.push(parsed[mp].sub);
+            else if (!parsed[mp].sub.isMe) mWrongOther.push({ sub: parsed[mp].sub, pick: foundM.p || '' });
+          }
+
+          var mrCls = (mRow.className || '').toLowerCase();
+          var mMyOk = mMyItem ? Boolean(mMyItem.o) : /\b(is-ok|ok|correct)\b/.test(mrCls);
+
+          mRow.setAttribute('data-zhaw-duel-row', mMyOk ? 'me-ok' : 'me-err');
+          if (sel) sel.setAttribute('data-zhaw-duel-sel', mMyOk ? 'correct' : 'wrong-me');
+
+          var mBadges = document.createElement('div');
+          mBadges.className = 'zhaw-duel-multi-badges';
+          appendMultiRowBadges(mBadges, mMyOk, mRightSubs, mWrongOther, showNames, false);
+          if (mBadges.childNodes.length > 0) {
+            var mRightWrap = mRow.querySelector('.kp1lz-match-right') || (sel ? sel.parentElement : mRow);
+            if (mRightWrap) mRightWrap.appendChild(mBadges);
+          }
+        }
+        return mRows.length;
+      }
+
+      // ---- 3. DROPDOWN CLOZE (select.ex-cloze-sel) ----
+      if (multiType === 'dcloze') {
+        var dSels = findVisibleDropdownClozeSelects();
+        if (!dSels.length) return 0;
+
+        for (var d = 0; d < dSels.length; d++) {
+          var ds = dSels[d];
+          var dKey = ds.getAttribute('data-csel') || String(d);
+          var dMyItem = null;
+          var dRightSubs = [];
+          var dWrongOther = [];
+          for (var dp = 0; dp < parsed.length; dp++) {
+            var foundD = null;
+            for (var dq = 0; dq < parsed[dp].items.length; dq++) {
+              if (String(parsed[dp].items[dq].k) === String(dKey)) {
+                foundD = parsed[dp].items[dq];
+                break;
+              }
+            }
+            if (!foundD) foundD = parsed[dp].items[d];
+            if (!foundD) continue;
+            if (parsed[dp].sub.isMe) dMyItem = foundD;
+            if (foundD.o) dRightSubs.push(parsed[dp].sub);
+            else if (!parsed[dp].sub.isMe) dWrongOther.push({ sub: parsed[dp].sub, pick: foundD.p || '' });
+          }
+
+          var dMyOk = dMyItem ? Boolean(dMyItem.o) : ds.classList.contains('ok');
+          ds.setAttribute('data-zhaw-duel-sel', dMyOk ? 'correct' : 'wrong-me');
+
+          var dFrag = document.createDocumentFragment();
+          appendMultiRowBadges(dFrag, dMyOk, dRightSubs, dWrongOther, showNames, true);
+          if (dFrag.childNodes.length > 0 && ds.parentNode) {
+            ds.parentNode.insertBefore(dFrag, ds.nextSibling);
+          }
+        }
+        return dSels.length;
+      }
+
+      // ---- 4. TEXT CLOZE (window.zhawCloze) ----
+      if (multiType === 'cloze') {
+        var cSpans = findVisibleClozeResultSpans();
+        if (!cSpans.length) return 0;
+
+        for (var c = 0; c < cSpans.length; c++) {
+          var sp = cSpans[c];
+          var cMyItem = null;
+          var cRightSubs = [];
+          var cWrongOther = [];
+          for (var cp = 0; cp < parsed.length; cp++) {
+            var cit = parsed[cp].items[c];
+            if (!cit) continue;
+            if (parsed[cp].sub.isMe) cMyItem = cit;
+            if (cit.o) cRightSubs.push(parsed[cp].sub);
+            else if (!parsed[cp].sub.isMe) cWrongOther.push({ sub: parsed[cp].sub, pick: cit.p || '' });
+          }
+          var cMyOk = cMyItem ? Boolean(cMyItem.o) : sp.classList.contains('zhaw-cloze-ok');
+          var cFrag = document.createDocumentFragment();
+          appendMultiRowBadges(cFrag, cMyOk, cRightSubs, cWrongOther, showNames, true);
+          if (cFrag.childNodes.length > 0 && sp.parentNode) {
+            sp.parentNode.insertBefore(cFrag, sp.nextSibling);
+          }
+        }
+        return cSpans.length;
+      }
+
+      // ---- 5. SORT / CATEGORY ASSIGNMENT CARDS ----
+      if (multiType === 'sort') {
+        var sCards = findVisibleEvaluatedSortCards();
+        if (!sCards.length) return 0;
+
+        for (var sc = 0; sc < sCards.length; sc++) {
+          var card = sCards[sc];
+          var cKey = normalizeMatchText(extractCleanOptionText(card)).slice(0, 32);
+          var sMyItem = null;
+          var sRightSubs = [];
+          var sWrongOther = [];
+          for (var sp2 = 0; sp2 < parsed.length; sp2++) {
+            var foundS = null;
+            for (var sq = 0; sq < parsed[sp2].items.length; sq++) {
+              if (parsed[sp2].items[sq].k === cKey) {
+                foundS = parsed[sp2].items[sq];
+                break;
+              }
+            }
+            if (!foundS) continue;
+            if (parsed[sp2].sub.isMe) sMyItem = foundS;
+            if (foundS.o) sRightSubs.push(parsed[sp2].sub);
+            else if (!parsed[sp2].sub.isMe) sWrongOther.push({ sub: parsed[sp2].sub, pick: foundS.p || '' });
+          }
+          var scCls = (card.className || '').toLowerCase();
+          var sMyOk = sMyItem ? Boolean(sMyItem.o) : /\b(ok|correct|is-ok|border-emerald-)\b/.test(scCls);
+          card.setAttribute('data-zhaw-duel-row', sMyOk ? 'me-ok' : 'me-err');
+
+          var sBadges = document.createElement('div');
+          sBadges.className = 'zhaw-duel-multi-badges';
+          appendMultiRowBadges(sBadges, sMyOk, sRightSubs, sWrongOther, showNames, false);
+          if (sBadges.childNodes.length > 0) {
+            card.appendChild(sBadges);
+          }
+        }
+        return sCards.length;
+      }
+
+      return 0;
     }
 
     function getDuelStateClassForSub(sub) {
@@ -9216,12 +9787,13 @@
       var matched = 0;
       try {
         // Clean stale reveal overlays/attributes before fresh render
-        var states = document.querySelectorAll('[data-zhaw-duel-state]');
-        for (var s = 0; s < states.length; s++) states[s].removeAttribute('data-zhaw-duel-state');
-        var ftInputs = document.querySelectorAll('[data-zhaw-duel-ft-input]');
-        for (var f = 0; f < ftInputs.length; f++) ftInputs[f].removeAttribute('data-zhaw-duel-ft-input');
+        var cleanAttrs = ['data-zhaw-duel-state', 'data-zhaw-duel-ft-input', 'data-zhaw-duel-row', 'data-zhaw-duel-btn', 'data-zhaw-duel-sel'];
+        for (var a = 0; a < cleanAttrs.length; a++) {
+          var els = document.querySelectorAll('[' + cleanAttrs[a] + ']');
+          for (var s = 0; s < els.length; s++) els[s].removeAttribute(cleanAttrs[a]);
+        }
         var stale = document.querySelectorAll(
-          '.zhaw-duel-pick-overlay, .zhaw-duel-ft-panel, .zhaw-duel-inline-summary, .zhaw-duel-svg-other'
+          '.zhaw-duel-pick-overlay, .zhaw-duel-multi-badges, .zhaw-duel-cloze-badge, .zhaw-duel-ft-panel, .zhaw-duel-inline-summary, .zhaw-duel-svg-other'
         );
         for (var r = 0; r < stale.length; r++) {
           if (stale[r].parentNode) stale[r].parentNode.removeChild(stale[r]);
@@ -9234,15 +9806,22 @@
           capturedAnswerKind === 'freetext' ||
           submissions.some(function (sub) { return sub && sub.answerKind === 'freetext'; });
 
-        if (isConnectRound) {
+        // 1. Multi-item exercises (Kprim, Dropdown-Match, Dropdown-Cloze, Text-Cloze, Sort)
+        matched = renderDuelMultiItemOverlays(submissions);
+
+        // 2. Connect board
+        if (matched === 0 && isConnectRound) {
           matched = renderDuelConnectOverlays(submissions);
         }
+        // 3. Freitext
         if (matched === 0 && isFreetextRound) {
           matched = renderDuelFreetextOverlays(submissions);
         }
+        // 4. Single / Multiple Choice options
         if (matched === 0) {
           matched = renderDuelOptionOverlays(submissions);
         }
+        // 5. Fallback detectors
         if (matched === 0) {
           matched = renderDuelConnectOverlays(submissions);
         }
@@ -9327,6 +9906,8 @@
       capturedOptionIndex = -1;
       capturedAnswerKind = 'other';
       capturedDetailJson = '';
+      preSubmitKprimPicks = null;
+      preSubmitClozeVals = null;
       capturedXp = 0;
       capturedCorrectDelta = 0;
       capturedTrackerResult = null;
@@ -9360,7 +9941,7 @@
             domSyncScheduled = false;
             if (!roundRevealed || !Array.isArray(lastRevealSubmissions)) return;
             var hasExisting =
-              document.querySelector('.zhaw-duel-pick-overlay, .zhaw-duel-ft-panel, .zhaw-duel-inline-summary, [data-zhaw-duel-state], [data-zhaw-duel-ft-input]');
+              document.querySelector('.zhaw-duel-pick-overlay, .zhaw-duel-multi-badges, .zhaw-duel-cloze-badge, .zhaw-duel-ft-panel, .zhaw-duel-inline-summary, [data-zhaw-duel-state], [data-zhaw-duel-row], [data-zhaw-duel-btn], [data-zhaw-duel-sel], [data-zhaw-duel-ft-input]');
             if (!hasExisting) {
               renderDuelRevealOverlays(lastRevealSubmissions);
             }
@@ -9464,13 +10045,14 @@
       if (
         btn.id === 'kp1lz-check-kprim' ||
         btn.id === 'kp1lz-check-match' ||
+        btn.id === 'ex-check-cloze' ||
         btn.getAttribute('data-zhaw-role') === 'check' ||
         btn.classList.contains('zhaw-ctrl-check')
       ) {
         return true;
       }
       var lower = cleanLabel(btn.textContent, 60).toLowerCase();
-      return /^(✓\s*)?(prüfen|auswerten|überprüfen|antwort prüfen|kprim prüfen|zuordnung prüfen|fall auswerten|lösung prüfen|abgeben|check)(\s|$|✓|→)/i.test(lower);
+      return /^(✓\s*)?(prüfen|auswerten|überprüfen|antwort prüfen|kprim prüfen|zuordnung prüfen|lückentext prüfen|sortierung prüfen|einordnung prüfen|bewertung prüfen|fall auswerten|lösung prüfen|abgeben|check)(\s|$|✓|→)/i.test(lower);
     }
 
     function collectInputSummaryFromDom() {
@@ -9655,8 +10237,16 @@
         return;
       }
 
-      // If this round evaluated a connect board, capture the exact SVG/node pairs now
-      if (capturedAnswerKind === 'other' || capturedAnswerKind === 'connect') {
+      // 1. Capture per-item multi-answer details (Kprim, Dropdown-Match, Dropdown-Cloze, Text-Cloze, Sort)
+      if (capturedAnswerKind === 'other') {
+        var multiJson = captureMultiItemDetailFromDom();
+        if (multiJson) {
+          capturedDetailJson = multiJson;
+        }
+      }
+
+      // 2. If this round evaluated a connect board, capture the exact SVG/node pairs now
+      if ((capturedAnswerKind === 'other' && !capturedDetailJson) || capturedAnswerKind === 'connect') {
         var cb = findVisibleConnectBoard();
         if (cb) {
           capturedAnswerKind = 'connect';
@@ -9665,8 +10255,8 @@
         }
       }
 
-      // If this round evaluated a freetext field without earlier capture, capture it now
-      if (capturedAnswerKind === 'other') {
+      // 3. If this round evaluated a freetext field without earlier capture, capture it now
+      if (capturedAnswerKind === 'other' && !capturedDetailJson) {
         var ft = findVisibleFreetextInput();
         if (ft) {
           capturedAnswerKind = 'freetext';
@@ -10133,8 +10723,15 @@
           scheduleFinalizeEvaluation(110);
         } else if (isCheckButtonLike(btn)) {
           capturedOptionIndex = -1;
-          var ft = findVisibleFreetextInput();
-          var cb = findVisibleConnectBoard();
+          snapshotPreSubmitMultiInputs();
+          var hasMultiPre = Boolean(
+            findVisibleKprimRows().length > 0 ||
+            findVisibleMatchRows().length > 0 ||
+            findVisibleDropdownClozeSelects().length > 0 ||
+            (preSubmitClozeVals && preSubmitClozeVals.length > 0)
+          );
+          var ft = hasMultiPre ? null : findVisibleFreetextInput();
+          var cb = hasMultiPre ? null : findVisibleConnectBoard();
           if (ft) {
             capturedAnswerKind = 'freetext';
             capturedDetailJson = '';
@@ -10169,6 +10766,15 @@
         var isInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
 
         if (!roundSubmitted && isInput) {
+          // In zhawCloze, Enter jumps between blanks and only submits on the final blank
+          if (target.classList && target.classList.contains('zhaw-cloze-inp')) {
+            snapshotPreSubmitMultiInputs();
+            capturedOptionIndex = -1;
+            capturedAnswerKind = 'other';
+            capturedDetailJson = '';
+            scheduleQuietConnectCheck(160);
+            return;
+          }
           // Plain Enter in <input> or Ctrl+Enter in <textarea> submits freetext in most modules
           var triggersSubmit =
             (target.tagName === 'INPUT' && !ev.ctrlKey && !ev.shiftKey) ||

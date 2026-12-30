@@ -874,7 +874,7 @@ export function DuelPage() {
     qs.set('duelSeed', String(room.seed));
     qs.set('duelRoom', room.id);
     qs.set('duelGame', String(room.gameIndex));
-    qs.set('v', '112');
+    qs.set('v', '113');
     return `${mod.iframeSrc}?${qs.toString()}`;
   }, [
     room?.id,
