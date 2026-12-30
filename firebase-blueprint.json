@@ -478,6 +478,7 @@
         "moduleId": { "type": "string", "description": "Active learning module ID." },
         "tabId": { "type": "string", "description": "Active training mode/tab ID within the module." },
         "subIndex": { "type": "integer", "description": "Active Level-3 sub-tab index, or -1 if none." },
+        "subMode": { "type": "string", "maxLength": 60, "pattern": "^[a-zA-Z0-9_\\-:]*$", "description": "Optional Level-4 inner sub-game, direction (Abfragerichtung), matrix stage, deck, or Lernziele mode slug." },
         "gameTitle": { "type": "string", "description": "Human-readable title of the currently active game." },
         "seed": { "type": "integer", "description": "Shared deterministic PRNG seed for the active game." },
         "currentRound": { "type": "integer", "description": "Zero-based synchronized round index in the current game." },

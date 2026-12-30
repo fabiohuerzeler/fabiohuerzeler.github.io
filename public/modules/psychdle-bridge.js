@@ -20,6 +20,7 @@
   var isDuelMode = false;
   var duelSeedVal = 0;
   var duelRoomId = '';
+  var duelSubMode = '';
   try {
     var initQs = new URLSearchParams(window.location.search);
     isPreviewMode = initQs.get('preview') === '1';
@@ -28,6 +29,9 @@
       duelSeedVal = (parseInt(initQs.get('duelSeed') || '424242', 10) || 424242) >>> 0;
       if (duelSeedVal === 0) duelSeedVal = 424242;
       duelRoomId = String(initQs.get('duelRoom') || '').slice(0, 64);
+      duelSubMode = String(initQs.get('duelSubMode') || '')
+        .replace(/[^a-zA-Z0-9_\-:]/g, '')
+        .slice(0, 60);
       // Deterministic Mulberry32 PRNG so all duel players get identical question & option order
       var _mulberryState = duelSeedVal;
       window.zhawDuelSeed = duelSeedVal;
@@ -8326,6 +8330,8 @@
     var roundRevealed = false;
     var allowNativeAdvance = false;
     var allowNativeSyncAction = false;
+    var isApplyingDuelSubMode = false;
+    var duelSubModeBootDone = false;
     var pendingEvalTimer = null;
 
     var capturedSummary = '';
@@ -8865,7 +8871,268 @@
       return false;
     }
 
+    function detectSubModeFromButton(btn) {
+      if (!btn || btn.tagName !== 'BUTTON') return '';
+      var dcdir = btn.getAttribute('data-dcdir') || btn.getAttribute('data-ckdir');
+      if (dcdir) return 'dir:' + dcdir;
+      var oc = btn.getAttribute('onclick') || '';
+      var dirMatch = oc.match(/set(?:Def|CC)Dir\(\s*['"]([^'"]+)['"]\s*\)/);
+      if (dirMatch) return 'dir:' + dirMatch[1];
+
+      if (btn.id === 'm-e') return 'mx:easy';
+      if (btn.id === 'm-m') return 'mx:med';
+      if (btn.id === 'm-h') return 'mx:hard';
+      if (btn.id === 'mx-lvl-1') return 'mx:1';
+      if (btn.id === 'mx-lvl-2') return 'mx:2';
+      if (btn.id === 'mx-lvl-3') return 'mx:3';
+
+      var mxMatch = oc.match(/(?:MAT_LVL|UI\.mxLevel)\s*=\s*['"]([^'"]+)['"]/);
+      if (mxMatch) return 'mx:' + mxMatch[1];
+
+      var conDeckMatch = oc.match(/initConnectRound\(\s*(\d+)\s*,/);
+      if (conDeckMatch && !btn.closest('.zhaw-task-nav-bar') && oc.indexOf('UI.conHist=[]') !== -1) {
+        return 'deck:' + conDeckMatch[1];
+      }
+      var sortDeckMatch = oc.match(/UI\.sortDeckIdx\s*=\s*(\d+)\s*;/);
+      if (sortDeckMatch) return 'deck:' + sortDeckMatch[1];
+
+      var psort = btn.getAttribute('data-psort');
+      if (psort) {
+        var fTypeEl = document.getElementById('kp1lz-f-type');
+        var curType = (fTypeEl && fTypeEl.value) ? fTypeEl.value : 'all';
+        return 'lz:' + psort + ':' + curType;
+      }
+      return '';
+    }
+
+    function detectSubModeFromSelect(sel) {
+      if (!sel || sel.tagName !== 'SELECT') return '';
+      if (sel.id === 'kp1lz-f-type') {
+        var actSortBtn = document.querySelector('button[data-psort].act');
+        var curSort = (actSortBtn && actSortBtn.getAttribute('data-psort')) || 'skript';
+        return 'lz:' + curSort + ':' + String(sel.value || 'all');
+      }
+      if (sel.id === 'sort-deck-select') {
+        return 'deck:' + String(sel.value || '');
+      }
+      var oc = sel.getAttribute('onchange') || '';
+      if (oc.indexOf('initConnect(') !== -1 || oc.indexOf('initSort(') !== -1) {
+        return 'deck:' + String(sel.value || '');
+      }
+      if (oc.indexOf('S.mcType=this.value') !== -1) {
+        return 'mctype:' + String(sel.value || 'all');
+      }
+      return '';
+    }
+
+    function applyDuelSubModeOnce() {
+      var mode = duelSubMode;
+      var curTab = '';
+      try {
+        curTab = new URLSearchParams(window.location.search).get('tab') || '';
+      } catch (e) {}
+
+      // Default Lernziele duel sessions directly into Practice view even if subMode is empty
+      if (!mode && curTab === 'lernziele') {
+        mode = moduleId === 'kvtdle' ? 'lz:train' : 'lz:skript:all';
+      }
+      if (!mode) return true;
+
+      var applied = false;
+      isApplyingDuelSubMode = true;
+      try {
+        if (typeof window.zhawReseedDuelPrng === 'function') {
+          window.zhawReseedDuelPrng(duelSeedVal);
+        }
+
+        if (mode.indexOf('dir:') === 0) {
+          var dirVal = mode.slice(4);
+          var dirBtn =
+            document.querySelector('button[data-dcdir="' + dirVal + '"]') ||
+            document.querySelector('button[data-ckdir="' + dirVal + '"]');
+          if (dirBtn && isBranchVisible(dirBtn)) {
+            dirBtn.click();
+            applied = true;
+          } else {
+            var allDirBtns = document.querySelectorAll('button');
+            for (var d = 0; d < allDirBtns.length; d++) {
+              var bOc = allDirBtns[d].getAttribute('onclick') || '';
+              if (
+                isBranchVisible(allDirBtns[d]) &&
+                (bOc.indexOf("setDefDir('" + dirVal + "')") !== -1 ||
+                  bOc.indexOf('setDefDir("' + dirVal + '")') !== -1 ||
+                  bOc.indexOf("setCCDir('" + dirVal + "')") !== -1 ||
+                  bOc.indexOf('setCCDir("' + dirVal + '")') !== -1)
+              ) {
+                allDirBtns[d].click();
+                applied = true;
+                break;
+              }
+            }
+          }
+        } else if (mode.indexOf('mx:') === 0) {
+          var mxVal = mode.slice(3);
+          var mxEl = null;
+          if (mxVal === 'easy') mxEl = document.getElementById('m-e');
+          else if (mxVal === 'med') mxEl = document.getElementById('m-m');
+          else if (mxVal === 'hard') mxEl = document.getElementById('m-h');
+          else if (mxVal === '1' || mxVal === '2' || mxVal === '3') {
+            mxEl = document.getElementById('mx-lvl-' + mxVal);
+          }
+          if (mxEl && isBranchVisible(mxEl)) {
+            mxEl.click();
+            applied = true;
+          } else {
+            var allMxBtns = document.querySelectorAll('button');
+            for (var x = 0; x < allMxBtns.length; x++) {
+              var xOc = allMxBtns[x].getAttribute('onclick') || '';
+              if (
+                isBranchVisible(allMxBtns[x]) &&
+                (xOc.indexOf("MAT_LVL='" + mxVal + "'") !== -1 ||
+                  xOc.indexOf("UI.mxLevel='" + mxVal + "'") !== -1)
+              ) {
+                allMxBtns[x].click();
+                applied = true;
+                break;
+              }
+            }
+          }
+        } else if (mode.indexOf('deck:') === 0) {
+          var deckVal = mode.slice(5);
+          var sortSel = document.getElementById('sort-deck-select');
+          if (sortSel && isBranchVisible(sortSel)) {
+            if (sortSel.value !== deckVal) {
+              sortSel.value = deckVal;
+              sortSel.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            applied = true;
+          }
+          if (!applied) {
+            var selects = document.querySelectorAll('select');
+            for (var s = 0; s < selects.length; s++) {
+              var sOc = selects[s].getAttribute('onchange') || '';
+              if (
+                isBranchVisible(selects[s]) &&
+                (sOc.indexOf('initConnect(') !== -1 || sOc.indexOf('initSort(') !== -1)
+              ) {
+                if (selects[s].value !== deckVal) {
+                  selects[s].value = deckVal;
+                  selects[s].dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                applied = true;
+                break;
+              }
+            }
+          }
+          if (!applied) {
+            var deckBtns = document.querySelectorAll('button');
+            for (var k = 0; k < deckBtns.length; k++) {
+              var kOc = deckBtns[k].getAttribute('onclick') || '';
+              if (
+                isBranchVisible(deckBtns[k]) &&
+                ((kOc.indexOf('UI.conHist=[]') !== -1 &&
+                  kOc.indexOf('initConnectRound(' + deckVal + ',') !== -1) ||
+                  kOc.indexOf('UI.sortDeckIdx=' + deckVal + ';') !== -1)
+              ) {
+                deckBtns[k].click();
+                applied = true;
+                break;
+              }
+            }
+          }
+        } else if (mode.indexOf('mctype:') === 0) {
+          var mcVal = mode.slice(7);
+          var mcSelects = document.querySelectorAll('select');
+          for (var mc = 0; mc < mcSelects.length; mc++) {
+            var mcOc = mcSelects[mc].getAttribute('onchange') || '';
+            if (isBranchVisible(mcSelects[mc]) && mcOc.indexOf('S.mcType=this.value') !== -1) {
+              if (mcSelects[mc].value !== mcVal) {
+                mcSelects[mc].value = mcVal;
+                mcSelects[mc].dispatchEvent(new Event('change', { bubbles: true }));
+              }
+              applied = true;
+              break;
+            }
+          }
+        } else if (mode === 'lz:train') {
+          var trainBtn = document.querySelector('button[data-act="go-train"]');
+          if (trainBtn) {
+            if (trainBtn.getAttribute('aria-selected') !== 'true') {
+              trainBtn.click();
+            }
+            applied = true;
+          }
+        } else if (mode.indexOf('lz:') === 0) {
+          var parts = mode.split(':');
+          var targetSort = parts[1] || 'skript';
+          var targetType = parts[2] || 'all';
+          var practiceTab = document.getElementById('kp1lz-tab-tr');
+          if (practiceTab && practiceTab.getAttribute('aria-selected') !== 'true') {
+            practiceTab.click();
+          }
+          var sortBtn = document.querySelector('button[data-psort="' + targetSort + '"]');
+          var typeSel = document.getElementById('kp1lz-f-type');
+          if (sortBtn && typeSel) {
+            if (!sortBtn.classList.contains('act')) {
+              sortBtn.click();
+              typeSel = document.getElementById('kp1lz-f-type');
+            }
+            if (typeSel && typeSel.value !== targetType) {
+              if (typeof window.zhawReseedDuelPrng === 'function') {
+                window.zhawReseedDuelPrng(duelSeedVal);
+              }
+              typeSel.value = targetType;
+              typeSel.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            applied = true;
+          }
+        }
+      } catch (e) {}
+      isApplyingDuelSubMode = false;
+      return applied;
+    }
+
+    function scheduleDuelSubModeBoot() {
+      var delays = [45, 130, 260, 480, 850];
+      for (var i = 0; i < delays.length; i++) {
+        (function (delay) {
+          window.setTimeout(function () {
+            if (duelSubModeBootDone) return;
+            if (applyDuelSubModeOnce()) {
+              duelSubModeBootDone = true;
+              window.scrollTo({ top: 0, behavior: 'instant' });
+            }
+          }, delay);
+        })(delays[i]);
+      }
+    }
+
+    // Intercept <select> changes on deck / question-type filters so ALL duel players stay synchronized
+    document.addEventListener(
+      'change',
+      function (ev) {
+        if (isApplyingDuelSubMode) return;
+        var sel = ev.target;
+        if (!sel || sel.tagName !== 'SELECT') return;
+        var nextSub = detectSubModeFromSelect(sel);
+        if (nextSub && nextSub !== duelSubMode) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (typeof ev.stopImmediatePropagation === 'function') {
+            ev.stopImmediatePropagation();
+          }
+          postToParent({
+            type: 'PSYCHDLE_DUEL_CHANGE_SUBMODE',
+            moduleId: moduleId,
+            subMode: nextSub,
+          });
+        }
+      },
+      true
+    );
+
     // Intercept clicks in capture phase:
+    // - Abfragerichtung / Stufe / Deck / Lernziele-Sort -> broadcast synchronously to ALL players!
     // - Shuffle / Skip / Prev -> broadcast synchronously to ALL players via Firestore!
     // - Next -> synchronize ready state across ALL players
     // - Option / Check -> capture clean text & optionIndex, apply subtle non-blocking wait state
@@ -8874,6 +9141,41 @@
       function (ev) {
         var btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
         if (!btn) return;
+
+        // Prevent leaving Lernziele Practice back to static Overview during an active duel
+        if (
+          !isApplyingDuelSubMode &&
+          (btn.id === 'kp1lz-tab-ov' ||
+            btn.id === 'kp1lz-back-overview' ||
+            btn.getAttribute('data-act') === 'go-overview')
+        ) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (typeof ev.stopImmediatePropagation === 'function') {
+            ev.stopImmediatePropagation();
+          }
+          return;
+        }
+
+        // Synchronized Abfragerichtung / Matrix-Stufe / Deck / Lernziele-Sort change
+        if (!isApplyingDuelSubMode && !btn.disabled) {
+          var nextSubBtn = detectSubModeFromButton(btn);
+          if (nextSubBtn) {
+            if (nextSubBtn !== duelSubMode) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              if (typeof ev.stopImmediatePropagation === 'function') {
+                ev.stopImmediatePropagation();
+              }
+              postToParent({
+                type: 'PSYCHDLE_DUEL_CHANGE_SUBMODE',
+                moduleId: moduleId,
+                subMode: nextSubBtn,
+              });
+            }
+            return;
+          }
+        }
 
         // Synchronized Shuffle / Skip / Prev
         if (!allowNativeSyncAction) {
@@ -9055,9 +9357,13 @@
     });
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', ensureCurtain);
+      document.addEventListener('DOMContentLoaded', function () {
+        ensureCurtain();
+        scheduleDuelSubModeBoot();
+      });
     } else {
       ensureCurtain();
+      scheduleDuelSubModeBoot();
     }
   })();
 })();

@@ -67,6 +67,7 @@ export function DuelCreateModal({
         moduleId: selection.moduleId,
         tabId: selection.tabId,
         subIndex: selection.subIndex,
+        subMode: selection.subMode,
         gameTitle: selection.gameTitle,
         hostUid: profile.uid,
         hostName: profile.displayName,

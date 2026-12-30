@@ -51,6 +51,7 @@ export interface DuelRoom {
   moduleId: ModuleId;
   tabId: string;
   subIndex: number;
+  subMode: string;
   gameTitle: string;
   seed: number;
   currentRound: number;
@@ -116,6 +117,7 @@ export interface DuelGameSelection {
   moduleId: ModuleId;
   tabId: string;
   subIndex: number;
+  subMode?: string;
   gameTitle: string;
 }
 
@@ -185,6 +187,12 @@ function normalizeTabId(raw: string): string {
     .replace(/[^a-zA-Z0-9_\-]/g, '')
     .slice(0, 60);
   return cleaned || 'tab1';
+}
+
+function normalizeSubMode(raw?: string | null): string {
+  return String(raw || '')
+    .replace(/[^a-zA-Z0-9_\-:]/g, '')
+    .slice(0, 60);
 }
 
 function roundScore(val: number): number {
@@ -258,6 +266,7 @@ function parseDuelRoom(id: string, data: Record<string, unknown>): DuelRoom {
     moduleId: (typeof data.moduleId === 'string' ? data.moduleId : 'amdpdle') as ModuleId,
     tabId: typeof data.tabId === 'string' ? data.tabId : 'tab1',
     subIndex: typeof data.subIndex === 'number' ? Math.trunc(data.subIndex) : -1,
+    subMode: typeof data.subMode === 'string' ? normalizeSubMode(data.subMode) : '',
     gameTitle: typeof data.gameTitle === 'string' ? data.gameTitle : 'Duell',
     seed: typeof data.seed === 'number' ? Math.trunc(data.seed) : 12345,
     currentRound:
@@ -413,6 +422,7 @@ export async function createDuelSession(
   const safeSubIndex = Number.isInteger(params.subIndex)
     ? Math.max(-1, Math.min(30, params.subIndex))
     : -1;
+  const safeSubMode = normalizeSubMode(params.subMode);
   const safeTitle = (params.gameTitle || 'Duell').trim().slice(0, 120) || 'Duell';
   const safeHostName = sanitizeDuelDisplayName(params.hostName);
 
@@ -432,6 +442,7 @@ export async function createDuelSession(
     moduleId: params.moduleId,
     tabId: safeTabId,
     subIndex: safeSubIndex,
+    subMode: safeSubMode,
     gameTitle: safeTitle,
     seed,
     currentRound: 0,
@@ -823,6 +834,7 @@ export async function switchDuelGame(params: {
   const safeSubIndex = Number.isInteger(nextGame.subIndex)
     ? Math.max(-1, Math.min(30, nextGame.subIndex))
     : -1;
+  const safeSubMode = normalizeSubMode(nextGame.subMode);
   const safeTitle = (nextGame.gameTitle || 'Duell').trim().slice(0, 120) || 'Duell';
 
   const roomRef = doc(db, 'duels', room.id);
@@ -832,6 +844,7 @@ export async function switchDuelGame(params: {
       moduleId: nextGame.moduleId,
       tabId: safeTabId,
       subIndex: safeSubIndex,
+      subMode: safeSubMode,
       gameTitle: safeTitle,
       seed: generateDuelSeed(),
       currentRound: 0,

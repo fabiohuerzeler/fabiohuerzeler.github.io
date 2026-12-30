@@ -14,6 +14,7 @@ import { AuthModal } from './AuthModal';
 import { BadgeUnlockModal } from './BadgeUnlockModal';
 import { DuelCreateModal } from './DuelCreateModal';
 import { buildDuelGameTitle, getDefaultDuelSelection } from './DuelGamePicker';
+import { getDefaultDuelSubMode } from '../data/duelVariants';
 import { GuidedTourOverlay } from './GuidedTourOverlay';
 import { LevelUpModal } from './LevelUpModal';
 import { PseudonymModal } from './PseudonymModal';
@@ -393,11 +394,13 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                 if (activeModule && activeModeId && activeModeId !== 'overview') {
                   const activeSub = displaySubTabs.find((s) => s.active);
                   const subIdx = activeSub ? activeSub.index : -1;
+                  const subMode = getDefaultDuelSubMode(activeModule.id, activeModeId, subIdx);
                   setDuelInitialSelection({
                     moduleId: activeModule.id,
                     tabId: activeModeId,
                     subIndex: subIdx,
-                    gameTitle: buildDuelGameTitle(activeModule.id, activeModeId, subIdx),
+                    subMode,
+                    gameTitle: buildDuelGameTitle(activeModule.id, activeModeId, subIdx, subMode),
                   });
                 } else {
                   setDuelInitialSelection(getDefaultDuelSelection(activeModule?.id));

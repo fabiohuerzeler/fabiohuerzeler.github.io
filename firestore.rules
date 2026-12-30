@@ -699,6 +699,12 @@ service cloud.firestore {
         && tabId.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidDuelSubMode(subMode) {
+      return subMode is string
+        && subMode.size() <= 60
+        && subMode.matches('^[a-zA-Z0-9_\\-:]*$');
+    }
+
     function isValidDuelRoom(data, roomId) {
       return data.keys().hasAll([
           'id',
@@ -727,6 +733,7 @@ service cloud.firestore {
           'moduleId',
           'tabId',
           'subIndex',
+          'subMode',
           'gameTitle',
           'seed',
           'currentRound',
@@ -761,6 +768,7 @@ service cloud.firestore {
         && data.subIndex is int
         && data.subIndex >= -1
         && data.subIndex <= 30
+        && (!('subMode' in data) || isValidDuelSubMode(data.subMode))
         && data.gameTitle is string
         && data.gameTitle.size() >= 1
         && data.gameTitle.size() <= 120
@@ -1012,6 +1020,7 @@ service cloud.firestore {
               'moduleId',
               'tabId',
               'subIndex',
+              'subMode',
               'gameTitle',
               'seed',
               'currentRound',

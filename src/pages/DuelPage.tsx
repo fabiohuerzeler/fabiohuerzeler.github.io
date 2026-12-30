@@ -173,6 +173,7 @@ export function DuelPage() {
   roomRef.current = room;
   const playersRef = useRef<DuelPlayer[]>([]);
   playersRef.current = players;
+  const currentGameSubmissionsRef = useRef<DuelSubmission[]>([]);
 
   const lastAppliedGameRef = useRef<number>(0);
   const lastAppliedRoundRef = useRef<number>(0);
@@ -304,6 +305,7 @@ export function DuelPage() {
     () => submissions.filter((s) => s.gameIndex === currentGameIndex),
     [submissions, currentGameIndex],
   );
+  currentGameSubmissionsRef.current = currentGameSubmissions;
 
   const currentRoundSubs = useMemo(
     () => currentGameSubmissions.filter((s) => s.roundIndex === currentRound),
@@ -768,6 +770,37 @@ export function DuelPage() {
       }
 
       if (
+        data.type === 'PSYCHDLE_DUEL_CHANGE_SUBMODE' &&
+        data.moduleId === curRoom.moduleId &&
+        curRoom.status !== 'finished' &&
+        typeof data.subMode === 'string' &&
+        data.subMode.trim().length > 0
+      ) {
+        const nextSubMode = data.subMode.trim().slice(0, 60);
+        if (nextSubMode !== (curRoom.subMode || '')) {
+          void switchDuelGame({
+            room: curRoom,
+            nextGame: {
+              moduleId: curRoom.moduleId,
+              tabId: curRoom.tabId,
+              subIndex: curRoom.subIndex,
+              subMode: nextSubMode,
+              gameTitle: buildDuelGameTitle(
+                curRoom.moduleId,
+                curRoom.tabId,
+                curRoom.subIndex,
+                nextSubMode,
+              ),
+            },
+            players: playersRef.current,
+            currentGameSubmissions: currentGameSubmissionsRef.current,
+          }).catch((err) => {
+            console.error('Failed to sync duel subMode change:', err);
+          });
+        }
+      }
+
+      if (
         data.type === 'PSYCHDLE_DUEL_OVERLAY_APPLIED' &&
         data.moduleId === curRoom.moduleId &&
         typeof data.matchedCount === 'number' &&
@@ -825,13 +858,22 @@ export function DuelPage() {
     const qs = new URLSearchParams();
     qs.set('tab', room.tabId);
     if (room.subIndex >= 0) qs.set('sub', String(room.subIndex));
+    if (room.subMode) qs.set('duelSubMode', room.subMode);
     qs.set('duel', '1');
     qs.set('duelSeed', String(room.seed));
     qs.set('duelRoom', room.id);
     qs.set('duelGame', String(room.gameIndex));
-    qs.set('v', '110');
+    qs.set('v', '111');
     return `${mod.iframeSrc}?${qs.toString()}`;
-  }, [room?.id, room?.gameIndex, room?.tabId, room?.subIndex, room?.seed, mod?.iframeSrc]);
+  }, [
+    room?.id,
+    room?.gameIndex,
+    room?.tabId,
+    room?.subIndex,
+    room?.subMode,
+    room?.seed,
+    mod?.iframeSrc,
+  ]);
 
   const handleCopyLink = async () => {
     try {
@@ -849,7 +891,8 @@ export function DuelPage() {
       moduleId: room.moduleId,
       tabId: room.tabId,
       subIndex: room.subIndex,
-      gameTitle: buildDuelGameTitle(room.moduleId, room.tabId, room.subIndex),
+      subMode: room.subMode,
+      gameTitle: buildDuelGameTitle(room.moduleId, room.tabId, room.subIndex, room.subMode),
     });
     setSwitcherOpen(true);
   };
@@ -1131,7 +1174,10 @@ export function DuelPage() {
                 <span className="text-sm leading-none" aria-hidden="true">
                   {mod.emoji}
                 </span>
-                <h1 className="max-w-[190px] truncate font-display text-sm font-bold text-slate-900 sm:max-w-[290px] sm:text-[15px]">
+                <h1
+                  title={room.gameTitle}
+                  className="max-w-[200px] truncate font-display text-sm font-bold text-slate-900 sm:max-w-[340px] lg:max-w-[480px] xl:max-w-[600px] sm:text-[15px]"
+                >
                   {room.gameTitle}
                 </h1>
                 {room.status !== 'finished' ? (
@@ -1353,7 +1399,15 @@ export function DuelPage() {
         {/* Fallback Reveal Comparison Panel (only when picks could not be overlaid directly onto MC options) */}
         {isRevealed && room.status !== 'finished' && overlayAppliedKey !== roundKey ? (
           <div className="border-t border-slate-200 bg-slate-50 px-3 py-2.5 sm:px-5">
-            <div className="mx-auto grid max-w-7xl grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+              className={`grid w-full grid-cols-1 gap-2 ${
+                activePlayers.length <= 1
+                  ? ''
+                  : activePlayers.length === 2
+                    ? 'sm:grid-cols-2'
+                    : 'sm:grid-cols-2 lg:grid-cols-3'
+              }`}
+            >
               {activePlayers.map((p) => {
                 const sub = subByUid.get(p.uid);
                 const label = p.uid === myUid ? `${p.displayName} (Du)` : p.displayName;
@@ -1405,10 +1459,10 @@ export function DuelPage() {
 
       {/* Finished Session View: Multi-Game Summary + Cross-Session Gesamt-History */}
       {room.status === 'finished' && sessionSummary ? (
-        <main className="flex-1 overflow-y-auto bg-[#F8FAFC] px-4 py-6 sm:px-6">
-          <div className="mx-auto max-w-4xl space-y-6">
+        <main className="flex-1 overflow-y-auto bg-[#F8FAFC] px-3 py-4 sm:px-5 lg:px-6">
+          <div className="grid w-full grid-cols-1 items-start gap-5 xl:grid-cols-12">
             {/* Section 1: Session Overview Across All Played Games */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 xl:col-span-7">
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EBF4FB] text-[#005A9C]">
@@ -1438,7 +1492,17 @@ export function DuelPage() {
               </div>
 
               {/* Overall Session Ranking Cards */}
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div
+                className={`mt-4 grid grid-cols-1 gap-3 ${
+                  sessionSummary.ranked.length <= 1
+                    ? ''
+                    : sessionSummary.ranked.length === 2
+                      ? 'sm:grid-cols-2'
+                      : sessionSummary.ranked.length === 3
+                        ? 'sm:grid-cols-3'
+                        : 'sm:grid-cols-2 2xl:grid-cols-3'
+                }`}
+              >
                 {sessionSummary.ranked.map((entry, idx) => {
                   const isWinner =
                     sessionSummary.topScore > 0 && entry.totalScore === sessionSummary.topScore;
@@ -1557,7 +1621,7 @@ export function DuelPage() {
             </section>
 
             {/* Section 2: Gesamt-History mit diesen Mitspieler:innen */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 xl:col-span-5">
               <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
                   <History className="h-4.5 w-4.5" />
@@ -1581,7 +1645,11 @@ export function DuelPage() {
                 <div className="mt-4 space-y-4">
                   {/* Head-to-Head Summary Cards per Co-Player */}
                   {coPlayerHistory.headToHead.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div
+                      className={`grid grid-cols-1 gap-3 ${
+                        coPlayerHistory.headToHead.length === 1 ? '' : 'sm:grid-cols-2'
+                      }`}
+                    >
                       {coPlayerHistory.headToHead.map((h2h) => (
                         <div
                           key={h2h.coUid}
@@ -1655,7 +1723,7 @@ export function DuelPage() {
                                   </p>
                                 ) : null}
                               </div>
-                              <div className="flex flex-wrap items-center gap-2">
+                              <div className="flex shrink-0 flex-wrap items-center gap-2">
                                 {s.participantUids.map((uid) => (
                                   <span
                                     key={`${s.id}-${uid}`}
