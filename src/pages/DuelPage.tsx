@@ -150,6 +150,7 @@ export function DuelPage() {
   const [joinState, setJoinState] = useState<'loading' | 'joined' | 'full' | 'not_found' | 'error'>(
     'loading',
   );
+  const [joinRetryTick, setJoinRetryTick] = useState(0);
   const [copied, setCopied] = useState(false);
   const [iframeBooted, setIframeBooted] = useState(false);
   const [submittingNext, setSubmittingNext] = useState(false);
@@ -224,7 +225,7 @@ export function DuelPage() {
     return () => {
       cancelled = true;
     };
-  }, [authReady, roomId, profile.uid, profile.isGuest, profile.displayName]);
+  }, [authReady, roomId, profile.uid, profile.isGuest, profile.displayName, joinRetryTick]);
 
   // Subscribe to real-time room, players & submissions once joined
   useEffect(() => {
@@ -1027,7 +1028,40 @@ export function DuelPage() {
     );
   }
 
-  if (joinState === 'not_found' || joinState === 'error' || !room || !mod) {
+  if (joinState === 'error') {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-[#F8FAFC] p-4">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xs">
+          <h1 className="font-display text-lg font-bold text-slate-900">
+            Beitritt kurz fehlgeschlagen
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">
+            Die Verbindung zur Duell-Session konnte gerade nicht hergestellt werden. Bitte versuche
+            es noch einmal.
+          </p>
+          <div className="mt-5 flex items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setJoinRetryTick((t) => t + 1)}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#005A9C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#004377] cursor-pointer"
+            >
+              <span>Erneut versuchen</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleExitDuel}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Zurück</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (joinState === 'not_found' || !room || !mod) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[#F8FAFC] p-4">
         <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xs">

@@ -389,39 +389,57 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     }
   }, [profile]);
 
-  const flushCloudSync = useCallback(async () => {
+  const syncInFlightRef = useRef<boolean>(false);
+
+  const flushCloudSync = useCallback(async (isRetry = false): Promise<void> => {
+    if (syncInFlightRef.current && !isRetry) {
+      return;
+    }
+
     const current = profileRef.current;
     const uid = current.uid;
     if (!uid || current.isGuest || !auth.currentUser || auth.currentUser.uid !== uid) {
+      syncInFlightRef.current = false;
       return;
     }
 
     const prevCloud = cloudSnapshotRef.current;
     if (!prevCloud || prevCloud.uid !== uid) {
+      syncInFlightRef.current = false;
       return;
     }
 
-    // Clamp deltas to stay strictly within Firestore Security Rules step limits
-    const clampedXp = Math.min(prevCloud.xp + MAX_XP_STEP_PER_SYNC, Math.max(prevCloud.xp, current.xp));
+    syncInFlightRef.current = true;
+
+    // Clamp deltas strictly as integers within Firestore Security Rules step limits
+    const clampedXp = Math.floor(
+      Math.min(prevCloud.xp + MAX_XP_STEP_PER_SYNC, Math.max(prevCloud.xp, current.xp)),
+    );
     const currentWeek = getIsoWeekId();
-    const clampedWeeklyXp =
+    const clampedWeeklyXp = Math.floor(
       currentWeek === prevCloud.weekId
         ? Math.min(
             clampedXp,
             prevCloud.weeklyXp + MAX_XP_STEP_PER_SYNC,
             Math.max(prevCloud.weeklyXp, current.weeklyXp),
           )
-        : Math.min(clampedXp, MAX_XP_STEP_PER_SYNC, Math.max(0, current.weeklyXp));
-    const clampedLevel = computeLevelFromXp(clampedXp);
-    const clampedStreak = Math.min(prevCloud.streak + 1, Math.max(0, current.streak));
-    const clampedLongest = Math.max(clampedStreak, current.longestStreak);
-    const clampedCorrect = Math.min(
-      prevCloud.totalCorrect + 50,
-      Math.max(prevCloud.totalCorrect, current.totalCorrect),
+        : Math.min(clampedXp, MAX_XP_STEP_PER_SYNC, Math.max(0, current.weeklyXp)),
     );
-    const clampedCases = Math.min(
-      prevCloud.casesCompleted + 5,
-      Math.max(prevCloud.casesCompleted, current.casesCompleted),
+    const clampedLevel = computeLevelFromXp(clampedXp);
+    const clampedStreak = Math.floor(
+      Math.min(3650, Math.min(prevCloud.streak + 1, Math.max(0, current.streak))),
+    );
+    const clampedLongest = Math.floor(
+      Math.min(3650, Math.max(clampedStreak, current.longestStreak)),
+    );
+    const clampedCorrect = Math.floor(
+      Math.min(prevCloud.totalCorrect + 50, Math.max(prevCloud.totalCorrect, current.totalCorrect)),
+    );
+    const clampedCases = Math.floor(
+      Math.min(
+        1000,
+        Math.min(prevCloud.casesCompleted + 5, Math.max(prevCloud.casesCompleted, current.casesCompleted)),
+      ),
     );
 
     const safeName = sanitizeDisplayName(current.displayName);
@@ -492,6 +510,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         casesCompleted: clampedCases,
       };
       setSyncStatus('synced');
+      syncInFlightRef.current = false;
 
       // If rapid play exceeded a single anti-cheat sync step, flush the remainder cleanly
       const latest = profileRef.current;
@@ -511,6 +530,79 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         }, 1800);
       }
     } catch (error) {
+      // Re-queue dirty modules so nothing is lost on retry
+      for (const modId of dirtyMods) {
+        dirtyModulesRef.current.add(modId);
+      }
+
+      // If another open tab (e.g. a Duel tab) advanced cloud XP/counters, rebase once and retry cleanly
+      if (!isRetry) {
+        try {
+          const freshSnap = await getDoc(userRef);
+          if (freshSnap.exists()) {
+            const d = freshSnap.data();
+            const freshWeek = typeof d.weekId === 'string' ? d.weekId : currentWeek;
+            const freshXp = typeof d.xp === 'number' ? Math.floor(d.xp) : prevCloud.xp;
+            const freshWeeklyXp =
+              typeof d.weeklyXp === 'number' ? Math.floor(d.weeklyXp) : prevCloud.weeklyXp;
+            const freshStreak =
+              typeof d.streak === 'number' ? Math.floor(d.streak) : prevCloud.streak;
+            const freshCorrect =
+              typeof d.totalCorrect === 'number'
+                ? Math.floor(d.totalCorrect)
+                : prevCloud.totalCorrect;
+            const freshCases =
+              typeof d.casesCompleted === 'number'
+                ? Math.floor(d.casesCompleted)
+                : prevCloud.casesCompleted;
+
+            cloudSnapshotRef.current = {
+              uid,
+              xp: freshXp,
+              weeklyXp: freshWeeklyXp,
+              weekId: freshWeek,
+              streak: freshStreak,
+              totalCorrect: freshCorrect,
+              casesCompleted: freshCases,
+            };
+
+            const deltaXp = Math.max(0, Math.floor(current.xp - prevCloud.xp));
+            const rebasedXp = Math.max(freshXp, freshXp + deltaXp);
+            const rebasedWeekly =
+              currentWeek === freshWeek
+                ? Math.min(rebasedXp, freshWeeklyXp + deltaXp)
+                : Math.min(rebasedXp, deltaXp);
+            const rebasedCorrect = Math.max(
+              freshCorrect,
+              freshCorrect + Math.max(0, Math.floor(current.totalCorrect - prevCloud.totalCorrect)),
+            );
+            const rebasedCases = Math.max(
+              freshCases,
+              freshCases + Math.max(0, Math.floor(current.casesCompleted - prevCloud.casesCompleted)),
+            );
+
+            const rebasedProfile: UserProfile = {
+              ...profileRef.current,
+              xp: rebasedXp,
+              weeklyXp: rebasedWeekly,
+              weekId: currentWeek,
+              level: computeLevelFromXp(rebasedXp),
+              streak: Math.max(freshStreak, profileRef.current.streak),
+              longestStreak: Math.max(freshStreak, profileRef.current.longestStreak),
+              totalCorrect: rebasedCorrect,
+              casesCompleted: rebasedCases,
+            };
+            profileRef.current = rebasedProfile;
+            setProfile(rebasedProfile);
+            await flushCloudSync(true);
+            return;
+          }
+        } catch {
+          // Fall through to structured error reporting below
+        }
+      }
+
+      syncInFlightRef.current = false;
       setSyncStatus('error');
       handleFirestoreError(error, OperationType.WRITE, `users/${uid}`);
     }

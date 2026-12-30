@@ -7,6 +7,7 @@ import {
   limit,
   onSnapshot,
   query,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -470,98 +471,120 @@ export async function createDuelSession(
   };
 }
 
+const inFlightJoins = new Map<string, Promise<JoinDuelResult>>();
+
 export async function joinDuelSession(
   roomId: string,
   player: { uid: string; displayName: string },
 ): Promise<JoinDuelResult> {
-  const roomRef = doc(db, 'duels', roomId);
-  let snap;
-  try {
-    snap = await getDoc(roomRef);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.GET, `duels/${roomId}`);
+  const inflightKey = `${roomId}:${player.uid}`;
+  const existingPromise = inFlightJoins.get(inflightKey);
+  if (existingPromise) {
+    return existingPromise;
   }
 
-  if (!snap || !snap.exists()) {
-    return { status: 'not_found' };
-  }
+  const run = (async (): Promise<JoinDuelResult> => {
+    const roomRef = doc(db, 'duels', roomId);
+    const playerRef = doc(db, 'duels', roomId, 'players', player.uid);
+    const safeName = sanitizeDuelDisplayName(player.displayName);
 
-  const room = parseDuelRoom(snap.id, snap.data() as Record<string, unknown>);
-  const safeName = sanitizeDuelDisplayName(player.displayName);
-  const playerRef = doc(db, 'duels', roomId, 'players', player.uid);
-
-  if (room.participantUids.includes(player.uid)) {
+    let joinResult: JoinDuelResult;
     try {
-      const pSnap = await getDoc(playerRef);
-      if (!pSnap.exists()) {
-        const batch = writeBatch(db);
-        batch.set(playerRef, {
-          roomId,
-          uid: player.uid,
-          displayName: safeName,
-          gameIndex: room.gameIndex,
-          currentGameScore: 0,
-          currentGameAnswered: 0,
-          readyGameIndex: -1,
-          readyRound: -1,
-          sessionTotalScore: 0,
-          joinedAt: serverTimestamp(),
+      // Step 1: Atomically add player to roomRef ONLY (avoids getAfter-on-update cross-doc failures)
+      joinResult = await runTransaction(db, async (tx) => {
+        const roomSnap = await tx.get(roomRef);
+        if (!roomSnap.exists()) {
+          return { status: 'not_found' } as JoinDuelResult;
+        }
+
+        const room = parseDuelRoom(roomSnap.id, roomSnap.data() as Record<string, unknown>);
+
+        if (room.participantUids.includes(player.uid)) {
+          return { status: 'joined', room } as JoinDuelResult;
+        }
+
+        if (room.status === 'finished' || room.participantUids.length >= MAX_DUEL_PLAYERS) {
+          return { status: 'full', room } as JoinDuelResult;
+        }
+
+        const nextParticipants = [...room.participantUids, player.uid];
+        const nextNames: Record<string, string> = {
+          ...room.playerNames,
+          [player.uid]: safeName,
+        };
+
+        tx.update(roomRef, {
+          participantUids: nextParticipants,
+          playerNames: nextNames,
+          status: 'active',
           updatedAt: serverTimestamp(),
         });
-        await batch.commit();
+
+        return {
+          status: 'joined',
+          room: {
+            ...room,
+            participantUids: nextParticipants,
+            playerNames: nextNames,
+            status: 'active',
+          },
+        } as JoinDuelResult;
+      });
+    } catch (error) {
+      // Fallback: if a concurrent call already joined us right before this commit, accept it cleanly
+      try {
+        const latestSnap = await getDoc(roomRef);
+        if (latestSnap.exists()) {
+          const latestRoom = parseDuelRoom(
+            latestSnap.id,
+            latestSnap.data() as Record<string, unknown>,
+          );
+          if (latestRoom.participantUids.includes(player.uid)) {
+            joinResult = { status: 'joined', room: latestRoom };
+          } else {
+            handleFirestoreError(error, OperationType.UPDATE, `duels/${roomId}`);
+          }
+        } else {
+          return { status: 'not_found' };
+        }
+      } catch {
+        handleFirestoreError(error, OperationType.UPDATE, `duels/${roomId}`);
       }
-    } catch {
-      // Non-fatal
     }
-    return { status: 'joined', room };
-  }
 
-  if (room.status === 'finished' || room.participantUids.length >= MAX_DUEL_PLAYERS) {
-    return { status: 'full', room };
-  }
+    // Step 2: Ensure per-player state doc exists now that roomRef already includes player.uid
+    if (joinResult.status === 'joined') {
+      try {
+        const pSnap = await getDoc(playerRef);
+        if (!pSnap.exists()) {
+          await setDoc(playerRef, {
+            roomId,
+            uid: player.uid,
+            displayName: safeName,
+            gameIndex: joinResult.room.gameIndex,
+            currentGameScore: 0,
+            currentGameAnswered: 0,
+            readyGameIndex: -1,
+            readyRound: -1,
+            sessionTotalScore: 0,
+            joinedAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        console.error('Non-fatal: failed to initialize duel player state doc:', err);
+      }
+    }
 
-  const nextParticipants = [...room.participantUids, player.uid];
-  const nextNames: Record<string, string> = {
-    ...room.playerNames,
-    [player.uid]: safeName,
-  };
+    return joinResult;
+  })();
 
-  const batch = writeBatch(db);
-  batch.update(roomRef, {
-    participantUids: nextParticipants,
-    playerNames: nextNames,
-    status: 'active',
-    updatedAt: serverTimestamp(),
-  });
-  batch.set(playerRef, {
-    roomId,
-    uid: player.uid,
-    displayName: safeName,
-    gameIndex: room.gameIndex,
-    currentGameScore: 0,
-    currentGameAnswered: 0,
-    readyGameIndex: -1,
-    readyRound: -1,
-    sessionTotalScore: 0,
-    joinedAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-
+  inFlightJoins.set(inflightKey, run);
   try {
-    await batch.commit();
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, `duels/${roomId}`);
+    return await run;
+  } finally {
+    inFlightJoins.delete(inflightKey);
   }
-
-  return {
-    status: 'joined',
-    room: {
-      ...room,
-      participantUids: nextParticipants,
-      playerNames: nextNames,
-      status: 'active',
-    },
-  };
 }
 
 export function subscribeDuelRoom(
