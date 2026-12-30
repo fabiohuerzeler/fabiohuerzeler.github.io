@@ -678,5 +678,501 @@ service cloud.firestore {
 
       allow delete: if false;
     }
+
+    // ==================== DUELL-MODUS HELPERS & COLLECTIONS (N-PLAYER SESSIONS) ====================
+
+    function isValidDuelTabId(tabId) {
+      return tabId is string
+        && tabId.size() >= 1
+        && tabId.size() <= 60
+        && tabId.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDuelRoom(data, roomId) {
+      return data.keys().hasAll([
+          'id',
+          'hostUid',
+          'status',
+          'participantUids',
+          'playerNames',
+          'gameIndex',
+          'moduleId',
+          'tabId',
+          'subIndex',
+          'gameTitle',
+          'seed',
+          'currentRound',
+          'completedGames',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'hostUid',
+          'status',
+          'participantUids',
+          'playerNames',
+          'gameIndex',
+          'moduleId',
+          'tabId',
+          'subIndex',
+          'gameTitle',
+          'seed',
+          'currentRound',
+          'syncSeq',
+          'syncAction',
+          'syncSeed',
+          'syncActorName',
+          'completedGames',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && data.id == roomId
+        && data.hostUid is string
+        && data.hostUid.size() >= 1
+        && data.hostUid.size() <= 128
+        && data.status is string
+        && data.status in ['waiting', 'active', 'finished']
+        && data.participantUids is list
+        && data.participantUids.size() >= 1
+        && data.participantUids.size() <= 12
+        && data.participantUids[0] is string
+        && data.participantUids[0] == data.hostUid
+        && data.playerNames is map
+        && data.playerNames.size() >= 1
+        && data.playerNames.size() <= 12
+        && data.gameIndex is int
+        && data.gameIndex >= 0
+        && data.gameIndex <= 100
+        && isValidModuleId(data.moduleId)
+        && isValidDuelTabId(data.tabId)
+        && data.subIndex is int
+        && data.subIndex >= -1
+        && data.subIndex <= 30
+        && data.gameTitle is string
+        && data.gameTitle.size() >= 1
+        && data.gameTitle.size() <= 120
+        && data.seed is int
+        && data.seed >= 1
+        && data.seed <= 2147483647
+        && data.currentRound is int
+        && data.currentRound >= 0
+        && data.currentRound <= 500
+        && (!('syncSeq' in data) || (data.syncSeq is int && data.syncSeq >= 0 && data.syncSeq <= 2000))
+        && (!('syncAction' in data) || (data.syncAction is string && data.syncAction in ['', 'shuffle', 'skip', 'prev']))
+        && (!('syncSeed' in data) || (data.syncSeed is int && data.syncSeed >= 0 && data.syncSeed <= 2147483647))
+        && (!('syncActorName' in data) || (data.syncActorName is string && data.syncActorName.size() <= 24))
+        && data.completedGames is list
+        && data.completedGames.size() <= 30
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDuelPlayer(data, roomId, playerUid) {
+      return data.keys().hasAll([
+          'roomId',
+          'uid',
+          'displayName',
+          'gameIndex',
+          'currentGameScore',
+          'currentGameAnswered',
+          'readyGameIndex',
+          'readyRound',
+          'sessionTotalScore',
+          'joinedAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'roomId',
+          'uid',
+          'displayName',
+          'gameIndex',
+          'currentGameScore',
+          'currentGameAnswered',
+          'readyGameIndex',
+          'readyRound',
+          'sessionTotalScore',
+          'joinedAt',
+          'updatedAt'
+        ])
+        && data.roomId is string
+        && data.roomId == roomId
+        && data.uid is string
+        && data.uid == playerUid
+        && isValidDisplayName(data.displayName)
+        && data.gameIndex is int
+        && data.gameIndex >= 0
+        && data.gameIndex <= 100
+        && data.currentGameScore is number
+        && data.currentGameScore >= 0
+        && data.currentGameScore <= 5000
+        && data.currentGameAnswered is int
+        && data.currentGameAnswered >= 0
+        && data.currentGameAnswered <= 500
+        && data.readyGameIndex is int
+        && data.readyGameIndex >= -1
+        && data.readyGameIndex <= 100
+        && data.readyRound is int
+        && data.readyRound >= -1
+        && data.readyRound <= 500
+        && data.sessionTotalScore is number
+        && data.sessionTotalScore >= 0
+        && data.sessionTotalScore <= 50000
+        && data.joinedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDuelSubmission(data, roomId, submissionId) {
+      return data.keys().hasAll([
+          'roomId',
+          'gameIndex',
+          'roundIndex',
+          'uid',
+          'displayName',
+          'answerSummary',
+          'verdict',
+          'points',
+          'xpEarned',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'roomId',
+          'gameIndex',
+          'roundIndex',
+          'uid',
+          'displayName',
+          'answerSummary',
+          'optionIndex',
+          'verdict',
+          'points',
+          'xpEarned',
+          'createdAt'
+        ])
+        && data.roomId is string
+        && data.roomId == roomId
+        && data.gameIndex is int
+        && data.gameIndex >= 0
+        && data.gameIndex <= 100
+        && data.roundIndex is int
+        && data.roundIndex >= 0
+        && data.roundIndex <= 500
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && submissionId == 'g' + string(data.gameIndex) + '_r' + string(data.roundIndex) + '_' + data.uid
+        && isValidDisplayName(data.displayName)
+        && data.answerSummary is string
+        && data.answerSummary.size() >= 1
+        && data.answerSummary.size() <= 400
+        && (!('optionIndex' in data) || (data.optionIndex is int && data.optionIndex >= -1 && data.optionIndex <= 30))
+        && data.verdict is string
+        && data.verdict in ['correct', 'partial', 'wrong']
+        && data.points is number
+        && data.points >= 0
+        && data.points <= 10
+        && data.xpEarned is int
+        && data.xpEarned >= 0
+        && data.xpEarned <= 250
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserPresence(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'online', 'lastSeenAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'online', 'lastSeenAt'])
+        && data.uid is string
+        && data.uid == userId
+        && isValidDisplayName(data.displayName)
+        && data.online is bool
+        && data.lastSeenAt is timestamp;
+    }
+
+    function isValidDuelInvite(data, inviteId) {
+      return data.keys().hasAll([
+          'id',
+          'roomId',
+          'fromUid',
+          'fromName',
+          'toUid',
+          'gameTitle',
+          'moduleId',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'roomId',
+          'fromUid',
+          'fromName',
+          'toUid',
+          'gameTitle',
+          'moduleId',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && data.id == inviteId
+        && data.roomId is string
+        && isValidId(data.roomId)
+        && data.fromUid is string
+        && data.fromUid.size() >= 1
+        && data.fromUid.size() <= 128
+        && isValidDisplayName(data.fromName)
+        && data.toUid is string
+        && data.toUid.size() >= 1
+        && data.toUid.size() <= 128
+        && data.gameTitle is string
+        && data.gameTitle.size() >= 1
+        && data.gameTitle.size() <= 120
+        && isValidModuleId(data.moduleId)
+        && data.status is string
+        && data.status in ['pending', 'accepted', 'declined']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isDuelParticipant(roomId) {
+      return exists(/databases/$(database)/documents/duels/$(roomId))
+        && request.auth.uid in get(/databases/$(database)/documents/duels/$(roomId)).data.participantUids;
+    }
+
+    // Multi-Player (2-12) Live Duel Sessions (Direct-link get + participant-scoped history list)
+    match /duels/{roomId} {
+      allow get: if isSignedIn() && isValidId(roomId);
+      allow list: if isSignedIn() && request.auth.uid in resource.data.participantUids;
+
+      allow create: if isSignedIn()
+        && isValidId(roomId)
+        && isValidDuelRoom(incoming(), roomId)
+        && incoming().hostUid == request.auth.uid
+        && incoming().participantUids.size() == 1
+        && incoming().participantUids[0] == request.auth.uid
+        && incoming().status == 'waiting'
+        && incoming().gameIndex == 0
+        && incoming().currentRound == 0
+        && incoming().completedGames.size() == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(roomId)
+        && isValidDuelRoom(incoming(), roomId)
+        && (existing().status != 'finished' || isAdmin())
+        && incoming().id == existing().id
+        && incoming().hostUid == existing().hostUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: New player joins open session (up to 12 players)
+          (
+            !(request.auth.uid in existing().participantUids)
+            && existing().participantUids.size() < 12
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'participantUids',
+              'playerNames',
+              'status',
+              'updatedAt'
+            ])
+            && incoming().participantUids.size() == existing().participantUids.size() + 1
+            && incoming().participantUids.hasAll(existing().participantUids)
+            && request.auth.uid in incoming().participantUids
+            && incoming().status == 'active'
+          )
+          ||
+          // Action 2: Participant advances synchronized round
+          (
+            request.auth.uid in existing().participantUids
+            && incoming().participantUids == existing().participantUids
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'currentRound',
+              'updatedAt'
+            ])
+            && incoming().currentRound == existing().currentRound + 1
+          )
+          ||
+          // Action 3: Participant switches game inside session (archives previous game, resets round to 0)
+          (
+            request.auth.uid in existing().participantUids
+            && incoming().participantUids == existing().participantUids
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'gameIndex',
+              'moduleId',
+              'tabId',
+              'subIndex',
+              'gameTitle',
+              'seed',
+              'currentRound',
+              'completedGames',
+              'playerNames',
+              'updatedAt'
+            ])
+            && incoming().gameIndex == existing().gameIndex + 1
+            && incoming().currentRound == 0
+            && incoming().completedGames.size() >= existing().completedGames.size()
+            && incoming().completedGames.size() <= existing().completedGames.size() + 1
+          )
+          ||
+          // Action 4: Participant finishes session (archives final game and locks session)
+          (
+            request.auth.uid in existing().participantUids
+            && incoming().participantUids == existing().participantUids
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'completedGames',
+              'playerNames',
+              'updatedAt'
+            ])
+            && incoming().status == 'finished'
+            && incoming().completedGames.size() >= existing().completedGames.size()
+            && incoming().completedGames.size() <= existing().completedGames.size() + 1
+          )
+          ||
+          // Action 5: Participant triggers synchronized shuffle, skip, or previous question for all players
+          (
+            request.auth.uid in existing().participantUids
+            && incoming().participantUids == existing().participantUids
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'syncSeq',
+              'syncAction',
+              'syncSeed',
+              'syncActorName',
+              'currentRound',
+              'updatedAt'
+            ])
+            && incoming().syncSeq == (('syncSeq' in existing() ? existing().syncSeq : 0) + 1)
+            && incoming().syncAction in ['shuffle', 'skip', 'prev']
+            && incoming().syncSeed >= 1
+            && incoming().currentRound == existing().currentRound + 1
+          )
+        );
+
+      allow delete: if isAdmin();
+
+      // Per-Player Live Score & Ready-State Subcollection (Zero Multi-Player Write Contention)
+      match /players/{playerUid} {
+        allow get: if isSignedIn()
+          && isValidId(roomId)
+          && isValidId(playerUid)
+          && (isAdmin() || isDuelParticipant(roomId));
+
+        allow list: if isSignedIn()
+          && isValidId(roomId)
+          && resource.data.roomId == roomId
+          && (isAdmin() || isDuelParticipant(roomId));
+
+        allow create: if isSignedIn()
+          && isValidId(roomId)
+          && isValidId(playerUid)
+          && request.auth.uid == playerUid
+          && isValidDuelPlayer(incoming(), roomId, playerUid)
+          && incoming().currentGameScore == 0
+          && incoming().currentGameAnswered == 0
+          && incoming().sessionTotalScore == 0
+          && incoming().readyGameIndex == -1
+          && incoming().readyRound == -1
+          && incoming().joinedAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/duels/$(roomId))
+          && request.auth.uid in getAfter(/databases/$(database)/documents/duels/$(roomId)).data.participantUids;
+
+        allow update: if isSignedIn()
+          && isValidId(roomId)
+          && isValidId(playerUid)
+          && request.auth.uid == playerUid
+          && isValidDuelPlayer(incoming(), roomId, playerUid)
+          && incoming().roomId == existing().roomId
+          && incoming().uid == existing().uid
+          && incoming().joinedAt == existing().joinedAt
+          && incoming().updatedAt == request.time
+          && isDuelParticipant(roomId)
+          && get(/databases/$(database)/documents/duels/$(roomId)).data.status != 'finished'
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'gameIndex',
+            'currentGameScore',
+            'currentGameAnswered',
+            'readyGameIndex',
+            'readyRound',
+            'sessionTotalScore',
+            'updatedAt'
+          ])
+          && incoming().gameIndex >= existing().gameIndex
+          && incoming().sessionTotalScore >= existing().sessionTotalScore
+          && incoming().sessionTotalScore <= existing().sessionTotalScore + 10;
+
+        allow delete: if false;
+      }
+
+      // Immutable Per-Game Per-Round Answer Submissions
+      match /submissions/{submissionId} {
+        allow get: if isSignedIn()
+          && isValidId(roomId)
+          && isValidId(submissionId)
+          && (isAdmin() || isDuelParticipant(roomId));
+
+        allow list: if isSignedIn()
+          && isValidId(roomId)
+          && resource.data.roomId == roomId
+          && (isAdmin() || isDuelParticipant(roomId));
+
+        allow create: if isSignedIn()
+          && isValidId(roomId)
+          && isValidId(submissionId)
+          && isValidDuelSubmission(incoming(), roomId, submissionId)
+          && incoming().uid == request.auth.uid
+          && incoming().createdAt == request.time
+          && isDuelParticipant(roomId)
+          && get(/databases/$(database)/documents/duels/$(roomId)).data.status != 'finished';
+
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+
+    // PII-free Online Presence Heartbeat (allows inviting online peers to duels)
+    match /presence/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn();
+      allow create, update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPresence(incoming(), userId)
+        && incoming().lastSeenAt == request.time;
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    // Direct Real-Time Duel Invitations (recipient-scoped live popup)
+    match /duelInvites/{inviteId} {
+      allow get: if isSignedIn()
+        && isValidId(inviteId)
+        && (resource.data.toUid == request.auth.uid || resource.data.fromUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn()
+        && resource.data.toUid == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(inviteId)
+        && isValidDuelInvite(incoming(), inviteId)
+        && incoming().fromUid == request.auth.uid
+        && incoming().toUid != request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isDuelParticipant(incoming().roomId);
+      allow update: if isSignedIn()
+        && isValidId(inviteId)
+        && isValidDuelInvite(incoming(), inviteId)
+        && existing().toUid == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().roomId == existing().roomId
+        && incoming().fromUid == existing().fromUid
+        && incoming().toUid == existing().toUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && incoming().status in ['accepted', 'declined'];
+      allow delete: if isSignedIn()
+        && isValidId(inviteId)
+        && (existing().toUid == request.auth.uid || existing().fromUid == request.auth.uid || isAdmin());
+    }
   }
 }

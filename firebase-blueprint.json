@@ -463,6 +463,140 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "DuelRoom": {
+      "title": "DuelRoom",
+      "description": "Multi-player (2-12 players) live duel session accessed via a single shareable link; supports switching games mid-session, archiving per-game scores, and querying cross-session duel history.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique shareable session room ID matching the document ID." },
+        "hostUid": { "type": "string", "description": "Firebase Auth UID of the session creator." },
+        "status": { "type": "string", "enum": ["waiting", "active", "finished"], "description": "Lifecycle status of the duel session." },
+        "participantUids": { "type": "array", "description": "UIDs of all joined participants (1 to 12 players)." },
+        "playerNames": { "type": "object", "description": "Map of participant UID to display pseudonym for instant session and history rendering." },
+        "gameIndex": { "type": "integer", "description": "Zero-based counter incremented each time a new game is selected in this session." },
+        "moduleId": { "type": "string", "description": "Active learning module ID." },
+        "tabId": { "type": "string", "description": "Active training mode/tab ID within the module." },
+        "subIndex": { "type": "integer", "description": "Active Level-3 sub-tab index, or -1 if none." },
+        "gameTitle": { "type": "string", "description": "Human-readable title of the currently active game." },
+        "seed": { "type": "integer", "description": "Shared deterministic PRNG seed for the active game." },
+        "currentRound": { "type": "integer", "description": "Zero-based synchronized round index in the current game." },
+        "syncSeq": { "type": "integer", "description": "Monotonically increasing counter for synchronized room actions (shuffle, skip, prev)." },
+        "syncAction": { "type": "string", "enum": ["", "shuffle", "skip", "prev"], "description": "Most recent synchronized action triggered by any participant." },
+        "syncSeed": { "type": "integer", "description": "Fresh shared PRNG seed broadcast with synchronized shuffle/navigation actions." },
+        "syncActorName": { "type": "string", "description": "Display pseudonym of the participant who triggered the latest synchronized action." },
+        "completedGames": { "type": "array", "description": "Bounded archive (max 30) of completed games in this session with per-player score breakdowns." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of session creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of latest session update." }
+      },
+      "required": [
+        "id",
+        "hostUid",
+        "status",
+        "participantUids",
+        "playerNames",
+        "gameIndex",
+        "moduleId",
+        "tabId",
+        "subIndex",
+        "gameTitle",
+        "seed",
+        "currentRound",
+        "completedGames",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DuelPlayer": {
+      "title": "DuelPlayer",
+      "description": "Per-player live state document inside a multi-player duel session, preventing write contention across 2-12 concurrent players.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "Parent duel session room ID." },
+        "uid": { "type": "string", "description": "Player Firebase Auth UID matching the document ID." },
+        "displayName": { "type": "string", "description": "Player display pseudonym." },
+        "gameIndex": { "type": "integer", "description": "Game index corresponding to currentGameScore and currentGameAnswered." },
+        "currentGameScore": { "type": "number", "description": "Points earned by this player in the active game (resets to 0 on game switch)." },
+        "currentGameAnswered": { "type": "integer", "description": "Number of rounds answered by this player in the active game." },
+        "readyGameIndex": { "type": "integer", "description": "Game index of the latest Next-Round ready confirmation." },
+        "readyRound": { "type": "integer", "description": "Round index of the latest Next-Round ready confirmation." },
+        "sessionTotalScore": { "type": "number", "description": "Cumulative points earned by this player across all games in this session." },
+        "joinedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when player joined the session." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of latest player update." }
+      },
+      "required": [
+        "roomId",
+        "uid",
+        "displayName",
+        "gameIndex",
+        "currentGameScore",
+        "currentGameAnswered",
+        "readyGameIndex",
+        "readyRound",
+        "sessionTotalScore",
+        "joinedAt",
+        "updatedAt"
+      ]
+    },
+    "DuelSubmission": {
+      "title": "DuelSubmission",
+      "description": "Immutable per-player answer submission for a specific game and round (doc ID g{gameIndex}_r{roundIndex}_{uid}).",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "Parent duel session room ID." },
+        "gameIndex": { "type": "integer", "description": "Zero-based game index within the session." },
+        "roundIndex": { "type": "integer", "description": "Zero-based round index within the game." },
+        "uid": { "type": "string", "description": "Firebase Auth UID of the submitting player." },
+        "displayName": { "type": "string", "description": "Display pseudonym of the submitting player." },
+        "answerSummary": { "type": "string", "description": "Concise human-readable summary of the submitted answer for simultaneous reveal." },
+        "optionIndex": { "type": "integer", "description": "Zero-based index of the clicked multiple-choice option for in-option overlay rendering, or -1 if non-MC." },
+        "verdict": { "type": "string", "enum": ["correct", "partial", "wrong"], "description": "Evaluation verdict of the answer." },
+        "points": { "type": "number", "description": "Points awarded for this round (0 to 10)." },
+        "xpEarned": { "type": "integer", "description": "XP credited to the player's personal account for this round." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of submission." }
+      },
+      "required": [
+        "roomId",
+        "gameIndex",
+        "roundIndex",
+        "uid",
+        "displayName",
+        "answerSummary",
+        "verdict",
+        "points",
+        "xpEarned",
+        "createdAt"
+      ]
+    },
+    "UserPresence": {
+      "title": "UserPresence",
+      "description": "PII-free online presence heartbeat allowing signed-in learners to invite currently online peers to a live duel session.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Owner Firebase Auth UID matching the document ID." },
+        "displayName": { "type": "string", "description": "Public learner pseudonym." },
+        "online": { "type": "boolean", "description": "Whether the learner currently has an active app tab open." },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "Server timestamp of the latest presence heartbeat." }
+      },
+      "required": ["uid", "displayName", "online", "lastSeenAt"]
+    },
+    "DuelInvite": {
+      "title": "DuelInvite",
+      "description": "Real-time direct invitation to join a live duel session, delivered as an instant in-app popup to the invited user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique invite document ID." },
+        "roomId": { "type": "string", "description": "Target duel session room ID." },
+        "fromUid": { "type": "string", "description": "UID of the inviting session participant." },
+        "fromName": { "type": "string", "description": "Display pseudonym of the inviting participant." },
+        "toUid": { "type": "string", "description": "UID of the invited user." },
+        "gameTitle": { "type": "string", "description": "Title of the currently active game in the invited session." },
+        "moduleId": { "type": "string", "description": "Module ID of the currently active game." },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"], "description": "Current response state of the invitation." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when the invite was sent." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of the latest status update." }
+      },
+      "required": ["id", "roomId", "fromUid", "fromName", "toUid", "gameTitle", "moduleId", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -472,7 +606,7 @@
     },
     "/users/{userId}/modules/{moduleId}": {
       "schema": { "$ref": "#/entities/ModuleSave" },
-      "description": "Private per-module cross-device state snapshots (amdpdle, icddle, kvtdle, freuddle)."
+      "description": "Private per-module cross-device state snapshots (amdpdle, icddle, kvtdle, freuddle, humandle, systemdle)."
     },
     "/users/{userId}/liveExamTasks/{taskId}": {
       "schema": { "$ref": "#/entities/LiveExamTask" },
@@ -485,6 +619,26 @@
     "/feedback/{feedbackId}": {
       "schema": { "$ref": "#/entities/FeedbackEntry" },
       "description": "Private bug reports, content error notices, and improvement suggestions readable by the submitter and verified platform admin."
+    },
+    "/duels/{roomId}": {
+      "schema": { "$ref": "#/entities/DuelRoom" },
+      "description": "Shareable multi-player (2-12) live duel session accessed by direct link or participant-filtered history query."
+    },
+    "/duels/{roomId}/players/{playerUid}": {
+      "schema": { "$ref": "#/entities/DuelPlayer" },
+      "description": "Per-player live score and ready-state document inside a duel session (owner-writable, participant-readable)."
+    },
+    "/duels/{roomId}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/DuelSubmission" },
+      "description": "Immutable per-game per-round answer submissions readable only by session participants and verified admin."
+    },
+    "/presence/{userId}": {
+      "schema": { "$ref": "#/entities/UserPresence" },
+      "description": "PII-free online presence heartbeat readable by authenticated users and writable only by the owner."
+    },
+    "/duelInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/DuelInvite" },
+      "description": "Live in-app duel session invitations readable only by recipient/sender and creatable only by active session participants."
     }
   }
 }

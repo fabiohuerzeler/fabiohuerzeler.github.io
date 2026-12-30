@@ -1,0 +1,1081 @@
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+  writeBatch,
+  type DocumentData,
+  type QuerySnapshot,
+  type Timestamp,
+  type Unsubscribe,
+} from 'firebase/firestore';
+import { OperationType, db, handleFirestoreError } from '../firebase';
+import type { ModuleId } from '../types/platform';
+
+export type DuelStatus = 'waiting' | 'active' | 'finished';
+export type DuelVerdict = 'correct' | 'partial' | 'wrong';
+export type DuelSyncAction = '' | 'shuffle' | 'skip' | 'prev';
+
+export interface CompletedDuelGamePlayerScore {
+  name: string;
+  score: number;
+  answered: number;
+}
+
+export interface CompletedDuelGame {
+  gameIndex: number;
+  moduleId: ModuleId;
+  tabId: string;
+  subIndex: number;
+  gameTitle: string;
+  roundsPlayed: number;
+  scores: Record<string, CompletedDuelGamePlayerScore>;
+}
+
+export interface DuelRoom {
+  id: string;
+  hostUid: string;
+  status: DuelStatus;
+  participantUids: string[];
+  playerNames: Record<string, string>;
+  gameIndex: number;
+  moduleId: ModuleId;
+  tabId: string;
+  subIndex: number;
+  gameTitle: string;
+  seed: number;
+  currentRound: number;
+  syncSeq: number;
+  syncAction: DuelSyncAction;
+  syncSeed: number;
+  syncActorName: string;
+  completedGames: CompletedDuelGame[];
+  createdAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
+}
+
+export interface DuelPlayer {
+  roomId: string;
+  uid: string;
+  displayName: string;
+  gameIndex: number;
+  currentGameScore: number;
+  currentGameAnswered: number;
+  readyGameIndex: number;
+  readyRound: number;
+  sessionTotalScore: number;
+  joinedAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
+}
+
+export interface DuelSubmission {
+  id: string;
+  roomId: string;
+  gameIndex: number;
+  roundIndex: number;
+  uid: string;
+  displayName: string;
+  answerSummary: string;
+  optionIndex: number;
+  verdict: DuelVerdict;
+  points: number;
+  xpEarned: number;
+  createdAt?: Timestamp | null;
+}
+
+export interface InvitableUser {
+  uid: string;
+  displayName: string;
+  isOnline: boolean;
+  lastSeenMs: number;
+}
+
+export interface DuelInvite {
+  id: string;
+  roomId: string;
+  fromUid: string;
+  fromName: string;
+  toUid: string;
+  gameTitle: string;
+  moduleId: ModuleId;
+  status: 'pending' | 'accepted' | 'declined';
+  createdAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
+}
+
+export interface DuelGameSelection {
+  moduleId: ModuleId;
+  tabId: string;
+  subIndex: number;
+  gameTitle: string;
+}
+
+export interface CreateDuelSessionParams extends DuelGameSelection {
+  hostUid: string;
+  hostName: string;
+}
+
+export interface CreateDuelSessionResult {
+  roomId: string;
+  url: string;
+  seed: number;
+}
+
+export type JoinDuelResult =
+  | { status: 'joined'; room: DuelRoom }
+  | { status: 'full'; room: DuelRoom }
+  | { status: 'not_found' };
+
+export const MAX_DUEL_PLAYERS = 12;
+export const MAX_COMPLETED_GAMES = 30;
+const ONLINE_WINDOW_MS = 2.5 * 60 * 1000;
+const INVITE_TTL_MS = 30 * 60 * 1000;
+
+const ROOM_ID_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+
+export function sanitizeDuelDisplayName(candidate: string | null | undefined): string {
+  const cleaned = (candidate || '')
+    .replace(/[^a-zA-Z0-9äöüÄÖÜß._\- ]/g, '')
+    .trim()
+    .slice(0, 24);
+  return cleaned.length >= 2 ? cleaned : 'Studierende';
+}
+
+export function generateDuelRoomId(length = 10): string {
+  const arr = new Uint32Array(length);
+  if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+    window.crypto.getRandomValues(arr);
+  } else {
+    for (let i = 0; i < length; i++) {
+      arr[i] = Math.floor(Math.random() * 0xffffffff);
+    }
+  }
+  let out = '';
+  for (let i = 0; i < length; i++) {
+    out += ROOM_ID_ALPHABET[arr[i] % ROOM_ID_ALPHABET.length];
+  }
+  return out;
+}
+
+export function generateDuelSeed(): number {
+  const arr = new Uint32Array(1);
+  if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+    window.crypto.getRandomValues(arr);
+    return (arr[0] % 2147400000) + 10000;
+  }
+  return Math.floor(Math.random() * 2147400000) + 10000;
+}
+
+export function buildDuelUrl(roomId: string): string {
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  return `${origin}/duell/${encodeURIComponent(roomId)}`;
+}
+
+function normalizeTabId(raw: string): string {
+  const cleaned = String(raw || '')
+    .replace(/[^a-zA-Z0-9_\-]/g, '')
+    .slice(0, 60);
+  return cleaned || 'tab1';
+}
+
+function roundScore(val: number): number {
+  if (!Number.isFinite(val)) return 0;
+  return Math.round(Math.max(0, val) * 100) / 100;
+}
+
+function parseCompletedGames(raw: unknown): CompletedDuelGame[] {
+  if (!Array.isArray(raw)) return [];
+  const out: CompletedDuelGame[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const rawScores =
+      obj.scores && typeof obj.scores === 'object'
+        ? (obj.scores as Record<string, unknown>)
+        : {};
+    const scores: Record<string, CompletedDuelGamePlayerScore> = {};
+    for (const [uid, entry] of Object.entries(rawScores)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const e = entry as Record<string, unknown>;
+      scores[uid] = {
+        name: typeof e.name === 'string' && e.name.trim() ? e.name.trim() : 'Studierende',
+        score: typeof e.score === 'number' ? roundScore(e.score) : 0,
+        answered: typeof e.answered === 'number' ? Math.max(0, Math.trunc(e.answered)) : 0,
+      };
+    }
+    out.push({
+      gameIndex:
+        typeof obj.gameIndex === 'number' ? Math.max(0, Math.trunc(obj.gameIndex)) : out.length,
+      moduleId: (typeof obj.moduleId === 'string' ? obj.moduleId : 'amdpdle') as ModuleId,
+      tabId: typeof obj.tabId === 'string' ? obj.tabId : 'tab1',
+      subIndex: typeof obj.subIndex === 'number' ? Math.trunc(obj.subIndex) : -1,
+      gameTitle: typeof obj.gameTitle === 'string' ? obj.gameTitle : 'Duell-Spiel',
+      roundsPlayed:
+        typeof obj.roundsPlayed === 'number' ? Math.max(0, Math.trunc(obj.roundsPlayed)) : 0,
+      scores,
+    });
+  }
+  return out;
+}
+
+function parseDuelRoom(id: string, data: Record<string, unknown>): DuelRoom {
+  const participantUids = Array.isArray(data.participantUids)
+    ? data.participantUids.filter((u): u is string => typeof u === 'string' && u.length > 0)
+    : [];
+
+  const rawNames =
+    data.playerNames && typeof data.playerNames === 'object'
+      ? (data.playerNames as Record<string, unknown>)
+      : {};
+  const playerNames: Record<string, string> = {};
+  for (const [uid, name] of Object.entries(rawNames)) {
+    if (typeof name === 'string' && name.trim()) {
+      playerNames[uid] = name.trim();
+    }
+  }
+
+  const syncAction: DuelSyncAction =
+    data.syncAction === 'shuffle' || data.syncAction === 'skip' || data.syncAction === 'prev'
+      ? data.syncAction
+      : '';
+
+  return {
+    id: typeof data.id === 'string' ? data.id : id,
+    hostUid: typeof data.hostUid === 'string' ? data.hostUid : (participantUids[0] ?? ''),
+    status: data.status === 'active' || data.status === 'finished' ? data.status : 'waiting',
+    participantUids,
+    playerNames,
+    gameIndex: typeof data.gameIndex === 'number' ? Math.max(0, Math.trunc(data.gameIndex)) : 0,
+    moduleId: (typeof data.moduleId === 'string' ? data.moduleId : 'amdpdle') as ModuleId,
+    tabId: typeof data.tabId === 'string' ? data.tabId : 'tab1',
+    subIndex: typeof data.subIndex === 'number' ? Math.trunc(data.subIndex) : -1,
+    gameTitle: typeof data.gameTitle === 'string' ? data.gameTitle : 'Duell',
+    seed: typeof data.seed === 'number' ? Math.trunc(data.seed) : 12345,
+    currentRound:
+      typeof data.currentRound === 'number' ? Math.max(0, Math.trunc(data.currentRound)) : 0,
+    syncSeq: typeof data.syncSeq === 'number' ? Math.max(0, Math.trunc(data.syncSeq)) : 0,
+    syncAction,
+    syncSeed: typeof data.syncSeed === 'number' ? Math.max(0, Math.trunc(data.syncSeed)) : 0,
+    syncActorName: typeof data.syncActorName === 'string' ? data.syncActorName : '',
+    completedGames: parseCompletedGames(data.completedGames),
+    createdAt: (data.createdAt as Timestamp | null | undefined) ?? null,
+    updatedAt: (data.updatedAt as Timestamp | null | undefined) ?? null,
+  };
+}
+
+function parseDuelPlayer(uid: string, data: Record<string, unknown>): DuelPlayer {
+  return {
+    roomId: typeof data.roomId === 'string' ? data.roomId : '',
+    uid: typeof data.uid === 'string' ? data.uid : uid,
+    displayName: typeof data.displayName === 'string' ? data.displayName : 'Studierende',
+    gameIndex: typeof data.gameIndex === 'number' ? Math.max(0, Math.trunc(data.gameIndex)) : 0,
+    currentGameScore:
+      typeof data.currentGameScore === 'number' ? roundScore(data.currentGameScore) : 0,
+    currentGameAnswered:
+      typeof data.currentGameAnswered === 'number'
+        ? Math.max(0, Math.trunc(data.currentGameAnswered))
+        : 0,
+    readyGameIndex:
+      typeof data.readyGameIndex === 'number' ? Math.trunc(data.readyGameIndex) : -1,
+    readyRound: typeof data.readyRound === 'number' ? Math.trunc(data.readyRound) : -1,
+    sessionTotalScore:
+      typeof data.sessionTotalScore === 'number' ? roundScore(data.sessionTotalScore) : 0,
+    joinedAt: (data.joinedAt as Timestamp | null | undefined) ?? null,
+    updatedAt: (data.updatedAt as Timestamp | null | undefined) ?? null,
+  };
+}
+
+function parseDuelSubmission(id: string, data: Record<string, unknown>): DuelSubmission {
+  return {
+    id,
+    roomId: typeof data.roomId === 'string' ? data.roomId : '',
+    gameIndex: typeof data.gameIndex === 'number' ? Math.max(0, Math.trunc(data.gameIndex)) : 0,
+    roundIndex:
+      typeof data.roundIndex === 'number' ? Math.max(0, Math.trunc(data.roundIndex)) : 0,
+    uid: typeof data.uid === 'string' ? data.uid : '',
+    displayName: typeof data.displayName === 'string' ? data.displayName : 'Studierende',
+    answerSummary:
+      typeof data.answerSummary === 'string' ? data.answerSummary : 'Antwort eingereicht',
+    optionIndex:
+      typeof data.optionIndex === 'number' ? Math.max(-1, Math.min(30, Math.trunc(data.optionIndex))) : -1,
+    verdict:
+      data.verdict === 'correct' || data.verdict === 'partial' ? data.verdict : 'wrong',
+    points: typeof data.points === 'number' ? roundScore(data.points) : 0,
+    xpEarned: typeof data.xpEarned === 'number' ? Math.max(0, Math.trunc(data.xpEarned)) : 0,
+    createdAt: (data.createdAt as Timestamp | null | undefined) ?? null,
+  };
+}
+
+function parseDuelInvite(id: string, data: Record<string, unknown>): DuelInvite {
+  return {
+    id: typeof data.id === 'string' ? data.id : id,
+    roomId: typeof data.roomId === 'string' ? data.roomId : '',
+    fromUid: typeof data.fromUid === 'string' ? data.fromUid : '',
+    fromName: typeof data.fromName === 'string' ? data.fromName : 'Studierende',
+    toUid: typeof data.toUid === 'string' ? data.toUid : '',
+    gameTitle: typeof data.gameTitle === 'string' ? data.gameTitle : 'Duell-Session',
+    moduleId: (typeof data.moduleId === 'string' ? data.moduleId : 'amdpdle') as ModuleId,
+    status:
+      data.status === 'accepted' || data.status === 'declined' ? data.status : 'pending',
+    createdAt: (data.createdAt as Timestamp | null | undefined) ?? null,
+    updatedAt: (data.updatedAt as Timestamp | null | undefined) ?? null,
+  };
+}
+
+export function getActiveGameScoreForPlayer(player: DuelPlayer, roomGameIndex: number): number {
+  return player.gameIndex === roomGameIndex ? player.currentGameScore : 0;
+}
+
+export function getActiveGameAnsweredForPlayer(player: DuelPlayer, roomGameIndex: number): number {
+  return player.gameIndex === roomGameIndex ? player.currentGameAnswered : 0;
+}
+
+export function isPlayerReadyForNext(
+  player: DuelPlayer,
+  roomGameIndex: number,
+  roomRound: number,
+): boolean {
+  return player.readyGameIndex === roomGameIndex && player.readyRound >= roomRound;
+}
+
+export function buildGameArchiveEntry(
+  room: DuelRoom,
+  players: DuelPlayer[],
+  currentGameSubmissions: DuelSubmission[],
+): CompletedDuelGame | null {
+  if (currentGameSubmissions.length === 0) return null;
+
+  const scores: Record<string, CompletedDuelGamePlayerScore> = {};
+  const roundSet = new Set<number>();
+
+  for (const uid of room.participantUids) {
+    const p = players.find((item) => item.uid === uid);
+    scores[uid] = {
+      name: p?.displayName || room.playerNames[uid] || 'Studierende',
+      score: 0,
+      answered: 0,
+    };
+  }
+
+  for (const sub of currentGameSubmissions) {
+    roundSet.add(sub.roundIndex);
+    if (!scores[sub.uid]) {
+      scores[sub.uid] = {
+        name: sub.displayName || room.playerNames[sub.uid] || 'Studierende',
+        score: 0,
+        answered: 0,
+      };
+    }
+    scores[sub.uid].score = roundScore(scores[sub.uid].score + sub.points);
+    scores[sub.uid].answered += 1;
+    if (sub.displayName) {
+      scores[sub.uid].name = sub.displayName;
+    }
+  }
+
+  return {
+    gameIndex: room.gameIndex,
+    moduleId: room.moduleId,
+    tabId: room.tabId,
+    subIndex: room.subIndex,
+    gameTitle: room.gameTitle,
+    roundsPlayed: roundSet.size,
+    scores,
+  };
+}
+
+function buildMergedPlayerNames(
+  room: DuelRoom,
+  players: DuelPlayer[],
+): Record<string, string> {
+  const merged: Record<string, string> = { ...room.playerNames };
+  for (const p of players) {
+    merged[p.uid] = sanitizeDuelDisplayName(p.displayName);
+  }
+  return merged;
+}
+
+export async function createDuelSession(
+  params: CreateDuelSessionParams,
+): Promise<CreateDuelSessionResult> {
+  const roomId = generateDuelRoomId(10);
+  const seed = generateDuelSeed();
+  const safeTabId = normalizeTabId(params.tabId);
+  const safeSubIndex = Number.isInteger(params.subIndex)
+    ? Math.max(-1, Math.min(30, params.subIndex))
+    : -1;
+  const safeTitle = (params.gameTitle || 'Duell').trim().slice(0, 120) || 'Duell';
+  const safeHostName = sanitizeDuelDisplayName(params.hostName);
+
+  const roomRef = doc(db, 'duels', roomId);
+  const hostPlayerRef = doc(db, 'duels', roomId, 'players', params.hostUid);
+
+  const batch = writeBatch(db);
+  batch.set(roomRef, {
+    id: roomId,
+    hostUid: params.hostUid,
+    status: 'waiting',
+    participantUids: [params.hostUid],
+    playerNames: {
+      [params.hostUid]: safeHostName,
+    },
+    gameIndex: 0,
+    moduleId: params.moduleId,
+    tabId: safeTabId,
+    subIndex: safeSubIndex,
+    gameTitle: safeTitle,
+    seed,
+    currentRound: 0,
+    syncSeq: 0,
+    syncAction: '',
+    syncSeed: seed,
+    syncActorName: '',
+    completedGames: [],
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+
+  batch.set(hostPlayerRef, {
+    roomId,
+    uid: params.hostUid,
+    displayName: safeHostName,
+    gameIndex: 0,
+    currentGameScore: 0,
+    currentGameAnswered: 0,
+    readyGameIndex: -1,
+    readyRound: -1,
+    sessionTotalScore: 0,
+    joinedAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `duels/${roomId}`);
+  }
+
+  return {
+    roomId,
+    url: buildDuelUrl(roomId),
+    seed,
+  };
+}
+
+export async function joinDuelSession(
+  roomId: string,
+  player: { uid: string; displayName: string },
+): Promise<JoinDuelResult> {
+  const roomRef = doc(db, 'duels', roomId);
+  let snap;
+  try {
+    snap = await getDoc(roomRef);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `duels/${roomId}`);
+  }
+
+  if (!snap || !snap.exists()) {
+    return { status: 'not_found' };
+  }
+
+  const room = parseDuelRoom(snap.id, snap.data() as Record<string, unknown>);
+  const safeName = sanitizeDuelDisplayName(player.displayName);
+  const playerRef = doc(db, 'duels', roomId, 'players', player.uid);
+
+  if (room.participantUids.includes(player.uid)) {
+    try {
+      const pSnap = await getDoc(playerRef);
+      if (!pSnap.exists()) {
+        const batch = writeBatch(db);
+        batch.set(playerRef, {
+          roomId,
+          uid: player.uid,
+          displayName: safeName,
+          gameIndex: room.gameIndex,
+          currentGameScore: 0,
+          currentGameAnswered: 0,
+          readyGameIndex: -1,
+          readyRound: -1,
+          sessionTotalScore: 0,
+          joinedAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        await batch.commit();
+      }
+    } catch {
+      // Non-fatal
+    }
+    return { status: 'joined', room };
+  }
+
+  if (room.status === 'finished' || room.participantUids.length >= MAX_DUEL_PLAYERS) {
+    return { status: 'full', room };
+  }
+
+  const nextParticipants = [...room.participantUids, player.uid];
+  const nextNames: Record<string, string> = {
+    ...room.playerNames,
+    [player.uid]: safeName,
+  };
+
+  const batch = writeBatch(db);
+  batch.update(roomRef, {
+    participantUids: nextParticipants,
+    playerNames: nextNames,
+    status: 'active',
+    updatedAt: serverTimestamp(),
+  });
+  batch.set(playerRef, {
+    roomId,
+    uid: player.uid,
+    displayName: safeName,
+    gameIndex: room.gameIndex,
+    currentGameScore: 0,
+    currentGameAnswered: 0,
+    readyGameIndex: -1,
+    readyRound: -1,
+    sessionTotalScore: 0,
+    joinedAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `duels/${roomId}`);
+  }
+
+  return {
+    status: 'joined',
+    room: {
+      ...room,
+      participantUids: nextParticipants,
+      playerNames: nextNames,
+      status: 'active',
+    },
+  };
+}
+
+export function subscribeDuelRoom(
+  roomId: string,
+  onRoom: (room: DuelRoom) => void,
+  onMissing: () => void,
+  onError?: (error: unknown) => void,
+): Unsubscribe {
+  const roomRef = doc(db, 'duels', roomId);
+  return onSnapshot(
+    roomRef,
+    (snap) => {
+      if (!snap.exists()) {
+        onMissing();
+        return;
+      }
+      onRoom(parseDuelRoom(snap.id, snap.data() as Record<string, unknown>));
+    },
+    (error) => {
+      if (onError) onError(error);
+      else console.error('Duel room subscription error:', error);
+    },
+  );
+}
+
+export function subscribeDuelPlayers(
+  roomId: string,
+  onPlayers: (players: DuelPlayer[]) => void,
+  onError?: (error: unknown) => void,
+): Unsubscribe {
+  const q = query(
+    collection(db, 'duels', roomId, 'players'),
+    where('roomId', '==', roomId),
+    limit(20),
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list: DuelPlayer[] = [];
+      snap.forEach((docSnap) => {
+        list.push(parseDuelPlayer(docSnap.id, docSnap.data() as Record<string, unknown>));
+      });
+      list.sort((a, b) => {
+        const ta = a.joinedAt?.toMillis?.() ?? 0;
+        const tb = b.joinedAt?.toMillis?.() ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.uid.localeCompare(b.uid);
+      });
+      onPlayers(list);
+    },
+    (error) => {
+      if (onError) onError(error);
+      else console.error('Duel players subscription error:', error);
+    },
+  );
+}
+
+export function subscribeDuelSubmissions(
+  roomId: string,
+  onSubmissions: (items: DuelSubmission[]) => void,
+  onError?: (error: unknown) => void,
+): Unsubscribe {
+  const q = query(
+    collection(db, 'duels', roomId, 'submissions'),
+    where('roomId', '==', roomId),
+    limit(400),
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const items: DuelSubmission[] = [];
+      snap.forEach((docSnap) => {
+        items.push(parseDuelSubmission(docSnap.id, docSnap.data() as Record<string, unknown>));
+      });
+      onSubmissions(items);
+    },
+    (error) => {
+      if (onError) onError(error);
+      else console.error('Duel submissions subscription error:', error);
+    },
+  );
+}
+
+export interface SubmitDuelAnswerParams {
+  roomId: string;
+  gameIndex: number;
+  roundIndex: number;
+  uid: string;
+  displayName: string;
+  answerSummary: string;
+  optionIndex: number;
+  verdict: DuelVerdict;
+  points: number;
+  xpEarned: number;
+  prevPlayer: DuelPlayer | null;
+}
+
+export async function submitDuelAnswer(params: SubmitDuelAnswerParams): Promise<void> {
+  const safeGameIndex = Math.max(0, Math.min(100, Math.trunc(params.gameIndex)));
+  const safeRound = Math.max(0, Math.min(500, Math.trunc(params.roundIndex)));
+  const safePoints = roundScore(Math.min(10, Number(params.points) || 0));
+  const safeXp = Math.max(0, Math.min(250, Math.round(Number(params.xpEarned) || 0)));
+  const safeSummary =
+    String(params.answerSummary || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 400) || 'Antwort eingereicht';
+  const safeOptIdx = Number.isInteger(params.optionIndex)
+    ? Math.max(-1, Math.min(30, params.optionIndex))
+    : -1;
+  const safeName = sanitizeDuelDisplayName(params.displayName);
+
+  const submissionId = `g${safeGameIndex}_r${safeRound}_${params.uid}`;
+  const subRef = doc(db, 'duels', params.roomId, 'submissions', submissionId);
+  const playerRef = doc(db, 'duels', params.roomId, 'players', params.uid);
+
+  const sameGame = params.prevPlayer && params.prevPlayer.gameIndex === safeGameIndex;
+  const nextCurrentGameScore = sameGame
+    ? roundScore((params.prevPlayer?.currentGameScore ?? 0) + safePoints)
+    : safePoints;
+  const nextCurrentGameAnswered = sameGame
+    ? Math.min(500, (params.prevPlayer?.currentGameAnswered ?? 0) + 1)
+    : 1;
+  const nextSessionTotalScore = roundScore(
+    (params.prevPlayer?.sessionTotalScore ?? 0) + safePoints,
+  );
+
+  const batch = writeBatch(db);
+  batch.set(subRef, {
+    roomId: params.roomId,
+    gameIndex: safeGameIndex,
+    roundIndex: safeRound,
+    uid: params.uid,
+    displayName: safeName,
+    answerSummary: safeSummary,
+    optionIndex: safeOptIdx,
+    verdict: params.verdict,
+    points: safePoints,
+    xpEarned: safeXp,
+    createdAt: serverTimestamp(),
+  });
+
+  batch.update(playerRef, {
+    displayName: safeName,
+    gameIndex: safeGameIndex,
+    currentGameScore: nextCurrentGameScore,
+    currentGameAnswered: nextCurrentGameAnswered,
+    sessionTotalScore: nextSessionTotalScore,
+    updatedAt: serverTimestamp(),
+  });
+
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.WRITE,
+      `duels/${params.roomId}/submissions/${submissionId}`,
+    );
+  }
+}
+
+export async function markPlayerReadyForNext(params: {
+  roomId: string;
+  uid: string;
+  gameIndex: number;
+  roundIndex: number;
+}): Promise<void> {
+  const playerRef = doc(db, 'duels', params.roomId, 'players', params.uid);
+  try {
+    await updateDoc(playerRef, {
+      readyGameIndex: Math.max(0, Math.min(100, Math.trunc(params.gameIndex))),
+      readyRound: Math.max(0, Math.min(500, Math.trunc(params.roundIndex))),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.UPDATE,
+      `duels/${params.roomId}/players/${params.uid}`,
+    );
+  }
+}
+
+export async function advanceDuelRound(roomId: string, currentRound: number): Promise<void> {
+  const roomRef = doc(db, 'duels', roomId);
+  const nextRound = Math.min(500, Math.max(0, Math.trunc(currentRound)) + 1);
+  try {
+    await updateDoc(roomRef, {
+      currentRound: nextRound,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `duels/${roomId}`);
+  }
+}
+
+export async function triggerDuelSyncAction(params: {
+  room: DuelRoom;
+  action: 'shuffle' | 'skip' | 'prev';
+  actorName: string;
+}): Promise<void> {
+  const { room, action, actorName } = params;
+  if (room.status === 'finished' || room.currentRound >= 500 || room.syncSeq >= 2000) return;
+  const roomRef = doc(db, 'duels', room.id);
+  try {
+    await updateDoc(roomRef, {
+      syncSeq: room.syncSeq + 1,
+      syncAction: action,
+      syncSeed: generateDuelSeed(),
+      syncActorName: sanitizeDuelDisplayName(actorName),
+      currentRound: room.currentRound + 1,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `duels/${room.id}`);
+  }
+}
+
+export async function switchDuelGame(params: {
+  room: DuelRoom;
+  nextGame: DuelGameSelection;
+  players: DuelPlayer[];
+  currentGameSubmissions: DuelSubmission[];
+}): Promise<void> {
+  const { room, nextGame, players, currentGameSubmissions } = params;
+  if (room.gameIndex >= 100) return;
+
+  const archived = buildGameArchiveEntry(room, players, currentGameSubmissions);
+  const nextCompletedGames =
+    archived && room.completedGames.length < MAX_COMPLETED_GAMES
+      ? [...room.completedGames, archived]
+      : room.completedGames;
+
+  const safeTabId = normalizeTabId(nextGame.tabId);
+  const safeSubIndex = Number.isInteger(nextGame.subIndex)
+    ? Math.max(-1, Math.min(30, nextGame.subIndex))
+    : -1;
+  const safeTitle = (nextGame.gameTitle || 'Duell').trim().slice(0, 120) || 'Duell';
+
+  const roomRef = doc(db, 'duels', room.id);
+  try {
+    await updateDoc(roomRef, {
+      gameIndex: room.gameIndex + 1,
+      moduleId: nextGame.moduleId,
+      tabId: safeTabId,
+      subIndex: safeSubIndex,
+      gameTitle: safeTitle,
+      seed: generateDuelSeed(),
+      currentRound: 0,
+      completedGames: nextCompletedGames,
+      playerNames: buildMergedPlayerNames(room, players),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `duels/${room.id}`);
+  }
+}
+
+export async function finishDuelSession(params: {
+  room: DuelRoom;
+  players: DuelPlayer[];
+  currentGameSubmissions: DuelSubmission[];
+}): Promise<void> {
+  const { room, players, currentGameSubmissions } = params;
+  if (room.status === 'finished') return;
+
+  const archived = buildGameArchiveEntry(room, players, currentGameSubmissions);
+  const nextCompletedGames =
+    archived && room.completedGames.length < MAX_COMPLETED_GAMES
+      ? [...room.completedGames, archived]
+      : room.completedGames;
+
+  const roomRef = doc(db, 'duels', room.id);
+  try {
+    await updateDoc(roomRef, {
+      status: 'finished',
+      completedGames: nextCompletedGames,
+      playerNames: buildMergedPlayerNames(room, players),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `duels/${room.id}`);
+  }
+}
+
+export async function fetchDuelHistoryForUser(uid: string): Promise<DuelRoom[]> {
+  const q = query(
+    collection(db, 'duels'),
+    where('participantUids', 'array-contains', uid),
+    limit(80),
+  );
+  try {
+    const snap = await getDocs(q);
+    const rooms: DuelRoom[] = [];
+    snap.forEach((docSnap) => {
+      const parsed = parseDuelRoom(docSnap.id, docSnap.data() as Record<string, unknown>);
+      if (parsed.status === 'finished') {
+        rooms.push(parsed);
+      }
+    });
+    rooms.sort((a, b) => {
+      const ta = a.updatedAt?.toMillis?.() ?? a.createdAt?.toMillis?.() ?? 0;
+      const tb = b.updatedAt?.toMillis?.() ?? b.createdAt?.toMillis?.() ?? 0;
+      return tb - ta;
+    });
+    return rooms;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'duels');
+    return [];
+  }
+}
+
+export function computeSessionTotalsByUid(room: DuelRoom): Record<string, number> {
+  const totals: Record<string, number> = {};
+  for (const uid of room.participantUids) {
+    totals[uid] = 0;
+  }
+  for (const g of room.completedGames) {
+    for (const [uid, s] of Object.entries(g.scores)) {
+      totals[uid] = roundScore((totals[uid] ?? 0) + s.score);
+    }
+  }
+  return totals;
+}
+
+// =====================================================================
+// Online Presence & Direct Real-Time Duel Invitations
+// =====================================================================
+
+export async function updateMyPresence(
+  uid: string,
+  displayName: string,
+  online: boolean,
+): Promise<void> {
+  if (!uid) return;
+  const ref = doc(db, 'presence', uid);
+  try {
+    await setDoc(ref, {
+      uid,
+      displayName: sanitizeDuelDisplayName(displayName),
+      online,
+      lastSeenAt: serverTimestamp(),
+    });
+  } catch {
+    // Presence heartbeat is best-effort and must never disrupt user flows
+  }
+}
+
+export async function fetchInvitableUsers(myUid: string): Promise<InvitableUser[]> {
+  const map = new Map<string, InvitableUser>();
+  const now = Date.now();
+
+  const [presResult, lbResult] = await Promise.allSettled([
+    getDocs(query(collection(db, 'presence'), limit(250))),
+    getDocs(query(collection(db, 'leaderboard'), where('isPublic', '==', true), limit(500))),
+  ]);
+
+  if (lbResult.status === 'fulfilled') {
+    lbResult.value.forEach((docSnap) => {
+      const d = docSnap.data() as Record<string, unknown>;
+      const uid = typeof d.uid === 'string' ? d.uid : docSnap.id;
+      if (!uid || uid === myUid) return;
+      const name =
+        typeof d.displayName === 'string' && d.displayName.trim()
+          ? d.displayName.trim()
+          : 'Studierende';
+      map.set(uid, {
+        uid,
+        displayName: name,
+        isOnline: false,
+        lastSeenMs: 0,
+      });
+    });
+  } else {
+    console.error('Failed to load leaderboard for duel invites:', lbResult.reason);
+  }
+
+  if (presResult.status === 'fulfilled') {
+    presResult.value.forEach((docSnap) => {
+      const d = docSnap.data() as Record<string, unknown>;
+      const uid = typeof d.uid === 'string' ? d.uid : docSnap.id;
+      if (!uid || uid === myUid) return;
+      const name =
+        typeof d.displayName === 'string' && d.displayName.trim()
+          ? d.displayName.trim()
+          : (map.get(uid)?.displayName ?? 'Studierende');
+      const ts = d.lastSeenAt as Timestamp | null | undefined;
+      const lastSeenMs = ts && typeof ts.toMillis === 'function' ? ts.toMillis() : 0;
+      const isOnline = Boolean(d.online) && lastSeenMs > 0 && now - lastSeenMs < ONLINE_WINDOW_MS;
+      map.set(uid, {
+        uid,
+        displayName: name,
+        isOnline,
+        lastSeenMs,
+      });
+    });
+  } else {
+    console.error('Failed to load presence for duel invites:', presResult.reason);
+  }
+
+  return Array.from(map.values()).sort((a, b) => {
+    if (a.isOnline !== b.isOnline) return a.isOnline ? -1 : 1;
+    if (a.lastSeenMs !== b.lastSeenMs) return b.lastSeenMs - a.lastSeenMs;
+    return a.displayName.localeCompare(b.displayName, 'de-CH');
+  });
+}
+
+export async function sendDuelInvite(params: {
+  roomId: string;
+  fromUid: string;
+  fromName: string;
+  toUid: string;
+  gameTitle: string;
+  moduleId: ModuleId;
+}): Promise<string> {
+  const inviteId = `inv_${generateDuelRoomId(12)}`;
+  const ref = doc(db, 'duelInvites', inviteId);
+  try {
+    await setDoc(ref, {
+      id: inviteId,
+      roomId: params.roomId,
+      fromUid: params.fromUid,
+      fromName: sanitizeDuelDisplayName(params.fromName),
+      toUid: params.toUid,
+      gameTitle: (params.gameTitle || 'Duell-Session').trim().slice(0, 120) || 'Duell-Session',
+      moduleId: params.moduleId,
+      status: 'pending',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const ch = new BroadcastChannel('psychdle_duel_invites_v1');
+        ch.postMessage({ type: 'INVITE_SENT', toUid: params.toUid, inviteId });
+        ch.close();
+      }
+    } catch {
+      // Optional same-origin cross-tab hint
+    }
+    return inviteId;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `duelInvites/${inviteId}`);
+    return inviteId;
+  }
+}
+
+function parsePendingInvitesFromSnapshot(snap: QuerySnapshot<DocumentData>): DuelInvite[] {
+  const now = Date.now();
+  const pending: DuelInvite[] = [];
+  snap.forEach((docSnap) => {
+    const inv = parseDuelInvite(docSnap.id, docSnap.data() as Record<string, unknown>);
+    if (inv.status !== 'pending') return;
+    const createdMs = inv.createdAt?.toMillis?.() ?? now;
+    if (now - createdMs <= INVITE_TTL_MS) {
+      pending.push(inv);
+    }
+  });
+  pending.sort((a, b) => {
+    const ta = a.createdAt?.toMillis?.() ?? 0;
+    const tb = b.createdAt?.toMillis?.() ?? 0;
+    return tb - ta;
+  });
+  return pending;
+}
+
+export async function fetchIncomingDuelInvites(myUid: string): Promise<DuelInvite[]> {
+  const q = query(
+    collection(db, 'duelInvites'),
+    where('toUid', '==', myUid),
+    limit(50),
+  );
+  const snap = await getDocs(q);
+  return parsePendingInvitesFromSnapshot(snap);
+}
+
+export function subscribeIncomingDuelInvites(
+  myUid: string,
+  onInvites: (invites: DuelInvite[]) => void,
+  onError?: (error: unknown) => void,
+): Unsubscribe {
+  const q = query(
+    collection(db, 'duelInvites'),
+    where('toUid', '==', myUid),
+    limit(50),
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      onInvites(parsePendingInvitesFromSnapshot(snap));
+    },
+    (error) => {
+      if (onError) onError(error);
+      else console.error('Duel invites subscription error:', error);
+    },
+  );
+}
+
+export async function respondToDuelInvite(
+  inviteId: string,
+  status: 'accepted' | 'declined',
+): Promise<void> {
+  const ref = doc(db, 'duelInvites', inviteId);
+  try {
+    // Delete responded invite so the recipient's inbox stays compact and never hits query limits
+    await deleteDoc(ref);
+  } catch {
+    try {
+      await updateDoc(ref, {
+        status,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, `duelInvites/${inviteId}`);
+    }
+  }
+}

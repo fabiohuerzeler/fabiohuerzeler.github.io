@@ -37,6 +37,39 @@
     return out;
   }
 
+  function hashDuelStr(str) {
+    var h = 2166136261 >>> 0;
+    var s = String(str || "");
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h || 1;
+  }
+
+  function shuffleSeeded(arr, salt) {
+    var out = arr.slice();
+    var state = hashDuelStr(salt);
+    function nextRand() {
+      state = (state + 0x6d2b79f5) >>> 0;
+      var t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(nextRand() * (i + 1));
+      var tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function isDuelModeActive() {
+    return Boolean(document.documentElement && document.documentElement.classList.contains("zhaw-duel-mode"));
+  }
+
   function getAllQuestions() {
     var b1 = Array.isArray(window.KP1_LZ_QUESTIONS_B1) ? window.KP1_LZ_QUESTIONS_B1 : [];
     var b2 = Array.isArray(window.KP1_LZ_QUESTIONS_B2) ? window.KP1_LZ_QUESTIONS_B2 : [];
@@ -476,18 +509,22 @@
         saveCurrentResumePointer(q, false);
       }
 
+      var useDetShuffle = isDuelModeActive();
+      var duelBaseSeed = String(window.zhawDuelSeed || 424242) + "::" + String(q.id || "");
       if (q.type === "single") {
-        session.singleOrder = shuffleArray(
-          q.options.map(function (text, origIdx) {
-            return { origIdx: origIdx, text: text };
-          })
-        );
+        var singleMapped = q.options.map(function (text, origIdx) {
+          return { origIdx: origIdx, text: text };
+        });
+        session.singleOrder = useDetShuffle
+          ? shuffleSeeded(singleMapped, duelBaseSeed + "::single")
+          : shuffleArray(singleMapped);
       } else if (q.type === "match") {
-        session.matchRows = shuffleArray(
-          q.pairs.map(function (p, origIdx) {
-            return { origIdx: origIdx, left: p.left, right: p.right };
-          })
-        );
+        var matchMapped = q.pairs.map(function (p, origIdx) {
+          return { origIdx: origIdx, left: p.left, right: p.right };
+        });
+        session.matchRows = useDetShuffle
+          ? shuffleSeeded(matchMapped, duelBaseSeed + "::matchRows")
+          : shuffleArray(matchMapped);
         var rawOpts = Array.isArray(q.options) && q.options.length > 0
           ? q.options.slice()
           : q.pairs.map(function (p) { return p.right; });
@@ -500,7 +537,9 @@
             uniqueOpts.push(optVal);
           }
         }
-        session.matchOpts = shuffleArray(uniqueOpts);
+        session.matchOpts = useDetShuffle
+          ? shuffleSeeded(uniqueOpts, duelBaseSeed + "::matchOpts")
+          : shuffleArray(uniqueOpts);
       }
     }
 

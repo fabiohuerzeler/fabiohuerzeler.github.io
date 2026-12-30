@@ -17,8 +17,37 @@
   if (!moduleId) return;
 
   var isPreviewMode = false;
+  var isDuelMode = false;
+  var duelSeedVal = 0;
+  var duelRoomId = '';
   try {
-    isPreviewMode = new URLSearchParams(window.location.search).get('preview') === '1';
+    var initQs = new URLSearchParams(window.location.search);
+    isPreviewMode = initQs.get('preview') === '1';
+    isDuelMode = initQs.get('duel') === '1';
+    if (isDuelMode) {
+      duelSeedVal = (parseInt(initQs.get('duelSeed') || '424242', 10) || 424242) >>> 0;
+      if (duelSeedVal === 0) duelSeedVal = 424242;
+      duelRoomId = String(initQs.get('duelRoom') || '').slice(0, 64);
+      // Deterministic Mulberry32 PRNG so all duel players get identical question & option order
+      var _mulberryState = duelSeedVal;
+      window.zhawDuelSeed = duelSeedVal;
+      window.zhawReseedDuelPrng = function (nextSeed) {
+        var parsed = (parseInt(nextSeed, 10) || duelSeedVal || 424242) >>> 0;
+        if (parsed === 0) parsed = 424242;
+        _mulberryState = parsed;
+        window.zhawDuelSeed = parsed;
+      };
+      Math.random = function () {
+        _mulberryState = (_mulberryState + 0x6d2b79f5) >>> 0;
+        var t = _mulberryState;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      if (document.documentElement) {
+        document.documentElement.classList.add('zhaw-duel-mode');
+      }
+    }
   } catch (e) {}
 
   // Synchronous anti-flash boot cloak: keeps body invisible on matching #F8FAFC canvas until
@@ -106,7 +135,7 @@
   }
 
   function notifyState(rawJson, storageKey, isInitial) {
-    if (isPreviewMode) return;
+    if (isPreviewMode || isDuelMode) return;
     postToParent({
       type: 'PSYCHDLE_MODULE_STATE',
       moduleId: moduleId,
@@ -267,6 +296,10 @@
     var handlers = {};
 
     function loadStore() {
+      if (isDuelMode) {
+        store = {};
+        return;
+      }
       try {
         var raw = window.localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -279,7 +312,7 @@
     }
 
     function saveStore() {
-      if (isPreviewMode) return;
+      if (isPreviewMode || isDuelMode) return;
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
       } catch (e) {}
@@ -611,12 +644,17 @@
     };
   })();
 
-  // 1. Update-safe localStorage interception (getItem + setItem) BEFORE module scripts run
+  // 1. Update-safe localStorage interception (getItem + setItem + duel sandbox) BEFORE module scripts run
+  var duelMemStore = Object.create(null);
   try {
     var origGetItem = Storage.prototype.getItem;
     var origSetItem = Storage.prototype.setItem;
+    var origRemoveItem = Storage.prototype.removeItem;
 
     Storage.prototype.getItem = function (key) {
+      if (isDuelMode && this === window.localStorage) {
+        return Object.prototype.hasOwnProperty.call(duelMemStore, key) ? duelMemStore[key] : null;
+      }
       var val = origGetItem.call(this, key);
       if (this === window.localStorage && val === null && isModuleStateKey(key)) {
         var canonical = origGetItem.call(this, CANONICAL_KEY);
@@ -644,6 +682,10 @@
     };
 
     Storage.prototype.setItem = function (key, value) {
+      if (isDuelMode && this === window.localStorage) {
+        duelMemStore[String(key)] = String(value == null ? '' : value);
+        return;
+      }
       if (isPreviewMode && this === window.localStorage && isModuleStateKey(key)) {
         return;
       }
@@ -657,12 +699,23 @@
       }
       return result;
     };
+
+    Storage.prototype.removeItem = function (key) {
+      if (isDuelMode && this === window.localStorage) {
+        delete duelMemStore[String(key)];
+        return;
+      }
+      return origRemoveItem.call(this, key);
+    };
   } catch (e) {}
 
   // 2. Programmatic tab switching driven by Psychdle Hub's unified ZHAW Tab Strip
   function switchModuleTab(tabId, subIndex) {
     var target = tabId || DEFAULT_FIRST_TAB[moduleId];
     if (!target) return;
+    if (isDuelMode && typeof window.zhawReseedDuelPrng === 'function') {
+      window.zhawReseedDuelPrng(duelSeedVal);
+    }
     try {
       if (moduleId === 'amdpdle' && typeof window.switchTab === 'function') {
         window.switchTab(target);
@@ -943,7 +996,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=37';
+    themeLink.href = '/modules/zhaw-theme.css?v=39';
     themeLink.onload = function () {
       themeCssLoaded = true;
     };
@@ -8256,5 +8309,755 @@
         if (window.zhawScrollMemory) window.zhawScrollMemory.restore(key || 'studio');
       }
     };
+  })();
+
+  // =====================================================================
+  // 13. Universal 2-Player Duel Mode Adapter (All 6 Modules)
+  //     - Solo trigger button ([data-zhaw-create-duel]) -> parent modal
+  //     - In ?duel=1: captures answer summary & verdict, engages instant
+  //       spoiler-free Blind-Wait Curtain until BOTH players answer,
+  //       reveals native solution on PSYCHDLE_DUEL_REVEAL, and synchronizes
+  //       «Nächste Frage →» advancement via PSYCHDLE_DUEL_ADVANCE.
+  // =====================================================================
+  (function initZhawDuelAdapter() {
+    if (!isDuelMode) return;
+
+    var roundSubmitted = false;
+    var roundRevealed = false;
+    var allowNativeAdvance = false;
+    var allowNativeSyncAction = false;
+    var pendingEvalTimer = null;
+
+    var capturedSummary = '';
+    var capturedOptionIndex = -1;
+    var capturedXp = 0;
+    var capturedCorrectDelta = 0;
+    var capturedTrackerResult = null; // null | true | false
+    var capturedSuppressFallback = false;
+    var duelStatusText = 'Warte auf Mitspieler:innen – sobald alle geantwortet haben, wird aufgelöst.';
+
+    function cleanLabel(str, maxLen) {
+      var s = String(str || '').replace(/\s+/g, ' ').trim();
+      var lim = maxLen || 180;
+      return s.length > lim ? s.slice(0, lim - 1) + '…' : s;
+    }
+
+    function normalizeMatchText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/^[a-f]\s*[:.)\-]?\s+/i, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function extractCleanOptionText(btn) {
+      if (!btn) return '';
+      try {
+        var clone = btn.cloneNode(true);
+        var strip = clone.querySelectorAll(
+          '.kp1lz-opt-key, .kp1lz-opt-state, .kp1lz-opt-reason, .opt-letter, .opt-key, .zhaw-duel-pick-overlay'
+        );
+        for (var i = 0; i < strip.length; i++) {
+          if (strip[i] && strip[i].parentNode) strip[i].parentNode.removeChild(strip[i]);
+        }
+        var txt = cleanLabel(clone.textContent, 240);
+        if (txt) return txt;
+      } catch (e) {}
+      return cleanLabel(btn.textContent, 240);
+    }
+
+    function getVisibleOptionButtons() {
+      var allBtns = document.querySelectorAll('button');
+      var out = [];
+      for (var i = 0; i < allBtns.length; i++) {
+        var b = allBtns[i];
+        if (!isBranchVisible(b)) continue;
+        if (isOptionButtonLike(b, true)) {
+          out.push(b);
+        }
+      }
+      return out;
+    }
+
+    function clearDuelPickMarkersAndOverlays() {
+      var picked = document.querySelectorAll('[data-zhaw-duel-picked]');
+      for (var i = 0; i < picked.length; i++) {
+        picked[i].removeAttribute('data-zhaw-duel-picked');
+      }
+      var overlays = document.querySelectorAll('.zhaw-duel-pick-overlay');
+      for (var j = 0; j < overlays.length; j++) {
+        if (overlays[j].parentNode) overlays[j].parentNode.removeChild(overlays[j]);
+      }
+    }
+
+    function reapplyPickedHighlight() {
+      if (!roundSubmitted || roundRevealed) return;
+      if (capturedOptionIndex < 0 && !capturedSummary) return;
+      var opts = getVisibleOptionButtons();
+      if (!opts.length) return;
+      var targetBtn = null;
+      var normTarget = normalizeMatchText(capturedSummary);
+      if (normTarget) {
+        for (var i = 0; i < opts.length; i++) {
+          var cand = normalizeMatchText(extractCleanOptionText(opts[i]));
+          if (cand && (cand === normTarget || cand.indexOf(normTarget) === 0 || normTarget.indexOf(cand) === 0)) {
+            targetBtn = opts[i];
+            break;
+          }
+        }
+      }
+      if (!targetBtn && capturedOptionIndex >= 0 && capturedOptionIndex < opts.length) {
+        targetBtn = opts[capturedOptionIndex];
+      }
+      for (var k = 0; k < opts.length; k++) {
+        if (opts[k] === targetBtn) {
+          opts[k].setAttribute('data-zhaw-duel-picked', '1');
+        } else {
+          opts[k].removeAttribute('data-zhaw-duel-picked');
+        }
+      }
+    }
+
+    function renderDuelOptionOverlays(submissions) {
+      if (!Array.isArray(submissions) || submissions.length === 0) return 0;
+      var opts = getVisibleOptionButtons();
+      if (!opts.length) return 0;
+
+      // Remove stale overlays first
+      var old = document.querySelectorAll('.zhaw-duel-pick-overlay');
+      for (var r = 0; r < old.length; r++) {
+        if (old[r].parentNode) old[r].parentNode.removeChild(old[r]);
+      }
+
+      var optNormTexts = opts.map(function (btn) {
+        return normalizeMatchText(extractCleanOptionText(btn));
+      });
+
+      var buckets = new Array(opts.length);
+      var matchedCount = 0;
+
+      for (var s = 0; s < submissions.length; s++) {
+        var sub = submissions[s];
+        if (!sub) continue;
+        var matchIdx = -1;
+        var subNorm = normalizeMatchText(sub.answerSummary);
+
+        if (subNorm) {
+          for (var i = 0; i < optNormTexts.length; i++) {
+            var optTxt = optNormTexts[i];
+            if (!optTxt) continue;
+            if (optTxt === subNorm) {
+              matchIdx = i;
+              break;
+            }
+          }
+          if (matchIdx === -1) {
+            for (var j = 0; j < optNormTexts.length; j++) {
+              var optTxt2 = optNormTexts[j];
+              if (!optTxt2) continue;
+              if (optTxt2.indexOf(subNorm) === 0 || subNorm.indexOf(optTxt2) === 0) {
+                matchIdx = j;
+                break;
+              }
+            }
+          }
+        }
+
+        if (
+          matchIdx === -1 &&
+          typeof sub.optionIndex === 'number' &&
+          sub.optionIndex >= 0 &&
+          sub.optionIndex < opts.length
+        ) {
+          matchIdx = sub.optionIndex;
+        }
+
+        if (matchIdx >= 0) {
+          matchedCount++;
+          if (!buckets[matchIdx]) buckets[matchIdx] = [];
+          buckets[matchIdx].push(sub);
+        }
+      }
+
+      for (var bIdx = 0; bIdx < opts.length; bIdx++) {
+        var group = buckets[bIdx];
+        if (!group || !group.length) continue;
+        var row = document.createElement('div');
+        row.className = 'zhaw-duel-pick-overlay';
+        for (var p = 0; p < group.length; p++) {
+          var item = group[p];
+          var chip = document.createElement('span');
+          var verdictCls =
+            item.verdict === 'correct'
+              ? 'is-correct'
+              : item.verdict === 'partial'
+              ? 'is-partial'
+              : 'is-wrong';
+          var iconTxt =
+            item.verdict === 'correct' ? '✓' : item.verdict === 'partial' ? '◐' : '✕';
+          chip.className =
+            'zhaw-duel-pick-chip ' + (item.isMe ? 'is-me ' : 'is-other ') + verdictCls;
+          chip.textContent = (item.isMe ? 'Du' : String(item.displayName || 'Spieler:in')) + ' ' + iconTxt;
+          row.appendChild(chip);
+        }
+        opts[bIdx].appendChild(row);
+      }
+
+      return matchedCount;
+    }
+
+    function ensureCurtain() {
+      var existing = document.getElementById('zhaw-duel-curtain');
+      if (existing) return existing;
+      if (!document.body) return null;
+      var el = document.createElement('div');
+      el.id = 'zhaw-duel-curtain';
+      el.className = 'zhaw-duel-curtain';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.innerHTML =
+        '<div class="zhaw-duel-curtain-card">' +
+          '<div class="zhaw-duel-spinner" aria-hidden="true"></div>' +
+          '<div class="zhaw-duel-curtain-body">' +
+            '<div class="zhaw-duel-curtain-title">Antwort eingereicht ✓</div>' +
+            '<div class="zhaw-duel-curtain-sub" id="zhaw-duel-curtain-sub">Warte auf Mitspieler:innen…</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(el);
+      return el;
+    }
+
+    function updateCurtainText() {
+      var el = ensureCurtain();
+      if (!el) return;
+      var subEl = document.getElementById('zhaw-duel-curtain-sub');
+      if (subEl) {
+        subEl.textContent = duelStatusText;
+      }
+    }
+
+    function engageCurtain() {
+      ensureCurtain();
+      updateCurtainText();
+      if (document.documentElement) {
+        document.documentElement.classList.add('zhaw-duel-waiting');
+      }
+      reapplyPickedHighlight();
+      window.requestAnimationFrame(reapplyPickedHighlight);
+      window.setTimeout(reapplyPickedHighlight, 35);
+    }
+
+    function liftCurtain() {
+      if (document.documentElement) {
+        document.documentElement.classList.remove('zhaw-duel-waiting');
+      }
+    }
+
+    function resetRoundSignals() {
+      roundSubmitted = false;
+      roundRevealed = false;
+      capturedSummary = '';
+      capturedOptionIndex = -1;
+      capturedXp = 0;
+      capturedCorrectDelta = 0;
+      capturedTrackerResult = null;
+      capturedSuppressFallback = false;
+      if (pendingEvalTimer) {
+        window.clearTimeout(pendingEvalTimer);
+        pendingEvalTimer = null;
+      }
+      liftCurtain();
+      clearDuelPickMarkersAndOverlays();
+    }
+
+    // Wrap psychdleAwardXp, psychdleSuppressFallbackXp, and zhawGameTracker.record to observe exact outcome
+    var origAwardXp = window.psychdleAwardXp;
+    if (typeof origAwardXp === 'function') {
+      window.psychdleAwardXp = function (xp, reason, meta) {
+        var amt = Math.round(Number(xp) || 0);
+        if (amt > 0) {
+          capturedXp += amt;
+          if (meta && typeof meta.correctDelta === 'number') {
+            capturedCorrectDelta += Math.max(0, Math.round(meta.correctDelta));
+          }
+          scheduleFinalizeEvaluation(90);
+        }
+        return origAwardXp.apply(this, arguments);
+      };
+    }
+
+    var origSuppress = window.psychdleSuppressFallbackXp;
+    if (typeof origSuppress === 'function') {
+      window.psychdleSuppressFallbackXp = function () {
+        capturedSuppressFallback = true;
+        scheduleFinalizeEvaluation(90);
+        return origSuppress.apply(this, arguments);
+      };
+    }
+
+    if (window.zhawGameTracker && typeof window.zhawGameTracker.record === 'function') {
+      var origRecord = window.zhawGameTracker.record;
+      window.zhawGameTracker.record = function (gameId, itemId, isCorrect) {
+        capturedTrackerResult = Boolean(isCorrect);
+        scheduleFinalizeEvaluation(75);
+        return origRecord.apply(this, arguments);
+      };
+    }
+
+    function isShuffleButtonLike(btn) {
+      if (!btn || btn.tagName !== 'BUTTON') return false;
+      if (btn.id === 'kp1lz-shuffle' || btn.classList.contains('zhaw-nav-shuffle')) return true;
+      var lower = cleanLabel(btn.textContent, 50).toLowerCase();
+      return /^(🔀\s*)?(mischen|randomisieren|zufällig mischen|neu mischen)$/i.test(lower);
+    }
+
+    function isSkipButtonLike(btn) {
+      if (!btn || btn.tagName !== 'BUTTON') return false;
+      if (btn.id === 'kp1lz-skip' || btn.classList.contains('zhaw-nav-skip')) return true;
+      var lower = cleanLabel(btn.textContent, 50).toLowerCase();
+      return /^überspringen(\s*→)?$/i.test(lower);
+    }
+
+    function isPrevButtonLike(btn) {
+      if (!btn || btn.tagName !== 'BUTTON') return false;
+      if (btn.id === 'kp1lz-prev' || btn.classList.contains('zhaw-nav-prev')) return true;
+      var lower = cleanLabel(btn.textContent, 50).toLowerCase();
+      return /^(←\s*)?zurück$/i.test(lower);
+    }
+
+    function isNextButtonLike(btn) {
+      if (!btn || btn.tagName !== 'BUTTON') return false;
+      if (
+        btn.id === 'kp1lz-next' ||
+        btn.id === 'kp1lz-next-top' ||
+        btn.getAttribute('data-zhaw-role') === 'next' ||
+        btn.classList.contains('zhaw-ctrl-next')
+      ) {
+        return true;
+      }
+      var lower = cleanLabel(btn.textContent, 80).toLowerCase();
+      if (!lower) return false;
+      if (/überspringen|zurück|prüfen|auswerten|hinweis|tipp|originalquelle|mischen/i.test(lower)) {
+        return false;
+      }
+      return /^(nächste|nächstes|nächster|weiter)(\s+(frage|karte|duell|fall|aufgabe|vignette|konzept|begriff|symptom|diagnose|aussage|beispiel|wandelkarte|prüfungsfrage|6 paare|schule konstruieren))?(\s*\([^)]+\))?\s*(→|›|>)?$/i.test(lower) ||
+        /^neue\s+(runde|8\s+karten)\s*(→|›|>)?$/i.test(lower);
+    }
+
+    function isCheckButtonLike(btn) {
+      if (!btn || btn.tagName !== 'BUTTON') return false;
+      if (
+        btn.id === 'kp1lz-check-kprim' ||
+        btn.id === 'kp1lz-check-match' ||
+        btn.getAttribute('data-zhaw-role') === 'check' ||
+        btn.classList.contains('zhaw-ctrl-check')
+      ) {
+        return true;
+      }
+      var lower = cleanLabel(btn.textContent, 60).toLowerCase();
+      return /^(✓\s*)?(prüfen|auswerten|überprüfen|antwort prüfen|kprim prüfen|zuordnung prüfen|fall auswerten|lösung prüfen|abgeben|check)(\s|$|✓|→)/i.test(lower);
+    }
+
+    function isOptionButtonLike(btn, allowDisabled) {
+      if (!btn || btn.tagName !== 'BUTTON') return false;
+      if (!allowDisabled && btn.disabled) return false;
+      if (
+        btn.closest('.zhaw-task-nav-bar, .zhaw-mastery-wrap, .zhaw-dd-bar, .subtabs, .subtab-bar, .kp1lz-qnav, .kp1lz-filterbar, nav, header, #cmodal, .zhaw-ann-pop')
+      ) {
+        return false;
+      }
+      if (btn.hasAttribute('data-single-opt')) return true;
+      var cls = btn.className || '';
+      if (
+        /\b(kp1lz-opt|opt|opt-btn|ex-opt|choice-btn|option-btn|ans-btn|quiz-opt|sf-btn|duel-opt|pill-opt|mc-opt|zhaw-sq-opt)\b/.test(cls)
+      ) {
+        return true;
+      }
+      var oc = btn.getAttribute('onclick') || '';
+      if (/\b(ans|answer|pick|choose|selectOpt|checkOpt|guess|vote|answerQuiz|checkSF|pickOpt)\s*\(/i.test(oc)) {
+        return true;
+      }
+      return false;
+    }
+
+    function collectInputSummaryFromDom() {
+      var parts = [];
+      var inputs = document.querySelectorAll('input[type="text"], input:not([type]), textarea');
+      for (var i = 0; i < inputs.length; i++) {
+        var inp = inputs[i];
+        if (!isBranchVisible(inp)) continue;
+        if (inp.closest('.zhaw-ann-pop, .zhaw-dd-bar, header, nav')) continue;
+        var val = cleanLabel(inp.value, 90);
+        if (val) parts.push(val);
+        if (parts.length >= 3) break;
+      }
+      if (parts.length > 0) return parts.join(' · ');
+
+      var checked = document.querySelectorAll(
+        '.kp-btn.sel, .kprim-btn.sel, .kprim-btn.active, .kp1lz-tf-btn.sel-true, .kp1lz-tf-btn.sel-false, input[type="checkbox"]:checked'
+      );
+      if (checked.length > 0) {
+        return checked.length + ' Auswahl(en) geprüft';
+      }
+      return '';
+    }
+
+    function inspectDomFeedback() {
+      var fbSelectors = [
+        '.kp1lz-feedback', '.fb-box', '.fb', '.feedback', '.ex-fb', '.result-box', '.zcf-panel',
+        '.zhaw-sq-fb', '.zhaw-kachel-res', '#fb', '#feedback', '[id$="-fb"]', '[id$="-feedback"]', '[id$="-res"]'
+      ];
+      var bestText = '';
+      var hasOkClass = false;
+      var hasBadClass = false;
+      var hasWarnClass = false;
+
+      for (var i = 0; i < fbSelectors.length; i++) {
+        var nodes = document.querySelectorAll(fbSelectors[i]);
+        for (var j = 0; j < nodes.length; j++) {
+          var node = nodes[j];
+          // Note: while zhaw-duel-waiting is active, feedback is hidden via CSS — still inspect its content!
+          var txt = cleanLabel(node.textContent, 300);
+          if (!txt) continue;
+          bestText = txt;
+          var cls = (node.className || '').toLowerCase();
+          if (/\b(ok|good|correct|fb-ok|success)\b/.test(cls)) hasOkClass = true;
+          if (/\b(er|err|bad|wrong|fb-bad|fb-err|danger)\b/.test(cls)) hasBadClass = true;
+          if (/\b(warn|partial|fb-warn)\b/.test(cls)) hasWarnClass = true;
+        }
+      }
+
+      var okOpt = document.querySelector('.kp1lz-opt.is-right, .opt.ok, .opt.correct, .ex-opt.ok, .choice-btn.correct, .zhaw-sq-opt.is-ok');
+      var erOpt = document.querySelector('.kp1lz-opt.is-wrong, .opt.er, .opt.wrong, .ex-opt.er, .choice-btn.wrong, .zhaw-sq-opt.is-bad');
+      var hasNextBtn = false;
+      var btns = document.querySelectorAll('button');
+      for (var b = 0; b < btns.length; b++) {
+        if (!btns[b].disabled && isNextButtonLike(btns[b])) {
+          hasNextBtn = true;
+          break;
+        }
+      }
+
+      var evaluated = Boolean(
+        capturedTrackerResult !== null ||
+        capturedXp > 0 ||
+        capturedSuppressFallback ||
+        bestText ||
+        okOpt ||
+        erOpt ||
+        hasNextBtn
+      );
+
+      return {
+        evaluated: evaluated,
+        text: bestText,
+        hasOkClass: hasOkClass,
+        hasBadClass: hasBadClass,
+        hasWarnClass: hasWarnClass,
+        hasOkOpt: Boolean(okOpt),
+        hasErOpt: Boolean(erOpt),
+      };
+    }
+
+    function computeOutcomeFromSignals(info) {
+      var verdict = 'wrong';
+      var points = 0;
+      var extraSummary = '';
+
+      var pctMatch = info.text.match(/(\d{1,3})\s*%\s*(?:fit|übereinstimmung|treffer|richtig|korrekt)/i);
+      var fracMatch = info.text.match(/(\d+(?:[.,]\d+)?)\s*(?:\/|von)\s*(\d+(?:[.,]\d+)?)\s*(?:richtig|korrekt|punkte|pkt|treffer|paare)/i);
+
+      if (capturedTrackerResult !== null && !pctMatch && !fracMatch) {
+        verdict = capturedTrackerResult ? 'correct' : 'wrong';
+        points = capturedTrackerResult ? 1 : 0;
+      } else if (pctMatch) {
+        var pct = Math.max(0, Math.min(100, parseInt(pctMatch[1], 10) || 0));
+        var ratio = Math.round((pct / 100) * 100) / 100;
+        points = ratio;
+        verdict = pct >= 80 ? 'correct' : pct >= 40 ? 'partial' : 'wrong';
+        extraSummary = pct + '% Fit';
+      } else if (fracMatch) {
+        var num = parseFloat(String(fracMatch[1]).replace(',', '.')) || 0;
+        var den = parseFloat(String(fracMatch[2]).replace(',', '.')) || 1;
+        var r = den > 0 ? Math.max(0, Math.min(1, num / den)) : 0;
+        points = Math.round(r * 100) / 100;
+        verdict = r >= 0.85 ? 'correct' : r >= 0.4 ? 'partial' : 'wrong';
+        extraSummary = num + '/' + den + ' richtig';
+      } else if (capturedXp > 0 || capturedCorrectDelta > 0) {
+        verdict = 'correct';
+        points = 1;
+      } else if (info.hasErOpt || info.hasBadClass) {
+        verdict = 'wrong';
+        points = 0;
+      } else if (info.hasWarnClass || /\b(teilweise|fast richtig|teillösung)\b/i.test(info.text)) {
+        verdict = 'partial';
+        points = 0.5;
+      } else if (info.hasOkClass || (/^(✓|✅|richtig|korrekt|perfekt|stark|super)/i.test(info.text) && !/\bfalsch\b/i.test(info.text))) {
+        verdict = 'correct';
+        points = 1;
+      } else if (info.hasOkOpt && !info.hasErOpt) {
+        verdict = 'correct';
+        points = 1;
+      } else {
+        verdict = 'wrong';
+        points = 0;
+      }
+
+      var finalSummary = capturedSummary || extraSummary || 'Antwort eingereicht';
+      if (capturedSummary && extraSummary && capturedSummary.indexOf(extraSummary) === -1) {
+        finalSummary = capturedSummary + ' (' + extraSummary + ')';
+      }
+
+      return {
+        verdict: verdict,
+        points: points,
+        answerSummary: cleanLabel(finalSummary, 350),
+        optionIndex: capturedOptionIndex,
+        xpEarned: capturedXp,
+      };
+    }
+
+    function finalizeEvaluationNow() {
+      if (roundSubmitted) return;
+      var info = inspectDomFeedback();
+      if (!info.evaluated) {
+        liftCurtain();
+        return;
+      }
+      roundSubmitted = true;
+      var outcome = computeOutcomeFromSignals(info);
+      capturedSummary = outcome.answerSummary;
+      engageCurtain();
+      postToParent({
+        type: 'PSYCHDLE_DUEL_ANSWER',
+        moduleId: moduleId,
+        answerSummary: outcome.answerSummary,
+        optionIndex: outcome.optionIndex,
+        verdict: outcome.verdict,
+        points: outcome.points,
+        xpEarned: outcome.xpEarned,
+      });
+    }
+
+    function scheduleFinalizeEvaluation(delayMs) {
+      if (roundSubmitted) return;
+      if (pendingEvalTimer) window.clearTimeout(pendingEvalTimer);
+      pendingEvalTimer = window.setTimeout(function () {
+        pendingEvalTimer = null;
+        finalizeEvaluationNow();
+      }, delayMs || 100);
+    }
+
+    function executeLocalSyncAction(action) {
+      var btns = document.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        if (!isBranchVisible(b) || b.disabled) continue;
+        if (
+          (action === 'shuffle' && isShuffleButtonLike(b)) ||
+          (action === 'skip' && isSkipButtonLike(b)) ||
+          (action === 'prev' && isPrevButtonLike(b))
+        ) {
+          b.click();
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // Intercept clicks in capture phase:
+    // - Shuffle / Skip / Prev -> broadcast synchronously to ALL players via Firestore!
+    // - Next -> synchronize ready state across ALL players
+    // - Option / Check -> capture clean text & optionIndex, apply subtle non-blocking wait state
+    document.addEventListener(
+      'click',
+      function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+        if (!btn) return;
+
+        // Synchronized Shuffle / Skip / Prev
+        if (!allowNativeSyncAction) {
+          var syncAct = isShuffleButtonLike(btn)
+            ? 'shuffle'
+            : isSkipButtonLike(btn)
+            ? 'skip'
+            : isPrevButtonLike(btn)
+            ? 'prev'
+            : '';
+          if (syncAct && !btn.disabled) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (typeof ev.stopImmediatePropagation === 'function') {
+              ev.stopImmediatePropagation();
+            }
+            postToParent({
+              type: 'PSYCHDLE_DUEL_ACTION',
+              moduleId: moduleId,
+              action: syncAct,
+            });
+            return;
+          }
+        }
+
+        // Intercept native «Weiter / Nächste Frage» clicks so all players advance together
+        if (isNextButtonLike(btn) && !allowNativeAdvance) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (typeof ev.stopImmediatePropagation === 'function') {
+            ev.stopImmediatePropagation();
+          }
+          if (roundRevealed) {
+            btn.disabled = true;
+            btn.textContent = 'Bereit ✓ · Warte auf Mitspieler:innen…';
+            postToParent({
+              type: 'PSYCHDLE_DUEL_REQUEST_NEXT',
+              moduleId: moduleId,
+            });
+          }
+          return;
+        }
+
+        if (roundSubmitted) return;
+
+        if (isOptionButtonLike(btn, false)) {
+          var visibleOpts = getVisibleOptionButtons();
+          capturedOptionIndex = visibleOpts.indexOf(btn);
+          if (capturedOptionIndex < 0 && btn.hasAttribute('data-single-opt')) {
+            capturedOptionIndex = parseInt(btn.getAttribute('data-single-opt') || '-1', 10);
+          }
+          capturedSummary = extractCleanOptionText(btn);
+          btn.setAttribute('data-zhaw-duel-picked', '1');
+          engageCurtain();
+          scheduleFinalizeEvaluation(110);
+        } else if (isCheckButtonLike(btn)) {
+          capturedOptionIndex = -1;
+          var inpSum = collectInputSummaryFromDom();
+          capturedSummary = inpSum || cleanLabel(btn.textContent, 80);
+          engageCurtain();
+          scheduleFinalizeEvaluation(140);
+        }
+      },
+      true
+    );
+
+    window.addEventListener(
+      'keydown',
+      function (ev) {
+        if (ev.key !== 'Enter' || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.isComposing) {
+          return;
+        }
+        var target = ev.target;
+        var isInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
+
+        if (!roundSubmitted && isInput) {
+          var v = cleanLabel(target.value, 180);
+          if (v) {
+            capturedOptionIndex = -1;
+            capturedSummary = v;
+            scheduleFinalizeEvaluation(150);
+          }
+          return;
+        }
+
+        if (roundSubmitted && !allowNativeAdvance) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (typeof ev.stopImmediatePropagation === 'function') {
+            ev.stopImmediatePropagation();
+          }
+          if (roundRevealed) {
+            postToParent({
+              type: 'PSYCHDLE_DUEL_REQUEST_NEXT',
+              moduleId: moduleId,
+            });
+          }
+        }
+      },
+      true
+    );
+
+    // Receive live sync commands from DuelPage.tsx
+    window.addEventListener('message', function (event) {
+      if (event.origin !== window.location.origin) return;
+      var data = event.data;
+      if (!data || typeof data !== 'object' || data.moduleId !== moduleId) return;
+
+      if (data.type === 'PSYCHDLE_DUEL_STATUS') {
+        if (typeof data.statusText === 'string' && data.statusText) {
+          duelStatusText = data.statusText;
+        }
+        updateCurtainText();
+      } else if (data.type === 'PSYCHDLE_DUEL_REVEAL') {
+        roundRevealed = true;
+        liftCurtain();
+        var subs = Array.isArray(data.submissions) ? data.submissions : [];
+        var matched = renderDuelOptionOverlays(subs);
+        postToParent({
+          type: 'PSYCHDLE_DUEL_OVERLAY_APPLIED',
+          moduleId: moduleId,
+          matchedCount: matched,
+          totalCount: subs.length,
+        });
+        window.setTimeout(function () {
+          var m2 = renderDuelOptionOverlays(subs);
+          if (m2 !== matched) {
+            postToParent({
+              type: 'PSYCHDLE_DUEL_OVERLAY_APPLIED',
+              moduleId: moduleId,
+              matchedCount: m2,
+              totalCount: subs.length,
+            });
+          }
+        }, 70);
+      } else if (data.type === 'PSYCHDLE_DUEL_SYNC_ACTION') {
+        if (typeof window.zhawReseedDuelPrng === 'function' && data.syncSeed) {
+          window.zhawReseedDuelPrng(data.syncSeed);
+        }
+        resetRoundSignals();
+        allowNativeSyncAction = true;
+        executeLocalSyncAction(data.action);
+        window.setTimeout(function () {
+          allowNativeSyncAction = false;
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }, 240);
+      } else if (data.type === 'PSYCHDLE_DUEL_ADVANCE') {
+        resetRoundSignals();
+        allowNativeAdvance = true;
+        var advanced = false;
+        try {
+          if (typeof window.zhawTriggerNextOnEnter === 'function') {
+            advanced = Boolean(window.zhawTriggerNextOnEnter());
+          }
+        } catch (e) {}
+        if (!advanced) {
+          var btns = document.querySelectorAll('button');
+          for (var i = 0; i < btns.length; i++) {
+            var b = btns[i];
+            if (!isBranchVisible(b)) continue;
+            if (isNextButtonLike(b)) {
+              b.disabled = false;
+              b.click();
+              advanced = true;
+              break;
+            }
+          }
+        }
+        if (!advanced) {
+          allowNativeSyncAction = true;
+          executeLocalSyncAction('skip');
+        }
+        window.setTimeout(function () {
+          allowNativeAdvance = false;
+          allowNativeSyncAction = false;
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }, 260);
+      }
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', ensureCurtain);
+    } else {
+      ensureCurtain();
+    }
   })();
 })();

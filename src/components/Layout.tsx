@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { BookOpen, ChevronDown, ClipboardList, LayoutGrid, MessageSquare, Trophy, User } from 'lucide-react';
+import { BookOpen, ChevronDown, ClipboardList, LayoutGrid, MessageSquare, Swords, Trophy, User } from 'lucide-react';
 import { GuidedTourProvider } from '../context/GuidedTourContext';
 import { ModuleBarProvider, useModuleBar } from '../context/ModuleBarContext';
 import { usePlatform } from '../context/PlatformContext';
@@ -12,11 +12,14 @@ import {
 } from '../data/modules';
 import { AuthModal } from './AuthModal';
 import { BadgeUnlockModal } from './BadgeUnlockModal';
+import { DuelCreateModal } from './DuelCreateModal';
+import { buildDuelGameTitle, getDefaultDuelSelection } from './DuelGamePicker';
 import { GuidedTourOverlay } from './GuidedTourOverlay';
 import { LevelUpModal } from './LevelUpModal';
 import { PseudonymModal } from './PseudonymModal';
 import { SourceViewerPopup } from './SourceViewerPopup';
 import { ToastStack } from './ToastStack';
+import type { DuelGameSelection } from '../services/duelService';
 import { findModuleByPathname } from '../utils/deepLinks';
 
 const NAV_ITEMS: Array<{
@@ -60,6 +63,8 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
 
   const activeModule = findModuleByPathname(location.pathname);
   const isModuleRoute = activeModule !== null;
+  const [duelModalOpen, setDuelModalOpen] = useState(false);
+  const [duelInitialSelection, setDuelInitialSelection] = useState<DuelGameSelection | null>(null);
 
   // Remember full last active module URL (including tab/subtab/item/question) so returning to «Module» lands at the exact same spot
   useEffect(() => {
@@ -379,8 +384,32 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          {/* Zone 3: 1 primary action */}
-          <div className="flex items-center shrink-0">
+          {/* Zone 3: Single Duell Session Button + User Action */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                closeBarImmediate();
+                if (activeModule && activeModeId && activeModeId !== 'overview') {
+                  const activeSub = displaySubTabs.find((s) => s.active);
+                  const subIdx = activeSub ? activeSub.index : -1;
+                  setDuelInitialSelection({
+                    moduleId: activeModule.id,
+                    tabId: activeModeId,
+                    subIndex: subIdx,
+                    gameTitle: buildDuelGameTitle(activeModule.id, activeModeId, subIdx),
+                  });
+                } else {
+                  setDuelInitialSelection(getDefaultDuelSelection(activeModule?.id));
+                }
+                setDuelModalOpen(true);
+              }}
+              title="Duell-Session starten (2–12 Personen, Spiel im Link wechselbar)"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#BFDBFE] bg-[#EBF4FB] px-3 py-1.5 text-xs font-semibold text-[#005A9C] transition-colors hover:bg-[#005A9C] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Swords className="h-3.5 w-3.5" />
+              <span>Duell</span>
+            </button>
             {profile.isGuest ? (
               <button
                 type="button"
@@ -863,6 +892,11 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       </nav>
 
       <AuthModal />
+      <DuelCreateModal
+        open={duelModalOpen}
+        initialSelection={duelInitialSelection}
+        onClose={() => setDuelModalOpen(false)}
+      />
       <PseudonymModal />
       <LevelUpModal />
       <BadgeUnlockModal />

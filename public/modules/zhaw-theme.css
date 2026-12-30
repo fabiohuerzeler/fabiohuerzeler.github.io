@@ -4907,6 +4907,204 @@ button.zcf-ev-rm:hover {
 .zcf-fit-con { color: #9a3412; margin-top: 2px; }
 .zcf-acc-body[hidden] { display: none !important; }
 
+/* =====================================================================
+   MULTI-PLAYER DUELL-MODUS (Synced Controls, Subtle Wait Pill & In-Option Pick Overlays)
+   ===================================================================== */
 
+/* In ?duel=1: keep prev/skip/shuffle visible (they broadcast synchronously!), only hide mastery reset & hoisted subtabs */
+html.zhaw-duel-mode .zhaw-mastery-wrap,
+html.zhaw-duel-mode [data-zhaw-hoisted-subtabs="1"] {
+  display: none !important;
+}
 
+/* While waiting for co-players: keep ALL answer options 100% readable, neutralize green/red spoilers & hide feedback boxes */
+html.zhaw-duel-waiting .kp1lz-opt,
+html.zhaw-duel-waiting .opt,
+html.zhaw-duel-waiting .opt-btn,
+html.zhaw-duel-waiting .ex-opt,
+html.zhaw-duel-waiting .choice-btn,
+html.zhaw-duel-waiting .option-btn,
+html.zhaw-duel-waiting .ans-btn,
+html.zhaw-duel-waiting .quiz-opt,
+html.zhaw-duel-waiting .sf-btn,
+html.zhaw-duel-waiting .duel-opt,
+html.zhaw-duel-waiting .pill-opt,
+html.zhaw-duel-waiting .mc-opt,
+html.zhaw-duel-waiting .zhaw-sq-opt {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+
+html.zhaw-duel-waiting .kp1lz-opt .kp1lz-opt-key,
+html.zhaw-duel-waiting .opt .opt-letter,
+html.zhaw-duel-waiting .opt-btn .opt-letter {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+/* Neutrally highlight ONLY the player's own chosen option in ZHAW Blue while waiting */
+html.zhaw-duel-waiting [data-zhaw-duel-picked="1"] {
+  background: #ebf4fb !important;
+  border-color: #005a9c !important;
+  color: #004377 !important;
+  box-shadow: inset 0 0 0 1px #005a9c !important;
+}
+html.zhaw-duel-waiting [data-zhaw-duel-picked="1"] .kp1lz-opt-key,
+html.zhaw-duel-waiting [data-zhaw-duel-picked="1"] .opt-letter {
+  background: #005a9c !important;
+  border-color: #005a9c !important;
+  color: #ffffff !important;
+}
+
+/* Neutralize Kprim / True-False evaluation colors while waiting */
+html.zhaw-duel-waiting .kp1lz-kprim-row {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+html.zhaw-duel-waiting .kp1lz-tf-btn.ans-ok,
+html.zhaw-duel-waiting .kp1lz-tf-btn.ans-err {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+/* Hide solution spoilers, explanations & Next buttons until ALL players have answered */
+html.zhaw-duel-waiting .kp1lz-opt-state,
+html.zhaw-duel-waiting .kp1lz-opt-reason,
+html.zhaw-duel-waiting .kp1lz-kprim-reason,
+html.zhaw-duel-waiting .kp1lz-feedback,
+html.zhaw-duel-waiting .fb-box,
+html.zhaw-duel-waiting .fb,
+html.zhaw-duel-waiting .feedback,
+html.zhaw-duel-waiting .ex-fb,
+html.zhaw-duel-waiting .result-box,
+html.zhaw-duel-waiting .zcf-panel,
+html.zhaw-duel-waiting .zhaw-sq-fb,
+html.zhaw-duel-waiting .zhaw-kachel-res,
+html.zhaw-duel-waiting #fb,
+html.zhaw-duel-waiting #feedback,
+html.zhaw-duel-waiting [id$="-fb"],
+html.zhaw-duel-waiting [id$="-feedback"],
+html.zhaw-duel-waiting [id$="-res"],
+html.zhaw-duel-waiting #kp1lz-next,
+html.zhaw-duel-waiting #kp1lz-next-top,
+html.zhaw-duel-waiting [data-zhaw-role="next"],
+html.zhaw-duel-waiting .zhaw-ctrl-next {
+  display: none !important;
+}
+
+/* Subtle non-blocking floating wait indicator docked cleanly at bottom-right (covers NOTHING) */
+.zhaw-duel-curtain {
+  display: none;
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 9999;
+  pointer-events: none;
+  max-width: min(360px, calc(100vw - 28px));
+}
+html.zhaw-duel-waiting .zhaw-duel-curtain {
+  display: block !important;
+}
+.zhaw-duel-curtain-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 9px 13px;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+}
+.zhaw-duel-spinner {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 2px solid #dbeafe;
+  border-top-color: #005a9c;
+  animation: zhawDuelSpin 0.8s linear infinite;
+}
+@keyframes zhawDuelSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.zhaw-duel-curtain-body {
+  min-width: 0;
+  flex: 1;
+}
+.zhaw-duel-curtain-title {
+  font-family: 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #004377;
+  line-height: 1.25;
+}
+.zhaw-duel-curtain-sub {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #475569;
+  word-break: break-word;
+}
+
+/* Overlaid player selection chips directly inside the bottom of each answer option */
+.zhaw-duel-pick-overlay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(100, 116, 139, 0.3);
+}
+.zhaw-duel-pick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  line-height: 1.3;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  white-space: nowrap;
+}
+.zhaw-duel-pick-chip.is-me {
+  border-color: #93c5fd;
+  background: #ebf4fb;
+  color: #004377;
+}
+.zhaw-duel-pick-chip.is-other.is-correct {
+  border-color: #86efac;
+  background: #ecfdf5;
+  color: #166534;
+}
+.zhaw-duel-pick-chip.is-other.is-wrong {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #991b1b;
+}
+.zhaw-duel-pick-chip.is-me.is-correct {
+  border-color: #34d399;
+  background: #d1fae5;
+  color: #065f46;
+}
+.zhaw-duel-pick-chip.is-me.is-wrong {
+  border-color: #f87171;
+  background: #fee2e2;
+  color: #991b1b;
+}
 

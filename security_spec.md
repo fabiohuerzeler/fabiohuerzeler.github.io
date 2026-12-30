@@ -23,3 +23,10 @@
 10. **ID Poisoning / Invalid Module ID**: User A writes to `/users/userA/modules/fake!module` -> DENIED (`isValidModuleId`).
 11. **String / Array DoS Exhaustion**: User A submits a 50KB `displayName`, 50KB `message`, or 500-element `badges` array -> DENIED (`.size()` limits).
 12. **Feedback Cross-Read & Unverified Admin Spoof**: User B reads User A's `feedback/{id}` or sets `status: 'resolved'` with `email_verified: false` -> DENIED.
+13. **Duel Session Scraping**: Authenticated user attempts `list(/duels)` without `array-contains` matching `request.auth.uid` -> DENIED (`allow list` requires `request.auth.uid in resource.data.participantUids`).
+14. **Duel Co-Player Tampering**: Player A modifies `/duels/{roomId}/players/playerB` or injects a 13th player / arbitrary `gameIndex` jump -> DENIED (owner-only player writes + strict `affectedKeys().hasOnly(...)` action branches).
+15. **Duel Answer Retroactive Edit & Non-Participant Read**: A player tries to `update` their submitted answer in `/duels/{roomId}/submissions/{subId}` after seeing others' answers, or a non-participant reads `/players` or `/submissions` -> DENIED (`allow update: if false`, `isDuelParticipant(roomId)` gate).
+16. **Duel Invite Spoofing & Presence Tampering**: User B sends a `/duelInvites` doc for a duel they are not a participant of, reads User A's incoming invites, or modifies `/presence/userA` -> DENIED (`isDuelParticipant`, recipient-scoped `allow list`, owner-only presence writes).
+
+
+

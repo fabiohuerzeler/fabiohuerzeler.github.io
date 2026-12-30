@@ -403,7 +403,15 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
       subTabs: activeTab === 'overview' ? [] : subTabs,
       onSelectSubTab: selectSubTab,
     });
-  }, [isActive, mod.id, activeTab, openMode, subTabs, selectSubTab, setActiveModuleTabs]);
+  }, [
+    isActive,
+    mod.id,
+    activeTab,
+    openMode,
+    subTabs,
+    selectSubTab,
+    setActiveModuleTabs,
+  ]);
 
   // Request fresh sub-tabs if returning to an active module whose sub-tab bar hasn't synced yet
   useEffect(() => {
@@ -644,7 +652,17 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [moduleId, mod.id, mod.modes, handleModuleStateUpdate, awardDirectXp, openSourceLookup, getModuleSourceCount, sendTabToIframe, syncBrowserUrl]);
+  }, [
+    moduleId,
+    mod.id,
+    mod.modes,
+    handleModuleStateUpdate,
+    awardDirectXp,
+    openSourceLookup,
+    getModuleSourceCount,
+    sendTabToIframe,
+    syncBrowserUrl,
+  ]);
 
   const firstModeId = mod.modes[0]?.id ?? 'mindmap';
   const reviewCount = progress.uncertainCount + progress.repeatCount;
@@ -665,7 +683,7 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
     if (isThisMod && p.item) qs.set('item', p.item);
     if (isThisMod && p.subapp !== null) qs.set('subapp', String(p.subapp));
     if (isThisMod && p.q !== null) qs.set('q', String(p.q));
-    qs.set('v', '107');
+    qs.set('v', '109');
     return `${mod.iframeSrc}?${qs.toString()}`;
   }, [mod.id, mod.iframeSrc, firstModeId, iframeVersion]);
 
@@ -963,7 +981,7 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
                       key={mode.id}
                       type="button"
                       onClick={() => openMode(mode.id)}
-                      className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left transition-all duration-150 hover:border-[#005A9C]/50 hover:shadow-sm"
+                      className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left transition-all duration-150 hover:border-[#005A9C]/50 hover:shadow-sm cursor-pointer"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
