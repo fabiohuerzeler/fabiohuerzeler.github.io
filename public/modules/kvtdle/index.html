@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=37" data-module="kvtdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=39" data-module="kvtdle"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KVTdle – PS1-4 KVT-Fallkonzeption & Nachweis</title>
@@ -21,30 +21,30 @@
     --text-light: #64748b;
 
     /* 3 Kachel-Blöcke */
-    --situativ: #4f46e5;
-    --situativ-bg: #eef2ff;
-    --situativ-border: #c7d2fe;
+    --situativ: #005A9C;
+    --situativ-bg: #EBF4FB;
+    --situativ-border: #BFDBFE;
 
-    --kontext: #d97706;
-    --kontext-bg: #fffbeb;
-    --kontext-border: #fde68a;
+    --kontext: #B45309;
+    --kontext-bg: #FFFBEB;
+    --kontext-border: #FDE68A;
 
-    --therapie: #059669;
-    --therapie-bg: #ecfdf5;
-    --therapie-border: #a7f3d0;
+    --therapie: #047857;
+    --therapie-bg: #ECFDF5;
+    --therapie-border: #A7F3D0;
 
     /* Statusfarben */
-    --ok: #16a34a;
-    --ok-bg: #dcfce7;
-    --warn: #ca8a04;
-    --warn-bg: #fef9c3;
-    --bad: #dc2626;
-    --bad-bg: #fee2e2;
+    --ok: #047857;
+    --ok-bg: #ECFDF5;
+    --warn: #B45309;
+    --warn-bg: #FFFBEB;
+    --bad: #BE123C;
+    --bad-bg: #FFF1F2;
 
-    --radius: 12px;
-    --radius-sm: 8px;
-    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: none;
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
   }
 
   * { box-sizing: border-box; }
@@ -52,7 +52,7 @@
     margin: 0; padding: 0;
     background-color: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segö UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
@@ -61,7 +61,7 @@
   input, textarea, select, option {
     background-color: #ffffff;
     color: #0f172a;
-    border: 1.5px solid #cbd5e1;
+    border: 1px solid #cbd5e1;
     border-radius: var(--radius-sm);
     font-family: inherit;
     font-size: 0.95rem;
@@ -71,7 +71,7 @@
   input:focus, textarea:focus, select:focus {
     outline: none;
     border-color: var(--situativ);
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.14);
   }
   textarea { resize: vertical; width: 100%; }
 
@@ -79,7 +79,7 @@
     font-family: inherit;
     cursor: pointer;
     border-radius: var(--radius-sm);
-    border: 1.5px solid var(--border-strong);
+    border: 1px solid var(--border-strong);
     background-color: var(--surface);
     color: var(--text);
     font-weight: 600;
@@ -101,22 +101,22 @@
     border-color: var(--situativ);
     color: #ffffff;
   }
-  button.primary:hover:not(:disabled) { background-color: #4338ca; border-color: #4338ca; }
+  button.primary:hover:not(:disabled) { background-color: #004377; border-color: #004377; }
   button.emerald {
     background-color: var(--therapie);
     border-color: var(--therapie);
     color: #ffffff;
   }
-  button.emerald:hover:not(:disabled) { background-color: #047857; }
+  button.emerald:hover:not(:disabled) { background-color: #065f46; }
   button.amber {
     background-color: var(--kontext);
     border-color: var(--kontext);
     color: #ffffff;
   }
-  button.amber:hover:not(:disabled) { background-color: #b45309; }
+  button.amber:hover:not(:disabled) { background-color: #92400e; }
   button.danger {
     background-color: #ffffff;
-    border-color: #fca5a5;
+    border-color: #fecdd3;
     color: var(--bad);
   }
   button.danger:hover:not(:disabled) { background-color: var(--bad-bg); }
@@ -138,10 +138,10 @@
   .brand { display: flex; align-items: center; gap: 0.7rem; }
   .brand-logo {
     width: 38px; height: 38px; border-radius: 10px;
-    background: linear-gradient(135deg, #4f46e5, #059669);
+    background: #005A9C;
     color: #fff; font-weight: 800; font-size: 1.05rem;
     display: flex; align-items: center; justify-content: center;
-    letter-spacing: -0.5px; box-shadow: var(--shadow);
+    letter-spacing: -0.5px;
   }
   .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
   .brand-sub { font-size: 0.76rem; color: var(--text-muted); }
@@ -165,7 +165,7 @@
     height: 7px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; border: 1px solid var(--border);
   }
   .progress-fill {
-    height: 100%; background: linear-gradient(90deg, var(--situativ), var(--therapie));
+    height: 100%; background: #005A9C;
     width: 0%; transition: width 0.3s ease;
   }
 
@@ -214,7 +214,7 @@
     background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
     padding: 1.3rem; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 0.8rem;
   }
-  .start-card.featured { border-color: var(--situativ-border); background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); }
+  .start-card.featured { border-color: var(--situativ-border); background: #ffffff; }
   .start-badge {
     display: inline-block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 0.04em; padding: 0.2rem 0.55rem; border-radius: 999px; width: fit-content;
@@ -382,12 +382,12 @@
   mark.hl-T { background: #d1fae5; color: #064e3b; padding: 0 2px; border-radius: 3px; }
 
   .case-kachel-box {
-    background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 0.95rem; margin-bottom: 0.85rem;
   }
-  .case-kachel-box.blk-situativ { border-left: 4px solid var(--situativ); }
-  .case-kachel-box.blk-kontext { border-left: 4px solid var(--kontext); }
-  .case-kachel-box.blk-therapie { border-left: 4px solid var(--therapie); }
+  .case-kachel-box.blk-situativ { border-top: 3px solid var(--situativ); }
+  .case-kachel-box.blk-kontext { border-top: 3px solid var(--kontext); }
+  .case-kachel-box.blk-therapie { border-top: 3px solid var(--therapie); }
   .slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 0.6rem; margin-top: 0.5rem; align-items: start; }
   .slot-field {
     border: 1px solid var(--border); border-radius: 10px; padding: 0.55rem 0.65rem;
@@ -404,27 +404,28 @@
     position: sticky; top: 76px; z-index: 12;
     display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
     padding: 0.6rem 0.8rem; margin-bottom: 0.7rem;
-    background: #eff6ff; border: 1.5px solid #2563eb; border-radius: 11px;
-    color: #1e3a8a; font-size: 0.82rem; box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.35);
+    background: #EBF4FB; border: 1.5px solid #005A9C; border-radius: 11px;
+    color: #004377; font-size: 0.82rem; box-shadow: 0 8px 20px -10px rgba(0, 90, 156, 0.28);
   }
   .kvt-assign-banner[hidden] { display: none; }
-  .kvt-assign-banner-quote { font-style: italic; font-weight: 700; color: #0f172a; }
+  .kvt-assign-banner-quote { font-style: italic; font-weight: 700; color: #005A9C; }
   .kvt-assign-banner-close {
-    border: 1px solid #93c5fd; background: #ffffff; color: #1e3a8a;
+    border: 1px solid #BFDBFE; background: #ffffff; color: #004377;
     border-radius: 7px; padding: 0.22rem 0.5rem; font-size: 0.75rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
   }
+  .kvt-assign-banner-close:hover { background: #DBEAFE; }
   .case-kacheln-panel.is-assigning .case-kachel-box:not(.is-checked) {
-    border-color: #93c5fd;
+    border-color: #BFDBFE;
   }
   .case-kacheln-panel.is-assigning .slot-field.is-targetable {
-    cursor: pointer; border: 1.5px dashed #2563eb; background: #eff6ff;
+    cursor: pointer; border: 1.5px dashed #005A9C; background: #EBF4FB;
   }
   .case-kacheln-panel.is-assigning .slot-field.is-targetable:hover {
-    border-style: solid; background: #dbeafe; box-shadow: 0 4px 12px -6px rgba(37, 99, 235, 0.35);
+    border-style: solid; background: #DBEAFE; box-shadow: 0 4px 12px -6px rgba(0, 90, 156, 0.3);
   }
   .kvt-slot-assign-cta {
     display: none; width: 100%; margin: 0 0 0.35rem 0; padding: 0.35rem 0.55rem;
-    border: 1px solid #2563eb; border-radius: 7px; background: #2563eb; color: #ffffff;
+    border: 1px solid #005A9C; border-radius: 7px; background: #005A9C; color: #ffffff;
     font-size: 0.76rem; font-weight: 700; text-align: center; cursor: pointer;
   }
   .case-kacheln-panel.is-assigning .slot-field.is-targetable .kvt-slot-assign-cta {
@@ -468,9 +469,9 @@
     border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.45rem 0.55rem; background: #ffffff;
     font-size: 0.76rem; line-height: 1.42;
   }
-  .kvt-fit-rank-row.is-primary { border-left: 3px solid #16a34a; background: #f0fdf4; }
-  .kvt-fit-rank-row.is-user-partial { border-left: 3px solid #d97706; background: #fffbeb; }
-  .kvt-fit-rank-row.is-user-bad { border-left: 3px solid #dc2626; background: #fef2f2; }
+  .kvt-fit-rank-row.is-primary { border-color: #86efac; background: #f0fdf4; }
+  .kvt-fit-rank-row.is-user-partial { border-color: #fcd34d; background: #fffbeb; }
+  .kvt-fit-rank-row.is-user-bad { border-color: #fca5a5; background: #fef2f2; }
   .kvt-fit-rank-head {
     display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;
     font-weight: 700; color: #0f172a; margin-bottom: 0.2rem;
@@ -3634,7 +3635,7 @@ function renderDefs() {
         <button class="xs" onclick="DEF_HINT=!DEF_HINT;renderDefs()">${DEF_HINT ? "Kachel-Hinweis ausblenden" : "💡 Kachel als Hinweis anzeigen"}</button>
       </div>
       <p class="muted" style="margin:0.55rem 0 0.45rem 0;font-size:0.84rem;">Welches KVT-Konzept oder Verfahren entspricht dieser Beschreibung?</p>
-      <blockquote style="margin:0 0 0.8rem 0;padding:0.9rem 1.05rem;background:#F8FAFC;border-left:4px solid #005A9C;border-radius:0 10px 10px 0;font-size:0.96rem;font-weight:600;line-height:1.55;color:#0F172A;">${esc(revObj ? revObj.prompt : item.model)}</blockquote>
+      <blockquote style="margin:0 0 0.8rem 0;padding:0.9rem 1.05rem;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:12px;font-size:0.96rem;font-weight:600;line-height:1.55;color:#0F172A;">${esc(revObj ? revObj.prompt : item.model)}</blockquote>
       ${DEF_HINT ? `<div class="hint-box mb-1"><strong>Hinweis:</strong> Kachel ${kObj.num} · ${esc(kObj.title)}</div>` : ""}
 
       <div class="flex-row zhaw-input-action-row" style="gap:0.5rem;">
@@ -3892,9 +3893,9 @@ function renderSys() {
 
   el.innerHTML = `
     <div class="flex-row mb-1">
-      <button class="sm ${SYS_SUB==='connect'?'primary':''}" onclick="SYS_SUB='connect';renderSys()">1. SVG-Linien-Verbinden</button>
-      <button class="sm ${SYS_SUB==='sort'?'primary':''}" onclick="SYS_SUB='sort';renderSys()">2. Kategorien-Sortierer</button>
-      <button class="sm ${SYS_SUB==='matrix'?'primary':''}" onclick="SYS_SUB='matrix';renderSys()">3. 3-Stufen-Matrix-Trainer</button>
+      <button class="sm ${SYS_SUB==='connect'?'primary':''}" onclick="SYS_SUB='connect';renderSys()">🔗 Linien-Verbinden</button>
+      <button class="sm ${SYS_SUB==='sort'?'primary':''}" onclick="SYS_SUB='sort';renderSys()">🗂️ Kategorien-Sortierer</button>
+      <button class="sm ${SYS_SUB==='matrix'?'primary':''}" onclick="SYS_SUB='matrix';renderSys()">🧩 3-Stufen-Matrix</button>
     </div>
     ${content}
   `;
@@ -4281,8 +4282,8 @@ function renderDuel() {
   const el = document.getElementById("view-duel");
   el.innerHTML = `
     <div class="flex-row mb-1">
-      <button class="sm ${DUEL_SUB==='duel'?'primary':''}" onclick="DUEL_SUB='duel';renderDuel()">1. Abgrenzungs-Duell (${DUEL_ITEMS.length})</button>
-      <button class="sm ${DUEL_SUB==='freetext'?'primary':''}" onclick="DUEL_SUB='freetext';renderDuel()">2. Freitext-Konzept-Erkennung (${FREETEXT_RECOG.length})</button>
+      <button class="sm ${DUEL_SUB==='duel'?'primary':''}" onclick="DUEL_SUB='duel';renderDuel()">⚔️ Abgrenzungs-Duell (${DUEL_ITEMS.length})</button>
+      <button class="sm ${DUEL_SUB==='freetext'?'primary':''}" onclick="DUEL_SUB='freetext';renderDuel()">⌨️ Freitext-Erkennung (${FREETEXT_RECOG.length})</button>
     </div>
     ${DUEL_SUB === "duel" ? renderDuelCard() : renderFreetextCard()}
   `;
@@ -5030,9 +5031,9 @@ function renderSprint() {
   const prevWinY = sameSpr ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
   el.innerHTML = `
     <div class="flex-row mb-1">
-      <button class="sm ${SPRINT_SUB==='sprint'?'primary':''}" onclick="SPRINT_SUB='sprint';renderSprint()">1. Voll-Deck-Sprint (${SPRINT_DECK.length})</button>
-      <button class="sm ${SPRINT_SUB==='compare'?'primary':''}" onclick="SPRINT_SUB='compare';renderSprint()">2. Vergleichskarten ohne Spoiler (${COMPARE_CARDS.length})</button>
-      <button class="sm ${SPRINT_SUB==='exam30'?'primary':''}" onclick="SPRINT_SUB='exam30';renderSprint()">3. 30-Aufgaben-Prüfung &amp; Verlauf</button>
+      <button class="sm ${SPRINT_SUB==='sprint'?'primary':''}" onclick="SPRINT_SUB='sprint';renderSprint()">⚡ Voll-Deck-Sprint (${SPRINT_DECK.length})</button>
+      <button class="sm ${SPRINT_SUB==='compare'?'primary':''}" onclick="SPRINT_SUB='compare';renderSprint()">⚖️ Vergleichskarten (${COMPARE_CARDS.length})</button>
+      <button class="sm ${SPRINT_SUB==='exam30'?'primary':''}" onclick="SPRINT_SUB='exam30';renderSprint()">🎓 30er-Prüfung &amp; Verlauf</button>
     </div>
     ${SPRINT_SUB === "sprint" ? renderSprintDeckHtml() : SPRINT_SUB === "compare" ? renderCompareHtml() : renderExam30Html()}
   `;

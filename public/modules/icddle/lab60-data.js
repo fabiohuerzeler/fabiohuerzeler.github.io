@@ -2278,7 +2278,7 @@ window.ICDDLE_LAB60 = {
         "seit Jahren anhaltende Instabilität seiner Stimmung",
         "Phasen leicht gedrückter, lustloser Stimmung",
         "zahlreichen Perioden leicht gehobener, tatkräftiger Stimmung",
-        "niemals so schwer oder lang anhaltend"
+        "jedoch jemals so schwer oder lang anhaltend"
       ],
       "hint": "Achte auf das klinische Erscheinungsbild: dauerhafte leichte Schwankungen in beide Richtungen unterhalb der Episodenschwelle.",
       "summaryNote": "Typisches klinisches Erscheinungsbild der Zyklothymia (F34.0): anhaltende Stimmungsinstabilität mit zahlreichen Perioden leichter Depression und leicht gehobener Stimmung unterhalb der Schwelle für F31 oder F33.",

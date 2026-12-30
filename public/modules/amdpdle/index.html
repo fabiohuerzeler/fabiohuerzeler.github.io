@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=37" data-module="amdpdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=39" data-module="amdpdle"></script>
+  <script src="/modules/zhaw-case-fit.js?v=1"></script>
   <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=13" />
   <script src="/modules/kp1-lernziele/catalog.js?v=1"></script>
   <script src="/modules/kp1-lernziele/questions-block1.js?v=5"></script>
@@ -71,8 +72,8 @@
       vertical-align: middle;
     }
     .drag-over {
-      box-shadow: 0 0 0 3px #0D9488 inset !important;
-      background-color: #F0FDFA !important;
+      box-shadow: 0 0 0 3px #005A9C inset !important;
+      background-color: #EBF4FB !important;
     }
 
     /* =====================================================================
@@ -83,7 +84,7 @@
       border: 1px solid #E2E8F0;
       border-radius: 14px;
       padding: 16px 18px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      box-shadow: none;
       max-width: 820px;
       margin: 0 auto 14px;
     }
@@ -91,36 +92,35 @@
     #sec-basics .ex-bet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     #sec-basics .ex-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      padding: 8px 14px; border-radius: 10px; border: 1.5px solid #CBD5E1;
-      background: #FFFFFF; color: #0F172A; font-size: 0.82rem; font-weight: 700;
+      padding: 8px 14px; border-radius: 10px; border: 1px solid #CBD5E1;
+      background: #FFFFFF; color: #0F172A; font-size: 0.82rem; font-weight: 600;
       cursor: pointer; transition: 0.14s;
     }
-    #sec-basics .ex-btn:hover:not(:disabled) { background: #F1F5F9; border-color: #94A3B8; }
+    #sec-basics .ex-btn:hover:not(:disabled) { background: #F8FAFC; border-color: #94A3B8; }
     #sec-basics .ex-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    #sec-basics .ex-btn-p { background: #4F46E5; border-color: #4F46E5; color: #FFFFFF; }
-    #sec-basics .ex-btn-p:hover:not(:disabled) { background: #4338CA; border-color: #4338CA; }
-    #sec-basics .ex-btn-er { background: #FEF2F2; border-color: #FECACA; color: #DC2626; }
-    #sec-basics .ex-btn-er:hover:not(:disabled) { background: #FEE2E2; border-color: #FCA5A5; }
+    #sec-basics .ex-btn-p { background: #005A9C; border-color: #005A9C; color: #FFFFFF; }
+    #sec-basics .ex-btn-p:hover:not(:disabled) { background: #004377; border-color: #004377; }
+    #sec-basics .ex-btn-er { background: #FFF1F2; border-color: #FECDD3; color: #BE123C; }
+    #sec-basics .ex-btn-er:hover:not(:disabled) { background: #FFE4E6; border-color: #FDA4AF; }
     #sec-basics .ex-btn-hint { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
     #sec-basics .ex-btn-hint:hover:not(:disabled) { background: #FEF3C7; border-color: #FCD34D; }
     #sec-basics .ex-btn-sm { padding: 5px 10px; font-size: 0.74rem; border-radius: 8px; }
 
     #sec-basics .ex-bdg {
       display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px;
-      font-size: 0.68rem; font-weight: 800; border: 1px solid transparent;
+      font-size: 0.68rem; font-weight: 700; border: 1px solid transparent;
     }
     #sec-basics .ex-b-bi { background: #F0FDFA; color: #115E59; border-color: #99F6E4; }
-    #sec-basics .ex-b-kr { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; }
+    #sec-basics .ex-b-kr { background: #EBF4FB; color: #004377; border-color: #BFDBFE; }
     #sec-basics .ex-b-tm { background: #FFFBEB; color: #92400E; border-color: #FDE68A; }
-    #sec-basics .ex-b-cl { background: #F5F3FF; color: #5B21B6; border-color: #DDD6FE; }
+    #sec-basics .ex-b-cl { background: #F8FAFC; color: #334155; border-color: #CBD5E1; }
 
     #sec-basics .ex-pbar { width: 100%; height: 8px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
-    #sec-basics .ex-pfill { height: 100%; background: linear-gradient(90deg, #4F46E5, #14B8A6); transition: width 0.25s; }
+    #sec-basics .ex-pfill { height: 100%; background: #005A9C; transition: width 0.25s; }
 
     #sec-basics .ex-ctx {
       background: #F8FAFC;
-      border: 1px solid #CBD5E1;
-      border-left: 4px solid #4F46E5;
+      border: 1px solid #BFDBFE;
       border-radius: 12px;
       padding: 13px 15px;
       margin-bottom: 14px;
@@ -130,10 +130,9 @@
     }
     #sec-basics .ex-ctx-title {
       font-size: 0.74rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #3730A3;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #004377;
       margin-bottom: 5px;
     }
     #sec-basics .ex-opt {
@@ -141,7 +140,7 @@
       text-align: left;
       padding: 11px 13px;
       border-radius: 11px;
-      border: 2px solid #E2E8F0;
+      border: 1.5px solid #E2E8F0;
       background: #F8FAFC;
       color: #0F172A;
       font-size: 0.84rem;
@@ -149,11 +148,11 @@
       cursor: pointer;
       transition: 0.14s;
     }
-    #sec-basics .ex-opt:hover:not(:disabled) { border-color: #818CF8; background: #FFFFFF; }
-    #sec-basics .ex-opt.sel { border-color: #4F46E5; background: #EEF2FF; }
-    #sec-basics .ex-opt.ok { border-color: #059669; background: #ECFDF5; color: #065F46; }
-    #sec-basics .ex-opt.er { border-color: #DC2626; background: #FEF2F2; color: #991B1B; }
-    #sec-basics .ex-opt.miss { border-color: #D97706; background: #FFFBEB; color: #92400E; }
+    #sec-basics .ex-opt:hover:not(:disabled) { border-color: #005A9C; background: #FFFFFF; }
+    #sec-basics .ex-opt.sel { border-color: #005A9C; background: #EBF4FB; }
+    #sec-basics .ex-opt.ok { border-color: #047857; background: #ECFDF5; color: #065F46; }
+    #sec-basics .ex-opt.er { border-color: #BE123C; background: #FFF1F2; color: #9F1239; }
+    #sec-basics .ex-opt.miss { border-color: #B45309; background: #FFFBEB; color: #92400E; }
     #sec-basics .ex-opt.dim { opacity: 0.48; }
     #sec-basics .ex-opt-row {
       display: flex;
@@ -177,10 +176,10 @@
       margin-top: 2px;
       color: #FFFFFF;
     }
-    #sec-basics .ex-opt.sel .ex-chk { background: #4F46E5; border-color: #4F46E5; }
-    #sec-basics .ex-opt.ok .ex-chk { background: #059669; border-color: #059669; }
-    #sec-basics .ex-opt.er .ex-chk { background: #DC2626; border-color: #DC2626; }
-    #sec-basics .ex-opt.miss .ex-chk { background: #D97706; border-color: #D97706; }
+    #sec-basics .ex-opt.sel .ex-chk { background: #005A9C; border-color: #005A9C; }
+    #sec-basics .ex-opt.ok .ex-chk { background: #047857; border-color: #047857; }
+    #sec-basics .ex-opt.er .ex-chk { background: #BE123C; border-color: #BE123C; }
+    #sec-basics .ex-opt.miss .ex-chk { background: #B45309; border-color: #B45309; }
     #sec-basics .ex-tag {
       font-size: 0.7rem;
       font-weight: 800;
@@ -219,9 +218,9 @@
       line-height: 1.35;
       cursor: pointer;
     }
-    #sec-basics .ex-match-row select:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
-    #sec-basics .ex-match-row.ok select { border-color: #10B981; background: #FFFFFF; color: #065F46; }
-    #sec-basics .ex-match-row.er select { border-color: #EF4444; background: #FFFFFF; color: #991B1B; }
+    #sec-basics .ex-match-row select:focus { outline: none; border-color: #005A9C; box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.14); }
+    #sec-basics .ex-match-row.ok select { border-color: #047857; background: #FFFFFF; color: #065F46; }
+    #sec-basics .ex-match-row.er select { border-color: #BE123C; background: #FFFFFF; color: #9F1239; }
     #sec-basics .ex-match-sol { font-size: 0.75rem; font-weight: 700; color: #065F46; margin-top: 5px; line-height: 1.4; }
     @media (max-width: 720px) {
       #sec-basics .ex-match-row { grid-template-columns: 1fr; }
@@ -229,7 +228,7 @@
 
     #sec-basics .ex-cloze-box {
       background: #F8FAFC;
-      border: 1.5px solid #E2E8F0;
+      border: 1px solid #E2E8F0;
       border-radius: 12px;
       padding: 15px 16px;
       display: flex;
@@ -248,17 +247,17 @@
       padding: 4px 9px;
       margin: 2px 3px;
       border-radius: 8px;
-      border: 1.5px solid #A5B4FC;
+      border: 1.5px solid #BFDBFE;
       background: #FFFFFF;
-      color: #1E1B4B;
+      color: #004377;
       font-size: 0.82rem;
       font-weight: 700;
       max-width: 100%;
       cursor: pointer;
     }
-    #sec-basics .ex-cloze-sel:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
-    #sec-basics .ex-cloze-sel.ok { border-color: #059669; background: #ECFDF5; color: #065F46; }
-    #sec-basics .ex-cloze-sel.er { border-color: #DC2626; background: #FEF2F2; color: #991B1B; }
+    #sec-basics .ex-cloze-sel:focus { outline: none; border-color: #005A9C; box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.14); }
+    #sec-basics .ex-cloze-sel.ok { border-color: #047857; background: #ECFDF5; color: #065F46; }
+    #sec-basics .ex-cloze-sel.er { border-color: #BE123C; background: #FFF1F2; color: #9F1239; }
     #sec-basics .ex-cloze-sol {
       display: inline-flex;
       align-items: center;
@@ -5108,12 +5107,65 @@
     }
 
     const v = VIGNETTES[S.vigOrder[S.vigIdx]];
+    const caseId = "vig_" + (v.id || S.vigOrder[S.vigIdx]);
     const searchQ = vigRun.search.trim().toLowerCase();
     const selSorted = [...vigRun.sel].sort((a, b) => a - b);
+    const anyChecked = Boolean(vigRun.checked || (vigRun.checkedDoms && vigRun.checkedDoms.size > 0));
+    const domMap = Object.fromEntries(DOMAINS.map(d => [d.id, d]));
 
-    const hits = vigRun.checked ? v.correct.filter(id => vigRun.sel.has(id)) : [];
-    const missed = vigRun.checked ? v.correct.filter(id => !vigRun.sel.has(id)) : [];
-    const extras = vigRun.checked ? [...vigRun.sel].filter(id => !v.correct.includes(id)) : [];
+    // Extract exact verbatim bracket spans per AMDP symptom ID
+    const spansBySymId = {};
+    (() => {
+      const str = String(v.text || "");
+      const re = /\[\[([^|\]]+)\|([^\]]+)\]\]/g;
+      let plainLen = 0, last = 0, m;
+      while ((m = re.exec(str)) !== null) {
+        plainLen += m.index - last;
+        const start = plainLen;
+        const phrase = m[1];
+        const tag = m[2];
+        plainLen += phrase.length;
+        const end = plainLen;
+        const idMatch = /^(\d+)/.exec(String(tag || "").trim());
+        if (idMatch) {
+          const sid = String(Number(idMatch[1]));
+          if (!spansBySymId[sid]) spansBySymId[sid] = [];
+          spansBySymId[sid].push({ secIdx: 0, start, end, text: phrase });
+        }
+        last = re.lastIndex;
+      }
+    })();
+
+    const evByItem = window.zhawCaseFit ? window.zhawCaseFit.getEvidenceByItem("amdpdle", caseId) : {};
+    const evalRes = window.zhawCaseFit ? window.zhawCaseFit.evaluateCase({
+      targets: v.correct.map(id => {
+        const s = SYM_MAP[id];
+        const dm = s ? domMap[s.domain] : null;
+        return {
+          id: String(id),
+          label: s ? `${s.id}. ${s.name}` : String(id),
+          groupId: s ? String(s.domain) : "",
+          groupLabel: dm ? `${dm.id}. ${dm.name}` : "",
+          reason: s ? `${s.def} (${s.source})` : "",
+          spans: spansBySymId[String(id)] || []
+        };
+      }),
+      selectedIds: [...vigRun.sel].map(String),
+      evidenceByItem: evByItem,
+      itemNoun: "Symptom",
+      groupNoun: "Bereich",
+      itemLookup: sid => {
+        const s = SYM_MAP[Number(sid)];
+        const dm = s ? domMap[s.domain] : null;
+        return {
+          id: String(sid),
+          label: s ? `${s.id}. ${s.name}` : String(sid),
+          groupId: s ? String(s.domain) : "",
+          groupLabel: dm ? `${dm.id}. ${dm.name}` : ""
+        };
+      }
+    }) : null;
+
     const allExplDone = v.expl.every((_, i) => vigRun.explAns[i] !== undefined);
     const canProceed = vigRun.checked && allExplDone;
 
@@ -5131,13 +5183,25 @@
             const parsed = window.zhawCaseAnnotator.parseBracketClues(v.text, (_, tag) => {
               const m = /^(\d+)/.exec(String(tag || "").trim());
               const symId = m ? Number(m[1]) : null;
+              const symObj = symId !== null ? SYM_MAP[symId] : null;
+              if (!vigRun.checked) {
+                if (!symObj || !(vigRun.checkedDoms && vigRun.checkedDoms.has(symObj.domain))) return false;
+              }
               const status = symId !== null ? (vigRun.sel.has(symId) ? "hit" : "miss") : "info";
               return { label: tag, status, tooltip: "AMDP-Belegstelle: " + tag };
             });
             return window.zhawCaseAnnotator.render({
               moduleId: "amdpdle",
-              caseId: "vig_" + (v.id || S.vigOrder[S.vigIdx]),
-              checked: vigRun.checked,
+              caseId: caseId,
+              checked: anyChecked,
+              keepOpenSelector: ".zhaw-amdp-vig-box",
+              hintText: "Markiere Textstellen im Falltext und klicke unten das passende AMDP-Symptom an – die Stelle wird direkt übernommen und im Text markiert.",
+              popoverHint: "Optionalen Kommentar eingeben und unten das passende AMDP-Symptom anklicken (übernimmt Stelle + Symptom-Tag).",
+              onPendingChange: pending => {
+                if (window.zhawCaseFit) {
+                  window.zhawCaseFit.updateAssignBanner(sec, ".zhaw-amdp-vig-box", pending, "zcf-assign-banner");
+                }
+              },
               sections: [{ plainText: parsed.plainText, solutions: parsed.solutions }]
             });
           })() : formatVig(v.text, vigRun.checked)}
@@ -5147,15 +5211,16 @@
         <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3">
           <div class="text-xs font-extrabold text-indigo-900 mb-2">Ausgewählte Befunde (${selSorted.length})</div>
           ${selSorted.length === 0
-            ? `<p class="text-xs text-slate-500">Noch keine Symptome angewählt – öffne unten die passenden AMDP-Bereiche oder nutze die Suche.</p>`
+            ? `<p class="text-xs text-slate-500">Markiere oben eine Textstelle und klicke unten das passende AMDP-Symptom an – oder wähle Symptome direkt in den Bereichen aus.</p>`
             : `<div class="flex flex-wrap gap-1.5">
                 ${selSorted.map(id => {
                   const s = SYM_MAP[id];
                   const isDomLocked = vigRun.checked || (vigRun.checkedDoms && vigRun.checkedDoms.has(s.domain));
+                  const evCnt = (evByItem[String(id)] || []).length;
                   let cCls = "bg-indigo-600 text-white border-indigo-600";
                   if (isDomLocked) cCls = v.correct.includes(id) ? "bg-emerald-600 text-white border-emerald-600" : "bg-rose-600 text-white border-rose-600";
                   return `<button data-vchip-rm="${id}" ${isDomLocked ? "disabled" : ""} class="px-2.5 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 ${cCls}">
-                    <span>${s.id}. ${s.name}</span>${!isDomLocked ? `<span class="opacity-75">×</span>` : ""}
+                    <span>${s.id}. ${s.name}${evCnt ? ` (${evCnt}📌)` : ""}</span>${!isDomLocked ? `<span class="opacity-75">×</span>` : ""}
                   </button>`;
                 }).join("")}
               </div>`
@@ -5163,7 +5228,8 @@
         </div>
 
         <!-- ECHTER AMDP-DOKUMENTATIONSBOGEN (ALLE 100 SYMPTOME IN 12 AKKORDEONS) -->
-        <div class="border border-slate-200 rounded-2xl p-3.5 sm:p-4 bg-slate-50/50 space-y-3">
+        <div class="zhaw-amdp-vig-box border border-slate-200 rounded-2xl p-3.5 sm:p-4 bg-slate-50/50 space-y-3">
+          ${window.zhawCaseFit ? window.zhawCaseFit.renderAssignBanner("zcf-assign-banner", "ein AMDP-Symptom unten") : ""}
           <div class="flex flex-wrap items-center justify-between gap-2">
             <input id="v-search" type="text" value="${vigRun.search.replace(/"/g, "&quot;")}" placeholder="🔍 In allen 100 AMDP-Merkmalen suchen (z. B. Grübeln, 61, Wahn)..."
               class="flex-1 min-w-[220px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
@@ -5180,12 +5246,11 @@
               if (searchQ && syms.length === 0) return "";
               const selInDom = allDomSyms.filter(s => vigRun.sel.has(s.id)).length;
               const isDomChecked = vigRun.checked || (vigRun.checkedDoms && vigRun.checkedDoms.has(d.id));
-              const domCorrect = allDomSyms.filter(s => v.correct.includes(s.id));
-              const domHits = domCorrect.filter(s => vigRun.sel.has(s.id));
-              const domMissed = domCorrect.filter(s => !vigRun.sel.has(s.id));
-              const domExtras = allDomSyms.filter(s => vigRun.sel.has(s.id) && !v.correct.includes(s.id));
-              const domPillCls = (domMissed.length === 0 && domExtras.length === 0) ? "ok" : (domHits.length > 0 ? "warn" : "bad");
+              const grpRes = evalRes && evalRes.byGroup ? evalRes.byGroup[String(d.id)] : null;
+              const domPillCls = grpRes ? (grpRes.status === "ok" ? "ok" : (grpRes.status === "partial" ? "warn" : "bad")) : "ok";
+              const domPillTxt = grpRes ? `${grpRes.fitPct}% Fit` : "100% Fit";
               const isOpen = searchQ ? true : vigRun.openDoms.has(d.id);
+              const domAssignedSyms = allDomSyms.filter(s => (evByItem[String(s.id)] || []).length > 0);
               return `
                 <div class="rounded-xl border bg-white overflow-hidden" style="border-color:${selInDom > 0 ? d.color : "#E2E8F0"};">
                   <button data-vdom="${d.id}" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-slate-50 transition">
@@ -5196,43 +5261,46 @@
                     </div>
                     <div class="flex items-center gap-2">
                       ${isDomChecked
-                        ? `<span class="zhaw-kachel-pill ${domPillCls}">✓ ${domHits.length}/${domCorrect.length}${domExtras.length > 0 ? ` · ${domExtras.length} zuviel` : ""}</span>`
+                        ? `<span class="zhaw-kachel-pill ${domPillCls}">${domPillTxt}</span>`
                         : (selInDom > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold text-white" style="background:${d.color};">${selInDom} gewählt</span>` : "")}
-                      <span class="text-xs text-slate-400 font-bold">${isOpen ? "▲" : "▼"}</span>
+                      <span data-vdom-arrow="${d.id}" class="text-xs text-slate-400 font-bold">${isOpen ? "▲" : "▼"}</span>
                     </div>
                   </button>
-                  ${isOpen ? `
-                    <div class="px-3.5 pb-3.5 pt-1 border-t border-slate-100">
-                      <div class="flex flex-wrap gap-1.5">
-                        ${syms.map(s => {
-                          const isSel = vigRun.sel.has(s.id);
-                          let bCls = isSel ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-400";
-                          if (isDomChecked) {
-                            const isC = v.correct.includes(s.id);
-                            if (isC && isSel) bCls = "bg-emerald-600 text-white border-emerald-600";
-                            else if (isC && !isSel) bCls = "bg-amber-100 text-amber-900 border-amber-400";
-                            else if (!isC && isSel) bCls = "bg-rose-600 text-white border-rose-600";
-                            else bCls = "bg-slate-50 text-slate-400 border-slate-200";
-                          }
-                          return `<button data-vsym="${s.id}" ${isDomChecked ? "disabled" : ""} class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center gap-1.5 ${bCls}">
-                            <span>${s.id}. ${s.name}</span>${srcBadge(s.source)}
-                          </button>`;
-                        }).join("")}
-                      </div>
-                      ${!isDomChecked ? `
-                        <div class="zhaw-kachel-foot">
-                          <span class="text-xs text-slate-500">${selInDom > 0 ? `${selInDom} in diesem Bereich gewählt` : "Keine Symptome in diesem Bereich gewählt"}</span>
-                          <button type="button" data-vdom-check="${d.id}" class="zhaw-kachel-check-btn">✓ Kachel prüfen</button>
-                        </div>
-                      ` : (!vigRun.checked ? `
-                        <div class="zhaw-kachel-res ${domPillCls}">
-                          <div><strong>✓ Bereich geprüft:</strong> ${domCorrect.length === 0 ? (domExtras.length === 0 ? "Keine Symptome aus diesem Bereich im Fall – korrekt ausgeschlossen!" : `Keine Symptome aus diesem Bereich im Fall (${domExtras.length} zuviel markiert).`) : `${domHits.length}/${domCorrect.length} erkannt · ${domMissed.length} übersehen · ${domExtras.length} zuviel.`}</div>
-                          ${domMissed.length > 0 ? `<div style="margin-top:4px;"><strong>Übersehen:</strong> ${domMissed.map(s => `${s.id}. ${s.name}`).join(", ")}</div>` : ""}
-                          ${domExtras.length > 0 ? `<div style="margin-top:2px;"><strong>Zuviel:</strong> ${domExtras.map(s => `${s.id}. ${s.name}`).join(", ")}</div>` : ""}
-                        </div>
-                      ` : "")}
+                  <div class="px-3.5 pb-3.5 pt-1 border-t border-slate-100 zcf-acc-body" data-vdom-body="${d.id}" ${isOpen ? "" : "hidden"}>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${syms.map(s => {
+                        const isSel = vigRun.sel.has(s.id);
+                        const evCnt = (evByItem[String(s.id)] || []).length;
+                        let bCls = isSel ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-400";
+                        if (isDomChecked) {
+                          const isC = v.correct.includes(s.id);
+                          if (isC && isSel) bCls = "bg-emerald-600 text-white border-emerald-600";
+                          else if (isC && !isSel) bCls = "bg-amber-100 text-amber-900 border-amber-400";
+                          else if (!isC && isSel) bCls = "bg-rose-600 text-white border-rose-600";
+                          else bCls = "bg-slate-50 text-slate-400 border-slate-200";
+                        }
+                        return `<button data-vsym="${s.id}" ${isDomChecked ? "disabled" : ""} class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center gap-1.5 ${bCls} ${!isDomChecked ? "zcf-targetable" : ""}">
+                          <span>${s.id}. ${s.name}${evCnt ? ` 📌${evCnt}` : ""}</span>${srcBadge(s.source)}
+                        </button>`;
+                      }).join("")}
                     </div>
-                  ` : ""}
+                    ${domAssignedSyms.length > 0 && window.zhawCaseFit ? `
+                      <div class="mt-2.5 space-y-1.5" data-ann-ignore="1">
+                        ${domAssignedSyms.map(s => `
+                          <div class="text-[11px]">
+                            <div class="font-bold text-slate-600 mb-0.5">📌 ${s.id}. ${s.name}:</div>
+                            ${window.zhawCaseFit.renderItemEvChips(evByItem[String(s.id)], { locked: isDomChecked, slotKey: String(s.id) })}
+                          </div>
+                        `).join("")}
+                      </div>
+                    ` : ""}
+                    ${!isDomChecked ? `
+                      <div class="zhaw-kachel-foot">
+                        <span class="text-xs text-slate-500">${selInDom > 0 ? `${selInDom} in diesem Bereich gewählt` : "Keine Symptome in diesem Bereich gewählt"}</span>
+                        <button type="button" data-vdom-check="${d.id}" class="zhaw-kachel-check-btn">✓ Kachel prüfen</button>
+                      </div>
+                    ` : (!vigRun.checked && window.zhawCaseFit ? window.zhawCaseFit.renderGroupFitBox(grpRes || { groupId: String(d.id), targets: [], extras: [], fitPct: 100, status: "ok", hitCount: 0, targetCount: 0, extraCount: 0 }, { groupNoun: "Bereich" }) : "")}
+                  </div>
                 </div>
               `;
             }).join("")}
@@ -5247,27 +5315,7 @@
               ✓ ${vigRun.checkedDoms && vigRun.checkedDoms.size > 0 ? "Gesamten Befund abschliessen" : "Gesamten Befund prüfen"}
             </button>
           </div>
-        ` : `
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 animate-fade">
-            <div class="flex flex-wrap gap-2 text-xs font-extrabold">
-              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">✅ Richtig erkannt: ${hits.length}/${v.correct.length}</span>
-              <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800">⚠️ Übersehen: ${missed.length}</span>
-              <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800">❌ Zuviel/Falsch markiert: ${extras.length}</span>
-            </div>
-            ${missed.length > 0 ? `
-              <div class="text-xs space-y-1">
-                <div class="font-extrabold text-amber-800">Übersehene Symptome:</div>
-                ${missed.map(id => { const s = SYM_MAP[id]; return `<div class="p-2 rounded-lg bg-amber-50 border border-amber-200"><strong>${s.id}. ${s.name} (${s.source}):</strong> ${s.def}</div>`; }).join("")}
-              </div>
-            ` : ""}
-            ${extras.length > 0 ? `
-              <div class="text-xs space-y-1">
-                <div class="font-extrabold text-rose-800">Zuviel markiert (im Falltext nicht belegt):</div>
-                ${extras.map(id => { const s = SYM_MAP[id]; return `<div class="p-2 rounded-lg bg-rose-50 border border-rose-200"><strong>${s.id}. ${s.name} (${s.source}):</strong> ${s.def}</div>`; }).join("")}
-              </div>
-            ` : ""}
-          </div>
-        `}
+        ` : (evalRes && window.zhawCaseFit ? window.zhawCaseFit.renderCaseFitPanel(evalRes, { title: "Passungs-Rangliste & AMDP-Textnachweis" }) : "")}
       </div>
 
       <!-- SCHRITT 2: GEZIELTE EXPLORATION (nach Schritt 1 aktiv) -->
@@ -5319,6 +5367,11 @@
     if (window.zhawCaseAnnotator) {
       window.zhawCaseAnnotator.bind(sec, renderTab4Vignettes);
     }
+    if (window.zhawCaseFit) {
+      window.zhawCaseFit.bindRemoveButtons(sec, "amdpdle", caseId, renderTab4Vignettes);
+      const curPending = window.zhawCaseAnnotator && window.zhawCaseAnnotator.getPending ? window.zhawCaseAnnotator.getPending() : null;
+      if (curPending) window.zhawCaseFit.updateAssignBanner(sec, ".zhaw-amdp-vig-box", curPending, "zcf-assign-banner");
+    }
     if (prevVigIdxAttr === curVigKey && (window.scrollY || document.documentElement.scrollTop || 0) !== prevVigWinY) {
       try { window.scrollTo({ top: prevVigWinY, behavior: "instant" }); } catch { window.scrollTo(0, prevVigWinY); }
     }
@@ -5361,18 +5414,37 @@
       const el = document.getElementById("v-search");
       el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length);
     };
-    document.getElementById("v-open-all").onclick = () => { vigRun.openDoms = new Set(DOMAINS.map(d => d.id)); renderTab4Vignettes(); };
-    document.getElementById("v-close-all").onclick = () => { vigRun.openDoms = new Set(); renderTab4Vignettes(); };
+    document.getElementById("v-open-all").onclick = () => {
+      vigRun.openDoms = new Set(DOMAINS.map(d => d.id));
+      sec.querySelectorAll("[data-vdom-body]").forEach(el => { el.hidden = false; });
+      sec.querySelectorAll("[data-vdom-arrow]").forEach(el => { el.textContent = "▲"; });
+    };
+    document.getElementById("v-close-all").onclick = () => {
+      vigRun.openDoms = new Set();
+      sec.querySelectorAll("[data-vdom-body]").forEach(el => { el.hidden = true; });
+      sec.querySelectorAll("[data-vdom-arrow]").forEach(el => { el.textContent = "▼"; });
+    };
 
     sec.querySelectorAll("[data-vdom]").forEach(b => b.onclick = () => {
       const id = Number(b.dataset.vdom);
       if (vigRun.openDoms.has(id)) vigRun.openDoms.delete(id); else vigRun.openDoms.add(id);
-      renderTab4Vignettes();
+      const open = vigRun.openDoms.has(id);
+      const bodyEl = sec.querySelector(`[data-vdom-body="${id}"]`);
+      const arrowEl = sec.querySelector(`[data-vdom-arrow="${id}"]`);
+      if (bodyEl) bodyEl.hidden = !open;
+      if (arrowEl) arrowEl.textContent = open ? "▲" : "▼";
     });
     sec.querySelectorAll("[data-vsym]").forEach(b => b.onclick = () => {
       const id = Number(b.dataset.vsym);
       const symObj = SYM_MAP[id];
       if (vigRun.checked || (symObj && vigRun.checkedDoms && vigRun.checkedDoms.has(symObj.domain))) return;
+      const pending = window.zhawCaseAnnotator && window.zhawCaseAnnotator.getPending ? window.zhawCaseAnnotator.getPending() : null;
+      if (pending) {
+        window.zhawCaseAnnotator.assignPendingToSlot(String(id), symObj ? `${symObj.id}. ${symObj.name}` : String(id), { skipRerender: true });
+        vigRun.sel.add(id);
+        renderTab4Vignettes();
+        return;
+      }
       if (vigRun.sel.has(id)) vigRun.sel.delete(id); else vigRun.sel.add(id);
       renderTab4Vignettes();
     });
@@ -5859,7 +5931,7 @@
       if (ex.answered) {
         const isOk = Boolean(ex.lastOk);
         feedbackBanner = `
-          <div class="ex-bet mt-3 animate-fade" style="background:${isOk ? "#ECFDF5" : "#EEF2FF"};border:1px solid ${isOk ? "#A7F3D0" : "#C7D2FE"};padding:12px 14px;border-radius:11px;">
+          <div class="ex-bet mt-3 animate-fade" style="background:${isOk ? "#ECFDF5" : "#EBF4FB"};border:1px solid ${isOk ? "#A7F3D0" : "#BFDBFE"};padding:12px 14px;border-radius:11px;">
             <p class="text-xs sm:text-sm text-slate-800" style="flex:1;line-height:1.5;">
               <strong>${isOk ? "✅ Richtig! " : "❌ Nicht ganz. "}</strong>${exEsc(q.f)}
             </p>
@@ -5915,7 +5987,7 @@
         const rightCount = matchData.rows.filter(r => mSel[r.idx] === r.right).length;
         const isOk = Boolean(ex.lastOk);
         feedbackBanner = `
-          <div class="ex-bet mt-3 animate-fade" style="background:${isOk ? "#ECFDF5" : "#EEF2FF"};border:1px solid ${isOk ? "#A7F3D0" : "#C7D2FE"};padding:12px 14px;border-radius:11px;">
+          <div class="ex-bet mt-3 animate-fade" style="background:${isOk ? "#ECFDF5" : "#EBF4FB"};border:1px solid ${isOk ? "#A7F3D0" : "#BFDBFE"};padding:12px 14px;border-radius:11px;">
             <p class="text-xs sm:text-sm text-slate-800" style="flex:1;line-height:1.5;">
               <strong>${isOk ? `✅ Alle ${rightCount}/${matchData.rows.length} richtig zugeordnet! ` : `❌ ${rightCount}/${matchData.rows.length} richtig zugeordnet. `}</strong>${exEsc(q.f)}
             </p>
@@ -5967,7 +6039,7 @@
         const rightCount = q.gaps.filter((g, gi) => cSel[gi] === g.answer).length;
         const isOk = Boolean(ex.lastOk);
         feedbackBanner = `
-          <div class="ex-bet mt-3 animate-fade" style="background:${isOk ? "#ECFDF5" : "#EEF2FF"};border:1px solid ${isOk ? "#A7F3D0" : "#C7D2FE"};padding:12px 14px;border-radius:11px;">
+          <div class="ex-bet mt-3 animate-fade" style="background:${isOk ? "#ECFDF5" : "#EBF4FB"};border:1px solid ${isOk ? "#A7F3D0" : "#BFDBFE"};padding:12px 14px;border-radius:11px;">
             <p class="text-xs sm:text-sm text-slate-800" style="flex:1;line-height:1.5;">
               <strong>${isOk ? `✅ Alle ${rightCount}/${q.gaps.length} Lücken richtig! ` : `❌ ${rightCount}/${q.gaps.length} Lücken richtig. `}</strong>${exEsc(q.f)}
             </p>

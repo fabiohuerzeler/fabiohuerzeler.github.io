@@ -665,7 +665,7 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
     if (isThisMod && p.item) qs.set('item', p.item);
     if (isThisMod && p.subapp !== null) qs.set('subapp', String(p.subapp));
     if (isThisMod && p.q !== null) qs.set('q', String(p.q));
-    qs.set('v', '104');
+    qs.set('v', '107');
     return `${mod.iframeSrc}?${qs.toString()}`;
   }, [mod.id, mod.iframeSrc, firstModeId, iframeVersion]);
 
@@ -867,8 +867,8 @@ export function ModulePage({ moduleId, isActive = true }: ModulePageProps) {
             >
               <FileText className="h-4 w-4" />
               <span>Originalquellen hochladen</span>
-              <span className="font-mono-num rounded-md bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">
-                {sourceCount}
+              <span className="font-mono-num text-xs font-medium text-slate-500">
+                ({sourceCount})
               </span>
             </button>
           </div>

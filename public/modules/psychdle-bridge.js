@@ -943,7 +943,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=35';
+    themeLink.href = '/modules/zhaw-theme.css?v=37';
     themeLink.onload = function () {
       themeCssLoaded = true;
     };
@@ -2651,6 +2651,13 @@
         return res;
       };
     } else if (moduleId === 'freuddle' && typeof window.switchTab === 'function') {
+      if (typeof window.showScreen === 'function') {
+        var origFreudScreen = window.showScreen;
+        window.showScreen = function (name) {
+          var safeName = name === 'start' || name === 'goals' ? 'app' : name;
+          return origFreudScreen.call(this, safeName);
+        };
+      }
       var origFreud = window.switchTab;
       window.switchTab = function (tab, sub) {
         if (typeof window.showScreen === 'function') window.showScreen('app');

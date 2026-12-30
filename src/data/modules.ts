@@ -192,7 +192,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Verbinden & Matrix',
         description: 'SORCK-Elemente, Verstärkungsprinzipien und Verfahren verbinden, sortieren und zuordnen.',
         category: 'ueben',
-        subTabs: ['1. SVG-Linien-Verbinden', '2. Kategorien-Sortierer', '3. 3-Stufen-Matrix-Trainer'],
+        subTabs: ['🔗 Linien-Verbinden', '🗂️ Kategorien-Sortierer', '🧩 3-Stufen-Matrix'],
       },
       {
         id: 'duel',
@@ -200,7 +200,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Abgrenzung & Freitext',
         description: 'KVT-Konzepte im Direktvergleich abgrenzen und in Beispielsätzen erkennen.',
         category: 'ueben',
-        subTabs: ['1. Abgrenzungs-Duell (36)', '2. Freitext-Konzept-Erkennung (10)'],
+        subTabs: ['⚔️ Abgrenzungs-Duell (36)', '⌨️ Freitext-Erkennung (10)'],
       },
       {
         id: 'cases',
@@ -216,9 +216,9 @@ export const MODULES: ModuleConfig[] = [
         description: 'Tempotraining, Vergleichskarten und 30-Aufgaben-Prüfungssimulation mit Auswertung.',
         category: 'pruefung',
         subTabs: [
-          '1. Voll-Deck-Sprint (30)',
-          '2. Vergleichskarten ohne Spoiler (6)',
-          '3. 30-Aufgaben-Prüfung & Verlauf',
+          '⚡ Voll-Deck-Sprint (30)',
+          '⚖️ Vergleichskarten (6)',
+          '🎓 30er-Prüfung & Verlauf',
         ],
       },
       {
@@ -266,11 +266,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Verbinden & Matrix',
         description: 'Schulen, Epochen, Autorinnen/Autoren und Techniken in der 3-Stufen-Matrix üben.',
         category: 'ueben',
-        subTabs: [
-          'Linien-Verbinden (SVG)',
-          'Kategorien-Sortierer (Drag & Klick)',
-          '3-Stufen-Matrix-Trainer (TAB1–TAB6)',
-        ],
+        subTabs: ['🔗 Linien-Verbinden', '🗂️ Kategorien-Sortierer', '🧩 3-Stufen-Matrix'],
       },
       {
         id: 'tab3',
@@ -278,7 +274,7 @@ export const MODULES: ModuleConfig[] = [
         label: 'Abgrenzung & Freitext',
         description: 'Konflikt- vs. Strukturmodell, Abwehrmechanismen und Fachbegriffe abgrenzen.',
         category: 'ueben',
-        subTabs: ['Abgrenzungs-Duelle (43 Kprim-Fallen)', 'Freitext-Erkennung (30 Begriffe & Autor:innen)'],
+        subTabs: ['⚔️ Abgrenzungs-Duelle (43)', '⌨️ Freitext-Erkennung (30)'],
       },
       {
         id: 'tab4',
@@ -294,9 +290,10 @@ export const MODULES: ModuleConfig[] = [
         description: 'Schnellrunde, Theorie-Wandel und realistische A-Typ- sowie Kprim-Prüfungssimulation.',
         category: 'pruefung',
         subTabs: [
-          'Voll-Deck-Sprint (24 Karten · Tasten 1–4)',
-          'Wandelkarten (Damals vs. Heute)',
-          'MC-Prüfungspool (16 A-Typ + 10 Kprim)',
+          '⚡ Voll-Deck-Sprint (24)',
+          '🔄 Wandelkarten (Damals vs. Heute)',
+          '📝 Prüfungsfragen-Pool (26)',
+          '🎓 30er-Prüfung & Verlauf',
         ],
       },
       {

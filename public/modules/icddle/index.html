@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=37" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=39" data-module="icddle"></script>
+  <script src="/modules/zhaw-case-fit.js?v=1"></script>
   <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=13" />
   <script src="/modules/kp1-lernziele/catalog.js?v=1"></script>
   <script src="/modules/kp1-lernziele/questions-block1.js?v=5"></script>
@@ -28,21 +29,21 @@
   <style>
     :root, html, body {
       color-scheme: light;
-      --bg: #F4F7FB;
+      --bg: #F8FAFC;
       --card: #FFFFFF;
       --alt: #F8FAFC;
       --bd: #E2E8F0;
       --bds: #CBD5E1;
       --tx: #0F172A;
       --mut: #475569;
-      --pri: #4F46E5;
-      --prih: #4338CA;
-      --ok: #059669;
+      --pri: #005A9C;
+      --prih: #004377;
+      --ok: #047857;
       --okb: #ECFDF5;
-      --wn: #D97706;
+      --wn: #B45309;
       --wnb: #FFFBEB;
-      --er: #DC2626;
-      --erb: #FEF2F2;
+      --er: #BE123C;
+      --erb: #FFF1F2;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -77,7 +78,7 @@
     input:focus, textarea:focus, select:focus {
       outline: none;
       border-color: var(--pri);
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+      box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.14);
     }
     input::placeholder, textarea::placeholder { color: #64748b !important; opacity: 1; }
     input:disabled, textarea:disabled, select:disabled { opacity: 0.72; cursor: not-allowed; }
@@ -87,7 +88,7 @@
     .in { max-width: 1260px; margin: 0 auto; padding: 0 16px; }
     .htop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; }
     .brand { display: flex; align-items: center; gap: 11px; }
-    .bico { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg,#6366F1,#14B8A6); display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+    .bico { width: 38px; height: 38px; border-radius: 11px; background: #005A9C; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
     .brand h1 { font-size: 1.05rem; font-weight: 800; line-height: 1.2; }
     .brand p { font-size: 0.74rem; color: #94A3B8; margin-top: 2px; }
     .pills { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -101,7 +102,7 @@
     .nav::-webkit-scrollbar { display: none; }
     .ntab { border: none; background: transparent; color: #CBD5E1; padding: 8px 13px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: .15s; }
     .ntab:hover { background: rgba(255,255,255,.1); color: #FFF; }
-    .ntab.act { background: var(--pri); color: #FFF; box-shadow: 0 2px 8px rgba(79,70,229,.45); }
+    .ntab.act { background: var(--pri); color: #FFF; }
 
     .banner { background: #1E293B; border-top: 1px solid #334155; color: #CBD5E1; font-size: 0.72rem; padding: 6px 16px; }
     .banner-in { max-width: 1260px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
@@ -116,17 +117,17 @@
     /* CARDS & CONTROLS */
     .card { background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.05); margin-bottom: 14px; min-width: 0; max-width: 100%; }
     .subtabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
-    .stab { padding: 8px 13px; border-radius: 10px; border: 1.5px solid var(--bd); background: #FFF; color: var(--mut); font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: .15s; }
-    .stab:hover { border-color: #A5B4FC; color: var(--pri); }
+    .stab { padding: 8px 13px; border-radius: 10px; border: 1px solid var(--bd); background: #FFF; color: var(--mut); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: .15s; }
+    .stab:hover { border-color: #BFDBFE; color: var(--pri); background: #F8FAFC; }
     .stab.act { background: var(--pri); border-color: var(--pri); color: #FFF; }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--bds); background: #FFF; color: var(--tx); font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: .14s; max-width: 100%; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--bds); background: #FFF; color: var(--tx); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: .14s; max-width: 100%; }
     .btn:hover:not(:disabled) { background: var(--alt); border-color: #94A3B8; }
     .btn:disabled { opacity: .45; cursor: not-allowed; }
     .btn-p { background: var(--pri); border-color: var(--pri); color: #FFF; }
     .btn-p:hover:not(:disabled) { background: var(--prih); }
     .btn-ok { background: var(--ok); border-color: var(--ok); color: #FFF; }
-    .btn-er { background: var(--erb); border-color: #FECACA; color: var(--er); }
+    .btn-er { background: var(--erb); border-color: #FECDD3; color: var(--er); }
     .btn-sm { padding: 5px 10px; font-size: 0.74rem; border-radius: 8px; }
 
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
@@ -138,25 +139,25 @@
     @media (max-width: 900px) { .g12, .g3, .g5 { grid-template-columns: repeat(2, minmax(0,1fr)); } }
     @media (max-width: 640px) { .g2, .g3, .g5, .g12 { grid-template-columns: minmax(0, 1fr); } }
 
-    .bdg { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px; font-size: 0.68rem; font-weight: 800; border: 1px solid transparent; }
-    .b-kr { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; }
+    .bdg { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px; font-size: 0.68rem; font-weight: 700; border: 1px solid transparent; }
+    .b-kr { background: #EBF4FB; color: #004377; border-color: #BFDBFE; }
     .b-bi { background: #F0FDFA; color: #115E59; border-color: #99F6E4; }
     .b-tm { background: #FFFBEB; color: #92400E; border-color: #FDE68A; }
 
     .pbar { width: 100%; height: 8px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
-    .pfill { height: 100%; background: linear-gradient(90deg,#4F46E5,#14B8A6); transition: width .25s; }
+    .pfill { height: 100%; background: #005A9C; transition: width .25s; }
 
-    .opt { width: 100%; text-align: left; padding: 11px 13px; border-radius: 11px; border: 2px solid var(--bd); background: var(--alt); color: var(--tx); font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: .14s; }
-    .opt:hover:not(:disabled) { border-color: #818CF8; background: #FFF; }
-    .opt.sel { border-color: var(--pri); background: #EEF2FF; }
+    .opt { width: 100%; text-align: left; padding: 11px 13px; border-radius: 11px; border: 1.5px solid var(--bd); background: var(--alt); color: var(--tx); font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: .14s; }
+    .opt:hover:not(:disabled) { border-color: #005A9C; background: #FFF; }
+    .opt.sel { border-color: var(--pri); background: #EBF4FB; }
     .opt.ok { border-color: var(--ok); background: var(--okb); color: #065F46; }
-    .opt.er { border-color: var(--er); background: var(--erb); color: #991B1B; }
+    .opt.er { border-color: var(--er); background: var(--erb); color: #9F1239; }
     .opt.dim { opacity: .48; }
 
     /* RADIAL MINDMAP */
     .mm-wrap { overflow-x: auto; padding: 4px 0; }
     .mm-cvs { position: relative; min-width: 760px; max-width: 980px; height: 460px; margin: 0 auto; }
-    .mm-ctr { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 148px; height: 148px; border-radius: 50%; background: linear-gradient(135deg,#0F172A,#312E81); color: #FFF; border: 4px solid #FFF; box-shadow: 0 8px 20px rgba(15,23,42,.18); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 20; }
+    .mm-ctr { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 148px; height: 148px; border-radius: 50%; background: #005A9C; color: #FFF; border: 4px solid #FFF; box-shadow: 0 8px 20px rgba(15,23,42,.14); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 20; }
     .mm-nd { position: absolute; width: 162px; padding: 8px 10px; border-radius: 12px; border: 2px solid; text-align: left; cursor: pointer; transform: translate(-50%,-50%); transition: .16s; z-index: 15; }
     .mm-nd:hover { transform: translate(-50%,-50%) scale(1.05); z-index: 25; }
     .mm-nd.sel { transform: translate(-50%,-50%) scale(1.07); z-index: 30; box-shadow: 0 6px 16px rgba(15,23,42,.15); }
@@ -174,7 +175,7 @@
     /* CLUES & CODE PREVIEW */
     .clue { background: #FEF08A; color: #713F12; padding: 1px 4px; border-radius: 4px; font-weight: 600; }
     .ctag { display: inline-block; font-size: 0.66rem; font-weight: 800; background: #FDE047; color: #713F12; padding: 0 4px; border-radius: 4px; margin-left: 3px; }
-    .code-prev { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.45rem; font-weight: 800; letter-spacing: 0.04em; padding: 6px 14px; border-radius: 10px; background: #EEF2FF; color: #312E81; border: 1.5px solid #C7D2FE; }
+    .code-prev { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.45rem; font-weight: 800; letter-spacing: 0.04em; padding: 6px 14px; border-radius: 10px; background: #EBF4FB; color: #004377; border: 1px solid #BFDBFE; }
     .seg-ok { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; padding: 3px 8px; border-radius: 7px; font-weight: 800; font-size: 0.78rem; }
     .seg-er { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; padding: 3px 8px; border-radius: 7px; font-weight: 800; font-size: 0.78rem; }
 
@@ -191,7 +192,7 @@
     footer { border-top: 1px solid var(--bd); background: #FFF; text-align: center; padding: 11px 16px; font-size: 0.73rem; color: #64748B; }
     .mt2 { margin-top: 8px; } .mt3 { margin-top: 12px; } .mb2 { margin-bottom: 8px; } .mb3 { margin-bottom: 12px; }
     .tx-xs { font-size: 0.75rem; } .tx-sm { font-size: 0.85rem; } .mut { color: var(--mut); } .bld { font-weight: 800; }
-    .bq { background: var(--alt); border-left: 4px solid var(--pri); padding: 13px 15px; border-radius: 0 11px 11px 0; font-size: 0.94rem; font-weight: 600; }
+    .bq { background: var(--alt); border: 1px solid var(--bds); padding: 13px 15px; border-radius: 12px; font-size: 0.94rem; font-weight: 600; }
 
     /* =====================================================================
        TAB 5: DIAGNOSE-LABOR (60 FÄLLE) — STRIKT AUF #sec-lab GEKAPSELT
@@ -206,12 +207,12 @@
     #sec-lab .lab-info {
       margin-bottom: 16px;
       padding: 14px 16px;
-      background: #EEF2FF;
-      border: 1px solid #C7D2FE;
-      border-radius: 16px;
+      background: #EBF4FB;
+      border: 1px solid #BFDBFE;
+      border-radius: 14px;
       font-size: 0.8rem;
       line-height: 1.55;
-      color: #1E1B4B;
+      color: #004377;
       display: flex;
       align-items: flex-start;
       gap: 10px;
@@ -227,10 +228,10 @@
     #sec-lab .lab-topbar {
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 12px 16px;
       margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(15,23,42,.04);
+      box-shadow: none;
     }
     #sec-lab .lab-topbar-row {
       display: flex;
@@ -250,13 +251,13 @@
       padding: 5px 11px;
       border-radius: 10px;
       font-size: 0.75rem;
-      font-weight: 800;
+      font-weight: 700;
       border: 1px solid #E2E8F0;
       background: #F8FAFC;
       color: #334155;
     }
     #sec-lab .lab-stat-pill.ok { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
-    #sec-lab .lab-stat-pill.ind { background: #EEF2FF; border-color: #C7D2FE; color: #3730A3; }
+    #sec-lab .lab-stat-pill.ind { background: #EBF4FB; border-color: #BFDBFE; color: #004377; }
     #sec-lab .lab-stat-pill.amb { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
     #sec-lab .lab-pbar {
       width: 100%;
@@ -267,7 +268,7 @@
     }
     #sec-lab .lab-pfill {
       height: 100%;
-      background: linear-gradient(90deg, #4F46E5, #06B6D4);
+      background: #005A9C;
       transition: width 0.3s ease;
     }
     #sec-lab .lab-grid {
@@ -2462,7 +2463,7 @@
 
     const promptHtml = isRev ? `
       <div class="mb2">${lbdg(d.level)} <span class="tx-xs mut" style="margin-left:6px;">Welche ICD-10 Diagnose entspricht diesen Kernkriterien / diesem Erscheinungsbild?</span></div>
-      <blockquote class="bq mb3" style="border-left-color:#005A9C;">${d.revPrompt}</blockquote>
+      <blockquote class="bq mb3">${d.revPrompt}</blockquote>
       <div class="mb3">${c.tip?`<span class="bdg" style="background:${g.bg};color:${g.color};border-color:${g.bd};">Tipp: Block ${d.block} · ${g.name} (${g.code})</span>`:`<button id="ck-tp" class="btn btn-sm">💡 Störungsgruppe anzeigen</button>`}</div>
       <div class="row zhaw-input-action-row">
         <input id="ck-in" type="text" value="${c.inp.replace(/"/g,"&quot;")}" ${c.done?"disabled":""} placeholder="ICD-10 Code ODER Diagnosename eintippen (z. B. F32.1, Hypomanie, PTBS)..." />
@@ -3462,9 +3463,57 @@
     `;
   }
 
-  function labRenderDiagnosisList(c) {
+  function labBuildCaseFit(c, caseId) {
+    const evByItem = window.zhawCaseFit ? window.zhawCaseFit.getEvidenceByItem("icddle", caseId) : {};
+    const grpMap = Object.fromEntries(LAB_GROUPS.map(g => [g.id, g]));
+    const evSpans = [];
+    (c.evidence || []).forEach(q => {
+      const found = window.zhawCaseAnnotator && window.zhawCaseAnnotator.fromQuotes
+        ? window.zhawCaseAnnotator.fromQuotes(c.vignette, [{ txt: q }])
+        : [];
+      if (found.length) {
+        found.forEach(sp => evSpans.push({ secIdx: 0, start: sp.start, end: sp.end, text: q }));
+      } else {
+        evSpans.push({ secIdx: 0, text: q });
+      }
+    });
+    const targets = (c.targetIds || []).map(tid => {
+      const d = LAB_DIAGNOSES.find(x => x.id === tid);
+      const grp = d ? grpMap[d.group] : null;
+      return {
+        id: tid,
+        label: d ? `${d.code} ${d.name}` : tid,
+        groupId: d ? d.group : "",
+        groupLabel: grp ? grp.name : "",
+        reason: c.summaryNote || c.hint || "",
+        spans: evSpans
+      };
+    });
+    const evalRes = window.zhawCaseFit ? window.zhawCaseFit.evaluateCase({
+      targets,
+      selectedIds: labRun.selectedIds,
+      evidenceByItem: evByItem,
+      itemNoun: "Diagnose",
+      groupNoun: "Diagnosegruppe",
+      itemLookup: id => {
+        const d = LAB_DIAGNOSES.find(x => x.id === id);
+        const grp = d ? grpMap[d.group] : null;
+        return {
+          id,
+          label: d ? `${d.code} ${d.name}` : id,
+          groupId: d ? d.group : "",
+          groupLabel: grp ? grp.name : ""
+        };
+      }
+    }) : null;
+    return { evByItem, evalRes };
+  }
+
+  function labRenderDiagnosisList(c, fitCtx) {
     const targetSet = new Set(c.targetIds);
     const term = labRun.searchTerm.trim().toLowerCase();
+    const evByItem = (fitCtx && fitCtx.evByItem) || {};
+    const evalRes = fitCtx && fitCtx.evalRes;
 
     return LAB_GROUPS.map(g => {
       const allGrpDiags = LAB_DIAGNOSES.filter(d => d.group === g.id);
@@ -3475,15 +3524,9 @@
       const isOpen = term.length > 0 || labRun.openGroups.has(g.id);
       const countSelected = allGrpDiags.filter(d => labRun.selectedIds.has(d.id)).length;
       const isGrpChecked = labRun.checkedStage1 || (labRun.checkedGroups && labRun.checkedGroups.has(g.id));
-      const grpTargets = allGrpDiags.filter(d => targetSet.has(d.id));
-      const grpHits = grpTargets.filter(d => labRun.selectedIds.has(d.id));
-      const grpMiss = grpTargets.filter(d => !labRun.selectedIds.has(d.id));
-      const grpExtra = allGrpDiags.filter(d => labRun.selectedIds.has(d.id) && !targetSet.has(d.id));
-      const grpPerfect = grpMiss.length === 0 && grpExtra.length === 0;
-      const grpPillCls = grpPerfect ? "ok" : (grpHits.length > 0 ? "warn" : "bad");
-      const grpPillTxt = grpTargets.length === 0
-        ? (grpExtra.length === 0 ? "✓ 0/0" : `✕ +${grpExtra.length}`)
-        : `${grpPerfect ? "✓ " : ""}${grpHits.length}/${grpTargets.length}${grpExtra.length ? ` (+${grpExtra.length})` : ""}`;
+      const grpRes = evalRes && evalRes.byGroup ? evalRes.byGroup[g.id] : null;
+      const grpPillCls = grpRes ? (grpRes.status === "ok" ? "ok" : (grpRes.status === "partial" ? "warn" : "bad")) : "ok";
+      const grpPillTxt = grpRes ? `${grpRes.fitPct}% Fit` : "100% Fit";
 
       return `
         <div class="lab-grp">
@@ -3495,25 +3538,27 @@
             <span class="lab-grp-right">
               ${isGrpChecked ? `<span class="zhaw-kachel-pill ${grpPillCls}">${grpPillTxt}</span>` : (countSelected > 0 ? `<strong style="color:#4F46E5;">${countSelected} gewählt</strong>` : "")}
               <span>(${filteredDiags.length})</span>
-              <span>${isOpen ? "▲" : "▼"}</span>
+              <span data-lab-grp-arrow="${labEsc(g.id)}">${isOpen ? "▲" : "▼"}</span>
             </span>
           </button>
-          ${isOpen ? `
-            <div class="lab-grp-items">
-              ${filteredDiags.map(d => {
-                const isSel = labRun.selectedIds.has(d.id);
-                let rowCls = "lab-diag-row";
-                if (isGrpChecked) {
-                  if (isSel && targetSet.has(d.id)) rowCls += " st-hit";
-                  else if (!isSel && targetSet.has(d.id)) rowCls += " st-miss";
-                  else if (isSel && !targetSet.has(d.id)) rowCls += " st-wrong";
-                  else rowCls += " st-dim";
-                } else if (isSel) {
-                  rowCls += " sel";
-                }
-                return `
-                  <div data-lab-diag="${labEsc(d.id)}" class="${rowCls}" ${isGrpChecked ? 'style="cursor:default;"' : ""}>
-                    <input type="checkbox" ${isSel ? "checked" : ""} ${isGrpChecked ? "disabled" : ""} />
+          <div class="lab-grp-items zcf-acc-body" data-lab-grp-body="${labEsc(g.id)}" ${isOpen ? "" : "hidden"}>
+            ${filteredDiags.map(d => {
+              const isSel = labRun.selectedIds.has(d.id);
+              const evList = evByItem[d.id] || [];
+              let rowCls = "lab-diag-row";
+              if (isGrpChecked) {
+                if (isSel && targetSet.has(d.id)) rowCls += " st-hit";
+                else if (!isSel && targetSet.has(d.id)) rowCls += " st-miss";
+                else if (isSel && !targetSet.has(d.id)) rowCls += " st-wrong";
+                else rowCls += " st-dim";
+              } else if (isSel) {
+                rowCls += " sel";
+              }
+              if (!isGrpChecked) rowCls += " zcf-targetable";
+              return `
+                <div data-lab-diag="${labEsc(d.id)}" class="${rowCls}" style="${isGrpChecked ? "cursor:default;" : ""}flex-direction:column;align-items:stretch;gap:3px;">
+                  <div style="display:flex;align-items:center;gap:8px;width:100%;">
+                    <input type="checkbox" ${isSel ? "checked" : ""} ${isGrpChecked ? "disabled" : ""} style="pointer-events:none;" />
                     <div class="lab-diag-body">
                       <span>
                         <code class="lab-diag-code">${labEsc(d.code)}</code>
@@ -3524,31 +3569,34 @@
                       </span>
                     </div>
                   </div>
-                `;
-              }).join("")}
-              ${!isGrpChecked
-                ? `<div class="zhaw-kachel-foot" style="padding:8px 10px;margin-top:0;"><button type="button" class="zhaw-kachel-check-btn" data-lab-grp-check="${labEsc(g.id)}">✓ Kachel prüfen</button></div>`
-                : (!labRun.checkedStage1 ? `<div class="zhaw-kachel-res ${grpPillCls}" style="margin:6px 10px 8px;">${
-                    grpPerfect
-                      ? (grpTargets.length === 0 ? "✓ Korrekt – keine Diagnose aus dieser Gruppe gesucht." : `✓ Kachel perfekt: ${grpHits.map(x => labEsc(x.code + " " + x.name)).join(", ")} erkannt.`)
-                      : `<strong>${grpHits.length}/${grpTargets.length} erkannt</strong>${grpMiss.length ? ` · Fehlend: ${grpMiss.map(x => labEsc(x.code + " " + x.name)).join(", ")}` : ""}${grpExtra.length ? ` · Zu viel: ${grpExtra.map(x => labEsc(x.code + " " + x.name)).join(", ")}` : ""}`
-                  }</div>` : "")}
-            </div>
-          ` : ""}
+                  ${window.zhawCaseFit ? window.zhawCaseFit.renderItemEvChips(evList, { locked: isGrpChecked, slotKey: d.id }) : ""}
+                  ${!isGrpChecked && window.zhawCaseFit ? window.zhawCaseFit.renderAssignCta("Textstelle hier zuordnen") : ""}
+                </div>
+              `;
+            }).join("")}
+            ${!isGrpChecked
+              ? `<div class="zhaw-kachel-foot" style="padding:8px 10px;margin-top:0;"><button type="button" class="zhaw-kachel-check-btn" data-lab-grp-check="${labEsc(g.id)}">✓ Kachel prüfen</button></div>`
+              : (!labRun.checkedStage1 && window.zhawCaseFit
+                  ? `<div style="padding:4px 10px 8px;">${window.zhawCaseFit.renderGroupFitBox(grpRes || { groupId: g.id, targets: [], extras: [], fitPct: 100, status: "ok", hitCount: 0, targetCount: 0, extraCount: 0 }, { groupNoun: "Diagnosegruppe" })}</div>`
+                  : "")}
+          </div>
         </div>
       `;
     }).join("");
   }
 
-  function labBindDiagListEvents(container, c) {
+  function labBindDiagListEvents(container, c, caseId) {
     if (!container) return;
     container.querySelectorAll("[data-lab-grp]").forEach(btn => {
       btn.onclick = () => {
         const gid = btn.dataset.labGrp;
         if (labRun.openGroups.has(gid)) labRun.openGroups.delete(gid);
         else labRun.openGroups.add(gid);
-        container.innerHTML = labRenderDiagnosisList(c);
-        labBindDiagListEvents(container, c);
+        const open = labRun.openGroups.has(gid);
+        const bodyEl = container.querySelector(`[data-lab-grp-body="${gid}"]`);
+        const arrowEl = container.querySelector(`[data-lab-grp-arrow="${gid}"]`);
+        if (bodyEl) bodyEl.hidden = !open;
+        if (arrowEl) arrowEl.textContent = open ? "▲" : "▼";
       };
     });
     container.querySelectorAll("[data-lab-diag]").forEach(row => {
@@ -3557,6 +3605,13 @@
         const id = row.dataset.labDiag;
         const diagObj = LAB_DIAGNOSES.find(x => x.id === id);
         if (diagObj && labRun.checkedGroups && labRun.checkedGroups.has(diagObj.group)) return;
+        const pending = window.zhawCaseAnnotator && window.zhawCaseAnnotator.getPending ? window.zhawCaseAnnotator.getPending() : null;
+        if (pending) {
+          window.zhawCaseAnnotator.assignPendingToSlot(id, diagObj ? `${diagObj.code} ${diagObj.name}` : id, { skipRerender: true });
+          labRun.selectedIds.add(id);
+          rT5LabCases();
+          return;
+        }
         if (labRun.selectedIds.has(id)) labRun.selectedIds.delete(id);
         else labRun.selectedIds.add(id);
         rT5LabCases();
@@ -3581,6 +3636,9 @@
         rT5LabCases();
       };
     });
+    if (window.zhawCaseFit && caseId) {
+      window.zhawCaseFit.bindRemoveButtons(container, "icddle", caseId, rT5LabCases);
+    }
   }
 
   // =========================================================================
@@ -5202,39 +5260,55 @@
     }
 
     const c = LAB_CASES_60[actualIdx];
+    const caseId = String(c.id || ("case_" + actualIdx));
     const pct = Math.round((S.labI / total) * 100);
     const allDeepDone = labRun.checkedStage1 && c.deepening.every((_, qi) => Boolean(labRun.deepAnswers[qi]));
     const targetObjs = c.targetIds.map(id => LAB_DIAGNOSES.find(d => d.id === id)).filter(Boolean);
     const targetLabel = targetObjs.map(d => `${d.code} ${d.name}`).join(", ");
+    const targetGrpChecked = targetObjs.some(d => labRun.checkedGroups && labRun.checkedGroups.has(d.group));
+    const anySolVisible = Boolean(labRun.checkedStage1 || targetGrpChecked);
+    const fitCtx = labBuildCaseFit(c, caseId);
+    const evByItem = fitCtx.evByItem || {};
     const vignetteHtml = window.zhawCaseAnnotator
       ? window.zhawCaseAnnotator.render({
           moduleId: "icddle",
-          caseId: c.id || ("case_" + actualIdx),
-          checked: labRun.checkedStage1,
+          caseId: caseId,
+          checked: anySolVisible,
+          keepOpenSelector: ".lab-sidebar",
+          hintText: "Markiere Textstellen im Falltext und klicke rechts die passende Diagnose an – die Stelle wird direkt übernommen und im Text markiert.",
+          popoverHint: "Optionalen Kommentar eingeben und rechts die passende Diagnose anklicken (übernimmt Stelle + Diagnose-Tag).",
+          onPendingChange: pending => {
+            if (window.zhawCaseFit) {
+              window.zhawCaseFit.updateAssignBanner(sec, ".lab-sidebar", pending, "zcf-assign-banner");
+            }
+          },
           sections: [{
             plainText: c.vignette,
-            solutions: window.zhawCaseAnnotator.fromQuotes(c.vignette, (c.evidence || []).map((ev, ei) => ({
-              txt: ev,
-              label: "Beleg " + (ei + 1),
-              status: labRun.stage1Correct ? "hit" : "info",
-              tooltip: (targetLabel ? targetLabel + " · " : "") + ev
-            })))
+            solutions: anySolVisible
+              ? window.zhawCaseAnnotator.fromQuotes(c.vignette, (c.evidence || []).map((ev, ei) => ({
+                  txt: ev,
+                  label: "Beleg " + (ei + 1),
+                  status: labRun.stage1Correct ? "hit" : "info",
+                  tooltip: (targetLabel ? targetLabel + " · " : "") + ev
+                })))
+              : []
           }]
         })
       : labHighlightVignette(c, labRun.checkedStage1);
 
     const labTargetSet = new Set(c.targetIds || []);
     const selectedChips = labRun.selectedIds.size === 0
-      ? '<span style="font-size:0.74rem;color:#94A3B8;font-style:italic;padding:0 2px;">Noch keine Diagnose gewählt. Wähle im Bogen unten aus.</span>'
+      ? '<span style="font-size:0.74rem;color:#94A3B8;font-style:italic;padding:0 2px;">Markiere links eine Textstelle und klicke unten die passende Diagnose an – oder wähle direkt aus.</span>'
       : Array.from(labRun.selectedIds).map(id => {
           const d = LAB_DIAGNOSES.find(x => x.id === id);
           const locked = labRun.checkedStage1 || (d && labRun.checkedGroups && labRun.checkedGroups.has(d.group));
+          const evCnt = (evByItem[id] || []).length;
           const chipStyle = locked
             ? (labTargetSet.has(id) ? ' style="background:#ECFDF5;border-color:#86EFAC;color:#065F46;"' : ' style="background:#FFF1F2;border-color:#FDA4AF;color:#9F1239;"')
             : '';
           return `
             <span class="lab-chip"${chipStyle}>
-              ${d ? labEsc(d.code + " " + d.name) : labEsc(id)}
+              ${d ? labEsc(d.code + " " + d.name) : labEsc(id)}${evCnt ? ` <span style="opacity:.78;font-size:11px;">(${evCnt}📌)</span>` : ""}
               ${!locked ? `<button data-lab-rm="${labEsc(id)}" class="lab-chip-rm" title="Entfernen">×</button>` : ""}
             </span>
           `;
@@ -5286,17 +5360,15 @@
             <button id="labHintBtn" class="lab-hint-btn">
               💡 ${labRun.showHint ? "Hinweis verbergen" : "Hinweis einblenden"}
             </button>
-            <span class="tx-xs mut">Wähle rechts die passende(n) Diagnose(n) aus und prüfe sie.</span>
+            <span class="tx-xs mut">Markiere Belegstellen im Text und klicke rechts die passende Diagnose an.</span>
           </div>
 
           ${labRun.showHint ? `<div class="lab-hint-box"><strong>Prüfungshinweis:</strong> ${labEsc(c.hint)}</div>` : ""}
 
           ${labRun.checkedStage1 ? `
-            <div class="lab-result-banner ${labRun.stage1Correct ? "ok" : "err"}">
-              ${labRun.stage1Correct
-                ? `<strong>✅ Exakter Treffer!</strong> Gesuchte Diagnose: <span class="lab-target-hl">${labEsc(targetLabel)}</span>. Die entscheidenden Belegstellen sind oben gelb markiert.`
-                : `<strong>❌ Nicht ganz.</strong> Gesuchte Diagnose: <span class="lab-target-hl">${labEsc(targetLabel)}</span>. Prüfe die gelben Belegstellen im Text und den ICD-10-Schlüssel unten.`}
-            </div>
+            ${fitCtx.evalRes && window.zhawCaseFit
+              ? window.zhawCaseFit.renderCaseFitPanel(fitCtx.evalRes, { title: "Passungs-Rangliste & ICD-10 Textnachweis" })
+              : `<div class="lab-result-banner ${labRun.stage1Correct ? "ok" : "err"}">Gesuchte Diagnose: <span class="lab-target-hl">${labEsc(targetLabel)}</span></div>`}
             ${labRenderCriteriaPanel(c)}
             ${labRenderDeepening(c)}
           ` : ""}
@@ -5316,6 +5388,7 @@
         </div>
 
         <div class="lab-sidebar">
+          ${window.zhawCaseFit ? window.zhawCaseFit.renderAssignBanner("zcf-assign-banner", "eine Diagnose unten") : ""}
           <div class="lab-side-head">
             <h3 class="lab-side-title">📑 ICD-10 Diagnosebogen (61 Einträge)</h3>
             <button id="labCheckBtn" ${labRun.checkedStage1 || (labRun.selectedIds.size === 0 && !(labRun.checkedGroups && labRun.checkedGroups.size > 0)) ? "disabled" : ""} class="lab-check-btn">
@@ -5339,7 +5412,7 @@
           </div>
 
           <div id="labDiagList" class="lab-diag-list">
-            ${labRenderDiagnosisList(c)}
+            ${labRenderDiagnosisList(c, fitCtx)}
           </div>
         </div>
       </div>
@@ -5407,29 +5480,38 @@
     if (sameCase && (window.scrollY || document.documentElement.scrollTop || 0) !== prevLabWinY) {
       try { window.scrollTo({ top: prevLabWinY, behavior: "instant" }); } catch { window.scrollTo(0, prevLabWinY); }
     }
-    labBindDiagListEvents(diagListEl, c);
+    labBindDiagListEvents(diagListEl, c, caseId);
+    if (window.zhawCaseFit) {
+      const curPending = window.zhawCaseAnnotator && window.zhawCaseAnnotator.getPending ? window.zhawCaseAnnotator.getPending() : null;
+      if (curPending) window.zhawCaseFit.updateAssignBanner(sec, ".lab-sidebar", curPending, "zcf-assign-banner");
+    }
 
     const searchInp = document.getElementById("labSearchInput");
     searchInp.oninput = e => {
       labRun.searchTerm = e.target.value;
-      diagListEl.innerHTML = labRenderDiagnosisList(c);
-      labBindDiagListEvents(diagListEl, c);
+      const freshFit = labBuildCaseFit(c, caseId);
+      diagListEl.innerHTML = labRenderDiagnosisList(c, freshFit);
+      labBindDiagListEvents(diagListEl, c, caseId);
     };
 
     const labOpenAllBtn = document.getElementById("labOpenAll");
     if (labOpenAllBtn) {
       labOpenAllBtn.onclick = () => {
         labRun.openGroups = new Set(LAB_GROUPS.map(g => g.id));
-        diagListEl.innerHTML = labRenderDiagnosisList(c);
-        labBindDiagListEvents(diagListEl, c);
+        if (diagListEl) {
+          diagListEl.querySelectorAll("[data-lab-grp-body]").forEach(el => { el.hidden = false; });
+          diagListEl.querySelectorAll("[data-lab-grp-arrow]").forEach(el => { el.textContent = "▲"; });
+        }
       };
     }
     const labCloseAllBtn = document.getElementById("labCloseAll");
     if (labCloseAllBtn) {
       labCloseAllBtn.onclick = () => {
         labRun.openGroups = new Set();
-        diagListEl.innerHTML = labRenderDiagnosisList(c);
-        labBindDiagListEvents(diagListEl, c);
+        if (diagListEl) {
+          diagListEl.querySelectorAll("[data-lab-grp-body]").forEach(el => { el.hidden = true; });
+          diagListEl.querySelectorAll("[data-lab-grp-arrow]").forEach(el => { el.textContent = "▼"; });
+        }
       };
     }
 

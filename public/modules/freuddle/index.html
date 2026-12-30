@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=37" data-module="freuddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=39" data-module="freuddle"></script>
+  <script src="/modules/zhaw-case-fit.js?v=1"></script>
 <script>
   try {
     let _fetch = window.fetch;
@@ -490,7 +491,7 @@ button:disabled {
   border-radius: 10px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 5px solid var(--primary);
+  border-left: 1px solid var(--border-strong);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -912,8 +913,7 @@ button:disabled {
 }
 .vignette-box {
   background: #fffdf7;
-  border: 1.5px solid #e2e8f0;
-  border-left: 5px solid var(--primary);
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 18px 20px;
   font-size: 0.97rem;
@@ -1517,7 +1517,6 @@ button:disabled {
                 <option value="b5">Nur Block 5: Ich-Psychologie &amp; Beziehung</option>
                 <option value="b6">Nur Block 6: Struktur, Selbst &amp; Affekt</option>
               </select>
-              <button class="btn btn-danger btn-sm" onclick="resetCC()">Runde zurücksetzen</button>
             </div>
           </div>
 
@@ -1529,9 +1528,9 @@ button:disabled {
     <!-- ==================== TAB 2 ==================== -->
     <div id="tab2" class="hidden">
       <div class="subtab-bar">
-        <button class="subtab-btn active" id="sub-match" onclick="switchSub('tab2','match')">Linien-Verbinden (SVG)</button>
-        <button class="subtab-btn" id="sub-sort" onclick="switchSub('tab2','sort')">Kategorien-Sortierer (Drag &amp; Klick)</button>
-        <button class="subtab-btn" id="sub-matrix" onclick="switchSub('tab2','matrix')">3-Stufen-Matrix-Trainer (TAB1–TAB6)</button>
+        <button class="subtab-btn active" id="sub-match" onclick="switchSub('tab2','match')">🔗 Linien-Verbinden</button>
+        <button class="subtab-btn" id="sub-sort" onclick="switchSub('tab2','sort')">🗂️ Kategorien-Sortierer</button>
+        <button class="subtab-btn" id="sub-matrix" onclick="switchSub('tab2','matrix')">🧩 3-Stufen-Matrix</button>
       </div>
 
       <!-- Sub 2A: Linien-Verbinden -->
@@ -1554,7 +1553,6 @@ button:disabled {
                 <option value="5">Block 5: Ich-Psychologie &amp; Beziehung</option>
                 <option value="6">Block 6: Struktur, Selbst &amp; Affekt</option>
               </select>
-              <button class="btn btn-secondary btn-sm" onclick="initMatchRound()">Neue 6 Paare</button>
             </div>
           </div>
 
@@ -1590,7 +1588,6 @@ button:disabled {
                 <option value="technique">Deck 2: Die 4 Säulen der Technik (12 Karten)</option>
                 <option value="defense">Deck 3: Abwehr-Ebenen &amp; Strukturniveau (9 Karten, ohne AWM-Namen)</option>
               </select>
-              <button class="btn btn-danger btn-sm" onclick="initSortDeck()">Deck zurücksetzen</button>
             </div>
           </div>
 
@@ -1620,7 +1617,6 @@ button:disabled {
               <button class="subtab-btn active" id="mx-lvl-1" onclick="setMatrixLevel(1)">Stufe 1: Leicht (Epoche/Schule)</button>
               <button class="subtab-btn" id="mx-lvl-2" onclick="setMatrixLevel(2)">Stufe 2: Mittel (Tabellen-Spalte)</button>
               <button class="subtab-btn" id="mx-lvl-3" onclick="setMatrixLevel(3)">Stufe 3: Schwer (4-Dropdown-Matrix)</button>
-              <button class="btn btn-danger btn-sm" onclick="resetMatrix()">Reset</button>
             </div>
           </div>
 
@@ -1632,8 +1628,8 @@ button:disabled {
     <!-- ==================== TAB 3 ==================== -->
     <div id="tab3" class="hidden">
       <div class="subtab-bar">
-        <button class="subtab-btn active" id="sub-duel" onclick="switchSub('tab3','duel')">Abgrenzungs-Duelle (43 Kprim-Fallen)</button>
-        <button class="subtab-btn" id="sub-freetext" onclick="switchSub('tab3','freetext')">Freitext-Erkennung (30 Begriffe &amp; Autor:innen)</button>
+        <button class="subtab-btn active" id="sub-duel" onclick="switchSub('tab3','duel')">⚔️ Abgrenzungs-Duelle (43)</button>
+        <button class="subtab-btn" id="sub-freetext" onclick="switchSub('tab3','freetext')">⌨️ Freitext-Erkennung (30)</button>
       </div>
 
       <!-- Sub 3A: Abgrenzungs-Duelle -->
@@ -1649,7 +1645,6 @@ button:disabled {
                 <option value="all">Alle 43 Duelle</option>
                 <option value="wrong">Nur Fehler wiederholen</option>
               </select>
-              <button class="btn btn-danger btn-sm" onclick="resetDuels()">Reset</button>
             </div>
           </div>
           <div id="duel-body"></div>
@@ -1669,7 +1664,6 @@ button:disabled {
                 <option value="all">Alle 30 Elemente</option>
                 <option value="sr">Nur Unsichere &amp; Wiederholen</option>
               </select>
-              <button class="btn btn-danger btn-sm" onclick="resetFT()">Reset</button>
             </div>
           </div>
           <div id="ft-body"></div>
@@ -1688,7 +1682,6 @@ button:disabled {
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <span class="stage-pill active" id="case-st1-pill">Stufe 1: Konzeptbogen</span>
             <span class="stage-pill" id="case-st2-pill">Stufe 2: Vertiefung</span>
-            <button class="btn btn-danger btn-sm" onclick="resetCases()">Falllabor zurücksetzen</button>
           </div>
         </div>
         <div class="progress-track" style="margin-bottom:16px;"><div class="progress-fill" id="case-prog-fill" style="width:0%"></div></div>
@@ -1699,9 +1692,10 @@ button:disabled {
     <!-- ==================== TAB 5 ==================== -->
     <div id="tab5" class="hidden">
       <div class="subtab-bar">
-        <button class="subtab-btn active" id="sub-sprint" onclick="switchSub('tab5','sprint')">Voll-Deck-Sprint (24 Karten · Tasten 1–4)</button>
-        <button class="subtab-btn" id="sub-wandel" onclick="switchSub('tab5','wandel')">Wandelkarten (Damals vs. Heute)</button>
-        <button class="subtab-btn" id="sub-mc" onclick="switchSub('tab5','mc')">MC-Prüfungspool (16 A-Typ + 10 Kprim)</button>
+        <button class="subtab-btn active" id="sub-sprint" onclick="switchSub('tab5','sprint')">⚡ Voll-Deck-Sprint (24)</button>
+        <button class="subtab-btn" id="sub-wandel" onclick="switchSub('tab5','wandel')">🔄 Wandelkarten (Damals vs. Heute)</button>
+        <button class="subtab-btn" id="sub-mc" onclick="switchSub('tab5','mc')">📝 Prüfungsfragen-Pool (26)</button>
+        <button class="subtab-btn" id="sub-exam" onclick="switchSub('tab5','exam')">🎓 30er-Prüfung &amp; Verlauf</button>
       </div>
 
       <!-- Sub 5A: Voll-Deck-Sprint -->
@@ -1710,14 +1704,13 @@ button:disabled {
           <div class="panel-header">
             <div>
               <h3>Voll-Deck-Sprint: Autor:innen, Chronologie &amp; Phasen</h3>
-              <div style="font-size:0.84rem;color:var(--text-muted);" id="sprint-progress-text">Karte 1 von 24 · Tastatur: 1–4 zum Antworten, Enter für Weiter</div>
+              <div style="font-size:0.84rem;color:var(--text-muted);" id="sprint-progress-text">Karte 1 von 24</div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
               <select id="sprint-mode" onchange="changeSprintMode()">
                 <option value="all">Voll-Deck (alle 24 Karten)</option>
                 <option value="wrong">Nur Fehler wiederholen</option>
               </select>
-              <button class="btn btn-danger btn-sm" onclick="resetSprint()">Reset</button>
             </div>
           </div>
           <div class="progress-track" style="margin-bottom:14px;"><div class="progress-fill" id="sprint-prog-fill" style="width:0%"></div></div>
@@ -1738,7 +1731,6 @@ button:disabled {
                 <option value="all">Alle 10 Wandelkarten</option>
                 <option value="wrong">Nur Fehler wiederholen</option>
               </select>
-              <button class="btn btn-danger btn-sm" onclick="resetWandel()">Reset</button>
             </div>
           </div>
           <div id="wandel-body"></div>
@@ -1769,10 +1761,28 @@ button:disabled {
                 <option value="5">Block 5: Ich &amp; Beziehung</option>
                 <option value="6">Block 6: Struktur, Selbst &amp; Affekt</option>
               </select>
-              <button class="btn btn-danger btn-sm" onclick="resetMC()">Reset</button>
             </div>
           </div>
           <div id="mc-body"></div>
+        </div>
+      </div>
+
+      <!-- Sub 5D: 30-Aufgaben-Prüfungsmodus & Verlauf (integriert in Tab 5) -->
+      <div id="view-exam" class="hidden">
+        <div class="panel">
+          <div class="exam-top-bar">
+            <div>
+              <h3 style="margin:0;color:var(--primary);">30er-Prüfungsmodus &amp; Verlauf</h3>
+              <div style="font-size:0.84rem;color:var(--text-muted);" id="exam-subline">Ausgewogener Mix aus allen 6 Blöcken &amp; 6 Aufgabentypen</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <span class="stat-pill" id="exam-timer-pill">Zeit: 00:00</span>
+              <span class="stat-pill" id="exam-hint-pill">Hinweise: 0</span>
+              <button class="btn btn-secondary btn-sm" onclick="pauseAndExitExam()">Pausieren</button>
+            </div>
+          </div>
+          <div class="progress-track" style="margin-bottom:16px;"><div class="progress-fill" id="exam-prog-fill" style="width:0%"></div></div>
+          <div id="exam-body"></div>
         </div>
       </div>
     </div>
@@ -1783,24 +1793,7 @@ button:disabled {
     </div>
   </section>
 
-  <!-- ==================== OPTION 3: 30-AUFGABEN-PRÜFUNGSMODUS ==================== -->
-  <section id="screen-exam" class="hidden">
-    <div class="panel" style="max-width:920px;margin:0 auto;">
-      <div class="exam-top-bar">
-        <div>
-          <h2 style="margin:0;font-size:1.25rem;color:var(--primary);">Random- / Prüfungsmodus (30 Aufgaben)</h2>
-          <div style="font-size:0.84rem;color:var(--text-muted);" id="exam-subline">Ausgewogener Mix aus allen 6 Blöcken &amp; 6 Aufgabentypen</div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <span class="stat-pill" id="exam-timer-pill">Zeit: 00:00</span>
-          <span class="stat-pill" id="exam-hint-pill">Hinweise: 0</span>
-          <button class="btn btn-secondary btn-sm" onclick="pauseAndExitExam()">Pausieren &amp; Start</button>
-        </div>
-      </div>
-      <div class="progress-track" style="margin-bottom:16px;"><div class="progress-fill" id="exam-prog-fill" style="width:0%"></div></div>
-      <div id="exam-body"></div>
-    </div>
-  </section>
+  <section id="screen-exam" class="hidden"></section>
 
 </main>
 
@@ -2824,7 +2817,8 @@ function switchSub(tab, sub) {
   if (tab === 'tab1') subs = ['overview', 'check'];
   else if (tab === 'tab2') subs = ['match', 'sort', 'matrix'];
   else if (tab === 'tab3') subs = ['duel', 'freetext'];
-  else if (tab === 'tab5') subs = ['sprint', 'wandel', 'mc'];
+  else if (tab === 'tab5') subs = ['sprint', 'wandel', 'mc', 'exam'];
+  if (tab !== 'tab5' || sub !== 'exam') stopExamTimer();
   subs.forEach(s => {
     const v = document.getElementById('view-' + s);
     const btn = document.getElementById('sub-' + s);
@@ -2841,6 +2835,7 @@ function switchSub(tab, sub) {
   if (sub === 'sprint') renderSprint();
   if (sub === 'wandel') renderWandel();
   if (sub === 'mc') renderMC();
+  if (sub === 'exam') openExamView();
 }
 
 // ==================== TAB 1A: EINHEITLICHE ÜBERSICHT (RADIAL + KACHEL) ====================
@@ -5375,7 +5370,7 @@ const CASES = [
     id: 'case1', title: 'Fall 1: Die unerklärliche Lähmung nach dem Zugunglück',
     setting: 'Historische Klinik-Demonstration & Erstbehandlung (1886–1895)',
     vignette: [
-      { t: 'Eine 28-jährige Frau kann seit sechs Jahren nach einem schweren Zugunglück nicht mehr gehen, obwohl neurologisch keinerlei körperliche Verletzung vorliegt. ' },
+      { t: 'Eine 28-jährige Frau kann seit sechs Jahren nach einem schweren Zugunglück nicht mehr gehen, obwohl neurologisch keinerlei körperliche Verletzung vorliegt. ', cid: 'c1_psychodynamik' },
       { t: 'Unter Hypnose zeigt sich, dass ihr Geist gleichzeitig auf zwei parallelen Ebenen arbeitet und das Symptom durch blosse Suggestion kurzzeitig verschwindet, nach dem Aufwachen aber sofort wiederkehrt.', cid: 'c1_charcot' },
       { t: ' Erst in einem späteren Behandlungsansatz wird erkannt, dass nicht der Unfall als mechanisches Ereignis, sondern der von der Erinnerung abgetrennte, ' },
       { t: 'nicht abreagierte Schreckaffekt wie ein «Fremdkörper» im Organismus stecken geblieben und ins Somatische umgeleitet worden ist.', cid: 'c1_breuer_freud' },
@@ -6346,6 +6341,53 @@ function resetCases() {
   renderCaseLab();
 }
 
+function buildFreudCaseFit(cs, conceptMap) {
+  const evByItem = window.zhawCaseFit ? window.zhawCaseFit.getEvidenceByItem('freuddle', cs.id) : {};
+  const blockMap = Object.fromEntries(BLOCKS.map(b => [b.id, b]));
+  const spansByCid = {};
+  let pos = 0;
+  (cs.vignette || []).forEach(seg => {
+    const txt = String(seg.t || '');
+    const start = pos;
+    const end = pos + txt.length;
+    pos = end;
+    if (seg.cid) {
+      if (!spansByCid[seg.cid]) spansByCid[seg.cid] = [];
+      spansByCid[seg.cid].push({ secIdx: 0, start, end, text: txt.trim() });
+    }
+  });
+  const targets = (cs.targets || []).map(tid => {
+    const cObj = conceptMap[tid];
+    const blk = cObj ? blockMap[cObj.block] : null;
+    return {
+      id: tid,
+      label: cObj ? cObj.title : tid,
+      groupId: cObj ? String(cObj.block) : '',
+      groupLabel: blk ? ('B' + blk.id + ' · ' + blk.short) : '',
+      reason: cObj && cObj.summary ? cObj.summary : '',
+      spans: spansByCid[tid] || []
+    };
+  });
+  const evalRes = window.zhawCaseFit ? window.zhawCaseFit.evaluateCase({
+    targets,
+    selectedIds: caseSelectedIds,
+    evidenceByItem: evByItem,
+    itemNoun: 'Konzept',
+    groupNoun: 'Block',
+    itemLookup: id => {
+      const cObj = conceptMap[id];
+      const blk = cObj ? blockMap[cObj.block] : null;
+      return {
+        id,
+        label: cObj ? cObj.title : id,
+        groupId: cObj ? String(cObj.block) : '',
+        groupLabel: blk ? ('B' + blk.id + ' · ' + blk.short) : ''
+      };
+    }
+  }) : null;
+  return { evByItem, evalRes };
+}
+
 function renderCaseLab() {
   ensureB2State();
   registerCaseTracker();
@@ -6394,13 +6436,18 @@ function renderCaseLab() {
   document.getElementById('case-st1-pill').className = 'stage-pill ' + (caseStage1Done ? 'done' : 'active');
   document.getElementById('case-st2-pill').className = 'stage-pill ' + (allS2Done ? 'done' : (caseStage1Done ? 'active' : ''));
 
-  // Render vignette (interactive user highlights & comments before check; overlaid with solution tags after Stage 1 check)
   const conceptMap = Object.fromEntries(CONCEPTS.map(c => [c.id, c]));
+  const { evByItem, evalRes } = buildFreudCaseFit(cs, conceptMap);
+  const anyChecked = Boolean(caseStage1Done || caseCheckedBlocks.size > 0);
+
+  // Render vignette (interactive user highlights & comments before check; overlaid with solution tags per checked block / full check)
   const vigHtml = window.zhawCaseAnnotator
     ? (() => {
         const built = window.zhawCaseAnnotator.fromSegments(cs.vignette, seg => {
+          const cObj = conceptMap[seg.cid];
+          if (!caseStage1Done && (!cObj || !caseCheckedBlocks.has(cObj.block))) return null;
           const hit = caseSelectedIds.has(seg.cid);
-          const cTitle = conceptMap[seg.cid] ? conceptMap[seg.cid].title : seg.cid;
+          const cTitle = cObj ? cObj.title : seg.cid;
           const shortTitle = cTitle.length > 28 ? cTitle.slice(0, 26) + '…' : cTitle;
           return {
             label: (hit ? '✓ ' : '! ') + shortTitle,
@@ -6411,7 +6458,15 @@ function renderCaseLab() {
         return window.zhawCaseAnnotator.render({
           moduleId: 'freuddle',
           caseId: cs.id,
-          checked: caseStage1Done,
+          checked: anyChecked,
+          keepOpenSelector: '.sheet-box',
+          hintText: 'Markiere Textstellen im Falltext und klicke rechts das passende Konzept an – die Stelle wird direkt übernommen und im Text markiert.',
+          popoverHint: 'Optionalen Kommentar eingeben und rechts das passende Konzept anklicken (übernimmt Stelle + Konzept-Tag).',
+          onPendingChange: pending => {
+            if (window.zhawCaseFit) {
+              window.zhawCaseFit.updateAssignBanner(document.getElementById('case-body') || document, '.sheet-box', pending, 'zcf-assign-banner');
+            }
+          },
           sections: [{ plainText: built.plainText, solutions: built.solutions }]
         });
       })()
@@ -6423,20 +6478,12 @@ function renderCaseLab() {
         return `<span class="ev-mark ${hit ? 'ev-hit' : 'ev-miss'}">${esc(seg.t)}<span class="ev-badge ${hit ? 'hit' : 'miss'}">${hit ? '✓' : '!'} ${esc(shortTitle)}</span></span>`;
       }).join('');
 
-  // Render Stage 1 Feedback if checked
+  // Render Stage 1 Feedback if checked (Passungs-Rangliste)
   let s1FeedbackHtml = '';
   if (caseStage1Done) {
-    const hits = cs.targets.filter(id => caseSelectedIds.has(id));
-    const misses = cs.targets.filter(id => !caseSelectedIds.has(id));
-    const extras = Array.from(caseSelectedIds).filter(id => !cs.targets.includes(id));
-    const cls = (misses.length === 0 && extras.length === 0) ? 'ok' : (hits.length >= Math.ceil(cs.targets.length / 2) ? 'warn' : 'bad');
-    s1FeedbackHtml = `<div class="feedback-box ${cls}">
-      <strong>Stufe 1 ausgewertet: ${hits.length} von ${cs.targets.length} Zielkonzepten erkannt</strong>${extras.length > 0 ? ` · ${extras.length} zusätzlich gewählt` : ''}.
-      <div style="font-size:0.84rem;margin-top:6px;">Die passenden Belegstellen sind oben direkt im Falltext farblich markiert (<span style="color:var(--ok);font-weight:700;">Grün = erkannt</span>, <span style="color:var(--bad);font-weight:700;">Rot = übersehen</span>).</div>
-      <div style="margin-top:8px;font-size:0.85rem;">
-        <div><strong>Zielkonzepte dieses Falls:</strong> ${cs.targets.map(id => `<span class="kw-chip ${caseSelectedIds.has(id)?'kw-hit':'kw-miss'}" style="margin-right:4px;">${caseSelectedIds.has(id)?'✓':'✕'} ${esc(conceptMap[id].title)}</span>`).join('')}</div>
-      </div>
-    </div>`;
+    s1FeedbackHtml = (evalRes && window.zhawCaseFit)
+      ? window.zhawCaseFit.renderCaseFitPanel(evalRes, { title: 'Passungs-Rangliste & Textnachweis-Auswertung' })
+      : '';
   }
 
   // Render Stage 2 if Stage 1 is done
@@ -6474,7 +6521,7 @@ function renderCaseLab() {
     </div>`;
   }
 
-  // Render Right-side Concept Sheet
+  // Render Right-side Concept Sheet (bodies stay in DOM with [hidden] so toggling never kills active text selection)
   const qNorm = caseSearchTerm.trim().toLowerCase();
   let sheetGroupsHtml = '';
   BLOCKS.forEach(b => {
@@ -6484,45 +6531,45 @@ function renderCaseLab() {
     const isOpen = caseOpenBlocks.has(b.id) || qNorm.length > 0;
     const selInBlock = allBlockItems.filter(c => caseSelectedIds.has(c.id)).length;
     const isBlkChecked = caseStage1Done || caseCheckedBlocks.has(b.id);
-    const blkTargets = allBlockItems.filter(c => cs.targets.includes(c.id));
-    const blkHits = blkTargets.filter(c => caseSelectedIds.has(c.id));
-    const blkMisses = blkTargets.filter(c => !caseSelectedIds.has(c.id));
-    const blkExtras = allBlockItems.filter(c => caseSelectedIds.has(c.id) && !cs.targets.includes(c.id));
-    const blkPillCls = (blkMisses.length === 0 && blkExtras.length === 0) ? 'ok' : (blkHits.length > 0 ? 'warn' : 'bad');
+    const grpRes = evalRes && evalRes.byGroup ? evalRes.byGroup[String(b.id)] : null;
+    const blkPillCls = grpRes ? (grpRes.status === 'ok' ? 'ok' : (grpRes.status === 'partial' ? 'warn' : 'bad')) : 'ok';
+    const blkPillTxt = grpRes ? `${grpRes.fitPct}% Fit` : '100% Fit';
     sheetGroupsHtml += `<div class="sheet-group">
       <div class="sheet-group-head" onclick="toggleCaseBlock(${b.id})">
         <span style="display:flex;align-items:center;gap:6px;"><span class="b-tag b${b.id}-bg">B${b.id}</span> ${esc(b.short)}</span>
         <span style="display:flex;align-items:center;gap:6px;font-size:0.76rem;color:var(--text-light);">
           ${isBlkChecked
-            ? `<span class="zhaw-kachel-pill ${blkPillCls}">✓ ${blkHits.length}/${blkTargets.length}${blkExtras.length > 0 ? ` · ${blkExtras.length} zuviel` : ''}</span>`
+            ? `<span class="zhaw-kachel-pill ${blkPillCls}">${blkPillTxt}</span>`
             : (selInBlock > 0 ? `<span>${selInBlock} gewählt</span>` : '')}
-          <span>${isOpen ? '▾' : '▸'}</span>
+          <span data-fr-grp-arrow="${b.id}">${isOpen ? '▾' : '▸'}</span>
         </span>
       </div>
-      ${isOpen ? `<div class="sheet-group-body">
+      <div class="sheet-group-body zcf-acc-body" data-fr-grp-body="${b.id}" ${isOpen ? '' : 'hidden'}>
         ${items.map(c => {
           const isChk = caseSelectedIds.has(c.id);
+          const evList = evByItem[c.id] || [];
           let cls = 'sheet-item';
           if (isBlkChecked) {
             if (cs.targets.includes(c.id) && isChk) cls += ' res-hit';
             else if (cs.targets.includes(c.id) && !isChk) cls += ' res-miss';
             else if (!cs.targets.includes(c.id) && isChk) cls += ' res-extra';
           } else if (isChk) cls += ' checked';
-          return `<label class="${cls}">
-            <input type="checkbox" ${isChk?'checked':''} ${isBlkChecked?'disabled':''} onchange="toggleCaseConcept('${c.id}')">
-            <span>${esc(c.title)} <span style="color:var(--text-light);font-size:0.76rem;">(${esc(c.year)})</span></span>
-          </label>`;
+          return `<div class="${cls} ${!isBlkChecked ? 'zcf-targetable' : ''}" style="flex-direction:column;align-items:stretch;gap:3px;${isBlkChecked ? 'cursor:default;' : ''}" ${isBlkChecked ? '' : `onclick="toggleCaseConcept('${c.id}')"`}>
+            <div style="display:flex;align-items:flex-start;gap:8px;">
+              <input type="checkbox" ${isChk?'checked':''} ${isBlkChecked?'disabled':''} style="pointer-events:none;margin-top:3px;">
+              <span style="flex:1;">${esc(c.title)} <span style="color:var(--text-light);font-size:0.76rem;">(${esc(c.year)})</span></span>
+            </div>
+            ${window.zhawCaseFit ? window.zhawCaseFit.renderItemEvChips(evList, { locked: isBlkChecked, slotKey: c.id }) : ''}
+            ${!isBlkChecked && window.zhawCaseFit ? window.zhawCaseFit.renderAssignCta('Textstelle hier zuordnen') : ''}
+          </div>`;
         }).join('')}
         ${!isBlkChecked ? `<div class="zhaw-kachel-foot">
           <span style="font-size:0.74rem;color:var(--text-light);">${selInBlock > 0 ? selInBlock + ' gewählt' : 'Keine in diesem Block gewählt'}</span>
           <button type="button" class="zhaw-kachel-check-btn" onclick="checkCaseBlock(${b.id})">✓ Kachel prüfen</button>
-        </div>` : (!caseStage1Done ? `<div class="zhaw-kachel-res ${blkPillCls}">
-          <div><strong>✓ Block geprüft:</strong> ${blkTargets.length === 0
-            ? (blkExtras.length === 0 ? 'Kein Zielkonzept in diesem Block – korrekt ausgeschlossen!' : `Kein Zielkonzept in diesem Block (${blkExtras.length} zuviel gewählt).`)
-            : `${blkHits.length}/${blkTargets.length} erkannt · ${blkMisses.length} übersehen · ${blkExtras.length} zuviel.`}</div>
-          ${blkMisses.length > 0 ? `<div style="margin-top:3px;"><strong>Übersehen:</strong> ${blkMisses.map(c => esc(c.title)).join(', ')}</div>` : ''}
-        </div>` : '')}
-      </div>` : ''}
+        </div>` : (!caseStage1Done && window.zhawCaseFit
+            ? window.zhawCaseFit.renderGroupFitBox(grpRes || { groupId: String(b.id), targets: [], extras: [], fitPct: 100, status: 'ok', hitCount: 0, targetCount: 0, extraCount: 0 }, { groupNoun: 'Block' })
+            : '')}
+      </div>
     </div>`;
   });
 
@@ -6545,6 +6592,7 @@ function renderCaseLab() {
       </div>
 
       <div class="sheet-box">
+        ${window.zhawCaseFit ? window.zhawCaseFit.renderAssignBanner('zcf-assign-banner', 'ein Konzept unten') : ''}
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <strong style="font-size:0.9rem;color:var(--primary);">Konzeptbogen (alle 43 Konzepte)</strong>
           <span class="stat-pill" style="font-size:0.76rem;">${caseSelectedIds.size} ausgewählt</span>
@@ -6562,6 +6610,11 @@ function renderCaseLab() {
   `;
   if (window.zhawCaseAnnotator) {
     window.zhawCaseAnnotator.bind(body, renderCaseLab);
+  }
+  if (window.zhawCaseFit) {
+    window.zhawCaseFit.bindRemoveButtons(body, 'freuddle', cs.id, renderCaseLab);
+    const curPending = window.zhawCaseAnnotator && window.zhawCaseAnnotator.getPending ? window.zhawCaseAnnotator.getPending() : null;
+    if (curPending) window.zhawCaseFit.updateAssignBanner(body, '.sheet-box', curPending, 'zcf-assign-banner');
   }
   body.dataset.caseRenderedKey = curCaseKey;
   if (sameCase) {
@@ -6583,23 +6636,36 @@ function updateCaseSearch(val) {
 function toggleCaseBlock(bid) {
   if (caseOpenBlocks.has(bid)) caseOpenBlocks.delete(bid);
   else caseOpenBlocks.add(bid);
-  renderCaseLab();
+  const open = caseOpenBlocks.has(bid);
+  const bodyEl = document.querySelector(`[data-fr-grp-body="${bid}"]`);
+  const arrowEl = document.querySelector(`[data-fr-grp-arrow="${bid}"]`);
+  if (bodyEl) bodyEl.hidden = !open;
+  if (arrowEl) arrowEl.textContent = open ? '▾' : '▸';
 }
 
 function expandAllCaseBlocks() {
   caseOpenBlocks = new Set(BLOCKS.map(b => b.id));
-  renderCaseLab();
+  document.querySelectorAll('[data-fr-grp-body]').forEach(el => { el.hidden = false; });
+  document.querySelectorAll('[data-fr-grp-arrow]').forEach(el => { el.textContent = '▾'; });
 }
 
 function collapseAllCaseBlocks() {
   caseOpenBlocks = new Set();
-  renderCaseLab();
+  document.querySelectorAll('[data-fr-grp-body]').forEach(el => { el.hidden = true; });
+  document.querySelectorAll('[data-fr-grp-arrow]').forEach(el => { el.textContent = '▸'; });
 }
 
 function toggleCaseConcept(cid) {
   if (caseStage1Done) return;
   const cObj = CONCEPTS.find(c => c.id === cid);
   if (cObj && caseCheckedBlocks.has(cObj.block)) return;
+  const pending = window.zhawCaseAnnotator && window.zhawCaseAnnotator.getPending ? window.zhawCaseAnnotator.getPending() : null;
+  if (pending) {
+    window.zhawCaseAnnotator.assignPendingToSlot(cid, cObj ? cObj.title : cid, { skipRerender: true });
+    caseSelectedIds.add(cid);
+    renderCaseLab();
+    return;
+  }
   if (caseSelectedIds.has(cid)) caseSelectedIds.delete(cid);
   else caseSelectedIds.add(cid);
   renderCaseLab();
@@ -8050,11 +8116,16 @@ function stopExamTimer() {
 }
 
 function openExamMode() {
+  openApp('tab5', 'exam');
+}
+
+function openExamView() {
   ensureB3State();
-  if (!state.activeExam || state.activeExam.finished) {
+  if (!state.activeExam) {
     startNew30Exam();
+  } else if (state.activeExam.finished) {
+    finishExamAndRenderSumUp();
   } else {
-    showScreen('exam');
     startExamTimer();
     renderExamTask();
   }
@@ -8103,7 +8174,6 @@ function startNew30Exam() {
     finished: false
   };
   saveState();
-  showScreen('exam');
   startExamTimer();
   renderExamTask();
 }
@@ -8111,7 +8181,7 @@ function startNew30Exam() {
 function pauseAndExitExam() {
   stopExamTimer();
   saveState();
-  showScreen('start');
+  openApp('tab5', 'mc');
 }
 
 function useExamHint() {
@@ -8546,8 +8616,8 @@ function finishExamAndRenderSumUp() {
 
     <div class="action-row" style="margin-top:18px;">
       <button class="btn btn-primary" onclick="startNew30Exam()">Neuen 30er-Prüfungslauf starten →</button>
-      <button class="btn btn-secondary" onclick="showScreen('start')">Zurück zum Start</button>
-      <button class="btn btn-danger btn-sm" onclick="clearExamHistory()">Prüfungshistorie löschen</button>
+      <button class="btn btn-secondary" onclick="openApp('tab5','mc')">Zum Prüfungsfragen-Pool</button>
+      <button class="btn btn-danger btn-sm" id="exam-clear-hist-btn" onclick="clearExamHistory(this)">Prüfungshistorie löschen</button>
     </div>
   `;
   document.getElementById('exam-body').innerHTML = html;
@@ -8562,12 +8632,22 @@ function practiceWeakBlock(bid) {
   openApp('tab5', 'mc');
 }
 
-function clearExamHistory() {
-  if (!confirm('Möchtest du die gespeicherte Historie aller 30er-Prüfungsläufe wirklich löschen?')) return;
+function clearExamHistory(btnEl) {
+  if (btnEl && btnEl.dataset.armed !== '1') {
+    btnEl.dataset.armed = '1';
+    btnEl.textContent = 'Wirklich löschen?';
+    setTimeout(() => {
+      if (btnEl && btnEl.isConnected && btnEl.dataset.armed === '1') {
+        btnEl.dataset.armed = '0';
+        btnEl.textContent = 'Prüfungshistorie löschen';
+      }
+    }, 3500);
+    return;
+  }
   state.examHistory = [];
   state.activeExam = null;
   saveState();
-  showScreen('start');
+  startNew30Exam();
 }
 
 function prevCC() { if (state.ccIndex > 0) { state.ccIndex--; saveState(); renderConceptCheck(); } }

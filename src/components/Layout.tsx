@@ -649,12 +649,9 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Top Level (3): Unterspiel — sub-games inside active category */}
-          {activeModule &&
-          syncedTabs &&
-          syncedTabs.activeTab !== 'overview' &&
-          syncedTabs.subTabs.length > 0 ? (
+          {activeModule && activeModeId && showRow3SubTabs ? (
             <div className="border-b border-slate-100 bg-slate-50/90 px-4 py-3">
-              <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="mb-2 text-[11px] font-semibold text-slate-500">
                 Unterspiel
               </div>
               <div
@@ -662,19 +659,15 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
                 aria-label="Unterspiele im aktiven Bereich"
                 className="flex flex-wrap gap-2"
               >
-                {syncedTabs.subTabs.map((sub) => (
+                {displaySubTabs.map((sub) => (
                   <button
-                    key={`mobile-${syncedTabs.activeTab}-${sub.index}-${sub.label}`}
+                    key={`mobile-${activeModule.id}-${activeModeId}-${sub.index}-${sub.label}`}
                     type="button"
                     role="tab"
                     data-tour-dropdown-sub={sub.label}
                     data-tour-label={sub.label}
                     aria-selected={sub.active}
-                    onClick={() => {
-                      markInsideInteraction();
-                      syncedTabs.onSelectSubTab(sub.index);
-                      openBar(false);
-                    }}
+                    onClick={() => handleDesktopSelectSubTab(activeModeId, sub.index)}
                     className={`inline-flex min-h-[40px] flex-1 basis-[44%] items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold leading-snug transition-colors cursor-pointer ${
                       sub.active
                         ? 'bg-[#005A9C] text-white shadow-xs'
@@ -691,7 +684,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
           {/* Middle Level (2): Spielbereich — training categories of the active module */}
           {activeModule ? (
             <div className="border-b border-slate-100 px-4 py-3">
-              <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="mb-2 text-[11px] font-semibold text-slate-500">
                 Spielbereich
               </div>
               <nav
@@ -700,14 +693,10 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
               >
                 <button
                   type="button"
-                  onClick={() => {
-                    markInsideInteraction();
-                    syncedTabs?.onSelectTab('overview');
-                    openBar(false);
-                  }}
+                  onClick={() => handleDesktopSelectMode('overview')}
                   className={`flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold leading-snug transition-colors cursor-pointer ${
-                    (syncedTabs?.activeTab ?? 'overview') === 'overview'
-                      ? 'border border-[#005A9C]/25 bg-[#005A9C]/10 text-[#005A9C]'
+                    activeModeId === 'overview'
+                      ? 'border border-[#005A9C]/25 bg-[#EBF4FB] text-[#005A9C]'
                       : 'border border-slate-100 bg-slate-50 text-slate-700 active:bg-slate-100'
                   }`}
                 >
@@ -721,31 +710,27 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
 
                 <div className="grid grid-cols-2 gap-2">
                   {activeModule.modes.map((mode) => {
-                  const isSelected = syncedTabs?.activeTab === mode.id;
-                  return (
-                    <button
-                      key={`mobile-mode-${mode.id}`}
-                      type="button"
-                      data-tour-dropdown-mode={mode.id}
-                      data-tour-label={mode.label}
-                      onClick={() => {
-                        markInsideInteraction();
-                        syncedTabs?.onSelectTab(mode.id);
-                        openBar(false);
-                      }}
-                      className={`flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold leading-snug transition-colors cursor-pointer ${
-                        isSelected
-                          ? 'border border-[#005A9C]/25 bg-[#005A9C]/10 text-[#005A9C]'
-                          : 'border border-slate-100 bg-slate-50 text-slate-700 active:bg-slate-100'
-                      }`}
-                    >
-                      <span className="shrink-0 text-sm leading-none" aria-hidden="true">
-                        {mode.emoji}
-                      </span>
-                      <span>{mode.label}</span>
-                    </button>
-                  );
-                })}
+                    const isSelected = activeModeId === mode.id;
+                    return (
+                      <button
+                        key={`mobile-mode-${mode.id}`}
+                        type="button"
+                        data-tour-dropdown-mode={mode.id}
+                        data-tour-label={mode.label}
+                        onClick={() => handleDesktopSelectMode(mode.id)}
+                        className={`flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold leading-snug transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'border border-[#005A9C]/25 bg-[#EBF4FB] text-[#005A9C]'
+                            : 'border border-slate-100 bg-slate-50 text-slate-700 active:bg-slate-100'
+                        }`}
+                      >
+                        <span className="shrink-0 text-sm leading-none" aria-hidden="true">
+                          {mode.emoji}
+                        </span>
+                        <span>{mode.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </nav>
             </div>
@@ -754,7 +739,7 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
           {/* Bottom Level (1, directly above «Module» tab): Fach / Modul — 3x2 grid, zero scroll */}
           <div className="px-4 pt-3 pb-3.5">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <span className="text-[11px] font-semibold text-slate-500">
                 Fach
               </span>
               {activeModule && activeProgress ? (
