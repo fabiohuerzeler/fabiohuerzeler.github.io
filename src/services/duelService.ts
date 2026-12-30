@@ -23,6 +23,7 @@ import type { ModuleId } from '../types/platform';
 
 export type DuelStatus = 'waiting' | 'active' | 'finished';
 export type DuelVerdict = 'correct' | 'partial' | 'wrong';
+export type DuelAnswerKind = 'mc' | 'freetext' | 'connect' | 'other';
 export type DuelSyncAction = '' | 'shuffle' | 'skip' | 'prev';
 
 export interface CompletedDuelGamePlayerScore {
@@ -86,11 +87,14 @@ export interface DuelSubmission {
   uid: string;
   displayName: string;
   answerSummary: string;
+  answerKind: DuelAnswerKind;
+  detailJson: string;
   optionIndex: number;
   verdict: DuelVerdict;
   points: number;
   xpEarned: number;
   createdAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
 }
 
 export interface InvitableUser {
@@ -304,6 +308,10 @@ function parseDuelPlayer(uid: string, data: Record<string, unknown>): DuelPlayer
 }
 
 function parseDuelSubmission(id: string, data: Record<string, unknown>): DuelSubmission {
+  const answerKind: DuelAnswerKind =
+    data.answerKind === 'mc' || data.answerKind === 'freetext' || data.answerKind === 'connect'
+      ? data.answerKind
+      : 'other';
   return {
     id,
     roomId: typeof data.roomId === 'string' ? data.roomId : '',
@@ -314,6 +322,8 @@ function parseDuelSubmission(id: string, data: Record<string, unknown>): DuelSub
     displayName: typeof data.displayName === 'string' ? data.displayName : 'Studierende',
     answerSummary:
       typeof data.answerSummary === 'string' ? data.answerSummary : 'Antwort eingereicht',
+    answerKind,
+    detailJson: typeof data.detailJson === 'string' ? data.detailJson : '',
     optionIndex:
       typeof data.optionIndex === 'number' ? Math.max(-1, Math.min(30, Math.trunc(data.optionIndex))) : -1,
     verdict:
@@ -321,6 +331,7 @@ function parseDuelSubmission(id: string, data: Record<string, unknown>): DuelSub
     points: typeof data.points === 'number' ? roundScore(data.points) : 0,
     xpEarned: typeof data.xpEarned === 'number' ? Math.max(0, Math.trunc(data.xpEarned)) : 0,
     createdAt: (data.createdAt as Timestamp | null | undefined) ?? null,
+    updatedAt: (data.updatedAt as Timestamp | null | undefined) ?? null,
   };
 }
 
@@ -686,6 +697,8 @@ export interface SubmitDuelAnswerParams {
   uid: string;
   displayName: string;
   answerSummary: string;
+  answerKind?: DuelAnswerKind;
+  detailJson?: string;
   optionIndex: number;
   verdict: DuelVerdict;
   points: number;
@@ -700,9 +713,15 @@ export async function submitDuelAnswer(params: SubmitDuelAnswerParams): Promise<
   const safeXp = Math.max(0, Math.min(250, Math.round(Number(params.xpEarned) || 0)));
   const safeSummary =
     String(params.answerSummary || '')
-      .replace(/\s+/g, ' ')
+      .replace(/\r\n/g, '\n')
+      .replace(/[ \t]+/g, ' ')
       .trim()
-      .slice(0, 400) || 'Antwort eingereicht';
+      .slice(0, 1200) || 'Antwort eingereicht';
+  const safeKind: DuelAnswerKind =
+    params.answerKind === 'mc' || params.answerKind === 'freetext' || params.answerKind === 'connect'
+      ? params.answerKind
+      : 'other';
+  const safeDetailJson = String(params.detailJson || '').slice(0, 1600);
   const safeOptIdx = Number.isInteger(params.optionIndex)
     ? Math.max(-1, Math.min(30, params.optionIndex))
     : -1;
@@ -731,6 +750,8 @@ export async function submitDuelAnswer(params: SubmitDuelAnswerParams): Promise<
     uid: params.uid,
     displayName: safeName,
     answerSummary: safeSummary,
+    answerKind: safeKind,
+    detailJson: safeDetailJson,
     optionIndex: safeOptIdx,
     verdict: params.verdict,
     points: safePoints,
@@ -753,6 +774,69 @@ export async function submitDuelAnswer(params: SubmitDuelAnswerParams): Promise<
     handleFirestoreError(
       error,
       OperationType.WRITE,
+      `duels/${params.roomId}/submissions/${submissionId}`,
+    );
+  }
+}
+
+export interface UpdateDuelSubmissionVerdictParams {
+  roomId: string;
+  gameIndex: number;
+  roundIndex: number;
+  uid: string;
+  prevSubmission: DuelSubmission;
+  prevPlayer: DuelPlayer | null;
+  verdict: DuelVerdict;
+  points: number;
+}
+
+export async function updateDuelSubmissionVerdict(
+  params: UpdateDuelSubmissionVerdictParams,
+): Promise<void> {
+  const safeGameIndex = Math.max(0, Math.min(100, Math.trunc(params.gameIndex)));
+  const safeRound = Math.max(0, Math.min(500, Math.trunc(params.roundIndex)));
+  const safePoints = roundScore(Math.min(10, Number(params.points) || 0));
+
+  if (
+    params.prevSubmission.verdict === params.verdict &&
+    roundScore(params.prevSubmission.points) === safePoints
+  ) {
+    return;
+  }
+
+  const delta = safePoints - roundScore(params.prevSubmission.points);
+  const submissionId = `g${safeGameIndex}_r${safeRound}_${params.uid}`;
+  const subRef = doc(db, 'duels', params.roomId, 'submissions', submissionId);
+  const playerRef = doc(db, 'duels', params.roomId, 'players', params.uid);
+
+  const batch = writeBatch(db);
+  batch.update(subRef, {
+    verdict: params.verdict,
+    points: safePoints,
+    updatedAt: serverTimestamp(),
+  });
+
+  if (params.prevPlayer && Math.abs(delta) > 0.0001) {
+    const sameGame = params.prevPlayer.gameIndex === safeGameIndex;
+    const nextCurrentGameScore = sameGame
+      ? roundScore(Math.max(0, params.prevPlayer.currentGameScore + delta))
+      : safePoints;
+    const nextSessionTotalScore = roundScore(
+      Math.max(0, params.prevPlayer.sessionTotalScore + delta),
+    );
+    batch.update(playerRef, {
+      currentGameScore: nextCurrentGameScore,
+      sessionTotalScore: nextSessionTotalScore,
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.UPDATE,
       `duels/${params.roomId}/submissions/${submissionId}`,
     );
   }

@@ -11,14 +11,12 @@ import {
   Flag,
   History,
   Loader2,
-  MinusCircle,
   Repeat,
   Swords,
   Trophy,
   UserPlus,
   Users,
   X,
-  XCircle,
 } from 'lucide-react';
 import { AuthModal } from '../components/AuthModal';
 import { BadgeUnlockModal } from '../components/BadgeUnlockModal';
@@ -47,6 +45,8 @@ import {
   subscribeDuelSubmissions,
   switchDuelGame,
   triggerDuelSyncAction,
+  updateDuelSubmissionVerdict,
+  type DuelAnswerKind,
   type DuelGameSelection,
   type DuelPlayer,
   type DuelRoom,
@@ -83,32 +83,6 @@ function formatSessionDate(room: DuelRoom): string {
   } catch {
     return 'Heute';
   }
-}
-
-function verdictMeta(verdict: DuelVerdict): {
-  label: string;
-  cls: string;
-  icon: typeof CheckCircle2;
-} {
-  if (verdict === 'correct') {
-    return {
-      label: 'Richtig',
-      cls: 'text-emerald-700 bg-emerald-50 border-emerald-200',
-      icon: CheckCircle2,
-    };
-  }
-  if (verdict === 'partial') {
-    return {
-      label: 'Teilweise',
-      cls: 'text-amber-700 bg-amber-50 border-amber-200',
-      icon: MinusCircle,
-    };
-  }
-  return {
-    label: 'Falsch',
-    cls: 'text-rose-700 bg-rose-50 border-rose-200',
-    icon: XCircle,
-  };
 }
 
 export function DuelPage() {
@@ -162,7 +136,6 @@ export function DuelPage() {
   const [switchSelection, setSwitchSelection] = useState<DuelGameSelection | null>(null);
   const [switchingGame, setSwitchingGame] = useState(false);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
-  const [overlayAppliedKey, setOverlayAppliedKey] = useState<string>('');
 
   // Cross-session duel history state (loaded when session is finished)
   const [historyRooms, setHistoryRooms] = useState<DuelRoom[]>([]);
@@ -179,7 +152,7 @@ export function DuelPage() {
   const lastAppliedRoundRef = useRef<number>(0);
   const lastAppliedSyncSeqRef = useRef<number>(0);
   const revealedKeysRef = useRef<Set<string>>(new Set());
-  const revealedSubCountByKeyRef = useRef<Map<string, number>>(new Map());
+  const revealedSigByKeyRef = useRef<Map<string, string>>(new Map());
   const submittedKeysRef = useRef<Set<string>>(new Set());
   const pendingXpByKeyRef = useRef<Map<string, PendingXpItem[]>>(new Map());
   const latestRoundXpByKeyRef = useRef<Map<string, number>>(new Map());
@@ -386,7 +359,6 @@ export function DuelPage() {
       lastAppliedRoundRef.current = room.currentRound;
       lastAppliedSyncSeqRef.current = room.syncSeq;
       setManualRevealKey('');
-      setOverlayAppliedKey('');
       setSubmittingNext(false);
       setIframeBooted(false);
       setSwitcherOpen(false);
@@ -413,18 +385,9 @@ export function DuelPage() {
     return () => window.clearTimeout(t);
   }, [joinState, currentGameIndex, room?.status]);
 
-  // Synchronized reveal in iframe (with in-option player pick overlays) & XP release
+  // Synchronized reveal in iframe (in-option / connection / Freitext overlays) & XP release
   useEffect(() => {
     if (!room || !isRevealed) return;
-    const subCount = currentRoundSubs.length;
-    const prevSubCount = revealedSubCountByKeyRef.current.get(roundKey) ?? -1;
-    if (prevSubCount === subCount) return;
-    revealedSubCountByKeyRef.current.set(roundKey, subCount);
-
-    if (!revealedKeysRef.current.has(roundKey)) {
-      revealedKeysRef.current.add(roundKey);
-      flushQueuedXpForKey(roundKey);
-    }
 
     const revealSubmissions = activePlayers
       .map((p) => {
@@ -435,12 +398,28 @@ export function DuelPage() {
           displayName: p.displayName,
           isMe: p.uid === myUid,
           answerSummary: sub.answerSummary,
+          answerKind: sub.answerKind,
+          detailJson: sub.detailJson,
           optionIndex: sub.optionIndex,
           verdict: sub.verdict,
           points: sub.points,
         };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);
+
+    const revealSig = revealSubmissions
+      .map(
+        (s) =>
+          `${s.uid}|${s.verdict}|${s.points}|${s.optionIndex}|${s.answerKind}|${s.detailJson}|${s.answerSummary}`,
+      )
+      .join('||');
+    if (revealedSigByKeyRef.current.get(roundKey) === revealSig) return;
+    revealedSigByKeyRef.current.set(roundKey, revealSig);
+
+    if (!revealedKeysRef.current.has(roundKey)) {
+      revealedKeysRef.current.add(roundKey);
+      flushQueuedXpForKey(roundKey);
+    }
 
     try {
       iframeRef.current?.contentWindow?.postMessage(
@@ -462,7 +441,7 @@ export function DuelPage() {
     roundKey,
     currentGameIndex,
     currentRound,
-    currentRoundSubs.length,
+    currentRoundSubs,
     activePlayers,
     subByUid,
     myUid,
@@ -531,7 +510,6 @@ export function DuelPage() {
       lastAppliedRoundRef.current = room.currentRound;
       setSubmittingNext(false);
       setManualRevealKey('');
-      setOverlayAppliedKey('');
       flushAllQueuedXp();
       try {
         iframeRef.current?.contentWindow?.postMessage(
@@ -567,7 +545,6 @@ export function DuelPage() {
       lastAppliedRoundRef.current = room.currentRound;
       setSubmittingNext(false);
       setManualRevealKey('');
-      setOverlayAppliedKey('');
       try {
         iframeRef.current?.contentWindow?.postMessage(
           {
@@ -719,6 +696,14 @@ export function DuelPage() {
           typeof data.answerSummary === 'string' && data.answerSummary.trim()
             ? data.answerSummary.trim()
             : 'Antwort eingereicht';
+        const answerKind: DuelAnswerKind =
+          data.answerKind === 'mc' ||
+          data.answerKind === 'freetext' ||
+          data.answerKind === 'connect'
+            ? data.answerKind
+            : 'other';
+        const detailJson =
+          typeof data.detailJson === 'string' ? data.detailJson.slice(0, 1600) : '';
         const optionIndex =
           typeof data.optionIndex === 'number' && Number.isInteger(data.optionIndex)
             ? Math.max(-1, Math.min(30, data.optionIndex))
@@ -738,6 +723,8 @@ export function DuelPage() {
           uid: profile.uid,
           displayName: profile.displayName,
           answerSummary,
+          answerKind,
+          detailJson,
           optionIndex,
           verdict,
           points,
@@ -752,6 +739,44 @@ export function DuelPage() {
             tone: 'info',
           });
         });
+      }
+
+      if (
+        data.type === 'PSYCHDLE_DUEL_OVERRIDE' &&
+        data.moduleId === curRoom.moduleId &&
+        curRoom.status !== 'finished' &&
+        profile.uid
+      ) {
+        const prevSub =
+          currentGameSubmissionsRef.current.find(
+            (s) => s.roundIndex === curRoom.currentRound && s.uid === profile.uid,
+          ) ?? null;
+        if (prevSub) {
+          const nextVerdict: DuelVerdict =
+            data.verdict === 'correct' || data.verdict === 'partial' ? data.verdict : 'wrong';
+          const nextPoints =
+            typeof data.points === 'number' && Number.isFinite(data.points)
+              ? Math.max(0, Math.min(10, data.points))
+              : nextVerdict === 'correct'
+                ? 1
+                : nextVerdict === 'partial'
+                  ? 0.5
+                  : 0;
+          const prevPlayer =
+            playersRef.current.find((p) => p.uid === profile.uid) ?? null;
+          void updateDuelSubmissionVerdict({
+            roomId: curRoom.id,
+            gameIndex: curRoom.gameIndex,
+            roundIndex: curRoom.currentRound,
+            uid: profile.uid,
+            prevSubmission: prevSub,
+            prevPlayer,
+            verdict: nextVerdict,
+            points: nextPoints,
+          }).catch((err) => {
+            console.error('Failed to update duel self-rating:', err);
+          });
+        }
       }
 
       if (
@@ -797,20 +822,6 @@ export function DuelPage() {
           }).catch((err) => {
             console.error('Failed to sync duel subMode change:', err);
           });
-        }
-      }
-
-      if (
-        data.type === 'PSYCHDLE_DUEL_OVERLAY_APPLIED' &&
-        data.moduleId === curRoom.moduleId &&
-        typeof data.matchedCount === 'number' &&
-        typeof data.totalCount === 'number'
-      ) {
-        const key = `${curRoom.gameIndex}:${curRoom.currentRound}`;
-        if (data.totalCount > 0 && data.matchedCount >= data.totalCount) {
-          setOverlayAppliedKey(key);
-        } else {
-          setOverlayAppliedKey('');
         }
       }
 
@@ -863,7 +874,7 @@ export function DuelPage() {
     qs.set('duelSeed', String(room.seed));
     qs.set('duelRoom', room.id);
     qs.set('duelGame', String(room.gameIndex));
-    qs.set('v', '111');
+    qs.set('v', '112');
     return `${mod.iframeSrc}?${qs.toString()}`;
   }, [
     room?.id,
@@ -1396,65 +1407,6 @@ export function DuelPage() {
           </div>
         ) : null}
 
-        {/* Fallback Reveal Comparison Panel (only when picks could not be overlaid directly onto MC options) */}
-        {isRevealed && room.status !== 'finished' && overlayAppliedKey !== roundKey ? (
-          <div className="border-t border-slate-200 bg-slate-50 px-3 py-2.5 sm:px-5">
-            <div
-              className={`grid w-full grid-cols-1 gap-2 ${
-                activePlayers.length <= 1
-                  ? ''
-                  : activePlayers.length === 2
-                    ? 'sm:grid-cols-2'
-                    : 'sm:grid-cols-2 lg:grid-cols-3'
-              }`}
-            >
-              {activePlayers.map((p) => {
-                const sub = subByUid.get(p.uid);
-                const label = p.uid === myUid ? `${p.displayName} (Du)` : p.displayName;
-                if (!sub) {
-                  return (
-                    <div
-                      key={p.uid}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-dashed border-slate-200 bg-white/70 px-3 py-2 text-xs text-slate-500"
-                    >
-                      <span className="font-semibold text-slate-700">{label}</span>
-                      <span>Noch nicht geantwortet</span>
-                    </div>
-                  );
-                }
-                const vm = verdictMeta(sub.verdict);
-                const Icon = vm.icon;
-                return (
-                  <div
-                    key={sub.id}
-                    className={`flex items-start justify-between gap-2.5 rounded-xl border bg-white px-3 py-2 ${
-                      p.uid === myUid ? 'border-[#BFDBFE]' : 'border-slate-200'
-                    }`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-bold text-slate-900">{label}</span>
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold ${vm.cls}`}
-                        >
-                          <Icon className="h-3 w-3" />
-                          <span>{vm.label}</span>
-                        </span>
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-xs text-slate-600">
-                        <span className="font-medium text-slate-500">Antwort: </span>
-                        {sub.answerSummary}
-                      </p>
-                    </div>
-                    <span className="font-mono-num shrink-0 text-xs font-bold text-[#005A9C]">
-                      +{formatScore(sub.points)} Pkt.
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
       </header>
 
       {/* Finished Session View: Multi-Game Summary + Cross-Session Gesamt-History */}

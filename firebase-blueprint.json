@@ -541,7 +541,7 @@
     },
     "DuelSubmission": {
       "title": "DuelSubmission",
-      "description": "Immutable per-player answer submission for a specific game and round (doc ID g{gameIndex}_r{roundIndex}_{uid}).",
+      "description": "Per-player answer submission for a specific game and round (doc ID g{gameIndex}_r{roundIndex}_{uid}); owner may adjust Freitext self-rating verdict and points while the session is active.",
       "type": "object",
       "properties": {
         "roomId": { "type": "string", "description": "Parent duel session room ID." },
@@ -549,12 +549,15 @@
         "roundIndex": { "type": "integer", "description": "Zero-based round index within the game." },
         "uid": { "type": "string", "description": "Firebase Auth UID of the submitting player." },
         "displayName": { "type": "string", "description": "Display pseudonym of the submitting player." },
-        "answerSummary": { "type": "string", "description": "Concise human-readable summary of the submitted answer for simultaneous reveal." },
+        "answerSummary": { "type": "string", "minLength": 1, "maxLength": 1200, "description": "Human-readable submitted answer or full Freitext response for simultaneous reveal." },
+        "answerKind": { "type": "string", "enum": ["mc", "freetext", "connect", "other"], "description": "Optional interaction format so the reveal overlay renders options, connections, or Freitext natively." },
+        "detailJson": { "type": "string", "maxLength": 1600, "description": "Optional compact JSON payload for structured answers such as line-connect pairs." },
         "optionIndex": { "type": "integer", "description": "Zero-based index of the clicked multiple-choice option for in-option overlay rendering, or -1 if non-MC." },
         "verdict": { "type": "string", "enum": ["correct", "partial", "wrong"], "description": "Evaluation verdict of the answer." },
         "points": { "type": "number", "description": "Points awarded for this round (0 to 10)." },
         "xpEarned": { "type": "integer", "description": "XP credited to the player's personal account for this round." },
-        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of submission." }
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of submission." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Optional server timestamp of self-assessment adjustment." }
       },
       "required": [
         "roomId",

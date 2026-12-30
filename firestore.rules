@@ -862,11 +862,14 @@ service cloud.firestore {
           'uid',
           'displayName',
           'answerSummary',
+          'answerKind',
+          'detailJson',
           'optionIndex',
           'verdict',
           'points',
           'xpEarned',
-          'createdAt'
+          'createdAt',
+          'updatedAt'
         ])
         && data.roomId is string
         && data.roomId == roomId
@@ -883,7 +886,9 @@ service cloud.firestore {
         && isValidDisplayName(data.displayName)
         && data.answerSummary is string
         && data.answerSummary.size() >= 1
-        && data.answerSummary.size() <= 400
+        && data.answerSummary.size() <= 1200
+        && (!('answerKind' in data) || (data.answerKind is string && data.answerKind in ['mc', 'freetext', 'connect', 'other']))
+        && (!('detailJson' in data) || (data.detailJson is string && data.detailJson.size() <= 1600))
         && (!('optionIndex' in data) || (data.optionIndex is int && data.optionIndex >= -1 && data.optionIndex <= 30))
         && data.verdict is string
         && data.verdict in ['correct', 'partial', 'wrong']
@@ -893,7 +898,8 @@ service cloud.firestore {
         && data.xpEarned is int
         && data.xpEarned >= 0
         && data.xpEarned <= 250
-        && data.createdAt is timestamp;
+        && data.createdAt is timestamp
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
     function isValidUserPresence(data, userId) {
@@ -1124,13 +1130,13 @@ service cloud.firestore {
             'updatedAt'
           ])
           && incoming().gameIndex >= existing().gameIndex
-          && incoming().sessionTotalScore >= existing().sessionTotalScore
+          && incoming().sessionTotalScore >= existing().sessionTotalScore - 10
           && incoming().sessionTotalScore <= existing().sessionTotalScore + 10;
 
         allow delete: if false;
       }
 
-      // Immutable Per-Game Per-Round Answer Submissions
+      // Per-Game Per-Round Answer Submissions (owner may adjust Freitext self-rating verdict/points while active)
       match /submissions/{submissionId} {
         allow get: if isSignedIn()
           && isValidId(roomId)
@@ -1151,7 +1157,27 @@ service cloud.firestore {
           && isDuelParticipant(roomId)
           && get(/databases/$(database)/documents/duels/$(roomId)).data.status != 'finished';
 
-        allow update: if false;
+        allow update: if isSignedIn()
+          && isValidId(roomId)
+          && isValidId(submissionId)
+          && isValidDuelSubmission(incoming(), roomId, submissionId)
+          && existing().uid == request.auth.uid
+          && incoming().uid == existing().uid
+          && incoming().roomId == existing().roomId
+          && incoming().gameIndex == existing().gameIndex
+          && incoming().roundIndex == existing().roundIndex
+          && incoming().displayName == existing().displayName
+          && incoming().answerSummary == existing().answerSummary
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'verdict',
+            'points',
+            'updatedAt'
+          ])
+          && isDuelParticipant(roomId)
+          && get(/databases/$(database)/documents/duels/$(roomId)).data.status != 'finished';
+
         allow delete: if false;
       }
     }

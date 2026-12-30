@@ -4908,7 +4908,7 @@ button.zcf-ev-rm:hover {
 .zcf-acc-body[hidden] { display: none !important; }
 
 /* =====================================================================
-   MULTI-PLAYER DUELL-MODUS (Synced Controls, Subtle Wait Pill & In-Option Pick Overlays)
+   MULTI-PLAYER DUELL-MODUS (Zero-Spoiler Wait Shield & In-Place Overlays)
    ===================================================================== */
 
 /* In ?duel=1: keep prev/skip/shuffle visible (they broadcast synchronously!), only hide mastery reset & hoisted subtabs */
@@ -4930,7 +4930,10 @@ html.zhaw-duel-waiting .sf-btn,
 html.zhaw-duel-waiting .duel-opt,
 html.zhaw-duel-waiting .pill-opt,
 html.zhaw-duel-waiting .mc-opt,
-html.zhaw-duel-waiting .zhaw-sq-opt {
+html.zhaw-duel-waiting .zhaw-sq-opt,
+html.zhaw-duel-waiting button[data-do],
+html.zhaw-duel-waiting button[data-eo],
+html.zhaw-duel-waiting button[data-single-opt] {
   background: #ffffff !important;
   border-color: #cbd5e1 !important;
   color: #0f172a !important;
@@ -4961,25 +4964,63 @@ html.zhaw-duel-waiting [data-zhaw-duel-picked="1"] .opt-letter {
   color: #ffffff !important;
 }
 
-/* Neutralize Kprim / True-False evaluation colors while waiting */
-html.zhaw-duel-waiting .kp1lz-kprim-row {
+/* Neutralize Connect / Match boards, SVG lines, Cloze, Kprim & Sort colors while waiting */
+html.zhaw-duel-waiting .conn-board svg line,
+html.zhaw-duel-waiting .lboard svg line,
+html.zhaw-duel-waiting .match-board svg line,
+html.zhaw-duel-waiting #conn-svg line,
+html.zhaw-duel-waiting #lsvg line,
+html.zhaw-duel-waiting #match-svg line {
+  stroke: #005a9c !important;
+}
+html.zhaw-duel-waiting .conn-node,
+html.zhaw-duel-waiting .match-item,
+html.zhaw-duel-waiting .connect-item,
+html.zhaw-duel-waiting [data-ll],
+html.zhaw-duel-waiting [data-lr],
+html.zhaw-duel-waiting [data-cl],
+html.zhaw-duel-waiting [data-cr] {
+  background: #f8fafc !important;
+  border-color: #93c5fd !important;
+  color: #0f172a !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+}
+html.zhaw-duel-waiting .kp1lz-kprim-row,
+html.zhaw-duel-waiting .kp1lz-match-row {
   background: #ffffff !important;
   border-color: #cbd5e1 !important;
 }
 html.zhaw-duel-waiting .kp1lz-tf-btn.ans-ok,
-html.zhaw-duel-waiting .kp1lz-tf-btn.ans-err {
+html.zhaw-duel-waiting .kp1lz-tf-btn.ans-err,
+html.zhaw-duel-waiting .kp-btn.ok,
+html.zhaw-duel-waiting .kp-btn.er,
+html.zhaw-duel-waiting .kp-btn.correct,
+html.zhaw-duel-waiting .kp-btn.wrong {
+  background: #ebf4fb !important;
+  border-color: #93c5fd !important;
+  color: #004377 !important;
+}
+html.zhaw-duel-waiting input[type="text"],
+html.zhaw-duel-waiting textarea {
+  border-color: #93c5fd !important;
   background: #f8fafc !important;
-  border-color: #cbd5e1 !important;
-  color: #334155 !important;
+  color: #0f172a !important;
+  opacity: 1 !important;
 }
 
-/* Hide solution spoilers, explanations & Next buttons until ALL players have answered */
+/* Hide ALL solution spoilers, feedback panels, self-rating overrides & Next buttons until ALL players lock in */
 html.zhaw-duel-waiting .kp1lz-opt-state,
 html.zhaw-duel-waiting .kp1lz-opt-reason,
 html.zhaw-duel-waiting .kp1lz-kprim-reason,
+html.zhaw-duel-waiting .kp1lz-match-corr,
 html.zhaw-duel-waiting .kp1lz-feedback,
 html.zhaw-duel-waiting .fb-box,
 html.zhaw-duel-waiting .fb,
+html.zhaw-duel-waiting .fb-ok,
+html.zhaw-duel-waiting .fb-warn,
+html.zhaw-duel-waiting .fb-err,
+html.zhaw-duel-waiting .fb-bad,
 html.zhaw-duel-waiting .feedback,
 html.zhaw-duel-waiting .ex-fb,
 html.zhaw-duel-waiting .result-box,
@@ -4994,7 +5035,8 @@ html.zhaw-duel-waiting [id$="-res"],
 html.zhaw-duel-waiting #kp1lz-next,
 html.zhaw-duel-waiting #kp1lz-next-top,
 html.zhaw-duel-waiting [data-zhaw-role="next"],
-html.zhaw-duel-waiting .zhaw-ctrl-next {
+html.zhaw-duel-waiting .zhaw-ctrl-next,
+html.zhaw-duel-waiting [data-zhaw-duel-spoiler="1"] {
   display: none !important;
 }
 
@@ -5057,24 +5099,66 @@ html.zhaw-duel-waiting .zhaw-duel-curtain {
   word-break: break-word;
 }
 
-/* Overlaid player selection chips directly inside the bottom of each answer option */
+/* =====================================================================
+   REVEALED OPTION & CONNECTION STATES (Green = Correct, Red = My Wrong, Yellow = Other's Wrong)
+   ===================================================================== */
+html.zhaw-duel-mode:not(.zhaw-duel-waiting) [data-zhaw-duel-state="correct"] {
+  background: #ecfdf5 !important;
+  border-color: #16a34a !important;
+  color: #064e3b !important;
+  opacity: 1 !important;
+  box-shadow: inset 0 0 0 1px #16a34a !important;
+}
+html.zhaw-duel-mode:not(.zhaw-duel-waiting) [data-zhaw-duel-state="wrong-me"] {
+  background: #fef2f2 !important;
+  border-color: #dc2626 !important;
+  color: #7f1d1d !important;
+  opacity: 1 !important;
+  box-shadow: inset 0 0 0 1px #dc2626 !important;
+}
+html.zhaw-duel-mode:not(.zhaw-duel-waiting) [data-zhaw-duel-state="wrong-other"] {
+  background: #fefce8 !important;
+  border-color: #ca8a04 !important;
+  color: #713f12 !important;
+  opacity: 1 !important;
+  box-shadow: inset 0 0 0 1px #eab308 !important;
+}
+html.zhaw-duel-mode:not(.zhaw-duel-waiting) [data-zhaw-duel-state="partial-me"] {
+  background: #fff7ed !important;
+  border-color: #ea580c !important;
+  color: #7c2d12 !important;
+  opacity: 1 !important;
+  box-shadow: inset 0 0 0 1px #ea580c !important;
+}
+html.zhaw-duel-mode:not(.zhaw-duel-waiting) [data-zhaw-duel-state="partial-other"] {
+  background: #fefce8 !important;
+  border-color: #ca8a04 !important;
+  color: #713f12 !important;
+  opacity: 1 !important;
+  box-shadow: inset 0 0 0 1px #eab308 !important;
+}
+html.zhaw-duel-mode:not(.zhaw-duel-waiting) [data-zhaw-duel-state="unpicked"] {
+  opacity: 0.6 !important;
+}
+
+/* Overlaid player username chips directly inside the bottom of each option / connection node */
 .zhaw-duel-pick-overlay {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 5px;
   width: 100%;
-  margin-top: 7px;
+  margin-top: 8px;
   padding-top: 6px;
-  border-top: 1px dashed rgba(100, 116, 139, 0.3);
+  border-top: 1px dashed rgba(100, 116, 139, 0.32);
 }
 .zhaw-duel-pick-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.71rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
   font-weight: 700;
   line-height: 1.3;
   border: 1px solid #cbd5e1;
@@ -5082,29 +5166,126 @@ html.zhaw-duel-waiting .zhaw-duel-curtain {
   color: #334155;
   white-space: nowrap;
 }
-.zhaw-duel-pick-chip.is-me {
-  border-color: #93c5fd;
-  background: #ebf4fb;
-  color: #004377;
-}
-.zhaw-duel-pick-chip.is-other.is-correct {
-  border-color: #86efac;
-  background: #ecfdf5;
+.zhaw-duel-pick-chip.is-correct {
+  border-color: #4ade80;
+  background: #dcfce7;
   color: #166534;
 }
-.zhaw-duel-pick-chip.is-other.is-wrong {
-  border-color: #fca5a5;
-  background: #fef2f2;
-  color: #991b1b;
-}
-.zhaw-duel-pick-chip.is-me.is-correct {
-  border-color: #34d399;
-  background: #d1fae5;
-  color: #065f46;
-}
-.zhaw-duel-pick-chip.is-me.is-wrong {
+.zhaw-duel-pick-chip.is-wrong-me {
   border-color: #f87171;
   background: #fee2e2;
   color: #991b1b;
 }
+.zhaw-duel-pick-chip.is-wrong-other {
+  border-color: #facc15;
+  background: #fef9c3;
+  color: #854d0e;
+}
+.zhaw-duel-pick-chip.is-partial-me {
+  border-color: #fb923c;
+  background: #ffedd5;
+  color: #9a3412;
+}
+.zhaw-duel-pick-chip.is-partial-other {
+  border-color: #facc15;
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+/* =====================================================================
+   FREITEXT IN-PLACE COMPARISON PANEL (My Text + Co-Players Directly Underneath)
+   ===================================================================== */
+html.zhaw-duel-mode:not(.zhaw-duel-waiting) [data-zhaw-duel-ft-input="correct"] {
+  border-color: #16a34a !important;
+  background: #ecfdf5 !important;
+  color: #064e3b !important;
+  opacity: 1 !important;
+}
+html.zhaw-duel-mode:not(.zhaw-duel-waiting) [data-zhaw-duel-ft-input="wrong-me"] {
+  border-color: #dc2626 !important;
+  background: #fef2f2 !important;
+  color: #7f1d1d !important;
+  opacity: 1 !important;
+}
+html.zhaw-duel-mode:not(.zhaw-duel-waiting) [data-zhaw-duel-ft-input="partial-me"] {
+  border-color: #ea580c !important;
+  background: #fff7ed !important;
+  color: #7c2d12 !important;
+  opacity: 1 !important;
+}
+
+.zhaw-duel-ft-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  width: 100%;
+}
+.zhaw-duel-ft-card {
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  padding: 10px 13px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.zhaw-duel-ft-card.is-correct {
+  border-color: #16a34a;
+  background: #ecfdf5;
+}
+.zhaw-duel-ft-card.is-wrong-me {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+.zhaw-duel-ft-card.is-wrong-other {
+  border-color: #ca8a04;
+  background: #fefce8;
+}
+.zhaw-duel-ft-card.is-partial-me {
+  border-color: #ea580c;
+  background: #fff7ed;
+}
+.zhaw-duel-ft-card.is-partial-other {
+  border-color: #ca8a04;
+  background: #fefce8;
+}
+.zhaw-duel-ft-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.zhaw-duel-ft-name {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+.zhaw-duel-ft-body {
+  margin-top: 5px;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: #1e293b;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Compact inline fallback summary inside exercise card (only for non-MC / non-Connect / non-Freitext games) */
+.zhaw-duel-inline-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+.zhaw-duel-inline-summary-lbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+  margin-right: 4px;
+}
+
 
