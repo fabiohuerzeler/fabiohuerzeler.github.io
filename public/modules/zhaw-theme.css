@@ -5435,4 +5435,23 @@ html.zhaw-duel-mode:not(.zhaw-duel-waiting) [data-zhaw-duel-ft-input="partial-me
   margin-right: 4px;
 }
 
+/* Hide personal status filter in sandboxed Duel Mode (all players share identical clean state) */
+html.zhaw-duel-mode #kp1lz-f-status {
+  display: none !important;
+}
 
+/* Prevent evaluated Sortierer cards from leaking green/red solution hints while waiting for co-players */
+html.zhaw-duel-mode.zhaw-duel-waiting [data-zhaw-sort-card="1"],
+html.zhaw-duel-mode.zhaw-duel-waiting .sort-card.ok,
+html.zhaw-duel-mode.zhaw-duel-waiting .sort-card.bad,
+html.zhaw-duel-mode.zhaw-duel-waiting .sort-card.correct,
+html.zhaw-duel-mode.zhaw-duel-waiting .sort-card.wrong,
+html.zhaw-duel-mode.zhaw-duel-waiting .sort-item.ok,
+html.zhaw-duel-mode.zhaw-duel-waiting .sort-item.bad {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+html.zhaw-duel-mode.zhaw-duel-waiting .zhaw-sort-fix-hint {
+  display: none !important;
+}

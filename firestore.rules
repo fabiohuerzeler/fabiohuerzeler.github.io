@@ -740,6 +740,8 @@ service cloud.firestore {
           'syncSeq',
           'syncAction',
           'syncSeed',
+          'syncTarget',
+          'syncLog',
           'syncActorName',
           'completedGames',
           'createdAt',
@@ -779,8 +781,10 @@ service cloud.firestore {
         && data.currentRound >= 0
         && data.currentRound <= 500
         && (!('syncSeq' in data) || (data.syncSeq is int && data.syncSeq >= 0 && data.syncSeq <= 2000))
-        && (!('syncAction' in data) || (data.syncAction is string && data.syncAction in ['', 'shuffle', 'skip', 'prev']))
+        && (!('syncAction' in data) || (data.syncAction is string && data.syncAction in ['', 'shuffle', 'skip', 'prev', 'select', 'psort']))
         && (!('syncSeed' in data) || (data.syncSeed is int && data.syncSeed >= 0 && data.syncSeed <= 2147483647))
+        && (!('syncTarget' in data) || (data.syncTarget is string && data.syncTarget.size() <= 140))
+        && (!('syncLog' in data) || (data.syncLog is list && data.syncLog.size() <= 40 && (data.syncLog.size() == 0 || (data.syncLog[0] is string && data.syncLog[0].size() <= 200))))
         && (!('syncActorName' in data) || (data.syncActorName is string && data.syncActorName.size() <= 24))
         && data.completedGames is list
         && data.completedGames.size() <= 30
@@ -1017,7 +1021,7 @@ service cloud.firestore {
             && incoming().currentRound == existing().currentRound + 1
           )
           ||
-          // Action 3: Participant switches game inside session (archives previous game, resets round to 0)
+          // Action 3: Participant switches game inside session (archives previous game, resets round & sync log)
           (
             request.auth.uid in existing().participantUids
             && incoming().participantUids == existing().participantUids
@@ -1030,12 +1034,16 @@ service cloud.firestore {
               'gameTitle',
               'seed',
               'currentRound',
+              'syncAction',
+              'syncTarget',
+              'syncLog',
               'completedGames',
               'playerNames',
               'updatedAt'
             ])
             && incoming().gameIndex == existing().gameIndex + 1
             && incoming().currentRound == 0
+            && (!('syncLog' in incoming()) || incoming().syncLog.size() == 0)
             && incoming().completedGames.size() >= existing().completedGames.size()
             && incoming().completedGames.size() <= existing().completedGames.size() + 1
           )
@@ -1055,7 +1063,7 @@ service cloud.firestore {
             && incoming().completedGames.size() <= existing().completedGames.size() + 1
           )
           ||
-          // Action 5: Participant triggers synchronized shuffle, skip, or previous question for all players
+          // Action 5: Participant triggers synchronized shuffle, skip, prev, dropdown select, or sort change for all players
           (
             request.auth.uid in existing().participantUids
             && incoming().participantUids == existing().participantUids
@@ -1063,12 +1071,14 @@ service cloud.firestore {
               'syncSeq',
               'syncAction',
               'syncSeed',
+              'syncTarget',
+              'syncLog',
               'syncActorName',
               'currentRound',
               'updatedAt'
             ])
             && incoming().syncSeq == (('syncSeq' in existing() ? existing().syncSeq : 0) + 1)
-            && incoming().syncAction in ['shuffle', 'skip', 'prev']
+            && incoming().syncAction in ['shuffle', 'skip', 'prev', 'select', 'psort']
             && incoming().syncSeed >= 1
             && incoming().currentRound == existing().currentRound + 1
           )

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=45" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=46" data-module="icddle"></script>
   <script src="/modules/zhaw-case-fit.js?v=1"></script>
   <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=13" />
   <script src="/modules/kp1-lernziele/catalog.js?v=1"></script>
@@ -2906,7 +2906,7 @@
       const wSet = new Set(gt.getWrongIds("cluster", CL_IT.map(x => String(x.id))));
       pool = CL_IT.filter(x => wSet.has(String(x.id)));
     }
-    clg={ it:shuf(pool).map(x=>({...x,ok:false,missed:false})), sel:null, mis:0, fb:"" };
+    clg={ it:shuf(pool).map(x=>({...x,ok:false,missed:false,assignedCat:null})), sel:null, checked:false, mis:0, fb:"" };
   }
 
   function rT3Connect() {
@@ -3029,13 +3029,115 @@
         onReset: () => { initCl(); rCluster(); }
       });
     }
-    const b=document.getElementById("t3b"), rem=clg.it.filter(x=>!x.ok);
+    const b=document.getElementById("t3b");
+    const isDuel = document.documentElement.classList.contains("zhaw-duel-mode");
+    const cols=[{k:"A",t:"Cluster A: sonderbar/exzentrisch (3)",short:"Cluster A",bg:"#EEF2FF",bd:"#C7D2FE",c:"#4F46E5"},{k:"B",t:"Cluster B: dramatisch/emotional (4)",short:"Cluster B",bg:"#FDF2F8",bd:"#FBCFE8",c:"#DB2777"},{k:"C",t:"Cluster C: ängstlich/vermeidend (3)",short:"Cluster C",bg:"#ECFDF5",bd:"#A7F3D0",c:"#059669"}];
+
+    if (isDuel) {
+      const rem = clg.it.filter(x => x.assignedCat == null);
+      const placedCnt = clg.it.length - rem.length;
+      const allPlaced = rem.length === 0 && clg.it.length > 0;
+      const hits = clg.checked ? clg.it.filter(x => x.assignedCat === x.c).length : 0;
+      const duelBannerHtml = clg.checked
+        ? `<div class="bet ${hits === clg.it.length ? "fb-ok" : hits >= Math.ceil(clg.it.length / 2) ? "fb-warn" : "fb-bad"}" style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid ${hits === clg.it.length ? "#A7F3D0;background:var(--okb);color:var(--ok)" : hits >= Math.ceil(clg.it.length / 2) ? "#FDE68A;background:#FFFBEB;color:#92400E" : "#FECACA;background:var(--erb);color:var(--er)"};">
+            <strong class="tx-sm">${hits === clg.it.length ? "🎉" : "📊"} ${hits}/${clg.it.length} richtig zugeordnet</strong>
+            <button type="button" id="cl-next" data-zhaw-role="next" class="btn btn-sm btn-p">Nächste Runde →</button>
+          </div>`
+        : `<div class="bet" style="width:100%;padding:8px 12px;border-radius:10px;background:#EEF2FF;border:1px solid #C7D2FE;color:#312E81;">
+            <span class="tx-xs bld">Alle ${clg.it.length} Störungen sind zugeordnet. Klicke auf eine Karte zum Zurücklegen – oder prüfe jetzt.</span>
+            <button type="button" id="cl-check-btn" data-zhaw-role="check" class="btn btn-sm btn-p">✓ Sortierung prüfen</button>
+          </div>`;
+
+      b.innerHTML = `<div class="card">
+        <div class="bet mb2"><strong class="tx-sm">Cluster-Sortierer · Persönlichkeitsstörungen (${clg.it.length} Störungen)</strong><button id="clr" class="btn btn-sm">↻ Neue Runde</button></div>
+        <div class="zhaw-sort-status tx-xs" style="background:#F8FAFC;color:#475569;border:1px solid #E2E8F0;padding:6px 10px;border-radius:10px;">
+          <span>${clg.checked ? `Auswertung: <strong>${hits}/${clg.it.length} richtig</strong>.` : "Ordne alle Persönlichkeitsstörungen den 3 Clustern zu und klicke am Schluss auf <strong>Sortierung prüfen</strong>."}</span>
+          <span style="flex-shrink:0;display:inline-flex;align-items:center;gap:8px;font-weight:700;">
+            <span>Zugeordnet: ${placedCnt}/${clg.it.length}</span>
+            ${!clg.checked ? `<button type="button" id="cl-check-top" data-zhaw-role="check" ${!allPlaced ? "disabled" : ""} class="btn btn-sm btn-p" style="${!allPlaced ? "opacity:0.45;cursor:not-allowed;" : ""}">✓ Sortierung prüfen</button>` : ""}
+          </span>
+        </div>
+        <div class="row sort-pool" data-zhaw-sort-pool="1" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;">${!rem.length ? duelBannerHtml : rem.map(x=>`<div draggable="true" data-cc="${x.id}" class="dcard ${clg.sel===x.id?"sel":""}">${x.t}</div>`).join("")}</div>
+        <div class="g3" data-zhaw-sort-grid="1">${cols.map(col=>`<div data-cz="${col.k}" class="dzone" style="background:${col.bg};border-color:${col.bd};">
+          <div data-zhaw-bucket-head="1" class="bld tx-xs" style="color:${col.c};flex-shrink:0;">${col.t}</div>
+          <div data-zhaw-bucket-items="1" style="display:flex;flex-direction:column;gap:5px;margin-top:6px;">
+            ${clg.it.filter(x=>x.assignedCat===col.k).map(h=>{
+              if (!clg.checked) {
+                return `<div draggable="true" data-placed-cc="${h.id}" title="Klicken zum Zurücklegen oder in anderen Cluster ziehen" style="cursor:pointer;background:#FFF;border:1px solid var(--bd);padding:6px 9px;border-radius:8px;" class="tx-xs bld">${h.t}</div>`;
+              }
+              const isOk = h.assignedCat === h.c;
+              return isOk
+                ? `<div data-zhaw-sort-card="1" data-sort-key="${h.id}" class="ok tx-xs bld" style="background:#ECFDF5;border:1.5px solid #34D399;color:#065F46;padding:6px 9px;border-radius:8px;">✓ ${h.t}</div>`
+                : `<div data-zhaw-sort-card="1" data-sort-key="${h.id}" class="bad tx-xs bld" style="background:#FEF2F2;border:1.5px solid #F87171;color:#991B1B;padding:6px 9px;border-radius:8px;">✗ ${h.t}<span class="zhaw-sort-fix-hint" style="display:block;font-size:10px;font-weight:600;color:#B91C1C;margin-top:2px;">→ Cluster ${h.c}</span></div>`;
+            }).join("")}
+          </div>
+        </div>`).join("")}</div></div>`;
+      restoreWinScroll(prevY);
+      document.getElementById("clr").onclick=()=>{ initCl(); rCluster(); };
+      const clNext = document.getElementById("cl-next");
+      if (clNext) clNext.onclick=()=>{ initCl(); rCluster(); };
+
+      const doDuelClCheck = () => {
+        if (clg.checked || clg.it.some(x => x.assignedCat == null)) return;
+        clg.checked = true;
+        clg.sel = null;
+        let okCnt = 0;
+        clg.it.forEach(x => {
+          x.ok = true;
+          if (x.assignedCat === x.c) okCnt++;
+          else x.missed = true;
+        });
+        const total = clg.it.length;
+        const xp = okCnt * 6 + (okCnt === total && total > 0 ? 15 : 0);
+        if (xp > 0 && window.psychdleAwardXp) {
+          window.psychdleAwardXp(xp, `Cluster-Sortierer (${okCnt}/${total})`, { correctDelta: okCnt });
+        } else {
+          suppressFallbackXp();
+        }
+        rCluster();
+      };
+      const chkCl = document.getElementById("cl-check-btn");
+      if (chkCl) chkCl.onclick = doDuelClCheck;
+      const chkClTop = document.getElementById("cl-check-top");
+      if (chkClTop) chkClTop.onclick = doDuelClCheck;
+
+      if (!clg.checked) {
+        b.querySelectorAll("[data-cc]").forEach(el=>{
+          el.onclick=()=>{ clg.sel=clg.sel===el.dataset.cc?null:el.dataset.cc; rCluster(); };
+          el.ondragstart=e=>{ e.dataTransfer.setData("text/plain",el.dataset.cc); clg.sel=el.dataset.cc; };
+        });
+        b.querySelectorAll("[data-placed-cc]").forEach(el=>{
+          const id = el.dataset.placedCc;
+          el.onclick=e=>{ e.stopPropagation(); const it=clg.it.find(x=>x.id===id); if(it){ it.assignedCat=null; clg.sel=null; rCluster(); } };
+          el.ondragstart=e=>{ e.dataTransfer.setData("text/plain",id); clg.sel=id; };
+        });
+        b.querySelectorAll("[data-cz]").forEach(z=>{
+          const cat = z.dataset.cz;
+          z.ondragover=e=>{ e.preventDefault(); if (!z.classList.contains("over")) z.classList.add("over"); };
+          z.ondragleave=()=>z.classList.remove("over");
+          z.ondrop=e=>{
+            e.preventDefault(); z.classList.remove("over");
+            const id = e.dataTransfer.getData("text/plain");
+            const it = clg.it.find(x=>x.id===id);
+            if (it) { it.assignedCat=cat; clg.sel=null; rCluster(); }
+          };
+          z.onclick=()=>{
+            if (clg.sel) {
+              const it = clg.it.find(x=>x.id===clg.sel);
+              if (it) { it.assignedCat=cat; clg.sel=null; rCluster(); }
+            }
+          };
+        });
+      }
+      return;
+    }
+
+    const rem=clg.it.filter(x=>!x.ok);
     const mBar = gt ? gt.renderBar({ gameId: "cluster", allIds, allLabel: "Alle 10 Störungen" }) : "";
     if (isErrMode && clg.it.length === 0) {
       b.innerHTML = mBar + gt.renderErrDoneBanner({ gameId: "cluster", allIds });
       return;
     }
-    const cols=[{k:"A",t:"Cluster A: sonderbar/exzentrisch (3)",bg:"#EEF2FF",bd:"#C7D2FE",c:"#4F46E5"},{k:"B",t:"Cluster B: dramatisch/emotional (4)",bg:"#FDF2F8",bd:"#FBCFE8",c:"#DB2777"},{k:"C",t:"Cluster C: ängstlich/vermeidend (3)",bg:"#ECFDF5",bd:"#A7F3D0",c:"#059669"}];
     b.innerHTML = mBar + `<div class="card">
       <div class="bet mb2"><strong class="tx-sm">Cluster-Sortierer · Persönlichkeitsstörungen (${clg.it.length} Störungen)</strong><button id="clr" class="btn btn-sm">↻ Neue Runde</button></div>
       <div class="zhaw-sort-status tx-xs" style="${clg.fb?"background:var(--erb);color:var(--er);border:1px solid #FECACA;font-weight:700;":"background:#F8FAFC;color:#475569;border:1px solid #E2E8F0;"}padding:6px 10px;border-radius:10px;">
@@ -3044,7 +3146,7 @@
       </div>
       <div class="row sort-pool" data-zhaw-sort-pool="1" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;">${!rem.length?(isErrMode && gt ? gt.renderErrDoneBanner({ gameId: "cluster", allIds }) : `<div class="tx-sm bld" style="background:var(--okb);color:var(--ok);padding:10px 14px;border-radius:10px;width:100%;">🎉 Alle ${clg.it.length} Persönlichkeitsstörungen korrekt zugeordnet (${clg.mis} Fehler)!</div>`):rem.map(x=>`<div draggable="true" data-cc="${x.id}" class="dcard ${clg.sel===x.id?"sel":""}">${x.t}</div>`).join("")}</div>
       <div class="g3" data-zhaw-sort-grid="1">${cols.map(col=>`<div data-cz="${col.k}" class="dzone" style="background:${col.bg};border-color:${col.bd};">
-        <div class="bld tx-xs" style="color:${col.c};flex-shrink:0;">${col.t}</div>
+        <div data-zhaw-bucket-head="1" class="bld tx-xs" style="color:${col.c};flex-shrink:0;">${col.t}</div>
         <div data-zhaw-bucket-items="1" style="display:flex;flex-direction:column;gap:5px;margin-top:6px;">
           ${clg.it.filter(x=>x.ok&&x.c===col.k).map(h=>`<div style="background:#FFF;border:1px solid var(--bd);padding:6px 9px;border-radius:8px;" class="tx-xs bld">✓ ${h.t}</div>`).join("")}
         </div>
@@ -3052,7 +3154,7 @@
     restoreWinScroll(prevY);
     document.getElementById("clr").onclick=()=>{ initCl(); rCluster(); };
     b.querySelectorAll("[data-cc]").forEach(el=>{ el.onclick=()=>{ clg.sel=clg.sel===el.dataset.cc?null:el.dataset.cc; rCluster(); }; el.ondragstart=e=>{ e.dataTransfer.setData("text/plain",el.dataset.cc); clg.sel=el.dataset.cc; }; });
-    b.querySelectorAll("[data-cz]").forEach(z=>{ z.ondragover=e=>{ e.preventDefault(); z.classList.add("over"); }; z.ondragleave=()=>z.classList.remove("over"); z.ondrop=e=>{ e.preventDefault(); z.classList.remove("over"); putCl(e.dataTransfer.getData("text/plain"),z.dataset.cz); }; z.onclick=()=>{ if (clg.sel) putCl(clg.sel,z.dataset.cz); }; });
+    b.querySelectorAll("[data-cz]").forEach(z=>{ z.ondragover=e=>{ e.preventDefault(); if (!z.classList.contains("over")) z.classList.add("over"); }; z.ondragleave=()=>z.classList.remove("over"); z.ondrop=e=>{ e.preventDefault(); z.classList.remove("over"); putCl(e.dataTransfer.getData("text/plain"),z.dataset.cz); }; z.onclick=()=>{ if (clg.sel) putCl(clg.sel,z.dataset.cz); }; });
   }
   function putCl(id, cat) {
     const it=clg.it.find(x=>x.id===id&&!x.ok); if (!it) return;

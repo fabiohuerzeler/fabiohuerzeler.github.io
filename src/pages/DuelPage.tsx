@@ -39,6 +39,7 @@ import {
   isPlayerReadyForNext,
   joinDuelSession,
   markPlayerReadyForNext,
+  parseDuelSyncLog,
   submitDuelAnswer,
   subscribeDuelPlayers,
   subscribeDuelRoom,
@@ -51,6 +52,7 @@ import {
   type DuelPlayer,
   type DuelRoom,
   type DuelSubmission,
+  type DuelSyncEvent,
   type DuelVerdict,
 } from '../services/duelService';
 import type { ModuleId } from '../types/platform';
@@ -188,7 +190,9 @@ export function DuelPage() {
         setJoinState('joined');
         lastAppliedGameRef.current = res.room.gameIndex;
         lastAppliedRoundRef.current = res.room.currentRound;
-        lastAppliedSyncSeqRef.current = res.room.syncSeq;
+        const initGameEvents = parseDuelSyncLog(res.room.syncLog, res.room.gameIndex);
+        lastAppliedSyncSeqRef.current =
+          initGameEvents.length > 0 ? initGameEvents[0].seq - 1 : res.room.syncSeq;
       })
       .catch((err) => {
         if (cancelled) return;
@@ -357,7 +361,9 @@ export function DuelPage() {
       flushAllQueuedXp();
       lastAppliedGameRef.current = room.gameIndex;
       lastAppliedRoundRef.current = room.currentRound;
-      lastAppliedSyncSeqRef.current = room.syncSeq;
+      const gameEvents = parseDuelSyncLog(room.syncLog, room.gameIndex);
+      lastAppliedSyncSeqRef.current =
+        gameEvents.length > 0 ? gameEvents[0].seq - 1 : room.syncSeq;
       setManualRevealKey('');
       setSubmittingNext(false);
       setIframeBooted(false);
@@ -372,6 +378,7 @@ export function DuelPage() {
     room?.gameIndex,
     room?.currentRound,
     room?.syncSeq,
+    room?.syncLog,
     room?.gameTitle,
     room,
     flushAllQueuedXp,
@@ -499,45 +506,76 @@ export function DuelPage() {
     }
   }, [room, myUid, activePlayers.length, readyPlayersCount, roundKey]);
 
-  // Sync shuffle / skip / prev actions AND round advances cleanly (mutually exclusive)
+  // Sync shuffle / skip / prev / dropdown-select / psort actions AND round advances cleanly (lossless replay)
   useEffect(() => {
-    if (!room) return;
+    if (!room || !iframeBooted) return;
     if (room.gameIndex !== lastAppliedGameRef.current) return;
 
-    // Priority 1: Synchronized shuffle / skip / prev triggered by any player
-    if (room.syncSeq > lastAppliedSyncSeqRef.current && room.syncAction) {
+    // Priority 1: Synchronized navigation / filter / shuffle events (replays ALL missed seq entries in exact order)
+    if (room.syncSeq > lastAppliedSyncSeqRef.current) {
+      const logEvents = parseDuelSyncLog(room.syncLog, room.gameIndex).filter(
+        (ev) => ev.seq > lastAppliedSyncSeqRef.current,
+      );
+      let missedEvents: DuelSyncEvent[] = logEvents;
+      if (missedEvents.length === 0 && room.syncAction) {
+        missedEvents = [
+          {
+            gameIndex: room.gameIndex,
+            seq: room.syncSeq,
+            action: room.syncAction,
+            seed: room.syncSeed,
+            target: room.syncTarget || '',
+          },
+        ];
+      }
+
       lastAppliedSyncSeqRef.current = room.syncSeq;
       lastAppliedRoundRef.current = room.currentRound;
-      setSubmittingNext(false);
-      setManualRevealKey('');
-      flushAllQueuedXp();
-      try {
-        iframeRef.current?.contentWindow?.postMessage(
-          {
-            type: 'PSYCHDLE_DUEL_SYNC_ACTION',
-            moduleId: room.moduleId,
-            action: room.syncAction,
-            syncSeed: room.syncSeed,
-            roundIndex: room.currentRound,
-          },
-          window.location.origin,
-        );
-      } catch {
-        // Ignore timing errors
+
+      if (missedEvents.length > 0) {
+        const lastEv = missedEvents[missedEvents.length - 1];
+        setSubmittingNext(false);
+        setManualRevealKey('');
+        flushAllQueuedXp();
+        try {
+          iframeRef.current?.contentWindow?.postMessage(
+            {
+              type: 'PSYCHDLE_DUEL_SYNC_ACTION',
+              moduleId: room.moduleId,
+              events: missedEvents.map((ev) => ({
+                seq: ev.seq,
+                action: ev.action,
+                syncSeed: ev.seed,
+                target: ev.target,
+              })),
+              action: lastEv.action,
+              syncSeed: lastEv.seed,
+              target: lastEv.target,
+              roundIndex: room.currentRound,
+            },
+            window.location.origin,
+          );
+        } catch {
+          // Ignore timing errors
+        }
+        if (room.syncActorName && room.syncActorName !== profile.displayName) {
+          const actionLabel =
+            lastEv.action === 'shuffle'
+              ? 'hat die Reihenfolge gemischt.'
+              : lastEv.action === 'skip'
+                ? missedEvents.length > 1
+                  ? `hat ${missedEvents.length} Fragen übersprungen.`
+                  : 'hat die Frage übersprungen.'
+                : lastEv.action === 'prev'
+                  ? 'ist eine Frage zurückgegangen.'
+                  : 'hat die Auswahl angepasst.';
+          pushToast({
+            title: `${room.syncActorName} ${actionLabel}`,
+            tone: 'info',
+          });
+        }
+        return;
       }
-      if (room.syncActorName && room.syncActorName !== profile.displayName) {
-        const actionLabel =
-          room.syncAction === 'shuffle'
-            ? 'hat die Reihenfolge gemischt.'
-            : room.syncAction === 'skip'
-              ? 'hat die Frage übersprungen.'
-              : 'ist eine Frage zurückgegangen.';
-        pushToast({
-          title: `${room.syncActorName} ${actionLabel}`,
-          tone: 'info',
-        });
-      }
-      return;
     }
 
     // Priority 2: Standard round advance after reveal
@@ -559,9 +597,12 @@ export function DuelPage() {
       }
     }
   }, [
+    iframeBooted,
     room?.syncSeq,
     room?.syncAction,
     room?.syncSeed,
+    room?.syncTarget,
+    room?.syncLog,
     room?.syncActorName,
     room?.currentRound,
     room?.gameIndex,
@@ -783,11 +824,16 @@ export function DuelPage() {
         data.type === 'PSYCHDLE_DUEL_ACTION' &&
         data.moduleId === curRoom.moduleId &&
         curRoom.status !== 'finished' &&
-        (data.action === 'shuffle' || data.action === 'skip' || data.action === 'prev')
+        (data.action === 'shuffle' ||
+          data.action === 'skip' ||
+          data.action === 'prev' ||
+          data.action === 'select' ||
+          data.action === 'psort')
       ) {
         void triggerDuelSyncAction({
           room: curRoom,
           action: data.action,
+          target: typeof data.target === 'string' ? data.target : '',
           actorName: profile.displayName,
         }).catch((err) => {
           console.error('Failed to sync duel action:', err);
@@ -874,7 +920,7 @@ export function DuelPage() {
     qs.set('duelSeed', String(room.seed));
     qs.set('duelRoom', room.id);
     qs.set('duelGame', String(room.gameIndex));
-    qs.set('v', '113');
+    qs.set('v', '114');
     return `${mod.iframeSrc}?${qs.toString()}`;
   }, [
     room?.id,

@@ -24,7 +24,15 @@ import type { ModuleId } from '../types/platform';
 export type DuelStatus = 'waiting' | 'active' | 'finished';
 export type DuelVerdict = 'correct' | 'partial' | 'wrong';
 export type DuelAnswerKind = 'mc' | 'freetext' | 'connect' | 'other';
-export type DuelSyncAction = '' | 'shuffle' | 'skip' | 'prev';
+export type DuelSyncAction = '' | 'shuffle' | 'skip' | 'prev' | 'select' | 'psort';
+
+export interface DuelSyncEvent {
+  gameIndex: number;
+  seq: number;
+  action: Exclude<DuelSyncAction, ''>;
+  seed: number;
+  target: string;
+}
 
 export interface CompletedDuelGamePlayerScore {
   name: string;
@@ -59,6 +67,8 @@ export interface DuelRoom {
   syncSeq: number;
   syncAction: DuelSyncAction;
   syncSeed: number;
+  syncTarget: string;
+  syncLog: string[];
   syncActorName: string;
   completedGames: CompletedDuelGame[];
   createdAt?: Timestamp | null;
@@ -256,9 +266,17 @@ function parseDuelRoom(id: string, data: Record<string, unknown>): DuelRoom {
   }
 
   const syncAction: DuelSyncAction =
-    data.syncAction === 'shuffle' || data.syncAction === 'skip' || data.syncAction === 'prev'
+    data.syncAction === 'shuffle' ||
+    data.syncAction === 'skip' ||
+    data.syncAction === 'prev' ||
+    data.syncAction === 'select' ||
+    data.syncAction === 'psort'
       ? data.syncAction
       : '';
+
+  const syncLog: string[] = Array.isArray(data.syncLog)
+    ? data.syncLog.filter((item): item is string => typeof item === 'string').slice(-40)
+    : [];
 
   return {
     id: typeof data.id === 'string' ? data.id : id,
@@ -278,11 +296,46 @@ function parseDuelRoom(id: string, data: Record<string, unknown>): DuelRoom {
     syncSeq: typeof data.syncSeq === 'number' ? Math.max(0, Math.trunc(data.syncSeq)) : 0,
     syncAction,
     syncSeed: typeof data.syncSeed === 'number' ? Math.max(0, Math.trunc(data.syncSeed)) : 0,
+    syncTarget: typeof data.syncTarget === 'string' ? data.syncTarget.slice(0, 140) : '',
+    syncLog,
     syncActorName: typeof data.syncActorName === 'string' ? data.syncActorName : '',
     completedGames: parseCompletedGames(data.completedGames),
     createdAt: (data.createdAt as Timestamp | null | undefined) ?? null,
     updatedAt: (data.updatedAt as Timestamp | null | undefined) ?? null,
   };
+}
+
+export function parseDuelSyncLog(syncLog: string[], targetGameIndex: number): DuelSyncEvent[] {
+  const events: DuelSyncEvent[] = [];
+  for (const raw of syncLog) {
+    if (typeof raw !== 'string') continue;
+    const p1 = raw.indexOf('|');
+    if (p1 < 0) continue;
+    const p2 = raw.indexOf('|', p1 + 1);
+    if (p2 < 0) continue;
+    const p3 = raw.indexOf('|', p2 + 1);
+    if (p3 < 0) continue;
+    const p4 = raw.indexOf('|', p3 + 1);
+    if (p4 < 0) continue;
+    const gIdx = parseInt(raw.slice(0, p1), 10);
+    const seq = parseInt(raw.slice(p1 + 1, p2), 10);
+    const act = raw.slice(p2 + 1, p3);
+    const seed = parseInt(raw.slice(p3 + 1, p4), 10) || 0;
+    const target = raw.slice(p4 + 1);
+    if (gIdx !== targetGameIndex || !Number.isInteger(seq) || seq <= 0) continue;
+    if (
+      act !== 'shuffle' &&
+      act !== 'skip' &&
+      act !== 'prev' &&
+      act !== 'select' &&
+      act !== 'psort'
+    ) {
+      continue;
+    }
+    events.push({ gameIndex: gIdx, seq, action: act, seed, target });
+  }
+  events.sort((a, b) => a.seq - b.seq);
+  return events;
 }
 
 function parseDuelPlayer(uid: string, data: Record<string, unknown>): DuelPlayer {
@@ -460,6 +513,8 @@ export async function createDuelSession(
     syncSeq: 0,
     syncAction: '',
     syncSeed: seed,
+    syncTarget: '',
+    syncLog: [],
     syncActorName: '',
     completedGames: [],
     createdAt: serverTimestamp(),
@@ -877,26 +932,75 @@ export async function advanceDuelRound(roomId: string, currentRound: number): Pr
   }
 }
 
+const duelSyncActionQueueByRoom = new Map<string, Promise<void>>();
+
 export async function triggerDuelSyncAction(params: {
   room: DuelRoom;
-  action: 'shuffle' | 'skip' | 'prev';
+  action: Exclude<DuelSyncAction, ''>;
+  target?: string;
   actorName: string;
 }): Promise<void> {
   const { room, action, actorName } = params;
-  if (room.status === 'finished' || room.currentRound >= 500 || room.syncSeq >= 2000) return;
+  const safeTarget = String(params.target || '')
+    .replace(/[\r\n|]/g, '')
+    .trim()
+    .slice(0, 140);
+  const safeActor = sanitizeDuelDisplayName(actorName);
   const roomRef = doc(db, 'duels', room.id);
-  try {
-    await updateDoc(roomRef, {
-      syncSeq: room.syncSeq + 1,
-      syncAction: action,
-      syncSeed: generateDuelSeed(),
-      syncActorName: sanitizeDuelDisplayName(actorName),
-      currentRound: room.currentRound + 1,
-      updatedAt: serverTimestamp(),
+
+  const prevChain = duelSyncActionQueueByRoom.get(room.id) ?? Promise.resolve();
+  const nextChain = prevChain
+    .catch(() => {
+      // Keep queue moving even if a previous write failed
+    })
+    .then(async () => {
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(roomRef);
+          if (!snap.exists()) return;
+          const live = snap.data() as Record<string, unknown>;
+          if (live.status === 'finished') return;
+          const liveGameIdx =
+            typeof live.gameIndex === 'number' ? Math.max(0, Math.trunc(live.gameIndex)) : 0;
+          const liveRound =
+            typeof live.currentRound === 'number' ? Math.max(0, Math.trunc(live.currentRound)) : 0;
+          const liveSeq =
+            typeof live.syncSeq === 'number' ? Math.max(0, Math.trunc(live.syncSeq)) : 0;
+          if (liveRound >= 500 || liveSeq >= 2000) return;
+
+          const nextSeq = liveSeq + 1;
+          const nextRound = liveRound + 1;
+          const nextSeed = generateDuelSeed();
+          const entry = `${liveGameIdx}|${nextSeq}|${action}|${nextSeed}|${safeTarget}`.slice(
+            0,
+            200,
+          );
+          const prevLog = Array.isArray(live.syncLog)
+            ? live.syncLog.filter(
+                (item): item is string =>
+                  typeof item === 'string' && item.startsWith(`${liveGameIdx}|`),
+              )
+            : [];
+          const nextLog = [...prevLog, entry].slice(-40);
+
+          tx.update(roomRef, {
+            syncSeq: nextSeq,
+            syncAction: action,
+            syncSeed: nextSeed,
+            syncTarget: safeTarget,
+            syncLog: nextLog,
+            syncActorName: safeActor,
+            currentRound: nextRound,
+            updatedAt: serverTimestamp(),
+          });
+        });
+      } catch (error) {
+        handleFirestoreError(error, OperationType.UPDATE, `duels/${room.id}`);
+      }
     });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, `duels/${room.id}`);
-  }
+
+  duelSyncActionQueueByRoom.set(room.id, nextChain);
+  return nextChain;
 }
 
 export async function switchDuelGame(params: {
@@ -932,6 +1036,9 @@ export async function switchDuelGame(params: {
       gameTitle: safeTitle,
       seed: generateDuelSeed(),
       currentRound: 0,
+      syncAction: '',
+      syncTarget: '',
+      syncLog: [],
       completedGames: nextCompletedGames,
       playerNames: buildMergedPlayerNames(room, players),
       updatedAt: serverTimestamp(),

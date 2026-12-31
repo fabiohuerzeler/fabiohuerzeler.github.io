@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=45" data-module="amdpdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=46" data-module="amdpdle"></script>
   <script src="/modules/zhaw-case-fit.js?v=1"></script>
   <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=13" />
   <script src="/modules/kp1-lernziele/catalog.js?v=1"></script>
@@ -3600,8 +3600,9 @@
       S.sort.round = (S.sort.round || 1) + 1;
     }
     sortG = {
-      cards: picked.map(s => ({ sym: s, placed: false, missed: false })),
+      cards: picked.map(s => ({ sym: s, placed: false, missed: false, assignedDom: null })),
       selCard: null,
+      checked: false,
       mistakes: 0,
       score: S.sort.score || 0,
       streak: S.sort.streak || 0,
@@ -3798,13 +3799,156 @@
     ensureSortState();
     const prevY = window.scrollY || document.documentElement.scrollTop || 0;
     const body = document.getElementById("t2-body");
-    const rem = sortG.cards.filter(c => !c.placed);
+    const isDuel = document.documentElement.classList.contains("zhaw-duel-mode");
     const totalSyms = SYMPTOMS.length;
     const correctCnt = S.sort.correctIds.length;
     const wrongCnt = S.sort.wrongIds.length;
     const openCnt = Math.max(0, totalSyms - correctCnt);
     const isErrMode = S.sort.mode === "errors";
     const pctMastered = Math.round((correctCnt / totalSyms) * 100);
+
+    if (isDuel) {
+      const rem = sortG.cards.filter(c => c.assignedDom == null);
+      const placedCnt = sortG.cards.length - rem.length;
+      const allPlaced = rem.length === 0 && sortG.cards.length > 0;
+      const hits = sortG.checked ? sortG.cards.filter(c => c.assignedDom === c.sym.domain).length : 0;
+      const duelBannerHtml = sortG.checked
+        ? `<div class="w-full p-2.5 sm:p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${hits === sortG.cards.length ? "fb-ok bg-emerald-50 border-emerald-200 text-emerald-900" : hits >= Math.ceil(sortG.cards.length / 2) ? "fb-warn bg-amber-50 border-amber-200 text-amber-950" : "fb-bad bg-rose-50 border-rose-200 text-rose-900"}">
+            <div class="text-xs sm:text-sm font-extrabold">${hits === sortG.cards.length ? "🎉" : "📊"} ${hits}/${sortG.cards.length} richtig einsortiert</div>
+            <button type="button" id="s-again" data-zhaw-role="next" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">Nächste Runde →</button>
+          </div>`
+        : `<div class="w-full p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-indigo-950">Alle ${sortG.cards.length} Karten sind zugeordnet. Klicke auf eine Karte im Bereich zum Zurücklegen – oder prüfe jetzt deine Sortierung.</span>
+            <button type="button" id="sort-check-btn" data-zhaw-role="check" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">✓ Sortierung prüfen</button>
+          </div>`;
+
+      body.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+          ${window.zhawTaskNav({ prevId: "sort-prev", skipId: "sort-skip", shuffleId: "sort-shuf", canPrev: sortIdx > 0, canSkip: true, canShuffle: sortG.cards.length > 1, label: `Runde ${S.sort.round}` })}
+
+          <div class="zhaw-sort-status px-3 py-1.5 rounded-xl border text-xs bg-slate-50/70 border-slate-200/80 text-slate-600">
+            <span class="min-w-0 leading-snug">${sortG.checked
+              ? `Auswertung: <strong>${hits}/${sortG.cards.length} richtig</strong>.`
+              : `Ordne alle <strong>${sortG.cards.length} Karten</strong> per Drag &amp; Drop oder Klick den Bereichen zu und klicke am Schluss auf <strong>Sortierung prüfen</strong>.`
+            }</span>
+            <span class="shrink-0 flex items-center gap-2">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">Zugeordnet: ${placedCnt}/${sortG.cards.length}</span>
+              ${!sortG.checked ? `<button type="button" id="sort-check-top" data-zhaw-role="check" ${!allPlaced ? "disabled" : ""} class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed">✓ Sortierung prüfen</button>` : ""}
+            </span>
+          </div>
+
+          <div data-zhaw-sort-pool="1" class="flex flex-wrap gap-2 p-2 rounded-xl bg-slate-50/70 border border-slate-200/80">
+            ${rem.length === 0
+              ? duelBannerHtml
+              : rem.map(c => `<div draggable="true" data-sc="${c.sym.id}" class="cursor-grab select-none px-3 py-1.5 rounded-xl border-2 text-xs font-bold transition ${sortG.selCard === c.sym.id ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-white text-slate-800 border-slate-200 hover:border-indigo-400"}">${c.sym.name} <span class="opacity-70 text-[10px]">(${c.sym.source})</span></div>`).join("")
+            }
+          </div>
+          <div data-zhaw-sort-grid="1" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+            ${DOMAINS.map(d => {
+              const here = sortG.cards.filter(c => c.assignedDom === d.id);
+              return `
+                <div data-sz="${d.id}" class="rounded-xl border-2 p-2.5 flex flex-col gap-1 cursor-pointer transition" style="background:${d.bg};border-color:${d.border};">
+                  <div class="shrink-0 flex justify-between items-center text-[10px] font-extrabold" style="color:${d.color};">
+                    <span>Bereich ${d.id}${here.length > 0 ? ` · ${here.length}` : ""}</span>
+                    <span>${d.range}</span>
+                  </div>
+                  <div data-zhaw-bucket-head="1" class="shrink-0 text-xs font-extrabold text-slate-900 leading-tight">${d.short}</div>
+                  <div data-zhaw-bucket-items="1" class="space-y-1 mt-1">
+                    ${here.map(h => {
+                      if (!sortG.checked) {
+                        return `<div draggable="true" data-placed-sc="${h.sym.id}" title="Klicken zum Zurücklegen oder in anderen Bereich ziehen" class="cursor-pointer px-2 py-1 rounded bg-white border border-slate-300 hover:border-indigo-400 text-[11px] font-bold text-slate-800 leading-snug">${h.sym.id}. ${h.sym.name}</div>`;
+                      }
+                      const isOk = h.assignedDom === h.sym.domain;
+                      const corDom = DOMAINS.find(x => x.id === h.sym.domain);
+                      return isOk
+                        ? `<div data-zhaw-sort-card="1" data-sort-key="${h.sym.id}" class="ok px-2 py-1 rounded bg-emerald-50 border border-emerald-400 text-[11px] font-bold text-emerald-900 leading-snug">✓ ${h.sym.id}. ${h.sym.name}</div>`
+                        : `<div data-zhaw-sort-card="1" data-sort-key="${h.sym.id}" class="bad px-2 py-1 rounded bg-rose-50 border border-rose-400 text-[11px] font-bold text-rose-900 leading-snug">✗ ${h.sym.id}. ${h.sym.name}<span class="zhaw-sort-fix-hint block text-[10px] font-semibold text-rose-700 mt-0.5">→ Bereich ${h.sym.domain}${corDom ? ` (${corDom.short})` : ""}</span></div>`;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+      restoreWinScroll(prevY);
+
+      const sp = document.getElementById("sort-prev");
+      if (sp) sp.onclick = () => { if (sortIdx > 0) { sortIdx--; sortG = sortHist[sortIdx]; syncSortToState(); renderSort(); } };
+      const ss = document.getElementById("sort-skip");
+      if (ss) ss.onclick = () => { if (sortIdx < sortHist.length - 1) { sortIdx++; sortG = sortHist[sortIdx]; syncSortToState(); } else { initSort("all"); } renderSort(); };
+      const ssh = document.getElementById("sort-shuf");
+      if (ssh) ssh.onclick = () => { initSort("all"); renderSort(); };
+      const ag = document.getElementById("s-again");
+      if (ag) ag.onclick = () => { initSort("all"); renderSort(); };
+
+      const doDuelSortCheck = () => {
+        if (sortG.checked || sortG.cards.some(c => c.assignedDom == null)) return;
+        sortG.checked = true;
+        sortG.selCard = null;
+        let okCnt = 0;
+        sortG.cards.forEach(c => {
+          c.placed = true;
+          if (c.assignedDom === c.sym.domain) {
+            okCnt++;
+            if (!S.sort.correctIds.includes(c.sym.id)) S.sort.correctIds.push(c.sym.id);
+          } else {
+            c.missed = true;
+          }
+        });
+        const total = sortG.cards.length;
+        const xp = okCnt * 6 + (okCnt === total && total > 0 ? 15 : 0);
+        if (xp > 0 && window.psychdleAwardXp) {
+          window.psychdleAwardXp(xp, `Bereichs-Sortierer (${okCnt}/${total})`, { correctDelta: okCnt });
+        } else {
+          suppressFallbackXp();
+        }
+        syncSortToState();
+        renderSort();
+      };
+      const chkBtn = document.getElementById("sort-check-btn");
+      if (chkBtn) chkBtn.onclick = doDuelSortCheck;
+      const chkTop = document.getElementById("sort-check-top");
+      if (chkTop) chkTop.onclick = doDuelSortCheck;
+
+      if (!sortG.checked) {
+        body.querySelectorAll("[data-sc]").forEach(el => {
+          const id = Number(el.dataset.sc);
+          el.onclick = () => { sortG.selCard = sortG.selCard === id ? null : id; renderSort(); };
+          el.ondragstart = e => { e.dataTransfer.setData("text/plain", String(id)); sortG.selCard = id; };
+        });
+        body.querySelectorAll("[data-placed-sc]").forEach(el => {
+          const id = Number(el.dataset.placedSc);
+          el.onclick = e => {
+            e.stopPropagation();
+            const card = sortG.cards.find(x => x.sym.id === id);
+            if (card) { card.assignedDom = null; sortG.selCard = null; renderSort(); }
+          };
+          el.ondragstart = e => { e.dataTransfer.setData("text/plain", String(id)); sortG.selCard = id; };
+        });
+        body.querySelectorAll("[data-sz]").forEach(z => {
+          const dId = Number(z.dataset.sz);
+          z.ondragover = e => { e.preventDefault(); if (!z.classList.contains("drag-over")) z.classList.add("drag-over"); };
+          z.ondragleave = () => z.classList.remove("drag-over");
+          z.ondrop = e => {
+            e.preventDefault();
+            z.classList.remove("drag-over");
+            const id = Number(e.dataTransfer.getData("text/plain"));
+            const card = sortG.cards.find(x => x.sym.id === id);
+            if (card) { card.assignedDom = dId; sortG.selCard = null; renderSort(); }
+          };
+          z.onclick = () => {
+            if (sortG.selCard !== null) {
+              const card = sortG.cards.find(x => x.sym.id === sortG.selCard);
+              if (card) { card.assignedDom = dId; sortG.selCard = null; renderSort(); }
+            }
+          };
+        });
+      }
+      return;
+    }
+
+    const rem = sortG.cards.filter(c => !c.placed);
 
     let doneBannerHtml = "";
     if (rem.length === 0) {
@@ -3905,7 +4049,7 @@
                   <span>Bereich ${d.id}${here.length > 0 ? ` · ${here.length}` : ""}</span>
                   <span>${d.range}</span>
                 </div>
-                <div class="shrink-0 text-xs font-extrabold text-slate-900 leading-tight">${d.short}</div>
+                <div data-zhaw-bucket-head="1" class="shrink-0 text-xs font-extrabold text-slate-900 leading-tight">${d.short}</div>
                 <div data-zhaw-bucket-items="1" class="space-y-1 mt-1">
                   ${here.map(h => h.missed
                     ? `<div class="px-2 py-0.5 rounded bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-900 leading-snug">↺ ${h.sym.id}. ${h.sym.name}</div>`
@@ -3949,7 +4093,7 @@
     });
     body.querySelectorAll("[data-sz]").forEach(z => {
       const dId = Number(z.dataset.sz);
-      z.ondragover = e => { e.preventDefault(); z.classList.add("drag-over"); };
+      z.ondragover = e => { e.preventDefault(); if (!z.classList.contains("drag-over")) z.classList.add("drag-over"); };
       z.ondragleave = () => z.classList.remove("drag-over");
       z.ondrop = e => { e.preventDefault(); z.classList.remove("drag-over"); handleSort(Number(e.dataTransfer.getData("text/plain")), dId); };
       z.onclick = () => { if (sortG.selCard !== null) handleSort(sortG.selCard, dId); };
@@ -5560,7 +5704,7 @@
       const errSet = new Set(window.zhawGameTracker.getWrongIds("icd", allIcdIds));
       pool = ICD_ITEMS.filter(x => errSet.has(String(x.id)));
     }
-    icdG = { items: shuffle(pool).map(x => ({ ...x, placed: false, missed: false })), sel: null, mistakes: 0, fb: "" };
+    icdG = { items: shuffle(pool).map(x => ({ ...x, placed: false, missed: false, assignedCat: null })), sel: null, checked: false, mistakes: 0, fb: "" };
   }
   function ensureExam() {
     const validCats = new Set(["Alle", ...EXAM_QS.map(q => q.cat)]);
@@ -5718,12 +5862,137 @@
     }
     const isErrMode = window.zhawGameTracker && window.zhawGameTracker.getMode("icd") === "errors";
     const masteryBarHtml = window.zhawGameTracker ? window.zhawGameTracker.renderBar({ gameId: "icd", allIds: allIcdIds, allLabel: `Alle (${ICD_ITEMS.length})` }) : "";
-    const rem = icdG.items.filter(x => !x.placed);
+    const isDuel = document.documentElement.classList.contains("zhaw-duel-mode");
     const cols = [
-      { k:"gut", t:"Gut geeignet ✅ (5)", bg:"#ECFDF5", bd:"#A7F3D0", c:"#059669" },
-      { k:"bedingt", t:"Bedingt geeignet ⚠️ (2)", bg:"#FFFBEB", bd:"#FDE68A", c:"#D97706" },
-      { k:"ungeeignet", t:"Ungeeignet ❌ (2)", bg:"#FEF2F2", bd:"#FECACA", c:"#DC2626" }
+      { k:"gut", t:"Gut geeignet ✅ (5)", short:"Gut geeignet", bg:"#ECFDF5", bd:"#A7F3D0", c:"#059669" },
+      { k:"bedingt", t:"Bedingt geeignet ⚠️ (2)", short:"Bedingt geeignet", bg:"#FFFBEB", bd:"#FDE68A", c:"#D97706" },
+      { k:"ungeeignet", t:"Ungeeignet ❌ (2)", short:"Ungeeignet", bg:"#FEF2F2", bd:"#FECACA", c:"#DC2626" }
     ];
+
+    if (isDuel) {
+      const rem = icdG.items.filter(x => x.assignedCat == null);
+      const placedCnt = icdG.items.length - rem.length;
+      const allPlaced = rem.length === 0 && icdG.items.length > 0;
+      const hits = icdG.checked ? icdG.items.filter(x => x.assignedCat === x.cat).length : 0;
+      const duelBannerHtml = icdG.checked
+        ? `<div class="w-full p-2.5 sm:p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${hits === icdG.items.length ? "fb-ok bg-emerald-50 border-emerald-200 text-emerald-900" : hits >= Math.ceil(icdG.items.length / 2) ? "fb-warn bg-amber-50 border-amber-200 text-amber-950" : "fb-bad bg-rose-50 border-rose-200 text-rose-900"}">
+            <div class="text-xs sm:text-sm font-extrabold">${hits === icdG.items.length ? "🎉" : "📊"} ${hits}/${icdG.items.length} richtig eingeordnet</div>
+            <button type="button" id="icd-next" data-zhaw-role="next" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">Nächste Runde →</button>
+          </div>`
+        : `<div class="w-full p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-indigo-950">Alle ${icdG.items.length} Störungsbilder sind zugeordnet. Klicke auf eine Karte zum Zurücklegen – oder prüfe jetzt.</span>
+            <button type="button" id="icd-check-btn" data-zhaw-role="check" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">✓ Sortierung prüfen</button>
+          </div>`;
+
+      body.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-slate-900">ICD-10-Eignung des AMDP-Systems (Stieglitz et al., 2023)</h3>
+            <button id="icd-r" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold hover:bg-slate-50">↻ Neu mischen</button>
+          </div>
+          <div class="zhaw-sort-status px-3 py-1.5 rounded-xl border text-xs bg-slate-50/70 border-slate-200/80 text-slate-600">
+            <span>${icdG.checked ? `Auswertung: <strong>${hits}/${icdG.items.length} richtig</strong>.` : `Ordne alle ${icdG.items.length} Störungsbilder den 3 Spalten zu und klicke am Schluss auf <strong>Sortierung prüfen</strong>.`}</span>
+            <span class="shrink-0 flex items-center gap-2">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">Zugeordnet: ${placedCnt}/${icdG.items.length}</span>
+              ${!icdG.checked ? `<button type="button" id="icd-check-top" data-zhaw-role="check" ${!allPlaced ? "disabled" : ""} class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed">✓ Sortierung prüfen</button>` : ""}
+            </span>
+          </div>
+          <div data-zhaw-sort-pool="1" class="flex flex-wrap gap-2 p-2 rounded-xl bg-slate-50/70 border border-slate-200/80">
+            ${rem.length === 0
+              ? duelBannerHtml
+              : rem.map(x => `<div draggable="true" data-ic="${x.id}" class="cursor-grab select-none px-3.5 py-1.5 rounded-xl border-2 text-xs sm:text-sm font-bold ${icdG.sel === x.id ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-800 border-slate-200 hover:border-indigo-400"}">${x.label}</div>`).join("")
+            }
+          </div>
+          <div data-zhaw-sort-grid="1" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            ${cols.map(col => {
+              const here = icdG.items.filter(x => x.assignedCat === col.k);
+              return `<div data-iz="${col.k}" class="rounded-2xl border-2 p-3.5 flex flex-col gap-1.5 cursor-pointer transition" style="background:${col.bg};border-color:${col.bd};">
+                <div data-zhaw-bucket-head="1" class="shrink-0 text-sm font-extrabold" style="color:${col.c};">${col.t}</div>
+                <div data-zhaw-bucket-items="1" class="space-y-1.5 mt-1">
+                  ${here.map(h => {
+                    if (!icdG.checked) {
+                      return `<div draggable="true" data-placed-ic="${h.id}" title="Klicken zum Zurücklegen oder in andere Spalte ziehen" class="cursor-pointer px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-indigo-400 text-slate-800 text-xs font-bold">${h.label}</div>`;
+                    }
+                    const isOk = h.assignedCat === h.cat;
+                    const corCol = cols.find(c => c.k === h.cat);
+                    return isOk
+                      ? `<div data-zhaw-sort-card="1" data-sort-key="${h.id}" class="ok px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-400 text-emerald-900 text-xs font-bold">✓ ${h.label}</div>`
+                      : `<div data-zhaw-sort-card="1" data-sort-key="${h.id}" class="bad px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-400 text-rose-900 text-xs font-bold">✗ ${h.label}<span class="zhaw-sort-fix-hint block text-[10px] font-semibold text-rose-700 mt-0.5">→ ${corCol ? corCol.short : h.cat}</span></div>`;
+                  }).join("")}
+                </div>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+      restoreWinScroll(prevY);
+
+      document.getElementById("icd-r").onclick = () => { initIcd(); renderIcd(); };
+      const icdNext = document.getElementById("icd-next");
+      if (icdNext) icdNext.onclick = () => { initIcd(); renderIcd(); };
+
+      const doDuelIcdCheck = () => {
+        if (icdG.checked || icdG.items.some(x => x.assignedCat == null)) return;
+        icdG.checked = true;
+        icdG.sel = null;
+        let okCnt = 0;
+        icdG.items.forEach(x => {
+          x.placed = true;
+          if (x.assignedCat === x.cat) okCnt++;
+          else x.missed = true;
+        });
+        const total = icdG.items.length;
+        const xp = okCnt * 6 + (okCnt === total && total > 0 ? 15 : 0);
+        if (xp > 0 && window.psychdleAwardXp) {
+          window.psychdleAwardXp(xp, `ICD-10-Eignung (${okCnt}/${total})`, { correctDelta: okCnt });
+        } else {
+          suppressFallbackXp();
+        }
+        renderIcd();
+      };
+      const chkIcd = document.getElementById("icd-check-btn");
+      if (chkIcd) chkIcd.onclick = doDuelIcdCheck;
+      const chkIcdTop = document.getElementById("icd-check-top");
+      if (chkIcdTop) chkIcdTop.onclick = doDuelIcdCheck;
+
+      if (!icdG.checked) {
+        body.querySelectorAll("[data-ic]").forEach(el => {
+          const id = el.dataset.ic;
+          el.onclick = () => { icdG.sel = icdG.sel === id ? null : id; renderIcd(); };
+          el.ondragstart = e => { e.dataTransfer.setData("text/plain", id); icdG.sel = id; };
+        });
+        body.querySelectorAll("[data-placed-ic]").forEach(el => {
+          const id = el.dataset.placedIc;
+          el.onclick = e => {
+            e.stopPropagation();
+            const it = icdG.items.find(x => x.id === id);
+            if (it) { it.assignedCat = null; icdG.sel = null; renderIcd(); }
+          };
+          el.ondragstart = e => { e.dataTransfer.setData("text/plain", id); icdG.sel = id; };
+        });
+        body.querySelectorAll("[data-iz]").forEach(z => {
+          const cat = z.dataset.iz;
+          z.ondragover = e => { e.preventDefault(); if (!z.classList.contains("drag-over")) z.classList.add("drag-over"); };
+          z.ondragleave = () => z.classList.remove("drag-over");
+          z.ondrop = e => {
+            e.preventDefault();
+            z.classList.remove("drag-over");
+            const id = e.dataTransfer.getData("text/plain");
+            const it = icdG.items.find(x => x.id === id);
+            if (it) { it.assignedCat = cat; icdG.sel = null; renderIcd(); }
+          };
+          z.onclick = () => {
+            if (icdG.sel) {
+              const it = icdG.items.find(x => x.id === icdG.sel);
+              if (it) { it.assignedCat = cat; icdG.sel = null; renderIcd(); }
+            }
+          };
+        });
+      }
+      return;
+    }
+
+    const rem = icdG.items.filter(x => !x.placed);
     body.innerHTML = `
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
         ${masteryBarHtml}
@@ -5747,7 +6016,7 @@
           ${cols.map(col => {
             const here = icdG.items.filter(x => x.placed && x.cat === col.k);
             return `<div data-iz="${col.k}" class="rounded-2xl border-2 p-3.5 flex flex-col gap-1.5 cursor-pointer transition" style="background:${col.bg};border-color:${col.bd};">
-              <div class="shrink-0 text-sm font-extrabold" style="color:${col.c};">${col.t}</div>
+              <div data-zhaw-bucket-head="1" class="shrink-0 text-sm font-extrabold" style="color:${col.c};">${col.t}</div>
               <div data-zhaw-bucket-items="1" class="space-y-1.5 mt-1">
                 ${here.map(h => `<div class="px-3 py-1.5 rounded-xl bg-white border ${h.missed ? "border-amber-300 text-amber-900" : "border-slate-200 text-slate-800"} text-xs font-bold">${h.missed ? "↺ " : "✓ "}${h.label}</div>`).join("")}
               </div>
@@ -5765,7 +6034,7 @@
     });
     body.querySelectorAll("[data-iz]").forEach(z => {
       const cat = z.dataset.iz;
-      z.ondragover = e => { e.preventDefault(); z.classList.add("drag-over"); };
+      z.ondragover = e => { e.preventDefault(); if (!z.classList.contains("drag-over")) z.classList.add("drag-over"); };
       z.ondragleave = () => z.classList.remove("drag-over");
       z.ondrop = e => { e.preventDefault(); z.classList.remove("drag-over"); handleIcd(e.dataTransfer.getData("text/plain"), cat); };
       z.onclick = () => { if (icdG.sel) handleIcd(icdG.sel, cat); };

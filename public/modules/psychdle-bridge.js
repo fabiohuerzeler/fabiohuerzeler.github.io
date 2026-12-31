@@ -48,6 +48,53 @@
         t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
+      // Sandbox localStorage in Duel Mode so all players start from 100% identical state
+      // without personal lastQuestionId/filter/mastery drift and without polluting solo progress
+      try {
+        var _duelMemStorage = Object.create(null);
+        var _realLocalStorage = window.localStorage;
+        var _origGetItem = Storage.prototype.getItem;
+        var _origSetItem = Storage.prototype.setItem;
+        var _origRemoveItem = Storage.prototype.removeItem;
+        var _origClear = Storage.prototype.clear;
+        var _origKey = Storage.prototype.key;
+        Storage.prototype.getItem = function (k) {
+          if (this === _realLocalStorage) {
+            var ks = String(k);
+            return Object.prototype.hasOwnProperty.call(_duelMemStorage, ks) ? _duelMemStorage[ks] : null;
+          }
+          return _origGetItem.call(this, k);
+        };
+        Storage.prototype.setItem = function (k, v) {
+          if (this === _realLocalStorage) {
+            _duelMemStorage[String(k)] = String(v);
+            return;
+          }
+          return _origSetItem.call(this, k, v);
+        };
+        Storage.prototype.removeItem = function (k) {
+          if (this === _realLocalStorage) {
+            delete _duelMemStorage[String(k)];
+            return;
+          }
+          return _origRemoveItem.call(this, k);
+        };
+        Storage.prototype.clear = function () {
+          if (this === _realLocalStorage) {
+            _duelMemStorage = Object.create(null);
+            return;
+          }
+          return _origClear.call(this);
+        };
+        Storage.prototype.key = function (idx) {
+          if (this === _realLocalStorage) {
+            var keys = Object.keys(_duelMemStorage);
+            return idx >= 0 && idx < keys.length ? keys[idx] : null;
+          }
+          return _origKey.call(this, idx);
+        };
+      } catch (e) {}
+
       if (document.documentElement) {
         document.documentElement.classList.add('zhaw-duel-mode');
       }
@@ -1000,7 +1047,7 @@
 
     var themeLink = document.createElement('link');
     themeLink.rel = 'stylesheet';
-    themeLink.href = '/modules/zhaw-theme.css?v=41';
+    themeLink.href = '/modules/zhaw-theme.css?v=42';
     themeLink.onload = function () {
       themeCssLoaded = true;
     };
@@ -3012,7 +3059,34 @@
       // Observe DOM updates inside the module so dynamically rendered cards, sub-tabs & deep URLs stay synced
       if (typeof MutationObserver !== 'undefined' && document.body) {
         var rafScheduled = false;
-        var observer = new MutationObserver(function () {
+        var observer = new MutationObserver(function (mutations) {
+          // Ignore high-frequency drag/selection class toggles (e.g. .drag-over / .over / .sel)
+          // so Sortierer drag & drop never triggers layout reflows.
+          var relevant = false;
+          for (var mi = 0; mi < mutations.length; mi++) {
+            var mut = mutations[mi];
+            if (mut.type === 'childList') {
+              relevant = true;
+              break;
+            }
+            if (mut.type === 'attributes' && mut.target && mut.target.nodeType === 1) {
+              var tag = mut.target.tagName;
+              var tid = mut.target.id || '';
+              if (
+                tag === 'SECTION' ||
+                tag === 'MAIN' ||
+                tid.indexOf('sec-') === 0 ||
+                (mut.target.classList &&
+                  (mut.target.classList.contains('tab-pane') ||
+                    mut.target.classList.contains('panel') ||
+                    mut.target.classList.contains('sub-pane')))
+              ) {
+                relevant = true;
+                break;
+              }
+            }
+          }
+          if (!relevant) return;
           restoreScrollLockIfActive();
           if (rafScheduled) return;
           rafScheduled = true;
@@ -3020,7 +3094,7 @@
             rafScheduled = false;
             normalizeControls();
             syncSubTabs(false);
-            syncDeepState(false);
+            if (!isDuelMode) syncDeepState(false);
             syncViewportStage();
             restoreScrollLockIfActive();
           });
@@ -8337,6 +8411,8 @@
     var quietConnectTimer = null;
     var isMutatingDuelUi = false;
     var domSyncScheduled = false;
+    var spoilerRafScheduled = false;
+    var pendingSyncQueue = [];
 
     var capturedSummary = '';
     var capturedOptionIndex = -1;
@@ -8380,7 +8456,7 @@
       try {
         var clone = btn.cloneNode(true);
         var strip = clone.querySelectorAll(
-          '.kp1lz-opt-key, .kp1lz-opt-state, .kp1lz-opt-reason, .opt-letter, .opt-key, .zhaw-duel-pick-overlay'
+          '.kp1lz-opt-key, .kp1lz-opt-state, .kp1lz-opt-reason, .opt-letter, .opt-key, .zhaw-duel-pick-overlay, .zhaw-duel-multi-badges, .zhaw-duel-cloze-badge, .zhaw-sort-fix-hint'
         );
         for (var i = 0; i < strip.length; i++) {
           if (strip[i] && strip[i].parentNode) strip[i].parentNode.removeChild(strip[i]);
@@ -8389,6 +8465,14 @@
         if (txt) return txt;
       } catch (e) {}
       return cleanLabel(btn.textContent, 240);
+    }
+
+    function getSortCardKey(card) {
+      if (!card) return '';
+      var attrKey = card.getAttribute('data-sort-key');
+      if (attrKey) return String(attrKey).trim().slice(0, 32);
+      var raw = extractCleanOptionText(card).replace(/^[✓✗❌↺•·]\s*/, '');
+      return normalizeMatchText(raw).slice(0, 32);
     }
 
     function isConnectNodeLike(el) {
@@ -8575,13 +8659,27 @@
 
     function findVisibleEvaluatedSortCards() {
       var cards = Array.prototype.slice.call(
-        document.querySelectorAll('.sort-card, .dcard, [data-sc], [data-ic], [data-cc]')
+        document.querySelectorAll('.sort-card, .sort-item, .dcard, [data-zhaw-sort-card="1"], [data-sc], [data-ic], [data-cc]')
       ).filter(isBranchVisible);
       var evaluated = cards.filter(function (c) {
         var cls = (c.className || '').toLowerCase();
         return /\b(ok|bad|er|err|correct|wrong|is-ok|is-err|border-emerald-|border-rose-)\b/.test(cls);
       });
       return evaluated.length >= 2 ? evaluated : [];
+    }
+
+    function isSortPoolIncomplete() {
+      var grids = Array.prototype.slice.call(
+        document.querySelectorAll('[data-zhaw-sort-grid="1"], .sort-buckets')
+      ).filter(isBranchVisible);
+      if (!grids.length) return false;
+      if (findVisibleEvaluatedSortCards().length > 0) return false;
+      var unplaced = Array.prototype.slice.call(
+        document.querySelectorAll(
+          '[data-zhaw-sort-pool="1"] [data-sc], [data-zhaw-sort-pool="1"] [data-ic], [data-zhaw-sort-pool="1"] [data-cc], [data-zhaw-sort-pool="1"] .sort-card, [data-zhaw-sort-pool="1"] .sort-item, .sort-pool .sort-card, .sort-pool .sort-item, .sort-pool .dcard'
+        )
+      ).filter(isBranchVisible);
+      return unplaced.length > 0;
     }
 
     function captureMultiItemDetailFromDom() {
@@ -8694,9 +8792,9 @@
           var card = sCards[s];
           var sCls = (card.className || '').toLowerCase();
           var sOk = /\b(ok|correct|is-ok|border-emerald-)\b/.test(sCls);
-          var sKey = normalizeMatchText(extractCleanOptionText(card)).slice(0, 32);
+          var sKey = getSortCardKey(card);
           var bucketEl = card.closest('.sort-bucket, .dzone, [data-sz], [data-iz], [data-cz]');
-          var bHead = bucketEl ? bucketEl.querySelector('.sort-bucket-head, h4, h3, strong') : null;
+          var bHead = bucketEl ? bucketEl.querySelector('.sort-bucket-head, .sort-bucket-title, [data-zhaw-bucket-head="1"], h4, h3, strong') : null;
           var sPick = bHead ? cleanLabel(bHead.textContent, 26) : '';
           sItems.push({ k: sKey, o: sOk ? 1 : 0, p: sPick });
         }
@@ -8965,6 +9063,7 @@
         var blocks = document.querySelectorAll('div, section, article');
         for (var k = 0; k < blocks.length; k++) {
           var blk = blocks[k];
+          if (blk.children && blk.children.length > 10) continue;
           if (blk.getAttribute('data-zhaw-duel-spoiler') === '1') continue;
           if (blk.closest('[data-zhaw-duel-spoiler="1"], #zhaw-duel-curtain, header, nav, .zhaw-task-nav-bar')) continue;
           if (hasInteractiveProtectedDescendant(blk)) continue;
@@ -9621,7 +9720,7 @@
 
         for (var sc = 0; sc < sCards.length; sc++) {
           var card = sCards[sc];
-          var cKey = normalizeMatchText(extractCleanOptionText(card)).slice(0, 32);
+          var cKey = getSortCardKey(card);
           var sMyItem = null;
           var sRightSubs = [];
           var sWrongOther = [];
@@ -9929,9 +10028,17 @@
       if (!document.body || typeof MutationObserver === 'undefined') return;
       var observer = new MutationObserver(function () {
         if (isMutatingDuelUi) return;
+        if (!pendingSubmissionLock && !roundSubmitted && !roundRevealed) return;
         if ((pendingSubmissionLock || roundSubmitted) && !roundRevealed) {
-          tagDuelSpoilersInDom();
-          reapplyPickedHighlight();
+          if (spoilerRafScheduled) return;
+          spoilerRafScheduled = true;
+          window.requestAnimationFrame(function () {
+            spoilerRafScheduled = false;
+            if ((pendingSubmissionLock || roundSubmitted) && !roundRevealed) {
+              tagDuelSpoilersInDom();
+              reapplyPickedHighlight();
+            }
+          });
           return;
         }
         if (roundRevealed && Array.isArray(lastRevealSubmissions) && lastRevealSubmissions.length > 0) {
@@ -9951,8 +10058,6 @@
       observer.observe(document.body, {
         childList: true,
         subtree: true,
-        attributes: true,
-        attributeFilter: ['class', 'style'],
       });
     }
 
@@ -9960,6 +10065,9 @@
     var origAwardXp = window.psychdleAwardXp;
     if (typeof origAwardXp === 'function') {
       window.psychdleAwardXp = function (xp, reason, meta) {
+        if (isSortPoolIncomplete()) {
+          return origAwardXp.apply(this, arguments);
+        }
         var amt = Math.round(Number(xp) || 0);
         if (amt > 0 && !roundSubmitted && !roundRevealed) {
           capturedXp += amt;
@@ -9977,6 +10085,9 @@
     var origSuppress = window.psychdleSuppressFallbackXp;
     if (typeof origSuppress === 'function') {
       window.psychdleSuppressFallbackXp = function () {
+        if (isSortPoolIncomplete()) {
+          return origSuppress.apply(this, arguments);
+        }
         if (!roundSubmitted && !roundRevealed) {
           capturedSuppressFallback = true;
           pendingSubmissionLock = true;
@@ -9990,6 +10101,9 @@
     if (window.zhawGameTracker && typeof window.zhawGameTracker.record === 'function') {
       var origRecord = window.zhawGameTracker.record;
       window.zhawGameTracker.record = function (gameId, itemId, isCorrect) {
+        if (isSortPoolIncomplete()) {
+          return origRecord.apply(this, arguments);
+        }
         if (!roundSubmitted && !roundRevealed) {
           capturedTrackerResult = Boolean(isCorrect);
           pendingSubmissionLock = true;
@@ -10002,9 +10116,9 @@
 
     function isShuffleButtonLike(btn) {
       if (!btn || btn.tagName !== 'BUTTON') return false;
-      if (btn.id === 'kp1lz-shuffle' || btn.classList.contains('zhaw-nav-shuffle')) return true;
+      if (btn.id === 'kp1lz-shuffle' || btn.id === 'icd-r' || btn.id === 'clr' || btn.classList.contains('zhaw-nav-shuffle')) return true;
       var lower = cleanLabel(btn.textContent, 50).toLowerCase();
-      return /^(🔀\s*)?(mischen|randomisieren|zufällig mischen|neu mischen)$/i.test(lower);
+      return /^((?:🔀|↻)\s*)?(mischen|randomisieren|zufällig mischen|neu mischen)$/i.test(lower);
     }
 
     function isSkipButtonLike(btn) {
@@ -10158,8 +10272,31 @@
 
       var pctMatch = info.text.match(/(\d{1,3})\s*%\s*(?:fit|übereinstimmung|treffer|richtig|korrekt)/i);
       var fracMatch = info.text.match(/(\d+(?:[.,]\d+)?)\s*(?:\/|von)\s*(\d+(?:[.,]\d+)?)\s*(?:richtig|korrekt|punkte|pkt|treffer|paare)/i);
+      var detailRatio = null;
+      if (!pctMatch && !fracMatch && capturedDetailJson) {
+        try {
+          var parsedDet = JSON.parse(capturedDetailJson);
+          if (
+            parsedDet &&
+            Array.isArray(parsedDet.items) &&
+            parsedDet.items.length > 0 &&
+            (parsedDet.t === 'sort' || parsedDet.t === 'kprim' || parsedDet.t === 'match' || parsedDet.t === 'dcloze' || parsedDet.t === 'cloze')
+          ) {
+            var detOk = 0;
+            for (var di = 0; di < parsedDet.items.length; di++) {
+              if (parsedDet.items[di] && parsedDet.items[di].o) detOk++;
+            }
+            detailRatio = { ok: detOk, total: parsedDet.items.length };
+          }
+        } catch (e) {}
+      }
 
-      if (capturedTrackerResult !== null && !pctMatch && !fracMatch) {
+      if (detailRatio) {
+        var dr = detailRatio.total > 0 ? Math.max(0, Math.min(1, detailRatio.ok / detailRatio.total)) : 0;
+        points = Math.round(dr * 100) / 100;
+        verdict = dr >= 0.85 ? 'correct' : dr >= 0.4 ? 'partial' : 'wrong';
+        extraSummary = detailRatio.ok + '/' + detailRatio.total + ' richtig';
+      } else if (capturedTrackerResult !== null && !pctMatch && !fracMatch) {
         verdict = capturedTrackerResult ? 'correct' : 'wrong';
         points = capturedTrackerResult ? 1 : 0;
       } else if (pctMatch) {
@@ -10304,7 +10441,125 @@
       }, delayMs || 130);
     }
 
-    function executeLocalSyncAction(action) {
+    function isAnswerSelect(sel) {
+      if (!sel || sel.tagName !== 'SELECT') return false;
+      var id = sel.id || '';
+      if (
+        id === 'hd2' ||
+        id === 'hd3' ||
+        id === 'hd4' ||
+        id === 'mh0' ||
+        id === 'mh1' ||
+        id === 'mh2' ||
+        id === 'sel-era' ||
+        id === 'sel-author' ||
+        id === 'sel-illness' ||
+        id === 'sel-tech'
+      ) {
+        return true;
+      }
+      if (
+        sel.classList.contains('kp1lz-match-select') ||
+        sel.classList.contains('ex-cloze-sel') ||
+        sel.hasAttribute('data-match-row') ||
+        sel.hasAttribute('data-msel') ||
+        sel.hasAttribute('data-csel') ||
+        sel.hasAttribute('data-subst-code') ||
+        sel.hasAttribute('data-wspec')
+      ) {
+        return true;
+      }
+      if (
+        sel.closest(
+          '.kp1lz-match-row, .ex-match-row, [data-zhaw-cloze-root="1"], .ex-cloze, .slot-field'
+        )
+      ) {
+        return true;
+      }
+      return false;
+    }
+
+    function getVisibleNavSelects() {
+      var all = document.querySelectorAll('select');
+      var out = [];
+      for (var i = 0; i < all.length; i++) {
+        var s = all[i];
+        if (!isBranchVisible(s) || isAnswerSelect(s)) continue;
+        out.push(s);
+      }
+      return out;
+    }
+
+    function getVisibleCustomDropdownOpts() {
+      var bars = document.querySelectorAll('.zhaw-dd-bar');
+      for (var b = 0; b < bars.length; b++) {
+        if (isBranchVisible(bars[b])) {
+          return Array.prototype.slice.call(bars[b].querySelectorAll('.zhaw-dd-opt'));
+        }
+      }
+      return [];
+    }
+
+    function executeLocalSyncAction(action, target) {
+      var tgt = String(target || '');
+      if (action === 'select') {
+        if (tgt.indexOf('dd:') === 0) {
+          var ddIdx = parseInt(tgt.slice(3), 10);
+          var opts = getVisibleCustomDropdownOpts();
+          if (ddIdx >= 0 && ddIdx < opts.length) {
+            opts[ddIdx].click();
+            return true;
+          }
+          return false;
+        }
+        var eqIdx = tgt.indexOf('=');
+        if (eqIdx === -1) return false;
+        var keySpec = tgt.slice(0, eqIdx);
+        var val = tgt.slice(eqIdx + 1);
+        var sel = null;
+        if (keySpec.indexOf('id:') === 0) {
+          var selId = keySpec.slice(3);
+          var byId = document.getElementById(selId);
+          if (byId && byId.tagName === 'SELECT') sel = byId;
+        } else if (keySpec.indexOf('idx:') === 0) {
+          var navIdx = parseInt(keySpec.slice(4), 10);
+          var navSelects = getVisibleNavSelects();
+          if (navIdx >= 0 && navIdx < navSelects.length) sel = navSelects[navIdx];
+        }
+        if (sel) {
+          var hasOpt = false;
+          for (var o = 0; o < sel.options.length; o++) {
+            if (sel.options[o].value === val) {
+              hasOpt = true;
+              break;
+            }
+          }
+          if (hasOpt) {
+            sel.value = val;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+            return true;
+          }
+        }
+        return false;
+      }
+
+      if (action === 'psort') {
+        if (tgt === '__clear_filters__') {
+          var clrBtn = document.getElementById('kp1lz-clear-filters');
+          if (clrBtn && isBranchVisible(clrBtn)) {
+            clrBtn.click();
+            return true;
+          }
+          return false;
+        }
+        var psBtn = document.querySelector('button[data-psort="' + tgt.replace(/"/g, '') + '"]');
+        if (psBtn && isBranchVisible(psBtn)) {
+          psBtn.click();
+          return true;
+        }
+        return false;
+      }
+
       var btns = document.querySelectorAll('button');
       for (var i = 0; i < btns.length; i++) {
         var b = btns[i];
@@ -10319,6 +10574,34 @@
         }
       }
       return false;
+    }
+
+    function runQueuedSyncEvent(evt) {
+      if (!evt || !evt.action) return;
+      if (typeof window.zhawReseedDuelPrng === 'function' && evt.syncSeed) {
+        window.zhawReseedDuelPrng(evt.syncSeed);
+      }
+      resetRoundSignals();
+      allowNativeSyncAction = true;
+      isApplyingDuelSubMode = true;
+      try {
+        executeLocalSyncAction(evt.action, evt.target || '');
+      } finally {
+        allowNativeSyncAction = false;
+        isApplyingDuelSubMode = false;
+      }
+    }
+
+    function drainPendingSyncQueue() {
+      if (!pendingSyncQueue.length) return;
+      var copy = pendingSyncQueue.slice();
+      pendingSyncQueue = [];
+      for (var i = 0; i < copy.length; i++) {
+        runQueuedSyncEvent(copy[i]);
+      }
+      window.requestAnimationFrame(function () {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
     }
 
     function detectSubModeFromButton(btn) {
@@ -10346,32 +10629,6 @@
       var sortDeckMatch = oc.match(/UI\.sortDeckIdx\s*=\s*(\d+)\s*;/);
       if (sortDeckMatch) return 'deck:' + sortDeckMatch[1];
 
-      var psort = btn.getAttribute('data-psort');
-      if (psort) {
-        var fTypeEl = document.getElementById('kp1lz-f-type');
-        var curType = (fTypeEl && fTypeEl.value) ? fTypeEl.value : 'all';
-        return 'lz:' + psort + ':' + curType;
-      }
-      return '';
-    }
-
-    function detectSubModeFromSelect(sel) {
-      if (!sel || sel.tagName !== 'SELECT') return '';
-      if (sel.id === 'kp1lz-f-type') {
-        var actSortBtn = document.querySelector('button[data-psort].act');
-        var curSort = (actSortBtn && actSortBtn.getAttribute('data-psort')) || 'skript';
-        return 'lz:' + curSort + ':' + String(sel.value || 'all');
-      }
-      if (sel.id === 'sort-deck-select') {
-        return 'deck:' + String(sel.value || '');
-      }
-      var oc = sel.getAttribute('onchange') || '';
-      if (oc.indexOf('initConnect(') !== -1 || oc.indexOf('initSort(') !== -1) {
-        return 'deck:' + String(sel.value || '');
-      }
-      if (oc.indexOf('S.mcType=this.value') !== -1) {
-        return 'mctype:' + String(sel.value || 'all');
-      }
       return '';
     }
 
@@ -10550,33 +10807,51 @@
             if (duelSubModeBootDone) return;
             if (applyDuelSubModeOnce()) {
               duelSubModeBootDone = true;
+              drainPendingSyncQueue();
               window.scrollTo({ top: 0, behavior: 'instant' });
             }
           }, delay);
         })(delays[i]);
       }
+      window.setTimeout(function () {
+        if (!duelSubModeBootDone) {
+          duelSubModeBootDone = true;
+          drainPendingSyncQueue();
+        }
+      }, 950);
     }
 
-    // Intercept <select> changes on deck / question-type filters so ALL duel players stay synchronized
+    // Intercept ALL navigation/filter/deck/case <select> changes so ALL duel players stay synchronized instantaneously
     document.addEventListener(
       'change',
       function (ev) {
-        if (isApplyingDuelSubMode) return;
+        if (isApplyingDuelSubMode || allowNativeSyncAction) return;
         var sel = ev.target;
         if (!sel || sel.tagName !== 'SELECT') return;
-        var nextSub = detectSubModeFromSelect(sel);
-        if (nextSub && nextSub !== duelSubMode) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          if (typeof ev.stopImmediatePropagation === 'function') {
-            ev.stopImmediatePropagation();
-          }
-          postToParent({
-            type: 'PSYCHDLE_DUEL_CHANGE_SUBMODE',
-            moduleId: moduleId,
-            subMode: nextSub,
-          });
+        if (isAnswerSelect(sel)) return;
+        if (!isBranchVisible(sel)) return;
+
+        var targetSpec = '';
+        if (sel.id) {
+          targetSpec = 'id:' + sel.id + '=' + String(sel.value || '');
+        } else {
+          var navSelects = getVisibleNavSelects();
+          var navIdx = navSelects.indexOf(sel);
+          if (navIdx < 0) return;
+          targetSpec = 'idx:' + navIdx + '=' + String(sel.value || '');
         }
+
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (typeof ev.stopImmediatePropagation === 'function') {
+          ev.stopImmediatePropagation();
+        }
+        postToParent({
+          type: 'PSYCHDLE_DUEL_ACTION',
+          moduleId: moduleId,
+          action: 'select',
+          target: targetSpec.slice(0, 140),
+        });
       },
       true
     );
@@ -10644,7 +10919,58 @@
           return;
         }
 
-        // Synchronized Abfragerichtung / Matrix-Stufe / Deck / Lernziele-Sort change
+        // Synchronized Lernziele Sort-Mode ([data-psort]), Clear-Filters, and Custom Dropdown (.zhaw-dd-opt)
+        if (!allowNativeSyncAction && !isApplyingDuelSubMode && !btn.disabled) {
+          var psortVal = btn.getAttribute('data-psort');
+          if (psortVal) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (typeof ev.stopImmediatePropagation === 'function') {
+              ev.stopImmediatePropagation();
+            }
+            postToParent({
+              type: 'PSYCHDLE_DUEL_ACTION',
+              moduleId: moduleId,
+              action: 'psort',
+              target: String(psortVal).slice(0, 40),
+            });
+            return;
+          }
+          if (btn.id === 'kp1lz-clear-filters') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (typeof ev.stopImmediatePropagation === 'function') {
+              ev.stopImmediatePropagation();
+            }
+            postToParent({
+              type: 'PSYCHDLE_DUEL_ACTION',
+              moduleId: moduleId,
+              action: 'psort',
+              target: '__clear_filters__',
+            });
+            return;
+          }
+          if (btn.classList.contains('zhaw-dd-opt')) {
+            var ddOpts = getVisibleCustomDropdownOpts();
+            var ddIdx = ddOpts.indexOf(btn);
+            if (ddIdx >= 0) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              if (typeof ev.stopImmediatePropagation === 'function') {
+                ev.stopImmediatePropagation();
+              }
+              postToParent({
+                type: 'PSYCHDLE_DUEL_ACTION',
+                moduleId: moduleId,
+                action: 'select',
+                target: 'dd:' + ddIdx,
+              });
+              return;
+            }
+          }
+        }
+
+        // Synchronized Abfragerichtung / Matrix-Stufe / Deck change
         if (!isApplyingDuelSubMode && !btn.disabled) {
           var nextSubBtn = detectSubModeFromButton(btn);
           if (nextSubBtn) {
@@ -10835,47 +11161,59 @@
           }
         }, 70);
       } else if (data.type === 'PSYCHDLE_DUEL_SYNC_ACTION') {
-        if (typeof window.zhawReseedDuelPrng === 'function' && data.syncSeed) {
-          window.zhawReseedDuelPrng(data.syncSeed);
+        var evts =
+          Array.isArray(data.events) && data.events.length > 0
+            ? data.events
+            : data.action
+            ? [{ action: data.action, target: data.target || '', syncSeed: data.syncSeed || 0 }]
+            : [];
+        if (!evts.length) return;
+        if (!duelSubModeBootDone) {
+          for (var qi = 0; qi < evts.length; qi++) {
+            pendingSyncQueue.push(evts[qi]);
+          }
+          return;
         }
-        resetRoundSignals();
-        allowNativeSyncAction = true;
-        executeLocalSyncAction(data.action);
-        window.setTimeout(function () {
-          allowNativeSyncAction = false;
+        for (var ei = 0; ei < evts.length; ei++) {
+          runQueuedSyncEvent(evts[ei]);
+        }
+        window.requestAnimationFrame(function () {
           window.scrollTo({ top: 0, behavior: 'instant' });
-        }, 240);
+        });
       } else if (data.type === 'PSYCHDLE_DUEL_ADVANCE') {
         resetRoundSignals();
         allowNativeAdvance = true;
-        var advanced = false;
+        allowNativeSyncAction = true;
         try {
-          if (typeof window.zhawTriggerNextOnEnter === 'function') {
-            advanced = Boolean(window.zhawTriggerNextOnEnter());
-          }
-        } catch (e) {}
-        if (!advanced) {
-          var btns = document.querySelectorAll('button');
-          for (var i = 0; i < btns.length; i++) {
-            var b = btns[i];
-            if (!isBranchVisible(b)) continue;
-            if (isNextButtonLike(b)) {
-              b.disabled = false;
-              b.click();
-              advanced = true;
-              break;
+          var advanced = false;
+          try {
+            if (typeof window.zhawTriggerNextOnEnter === 'function') {
+              advanced = Boolean(window.zhawTriggerNextOnEnter());
+            }
+          } catch (e) {}
+          if (!advanced) {
+            var btns = document.querySelectorAll('button');
+            for (var i = 0; i < btns.length; i++) {
+              var b = btns[i];
+              if (!isBranchVisible(b)) continue;
+              if (isNextButtonLike(b)) {
+                b.disabled = false;
+                b.click();
+                advanced = true;
+                break;
+              }
             }
           }
-        }
-        if (!advanced) {
-          allowNativeSyncAction = true;
-          executeLocalSyncAction('skip');
-        }
-        window.setTimeout(function () {
+          if (!advanced) {
+            executeLocalSyncAction('skip', '');
+          }
+        } finally {
           allowNativeAdvance = false;
           allowNativeSyncAction = false;
+        }
+        window.requestAnimationFrame(function () {
           window.scrollTo({ top: 0, behavior: 'instant' });
-        }, 260);
+        });
       }
     });
 
