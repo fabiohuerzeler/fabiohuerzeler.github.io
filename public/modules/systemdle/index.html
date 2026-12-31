@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SYSTEMdle — Systemische Ansätze (PS1-2 · ZHAW)</title>
-  <script src="/modules/psychdle-bridge.js?v=46" data-module="systemdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=48" data-module="systemdle"></script>
   <script src="/modules/zhaw-case-fit.js?v=1"></script>
-  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=13" />
+  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=14" />
   <script src="./data.js?v=4"></script>
   <script src="/modules/ps12-lernziele/catalog.js?v=3"></script>
   <script src="/modules/ps12-lernziele/questions-block1.js?v=3"></script>
@@ -15,7 +15,7 @@
   <script src="/modules/ps12-lernziele/questions-block4.js?v=3"></script>
   <script src="/modules/ps12-lernziele/questions-mentimeter.js?v=1"></script>
   <script src="/modules/ps12-lernziele/option-reasons.js?v=1"></script>
-  <script src="/modules/ps12-lernziele/engine.js?v=5"></script>
+  <script src="/modules/ps12-lernziele/engine.js?v=6"></script>
   <style>
     :root {
       color-scheme: light;
@@ -1232,9 +1232,18 @@
     }
     function buildDefClozeSpec(it) {
       if (!window.zhawCloze || !it) return null;
+      if (window.zhawCloze.registerCorpus && !window.__sysClozeCorpusReady && Array.isArray(D.items)) {
+        window.__sysClozeCorpusReady = true;
+        window.zhawCloze.registerCorpus(D.items.map(x => ({
+          id: "sys_" + x.id,
+          group: String(x.blockId || ""),
+          text: [x.shortDef, x.details].filter(Boolean).join(" "),
+          keywords: x.keywords || []
+        })));
+      }
       const secs = [{ text: it.shortDef, optional: false }];
       if (it.details) secs.push({ label: "Vertiefung", text: it.details, optional: true });
-      return window.zhawCloze.build(secs, it.keywords || []);
+      return window.zhawCloze.build(secs, it.keywords || [], { includeExtras: false, itemId: "sys_" + it.id, group: String(it.blockId || "") });
     }
     function checkDefCloze() {
       const pool = getDefPool();
@@ -1395,9 +1404,9 @@
           </div>
           <h2 class="h2" style="margin-bottom:6px;">${esc(it.name)}</h2>
           ${UI.defHint && it.hint ? `<div class="hint-box">💡 ${esc(it.hint)}</div>` : ""}
-          ${window.zhawCloze.render(clozeSpec, UI.defClozeVals, Boolean(UI.defRes), clozeRes, { showInitials: !!UI.defHint })}
+          ${window.zhawCloze.render(clozeSpec, UI.defClozeVals, Boolean(UI.defRes), clozeRes)}
           <div class="row" style="margin-top:10px;">
-            ${!UI.defRes ? `<button type="button" class="btn" onclick="UI.defHint=!UI.defHint;render()">${UI.defHint ? "Anfangsbuchstaben ausblenden" : "💡 Anfangsbuchstaben anzeigen"}</button>` : ""}
+            ${!UI.defRes && it.hint ? `<button type="button" class="btn" onclick="UI.defHint=!UI.defHint;render()">${UI.defHint ? "Hinweis ausblenden" : "💡 Hinweis anzeigen"}</button>` : ""}
             ${!UI.defRes ? `<button type="button" class="btn btn-primary" onclick="checkDefCloze()">Prüfen</button>` : ""}
             ${nextBtnHtml}
           </div>

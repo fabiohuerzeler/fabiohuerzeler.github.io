@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=46" data-module="freuddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=48" data-module="freuddle"></script>
   <script src="/modules/zhaw-case-fit.js?v=1"></script>
 <script>
   try {
@@ -17,7 +17,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PsyDyn Coach – PS1-1 Psychodynamik (Vollversion)</title>
-  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=13" />
+  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=14" />
   <script src="/modules/ps11-lernziele/catalog.js?v=1"></script>
   <script src="/modules/ps11-lernziele/questions-block1.js?v=1"></script>
   <script src="/modules/ps11-lernziele/questions-block2.js?v=1"></script>
@@ -26,7 +26,7 @@
   <script src="/modules/ps11-lernziele/questions-block5.js?v=1"></script>
   <script src="/modules/ps11-lernziele/questions-block6.js?v=1"></script>
   <script src="/modules/ps11-lernziele/option-reasons.js?v=1"></script>
-  <script src="/modules/ps11-lernziele/engine.js?v=4"></script>
+  <script src="/modules/ps11-lernziele/engine.js?v=5"></script>
 <style>
 :root {
   color-scheme: light;
@@ -3613,24 +3613,30 @@ function setCCDir(dir) {
 
 function buildCCClozeSpec(c) {
   if (!window.zhawCloze || !c) return null;
+  if (window.zhawCloze.registerCorpus && !window.__freudClozeCorpusReady) {
+    window.__freudClozeCorpusReady = true;
+    window.zhawCloze.registerCorpus(CONCEPTS.map(x => ({
+      id: 'freud_' + x.id,
+      group: String(x.block),
+      text: [x.summary, x.psycheModel, x.illnessModel, x.technique].filter(Boolean).join(' '),
+      keywords: x.keywords || []
+    })));
+  }
   const secs = [
     { text: c.summary, optional: false },
     { label: 'Psyche', text: c.psycheModel, optional: true },
     { label: 'Krankheit', text: c.illnessModel, optional: true },
     { label: 'Technik', text: c.technique, optional: true }
   ];
-  return window.zhawCloze.build(secs, c.keywords || []);
+  return window.zhawCloze.build(secs, c.keywords || [], { includeExtras: false, itemId: 'freud_' + c.id, group: String(c.block) });
 }
 
-function toggleCCClozeHint(cid) {
+function toggleCCClozeHint() {
   ccClozeHint = !ccClozeHint;
-  const wrap = document.getElementById('cc-cloze-wrap');
+  const hintBox = document.getElementById('cc-hint');
   const btn = document.getElementById('cc-hint-btn');
-  if (wrap && ccClozeSpec && window.zhawCloze) {
-    wrap.innerHTML = window.zhawCloze.render(ccClozeSpec, ccClozeVals, false, null, { showInitials: ccClozeHint });
-    window.zhawCloze.bind(wrap, ccClozeVals, null, () => evaluateCCCloze(cid), { autofocus: false });
-  }
-  if (btn) btn.textContent = ccClozeHint ? 'Anfangsbuchstaben ausblenden' : '💡 Anfangsbuchstaben anzeigen';
+  if (hintBox) hintBox.classList.toggle('hidden', !ccClozeHint);
+  if (btn) btn.textContent = ccClozeHint ? 'Hinweis ausblenden' : '💡 Hinweis einblenden';
 }
 
 function renderConceptCheck() {
@@ -3734,16 +3740,17 @@ function renderConceptCheck() {
           <span style="font-size:0.8rem;color:var(--text-muted);font-weight:700;">${esc(c.depth)} · ${esc(c.source)}</span>
         </div>
         <h3>${esc(c.title)}</h3>
-        <div style="font-size:0.84rem;color:var(--text-muted);">Fülle alle ${ccClozeSpec.total} Lücken im Konzepttext aus (Enter springt zur nächsten Lücke).</div>
+        <div style="font-size:0.84rem;color:var(--text-muted);">Wähle für alle ${ccClozeSpec.total} Lücken den passenden Begriff aus.</div>
       </div>
-      <div id="cc-cloze-wrap">${window.zhawCloze.render(ccClozeSpec, ccClozeVals, false, null, { showInitials: false })}</div>
+      <div id="cc-cloze-wrap">${window.zhawCloze.render(ccClozeSpec, ccClozeVals, false, null)}</div>
       <div class="action-row">
         <button class="btn btn-primary" id="cc-eval-btn" onclick="evaluateCCCloze('${c.id}')">✓ Prüfen</button>
-        <button class="btn btn-hint" id="cc-hint-btn" onclick="toggleCCClozeHint('${c.id}')">💡 Anfangsbuchstaben anzeigen</button>
+        ${c.hint ? `<button class="btn btn-hint" id="cc-hint-btn" onclick="toggleCCClozeHint()">💡 Hinweis einblenden</button>` : ''}
       </div>
+      ${c.hint ? `<div id="cc-hint" class="hint-box hidden"><strong>Hinweis:</strong> ${esc(c.hint)}</div>` : ''}
       <div id="cc-result"></div>
     `;
-    window.zhawCloze.bind(body, ccClozeVals, null, () => evaluateCCCloze(c.id), { autofocus: true });
+    window.zhawCloze.bind(body, ccClozeVals, null, () => evaluateCCCloze(c.id));
     return;
   }
 
@@ -6397,6 +6404,8 @@ function renderCaseLab() {
   const ord = getCaseOrder();
   const body = document.getElementById('case-body');
   const prevWinY = window.scrollY || document.documentElement.scrollTop || 0;
+  const prevCaseLeftEl = body ? body.querySelector('.case-layout > div:first-child') : null;
+  const prevCaseLeftTop = prevCaseLeftEl ? prevCaseLeftEl.scrollTop : 0;
   const prevSheetEl = body ? (body.querySelector('.sheet-groups-scroll') || body.querySelector('.sheet-box')) : null;
   const prevSheetTop = prevSheetEl ? prevSheetEl.scrollTop : 0;
   const prevCaseKey = body ? body.dataset.caseRenderedKey : null;
@@ -6618,6 +6627,8 @@ function renderCaseLab() {
   }
   body.dataset.caseRenderedKey = curCaseKey;
   if (sameCase) {
+    const nextCaseLeftEl = body.querySelector('.case-layout > div:first-child');
+    if (nextCaseLeftEl && prevCaseLeftTop > 0) nextCaseLeftEl.scrollTop = prevCaseLeftTop;
     const nextSheetEl = body.querySelector('.sheet-groups-scroll') || body.querySelector('.sheet-box');
     if (nextSheetEl) nextSheetEl.scrollTop = prevSheetTop;
     if ((window.scrollY || document.documentElement.scrollTop || 0) !== prevWinY) {

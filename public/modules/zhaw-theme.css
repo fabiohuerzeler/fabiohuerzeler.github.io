@@ -281,6 +281,16 @@ main .max-w-2xl,
     scrollbar-color: #CBD5E1 transparent;
   }
 
+  /* Prevent Flexbox column compression from squishing/clipping feedback panels, Kriterienkataloge, or comparison tables */
+  [data-zhaw-stage-card="1"]:not([data-zhaw-split-stage="1"]):not([data-zhaw-sort-stage="1"]) > * {
+    flex-shrink: 0 !important;
+  }
+  [data-zhaw-stage-card="1"]:not([data-zhaw-split-stage="1"]):not([data-zhaw-sort-stage="1"])::after {
+    content: '';
+    display: block;
+    flex: 0 0 22px;
+  }
+
   /* Split-pane stages (Fall- & Therapielabor, etc.) and Sort stages lock outer frame and scroll internal panes independently */
   [data-zhaw-stage-card="1"][data-zhaw-split-stage="1"],
   [data-zhaw-stage-card="1"][data-zhaw-sort-stage="1"] {
@@ -353,7 +363,7 @@ main .max-w-2xl,
 
   [data-zhaw-stage-card="1"] input[type="text"],
   [data-zhaw-stage-card="1"] input[type="search"],
-  [data-zhaw-stage-card="1"] select {
+  [data-zhaw-stage-card="1"] select:not(.zhaw-cloze-sel) {
     min-height: clamp(40px, 4.2vh, 52px) !important;
     font-size: clamp(0.88rem, 0.94vw, 1.04rem) !important;
     padding: 8px 12px !important;
@@ -528,6 +538,7 @@ main .max-w-2xl,
     overflow-y: auto !important;
     overflow-x: clip !important;
     padding-right: 6px !important;
+    padding-bottom: 24px !important;
   }
 }
 
@@ -540,18 +551,24 @@ main .max-w-2xl,
   #sec-lab .lab-grid > .lab-card,
   #sec-lab .lab-grid > .lab-sidebar {
     position: static !important;
-    display: flex !important;
-    flex-direction: column !important;
     height: var(--zhaw-lab-h, calc(100dvh - 28px)) !important;
     max-height: var(--zhaw-lab-h, calc(100dvh - 28px)) !important;
     min-height: 0 !important;
     overflow: hidden !important;
   }
 
+  #sec-lab .lab-grid > .lab-sidebar {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  /* Left case pane uses natural block scrolling so Passungs-Rangliste, ICD-10 Kriterienkatalog & Vertiefung are NEVER flex-crushed */
   #sec-lab .lab-grid > .lab-card {
+    display: block !important;
     overflow-y: auto !important;
     overflow-x: clip !important;
     overscroll-behavior: contain !important;
+    padding-bottom: 32px !important;
   }
 
   #sec-lab .lab-grid > .lab-sidebar > * {
@@ -564,7 +581,20 @@ main .max-w-2xl,
     max-height: none !important;
     overflow-y: auto !important;
     overflow-x: clip !important;
+    padding-bottom: 24px !important;
   }
+}
+
+/* Ensure criteria catalogs, deepening questions & fit panels across ALL modules NEVER shrink or spawn phantom vertical scrollbars */
+#sec-lab .lab-crit-panel,
+#sec-lab .lab-deep,
+#sec-lab .lab-card-foot,
+.zcf-panel,
+.stage2-card {
+  flex-shrink: 0 !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  max-height: none !important;
 }
 
 /* C. FREUDdle Fall- & Therapielabor (#case-body + .case-layout + .sheet-box) */
@@ -604,6 +634,11 @@ main .max-w-2xl,
     overflow-x: clip !important;
     overscroll-behavior: contain !important;
     padding-right: 4px !important;
+    padding-bottom: 32px !important;
+  }
+
+  #tab4 .case-layout > div:first-child > * {
+    flex-shrink: 0 !important;
   }
 
   #tab4 .case-layout > .sheet-box {
@@ -625,6 +660,7 @@ main .max-w-2xl,
     overflow-y: auto !important;
     overflow-x: clip !important;
     padding-right: 4px !important;
+    padding-bottom: 24px !important;
   }
 }
 
@@ -646,10 +682,16 @@ main .max-w-2xl,
   }
 
   [data-zhaw-split-stage="1"] .lab-grid > div:first-child {
+    display: block !important;
     overflow-y: auto !important;
     overflow-x: clip !important;
     overscroll-behavior: contain !important;
     padding-right: 4px !important;
+    padding-bottom: 32px !important;
+  }
+
+  [data-zhaw-split-stage="1"] .lab-grid > div:first-child > * {
+    flex-shrink: 0 !important;
   }
 
   [data-zhaw-split-stage="1"] .zhaw-lab-konzept-card {
@@ -671,6 +713,7 @@ main .max-w-2xl,
     overflow-y: auto !important;
     overflow-x: clip !important;
     padding-right: 4px !important;
+    padding-bottom: 24px !important;
   }
 
   [data-zhaw-split-stage="1"] .lab-group-body {
@@ -699,6 +742,12 @@ main .max-w-2xl,
     overflow-x: clip !important;
     overscroll-behavior: contain !important;
     padding-right: 4px !important;
+    padding-bottom: 32px !important;
+  }
+
+  #view-cases .case-layout > .case-text-panel > *,
+  #view-cases .case-layout > div:last-child > * {
+    flex-shrink: 0 !important;
   }
 }
 
@@ -731,6 +780,7 @@ main .max-w-2xl,
     overflow-y: auto !important;
     overflow-x: clip !important;
     padding-right: 6px !important;
+    padding-bottom: 24px !important;
   }
 }
 
@@ -2137,187 +2187,65 @@ button.zhaw-ann-pop-btn.danger {
 .zhaw-cloze-slot {
   position: relative;
   display: inline-flex;
-  align-items: stretch;
-  vertical-align: middle;
+  align-items: center;
+  vertical-align: baseline;
   max-width: 100%;
   margin: 0 3px;
 }
 
-.zhaw-cloze-tip {
-  position: absolute;
-  bottom: calc(100% + 9px);
-  left: 50%;
-  transform: translateX(-50%) translateY(4px);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: max-content;
-  max-width: min(295px, 82vw);
-  padding: 8px 26px 9px 11px;
-  border-radius: 10px;
-  background: #0f172a;
-  color: #f8fafc;
-  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 0.76rem;
-  font-weight: 500;
-  line-height: 1.42;
-  text-align: left;
-  white-space: normal;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  z-index: 70;
-  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
-}
-
-.zhaw-cloze-tip-head {
-  font-size: 0.7rem;
-  font-weight: 800;
-  color: #fde68a;
-  letter-spacing: 0.01em;
-}
-
-.zhaw-cloze-tip-txt {
-  color: #f8fafc;
-}
-
-button.zhaw-cloze-tip-x {
-  position: absolute !important;
-  top: 5px !important;
-  right: 6px !important;
-  width: 18px !important;
-  height: 18px !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  border-radius: 50% !important;
-  background: rgba(255, 255, 255, 0.12) !important;
-  color: #cbd5e1 !important;
-  font-size: 0.85rem !important;
-  line-height: 1 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-}
-button.zhaw-cloze-tip-x:hover {
-  background: rgba(255, 255, 255, 0.24) !important;
-  color: #ffffff !important;
-}
-
-.zhaw-cloze-tip::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  margin-left: -5px;
-  border-width: 5px 5px 0 5px;
-  border-style: solid;
-  border-color: #0f172a transparent transparent transparent;
-}
-
-.zhaw-cloze-slot.tip-align-left .zhaw-cloze-tip {
-  left: 0;
-  transform: translateX(0) translateY(4px);
-}
-.zhaw-cloze-slot.tip-align-left .zhaw-cloze-tip::after {
-  left: 22px;
-  margin-left: 0;
-}
-
-.zhaw-cloze-slot.tip-align-right .zhaw-cloze-tip {
-  left: auto;
-  right: 0;
-  transform: translateX(0) translateY(4px);
-}
-.zhaw-cloze-slot.tip-align-right .zhaw-cloze-tip::after {
-  left: auto;
-  right: 22px;
-  margin-left: 0;
-}
-
-.zhaw-cloze-slot.tip-open .zhaw-cloze-tip {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateX(-50%) translateY(0);
-}
-.zhaw-cloze-slot.tip-open.tip-align-left .zhaw-cloze-tip,
-.zhaw-cloze-slot.tip-open.tip-align-right .zhaw-cloze-tip {
-  transform: translateX(0) translateY(0);
-}
-
-input.zhaw-cloze-inp {
+select.zhaw-cloze-sel {
   display: inline-block !important;
   vertical-align: middle !important;
-  min-width: 78px !important;
-  max-width: calc(100% - 28px) !important;
-  padding: 3px 8px !important;
-  margin: 0 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  min-width: 122px !important;
+  max-width: min(100%, 340px) !important;
+  width: auto !important;
   height: auto !important;
-  min-height: 30px !important;
+  min-height: 31px !important;
+  padding: 3px 28px 3px 10px !important;
+  margin: 0 !important;
   line-height: 1.35 !important;
   font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-  font-size: 0.9rem !important;
+  font-size: 0.89rem !important;
   font-weight: 600 !important;
-  color: #0f172a !important;
-  background: #ffffff !important;
+  color: #64748b !important;
+  background-color: #ffffff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23005a9c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 9px center !important;
+  background-size: 12px 12px !important;
   border: 1.5px solid #94a3b8 !important;
-  border-right: none !important;
   border-bottom: 2.5px solid #005a9c !important;
-  border-radius: 8px 0 0 8px !important;
+  border-radius: 8px !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
   box-sizing: border-box !important;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+  cursor: pointer !important;
+  text-overflow: ellipsis !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease !important;
 }
-input.zhaw-cloze-inp::placeholder {
-  color: #94a3b8 !important;
-  font-weight: 500 !important;
-  font-size: 0.8rem !important;
-}
-input.zhaw-cloze-inp:hover {
+select.zhaw-cloze-sel.has-val {
+  color: #0f172a !important;
+  background-color: #ebf4fb !important;
   border-color: #005a9c !important;
+  font-weight: 700 !important;
 }
-input.zhaw-cloze-inp:focus {
+select.zhaw-cloze-sel:hover {
+  border-color: #005a9c !important;
+  background-color: #f8fbfe !important;
+}
+select.zhaw-cloze-sel.has-val:hover {
+  background-color: #e0effa !important;
+}
+select.zhaw-cloze-sel:focus {
   outline: none !important;
   border-color: #005a9c !important;
-  background: #f0f7fc !important;
-  box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.14) !important;
+  box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.16) !important;
 }
-
-button.zhaw-cloze-bulb {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 26px !important;
-  min-width: 26px !important;
-  min-height: 30px !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  background: #f8fafc !important;
-  border: 1.5px solid #94a3b8 !important;
-  border-left: 1px solid #cbd5e1 !important;
-  border-bottom: 2.5px solid #005a9c !important;
-  border-radius: 0 8px 8px 0 !important;
-  font-size: 0.78rem !important;
-  line-height: 1 !important;
-  color: #64748b !important;
-  cursor: pointer !important;
-  box-shadow: none !important;
-  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease !important;
-}
-button.zhaw-cloze-bulb:hover {
-  background: #fef9c3 !important;
-  border-color: #f59e0b !important;
-  border-bottom-color: #d97706 !important;
-}
-.zhaw-cloze-slot.tip-open button.zhaw-cloze-bulb {
-  background: #fef3c7 !important;
-  border-color: #d97706 !important;
-  border-bottom-color: #b45309 !important;
+select.zhaw-cloze-sel option {
+  color: #0f172a;
+  background: #ffffff;
+  font-weight: 500;
 }
 
 .zhaw-cloze-extras {
@@ -2403,11 +2331,11 @@ button.zhaw-cloze-bulb:hover {
     font-size: 0.9rem;
     line-height: 2.15;
   }
-  input.zhaw-cloze-inp {
-    font-size: 0.94rem !important;
-    min-width: 92px !important;
+  select.zhaw-cloze-sel {
+    font-size: 0.92rem !important;
+    min-width: 112px !important;
     min-height: 34px !important;
-    max-width: calc(100% - 28px) !important;
+    max-width: 100% !important;
   }
   .zhaw-cloze-extra-item {
     width: 100%;
@@ -5016,7 +4944,8 @@ html.zhaw-duel-waiting .kprim-btn[data-zhaw-duel-picked="1"] {
 }
 html.zhaw-duel-waiting select.kp1lz-match-select,
 html.zhaw-duel-waiting .ex-match-row select,
-html.zhaw-duel-waiting select.ex-cloze-sel {
+html.zhaw-duel-waiting select.ex-cloze-sel,
+html.zhaw-duel-waiting select.zhaw-cloze-sel {
   border-color: #93c5fd !important;
   background: #f8fafc !important;
   color: #0f172a !important;

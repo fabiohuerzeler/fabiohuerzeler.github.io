@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=46" data-module="amdpdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=48" data-module="amdpdle"></script>
   <script src="/modules/zhaw-case-fit.js?v=1"></script>
-  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=13" />
+  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=14" />
   <script src="/modules/kp1-lernziele/catalog.js?v=1"></script>
   <script src="/modules/kp1-lernziele/questions-block1.js?v=5"></script>
   <script src="/modules/kp1-lernziele/questions-block2.js?v=5"></script>
@@ -11,7 +11,7 @@
   <script src="/modules/kp1-lernziele/questions-block4.js?v=5"></script>
   <script src="/modules/kp1-lernziele/questions-original.js?v=1"></script>
   <script src="/modules/kp1-lernziele/option-reasons.js?v=1"></script>
-  <script src="/modules/kp1-lernziele/engine.js?v=16"></script>
+  <script src="/modules/kp1-lernziele/engine.js?v=17"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMDPdle beta · Psychischer Befund (KP1 ZHAW)</title>
@@ -3192,7 +3192,11 @@
 
     const sym = SYM_MAP[dc.queue[dc.idx]], dom = DOM_MAP[sym.domain];
     const pct = Math.round((dc.idx / total) * 100);
-    const clozeSpec = isCloze && window.zhawCloze ? window.zhawCloze.build(sym.def, sym.keywords, { includeExtras: false }) : null;
+    if (isCloze && window.zhawCloze && window.zhawCloze.registerCorpus && !window.__amdpClozeCorpusReady) {
+      window.__amdpClozeCorpusReady = true;
+      window.zhawCloze.registerCorpus(SYMPTOMS.map(s => ({ id: "amdp_" + s.id, group: String(s.domain), text: s.def, keywords: s.keywords || [] })));
+    }
+    const clozeSpec = isCloze && window.zhawCloze ? window.zhawCloze.build(sym.def, sym.keywords, { includeExtras: false, itemId: "amdp_" + sym.id, group: String(sym.domain) }) : null;
     const clozeRes = isCloze && dc.checked && clozeSpec ? (dc.clozeRes || window.zhawCloze.grade(clozeSpec, dc.clozeVals)) : null;
 
     let resHtml = "";
@@ -3310,17 +3314,17 @@
         <h2 class="text-2xl font-extrabold text-slate-900 mt-1">${sym.name}</h2>
         <div class="mt-2.5 flex flex-wrap justify-center gap-2">
           ${dc.tip
-            ? `<span class="inline-block px-3 py-1 rounded-lg text-xs font-bold border" style="background:${dom.bg};color:${dom.color};border-color:${dom.border};">Bereich ${dom.id} · ${dom.name} · Anfangsbuchstaben aktiv</span>`
-            : `<button id="dc-tip" class="px-3 py-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">💡 Bereich &amp; Anfangsbuchstaben anzeigen</button>`
+            ? `<span class="inline-block px-3 py-1 rounded-lg text-xs font-bold border" style="background:${dom.bg};color:${dom.color};border-color:${dom.border};">Tipp: Bereich ${dom.id} · ${dom.name}</span>`
+            : `<button id="dc-tip" class="px-3 py-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">💡 Bereich als Hinweis anzeigen</button>`
           }
         </div>
       </div>
 
-      ${window.zhawCloze.render(clozeSpec, dc.clozeVals, dc.checked, clozeRes, { showInitials: !!dc.tip })}
+      ${window.zhawCloze.render(clozeSpec, dc.clozeVals, dc.checked, clozeRes)}
 
       ${!dc.checked ? `
         <div class="flex items-center justify-between mt-3">
-          <span class="text-xs text-slate-400">Fülle alle ${clozeSpec.total} Lücken aus (Enter springt weiter).</span>
+          <span class="text-xs text-slate-400">Wähle für alle ${clozeSpec.total} Lücken den passenden Begriff aus.</span>
           <button id="dc-chk" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">✓ Prüfen</button>
         </div>
       ` : resHtml}
@@ -5188,6 +5192,8 @@
     const sec = document.getElementById("t4-body");
     if (!sec) return;
     const prevVigWinY = window.scrollY || document.documentElement.scrollTop || 0;
+    const prevVigAccEl = sec.querySelector(".zhaw-amdp-vig-accordions");
+    const prevVigAccTop = prevVigAccEl ? prevVigAccEl.scrollTop : 0;
     const prevVigIdxAttr = sec.dataset.vigRenderedIdx;
     const allVigIds = VIGNETTES.map(x => x.id);
     if (window.zhawGameTracker) {
@@ -5516,8 +5522,12 @@
       const curPending = window.zhawCaseAnnotator && window.zhawCaseAnnotator.getPending ? window.zhawCaseAnnotator.getPending() : null;
       if (curPending) window.zhawCaseFit.updateAssignBanner(sec, ".zhaw-amdp-vig-box", curPending, "zcf-assign-banner");
     }
-    if (prevVigIdxAttr === curVigKey && (window.scrollY || document.documentElement.scrollTop || 0) !== prevVigWinY) {
-      try { window.scrollTo({ top: prevVigWinY, behavior: "instant" }); } catch { window.scrollTo(0, prevVigWinY); }
+    if (prevVigIdxAttr === curVigKey) {
+      const nextVigAccEl = sec.querySelector(".zhaw-amdp-vig-accordions");
+      if (nextVigAccEl && prevVigAccTop > 0) nextVigAccEl.scrollTop = prevVigAccTop;
+      if ((window.scrollY || document.documentElement.scrollTop || 0) !== prevVigWinY) {
+        try { window.scrollTo({ top: prevVigWinY, behavior: "instant" }); } catch { window.scrollTo(0, prevVigWinY); }
+      }
     }
 
     // Events Tab 4

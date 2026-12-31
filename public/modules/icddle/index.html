@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=46" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=48" data-module="icddle"></script>
   <script src="/modules/zhaw-case-fit.js?v=1"></script>
-  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=13" />
+  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=14" />
   <script src="/modules/kp1-lernziele/catalog.js?v=1"></script>
   <script src="/modules/kp1-lernziele/questions-block1.js?v=5"></script>
   <script src="/modules/kp1-lernziele/questions-block2.js?v=5"></script>
@@ -11,7 +11,7 @@
   <script src="/modules/kp1-lernziele/questions-block4.js?v=5"></script>
   <script src="/modules/kp1-lernziele/questions-original.js?v=1"></script>
   <script src="/modules/kp1-lernziele/option-reasons.js?v=1"></script>
-  <script src="/modules/kp1-lernziele/engine.js?v=16"></script>
+  <script src="/modules/kp1-lernziele/engine.js?v=17"></script>
   <script src="/modules/icddle/lab60-data.js?v=2"></script>
   <script src="/modules/icddle/exam61-data.js"></script>
   <script src="/modules/icddle/data/icd10-full-f00-f19.js"></script>
@@ -111,7 +111,7 @@
     @media (max-width: 640px) { main { padding: 12px 10px 30px; } }
     .sec { display: none; animation: fi .18s ease; width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }
     .sec.act { display: block; }
-    #t5-body { width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden; }
+    #t5-body { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }
     @keyframes fi { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     /* CARDS & CONTROLS */
@@ -287,7 +287,7 @@
       box-shadow: 0 1px 4px rgba(15,23,42,.05);
       min-width: 0;
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
     #sec-lab .lab-sidebar {
       background: #FFFFFF;
@@ -395,7 +395,7 @@
       border-radius: 16px;
       min-width: 0;
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
     #sec-lab .lab-crit-head {
       display: flex;
@@ -841,7 +841,7 @@
       width: 100%;
       min-width: 0;
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
     @media (max-width: 640px) {
       #sec-lab .fd-head, #sec-lab .fd-panel { padding: 11px; border-radius: 14px; }
@@ -965,7 +965,7 @@
       width: 100%;
       min-width: 0;
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
       overflow-wrap: anywhere;
     }
     @media (max-width: 640px) {
@@ -1090,7 +1090,7 @@
       width: 100%;
       min-width: 0;
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
       overflow-wrap: anywhere;
     }
     @media (max-width: 640px) {
@@ -2416,11 +2416,15 @@
     const d=IMAP[c.q[c.i]], g=GMAP[d.groupId];
     let clozeSpec = null;
     if (isCloze && window.zhawCloze) {
+      if (window.zhawCloze.registerCorpus && !window.__icdClozeCorpusReady) {
+        window.__icdClozeCorpusReady = true;
+        window.zhawCloze.registerCorpus(ITEMS.map(x => ({ id: "icd_" + x.id, group: String(x.groupId || x.block), text: (x.summary || "") + " " + (x.time || ""), keywords: x.kw || [] })));
+      }
       const ckSecs = [{ text: d.summary, optional: false }];
       if (d.time && !/nur erscheinungsbild/i.test(d.time)) {
         ckSecs.push({ label: "Zeitkriterium", text: d.time, optional: true });
       }
-      clozeSpec = window.zhawCloze.build(ckSecs, d.kw);
+      clozeSpec = window.zhawCloze.build(ckSecs, d.kw, { includeExtras: false, itemId: "icd_" + d.id, group: String(d.groupId || d.block) });
     }
     const clozeRes = isCloze && c.done && clozeSpec ? (c.clozeRes || window.zhawCloze.grade(clozeSpec, c.clozeVals)) : null;
 
@@ -2472,9 +2476,9 @@
       ${c.done?res:""}
     ` : isCloze && clozeSpec ? `
       <div style="text-align:center;margin-bottom:12px;">${lbdg(d.level)}<h2 class="bld mt2" style="font-size:1.35rem;">${d.code} · ${d.name}</h2>
-        <div class="mt2">${c.tip?`<span class="bdg b-tm">💡 Anfangsbuchstaben aktiv</span>`:`<button id="ck-tp" class="btn btn-sm">💡 Anfangsbuchstaben anzeigen</button>`}</div></div>
-      ${window.zhawCloze.render(clozeSpec, c.clozeVals, c.done, clozeRes, { showInitials: !!c.tip })}
-      ${!c.done?`<div class="bet mt3"><span class="tx-xs mut">Fülle alle ${clozeSpec.total} Lücken aus (Enter springt weiter).</span><button id="ck-go" class="btn btn-p">✓ Prüfen</button></div>`:res}
+        <div class="mt2">${c.tip?`<span class="bdg" style="background:${g.bg};color:${g.color};border-color:${g.bd};">Tipp: Block ${d.block} · ${g.name} (${g.code})</span>`:`<button id="ck-tp" class="btn btn-sm">💡 Störungsgruppe anzeigen</button>`}</div></div>
+      ${window.zhawCloze.render(clozeSpec, c.clozeVals, c.done, clozeRes)}
+      ${!c.done?`<div class="bet mt3"><span class="tx-xs mut">Wähle für alle ${clozeSpec.total} Lücken den passenden Begriff aus.</span><button id="ck-go" class="btn btn-p">✓ Prüfen</button></div>`:res}
     ` : `
       <div style="text-align:center;margin-bottom:14px;">${lbdg(d.level)}<h2 class="bld mt2" style="font-size:1.35rem;">${d.code} · ${d.name}</h2>
         <div class="mt2">${c.tip?`<span class="bdg b-tm">Tipp: ${d.time}</span>`:`<button id="ck-tp" class="btn btn-sm">💡 Zeitkriterium anzeigen</button>`}</div></div>
@@ -5355,6 +5359,8 @@
     const actualIdx = S.labOrd[S.labI];
     const sameCase = labRun.caseIdx === actualIdx;
     const prevLabWinY = sameCase ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
+    const prevLabCardEl = sameCase ? sec.querySelector(".lab-card") : null;
+    const prevLabCardScrollTop = prevLabCardEl ? prevLabCardEl.scrollTop : 0;
     const prevLabDiagEl = sameCase ? document.getElementById("labDiagList") : null;
     const prevLabDiagScrollTop = prevLabDiagEl ? prevLabDiagEl.scrollTop : 0;
     if (!sameCase) {
@@ -5574,6 +5580,10 @@
 
     if (window.zhawCaseAnnotator) {
       window.zhawCaseAnnotator.bind(sec, rT5LabCases);
+    }
+    const labCardEl = sec.querySelector(".lab-card");
+    if (sameCase && labCardEl && prevLabCardScrollTop > 0) {
+      labCardEl.scrollTop = prevLabCardScrollTop;
     }
     const diagListEl = document.getElementById("labDiagList");
     if (sameCase && diagListEl) {

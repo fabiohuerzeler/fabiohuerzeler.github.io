@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=46" data-module="kvtdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=48" data-module="kvtdle"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KVTdle – PS1-4 KVT-Fallkonzeption & Nachweis</title>
@@ -3625,7 +3625,11 @@ function renderDefs() {
   const kObj = KACHELN.find(k => k.id === item.k);
   const st = STATE.defStatus[item.id] || "";
   const revObj = DEF_REV[item.id];
-  const clozeSpec = isCloze && window.zhawCloze ? window.zhawCloze.build(item.model, item.keys) : null;
+  if (isCloze && window.zhawCloze && window.zhawCloze.registerCorpus && !window.__kvtClozeCorpusReady) {
+    window.__kvtClozeCorpusReady = true;
+    window.zhawCloze.registerCorpus(DEFINITIONS.map(x => ({ id: "kvt_" + x.id, group: String(x.k), text: x.model || "", keywords: x.keys || [] })));
+  }
+  const clozeSpec = isCloze && window.zhawCloze ? window.zhawCloze.build(item.model, item.keys, { includeExtras: false, itemId: "kvt_" + item.id, group: String(item.k) }) : null;
   const clozeRes = isCloze && DEF_RESULT && DEF_RESULT.clozeRes ? DEF_RESULT.clozeRes : null;
   const errEndBtn = isErrMode && DEF_RESULT && STATE.defIdx === list.length - 1 ? `<button class="primary sm" onclick="STATE.defIdx=getDefList().length;DEF_RESULT=null;renderDefs()">Fehler-Runde auswerten →</button>` : "";
 
@@ -3664,12 +3668,12 @@ function renderDefs() {
   ` : isCloze && clozeSpec ? `
       <div class="flex-between">
         <span class="slot-badge">Kachel ${kObj.num}: ${esc(kObj.title)} · Lückentext</span>
-        <button class="xs" onclick="DEF_HINT=!DEF_HINT;renderDefs()">${DEF_HINT ? "Anfangsbuchstaben ausblenden" : "💡 Anfangsbuchstaben anzeigen"}</button>
+        ${item.hint ? `<button class="xs" onclick="DEF_HINT=!DEF_HINT;renderDefs()">${DEF_HINT ? "Hinweis ausblenden" : "💡 Hinweis einblenden"}</button>` : ""}
       </div>
       <h2 style="margin:0.5rem 0 0.35rem 0;">${esc(item.term)}</h2>
       ${DEF_HINT && item.hint ? `<div class="hint-box mb-1"><strong>Hinweis:</strong> ${esc(item.hint)}</div>` : ""}
 
-      ${window.zhawCloze.render(clozeSpec, DEF_CLOZE_VALS, Boolean(DEF_RESULT), clozeRes, { showInitials: !!DEF_HINT })}
+      ${window.zhawCloze.render(clozeSpec, DEF_CLOZE_VALS, Boolean(DEF_RESULT), clozeRes)}
 
       <div class="flex-between mt-1">
         <div class="flex-row">
@@ -3744,7 +3748,7 @@ function checkDefCloze() {
   const list = getDefList();
   const item = list[STATE.defIdx];
   if (!item) return;
-  const spec = window.zhawCloze.build(item.model, item.keys);
+  const spec = window.zhawCloze.build(item.model, item.keys, { includeExtras: false, itemId: "kvt_" + item.id, group: String(item.k) });
   const clozeRes = window.zhawCloze.grade(spec, DEF_CLOZE_VALS);
   const firstTry = xpGuard.claim("def", "cloze:" + item.id);
   let cls = "fb-bad", autoSt = clozeRes.suggested;

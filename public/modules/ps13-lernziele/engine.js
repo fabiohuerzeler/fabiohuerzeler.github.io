@@ -1271,11 +1271,12 @@
         return;
       }
 
-      if (document.documentElement.getAttribute("data-kp1lz-practice") !== "1") {
+      var enteredPractice = document.documentElement.getAttribute("data-kp1lz-practice") !== "1";
+      if (enteredPractice) {
         document.documentElement.setAttribute("data-kp1lz-practice", "1");
-      }
-      if ((window.scrollY || 0) > 0) {
-        window.scrollTo(0, 0);
+        if ((window.scrollY || 0) > 0) {
+          window.scrollTo(0, 0);
+        }
       }
 
       if (stageEl) {
@@ -1342,8 +1343,10 @@
     function render() {
       var curQNow = prefs.subTab === "practice" && session.queue && session.queue[session.idx] ? session.queue[session.idx] : null;
       var curQIdNow = curQNow ? curQNow.id : null;
-      var prevScrollEl = container ? container.querySelector(".kp1lz-kprim-list, .kp1lz-match-list, .kp1lz-opts") : null;
-      var savedListScroll = (prevScrollEl && curQIdNow && curQIdNow === lastRenderedQId) ? prevScrollEl.scrollTop : 0;
+      var sameQ = Boolean(curQIdNow && curQIdNow === lastRenderedQId);
+      var prevScrollEl = container ? container.querySelector(".kp1lz-kprim-list, .kp1lz-match-list, .kp1lz-opts, .kp1lz-multi-grid") : null;
+      var savedListScroll = (prevScrollEl && sameQ) ? prevScrollEl.scrollTop : 0;
+      var savedWinY = sameQ ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
 
       var allStats = computeStats(questions);
       var subTabsHtml =
@@ -1364,9 +1367,18 @@
       bindEvents();
       syncDeepLink();
       scheduleSyncStage();
-      if (savedListScroll > 0) {
-        var nextScrollEl = container.querySelector(".kp1lz-kprim-list, .kp1lz-match-list, .kp1lz-opts");
-        if (nextScrollEl) nextScrollEl.scrollTop = savedListScroll;
+      var applySavedScroll = function () {
+        if (savedListScroll > 0) {
+          var nextScrollEl = container.querySelector(".kp1lz-kprim-list, .kp1lz-match-list, .kp1lz-opts, .kp1lz-multi-grid");
+          if (nextScrollEl) nextScrollEl.scrollTop = savedListScroll;
+        }
+        if (sameQ && savedWinY > 0 && (window.scrollY || document.documentElement.scrollTop || 0) !== savedWinY) {
+          try { window.scrollTo({ top: savedWinY, behavior: "instant" }); } catch (e) { window.scrollTo(0, savedWinY); }
+        }
+      };
+      applySavedScroll();
+      if (sameQ && (savedListScroll > 0 || savedWinY > 0) && typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(applySavedScroll);
       }
     }
 
