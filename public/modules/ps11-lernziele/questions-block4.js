@@ -169,14 +169,14 @@
         "reason": "MS 5 S. 3 erläutert genau diese ursprüngliche Bedeutung der Abstinenzregel für Patient:innen."
       },
       {
-        "text": "Die Couch stammt historisch nicht aus der Hypnosezeit, sondern wurde erst nach 1950 für Gruppentherapien erfunden.",
+        "text": "Die klassische Nutzung der Couch wurde von Freud erst mit dem Strukturmodell von 1923 eingeführt, um die visuelle Rückmeldung bei der Strukturarbeit gezielt zu reduzieren.",
         "correct": false,
-        "reason": "Falsch: MS 5 S. 1 hält ausdrücklich fest, dass die Couch ein Überbleibsel aus der Zeit der Hypnose ist."
+        "reason": "Falsch (Mikroscript 5, S. 1): Die Couch stammt historisch bereits aus der frühen Hypnose- und Katharsiszeit (1890er-Jahre) und wurde später für die freie Assoziation beibehalten."
       },
       {
-        "text": "Es liegt allein in der Verantwortung der Patient:in, das Arbeitsbündnis herzustellen und gegen starke Übertragungsaffekte zu regulieren.",
+        "text": "Das therapeutische Arbeitsbündnis stellt sich in der klassischen Analyse weitgehend von selbst ein und muss gegenüber auftretenden Übertragungsaffekten nicht aktiv geschützt werden.",
         "correct": false,
-        "reason": "Falsch: MS 5 S. 4 betont ausdrücklich: «Dieses Arbeitsbündnis herzustellen und zu regulieren ist Aufgabe des Therapeuten.»"
+        "reason": "Falsch (Mikroscript 5, S. 3–4): Aufbau, Pflege und Schutz des Arbeitsbündnisses gegenüber starken Übertragungsaffekten sind eine gemeinsame, zentrale therapeutische Aufgabe."
       },
       {
         "text": "Heute gilt nicht mehr der Traum allein, sondern die Übertragungsbeziehung als «via regia» zur Erforschung des Unbewussten.",
@@ -617,9 +617,9 @@
         "reason": "MS 5 S. 5 stellt genau diese Verbindung zwischen gleichschwebender Aufmerksamkeit und Gegenübertragung her."
       },
       {
-        "text": "Gegenübertragungsgefühle galten bereits bei Freud um 1895 als wichtigstes und unproblematisches Hauptinstrument der Behandlung.",
+        "text": "Bereits in den «Studien über Hysterie» (1895) beschrieben Breuer und Freud die Gegenübertragung als zentrales diagnostisches Hauptinstrument der Behandlung.",
         "correct": false,
-        "reason": "Falsch: Lange Zeit wurden sie als Störfaktor und Verunreinigung angesehen; erst Mitte des 20. Jahrhunderts begann man, Gegenübertragung als Erkenntnisinstrument zu konzeptualisieren (MS 5 S. 4–5)."
+        "reason": "Falsch (Mikroscript 5, S. 3–5): Anfangs galt Gegenübertragung als störendes Hindernis, das durch Eigenanalyse zu überwinden sei; erst später (v. a. ab Paula Heimann, 1950) wurde sie als zentrales diagnostisches Instrument anerkannt."
       }
     ],
     "explanation": "Der parallele Wandel von Übertragung und Gegenübertragung — vom Störfaktor zum interaktiven Erkenntnisinstrument — ist zentral für Block 4 (MS 5 S. 3–5)."
@@ -823,9 +823,9 @@
         "reason": "MS 5 S. 5 beschreibt genau dieses allmähliche, oft erst rückblickend erstaunt wahrgenommene Anderswerden."
       },
       {
-        "text": "Gute Deutungen zielen grundsätzlich darauf ab, tief unbewusste Inhalte weit abseits des Vorbewussten möglichst dramatisch auszusprechen.",
+        "text": "Behandlungstechnisch wirksame Deutungen setzen idealerweise direkt an tief unbewussten Kernkonflikten an, noch bevor diese sich dem Vorbewussten angenähert haben.",
         "correct": false,
-        "reason": "Falsch: Deutungen sind meist kleine, taktvoll getimte Schritte nahe am Bewusstsein (im Vorbewussten, MS 5 S. 5)."
+        "reason": "Falsch (Mikroscript 5, S. 5–6): Gute Deutungen orientieren sich an der Oberfläche bzw. nahe am Vorbewussten (was für die Patient:in emotional anschlussfähig ist), nicht an weit entfernten tiefen Inhalten."
       }
     ],
     "explanation": "Deuten (taktvolle Hypothesen im Vorbewussten) und Durcharbeiten/Durchleben (emotionale Integration über Zeit) bilden Säule 4 der therapeutischen Technik (MS 5 S. 5–6)."

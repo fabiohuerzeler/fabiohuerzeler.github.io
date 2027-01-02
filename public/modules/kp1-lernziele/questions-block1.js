@@ -186,9 +186,9 @@
         "reason": "Korrekt (Skript 1, S. 19): Die dimensionale Perspektive bildet graduelle Abstufungen ab."
       },
       {
-        "text": "Im klinischen Alltag werden kategoriale Entscheidungen heute vollständig durch rein dimensionale Schweregrad-Profile ohne Schwellenwerte ersetzt.",
+        "text": "Die ICD-11 verzichtet bei psychischen Störungen auf diagnostische Schwellenwerte und ersetzt kategoriale Diagnosen durch rein dimensionale Schweregradprofile.",
         "correct": false,
-        "reason": "Falsch (Skript 1, S. 19): Behandlungs-, Kostenübernahme- und Forschungsentscheidungen verlangen im klinischen Alltag weiterhin kategoriale Schwellenwerte trotz kontinuierlicher Symptomverteilung."
+        "reason": "Falsch (Skript 1, S. 20–21 & 53): Auch die ICD-11 kombiniert kategoriale Diagnosen mit dimensionalen Erweiterungen (z. B. Schweregrade); kategoriale Schwellenwerte bleiben für klinische Entscheide zentral."
       },
       {
         "text": "Die Idealnorm ist für die klinische Routinediagnostik besonders hilfreich, weil sie präzise empirische Cut-off-Werte für Störungen liefert.",
@@ -196,9 +196,9 @@
         "reason": "Falsch (Skript 1, S. 22): Die Idealnorm setzt einen theoretischen Vollkommenheitsmassstab, der kaum erreichbar ist und keine empirischen Schwellenwerte liefert."
       },
       {
-        "text": "Veränderungen körperlicher Funktionen (z. B. Schlaf, Appetit, Schmerz) werden im Gegenstandsbereich psychischer Erkrankungen grundsätzlich ausgeklammert und rein somatisch gewertet.",
+        "text": "Körperliche Funktionsveränderungen wie Schlaf- oder Appetitstörungen werden in der ICD-10 ausschliesslich als somatische Begleitbefunde und nicht als Kriterien psychischer Störungen geführt.",
         "correct": false,
-        "reason": "Falsch (Skript 1, S. 20): Neben Emotion, Denken und Verhalten zählen auch Veränderungen körperlicher Funktionen und Empfindungen ausdrücklich zum Erscheinungsbild psychischer Erkrankungen."
+        "reason": "Falsch (Skript 1, S. 20): Psychische Erkrankungen betreffen ausdrücklich auch körperliche Funktionen wie Schlaf, Appetit, Energie oder Schmerz — sie sind zentrale diagnostische Kriterien (z. B. bei Depression)."
       }
     ],
     "explanation": "Skript 1 (S. 19–22) verknüpft die dimensionale/kategoriale Debatte mit den vier klinischen Symptom-Ebenen und den Grenzen der fünf Normarten.",
@@ -579,9 +579,9 @@
     "prompt": "Beurteilen Sie folgende Aussagen zu Nutzen und Grenzen operationalisierter Klassifikationssysteme (Skript 1):",
     "statements": [
       {
-        "text": "Explizite diagnostische Kriterien senken typischerweise die Beurteilerübereinstimmung (Reliabilität), weil sie den klinischen Ermessensspielraum zu stark einengen.",
+        "text": "Die Einführung operationalisierter Kriterien erhöhte zwar die inhaltliche Validität, führte aber wegen starrer Vorgaben zu einer geringeren Beurteilerübereinstimmung (Reliabilität).",
         "correct": false,
-        "reason": "Falsch (Skript 1, S. 43–46): Das Gegenteil trifft zu — gerade die Erhöhung der Interrater-Reliabilität war das zentrale Ziel operationalisierter Kriterien."
+        "reason": "Falsch (Skript 1, S. 44–46): Genau umgekehrt — explizite, operationalisierte Kriterien wurden eingeführt, um die Interrater-Reliabilität deutlich zu erhöhen, während die Validität einzelner Konstrukte weiterhin diskutiert wird."
       },
       {
         "text": "Hohe Reliabilität einer Diagnose garantiert automatisch auch eine hohe inhaltliche Validität des zugrundeliegenden Störungskonstrukts.",
@@ -594,9 +594,9 @@
         "reason": "Korrekt (Skript 1, S. 43–45): Das Skript stellt genau diesen Nutzen-Risiko-Zielkonflikt heraus."
       },
       {
-        "text": "Neue Diagnosen in der ICD-11 (wie Gaming Disorder oder Binge-Eating) werden erst aufgenommen, wenn für sie ein eindeutiger Labor-Biomarker nachgewiesen wurde.",
+        "text": "Die Aufnahme neuer Kategorien wie Gaming Disorder oder Binge-Eating in die ICD-11 setzt neben Expertenkonsens den Nachweis mindestens eines objektiven Labor-Biomarkers voraus.",
         "correct": false,
-        "reason": "Falsch (Skript 1, S. 43 & 55): Änderungen in ICD/DSM entstehen durch internationale Experten- und Konsensusverfahren auf klinisch-empirischer Basis, nicht über einzelne Labor-Biomarker."
+        "reason": "Falsch (Skript 1, S. 49 & 53): Für psychische Störungen existieren bislang kaum eindeutige Labor-Biomarker; neue Kategorien beruhen auf klinisch-empirischer Evidenz, Forschungskonsens und Versorgungsrelevanz."
       }
     ],
     "explanation": "Operationalisierte Diagnostik (Skript 1, S. 43–55) erhöht Transparenz und Reliabilität, bleibt aber ein fortlaufend zu prüfendes Konsensus-Werkzeug.",
@@ -777,9 +777,9 @@
         "reason": "Korrekt (Skript 1, S. 62): DALYs messen verlorene gesunde Jahre (niedriger = besser), QALYs messen gewonnene/erlebte gesunde Jahre (höher = besser)."
       },
       {
-        "text": "Ein Risk Ratio von 1,0 bedeutet, dass in beiden untersuchten Gruppen überhaupt niemand erkrankt ist.",
+        "text": "Ein Risk Ratio von 1,0 zeigt an, dass das Erkrankungsrisiko in der exponierten Gruppe genau um 100 % über dem der Kontrollgruppe liegt.",
         "correct": false,
-        "reason": "Falsch (Skript 1, S. 64): RR = 1,0 bedeutet lediglich, dass das Risiko in beiden Gruppen gleich hoch ist (z. B. je 20 %)."
+        "reason": "Falsch (Skript 1, S. 64): RR = 1,0 ist der Nullwert und bedeutet identisches Risiko in beiden Gruppen (kein Unterschied); ein um 100 % höheres bzw. doppeltes Risiko entspricht RR = 2,0."
       }
     ],
     "explanation": "Prävalenz vs. Inzidenz, die umgekehrte Polung von DALY und QALY sowie der Nullwert (1,0) von RR/OR sind zentrale Prüfungsfallen in Block 1A und Skript 6.",
@@ -881,7 +881,7 @@
         "reason": "Korrekt (Skript 1, S. 76): Sie liegen knapp vor den muskuloskelettalen Erkrankungen (14,1 %) auf Platz 1."
       },
       {
-        "text": "In der niederländischen Verlaufsstudie (Ten Have et al., 2023) verdoppelte sich die Gesamtprävalenz psychischer Störungen während der Covid-19-Pandemie über alle Altersgruppen.",
+        "text": "In der niederländischen Verlaufsstudie (Ten Have et al., 2023) nahm die Gesamtprävalenz psychischer Störungen während der Covid-19-Pandemie über alle Altersgruppen hinweg signifikant zu.",
         "correct": false,
         "reason": "Falsch (Skript 1, S. 71): Über die Gesamtbevölkerung zeigte sich kein signifikanter Anstieg — wohl aber eine deutliche Zunahme bei Kindern/Jugendlichen und jungen Frauen."
       },
@@ -1150,9 +1150,9 @@
         "reason": "Korrekt (Skript 2, S. 25): Somatische Vorgeschichte und Medikation sind Pflichtbestandteil der Erhebung."
       },
       {
-        "text": "Fragen zu Freiwilligkeit, Zuweisungskontext und Gefährdung werden im Erstgespräch bewusst zurückgestellt, bis ein vollständiger AMDP-Befund vorliegt.",
+        "text": "Angaben zu Zuweisungskontext, Freiwilligkeit sowie Selbst- und Fremdgefährdung werden im strukturierten Erstgespräch dem Anamnesebereich «Krankheitsvorgeschichte & Verlauf» zugeordnet.",
         "correct": false,
-        "reason": "Falsch (Skript 2, S. 22): Notfall/geplant, Freiwilligkeit sowie Selbst- und Fremdgefährdung gehören bereits zum ersten Bereich «Anlass & Hauptproblem»."
+        "reason": "Falsch (Skript 2, S. 22): Notfall/geplant, Freiwilligkeit, Zuweisungskontext sowie Selbst- und Fremdgefährdung gehören bereits zum ersten Anamnesebereich «Anlass & Hauptproblem»."
       }
     ],
     "explanation": "Skript 2 (S. 15–25) verbindet Beziehungsaufbau, strukturiertes Erfassen aller fünf Anamnesebereiche und klinische Sicherheitsabklärung.",
@@ -1304,14 +1304,14 @@
         "reason": "Korrekt (Skript 2, S. 29–30): Erst die Verbindung aus Befragung und Beobachtung erlaubt ein vollständiges Bild."
       },
       {
-        "text": "Eine Fremdanamnese durch Angehörige ist bei fehlender Krankheitseinsicht (z. B. akute Manie) aus methodischen Gründen nicht zulässig und bleibt auf freiwillige Selbstberichte beschränkt.",
+        "text": "Bei fehlender Krankheitseinsicht (z. B. in einer akuten Manie) ersetzt die Fremdanamnese durch Angehörige die klinische Verhaltensbeobachtung im psychopathologischen Befund.",
         "correct": false,
-        "reason": "Falsch (Skript 2, S. 30): Gerade bei eingeschränkter Krankheitseinsicht, kognitiven Defiziten oder akuten Manien/Psychosen liefern Bezugspersonen entscheidende Verlaufsdaten (unter Beachtung der Schweigepflicht/Notfallregeln)."
+        "reason": "Falsch (Skript 2, S. 29–30): Fremdanamnese liefert bei fehlender Krankheitseinsicht wichtige Zusatz- und Verlaufsdaten, ersetzt aber keinesfalls die unmittelbare klinische Verhaltensbeobachtung im Gespräch."
       },
       {
-        "text": "Standardisierte Fragebögen ersetzen im Erstgespräch die freie Exploration, weil sie eine höhere Reliabilität und geringere Verzerrung aufweisen.",
+        "text": "Standardisierte Selbstbeurteilungsfragebögen gelten im Erstgespräch als verlässlichste Hauptquelle, da sie klinische Beurteilungsverzerrungen weitgehend ausschliessen.",
         "correct": false,
-        "reason": "Falsch (Skript 2, S. 30): Standardisierte Verfahren ergänzen das klinische Gespräch, ersetzen aber weder Beziehungsaufbau noch Verhaltensbeobachtung und klinische Exploration."
+        "reason": "Falsch (Skript 2, S. 30): Standardisierte Verfahren ergänzen das klinische Gespräch, ersetzen aber weder freie Exploration noch Verhaltensbeobachtung und unterliegen selbst Antworttendenzen."
       },
       {
         "text": "Im AMDP-System wird kein Unterschied gemacht, ob ein Symptom subjektiv berichtet oder äusserlich beobachtet wird, da beide Quellen identisch kodiert werden.",
@@ -1392,9 +1392,9 @@
         "reason": "Korrekt (Skript 2, S. 22): Die Klärung von Selbst- und Fremdgefährdung ist unverzichtbarer Teil des Erstgesprächs."
       },
       {
-        "text": "Das direkte Ansprechen von Suizidgedanken gilt klinisch als riskant, weil es erst die Idee einer Selbsttötung wecken kann.",
+        "text": "Bei lediglich vagen Andeutungen von Suizidalität empfiehlt es sich, das Thema erst nach gefestigter therapeutischer Beziehung direkt anzusprechen, um keine akute Destabilisierung auszulösen.",
         "correct": false,
-        "reason": "Falsch: Direktes, empathisches Nachfragen löst keine Suizidalität aus, sondern entlastet Betroffene häufig und ist diagnostisch zwingend."
+        "reason": "Falsch (Skript 2, S. 16 & 22): Direktes, empathisches Nachfragen nach Suizidalität löst keine Suizidhandlungen aus, sondern entlastet häufig und ist bei entsprechenden Hinweisen bereits im Erstgespräch zwingend."
       },
       {
         "text": "Beim Einholen von Fremdanamnese (z. B. Angehörige) ist die Schweigepflicht bzw. eine Einwilligung zu beachten, ausser bei akuter Notlage/Gefährdung.",
@@ -1571,9 +1571,9 @@
         "reason": "Korrekt (Skript 2, S. 34–37): Ein Syndrom ist diagnostisch noch nicht eindeutig; erst Verlauf, Kontext und Ausschlusskriterien bestimmen die Diagnose."
       },
       {
-        "text": "Unspezifische (fakultative) Symptome wie Schlafstörungen oder Grübeln sind klinisch wertlos und werden im Befund weggelassen.",
+        "text": "Unspezifische (fakultative) Symptome wie Schlafstörungen oder Grübeln werden im psychopathologischen Befund erst dann dokumentiert, wenn bereits eine gesicherte Hauptdiagnose vorliegt.",
         "correct": false,
-        "reason": "Falsch (Skript 2, S. 35): Unspezifische Symptome liefern wichtige Hinweise auf Schweregrad, Belastung und Verlauf — sie reichen nur allein nicht für eine spezifische Diagnose."
+        "reason": "Falsch (Skript 2, S. 35): Unspezifische Symptome werden bereits im deskriptiven Befund vor der Diagnose erfasst — sie geben wichtige Hinweise auf Schweregrad, Belastung und Verlauf, reichen nur allein nicht für eine spezifische Diagnose."
       },
       {
         "text": "Für die Diagnostik von Angststörungen und organischen Störungen gilt das AMDP-System als «bedingt geeignet».",

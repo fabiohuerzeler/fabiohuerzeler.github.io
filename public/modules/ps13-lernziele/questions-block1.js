@@ -139,9 +139,9 @@
         "reason": "Richtig (Hauptskript S. 18): Unter «Sozial» steht ausdrücklich, dass der Mensch mit seiner Selbstaktualisierungstendenz immer im Kontext – manchmal im Konflikt – mit der sozialen Umwelt steht."
       },
       {
-        "text": "«Selbstbestimmt» bedeutet gemäss Kriz (2023), dass der Mensch völlig losgelöst von äusseren Umständen jede beliebige Realität herstellen kann.",
+        "text": "Das Postulat «selbstbestimmt» nach Bugental/Kriz (2023) besagt, dass äussere soziale und materielle Lebensbedingungen die menschliche Entscheidungsfreiheit im Grundsatz nicht beeinflussen.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 18): Kriz formuliert präzise, der Mensch sei frei, «angesichts und trotz aller Umstände» bestimmen zu können und zu müssen, als wen er sich sehen will – nicht losgelöst von ihnen."
+        "reason": "Falsch (Hauptskript S. 18 & 55): Selbstbestimmung meint keine absolute Freiheit jenseits äusserer Bedingungen — soziale, materielle und biografische Bedingungen sind mitbestimmend, determinieren das Erleben aber nicht vollständig."
       },
       {
         "text": "Das selbstreflexive Postulat betont, dass Klient:innen lernen, ihre eigene Welt mittels Sprache sich selbst und anderen verständlich zu machen.",
@@ -380,9 +380,9 @@
         "reason": "Richtig (Hauptskript S. 14): Wörtliches Rogers-Zitat zur Bedeutung des unmittelbaren Fühlens und Erlebens."
       },
       {
-        "text": "«Nicht-direktive Haltung» bedeutet, dass die Therapeut:in passiv schweigt und keine eigenen Wahrnehmungen einbringt.",
+        "text": "Die nicht-direktive Haltung verlangt, dass die Therapeut:in eigene Wahrnehmungen und Resonanzen zurückhält, um den inneren Prozess der Klient:in nicht durch persönliche Reaktionen zu beeinflussen.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 19 & 60): Begleitend und nicht-direktiv bedeutet nicht passiv-neutral, sondern aktiv präsent, empathisch verstehend und authentisch-kongruent."
+        "reason": "Falsch (Hauptskript S. 13–14, 19 & 60): Nicht-direktiv heisst begleitend statt vorschreibend, aber nicht passiv-neutral — die Therapeut:in bringt prozessrelevante eigene Wahrnehmungen kongruent und authentisch in die Begegnung ein."
       },
       {
         "text": "Biermann-Ratjen & Eckert (1982) fassen das erfahrungsorientierte Verstehen mit der Frage zusammen: «Du sollst merken – wie willst du sonst verstehen?»",
@@ -650,14 +650,14 @@
         "reason": "Richtig (Hauptskript S. 20): Der Titel lautet ausdrücklich «Die 6 notwendigen und hinreichenden Bedingungen für Persönlichkeitsveränderung nach Carl Rogers (1957)»."
       },
       {
-        "text": "Bedingung 2 beschreibt, dass die Klient:in bereits zu Therapiebeginn weitgehend kongruent und emotional stabil sein muss.",
+        "text": "Bedingung 2 nach Carl Rogers (1957) setzt voraus, dass die Klient:in sich zu Beginn in einem Zustand hinreichender Kongruenz befindet, um therapeutische Angebote überhaupt aufnehmen zu können.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 20): Bedingung 2 lautet genau umgekehrt – die Klient:in befindet sich im Zustand der Inkongruenz und ist verletzbar bzw. ängstlich."
+        "reason": "Falsch (Hauptskript S. 20): Bedingung 2 lautet genau umgekehrt — die Klientenperson befindet sich im Zustand der Inkongruenz und ist verletzbar bzw. ängstlich (kongruent ist laut Bedingung 3 die Therapeut:in)."
       },
       {
-        "text": "Wenn die Therapeut:in innerlich empathisch und wertschätzend ist, die Klient:in dies aber überhaupt nicht wahrnimmt, sind Rogers’ 6 Bedingungen dennoch vollständig erfüllt.",
+        "text": "Sofern die Therapeut:in nachweislich kongruent, empathisch und wertschätzend handelt, gelten Rogers’ notwendige Bedingungen auch dann als erfüllt, wenn die Klient:in diese Haltungen subjektiv noch nicht wahrnimmt.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 20): Bedingung 6 fordert ausdrücklich, dass die Klient:in Wertschätzung (4) und Empathie (5) wenigstens in einem geringen Ausmass wahrnimmt."
+        "reason": "Falsch (Hauptskript S. 20): Bedingung 6 fordert ausdrücklich, dass die Klientenperson Wertschätzung und empathisches Verstehen zumindest in geringem Ausmass selbst wahrnimmt."
       },
       {
         "text": "Authentische Kommunikation im Sinne der Kongruenz umfasst neben Sprache auch Tonfall, Mimik und Gestik.",
@@ -857,9 +857,9 @@
         "reason": "Richtig (Hauptskript S. 60, Höger 2012): Empathie erfordert das Einfühlen «als ob man die andere Person sei, jedoch ohne jemals die ‹Als-ob›-Bedingung zu verlieren»."
       },
       {
-        "text": "Der innere Bezugsrahmen nach Rogers schliesst Erinnerungen grundsätzlich aus und bezieht sich nur auf körperliche Reize im gegenwärtigen Augenblick.",
+        "text": "Der «innere Bezugsrahmen» nach Rogers beschränkt sich auf unmittelbar bewusste Sinnes- und Körperwahrnehmungen im Hier und Jetzt und umfasst keine Erinnerungen oder Zukunftserwartungen.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 45): Rogers zählt ausdrücklich Empfindungen, Wahrnehmungen, Bedeutungen UND Erinnerungen zum inneren Bezugsrahmen, sofern sie dem Gewahrwerden zugänglich sind."
+        "reason": "Falsch (Hauptskript S. 20 & 45): Der innere Bezugsrahmen umfasst die gesamte subjektive Erlebniswelt der Person einschliesslich Wahrnehmungen, Gefühlen, Bedeutungen, Erinnerungen und Erwartungen."
       },
       {
         "text": "Asen & Fonagy (zit. nach Kriz, 2023) betonen die Zurückhaltung, vorschnell Vermutungen anzustellen oder darüber zu urteilen, was andere denken oder fühlen.",
@@ -867,9 +867,9 @@
         "reason": "Richtig (Hauptskript S. 45): Genau diese Zurückhaltung («Kein vorschnelles Urteilen») gehört zum Respekt vor dem inneren Bezugsrahmen."
       },
       {
-        "text": "Bei der Verbalisierung emotionaler Erlebnisinhalte (VEE) steht im Vordergrund, der Klient:in möglichst rasch konkrete Problemlösungen vorzuschlagen.",
+        "text": "Bei der Verbalisierung emotionaler Erlebnisinhalte (VEE) steht im Vordergrund, die geäusserten Gedanken der Klient:in sachlich zu ordnen und auf konkrete Lösungsoptionen hinzuleiten.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 21): VEE dient dem empathischen Aufgreifen und Verbalisieren des emotionalen Erlebens aus Sicht der Klient:in, nicht dem Erteilen von Ratschlägen."
+        "reason": "Falsch (Hauptskript S. 21): VEE fokussiert gerade nicht auf sachliche Problemlösungsvorschläge, sondern auf das empathische Erfassen und Zurückspiegeln der emotionalen Erlebnisinhalte aus dem inneren Bezugsrahmen der Klient:in."
       }
     ],
     "explanation": "Aussagen 1 und 3 sind richtig. Aussage 2 übersieht, dass Erinnerungen Teil des inneren Bezugsrahmens sind (S. 45), und Aussage 4 verwechselt VEE mit direktiver Beratung.",
@@ -1080,9 +1080,9 @@
         "reason": "Richtig (Zusatzfolien S. 4): «Die Mitte (wenige Sitzungen bis mehrere Jahre)»."
       },
       {
-        "text": "In der Endphase ist eine spätere Wiederaufnahme bei noch nicht abgeschlossenen Prozessen grundsätzlich ausgeschlossen.",
+        "text": "Gemäss Zusatzfolie S. 4 («SAFE») sieht die Endphase der Humanistischen Psychotherapie einen verbindlichen definitiven Abschluss ohne Option einer späteren Wiederaufnahme vor.",
         "correct": false,
-        "reason": "Falsch (Zusatzfolien S. 4): Unter «Das Ende» steht ausdrücklich «eine Sitzung oder mehrere oder Wiederaufnahme bei nicht abgeschlossenen Prozessen»."
+        "reason": "Falsch (Zusatzfolie S. 4): Die Endphase umfasst eine gemeinsame Rückschau auf den Prozess und lässt ausdrücklich die Möglichkeit einer späteren Wiederaufnahme bei noch offenen oder neuen Themen offen."
       },
       {
         "text": "In der mittleren Phase steht neben der Entwicklung der Klient:in und der Beziehung auch der Prozess der Therapeut:in im Fokus.",

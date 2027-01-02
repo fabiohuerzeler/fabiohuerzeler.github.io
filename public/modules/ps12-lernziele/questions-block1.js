@@ -72,9 +72,9 @@
         "reason": "Richtig (S. 13): Strotzka definiert Psychotherapie als bewussten, geplanten interaktionellen Prozess mit meist verbalen, aber auch averbalen Mitteln auf Basis einer Theorie des normalen und pathologischen Verhaltens."
       },
       {
-        "text": "Systemische Therapie ist gemäss von Sydow & Borst (2018) definitionsgemäss gleichzusetzen mit Paar- oder Familientherapie, da stets mehrere Angehörige anwesend sein müssen.",
+        "text": "Gemäss von Sydow & Borst (2018) setzt Systemische Therapie voraus, dass relevante Bezugspersonen zumindest phasenweise direkt im Therapieraum anwesend sind.",
         "correct": false,
-        "reason": "Falsch (S. 19): Von Sydow & Borst (2018) betonen ausdrücklich, dass Systemische Therapie eine theoretische Orientierung ist, die NICHT mit Paar- oder Familientherapie gleichzusetzen ist."
+        "reason": "Falsch (S. 14): Systemische Therapie ist ein wissenschaftlich fundiertes Verfahren, das ausdrücklich im Einzel-, Paar-, Familien-, Gruppen- und Multifamiliensetting stattfindet — auch ohne physische Anwesenheit von Angehörigen."
       },
       {
         "text": "In der erweiterten Zieldefinition (S. 20) geht es darum, sowohl inter- als auch intrapersonelle symptomfördernde Interaktionen, dysfunktionale Lösungsversuche und starre Erzählungen infrage zu stellen.",
@@ -82,9 +82,9 @@
         "reason": "Richtig (S. 20): Der Dozent ergänzt die klassische Formulierung von von Sydow & Borst gezielt um «inter- und intrapersonelle Interaktionen und Strukturen», um neue, gesundheitsfördernde Lösungsversuche und Erzählungen anzuregen."
       },
       {
-        "text": "Ein System wird im Skript ausschliesslich als soziales Beziehungsgeflecht zwischen Menschen definiert; biologische und psychische Prozesse zählen begrifflich zur Umwelt.",
+        "text": "Im systemischen Modell des Skripts umfasst der Systembegriff nur zwischenmenschliche Sozialsysteme, während biologische und psychische Ebenen begrifflich als Umwelt abgetrennt bleiben.",
         "correct": false,
-        "reason": "Falsch (S. 14): Als lebende Systeme werden ausdrücklich biologische, psychische UND soziale Systeme unterschieden."
+        "reason": "Falsch (S. 19): Ein System im Skript umfasst explizit biologische (Organismus), psychische (Fühlen, Denken, Handeln) UND soziale Prozesse in wechselseitiger Beziehung."
       }
     ],
     "explanation": "Systemische Therapie ist eine theoretische Orientierung (nicht bloss Mehrpersonensetting), versteht lebende Systeme auf biologischer, psychischer und sozialer Ebene (S. 14) und zielt darauf ab, Bedingungen für Selbstorganisationsprozesse zu schaffen (Schiepek, S. 19) sowie symptomfördernde inter- und intrapersonelle Muster zu verflüssigen (S. 20).",
@@ -189,14 +189,14 @@
         "reason": "Richtig (S. 19): Diese prägnante Definition verknüpft Systemische Therapie direkt mit der Synergetik."
       },
       {
-        "text": "Im dargestellten Arbeitsmodell (S. 35) werden Wirklichkeitskonstruktionen (Ausgangslage, Kontextfaktoren, Diagnostik) vollständig durch Möglichkeitskonstruktionen ersetzt und daher übersprungen.",
+        "text": "Im dargestellten systemischen Arbeitsmodell (nach Fuchs, 2018) folgen Wirklichkeitskonstruktionen (Ausgangslage, Diagnostik) erst im Anschluss an die Erarbeitung von Möglichkeitskonstruktionen.",
         "correct": false,
-        "reason": "Falsch (S. 35): Das Arbeitsmodell integriert explizit alle vier Phasen — I: Problemorientierung (Wirklichkeitskonstruktionen), II: Ziel-/Ressourcenorientierung (Möglichkeitskonstruktionen), III: Handlungsorientierung und IV: Prozessorientierung."
+        "reason": "Falsch (S. 35): Im Arbeitsmodell stehen Wirklichkeitskonstruktionen (Ausgangslage, Kontextfaktoren, Diagnostik) am Anfang und bilden gemeinsam mit der Auftragsklärung das Fundament für Möglichkeitskonstruktionen."
       },
       {
-        "text": "Das Arbeitsmodell schliesst den Einsatz diagnostischer Verfahren wie AMDP, OPD oder ICD-10 kategorisch aus, weil diese nicht systemisch sind.",
+        "text": "Klassifikatorische und klinische Verfahren wie AMDP, OPD oder ICD-10 bleiben im Arbeitsmodell nach Fuchs (2018) bewusst unberücksichtigt und werden allein durch systemische Hypothesen ersetzt.",
         "correct": false,
-        "reason": "Falsch (S. 35): In Phase I («Wirklichkeitskonstruktionen») werden AMDP, OPD, ICD-10 und Systemische Diagnostik (z. B. Genogramm) ausdrücklich gemeinsam aufgeführt."
+        "reason": "Falsch (S. 35): Das Arbeitsmodell integriert ausdrücklich klassische klinisch-diagnostische Verfahren (AMDP, OPD, ICD-10) neben systemischen Zugängen im Bereich der Wirklichkeitskonstruktionen."
       }
     ],
     "explanation": "Systemische Therapie nach dem Arbeitsmodell (S. 35) verbindet fundierte Wirklichkeitskonstruktionen (inkl. Kontext, AMDP/OPD/ICD-10 und systemischer Diagnostik) mit Möglichkeitskonstruktionen (4 A’s, Ziele/GAS), Handlungsplanung und Prozessevaluation — stets gekoppelt an Grawes Wirkfaktoren und Schiepeks Generische Prinzipien.",
@@ -317,9 +317,9 @@
         "reason": "Falsch (S. 23): Maturana & Varela stehen für die Theorie der Autopoiese; die Soziologische Systemtheorie wird Niklas Luhmann zugeordnet."
       },
       {
-        "text": "Alle sieben theoretischen Zuflüsse entstammen direkt der klinischen Psychiatrie und wurden eigens für die Familientherapie erfunden.",
+        "text": "Die sieben theoretischen Zuflüsse entstanden ursprünglich überwiegend innerhalb der klinischen Psychologie und Psychiatrie und wurden später auf andere Disziplinen übertragen.",
         "correct": false,
-        "reason": "Falsch (S. 23 & 37): Die Zuflüsse sind stark interdisziplinär (u. a. Physik/Synergetik, Biologie/Autopoiese, Mathematik/Kybernetik, Soziologie, Erkenntnistheorie)."
+        "reason": "Falsch (S. 23): Die sieben Zuflüsse stammen gerade aus sehr unterschiedlichen Nachbardisziplinen (Biologie, Soziologie, Physik/Synergetik, Sprach-/Kommunikationswissenschaft, Erkenntnistheorie, Kybernetik) und flossen in die Systemische Therapie ein."
       }
     ],
     "explanation": "Die Systemische Therapie schöpft aus sieben interdisziplinären Quellen ausserhalb der klassischen Psychiatrie — von der Kybernetik (Wiener/Macy-Konferenzen) über Biologie (Maturana/Varela) und Soziologie (Luhmann) bis zur Physik komplexer Systeme (Haken/Schiepek).",
@@ -418,9 +418,9 @@
         "reason": "Richtig (S. 31): Genau diese Bausteine bilden gemeinsam mit Positivismus und Interpretativismus den metatheoretischen Rahmen."
       },
       {
-        "text": "Im metatheoretischen Rahmen schliesst die konstruktivistische Haltung jede naturwissenschaftlich-positivistische Perspektive (Suche nach wiederkehrenden Mustern) aus.",
+        "text": "Im metatheoretischen Rahmen (S. 31) ersetzt die konstruktivistische Perspektive den positivistischen Zugang vollständig, da wiederkehrende Muster sich nicht empirisch untersuchen lassen.",
         "correct": false,
-        "reason": "Falsch (S. 31): Folie S. 31 führt sowohl den Positivismus (deduktiv, top-down, Psychotherapie als Wissenschaft) als auch den Interpretativismus (induktiv, bottom-up, Verstehen des Einzelfalles) nebeneinander auf."
+        "reason": "Falsch (S. 31): Der metatheoretische Rahmen verbindet ausdrücklich beide Pole — sowohl die konstruktivistisch-interpretative Haltung als auch naturwissenschaftlich-positivistische Muster- und Wirksamkeitsforschung."
       },
       {
         "text": "Die konstruktivistische Haltung wird als Erkenntnistheorie explizit mit der Kybernetik 2. Ordnung verknüpft.",
@@ -561,9 +561,9 @@
         "reason": "Richtig (S. 29): Dies ist das wörtliche Kernzitat zur praktischen Bedeutung der Generischen Prinzipien."
       },
       {
-        "text": "Das Prinzip «De-Stabilisierung / Fluktuationsverstärkung» soll in der Regel ganz zu Beginn einer Therapie noch vor dem Aufbau von Stabilität eingesetzt werden, um Zeit zu sparen.",
+        "text": "Gemäss den 8 Generischen Prinzipien (Haken & Schiepek) erfolgt die De-Stabilisierung (Fluktuationsverstärkung) idealerweise vor der Stabilitätsbedingung, um rasch einen Ordnungsübergang auszulösen.",
         "correct": false,
-        "reason": "Falsch (S. 30): Zuerst wird Stabilität geschaffen (Prinzip 1: Sicherheit, Ressourcen, stabiler Rahmen), um Ängste und Überforderung zu reduzieren, BEVOR Veränderung/Destabilisierung angestossen wird."
+        "reason": "Falsch (S. 28–30): Stabilitätsbedingungen (sicherer Rahmen, Vertrauen, Ressourcen) bilden gerade die Voraussetzung dafür, dass eine spätere De-Stabilisierung konstruktiv bewältigt werden kann."
       },
       {
         "text": "«Kairos» bezeichnet in der Roadmap für Veränderungsprozesse den günstigen Zeitpunkt, also die zeitliche Passung mit psychischen und sozialen Prozessen.",
@@ -571,9 +571,9 @@
         "reason": "Richtig (S. 30, Prinzip 6): Kairos steht für zeitliche Passung mit psychischen und sozialen Prozessen."
       },
       {
-        "text": "«Re-Stabilisierung» bedeutet, zu den vertrauten Ausgangsmustern vor Therapiebeginn zurückzukehren, falls eine Destabilisierung zu stark war.",
+        "text": "Das Prinzip der Re-Stabilisierung beschreibt die Rückführung des Systems in sein vertrautes Ausgangsgleichgewicht vor der Destabilisierungsphase.",
         "correct": false,
-        "reason": "Falsch (S. 30, Prinzip 8): Re-Stabilisierung meint das Sichern, Verankern und Generalisieren der NEU gebildeten Ordnungszustände und Verhaltensmuster im Alltag."
+        "reason": "Falsch (S. 28–30): Re-Stabilisierung meint nicht die Rückkehr zum alten Problemmuster, sondern das Festigen und Integrieren neu entstandener, funktionalerer Ordnungsmuster nach einem Ordnungsübergang."
       }
     ],
     "explanation": "Die 8 Generischen Prinzipien (S. 30) bilden eine klinische Roadmap für selbstorganisierte Phasenübergänge: (1) Stabilität, (2) System-Muster erkennen, (3) Sinnbezug, (4) Kontrollparameter/Energetisierung, (5) De-Stabilisierung, (6) Kairos, (7) Symmetriebrechung und (8) Re-Stabilisierung der neuen Ordnung.",
@@ -844,14 +844,14 @@
         "reason": "Richtig (S. 32): Informed Consent, Shared Decision-Making und die Frage nach Viabilität sind ausdrücklich genannt."
       },
       {
-        "text": "Sie erklärt, dass systemische Psychotherapie sich grundsätzlich ausserhalb des Gesundheitssystems bewegt und deshalb keine Diagnosen stellen darf.",
+        "text": "Sie stellt die medizinische Diagnose als objektiv übergeordnete Leitrealität in den Mittelpunkt und ordnet das subjektive Erklärungsmodell des Patienten dieser konsequent unter.",
         "correct": false,
-        "reason": "Falsch (S. 32): Die Spannungsfelder entstehen gerade, WEIL sich die Systemische Therapie in verschiedenen, teils widersprüchlichen Systemen (inkl. Gesundheitssystem) bewegt."
+        "reason": "Falsch (S. 32): In Spannungsfeld 2 wird die medizinische Diagnose gerade nicht als einzig objektive Wahrheit übergeordnet, sondern transparent als eine unter mehreren Realitäten neben dem subjektiven und systemischen Erklärungsmodell eingeordnet."
       },
       {
-        "text": "Sie verzichtet auf jede Aufklärung über medizinische Leitlinien oder Erklärungsmodelle, damit der Patient ausschliesslich in systemischen Begriffen denkt.",
+        "text": "Sie teilt dem Patienten die ICD-10-Diagnose zwar für die Krankenkasse mit, klammert sie im therapeutischen Gespräch jedoch bewusst aus, um eine Stigmatisierung durch medizinische Konzepte zu vermeiden.",
         "correct": false,
-        "reason": "Falsch (S. 32): Autonomie wird gerade durch Transparenz über verschiedene Erklärungsmodelle und mögliche Interventionen gewahrt, nicht durch Vorenthalten."
+        "reason": "Falsch (S. 32): Spannungsfeld 2 verlangt Transparenz über verschiedene Realitäten sowie Prüfung der Viabilität (Brauchbarkeit) von Krankheitskonzepten und Diagnosen im gemeinsamen Gespräch (Informed Consent, Shared Decision-Making)."
       }
     ],
     "explanation": "Im Gesundheitssystem balanciert die Systemische Therapie Konstruktivismus und medizinische Anforderungen durch Viabilitätsprüfung, Transparenz verschiedener Erklärungsmodelle sowie Informed Consent und Shared Decision-Making (S. 32).",
@@ -1221,9 +1221,9 @@
         "reason": "Richtig (S. 43): Genau dieser dreischrittige Ablauf ist für Satirs Familienskulptur angegeben."
       },
       {
-        "text": "Die Familienrekonstruktion nach Satir ist ein reines Einzelgespräch ohne andere Personen, bei dem ausschliesslich aktuelle Paarkonflikte analysiert werden.",
+        "text": "Die Familienrekonstruktion nach Virginia Satir fokussiert im Einzelgespräch primär auf aktuelle Paarkonflikte und verzichtet auf die szenische Einbeziehung der Herkunftsfamilie.",
         "correct": false,
-        "reason": "Falsch (S. 43): Die Familienrekonstruktion ist ein Gruppenverfahren, bei dem eine Person ihre Familiengeschichte über drei Generationen hinweg biografisch und szenisch mit stellvertretenden Personen aufarbeitet."
+        "reason": "Falsch (S. 43–44): Die Familienrekonstruktion nach Satir arbeitet gerade szenisch (häufig mit Rollenspieler:innen/Gruppe) an der mehrgenerationalen Herkunftsfamilie und prägenden Beziehungserfahrungen."
       },
       {
         "text": "Die therapeutische Haltung der Mehrparteilichkeit nach Boszormenyi-Nagy bedeutet, dass der/die Therapeut:in nacheinander die Perspektive jedes Beteiligten einnimmt.",

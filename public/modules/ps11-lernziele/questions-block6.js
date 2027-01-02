@@ -176,9 +176,9 @@
         "reason": "MS 8 S. 1 verwendet genau diese Metapher der «Sedimente» der persönlichen Erfahrung."
       },
       {
-        "text": "Menschen mit einer defizitären Struktur neigen niemals dazu, reale Beziehungen für ihre eigene Konflikt- und Affektregulierung einzusetzen.",
+        "text": "Menschen mit strukturellen Einschränkungen regulieren belastende Affekte überwiegend intrapsychisch und greifen kaum auf reale Bezugspersonen als regulierendes Gegenüber zurück.",
         "correct": false,
-        "reason": "Falsch: MS 8 S. 2 nennt genau diese Eigenart ausdrücklich als zentrales klinisches Merkmal struktureller Defizite."
+        "reason": "Falsch (Mikroscript 8, S. 1–2): Gerade bei eingeschränkter innerer Struktur nutzen Betroffene häufig reale Beziehungen zur externen Konflikt- und Affektregulierung."
       },
       {
         "text": "Im Gegensatz zu Neurosen (unbewusster innerer Konflikt) versteht die Strukturtheorie Persönlichkeitsstörungen vor allem über entwicklungsbedingte strukturelle Defizite.",
@@ -186,9 +186,9 @@
         "reason": "TAB6 kontrastiert strukturelle Defizite (Persönlichkeitsstörungen/schwerere Störungen) genau so mit den Konfliktneurosen."
       },
       {
-        "text": "Äussere Bedingungen wie Krieg, Ressourcenknappheit oder psychisch kranke Eltern spielen für die Entwicklung der psychischen Struktur laut Mikroscript 8 keine Rolle.",
+        "text": "In der Strukturtheorie (Mikroscript 8) wird die Ausprägung struktureller Defizite primär auf intrapsychische Triebkonflikte zurückgeführt, während äussere Lebensbedingungen wie Krieg oder psychische Erkrankungen der Eltern nachrangig bleiben.",
         "correct": false,
-        "reason": "Falsch: MS 8 S. 1 nennt genau Krieg, Ressourcenknappheit sowie psychisch oder physisch kranke Eltern als erschwerende Entwicklungsbedingungen."
+        "reason": "Falsch (Mikroscript 8, S. 1–2): Äussere Entwicklungsbedingungen wie Krieg, Ressourcenknappheit, Vernachlässigung oder psychisch kranke Eltern spielen für die Entwicklung der psychischen Struktur ausdrücklich eine zentrale Rolle."
       }
     ],
     "explanation": "Die Unterscheidung zwischen Konfliktpathologie und strukturellem Defizit ist eine der wichtigsten klinischen Wegmarken der neueren Psychodynamik (MS 8 S. 1–2; TAB6)."
@@ -393,14 +393,14 @@
         "reason": "MS 8 S. 3 und TAB6 betonen wörtlich dieses parallele Mitlaufen der Selbstregulierung."
       },
       {
-        "text": "Bei einer narzisstischen Kränkung in der Therapie soll die Analytiker:in nach Kohut sofort und primär konfrontativ deuten statt empathisch zu begleiten.",
+        "text": "Bei einer narzisstischen Kränkung in der Behandlung empfiehlt Heinz Kohut eine frühzeitige konfrontative Deutung der zugrundeliegenden Grandiosität statt empathischen Verstehens.",
         "correct": false,
-        "reason": "Falsch: TAB6 und MS 8 S. 4 betonen ausdrücklich empathisches Reagieren (vorerst nicht deutend), um eine Nachentwicklung zu ermöglichen."
+        "reason": "Falsch (Mikroscript 8, S. 3–4 & TAB6): Kohut betont gerade bei narzisstischen Kränkungen empathisches Verstehen und Begleiten (statt rascher konfrontativer Deutung), um eine Nachentwicklung des Selbst zu ermöglichen."
       },
       {
-        "text": "Menschen mit narzisstischer Persönlichkeitsstörung sind laut Kohut innerlich völlig unabhängig von ihrer Umgebung und ihren Beziehungen.",
+        "text": "Nach Heinz Kohuts Selbstpsychologie zeichnen sich Menschen mit narzisstischer Pathologie durch eine ausgeprägte innere Unabhängigkeit von Spiegelung und Bestätigung durch Selbstobjekte aus.",
         "correct": false,
-        "reason": "Falsch: MS 8 S. 3 hebt genau die «fatale Abhängigkeit» dieser Menschen von ihrer Umgebung und von Selbstobjekten hervor."
+        "reason": "Falsch (Mikroscript 8, S. 3–4): Im Gegenteil sind Menschen mit narzisstischer Problematik laut Kohut in hohem Mass auf bestätigende, spiegelnde oder idealisierbare Selbstobjekte in ihrer Umgebung angewiesen."
       },
       {
         "text": "Ist die Selbstkohärenz fragil, droht die Fragmentierung — die Auflösung des Selbst in unverbundene Teile bis zum Verlust des Selbstgefühls («Super» vs. «Niete»).",
@@ -616,9 +616,9 @@
         "reason": "MS 8 S. 5 und Teil VII–IX F. 32 halten genau diese Entwicklung von interaktiver zu verinnerlichter Affektregulierung fest."
       },
       {
-        "text": "Dysfunktionale Affektregulierung führt laut Mikroscript 8 niemals zu klinisch relevantem psychischem Leiden.",
+        "text": "Gemäss Mikroscript 8 tritt dysfunktionale Affektregulierung erst als sekundäre Folge manifester psychischer Störungen auf, nicht aber als eigenständiger Entstehungsfaktor klinischen Leidens.",
         "correct": false,
-        "reason": "Falsch: MS 8 S. 5 nennt ausdrücklich Folgen dysfunktionaler Affektregulierung wie Wutausbrüche, Angstüberflutung oder strenge Rigidität."
+        "reason": "Falsch (Mikroscript 8, S. 5–6): Eingeschränkte bzw. dysfunktionale Affektregulierung ist ein zentraler ätiologischer und aufrechterhaltender Kernfaktor für vielfältiges klinisch relevantes psychisches Leiden."
       },
       {
         "text": "Es besteht heute ein breiter Konsens, dass interaktive Prozesse sowohl zur Entstehung psychischer Strukturen beitragen als auch ein Mittel fortlaufender Affektregulierung sind.",

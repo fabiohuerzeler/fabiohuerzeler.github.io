@@ -372,9 +372,9 @@
     "prompt": "Prüfen Sie folgende Aussagen zu Carl Ransom Rogers (1902–1987) gemäss Hauptskript S. 28:",
     "statements": [
       {
-        "text": "Rogers war grundsätzlich gegen jede Form von Diagnostik, lehnte empirische Forschung ab und erhielt keine akademischen Auszeichnungen.",
+        "text": "Carl Rogers stand empirischer Psychotherapieforschung skeptisch gegenüber und verzichtete zugunsten phänomenologischer Fallbeschreibungen auf systematische Auswertungen von Therapiesitzungen.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 28): Rogers war NICHT pauschal gegen Diagnostik (fand sie aber zu einseitig/objektivierend), erhielt diverse APA-Auszeichnungen und galt rund ein Vierteljahrhundert als methodisch und empirisch hervorragend ausgewiesener Wissenschaftler."
+        "reason": "Falsch (Hauptskript S. 28): Carl Rogers war ein Pionier der empirischen Psychotherapieforschung (u. a. erste Tonbandaufnahmen und Prozessanalysen) und erhielt dafür höchste wissenschaftliche Auszeichnungen der APA."
       },
       {
         "text": "Für Rogers war die eigene Erfahrung die höchste Autorität («Zuerst kommt die Erfahrung, dann bildet sich eine Theorie»).",
@@ -1095,7 +1095,7 @@
         "reason": "Richtig (Hauptskript S. 41, Fussnote 1): Mögliche Faktoren für eine geringe KVT-Überlegenheit sind u. a. «therapeutic allegiance» oder stärkere Strukturierung, während Stiles et al. (2008) keinen Unterschied fanden."
       },
       {
-        "text": "Die Effekte der Humanistischen Psychotherapie verschwinden nach Therapieende rasch und sind nach 12 Monaten nicht mehr nachweisbar.",
+        "text": "Die empirischen Effekte der Humanistischen Psychotherapie zeigen sich vor allem unmittelbar bei Therapieende, nehmen jedoch im 12-Monats-Follow-up deutlich ab.",
         "correct": false,
         "reason": "Falsch (Hauptskript S. 41): Die Verbesserungen bleiben über 12 Monate hinweg stabil (ES d = 0.88; Symptomreduktion von 85 % auf 50 %)."
       },

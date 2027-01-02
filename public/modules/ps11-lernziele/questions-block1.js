@@ -111,9 +111,9 @@
         "reason": "MS 1 S. 1 beschreibt genau diesen Wandel der fokussierten Motivationen (Objektbeziehungs-, Bindungstheorie, Selbstpsychologie)."
       },
       {
-        "text": "Sigmund Freud hat sein einmal formuliertes Modell der Psyche zeitlebens unverändert beibehalten.",
+        "text": "Nach der Veröffentlichung der «Traumdeutung» (1900) hielt Sigmund Freud am ersten topischen Modell fest, ohne dieses später durch ein Strukturmodell zu ergänzen.",
         "correct": false,
-        "reason": "Falsch: Bereits Freud selbst überprüfte, korrigierte und revidierte seine Modelle immer wieder (MS 1 S. 2)."
+        "reason": "Falsch (Mikroscript 1, S. 1–2 & Mikroscript 4): Freud überarbeitete seine Modelle mehrfach grundlegend und erweiterte das topische Modell 1923 um das Struktur-/Instanzenmodell (Es, Ich, Über-Ich)."
       },
       {
         "text": "Mehrere Schüler:innen und Anhänger:innen wie Carl Gustav Jung oder Alfred Adler entwickelten eigene Modelle und teilweise eigene Therapieschulen.",
@@ -121,9 +121,9 @@
         "reason": "MS 1 S. 2 nennt ausdrücklich C. G. Jung und Alfred Adler als Beispiele eigener Modell- und Schulgründungen."
       },
       {
-        "text": "Psychodynamische Konflikte bestehen ausschliesslich zwischen zwei bewussten, rational abgewogenen Lebenszielen.",
+        "text": "Im psychodynamischen Grundverständnis entstehen klinisch relevante Konflikte primär zwischen zwei bewusst reflektierten, unvereinbaren Lebenszielen.",
         "correct": false,
-        "reason": "Falsch: Zentral ist der unbewusste Konflikt zwischen Trieb/Motivation und Realität oder zwischen zwei unterschiedlichen Motivationen (MS 1 S. 1)."
+        "reason": "Falsch (Mikroscript 1, S. 1): Charakteristisch für psychodynamische Konflikte ist gerade die Beteiligung unbewusster Anteile (Wünsche, Ängste, Abwehr, innere Instanzen), nicht bloss bewusster rationaler Zielabwägungen."
       }
     ],
     "explanation": "Die psychodynamische Tradition ist historisch gewachsen: Schon Freud revidierte seine Modelle fortlaufend, und spätere Richtungen erweiterten sowohl die angenommenen Motivationen als auch die Störungsmodelle (MS 1 S. 1–2)."
@@ -304,9 +304,9 @@
         "reason": "MS 1 S. 2 stellt mechanistische Black-Box-Modelle den späteren dynamischen Funktionsmodellen gegenüber."
       },
       {
-        "text": "Freud gab ab 1900 das Ziel auf, das Unbewusste wissenschaftlich zu verstehen und zu beschreiben.",
+        "text": "Mit dem Übergang von der Hypnose zur freien Assoziation ab 1900 verzichtete Freud darauf, unbewusste Prozesse weiterhin in einem systematischen psychologischen Modell abzubilden.",
         "correct": false,
-        "reason": "Falsch: Trotz der methodischen Schwierigkeit hielt Freud an seinem Vorhaben fest, Seele und Unbewusstes zu beschreiben (MS 1 S. 2)."
+        "reason": "Falsch (Mikroscript 1, S. 2): Gerade ab 1900 entwickelte Freud mit der «Traumdeutung» und dem topischen Modell eine systematische wissenschaftliche Konzeption des Unbewussten."
       }
     ],
     "explanation": "Der Übergang um 1900 markiert keinen Verzicht auf Theoriebildung, sondern den Wechsel von kausal-mechanistischen zu dynamischen Funktionsmodellen und deutender Erkenntnisgewinnung (MS 1 S. 2; Teil II F. 26)."

@@ -182,9 +182,9 @@
         "reason": "MS 6 S. 3 nennt ausdrücklich «the shrink» im US-Gesundheitswesen und die «Psychologisierung» der Gesellschaft."
       },
       {
-        "text": "Nach Heinz Hartmann (1939) existieren keinerlei angeborene Ich-Funktionen; Wahrnehmung und Motorik entstehen erst aus neurotischen Konflikten.",
+        "text": "Nach Heinz Hartmann (1939) entwickeln sich Wahrnehmung, Denken und Motorik nicht primär autonom, sondern entstehen erst sekundär aus der Abwehr früher Triebkonflikte.",
         "correct": false,
-        "reason": "Falsch: Hartmann postuliert gerade angeborene primäre autonome Ich-Funktionen in einer konfliktfreien Sphäre (Teil V F. 18, TAB4)."
+        "reason": "Falsch (Mikroscript 6, S. 1–3): Genau das Gegenteil — Hartmann führte die «konfliktfreie Ich-Sphäre» mit primär autonomen, angeborenen Ich-Funktionen (z. B. Wahrnehmung, Denken, Motorik) ein."
       },
       {
         "text": "Schon Sigmund Freud beschrieb Ich-Funktionen wie Wahrnehmung, Gedächtnis, Denken, Motorik und Phantasie sowie die Abwehr von Triebimpulsen.",
@@ -400,9 +400,9 @@
         "reason": "Falsch (umgekehrt!): «Frühe» (realitätsverändernde) Abwehrformen sieht man vermehrt bei schweren Störungen (Psychosen, niedriges Strukturniveau), «reife» bei neurotischen/psychoreaktiven Störungen (MS 6 S. 3–4)."
       },
       {
-        "text": "Im klinischen Gespräch ist die eingesetzte Abwehr für die Therapeut:in grundsätzlich unsichtbar und prägt die «Gestalt» des Störungsbildes nicht.",
+        "text": "Da Abwehrmechanismen unbewusst ablaufen, lassen sie sich im klinischen Gespräch nicht direkt beobachten, sondern nur über standardisierte Projektionstests erschliessen.",
         "correct": false,
-        "reason": "Falsch: MS 6 S. 2 betont genau das Gegenteil — «Was wir sehen, bzw. erleben, ist oft die Abwehr, die ein Mensch unbewusst einsetzt.»"
+        "reason": "Falsch (Mikroscript 6, S. 1–4 & Teil V, S. 22): Auch wenn Abwehr unbewusst erfolgt, zeigt sie sich unmittelbar im klinischen Gespräch, im Beziehungsverhalten und prägt die charakteristische «Gestalt» des Störungsbildes."
       },
       {
         "text": "Ein Ziel ich-psychologischer Behandlung kann sein, suboptimale Abwehrmuster bewusst zu machen und die Ich-Entwicklung hin zu «reiferer» Abwehr zu unterstützen.",
@@ -613,9 +613,9 @@
         "reason": "MS 7 S. 1 grenzt die Psychoanalyse genau über diesen Punkt vom Behaviorismus ab."
       },
       {
-        "text": "Innere Objektbeziehungsrepräsentanzen sind stets objektive, unverzerrte Abbilder realer Menschen und können niemals durch Idealisierung abweichen.",
+        "text": "Innere Objektbeziehungsrepräsentanzen bilden frühere reale Bezugspersonen weitgehend objektiv ab und bleiben von eigenen Affekten oder Idealisierungen unbeeinflusst.",
         "correct": false,
-        "reason": "Falsch: MS 7 S. 1 und Teil VI F. 14 betonen ausdrücklich, dass sie durch Wünsche, Affekte und Phantasien von der realen Person abweichen können (z. B. Idealisierung)."
+        "reason": "Falsch (Mikroscript 7, S. 1–3): Innere Repräsentanzen sind subjektiv gefärbte, affektiv aufgeladene Beziehungserfahrungen, die durch Fantasien, Ängste, Abwehr oder Idealisierung stark überformt sein können."
       },
       {
         "text": "Frühe, für das spätere Erwachsenenselbstbild nicht mehr akzeptable Objektbeziehungswünsche werden teils verdrängt und können unbewusst virulent bleiben.",
@@ -623,9 +623,9 @@
         "reason": "MS 7 S. 3 (Zitat Mertens, 1992) beschreibt genau dieses Modifizieren und teilweise Verdrängen früher Beziehungswünsche."
       },
       {
-        "text": "Sowohl Fairbairns als auch Winnicotts Theorien entstanden völlig losgelöst von den realen Erfahrungen des Zweiten Weltkriegs.",
+        "text": "Die britische Objektbeziehungstheorie (u. a. Fairbairn und Winnicott) entwickelte sich als rein innerakademische Theorie ohne Bezug zu den sozialen und klinischen Erfahrungen der Kriegs- und Nachkriegszeit.",
         "correct": false,
-        "reason": "Falsch: MS 7 S. 3 hebt explizit die Prägung durch den 2. WK hervor (kriegsversehrte Soldaten bei Fairbairn; Evakuierungen/Trennungen von Kindern bei Winnicott)."
+        "reason": "Falsch (Mikroscript 7, S. 1–3): Die Erfahrungen des Zweiten Weltkriegs (z. B. Evakuierung von Kindern, Trennungserfahrungen, Kriegstraumata) prägten insbesondere Winnicott und die britische Objektbeziehungstheorie massgeblich."
       }
     ],
     "explanation": "Die Objektbeziehungstheorie verknüpft reale frühe Beziehungserfahrungen untrennbar mit inneren Repräsentanzen, Affekten und Phantasien (MS 7 S. 1–3)."
@@ -825,9 +825,9 @@
     "prompt": "Beurteile die folgenden vier Aussagen zu Konzepten Winnicotts und zum klinischen Modell der Objektbeziehungstheorie (Mikroscript 7, S. 3–4; Teil VI, Folien 28–29 & TAB5):",
     "statements": [
       {
-        "text": "Ein «Falsches Selbst» im Sinne Winnicotts ist eine besonders stabile, krisenfeste Persönlichkeitsstruktur ohne Verletzlichkeit.",
+        "text": "Ein «Falsches Selbst» im Sinne Winnicotts bezeichnet ein ausgereiftes soziales Rollenrepertoire, das trotz hoher Anpassungsleistung eine stabile innere Lebendigkeit und Kohäsion sichert.",
         "correct": false,
-        "reason": "Falsch: MS 7 S. 4 und Teil VI F. 29 betonen ausdrücklich, dass das «Falsche Selbst» eine «Notkonstruktion» bzw. «Not-Entwicklung» ist, die brüchig/zerbrechlich bleibt."
+        "reason": "Falsch (Mikroscript 7, S. 3–4 & Teil VI, S. 28–29): Das «Falsche Selbst» entsteht als Schutz- und Anpassungsfassade bei unzureichender Spiegelung und geht gerade mit innerer Leere, Entfremdung und Verletzlichkeit des «Wahren Selbst» einher."
       },
       {
         "text": "Der intermediäre Raum (Übergangsraum) ist nach Winnicott Voraussetzung für kreative Prozesse, Symbolbildung sowie Autonomie und ein gesundes Selbst.",

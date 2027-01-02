@@ -124,9 +124,9 @@
         "reason": "Richtig (S. 8): Genau diese Differenzierung zwischen Bateson (Kybernetik 1) und Watzlawicks späteren Arbeiten (Kybernetik 2) wird hervorgehoben."
       },
       {
-        "text": "Nach Bateson kommen Doppelbotschaften (Double-Binds) ausschliesslich in schwer gestörten Familien vor und fehlen in normalen menschlichen Beziehungen vollständig.",
+        "text": "Nach Gregory Bateson treten paradoxe Doppelbotschaften (Double-Binds) klinisch relevant nur in schwer belasteten Familiensystemen auf, nicht aber in alltäglichen Beziehungen.",
         "correct": false,
-        "reason": "Falsch (S. 12): Die Folie betont ausdrücklich: «Double-Binds in Beziehungen sind normal (da wir Menschen widersprüchliche Wesen sind!)» — erst die sechs verschärfenden Bedingungen machen sie problematisch."
+        "reason": "Falsch (S. 12–13): Doppelbotschaften kommen auch in alltäglichen, unauffälligen Beziehungen (z. B. Humor, Spiel, Kunst) vor; pathogen wirken sie erst unter spezifischen Bedingungen (wiederholte Ausweglosigkeit, Metakommunikationsverbot)."
       },
       {
         "text": "Die Double-Bind-Theorie von Bateson gilt heute als wissenschaftlich bewiesene Hauptursache für die Entstehung von Schizophrenie.",
@@ -189,9 +189,9 @@
         "reason": "Richtig (S. 17): Das Herausarbeiten zirkulärer Muster ersetzt eindimensionale Schuldzuweisungen."
       },
       {
-        "text": "Das Expressed-Emotion-Konzept erfasst ausschliesslich familiäre Beziehungen und lässt sich nicht auf professionelle Betreuungssysteme anwenden.",
+        "text": "Das Expressed-Emotion-Konzept wurde primär für familiäre Bezugssysteme entwickelt und zeigt in professionellen Behandlungsteams empirisch keine vergleichbare prognostische Relevanz.",
         "correct": false,
-        "reason": "Falsch (S. 16): Die Definition nennt ausdrücklich das emotionale Klima «seiner Familie oder dem Betreuungssystem»."
+        "reason": "Falsch (S. 16–17): Das Expressed-Emotion-Konzept lässt sich ausdrücklich auch auf professionelle Betreuungssysteme und Klinikteams anwenden und ist dort ebenfalls verlaufsrelevant."
       },
       {
         "text": "In der systemischen Praxis gilt besonderes Augenmerk Interaktionen wie Kritik, Feindseligkeit, hoher emotionaler Involviertheit und Grenzverletzungen.",
@@ -348,9 +348,9 @@
         "reason": "Richtig (S. 23): Das Gegenparadoxon dient entsprechend als therapeutische Intervention, um dieses Familienspiel aus dem Gleichgewicht zu bringen."
       },
       {
-        "text": "In der systemischen Praxis wird Chronifizierung (S. 27) primär als Folge eines unveränderlichen individuellen Defizits des Symptomträgers angesehen.",
+        "text": "Im systemischen Verständnis (S. 27) erklärt sich die Chronifizierung psychischer Störungen in erster Linie durch die Schwere des zugrundeliegenden individuellen Defizits beim Symptomträger.",
         "correct": false,
-        "reason": "Falsch (S. 27): Chronifizierung wird ausdrücklich als Ergebnis einer aktiven, meist nicht intendierten und unbewussten «Gemeinschaftsleistung» angesehen — nicht primär als individuelles Defizit."
+        "reason": "Falsch (S. 27): Chronifizierung wird systemisch nicht als rein individuelles Defizit verstanden, sondern als Ergebnis sich selbst stabilisierender Interaktions- und Lösungsmuster im gesamten System (inkl. Helfersystem)."
       },
       {
         "text": "Die Frage «Woran würde deine Mutter merken, dass es dir besser geht?» ist ein klassisches Beispiel für zirkuläres Fragen aus dem Mailänder Modell.",
@@ -788,9 +788,9 @@
         "reason": "Richtig (S. 36): Gerade bei schweren psychiatrischen Erkrankungen wird flexibel und netzwerkorientiert gearbeitet."
       },
       {
-        "text": "Im SYMPA-Konzept sind Einzelgespräche abgeschafft; Gespräche dürfen ausschliesslich in Grossgruppen stattfinden.",
+        "text": "Im Rahmen des SYMPA-Konzepts werden klassische psychiatrische Einzelgespräche durch verpflichtende Netzwerkgespräche im Grossgruppenformat vollständig abgelöst.",
         "correct": false,
-        "reason": "Falsch (S. 37): Der erste SYMPA-Punkt nennt ausdrücklich «Systemische Gespräche im Einzel-, Familien- und Gruppensetting»."
+        "reason": "Falsch (S. 36–37): SYMPA ergänzt und verändert die psychiatrische Arbeit durch systemische Haltung und Einbezug wichtiger Bezugspersonen, schafft Einzelgespräche aber nicht ab."
       },
       {
         "text": "Im SYMPA-Konzept kann das Reflecting Team in wöchentlichen Behandlungskonferenzen eingesetzt werden, wobei der Patient die Rolle eines «Teamsupervisors» einnimmt.",
@@ -988,9 +988,9 @@
         "reason": "Richtig (S. 45): Genau diese beiden Gegensatzpaare ergänzen Spannungsfeld 1 und 2 auf der Folie."
       },
       {
-        "text": "Im Sinne der konstruktivistischen Haltung ist eine systemische Psychotherapeutin im Gesundheitssystem nicht an medizinethische Richtlinien gebunden.",
+        "text": "Aufgrund der konstruktivistischen Grundhaltung verzichtet die systemische Psychotherapie im Gesundheitssystem auf standardisierte Aufklärungspflichten nach dem Prinzip des Informed Consent.",
         "correct": false,
-        "reason": "Falsch (S. 46): Als Teil des Gesundheitssystems muss sich Psychotherapie ausdrücklich an medizinethischen Richtlinien (Beauchamp & Childress) orientieren."
+        "reason": "Falsch (S. 39–46): Auch systemische Psychotherapeut:innen im Gesundheitssystem sind vollumfänglich an medizinethische Richtlinien, Transparenz und Informed Consent gebunden."
       },
       {
         "text": "Die drei Schlüsselwörter der systemischen Beziehungsgestaltung auf Folie S. 42 lauten Autonomie, Kooperation und Neutralität.",

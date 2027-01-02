@@ -92,9 +92,9 @@
         "reason": "Korrekt (Skript 4, S. 20 & 28): Im Mittel entwickeln ca. 25 % eine PTBS; Resilienz und Erholung sind häufiger als chronische Verläufe."
       },
       {
-        "text": "Nach einem schweren Trauma treten psychische Folgestörungen fast ausschliesslich in Form einer PTBS auf, kaum aber als Depression, Angst- oder Substanzstörung.",
+        "text": "Unter den psychischen Folgestörungen nach potenziell traumatischen Ereignissen tritt die PTBS deutlich häufiger auf als depressive Störungen oder Angststörungen.",
         "correct": false,
-        "reason": "Falsch (Skript 4, S. 31): Traumata können eine Vielzahl anderer Störungen nach sich ziehen (Depressionen, Angst-, Substanz-, dissoziative und somatoforme Störungen)."
+        "reason": "Falsch (Skript 4, S. 20 & 31): Nach traumatischen Ereignissen entwickeln sich neben PTBS mindestens ebenso häufig bzw. häufiger andere Störungen wie Depressionen, Angst- oder Substanzstörungen."
       },
       {
         "text": "Neben Resilienz, Erholung und chronischem Verlauf beschreibt Bonanno auch einen verzögerten Verlauf, bei dem Belastungssymptome erst zeitversetzt ansteigen.",
@@ -227,19 +227,19 @@
         "reason": "Korrekt (Skript 4, S. 19 & 34): F43-Störungen sind ausdrücklich als kausal durch ein Ereignis bedingt konzipiert (anders als sonst überwiegend ätiologieneutrale Diagnosen)."
       },
       {
-        "text": "Nach einem schweren Trauma treten psychische Folgestörungen fast ausschliesslich als PTBS auf; dissoziative oder depressive Störungen gelten nicht als Traumafolgen.",
+        "text": "In der ICD-10 werden depressive und dissoziative Reaktionen nach einem Trauma systematisch innerhalb der Kategorie F43 als Unterformen der PTBS zusammengefasst.",
         "correct": false,
-        "reason": "Falsch (Skript 4, S. 31): Hoyer & Knappe betonen das breite Spektrum möglicher Traumafolgestörungen (u. a. Depressionen, Angst-, Substanz- und dissoziative Störungen)."
+        "reason": "Falsch (Skript 4, S. 19 & 31): Traumafolgestörungen umfassen neben F43 auch eigenständige Diagnosen wie Depressionen, Angst-, Substanz- oder dissoziative Störungen ausserhalb von F43.1."
       },
       {
-        "text": "Wird eine schwere depressive Episode durch eine schmerzhafte Trennung ausgelöst, muss sie wegen des äusseren Auslösers zwingend als PTBS (F43.1) kodiert werden.",
+        "text": "Wird eine depressive Symptomatik eindeutig durch eine belastende Trennung ausgelöst, hat in der ICD-10 die Diagnose einer Anpassungsstörung (F43.2) stets Vorrang vor einer depressiven Episode (F32).",
         "correct": false,
-        "reason": "Falsch (Skript 4, S. 19 & 34): Eine Trennung erfüllt kein Extremtrauma-Kriterium, und wenn volle Kriterien einer depressiven Episode vorliegen, ist F32 (nicht F43.1 und nicht F43.2) zu prüfen."
+        "reason": "Falsch (Skript 4, S. 19 & 31): Sind die Kriterien einer vollen depressiven Episode (F32) erfüllt, wird diese als F32 kodiert und nicht wegen des äusseren Auslösers unter F43 eingeordnet."
       },
       {
-        "text": "In der Differenzialdiagnostik von F43 spielt es keine Rolle, ob ein Ereignis kausale Ursache war oder bloss eine vorbestehende Störung ausgelöst hat.",
+        "text": "Die Kategorie F43 (Reaktionen auf schwere Belastungen) umfasst in der ICD-10 sämtliche Störungsbilder, deren erstmaliger Beginn zeitlich unmittelbar auf ein belastendes Lebensereignis folgt.",
         "correct": false,
-        "reason": "Falsch (Skript 4, S. 34): Gerade die Trennung zwischen Auslöse- und Kausalfaktor ist für die F43-Diagnostik zentral."
+        "reason": "Falsch (Skript 4, S. 19 & 34): F43 setzt einen direkten ätiologischen Zusammenhang mit dem Ereignis voraus — wird durch ein Ereignis eine andere Störung (z. B. Depression oder Psychose) ausgelöst, erfolgt die Kodierung im jeweiligen Störungskapitel."
       }
     ],
     "explanation": "Die Sonderstellung von F43 als ätiologisch definierte Kategorie und die Unterscheidung von Kausal- vs. Auslösefaktor sind zentrale Leitlinien von Block 3.",
@@ -795,9 +795,9 @@
     "prompt": "Beurteilen Sie folgende Aussagen zu Wirkung, Klassifikation und Kriterien psychotroper Substanzen (Skript 4, S. 40–45):",
     "statements": [
       {
-        "text": "Psychotrope Substanzen wirken weitgehend dosisunabhängig — Alkohol erzeugt in jeder Menge ausschliesslich dieselbe sedierende Grundwirkung.",
+        "text": "Alkohol zählt pharmakologisch zu den dämpfenden Substanzen und wirkt deshalb bereits in niedrigen Dosen ausschliesslich sedierend ohne anfängliche Enthemmung.",
         "correct": false,
-        "reason": "Falsch (Skript 4, S. 40): Psychotrope Substanzen wirken dosisabhängig (z. B. wirkt Alkohol niedrig dosiert enthemmend/anregend, hoch dosiert stark sedierend bis komatös)."
+        "reason": "Falsch (Skript 4, S. 40–41): Die Wirkung psychotroper Substanzen ist dosisabhängig — Alkohol wirkt in niedrigeren Dosen zunächst anregend/enthemmend und erst in höheren Dosen zunehmend sedierend."
       },
       {
         "text": "Die Substanzklasse F10 in der ICD-10 bezeichnet Störungen durch Alkohol, während Opioide (F11), Cannabinoide (F12) und Sedativa (F13) eigene dreistellige Kategorien erhalten.",
@@ -946,7 +946,7 @@
         "reason": "Korrekt (Skript 4, S. 62): Alkoholabhängigkeit zählt neben der Depression zu den stärksten Suizidrisikofaktoren."
       },
       {
-        "text": "Gemäss der Versorgungslücken-Studie von Kohn et al. erhalten über 80 % der alkoholabhängigen Menschen zeitnah eine fachspezifische Behandlung.",
+        "text": "In der Versorgungslücken-Studie von Kohn et al. zeigt Alkoholabhängigkeit im Vergleich zu affektiven und Angststörungen eine deutlich geringere Behandlungslücke (Treatment Gap).",
         "correct": false,
         "reason": "Falsch (Skript 4, S. 65): Umgekehrt weist Alkoholabhängigkeit eine der grössten Behandlungslücken (Treatment Gap) aller psychischen Störungen auf — der überwiegende Teil bleibt unbehandelt."
       },
@@ -1081,9 +1081,9 @@
         "reason": "Korrekt (Skript 4, S. 62–63): Alkohol schädigt nahezu alle Organsysteme."
       },
       {
-        "text": "Ein unbehandelter schwerer Alkoholentzug mit Delir (F10.4) ist zwar psychisch belastend, körperlich aber weitgehend harmlos.",
+        "text": "Ein Alkoholentzugsdelir (F10.4) geht zwar mit ausgeprägten Bewusstseins- und Wahrnehmungsstörungen einher, verläuft aber ohne internistische Komplikationen und kann meist ambulant begleitet werden.",
         "correct": false,
-        "reason": "Falsch (Skript 4, S. 45 & 63): Das Alkoholdelir (Delirium tremens) ist ein potenziell lebensbedrohlicher internistisch-psychiatrischer Notfall (Kreislaufentgleisung, Krampfanfälle)."
+        "reason": "Falsch (Skript 4, S. 45 & 63): Das Alkoholdelir (Delirium tremens) ist ein potenziell lebensbedrohlicher internistisch-psychiatrischer Notfall (Kreislaufentgleisung, Krampfanfälle), der stationär-medizinisch behandelt werden muss."
       },
       {
         "text": "Psychosoziale Folgen umfassen häufig Arbeitsplatzverlust, finanzielle Notlagen, familiäre Konflikte, soziale Isolation sowie Unfälle und Gewaltdelikte.",
@@ -1091,9 +1091,9 @@
         "reason": "Korrekt (Skript 4, S. 62): Die sozialen Folgeprobleme verstärken ihrerseits Rückfallrisiko und Scham."
       },
       {
-        "text": "Da Alkohol in der Gesellschaft kulturell akzeptiert ist, entsteht für Betroffene bei einem Abhängigkeitsproblem kaum Stigma oder Scham.",
+        "text": "Aufgrund der hohen gesellschaftlichen Akzeptanz von Alkoholkonsum ist die Stigmatisierung bei Alkoholabhängigkeit deutlich geringer ausgeprägt als bei depressiven Störungen.",
         "correct": false,
-        "reason": "Falsch (Skript 4, S. 65): Trotz normalisiertem Alkoholkonsum ist manifeste Alkoholabhängigkeit stark stigmatisiert, was wesentlich zur grossen Behandlungslücke beiträgt."
+        "reason": "Falsch (Skript 4, S. 65): Trotz normalisiertem Alkoholkonsum ist manifeste Alkoholabhängigkeit stark stigmatisiert, was wesentlich zu Scham und zur grossen Behandlungslücke beiträgt."
       }
     ],
     "explanation": "Somatische Organschäden, Lebensgefahr beim Entzugsdelir, psychosoziale Abwärtsspirale und hohe Stigmatisierung sind zentrale Aspekte von LZ 3.4.",
@@ -1241,14 +1241,14 @@
         "reason": "Korrekt (Skript 4, S. 74): Das Fehlen einer Körperschemastörung bzw. Figur-/Gewichtssorge ist das Hauptabgrenzungskriterium von ARFID."
       },
       {
-        "text": "Binge-Eating-Störung und Adipositas sind in der ICD-11 synonym, weshalb alle Personen mit einem BMI > 30 eine psychische Diagnose erhalten.",
+        "text": "Für die Diagnose einer Binge-Eating-Störung verlangt die ICD-11 neben wiederkehrenden Essattacken mit Kontrollverlust zwingend das Vorliegen von Übergewicht oder Adipositas (BMI > 30).",
         "correct": false,
-        "reason": "Falsch (Skript 4, S. 79): Adipositas allein ist keine psychische Störung; Binge-Eating erfordert wiederkehrende Essattacken mit Kontrollverlust und deutlichem Leidensdruck (und kann auch ohne Adipositas auftreten)."
+        "reason": "Falsch (Skript 4, S. 74 & 79): Binge-Eating-Störung und Adipositas sind klar getrennt — Adipositas allein ist keine psychische Störung, und eine Binge-Eating-Störung kann auch bei Normalgewicht vorliegen."
       },
       {
-        "text": "Die ICD-11 verschärft die Formulierung bei der Anorexia nervosa auf «vorsätzlich selbst herbeigeführtes Untergewicht», um die Eigenverantwortung zu betonen.",
+        "text": "Die ICD-11 übernimmt für die Anorexia nervosa unverändert die ICD-10-Formulierung des «selbst herbeigeführten Untergewichts», ergänzt sie jedoch um eine feste BMI-Untergrenze von 17,5 kg/m².",
         "correct": false,
-        "reason": "Falsch (Skript 4, S. 72): Das Gegenteil ist richtig — die ICD-11 nutzt bewusst eine entstigmatisierende Formulierung ohne schuldzuweisendes «selbst herbeigeführt»."
+        "reason": "Falsch (Skript 4, S. 72): Die ICD-11 verzichtet bewusst auf die schuldzuweisende Formulierung «selbst herbeigeführt» und nutzt eine entstigmatisierende Beschreibung (mit BMI-Richtwert < 18,5 kg/m² statt starrer 17,5-Grenze)."
       }
     ],
     "explanation": "Kontrollverlust bei Essattacken, Figur-Unabhängigkeit bei ARFID, Abgrenzung Binge-Eating vs. Adipositas und Entstigmatisierung sind zentrale ICD-11-Punkte (Skript 4, S. 72–74 & 79).",
@@ -1364,9 +1364,9 @@
         "reason": "Korrekt (Skript 4, S. 81): Bei somatischer Auszehrung oder Depression fehlt der aktive Wunsch nach Untergewicht / die Körperschemastörung."
       },
       {
-        "text": "Organische Ursachen wie bestimmte Epilepsieformen oder Hirntumoren lösen nie Essanfälle oder Gewichtsverlust aus und müssen nicht mitabgeklärt werden.",
+        "text": "Bei typischer klinischer Präsentation einer Bulimia nervosa sind neurologische oder endokrine Differenzialdiagnosen (z. B. Epilepsieformen, Hirntumoren) klinisch vernachlässigbar und spielen nur bei der Anorexia nervosa eine Rolle.",
         "correct": false,
-        "reason": "Falsch (Skript 4, S. 81): Skript 4 weist explizit auf organische Differenzialdiagnosen (u. a. Epilepsieformen, Hirntumoren, endokrine Störungen) hin."
+        "reason": "Falsch (Skript 4, S. 81): Skript 4 weist explizit auf organische Differenzialdiagnosen (u. a. bestimmte Epilepsieformen, Hirntumoren, endokrine Störungen) sowohl bei Essanfällen als auch bei Gewichtsverlust hin."
       },
       {
         "text": "Zwischen Anorexia und Bulimia nervosa unterscheiden sich typische komorbide Persönlichkeitszüge: Bei AN finden sich häufiger anankastische/ängstliche Züge, bei BN häufiger emotional-instabile/impulsive Züge.",
@@ -1374,9 +1374,9 @@
         "reason": "Korrekt (Skript 4, S. 82): Neben Depression, Angst, Zwang und Substanzstörungen zeigen sich genau diese komorbiden Persönlichkeitsschwerpunkte."
       },
       {
-        "text": "Die erhöhte Sterblichkeit bei Anorexia nervosa entsteht ausschliesslich durch körperliche Entkräftung; Suizidalität spielt kaum eine Rolle.",
+        "text": "Die im Vergleich zu anderen psychischen Störungen besonders hohe Mortalität der Anorexia nervosa beruht ganz überwiegend auf kardialen Komplikationen, während die Suizidrate auf dem Niveau der Allgemeinbevölkerung liegt.",
         "correct": false,
-        "reason": "Falsch (Skript 4, S. 82–83): Sowohl medizinische Komplikationen als auch ein stark erhöhtes Suizidrisiko tragen wesentlich zur hohen Mortalität bei."
+        "reason": "Falsch (Skript 4, S. 82–83): Neben schweren medizinischen Komplikationen trägt gerade auch ein deutlich erhöhtes Suizidrisiko wesentlich zur hohen Sterblichkeit bei Anorexia nervosa bei."
       }
     ],
     "explanation": "Körperschemastörung als Leitdifferenzialmerkmal, organische Ausschlussdiagnostik, typische Persönlichkeitskomorbiditäten und Suizidrisiko sind zentrale Punkte von LZ 3.5.",

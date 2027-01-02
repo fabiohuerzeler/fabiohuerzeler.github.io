@@ -257,9 +257,9 @@
         "reason": "Richtig (Hauptskript S. 58): «Arbeit an der Motivation (Bsp. Motivational Interviewing)»."
       },
       {
-        "text": "Die sieben Humanistischen Ansätze stützen sich jeweils auf völlig verschiedene philosophische Wurzeln ohne gemeinsames Fundament.",
+        "text": "Die sieben Humanistischen Ansätze auf Hauptskript S. 57 teilen zwar ähnliche Methoden, beruhen aber auf historisch unverbundenen philosophischen Menschenbildern ohne gemeinsames Fundament.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 58 Grafik): Alle Humanistischen Ansätze ruhen gemeinsam auf denselben fünf philosophischen Wurzeln und unterscheiden sich in ihren Arbeitsfoki."
+        "reason": "Falsch (Hauptskript S. 18 & 57–58): Die Humanistischen Ansätze zeichnen sich gerade durch ein gemeinsames philosophisch-anthropologisches Fundament (u. a. Phänomenologie, Existenzialismus, Holismus, Begegnung) bei theoretischer und methodischer Vielfalt aus."
       }
     ],
     "explanation": "Aussagen 1, 2 und 3 stammen direkt aus Hauptskript S. 57–58. Aussage 4 ist falsch, weil alle Ansätze auf dem gemeinsamen Fundament der 5 philosophischen Wurzeln stehen.",
@@ -537,9 +537,9 @@
         "reason": "Richtig (Hauptskript S. 61): Wörtliche Leitidee der Gestalttherapie."
       },
       {
-        "text": "Im Ostküsten-Stil nach Laura Perls steht ein betont konfrontativ-direktives Vorgehen ohne Beziehungsfokus im Vordergrund.",
+        "text": "Im Ostküsten-Stil der Gestalttherapie (Laura Perls / New York) steht ein stärker konfrontativ-direktives Vorgehen im Vordergrund als im Westküsten-Stil nach Fritz Perls.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 61): Genau umgekehrt — Fritz Perls steht für den direktiv-konfrontativen Westküsten-Stil, Laura Perls für den empathischen, beziehungsfokussierten Ostküsten-Stil."
+        "reason": "Falsch (Hauptskript S. 61–62 & 69): Genau umgekehrt — der Westküsten-Stil (Fritz Perls / Esalen) war stärker direktiv-konfrontativ, während der Ostküsten-Stil (Laura Perls / New York) stärker dialogisch, beziehungs- und supportorientiert arbeitete."
       },
       {
         "text": "Beim Gestalt-Dialog können neben dem leeren Stuhl auch symbolische Gegenstände (z. B. Stofftier, Figuren) eingesetzt werden.",
@@ -720,9 +720,9 @@
         "reason": "Richtig (Hauptskript S. 63): «Krankheitsbegriff: nicht mehr fähig zu sein, kreativ zu handeln / Gesundheitsziel: jemanden befähigen, sein Potential zu entfalten (Kreativität/Spontaneität/Aktionshunger)»."
       },
       {
-        "text": "In der Einzelpsychotherapie ist Psychodrama nicht anwendbar, da zwingend mindestens fünf Gruppenmitglieder anwesend sein müssen.",
+        "text": "Das Psychodrama nach Jacob Levi Moreno ist methodisch auf Gruppensettings beschränkt und lässt sich in der Einzelpsychotherapie nicht sinnvoll umsetzen.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 64): «Als Gruppentherapie gedacht, in Einzelpsychotherapie werden Gegenstände etc. verwendet.»"
+        "reason": "Falsch (Hauptskript S. 63–64): Psychodrama entstand zwar in der Gruppenarbeit, wird aber auch erfolgreich im Einzelsetting (Monodrama, z. B. mit leeren Stühlen oder Figuren) angewendet."
       },
       {
         "text": "Zu den Wirkmechanismen des Psychodramas zählen Handeln/Aktion (nicht nur sprechen), Katharsis und Selbstwirksamkeit.",
@@ -836,9 +836,9 @@
         "reason": "Richtig (Hauptskript S. 65): Stress verursacht körperliche Anspannung, die chronisch zu Blockaden, gefestigter Körperhaltung oder Schmerzen führt."
       },
       {
-        "text": "Körperpsychotherapeutische Interventionen umfassen ausschliesslich direkte Berührungen wie Kopfhalten — Übungen ohne Berührung gehören nicht dazu.",
+        "text": "Körperpsychotherapeutische Interventionen setzen im Unterschied zu verbalen Verfahren methodisch zwingend direkte körperliche Berührung (z. B. Kopfhalten) voraus.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 66): Zu den Interventionen gehören ausdrücklich auch Körperübungen OHNE Berührung (Achtsamkeits-/Atemübungen), Entspannungstechniken, Entladungstechniken, Halt gebende Interventionen und körperorientierte Rollenspiele."
+        "reason": "Falsch (Hauptskript S. 65–66): Körperpsychotherapie arbeitet sowohl mit als auch ohne direkte Berührung — z. B. über Atemwahrnehmung, Haltung, Bewegung, Erdung und Körperempfindungen."
       },
       {
         "text": "Nach Daniel Gassmann (2016) ist das Benennen körperlicher Empfindungen oft einfacher als das Benennen von Gefühlen/Gedanken und eröffnet einen Weg von Selbstentfremdung zu Selbstkontakt.",
@@ -1081,9 +1081,9 @@
         "reason": "Richtig (Hauptskript S. 68, Kriz S. 134): Hindernisse/Defizite werden anhand des Strukturmodells so bearbeitet, dass innere Zustimmung zum eigenen Handeln entsteht."
       },
       {
-        "text": "Noogene Neurosen betreffen ausschliesslich harmlose Sinnfragen im Alltag und treten niemals in Form von Depressionen, Phobien, Zwängen oder Süchten auf.",
+        "text": "Noogene Neurosen nach Viktor Frankl umfassen ausschliesslich vorübergehende biografische Sinnkrisen und manifestieren sich nicht in klinischen Störungsbildern wie Depressionen, Phobien oder Zwängen.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 67): Noogene Neurosen umfassen ausdrücklich auch Phobien, Depressionen, Zwänge und Süchte, wenn ihnen ein existenzielles Vakuum zugrunde liegt."
+        "reason": "Falsch (Hauptskript S. 67): Zu noogenen Neurosen (Leiden an der Sinnlosigkeit / existenzielles Vakuum) zählen laut S. 67 nicht nur Lebenskrisen, sondern auch Phobien, Depressionen, Zwänge oder Süchte, wenn ihnen Sinnleere zugrunde liegt."
       },
       {
         "text": "Ein wichtiges Grundwerk von Viktor Frankl trägt den Titel «Trotzdem Ja zum Leben sagen».",
@@ -1373,9 +1373,9 @@
         "reason": "Richtig (Hauptskript S. 72): Wörtlich unter «Haltung» festgehalten."
       },
       {
-        "text": "Focusing ist ausschliesslich für schwere klinische Psychopathologien anwendbar und eignet sich nicht für Alltagsthemen wie Entscheidungen oder kreative Prozesse.",
+        "text": "Focusing nach Gene Gendlin wurde als rein klinisches Verfahren für schwere psychische Störungen konzipiert und findet bei alltäglichen Entscheidungs- oder Kreativprozessen kaum Anwendung.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 71): Anwendungsgebiete sind überall dort, wo nicht-logische Lösungsschritte weiterführen — u. a. Entscheidungen, Konfliktlösung, Planen von Projekten, kreative Prozesse, Meditieren und Träume."
+        "reason": "Falsch (Hauptskript S. 57 & 71–72): Focusing wird sowohl psychotherapeutisch als auch breit im Alltag genutzt — gerade bei persönlichen Entscheidungen, kreativen Prozessen und der Klärung von Bauchgefühlen."
       },
       {
         "text": "«Therapie ist nicht das, was Therapeut:innen machen, sondern der Prozess, der in Klient:innen möglich wird.»",

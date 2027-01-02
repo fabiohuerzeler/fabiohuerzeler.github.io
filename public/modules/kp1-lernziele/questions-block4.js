@@ -295,9 +295,9 @@
     "prompt": "Beurteilen Sie folgende Aussagen zu Komorbidität, Settings und Suizidrisiko bei Persönlichkeitsstörungen (Skript 5, S. 21–22):",
     "statements": [
       {
-        "text": "Psychische Komorbiditäten sind bei Persönlichkeitsstörungen eher selten (unter 25 %), da sie meist als isolierte Einzelstörung auftreten.",
+        "text": "Psychische Komorbiditäten treten bei Persönlichkeitsstörungen in weniger als der Hälfte der Fälle (ca. 30–40 %) auf, da sie überwiegend als eigenständige Störungen verlaufen.",
         "correct": false,
-        "reason": "Falsch (Skript 5, S. 22): Rund 65 % bei PS gesamt und ~85 % bei Borderline-PS weisen weitere psychische Komorbiditäten auf."
+        "reason": "Falsch (Skript 5, S. 21–22): Komorbiditäten sind bei Persönlichkeitsstörungen extrem häufig — rund 65–85 % erfüllen zusätzlich die Kriterien weiterer psychischer Störungen."
       },
       {
         "text": "In der ICD-10 erfüllen weniger als 10 % der Betroffenen mit einer Persönlichkeitsstörung gleichzeitig die Kriterien einer weiteren Persönlichkeitsstörung.",
@@ -310,9 +310,9 @@
         "reason": "Korrekt (Skript 5, S. 21–22): Geschlechts- und Setting-Effekte verzerren klinische Stichproben stark (Frauen eher in Kliniken, Männer eher im Strafvollzug)."
       },
       {
-        "text": "Das Suizidrisiko ist über alle Persönlichkeitsstörungen hinweg gleich hoch (durchwegs unter 1 %).",
+        "text": "Das Suizidrisiko bewegt sich über die verschiedenen spezifischen Persönlichkeitsstörungen hinweg auf einem vergleichbaren Niveau von etwa 1 bis 2 %.",
         "correct": false,
-        "reason": "Falsch (Skript 5, S. 21): Bei der Borderline-PS liegt die Suizidrate bei bis zu 10 % (im Gegensatz zu < 1 % bei der paranoiden PS)."
+        "reason": "Falsch (Skript 5, S. 21): Das Suizidrisiko variiert stark zwischen den Persönlichkeitsstörungen — bei der Borderline-PS liegt die Suizidrate bei bis zu 10 % (gegenüber < 1 % z. B. bei der paranoiden PS)."
       }
     ],
     "explanation": "65 % / 85 % Komorbidität, 50 % Doppel-PS, Setting-Verzerrung (Klinik vs. Gefängnis) und bis zu 10 % Suizidrate bei BPS sind zentrale Fakten aus Skript 5 (S. 21–22).",
@@ -563,14 +563,14 @@
         "reason": "Korrekt (Skript 5, S. 31): Verminderte Expressivität ist ausdrücklich nicht auf das innere Erleben bezogen."
       },
       {
-        "text": "Nach dem Kontinuumsmodell (z. B. Freeman) kommen misstrauisch-paranoide Gedanken ausschliesslich bei klinisch manifesten Psychosen vor und fehlen in der Allgemeinbevölkerung fast völlig.",
+        "text": "Nach dem Kontinuumsmodell (z. B. Freeman) beschränken sich misstrauisch-paranoide Kognitionen auf klinische Stichproben sowie weniger als 5 % der Allgemeinbevölkerung.",
         "correct": false,
-        "reason": "Falsch (Skript 5, S. 33): Misstrauisch-paranoide Gedanken treten auf einer Pyramide auch bei rund 30–40 % der Allgemeinbevölkerung in abgeschwächter Form auf."
+        "reason": "Falsch (Skript 5, S. 33): Nach dem Kontinuumsmodell treten misstrauisch-paranoide Gedanken in abgeschwächter Form auch bei rund 30–40 % der Allgemeinbevölkerung auf."
       },
       {
-        "text": "Stimmenhören kommt ausschliesslich bei der Schizophrenie vor und tritt bei psychisch gesunden Menschen niemals auf.",
+        "text": "Akustische Halluzinationen in Form von Stimmenhören gelten klinisch als pathognomonisch für psychotische Störungen und treten bei psychisch gesunden Menschen nicht auf.",
         "correct": false,
-        "reason": "Falsch (Skript 5, S. 34): Auch ein Teil psychisch gesunder Menschen erlebt gelegentlich Stimmenhören (z. B. beim Einschlafen, unter Extremstress oder Trauer), meist ohne Leidensdruck/Beeinträchtigung."
+        "reason": "Falsch (Skript 5, S. 34): Auch ein Teil psychisch gesunder Menschen erlebt gelegentlich Stimmenhören (z. B. beim Einschlafen, unter Extremstress oder Trauer), meist ohne Leidensdruck oder Beeinträchtigung."
       },
       {
         "text": "Eine Halluzination unterscheidet sich von einer Illusion dadurch, dass bei der Halluzination gar kein äusserer Sinnesreiz vorliegt, während bei der Illusion ein realer Reiz verkannt wird.",
@@ -662,9 +662,9 @@
         "reason": "Korrekt (Skript 5, S. 53): Sowohl Suizidalität (~4,9 %) als auch somatisch-metabolische Risiken (u. a. Lebensstil & Antipsychotika-Nebenwirkungen) sind klinisch hochrelevant."
       },
       {
-        "text": "Nach der Meta-Analyse von Molstrom et al. (2022) verlaufen über 90 % aller Schizophrenien unaufhaltsam degenerativ ohne Chance auf soziale Erholung.",
+        "text": "Nach der Meta-Analyse von Molstrom et al. (2022) erreicht weniger als ein Drittel der Menschen mit Schizophrenie ein moderates bis gutes Outcome, während über zwei Drittel schwer beeinträchtigt bleiben.",
         "correct": false,
-        "reason": "Falsch (Skript 5, S. 48): Knapp 60 % (59,7 %) zeigen ein moderates bis gutes Outcome, 24,2 % erreichen vollständige Recovery, während 40,3 % schwer beeinträchtigt bleiben."
+        "reason": "Falsch (Skript 5, S. 48): Knapp 60 % (59,7 %) zeigen ein moderates bis gutes Outcome (davon 24,2 % vollständige Recovery), während 40,3 % schwer beeinträchtigt bleiben."
       }
     ],
     "explanation": "Längsschnitt-Differenzialdiagnose, hohe Sucht-/Depressionskomorbidität, Suizid- (~4,9 %) & metabolisches Risiko sowie realistische Verlaufsprognosen (Molstrom) bilden den Abschluss von LZ 4.2.",
@@ -876,9 +876,9 @@
         "reason": "Korrekt (Skript 5, S. 69): Anders als bei Alzheimer klagen Depressive oft selbst stark über ihr schlechtes Gedächtnis und antworten typischerweise «Ich weiss es nicht», statt Defizite zu überspielen."
       },
       {
-        "text": "Weniger als 1 % aller Demenzsyndrome beruhen auf potenziell reversiblen Ursachen, sodass eine somatische Labor- und Bildgebungsabklärung meist entbehrlich ist.",
+        "text": "Da weniger als 2 % aller Demenzsyndrome auf potenziell reversiblen Ursachen beruhen, dient die somatische Zusatzdiagnostik vor allem der Subtypisierung neurodegenerativer Formen.",
         "correct": false,
-        "reason": "Falsch (Skript 5, S. 70): Bis zu 10 % der Demenzsyndrome sind potenziell reversibel (z. B. Vitamin-B12-Mangel, Normaldruck-Hydrozephalus) und erfordern eine sorgfältige somatische Abklärung."
+        "reason": "Falsch (Skript 5, S. 70): Bis zu 10 % der Demenzsyndrome beruhen auf potenziell reversiblen Ursachen (z. B. Vitamin-B12-Mangel, Normaldruck-Hydrozephalus), weshalb die somatische Abklärung entscheidend ist."
       },
       {
         "text": "Im Vergleich zur Alzheimer-Demenz setzt ein Delir meist akut (Stunden bis Tage) ein und geht mit Bewusstseinstrübung sowie rasch schwankendem Tagesverlauf einher.",
@@ -886,9 +886,9 @@
         "reason": "Korrekt (Skript 5, S. 69): Akuter Beginn + Bewusstseinstrübung + Fluktuation sind die Leitsignale des Delirs."
       },
       {
-        "text": "Wenn eine ältere Person an einer Demenz leidet, ist das gleichzeitige Auftreten eines Delirs (z. B. bei Harnwegsinfekt) diagnostisch ausgeschlossen.",
+        "text": "Besteht bereits eine gesicherte Demenzdiagnose, wird eine akute kognitive Verschlechterung im Rahmen eines Harnwegsinfekts nach ICD-10 als Demenzprogression und nicht als zusätzliches Delir kodiert.",
         "correct": false,
-        "reason": "Falsch (Skript 5, S. 69): Eine vorbestehende Demenz ist sogar einer der wichtigsten Risikofaktoren für ein aufgepfropftes Delir!"
+        "reason": "Falsch (Skript 5, S. 69): Eine vorbestehende Demenz schliesst ein Delir nicht aus, sondern ist sogar einer der wichtigsten Risikofaktoren für ein zusätzliches («aufgepfropftes») Delir."
       }
     ],
     "explanation": "Abgrenzung gegen depressive Pseudodemenz, Delir (inkl. Delir bei Demenz) und ~10 % reversible Ursachen sind die klinisch wichtigsten Prüfpunkte von LZ 4.3 (Skript 5, S. 69–70).",
@@ -1217,9 +1217,9 @@
     "prompt": "In der Abschluss-Vorlesung (Skript 6) wurden häufige Verständnis- und Prüfungsfragen geklärt. Beurteilen Sie folgende Aussagen:",
     "statements": [
       {
-        "text": "Die Entscheidung einer Studie, Tabak-/Nikotinabhängigkeit in «Substanzstörungen» einzubeziehen oder auszuschliessen, hat praktisch keinen Einfluss auf die Gesamtprävalenz.",
+        "text": "Die Entscheidung einer epidemiologischen Studie, Tabak-/Nikotinabhängigkeit einzubeziehen oder auszuschliessen, verschiebt die Gesamtprävalenz von Substanzstörungen nur um wenige Prozentpunkte.",
         "correct": false,
-        "reason": "Falsch (Skript 6, S. 14): Das Ein- bzw. Ausschliessen von Nikotin verändert die Substanz-Gesamtprävalenz drastisch."
+        "reason": "Falsch (Skript 6, S. 14): Das Ein- bzw. Ausschliessen von Nikotinabhängigkeit verändert die Gesamtprävalenz von Substanzstörungen aufgrund der hohen Fallzahlen drastisch."
       },
       {
         "text": "Wenn eine Störung (z. B. Demenz ab 65+) eine höhere Prozentrate als eine andere Störung aufweist, hat sie automatisch auch eine höhere absolute Zahl Betroffener in der Gesamtbevölkerung.",
@@ -1232,7 +1232,7 @@
         "reason": "Korrekt (Skript 6, S. 18 & 21): Im Zentrum stehen klinisches Erscheinungsbild, diagnostische Logik, zentrale Unterschiede ICD-10/11 und Epidemiologie."
       },
       {
-        "text": "Für F34.0 Zyklothymia und F34.1 Dysthymia müssen in der KP1-Prüfung vor allem sämtliche Detail-Unterziffern statt des klinischen Erscheinungsbilds auswendig beherrscht werden.",
+        "text": "Im Q&A von Skript 6 wurde klargestellt, dass für die KP1-Prüfung neben den Hauptkategorien auch sämtliche vier- und fünfstelligen ICD-10-Unterziffern (z. B. F34.0/F34.1) exakt abgefragt werden.",
         "correct": false,
         "reason": "Falsch (Skript 6, S. 10 & 12): Im Q&A wurde ausdrücklich klargestellt, dass das klinische Erscheinungsbild (nicht jede Detail-Unterziffer) prüfungsrelevant ist."
       }

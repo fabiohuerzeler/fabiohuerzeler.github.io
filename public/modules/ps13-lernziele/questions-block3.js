@@ -145,9 +145,9 @@
         "reason": "Richtig (Hauptskript S. 44, Kriz 2023, S. 67): «Allen Ansätzen der HPT ist der zentrale Aspekt der Aktualisierungstendenz gemeinsam...»."
       },
       {
-        "text": "In der HPT kommt es vor allem auf interventionistische Eingriffe und fest vorgegebene Lernprozesse an.",
+        "text": "Zur Förderung der Selbstaktualisierungstendenz setzt die Humanistische Psychotherapie vorrangig auf strukturierte Lernprozesse und manualisierte Fertigkeitstrainings.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 44): Kriz betont genau das Gegenteil – es kommt weniger auf interventionistische Eingriffe oder vorgegebene Lernprozesse an, sondern mehr auf die Konstellation förderlicher Bedingungen."
+        "reason": "Falsch (Hauptskript S. 44): Die HPT stellt die Konstellation günstiger Beziehungsbedingungen vor vorgegebene Lernprozesse und vertraut auf selbstorganisierte Aktualisierung von Ressourcen."
       },
       {
         "text": "Die Fähigkeit zur Selbstheilung und Selbstorganisation begründet in der HPT das Prinzip der Nicht-Direktivität.",
@@ -155,9 +155,9 @@
         "reason": "Richtig (Hauptskript S. 44): «Diese Fähigkeit zur Selbstheilung/Selbstorganisation >> führt zum Prinzip der Nicht-Direktivität!»."
       },
       {
-        "text": "Selbstentfaltung geschieht gemäss organismischer Theorie automatisch und unabhängig davon, ob günstige Umstände bestehen.",
+        "text": "Gemäss der organismischen Theorie entfaltet sich die Selbstaktualisierungstendenz auch ohne unterstützende Umgebungs- und Beziehungsbedingungen in vollem Umfang.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 16 & 43): Selbstentfaltung geschieht ausdrücklich «unter günstigen Umständen» bzw. «unter guten Bedingungen»."
+        "reason": "Falsch (Hauptskript S. 43–44): Jeder Organismus trägt zwar die innere Tendenz in sich, doch zur vollen Entfaltung braucht es ausdrücklich günstige bzw. förderliche Umstände und Beziehungsbedingungen."
       }
     ],
     "explanation": "Aussagen 1 und 3 sind richtig. Aussage 2 verdreht Kriz’ Kernsatz (Bedingungen statt vorgegebene Eingriffe), und Aussage 4 lässt die zwingende Voraussetzung günstiger Bedingungen weg.",
@@ -416,9 +416,9 @@
         "reason": "Richtig (Hauptskript S. 47): «...oder in abgehobenen Sprechblasen (‹Explizites/Symbolisiertes›, z. B. Intellektualisierung)»."
       },
       {
-        "text": "Beim Reden über uns selbst entsprechen unsere vorgestanzten Phrasen des Selbstkonzepts in der Regel exakt unserem inneren Erleben.",
+        "text": "Beim reflektierenden Sprechen über uns selbst stimmen die vertrauten Formulierungen unseres Selbstkonzepts in der Regel zuverlässig mit dem vorsymbolischen körperlichen Erleben überein.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 47): Vorgestanzte Phrasen (Selbstkonzept) sind oft wenig stimmig zu unserem inneren Erleben (Erfahrung)."
+        "reason": "Falsch (Hauptskript S. 47): Gerade beim Sprechen in abgegriffenen, vorgestanzten Phrasen des Selbstkonzepts (z. B. Intellektualisierung) kann eine deutliche Inkongruenz zum impliziten, körperlich erahnten Erleben bestehen."
       },
       {
         "text": "Erlebensvertiefende Zugänge wie Focusing, Kunsttherapie oder Körperübungen helfen, das subjektive Erleben wahrzunehmen und auszudrücken.",
@@ -607,9 +607,9 @@
         "reason": "Richtig (Hauptskript S. 48, Kriz 2023, S. 51): Dem Menschen wohnt die Fähigkeit inne, geordnet und der Situation angemessen zu handeln – entscheidend ist, welche Bedingungen diese Fähigkeit freilegen."
       },
       {
-        "text": "Unter der Perspektive der Assoziationspsychologie und des Behaviorismus wurden kreative Prozesse und das menschliche Ringen um Sinn besonders intensiv erforscht.",
+        "text": "Assoziationspsychologie und Behaviorismus legten ihren Schwerpunkt bereits vor der Gestaltpsychologie auf schöpferische Ganzheiten und subjektive Sinnstiftung.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 50, Kriz 2023, S. 51): Kriz hält fest, dass genau diese Aspekte unter Assoziationspsychologie und Behaviorismus NICHT untersucht wurden."
+        "reason": "Falsch (Hauptskript S. 48–50): Assoziationspsychologie und Behaviorismus arbeiteten elementaristisch-reduktionistisch (Einzelteile/Reiz-Reaktion); erst Gestaltpsychologie und Humanistische Psychologie stellten Ganzheiten, Kreativität und Sinn ins Zentrum."
       },
       {
         "text": "Im holistischen Therapieverständnis werden einzelne Symptome nicht isoliert betrachtet, sondern der Mensch in seiner Gesamtheit und seinem Kontext unterstützt.",
@@ -863,14 +863,14 @@
         "reason": "Richtig (Hauptskript S. 51): Wörtlich unter «Fehlerhafte Entwicklung des Selbstkonzeptes» festgehalten."
       },
       {
-        "text": "Das Konzept der Begegnung ist nur in der Personzentrierten Therapie relevant, spielt aber in Gestalttherapie oder Psychodrama keine Rolle.",
+        "text": "Das dialogphilosophische Konzept der Begegnung prägt vor allem die Personzentrierte Therapie nach Rogers, spielt jedoch in Gestalttherapie und Psychodrama eine untergeordnete Rolle.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 52): «Begegnung ist in allen Ansätzen der HPT relevant» — sowohl als tragende Beziehung als auch als Prozessziel."
+        "reason": "Falsch (Hauptskript S. 51, 61 & 63): Das Konzept der Begegnung («Ich und Du», Buber/Moreno) ist ein zentrales verbindendes Fundament über die humanistischen Ansätze hinweg — gerade auch in Gestalttherapie («I and Thou, Here and Now!») und Psychodrama (Moreno)."
       },
       {
-        "text": "Die Aussage «Tu nicht so, das ist doch nicht schlimm» gegenüber einem weinenden Kind ist ein Beispiel für gelungene empathische Symbolisierung.",
+        "text": "Nach der Begegnungs- und Symbolisierungstheorie (S. 51–52) gelingt empathisches Verstehen im Kontakt am vollständigsten, wenn das Fremde des Gegenübers möglichst nahtlos mit dem eigenen Erleben verschmilzt.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 51): Das Skript stellt diese abwertende Reaktion ausdrücklich als Gegenbeispiel zu gelungener empathischer Symbolisierung («Jetzt bist du traurig, weil...») dar."
+        "reason": "Falsch (Hauptskript S. 52, Kriz 2023): Echte Begegnung bedeutet ausdrücklich kein Verschmelzen — der andere wird als Anderer anerkannt, und es geht darum, «das Fremde als das eigene Fremde des Anderen zu erkennen und zu verstehen»."
       }
     ],
     "explanation": "Aussagen 1 und 2 sind richtig. Aussage 3 ist falsch (Begegnung gilt für alle HPT-Ansätze) und Aussage 4 verwechselt misslungene Abwertung mit empathischer Symbolisierung.",
@@ -1095,9 +1095,9 @@
         "reason": "Richtig (Hauptskript S. 55, Kriz S. 26–27): Wörtliches Zitat auf Folie 55."
       },
       {
-        "text": "Die existenziell-erlebensorientierte Haltung richtet sich primär auf die spekulative Analyse abstrakter Zukunftsszenarien statt auf das Hier und Jetzt.",
+        "text": "Die existenziell-erlebensorientierte Haltung richtet den Blick vor allem auf die kognitive Planung künftiger Lebensziele, während das aktuelle Erleben in der Sitzung nachrangig bleibt.",
         "correct": false,
-        "reason": "Falsch (Hauptskript S. 53): «Existenziell-erlebensorientierte Haltung: im Hier & Jetzt sein»."
+        "reason": "Falsch (Hauptskript S. 53–55): Die existenziell-erlebensorientierte Haltung bleibt unmittelbar beim gegenwärtigen Erleben, Spüren und den konkreten Wahlmöglichkeiten im Hier und Jetzt."
       },
       {
         "text": "Die Figur des Sisyphos auf Hauptskript S. 53 steht sinnbildlich für die existenzphilosophische Frage nach selbstgeschaffenem Sinn angesichts der Bedingungen des Lebens.",

@@ -215,14 +215,14 @@
         "reason": "Korrekt (Skript 3, S. 19 & 39): Gemischte Episoden verbinden Merkmale beider Pole."
       },
       {
-        "text": "Eine einzelne, vorübergehende depressive Verstimmung von fünf Tagen nach einer schweren Kündigung rechtfertigt im Regelfall sofort die Diagnose F32.1.",
+        "text": "Eine ausgeprägte depressive Verstimmung, die fünf Tage nach einer unerwarteten Kündigung mit mehreren Zusatzsymptomen auftritt, erfüllt bereits das Zeitkriterium einer depressiven Episode (F32).",
         "correct": false,
-        "reason": "Falsch (Skript 3, S. 23 & 31): Für F32 gilt grundsätzlich das 2-Wochen-Zeitkriterium (Ausnahme nur bei ungewöhnlich schweren, rasch auftretenden Symptomen); sonst eher normale Reaktion oder Anpassungsstörung."
+        "reason": "Falsch (Skript 3, S. 23 & 31): Eine depressive Episode (F32) erfordert in der ICD-10 in der Regel mindestens zwei Wochen Dauer; kurzfristige Reaktionen auf Belastungen sind differenzialdiagnostisch abzugrenzen."
       },
       {
-        "text": "Psychotische Symptome (z. B. Schuld- oder Verarmungswahn) schliessen eine affektive Diagnose aus und erzwingen eine Schizophrenie-Diagnose.",
+        "text": "Treten während einer schweren depressiven Episode wahnhafte Überzeugungen (z. B. Schuld- oder Verarmungswahn) auf, wird in der ICD-10 vorrangig eine schizoaffektive Störung (F25) statt F32 verschlüsselt.",
         "correct": false,
-        "reason": "Falsch (Skript 3, S. 19 & 31): Sowohl schwere depressive Episoden (F32.3) als auch Manien (F30.2/F31.2) können mit psychotischen Symptomen einhergehen."
+        "reason": "Falsch (Skript 3, S. 19 & 25): Stimmungskongruenter Wahn (z. B. Schuld-, Verarmungs- oder Versündigungswahn) innerhalb einer schweren Depression wird als schwere depressive Episode mit psychotischen Symptomen (F32.3) kodiert."
       }
     ],
     "explanation": "Episodizität, gemischte Episoden, Zeitkriterium vs. Belastungsreaktion sowie psychotische Ausprägungen innerhalb von F3 bilden das Grundgerüst der affektiven Klassifikation.",
@@ -309,9 +309,9 @@
         "reason": "Falsch (Skript 3, S. 23 & 30): Genau umgekehrt — die ICD-10 zählt das Vorhandensein von Haupt- und Zusatzsymptomen; erst die ICD-11 gewichtet Intensität und Funktionsbeeinträchtigung."
       },
       {
-        "text": "Wenn eine Person sich zwischendurch kurzzeitig aufhellen kann (z. B. beim Besuch von Angehörigen), schliesst dies eine depressive Episode nach ICD-10 automatisch aus.",
+        "text": "Für die Diagnose einer depressiven Episode (F32) verlangt die ICD-10, dass die gedrückte Stimmung über mindestens zwei Wochen hinweg durchgehend ohne jede situative Aufhellbarkeit anhält.",
         "correct": false,
-        "reason": "Falsch (Skript 3, S. 23): Betroffene müssen nicht pausenlos ohne jede Aufhellung traurig sein; entscheidend ist, dass die Kriterien überwiegend über mind. 2 Wochen erfüllt sind."
+        "reason": "Falsch (Skript 3, S. 23–25): Die gedrückte Stimmung muss über mindestens zwei Wochen die meiste Zeit bestehen, schliesst aber eine vorübergehende situative Aufhellung nicht grundsätzlich aus."
       }
     ],
     "explanation": "Die ICD-10-Schwellenregeln (2 vs. 3 Hauptsymptome, 2-Wochen-Ausnahme, Zähllogik vs. ICD-11-Gewichtung) entsprechen direkt dem Prüfungsniveau der E-Lerneinheit.",
@@ -488,9 +488,9 @@
         "reason": "Korrekt (Skript 3, S. 26): Unipolare Depression zählt zu den wichtigsten Risikofaktoren für Suizidalität."
       },
       {
-        "text": "Komorbiditäten sind bei unipolaren Depressionen eher die Ausnahme (unter 20 %), weshalb meist eine isolierte Monodiagnose vorliegt.",
+        "text": "Bei unipolaren Depressionen treten psychische Komorbiditäten bei rund einem Drittel der Betroffenen auf, während die Mehrheit als isolierte Störung verläuft.",
         "correct": false,
-        "reason": "Falsch (Skript 3, S. 32): Etwa 75 % der depressiven Patient:innen haben mindestens eine komorbide Störung (v. a. Angst-, Substanz-, somatoforme oder Persönlichkeitsstörungen)."
+        "reason": "Falsch (Skript 3, S. 32 & 35): Komorbidität ist bei unipolaren Depressionen die Regel, nicht die Minderheit — rund 75 % weisen mindestens eine weitere psychische Störung auf."
       }
     ],
     "explanation": "Verlaufskennzahlen (25 % einphasig, 75 % rezidivierend, 15–30 % chronisch), hohes Suizidrisiko und 75 % Komorbidität charakterisieren die unipolare Depression (Skript 3, S. 26, 32, 35).",
@@ -972,14 +972,14 @@
         "reason": "Falsch (Skript 3, S. 62): Angststörungen sind die häufigste Störungsgruppe überhaupt (bis 15–20 % 12-Monats-Prävalenz), und spezifische Phobien machen den grössten Anteil aus."
       },
       {
-        "text": "Da Angst ein hochspezifisches Leitsymptom ist, lässt sich eine Angststörung klinisch sehr leicht von Depressionen, Psychosen und somatischen Erkrankungen trennen.",
+        "text": "Angst zählt zu den diagnostisch hochspezifischen Leitsymptomen, sodass bei ausgeprägter vegetativer Angstsymptomatik meist auf eine breite somatische Ausschlussdiagnostik verzichtet werden kann.",
         "correct": false,
-        "reason": "Falsch (Skript 3, S. 64): Angst ist ein unspezifisches, transdiagnostisches Symptom — die Abgrenzung zu normaler Angst, Depression, Psychosen, Intoxikation und organischen Erkrankungen (v. a. kardiopulmonal/endokrin) ist zentral."
+        "reason": "Falsch (Skript 3, S. 64): Angst ist ein unspezifisches, transdiagnostisches Symptom — die Abgrenzung zu Depressionen, Psychosen, Intoxikationen und somatischen Erkrankungen (v. a. kardiopulmonal/endokrin) ist zentral."
       },
       {
-        "text": "Unbehandelte Angststörungen zeigen in der Regel eine sehr hohe Spontanremissionsrate von über 70 % innerhalb des ersten Jahres.",
+        "text": "Unbehandelte Angststörungen zeigen im Vergleich zu affektiven Störungen eine überdurchschnittlich hohe Spontanremissionsrate von über 60 % innerhalb des ersten Jahres.",
         "correct": false,
-        "reason": "Falsch (Skript 3, S. 65): Die Spontanremissionsrate ist eher gering, weil Vermeidungsverhalten («Angst vor der Angst») zur Chronifizierung führt."
+        "reason": "Falsch (Skript 3, S. 65): Die Spontanremissionsrate unbehandelter Angststörungen ist eher gering, weil Vermeidungsverhalten («Angst vor der Angst») zur Aufrechterhaltung und Chronifizierung beiträgt."
       },
       {
         "text": "Vor der Diagnose einer Panikstörung oder GAS ist eine sorgfältige körperliche Abklärung wichtig, um organische Ursachen (z. B. Schilddrüsenüberfunktion, Herzrhythmusstörungen) auszuschliessen.",
@@ -1274,9 +1274,9 @@
         "reason": "Korrekt (Skript 3, S. 74, vgl. E-Lerneinheit Block2_Q14): Depressive, Angst- und anankastische PS dominieren die Komorbidität (nicht wahnhafte oder dissoziale PS)."
       },
       {
-        "text": "Eine Zwangsstörung beginnt in rund der Hälfte aller Fälle erst nach dem 40. Lebensjahr im Anschluss an somatische Erkrankungen.",
+        "text": "Der typische Erstbeginn einer Zwangsstörung liegt ähnlich wie bei der unipolaren Depression erst im mittleren Erwachsenenalter (durchschnittlich zwischen 30 und 40 Jahren).",
         "correct": false,
-        "reason": "Falsch (Skript 3, S. 73): Ein Erstbeginn nach Mitte 30 ist ausdrücklich selten (Ø 19,5 Jahre)."
+        "reason": "Falsch (Skript 3, S. 73): Zwangsstörungen beginnen typischerweise früh (durchschnittlich ca. 19,5 Jahre); ein Erstbeginn nach Mitte 30 ist ausdrücklich selten."
       }
     ],
     "explanation": "75-%-Mischform, Scham/lange Dauer (Ø 8,9 J.), früher Beginn (Ø 19,5 J., selten nach Mitte 30) und das Komorbiditätsprofil bilden das Kernwissen zu LZ 2.5.",
@@ -1327,9 +1327,9 @@
         "reason": "Falsch (Skript 3, S. 75): Essstörungen, Störungen des Sexualverhaltens und Substanzabhängigkeiten gehören zu den expliziten Differenzialdiagnosen und werden nicht unter F42 verschlüsselt."
       },
       {
-        "text": "Zwangssymptome schliessen das gleichzeitige Vorliegen einer depressiven Episode aus, weshalb eine «anankastische Depression» klinisch nicht vorkommt.",
+        "text": "Treten Zwangssymptome erstmals im Rahmen einer depressiven Episode auf («anankastische Depression»), werden beide Störungen nach ICD-10 zwingend als gleichrangige Doppeldiagnose verschlüsselt.",
         "correct": false,
-        "reason": "Falsch (Skript 3, S. 75): Zwangssymptome können sekundär im Rahmen einer Depression («anankastische Depression») auftreten und bilden eine wichtige Differenzialdiagnose."
+        "reason": "Falsch (Skript 3, S. 75): Zwangssymptome können sekundär im Rahmen einer Depression («anankastische Depression») auftreten und bilden eine wichtige Differenzialdiagnose, bei der nicht automatisch eine eigenständige F42-Diagnose gestellt wird."
       },
       {
         "text": "Wahnphänomene lassen sich von klassischen Zwangssymptomen unter anderem durch ihre Unkorrigierbarkeit und das fehlende Argumentations- bzw. Distanzierungsbedürfnis abgrenzen.",
@@ -1581,9 +1581,9 @@
         "reason": "Korrekt (Skript 3, S. 84–85): Beide Verläufe sind häufig langwierig, wobei die individuelle Prognose insgesamt variabel bleibt."
       },
       {
-        "text": "Sobald einmal eine somatoforme Störung diagnostiziert wurde, sollten künftige körperliche Beschwerden nicht mehr medizinisch abgeklärt werden, um das Krankheitsverhalten nicht zu verstärken.",
+        "text": "Sobald eine somatoforme Störung (F45) gesichert diagnostiziert wurde, sind weitere somatische Abklärungen bei neu auftretenden Beschwerden zur Vermeidung von Iatrogenisierung kontraindiziert.",
         "correct": false,
-        "reason": "Falsch (Skript 3, S. 84–86): Auch Menschen mit somatoformer Störung können reale somatische Erkrankungen entwickeln; erforderlich ist eine angemessene, abgestimmte medizinische Abklärung ohne endlose unnötige Doppeldiagnostik."
+        "reason": "Falsch (Skript 3, S. 84–86): Auch Menschen mit somatoformer Störung können reale somatische Erkrankungen entwickeln; erforderlich ist eine angemessene, abgestimmte medizinische Abklärung statt eines pauschalen Verzichts."
       },
       {
         "text": "Wahnartige Überzeugungen über körperliche Veränderungen (z. B. verfaulte Organe bei psychotischer Depression oder Schizophrenie) müssen differenzialdiagnostisch von der Hypochondrie abgegrenzt werden.",

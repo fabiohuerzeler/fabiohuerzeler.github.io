@@ -153,9 +153,9 @@
         "reason": "MS 2 S. 2 erklärt genau so, warum die Traumarbeit verhüllt und der Traum «Hüter des Schlafs» genannt wird."
       },
       {
-        "text": "Bei zwei Menschen führt das objektiv gleiche traumatische Erlebnis gemäss Freud stets zu einer identischen Symptomatik.",
+        "text": "In Freuds Krankheitsverständnis ab 1900 bestimmt primär die objektive Schwere des äusseren Traumas die spezifische Art der späteren Symptomatik, unabhängig von der subjektiven Verarbeitung.",
         "correct": false,
-        "reason": "Falsch: Freud betont gerade, dass wegen des subjektiven Erlebens und Affekts das gleiche Erlebnis nicht bei allen Menschen ähnliche Symptome auslöst (MS 2 S. 1)."
+        "reason": "Falsch (Mikroscript 2, S. 1–2): Freud betonte gerade die entscheidende Rolle der subjektiven psychischen Verarbeitung, unbewussten Bedeutung und Fantasie — dasselbe Ereignis führt nicht automatisch zu derselben Symptomatik."
       }
     ],
     "explanation": "Die vier Aussagen decken den historischen Übergang von 1885/1886 zur Metapsychologie von 1900 ab (MS 2 S. 1–2)."
@@ -392,9 +392,9 @@
         "reason": "MS 2 S. 2 beschreibt genau diese Rolle der Umwelterfahrungen für die Entstehung des dynamischen Unbewussten."
       },
       {
-        "text": "In der modernen psychodynamischen Therapie werden Träume als wissenschaftlich überholt betrachtet und grundsätzlich nicht mehr besprochen.",
+        "text": "In der modernen psychodynamischen Therapie werden Träume nicht mehr im Hinblick auf aktuelle Beziehungsmuster und Affekte besprochen, sondern als rein physiologische Schlafphänomene gewertet.",
         "correct": false,
-        "reason": "Falsch: Träume dienen heute weiterhin als wichtiges Kommunikationsmittel, metaphorische Verdichtung und Fenster zu Konflikt-, Selbst- und Beziehungsthemen (MS 2 S. 3; Teil II F. 36)."
+        "reason": "Falsch (Mikroscript 2, S. 2–3 & Teil II, Folien 32–36): Träume bleiben auch heute ein geschätzter klinischer Zugang — allerdings weniger zur schematischen Symbolübersetzung als zur gemeinsamen Erkundung von Affekten, Konflikten und Beziehungsthemen."
       }
     ],
     "explanation": "Die Traumdeutung hat sich mit den zugrunde liegenden Psychemodellen gewandelt, bleibt aber ein wichtiges klinisches Instrument (MS 2 S. 2–3)."
@@ -618,9 +618,9 @@
         "reason": "MS 3 S. 1 definiert wörtlich: «Das Kräftespiel von Triebwunsch, Konflikt und Abwehr nennen wir Psychodynamik.»"
       },
       {
-        "text": "Freud betrachtete den Ödipuskomplex ausschliesslich als seltene Krankheit und nicht als allgemeine Entwicklungsaufgabe.",
+        "text": "Freud fasste den Ödipuskomplex als pathologische Fehlentwicklung auf, die nur bei später neurotisch erkrankenden Kindern auftritt.",
         "correct": false,
-        "reason": "Falsch: Freud sah im Ödipuskomplex eine Entwicklungsaufgabe, an der das Kind wachsen oder auch scheitern kann (MS 3 S. 2)."
+        "reason": "Falsch (Mikroscript 3, S. 1–4): Freud verstand den Ödipuskomplex ausdrücklich als universelle, normale Entwicklungsaufgabe der frühen Kindheit, nicht als seltene Krankheit."
       },
       {
         "text": "In der Tabelle zu den psychosexuellen Phasen (MS 3 S. 4) werden für die Latenzphase und die genitale Phase «Keine Fixierungen» angegeben.",
@@ -832,9 +832,9 @@
         "reason": "MS 3 S. 5 hebt diesen Satz sogar zweimal hervor."
       },
       {
-        "text": "Die psychosexuellen Phasen allein erklären bereits vollständig, warum ein Mensch ein Symptom entwickelt.",
+        "text": "Gemäss der psychoanalytischen Symptomentstehungslehre genügt die Kenntnis einer frühen psychosexuellen Fixierungsstelle bereits, um das spätere Auftreten eines Symptoms vorherzusagen.",
         "correct": false,
-        "reason": "Falsch: MS 3 S. 4 betont ausdrücklich: «Diese Phasen sind eine Entwicklungstheorie, aber das erklärt ja noch keine Krankheitsentstehung.» Dafür braucht es Fixierung und Regression."
+        "reason": "Falsch (Mikroscript 3, S. 4–5): Fixierung bildet nur eine Disposition; erst das Zusammenspiel mit aktuellen Belastungen/Versagungen, Regression, innerem Konflikt und Abwehr führt zur Symptombildung."
       }
     ],
     "explanation": "Fixierung und Regression bilden das eigentliche Krankheitsmodell auf Basis der psychosexuellen Entwicklungstheorie (MS 3 S. 4–5)."

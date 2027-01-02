@@ -171,9 +171,9 @@
         "reason": "Richtig (S. 8): Genau diese Ziele sind für die Konklusionsphase aufgeführt."
       },
       {
-        "text": "Während des gesamten Erstgesprächs muss die Therapeutin starr in der In-Position verbleiben und darf niemals strukturierend in die Up-Position wechseln.",
+        "text": "Um die Beziehungsgestaltung nicht zu gefährden, verbleibt die Therapeutin während des gesamten Erstgesprächs in der In-Position und nutzt die Up-Position erst in späteren Therapiephasen.",
         "correct": false,
-        "reason": "Falsch (S. 6): Die Therapeutin pendelt bewusst und flexibel zwischen In-Position (Kyb II: validierend, fragend) und Up-Position (Kyb I: strukturierend, Expertenstatus)."
+        "reason": "Falsch (S. 6–8): Bereits im Erstgespräch wechselt die Therapeutin flexibel zwischen In-Position (Joining/Akkommodation) und Up-Position (Strukturierung, Führung durch Gesprächsphasen, Transparenz)."
       }
     ],
     "explanation": "Ein gelungenes systemisches Erstgespräch (S. 6–8) verbindet ethisch reflektiertes Joining, Transparenz über Vorabinformationen, flexibles Pendeln zwischen In- und Up-Position sowie einen klaren vierphasigen Aufbau bis zur verbindlichen Abschlussphase.",
@@ -366,9 +366,9 @@
         "reason": "Richtig (S. 12): Genau damit begründet die Vorlesung die zentrale Bedeutung sorgfältiger Auftrags- und Zielklärung."
       },
       {
-        "text": "In der systemischen Zielbeschreibung werden Vermeidungsziele («weniger traurig sein») grundsätzlich Annäherungszielen («häufiger Freude haben») vorgezogen.",
+        "text": "Bei der systemischen Zielformulierung wird vorrangig mit klar messbaren Vermeidungszielen («weniger traurig sein») gearbeitet, da diese die Ausgangsproblematik präziser abbilden als Annäherungsziele.",
         "correct": false,
-        "reason": "Falsch (S. 15): Es ist genau umgekehrt — Annäherungsziele sind Vermeidungszielen vorzuziehen."
+        "reason": "Falsch (S. 12–15): In der systemischen Zielklärung werden gerade positiv formulierte Annäherungsziele («häufiger Freude erleben») gegenüber blossen Vermeidungszielen bevorzugt."
       },
       {
         "text": "Die Klärung des «Problembesitzers» fragt danach, wer eigentlich unter dem Zustand leidet und wer überhaupt Veränderung anstrebt.",
@@ -376,9 +376,9 @@
         "reason": "Richtig (S. 14): Gerade bei Zuweisungen (z. B. Schule, Eltern) weichen Symptomträger und Problembesitzer häufig voneinander ab."
       },
       {
-        "text": "Sobald die Auftrags- und Zielklärung im Erstgespräch abgeschlossen ist, bleibt sie unveränderlich festgeschrieben und wird im Therapieverlauf nicht mehr überprüft.",
+        "text": "Nach Abschluss der initialen Auftrags- und Zielklärung bildet das vereinbarte Ziel einen festen Arbeitsvertrag, der während des laufenden Therapieprozesses möglichst konstant gehalten wird.",
         "correct": false,
-        "reason": "Falsch (S. 15): Die Auftrags- und Zielklärung bildet den Ausgangspunkt und wird im Verlauf regelmässig evaluiert."
+        "reason": "Falsch (S. 12–15): Auftrags- und Zielklärung ist ein rekursiver Prozess — Ziele werden im Therapieverlauf regelmässig überprüft und bei veränderten Bedürfnissen gemeinsam angepasst."
       }
     ],
     "explanation": "Zielübereinstimmung ist ein zentraler Wirkfaktor (S. 12). Systemische Auftragsklärung arbeitet mit den 4 A’s, verflüssigt statische Problemzuschreibungen, klärt Problembesitzer:innen und formuliert wertepassende, beobachtbare Annäherungsziele, die laufend evaluiert werden (S. 13–15).",
@@ -683,9 +683,9 @@
         "reason": "Richtig (S. 21): Symbole repräsentieren Personen, Linien ihre biologischen, rechtlichen und emotionalen Beziehungen."
       },
       {
-        "text": "Der Ansatz nach Bruno Hildenbrand versteht die Genogrammarbeit vor allem als schnellen, oberflächlichen Kurzüberblick ohne qualitative Tiefe.",
+        "text": "Der Ansatz nach Bruno Hildenbrand nutzt die Genogrammarbeit primär als zeitökonomisches Screening-Instrument für die erste Sitzung, ohne tiefergehende Fallrekonstruktion.",
         "correct": false,
-        "reason": "Falsch (S. 22): Der rasche Überblick & Hypothesenquelle entspricht Monica McGoldrick; Bruno Hildenbrand steht für die vertiefte qualitative Sequenzanalyse."
+        "reason": "Falsch (S. 21–22): Hildenbrands Ansatz steht gerade für eine sorgfältige, qualitativ-rekonstruktive, mehrgenerationale Fallanalyse (oft über mehrere Stunden) mit hoher inhaltlicher Tiefe."
       },
       {
         "text": "Ein typisches Genogramm umfasst in der Regel 3–4 Generationen (z. B. Kinder, Patient:in/Geschwister, Eltern, Grosseltern).",
@@ -854,9 +854,9 @@
         "reason": "Richtig (S. 27): Die Folie verknüpft Ressourcenorientierung direkt mit Kybernetik 2 und Selbstorganisation."
       },
       {
-        "text": "Positive Umdeutung (Reframing) bedeutet, problematisches oder verletzendes Verhalten (z. B. heimliches Lesen von Nachrichten) kritiklos gutzuheissen.",
+        "text": "Positive Umdeutung (Reframing) zielt darauf ab, problematisches oder verletzendes Verhalten (z. B. heimliches Lesen von Nachrichten) zu bagatellisieren, um Schuldgefühle im System rasch abzubauen.",
         "correct": false,
-        "reason": "Falsch (S. 27 & 29): Reframing sucht nach der möglichen positiven Schutz- oder Bedürfnisabsicht hinter dem Verhalten (z. B. Bedürfnis nach Sicherheit/Bindung), ohne grenzverletzendes Verhalten einfach zu billigen."
+        "reason": "Falsch (S. 27–29): Reframing bagatellisiert oder billigt verletzendes Verhalten nicht, sondern unterscheidet das problematische Verhalten von der möglicherweise nachvollziehbaren dahinterliegenden Absicht oder Funktion (z. B. Sorge/Bindungswunsch)."
       },
       {
         "text": "Das Ressourceninterview nach Schiepek ist theoretisch mit der Synergetik verknüpft und schätzt Ressourcen u. a. hinsichtlich Ausprägung (1–10) und Relevanz ein.",
@@ -1056,14 +1056,14 @@
         "reason": "Richtig (S. 34): Folie S. 34 unterscheidet bei Wirklichkeitskonstruktionen explizit Fragen zum Auftragskontext vs. Fragen zum Problemkontext."
       },
       {
-        "text": "Die Wurzeln des systemischen Fragens liegen gemäss Folie S. 30 ausschliesslich in der Psychoanalyse und im Behaviorismus.",
+        "text": "Gemäss Folie S. 30 gehen die historischen Wurzeln des systemischen Fragens vorwiegend auf die klassische Gesprächstherapie nach Rogers und die kognitive Verhaltensanalyse zurück.",
         "correct": false,
-        "reason": "Falsch (S. 30): Als Wurzeln werden der lösungsorientierte Ansatz (de Shazer & Kim Berg) und die Praxis der Paar- und Familientherapie im Mehrpersonensetting (Mehrgenerationenperspektive) genannt."
+        "reason": "Falsch (S. 30): Die Wurzeln des systemischen Fragens liegen im Mailänder Modell (Selvini Palazzoli et al.), in der lösungsorientierten Kurzzeittherapie (de Shazer/Berg), bei Karl Tomm u. a. — nicht in Rogers’ Gesprächstherapie oder KVT."
       },
       {
-        "text": "Problemorientierte «Verschlimmerungsfragen» sind im systemischen Fragen tabu, weil sie stets schädlich wirken.",
+        "text": "Problemorientierte «Verschlimmerungsfragen» werden in der lösungsorientierten und systemischen Gesprächsführung vermieden, da sie den Fokus wieder auf Defizite statt auf Ressourcen lenken.",
         "correct": false,
-        "reason": "Falsch (S. 35): Verschlimmerungsfragen («Was müssen Sie tun, um das Problem zu verewigen?») und Fragen nach dem Nutzen des Problems sind gezielte hypothetische Instrumente der Möglichkeitskonstruktion."
+        "reason": "Falsch (S. 34–35): «Verschlimmerungsfragen» (z. B. «Was müssten Sie tun, um das Problem zuverlässig zu vergrössern?») sind gerade ein gezieltes systemisches Instrument, um eigene Einflussmöglichkeiten und Lösungsmuster sichtbar zu machen."
       }
     ],
     "explanation": "Systemisches Fragen (S. 30–35) verbindet die Erkundung bestehender Wirklichkeitskonstruktionen (Auftrags-/Problemkontext) mit gezielten Unterschieds-, zirkulären und hypothetischen Fragen (sowohl Verbesserungs- als auch Verschlimmerungsfragen).",
@@ -1165,9 +1165,9 @@
         "reason": "Richtig (S. 6): Genau diese vier Methoden werden als Beispiele symbolischer Beziehungsdarstellung aufgeführt."
       },
       {
-        "text": "Eine «lebende Skulptur» kann ausschliesslich mit der tatsächlich anwesenden Herkunftsfamilie (in persona) durchgeführt werden, niemals mit Stellvertreter:innen.",
+        "text": "Eine «lebende Skulptur» setzt methodisch voraus, dass die Mitglieder der realen Herkunftsfamilie (in persona) anwesend sind, da Stellvertreter:innen die familiäre Dynamik nicht abbilden können.",
         "correct": false,
-        "reason": "Falsch (S. 7 & 10): Lebende Skulpturen können sowohl mit der anwesenden Familie (in persona) als auch mit stellvertretenden Personen (z. B. Gruppen, Supervision, Selbsterfahrung) aufgestellt werden."
+        "reason": "Falsch (S. 6–8): Lebende Skulpturen können sowohl mit der anwesenden Familie (in persona) als auch mit Stellvertreter:innen (z. B. in einer Gruppe oder Weiterbildung) durchgeführt werden."
       },
       {
         "text": "Virginia Satir gilt als zentrale Begründerin von Skulpturverfahren und verband sie mit ihren 4 Stress-/Kommunikationsmustern mit dem Ziel Kongruenz.",
@@ -1358,9 +1358,9 @@
         "reason": "Richtig (S. 11): Gerade wegen ihrer hohen emotionalen Intensität verlangt die Methode besondere Achtsamkeit und Schutz der Integrität."
       },
       {
-        "text": "Die Methode sollte möglichst konfrontativ eingesetzt werden, um bei den Eltern gezielt Schuldgefühle auszulösen und rasche Einsicht zu erzwingen.",
+        "text": "Bei der Arbeit mit der lebenden Familienskulptur empfiehlt es sich, bestehende Belastungen und elterliche Versäumnisse frühzeitig direkt zu konfrontieren, um eine nachhaltige Veränderungsmotivation zu fördern.",
         "correct": false,
-        "reason": "Falsch (S. 11): Die Folie warnt ausdrücklich: «Methode umsichtig und systemisch (bescheiden, hypothetisierend) einsetzen, soll nicht Schuldgefühle induzieren oder verstärken.»"
+        "reason": "Falsch (S. 11): Die klinisch-ethischen Hinweise betonen eine behutsame, wertschätzende, allparteiliche Haltung ohne Schuldzuweisung oder Konfrontation, mit besonderem Schutz der emotionalen Sicherheit aller Beteiligten."
       },
       {
         "text": "Problematische Muster, die in einer Skulptur sichtbar werden, können sowohl Bedingungen als auch Folgen individueller Störungen sein.",
@@ -1536,9 +1536,9 @@
         "reason": "Richtig (S. 14): Dadurch werden komplexe Beziehungsvorstellungen sichtbar und besprechbar."
       },
       {
-        "text": "Skulpturen mit Figuren eignen sich ausschliesslich für die Einzeltherapie und sind im Paar-, Familien- oder Teamsetting unbrauchbar.",
+        "text": "Skulpturverfahren mit Figuren oder Objekten sind aufgrund ihrer abstrahierenden Darstellung primär für die Einzeltherapie indiziert und im Paar- oder Teamsetting weniger geeignet.",
         "correct": false,
-        "reason": "Falsch (S. 14): Sie können ausdrücklich sowohl im Einzel- als auch im Mehrpersonensetting (Paare, Familie, Teams) gut angewendet werden."
+        "reason": "Falsch (S. 14–16): Skulpturen mit Figuren oder Objekten (z. B. Systembrett) lassen sich ausgesprochen flexibel im Einzel-, Paar-, Familien- sowie Team- und Organisationssetting einsetzen."
       },
       {
         "text": "Der typische dreischrittige Ablauf umfasst: (1) Auswahl der Figuren/Objekte, (2) aktuelle Skulptur (IST-Zustand) und (3) Erarbeiten des Wunschbildes (SOLL-Zustand).",
@@ -1762,9 +1762,9 @@
         "reason": "Richtig (S. 23): Beide Wege machen die Dynamik zwischen den inneren Anteilen konkret erleb- und gestaltbar."
       },
       {
-        "text": "Bei traumatischen Erfahrungen in der Vergangenheit der Patient:in gilt die Arbeit mit inneren Anteilen als grundsätzlich kontraindiziert.",
+        "text": "Bei Patient:innen mit traumatischen Vorerfahrungen wird die Arbeit mit inneren Anteilen in der Regel zurückgestellt, da sie die Integration dissoziierter Zustände erschwert.",
         "correct": false,
-        "reason": "Falsch (S. 22): Sie ist im Gegenteil «insbesondere geeignet bei traumatischen Erfahrungen»; kontraindiziert ist sie nur bei akuter Psychose."
+        "reason": "Falsch (S. 22–23): Gerade auch bei traumatischen Erfahrungen ist die behutsame Arbeit mit inneren Anteilen (z. B. IFS / Ego-State) häufig indiziert und hilfreich für Stabilisierung und Integration."
       },
       {
         "text": "Durch alltagssprachliche Bilder wie den «inneren Schweinehund» oder den «inneren Kritiker» ist das Konzept für viele Menschen leicht anschlussfähig.",
@@ -1772,9 +1772,9 @@
         "reason": "Richtig (S. 19): Die Verankerung in der Alltagssprache erleichtert den Einstieg erheblich."
       },
       {
-        "text": "Die «Vorsitzende» bzw. «Teamleitende» (Self-Leadership) soll unangenehme Anteile stummschalten, ohne sie anzuhören.",
+        "text": "Die «Vorsitzende» bzw. «Teamleitende» (Self-Leadership) hat die Aufgabe, belastende oder destruktiv wirkende Anteile rasch zu begrenzen und durch konstruktive Anteile zu ersetzen.",
         "correct": false,
-        "reason": "Falsch (S. 19 & 22): Die Vorsitzende trifft Entscheidungen, NACHDEM sie die unterschiedlichen Stimmen gehört hat — Leitprinzip ist Integration statt Bekämpfung."
+        "reason": "Falsch (S. 22–23): Self-Leadership zielt nicht auf Verdrängung oder Ersetzen, sondern auf neugieriges, wertschätzendes Anhören und Verstehen der Schutzfunktion jedes Anteils."
       }
     ],
     "explanation": "Die innere Beziehungsarbeit (S. 19–23) arbeitet integrativ («no bad parts»), nutzt Imagination (Konferenztisch) und Externalisierung (Figuren, Stühlearbeit), eignet sich besonders auch bei Trauma und ist nur bei akuter Psychose kontraindiziert.",
@@ -1850,9 +1850,9 @@
         "reason": "Richtig (S. 27): Genau diese vier historischen/fachlichen Treiber sind auf Folie S. 27 aufgeführt."
       },
       {
-        "text": "Systemische Einzeltherapie kommt ohne typisch systemische Methoden aus, weil Genogrammarbeit, zirkuläres Fragen und Skulpturen nur mit mehreren anwesenden Personen funktionieren.",
+        "text": "In der systemischen Einzeltherapie (S. 27) treten Methoden wie Genogrammarbeit, zirkuläres Fragen und Skulpturverfahren in den Hintergrund, da sie auf die unmittelbare Rückmeldung anwesender Bezugspersonen angewiesen sind.",
         "correct": false,
-        "reason": "Falsch (S. 27): Als bewährte Methoden der Einzeltherapie werden ausdrücklich Genogrammarbeit, Ressourcenaktivierung/Reframing, Systemisches Fragen, Skulpturarbeit mit Figuren/Objekten und die Arbeit mit inneren Anteilen genannt."
+        "reason": "Falsch (S. 27): Gerade auch im Einzelsetting werden typische systemische Methoden (Genogramm, zirkuläres Fragen mit abwesenden Dritten, Figuren-Skulpturen, Arbeit mit inneren Anteilen) intensiv genutzt."
       },
       {
         "text": "Während Systemische Therapie lange als Synonym für Familientherapie galt, ist das Familiensetting heute kein zwingendes Merkmal mehr.",
@@ -1993,9 +1993,9 @@
         "reason": "Richtig (S. 30): Flexibles Arbeiten mit Subsystemen gelingt nur ohne heimliche Bündnisse gegen abwesende Mitglieder."
       },
       {
-        "text": "In der Multifamilientherapie (Eia Asen) ist das halb-offene Format nachteilig, weil erfahrene Familien neue Teilnehmende eher verunsichern als unterstützen.",
+        "text": "In der Multifamilientherapie (Eia Asen) wird ein geschlossenes Gruppenformat bevorzugt, weil der Wechsel zwischen erfahrenen und neuen Familien im halb-offenen Format den Vertrauensaufbau erschwert.",
         "correct": false,
-        "reason": "Falsch (S. 31): Das halb-offene Format wird gerade wegen des Transfers von Wissen und Kompetenzen von erfahreneren Teilnehmenden zu den neuen Familien gezielt genutzt."
+        "reason": "Falsch (S. 30–32): Das halb-offene Format gilt in der Multifamilientherapie nach Asen gerade als Stärke, weil erfahrenere Familien neuen Familien Modelllernen, Hoffnung und Unterstützung bieten."
       },
       {
         "text": "Zur systemischen Arbeit mit komplexen Helfersystemen (S. 32) gehören Leitprinzipien wie Kontinuität, Transparenz, Gleichwertigkeit, Therapieversammlungen, Respekt gegenüber anderen Realitäten und ein selektiver/zurückhaltender Umgang mit Medikation.",

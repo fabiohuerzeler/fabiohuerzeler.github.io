@@ -144,14 +144,14 @@
         "reason": "Richtig (S. 5): Genau diese Herleitung unterstreicht den wechselseitigen Bewegungscharakter von Konversation."
       },
       {
-        "text": "«Intervention» bedeutet wörtlich aus dem Lateinischen «von oben anordnen und festlegen».",
+        "text": "Etymologisch leitet sich der Begriff «Intervention» vom lateinischen Wort für «von aussen korrigierend eingreifen und steuern» ab.",
         "correct": false,
-        "reason": "Falsch (S. 5): Intervention leitet sich von lat. «inter» (dazwischen) und «venire» (kommen) ab — also wörtlich «dazwischenkommen»."
+        "reason": "Falsch (Rey Teil 1, S. 4–5): «Intervention» kommt vom lateinischen «intervenire» und bedeutet wörtlich «dazwischentreten» bzw. «dazwischenkommen», nicht steuernd anordnen."
       },
       {
-        "text": "Im systemischen Denkmodell zeigen Systeme unabhängig von ihrer jeweiligen Umwelt stets identische Merkmale und Verhaltensweisen.",
+        "text": "Im systemischen Denkmodell lassen sich die zentralen Eigenschaften eines Systems primär aus seinen internen Elementen bestimmen, weitgehend unabhängig von seiner jeweiligen Umwelt.",
         "correct": false,
-        "reason": "Falsch (S. 4): Im Gegenteil betont die Folie, dass Systeme in unterschiedlichen Umwelten unterschiedliche Merkmale und Verhaltensweisen zeigen können."
+        "reason": "Falsch (Rey Teil 1, S. 4–5): Im systemischen Denkmodell werden Systeme immer in ihrer Wechselwirkung und strukturellen Kopplung mit ihrer jeweiligen Umwelt betrachtet."
       }
     ],
     "terms": [
@@ -261,9 +261,9 @@
         "reason": "Richtig (S. 22): Die Kybernetik 2. Ordnung untersucht ausdrücklich die aus untersuchtem System und Beobachter:in bestehenden Systeme."
       },
       {
-        "text": "Ein homöostatischer Regelkreis funktioniert dadurch, dass er jegliche Umweltveränderungen ignoriert und seine eigenen Randbedingungen einfriert.",
+        "text": "Ein homöostatischer Regelkreis stabilisiert einen Sollwert, indem er Abweichungen aus der Umwelt über positive Rückkopplung systematisch verstärkt.",
         "correct": false,
-        "reason": "Falsch (S. 21): Laut Simon hält der Regelkreis einen homöostatischen Zustand gerade dadurch ein, dass er Veränderungen der Umwelt bzw. seiner Randbedingungen aktiv ausgleicht."
+        "reason": "Falsch (Rey Teil 1, S. 21–22): Homöostase funktioniert gerade über negative (abweichungsreduzierende) Rückkopplung; positive Rückkopplung verstärkt Abweichungen und destabilisiert den Sollwert."
       }
     ],
     "terms": [
@@ -326,9 +326,9 @@
         "reason": "Richtig (S. 36): Zirkularität wird explizit als Ergebnis von Rückkopplungsprozessen und als Grundlage der Selbstorganisation von Systemen benannt."
       },
       {
-        "text": "Da die Systemtheorie ein objektives Meta-Gesetz formuliert, steht sie ausserhalb der Reflexivität und bleibt von ihren eigenen Annahmen unberührt.",
+        "text": "Als metatheoretisches Rahmenmodell beschreibt die Systemtheorie beobachtete Systeme von aussen, ohne ihre eigenen Annahmen reflexiv auf sich selbst anzuwenden.",
         "correct": false,
-        "reason": "Falsch (S. 35): Königswieser & Hillebrand bezeichnen die Systemtheorie ausdrücklich als ein «Weltbild», einen eigensinnigen Erklärungsversuch, der sich selbst immer in die Erklärung mit einbezieht."
+        "reason": "Falsch (Rey Teil 1, S. 25 & 35–36): Reflexivität bedeutet gerade, dass die Systemtheorie ihre eigenen Annahmen (z. B. Beobachterabhängigkeit) auch auf sich selbst und den eigenen Beobachtungsprozess anwendet."
       }
     ],
     "terms": [
@@ -480,14 +480,14 @@
         "reason": "Richtig (S. 28): Folie 28 zitiert genau diese Bestimmung von Lippmann (2013)."
       },
       {
-        "text": "Bei der Selbstorganisation entstehen die Strukturen erst durch einen übergeordneten Bauplan von aussen, nicht aus dem Wechselspiel der wirksamen Kräfte.",
+        "text": "Selbstorganisation im Sinne der Systemtheorie setzt einen zentralen Steuerungsplan voraus, der die einzelnen Systemelemente auf ein gemeinsames Ziel koordiniert.",
         "correct": false,
-        "reason": "Falsch (S. 32): Laut Simon entstehen die Strukturen gerade allein durch das Wechselspiel der wirksamen Kräfte (Emergenz von Strukturen und Eigenschaften)."
+        "reason": "Falsch (Rey Teil 1, S. 27–28): Bei Selbstorganisation entstehen Ordnungen und Strukturen gerade ohne zentralen äusseren Bau- oder Steuerungsplan aus dem internen Wechselspiel der Kräfte."
       },
       {
-        "text": "Der Begriff «Organisation» steht bei Simon im Zusammenhang mit autopoietischen Systemen für die hierarchische Weisungsbefugnis einer Geschäftsleitung.",
+        "text": "Im Kontext autopoietischer Systeme nach Fritz B. Simon bezeichnet «Organisation» die veränderlichen konkreten Bestandteile, während «Struktur» die unveränderliche Identität des Systems meint.",
         "correct": false,
-        "reason": "Falsch (S. 27): Bei Simon (2013, S. 34) steht der Begriff «Organisation» ausdrücklich für «das abstrakte Muster eines Prozesses»."
+        "reason": "Falsch (Rey Teil 1, S. 31–32): Genau umgekehrt — «Organisation» bezeichnet die identitätsstiftenden Relationen, die ein System als Klasse definieren, während «Struktur» die konkreten, veränderlichen Bestandteile und Kopplungen bezeichnet."
       }
     ],
     "terms": [
@@ -665,9 +665,9 @@
         "reason": "Richtig (S. 40): Alle drei Phänomene sind auf Folie 40 ausdrücklich unter «Mit welchen Phänomenen ist zu rechnen?» aufgeführt."
       },
       {
-        "text": "In der systemischen Organisationsberatung werden technisch-wirtschaftliche Ressourcen als irrelevante Nebensache vollständig aus dem Blickfeld ausgeschlossen.",
+        "text": "In der systemischen Organisationsberatung stehen kommunikative und kulturelle Prozesse so stark im Vordergrund, dass materielle und wirtschaftliche Rahmenbedingungen als externe Umweltfaktoren ausgeklammert bleiben.",
         "correct": false,
-        "reason": "Falsch (S. 40): Die Folie hält ausdrücklich fest, dass technisch-wirtschaftliche Ressourcen im Sinne von Beschaffen, Verwalten und Steuern sehr wohl zu organisieren und mitzudenken sind."
+        "reason": "Falsch (Rey Teil 1, S. 38 & 40): Systemische Organisationsberatung bezieht neben sozialen/kommunikativen Prozessen ausdrücklich auch sachlich-wirtschaftliche und technische Ressourcen und Rahmenbedingungen mit ein."
       }
     ],
     "terms": [
@@ -865,9 +865,9 @@
         "reason": "Richtig (S. 11): Von Foerster nennt genau diese alltägliche Annahme wörtlich einen «fundamentalen Irrtum»."
       },
       {
-        "text": "Wenn ein Gesprächspartner eine Aussage anders versteht als beabsichtigt, beweist dies nach dem modifizierten Kommunikationsmodell zwangsläufig, dass der Sprecher unpräzise formuliert hat.",
+        "text": "Wird eine Botschaft vom Gegenüber anders verstanden als intendiert, verweist dies gemäss dem modifizierten Kommunikationsmodell in erster Linie auf eine unpräzise Kodierung durch den Sender.",
         "correct": false,
-        "reason": "Falsch (S. 6 & 11): Da der Hörer den Lauten/Signalen eigenständig seinen Sinn verleiht, sind unterschiedliche Bedeutungszuschreibungen strukturell normal und kein blosses Sender-Versagen."
+        "reason": "Falsch (Rey Teil 2, S. 9 & 11): Gemäss Heinz von Foerster bestimmt der Hörer, nicht der Sprecher, die Bedeutung einer Aussage — abweichendes Verstehen ist Ausdruck eigenständiger Bedeutungskonstruktion, kein blosser Sendefehler."
       },
       {
         "text": "Sprache bildet eine bereits unabhängig feststehende Wirklichkeit lediglich neutral ab, ohne selbst Wirklichkeit mitzuerzeugen.",
@@ -904,14 +904,14 @@
         "reason": "Richtig (S. 5): Genau diese Formulierung aus Simon (2013, S. 93) steht auf Folie 5."
       },
       {
-        "text": "Weil Kommunikation die bewusste Einzelleistung eines handelnden Subjekts ist, lässt sich ihr Verlauf durch sorgfältige Gesprächsvorbereitung vollständig kontrollieren.",
+        "text": "Da Kommunikation aus dem koordinierten Informationsaustausch zweier Subjekte besteht, lässt sich ihr Verlauf durch eindeutige Botschaften weitgehend vorhersagen und steuern.",
         "correct": false,
-        "reason": "Falsch (S. 5): Simon hält ausdrücklich fest, dass Kommunikation NICHT die Leistung eines handelnden Subjekts ist, sondern ein Selbstorganisationsphänomen."
+        "reason": "Falsch (Rey Teil 2, S. 4–6): Kommunikation ist ein eigenständiges soziales System aus Mitteilung, Information und Verstehen — sie ist keine einseitig steuerbare Einzelleistung und entzieht sich vollständiger Kontrolle."
       },
       {
-        "text": "Macht entsteht nach Hannah Arendt erst dann, wenn sich Gruppen auflösen und einzelne Akteure isoliert handeln.",
+        "text": "Nach Hannah Arendt ist Macht eine individuelle Eigenschaft handlungsfähiger Einzelpersonen, die unabhängig vom Zusammenschluss einer Gruppe ausgeübt werden kann.",
         "correct": false,
-        "reason": "Falsch (S. 4): Genau umgekehrt — Macht entsteht zwischen Menschen, wenn sie zusammen handeln, und verschwindet, wenn sie sich zerstreuen."
+        "reason": "Falsch (Rey Teil 2, S. 4–6): Hannah Arendt definiert Macht gerade als die Fähigkeit, sich mit anderen zusammenzuschliessen und im Einvernehmen zu handeln — Macht gehört immer einer Gruppe, niemals einer isolierten Einzelperson."
       }
     ],
     "terms": [
@@ -1047,9 +1047,9 @@
         "reason": "Falsch (S. 15–16): Es ist genau umgekehrt — die 1. Unterscheidung betrifft den Bereich der beobachtbaren Phänomene (markierter vs. unmarkierter Zustand), die 2. Unterscheidung den Bereich der Sprache/Namen («innen»/«aussen», «System»/«Umwelt»)."
       },
       {
-        "text": "Im Kalkül der Form entsteht der unmarkierte Zustand erst, nachdem ein System alle Umweltfaktoren bewusst benannt hat.",
+        "text": "Im Kalkül der Form nach Spencer-Brown bezeichnet der «unmarkierte Zustand» (unmarked space) jenen Teil der Wirklichkeit, der durch Sprache bereits vollständig beschrieben und abgegrenzt wurde.",
         "correct": false,
-        "reason": "Falsch (S. 14–15): Mit jedem Ziehen einer Unterscheidung entsteht simultan ein markierter Zustand (Innenseite) und ein unmarkierter Rest-Raum (Aussenseite)."
+        "reason": "Falsch (Rey Teil 2, S. 13–16): Der unmarkierte Zustand (unmarked space) ist gerade das noch Nicht-Bezeichnete ausserhalb der getroffenen Unterscheidung — erst die Markierung greift eine Seite heraus."
       }
     ],
     "terms": [
@@ -1084,14 +1084,14 @@
         "reason": "Richtig (Film-PDF S. 3): Genau diese epistemologische Leitfrage («wie Denken ‹gemacht› wird») steht im Reflexionsleitfaden."
       },
       {
-        "text": "Der Fokus auf «Differenz» bei Bateson bedeutet, dass Unterschiede erst durch objektive Messwerte ohne Beobachtungsbezug wirksam werden.",
+        "text": "Gregory Batesons Informationsbegriff («ein Unterschied, der einen Unterschied macht») meint eine objektiv messbare Differenz in der physikalischen Umwelt, unabhängig von der Wahrnehmung eines Systems.",
         "correct": false,
-        "reason": "Falsch (Teil 2 S. 13): Für Bateson ist Information ein Unterschied, der für ein System/einen Beobachter einen Unterschied macht — also stets beobachter- und systembezogen."
+        "reason": "Falsch (Rey Teil 2, Film-Handout S. 2–3): Ein Unterschied wird bei Bateson erst dann zur Information, wenn er für ein wahrnehmendes System bedeutsam wird («einen Unterschied macht»)."
       },
       {
-        "text": "Im Verständnis der «Ökologie des Geistes» wird menschliches Denken strikt getrennt von Beziehungen, Mustern und Kontexten untersucht.",
+        "text": "Im Konzept der «Ökologie des Geistes» begreift Gregory Bateson geistige Prozesse primär als intrapsychische Leistungen des einzelnen Gehirns, die sekundär in soziale Kontexte eingebettet werden.",
         "correct": false,
-        "reason": "Falsch (Teil 2 S. 2): Gerade das vernetzte Zusammenspiel von Beziehungen, Mustern, Veränderlichkeit und Erkenntnistheorie macht Batesons Ökologie des Geistes aus."
+        "reason": "Falsch (Rey Teil 2, Film-Handout S. 2–3): Bateson denkt «Geist» gerade nicht isoliert im einzelnen Kopf, sondern als relationales Muster in Beziehungen, Systemen und ökologischen Kontexten."
       }
     ],
     "terms": [
@@ -1470,9 +1470,9 @@
         "reason": "Richtig (S. 35): Schritt 14 beschreibt wörtlich die kompetenzorientierte Nutzung von Rückfällen als Lernprozesse und Ehrenrunden."
       },
       {
-        "text": "Um rasch in die Lösung zu kommen, sieht das Modell vor, Schilderungen des erlittenen Problem-Erlebens möglichst sofort zu unterbinden und keinen Raum dafür zu geben.",
+        "text": "In den 15 Schritten hypnosystemischer Beratung nach Gunther Schmidt (2013) wird das bisherige Problem-Erleben bewusst kurz gehalten und erst nach der Erarbeitung von Zielbildern vertieft gewürdigt.",
         "correct": false,
-        "reason": "Falsch (S. 34): Schritt 6 fordert im Gegenteil ausdrücklich: «Viel Raum geben für Schilderungen des erlittenen Problem-Erlebens»."
+        "reason": "Falsch (Rey Teil 2, S. 34–35): Das Modell sieht ausdrücklich vor, das bisherige leidvolle Problem-Erleben zu Beginn empathisch und respektvoll zu würdigen, bevor Lösungs- und Zielbilder aufgebaut werden."
       }
     ],
     "terms": [
@@ -1603,9 +1603,9 @@
         "reason": "Richtig (S. 3): Folie 3 führt genau dieses neurobiologische Beispiel zur Stützung der internen Wirklichkeitskonstruktion an."
       },
       {
-        "text": "Im Verständnis des Radikalen Konstruktivismus sind unsere Erkenntnisse über die Welt blosse Illusionen und Fiktionen ohne jeden Wirklichkeitsbezug.",
+        "text": "Im Verständnis des Radikalen Konstruktivismus sind unsere Erkenntnisse beliebige subjektive Konstruktionen, die an keiner realen Umwelt scheitern können.",
         "correct": false,
-        "reason": "Falsch (S. 2): Königswieser & Hillebrand betonen ausdrücklich, dass unsere Konstruktionen NICHT «unwirklich» im Sinne von Illusionen und Fiktionen sind, sondern aktiv eine Wirklichkeit erzeugen, die für uns Sinn ergibt."
+        "reason": "Falsch (Rey Teil 3, S. 2–4): Radikaler Konstruktivismus leugnet keine Realität — unsere Konstruktionen müssen sich an der Welt bewähren («Viabilität» / Gangbarkeit) und können an realen Hindernissen scheitern."
       },
       {
         "text": "Die Beobachtung 2. Ordnung klammert den Vorgang des Beobachtens aus, um das beobachtete Objekt als unmittelbare Ursache der Wahrnehmung zu beweisen.",
@@ -1642,14 +1642,14 @@
         "reason": "Richtig (S. 4): Die vierstufige Kognitions-Kaskade auf Folie 4 verdeutlicht den rekursiven Charakter des Erkennens ohne direkten Zugriff auf eine objektive Aussenrealität."
       },
       {
-        "text": "Wenn eine Klientin ein Erklärungsmodell besitzt, das in ihrem Alltag ohne Konflikt mit Hindernissen funktioniert, muss es dennoch durch das wissenschaftlich «wahrere» Modell der Beratungsperson ersetzt werden.",
+        "text": "Auch wenn das subjektive Erklärungsmodell einer Klientin im Alltag viabel funktioniert, sollte es in der Beratung durch ein wissenschaftlich fundierteres Fachmodell ersetzt werden.",
         "correct": false,
-        "reason": "Falsch (S. 2 & 5): Das Kriterium ist Viabilität (Passung/Funktionieren), nicht das Durchsetzen einer vermeintlich absoluten Wahrheit."
+        "reason": "Falsch (Rey Teil 3, S. 2–5): Im konstruktivistischen Verständnis zählt die Viabilität (Gangbarkeit im Alltag), nicht der Ersatz funktionierender Modelle durch ein vermeintlich «objektiv wahreres» Expertenmodell."
       },
       {
-        "text": "Skeptischer Konstruktivismus nach Heinz von Foerster verhindert das Einnehmen eigener Standpunkte und zwingt zum völligen Schweigen.",
+        "text": "Skeptischer Konstruktivismus nach Heinz von Foerster bedeutet, dass Beratungspersonen aus ethischer Neutralität heraus darauf verzichten sollten, eigene Perspektiven oder Standpunkte einzubringen.",
         "correct": false,
-        "reason": "Falsch (S. 5): Von Foerster betont im Gegenteil, dass diese skeptische Haltung ein freieres Sprechen und das Aufmerksammachen auf andere Sichtweisen ermöglicht."
+        "reason": "Falsch (Rey Teil 3, S. 2–5): Skeptischer Konstruktivismus erlaubt und erfordert sehr wohl eigene Standpunkte — jedoch im Bewusstsein ihrer Perspektivität und ohne absoluten Wahrheitsanspruch."
       }
     ],
     "terms": [
@@ -1812,14 +1812,14 @@
         "reason": "Richtig (S. 10): Die eigene Haltung gestaltet die Qualität unserer Wahrnehmung der Welt und die Wirkung, die die Welt auf uns hat."
       },
       {
-        "text": "Gerhard Richters Zitat auf Folie 14 weist darauf hin, dass für uns unmittelbar die Dinge an sich sichtbar sind — völlig unabhängig vom reflektierten Schein.",
+        "text": "Gerhard Richters Zitat auf Folie 14 verdeutlicht, dass eine geschulte Wahrnehmung hinter dem reflektierten Schein unmittelbar die Dinge an sich erfassen kann.",
         "correct": false,
-        "reason": "Falsch (S. 14): Richter schreibt genau umgekehrt, dass alles für uns sichtbar ist, «weil wir den Schein, den es reflektiert, wahrnehmen, nichts anderes ist sichtbar»."
+        "reason": "Falsch (Rey Teil 3, S. 14): Das Zitat verweist genau auf das Gegenteil — wir sehen nie die Dinge an sich, sondern immer nur den von ihnen reflektierten Schein bzw. unsere Wahrnehmungskonstruktion."
       },
       {
-        "text": "«Den Umgang mit Restriktionen selbst konstruieren» bedeutet, dass äussere Begrenzungen wie Regen allein durch positive Haltung verschwinden.",
+        "text": "«Den Umgang mit Restriktionen selbst konstruieren» bedeutet im Konstruktivismus, dass äussere physikalische oder soziale Grenzen als rein mentale Konstrukte bei veränderter Bewertung entfallen.",
         "correct": false,
-        "reason": "Falsch (S. 10): Der Regen bleibt als Restriktion bestehen («regnet’s auch») — selbst konstruiert wird die eigene Betrachtungsweise und damit die Wirkung auf uns."
+        "reason": "Falsch (Rey Teil 3, S. 8–10): Äussere Restriktionen (z. B. Regen oder physische Begrenzungen) bleiben real bestehen — selbst konstruiert wird nicht ihre Abwesenheit, sondern die eigene Bewertung und Handlungsweise im Umgang damit."
       }
     ],
     "terms": [
@@ -2020,9 +2020,9 @@
         "reason": "Richtig (S. 22): Das ist explizit der vierte Punkt des systemischen Menschenbilds auf Folie 22."
       },
       {
-        "text": "Weil soziale Systeme nicht direkt beeinflussbar sind, bleiben sie starr in ihrem einmal gebildeten Ordnungsgefüge gefangen.",
+        "text": "Da soziale Systeme operativ geschlossen und nicht direkt von aussen steuerbar sind, bleiben sie langfristig auf ihr einmal etabliertes Ordnungsgefüge festgelegt.",
         "correct": false,
-        "reason": "Falsch (S. 21): Im Gegenteil sind soziale Systeme in permanenter Veränderung begriffen und schaffen über Kommunikation immer neue Ordnungsgefüge."
+        "reason": "Falsch (Rey Teil 3, S. 16 & 21–22): Trotz fehlender direkter Instruierbarkeit sind lebende und soziale Systeme prinzipiell lern-, entwicklungs- und selbstorganisationsfähig (anregbar durch Perturbationen)."
       }
     ],
     "terms": [

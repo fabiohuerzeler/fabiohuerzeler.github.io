@@ -152,9 +152,9 @@
         "reason": "Teil III F. 30 definiert das Realitätsprinzip wörtlich als Forderung, Unlust und Spannungszunahme zu ertragen."
       },
       {
-        "text": "Aktuell erlebte Schuldgefühle oder Kälteempfinden gehören im topischen Modell nicht zum Bewussten, sondern zum Unbewussten.",
+        "text": "Im ersten topischen Modell gehören Erinnerungen, die aktuell nicht präsent sind, aber durch willentliche Aufmerksamkeit leicht abgerufen werden können, bereits zum dynamisch Unbewussten.",
         "correct": false,
-        "reason": "Falsch: MS 4 S. 1 nennt Kälteempfinden, Hunger und aktuell quälende Schuldgefühle ausdrücklich als Beispiele für das Bewusste."
+        "reason": "Falsch (Mikroscript 4, S. 1–2): Nicht aktuell präsente, aber leicht abrufbare Erinnerungen gehören zum Vorbewussten (Vbw), nicht zum dynamisch Unbewussten (Ubw)."
       }
     ],
     "explanation": "Das topische Modell (1900) gliedert die Psyche räumlich (Bewusst, Vorbewusst, Unbewusst) und führt die Steuerungsprinzipien Lust-/Realitätsprinzip ein (MS 4 S. 1–2)."
@@ -333,9 +333,9 @@
         "reason": "Falsch: MS 4 S. 3 und TAB3 betonen ausdrücklich, dass Affekte auch unbewusst wirksam sein können (z. B. unbewusste Schuldgefühle, Neid, Kränkung, Scham)."
       },
       {
-        "text": "Im Modell um 1900 werden Triebwünsche fast immer unverändert in ihrer primärprozesshaften Gestalt direkt erfüllt.",
+        "text": "Im Modell um 1900 werden unbewusste Triebwünsche in der Regel ohne Zensur oder Kompromissbildung direkt im Sekundärprozess ausagiert.",
         "correct": false,
-        "reason": "Falsch: MS 4 S. 2 beschreibt gerade, dass Wünsche meistens nicht in ursprünglicher Gestalt direkt erfüllt, sondern an die Realität angepasst werden."
+        "reason": "Falsch (Mikroscript 4, S. 2–3 & TAB3): Unbewusste Triebwünsche unterliegen der Zensur/Abwehr und äussern sich typischerweise entstellt bzw. als Kompromissbildung (z. B. im Traum oder Symptom)."
       },
       {
         "text": "Affekte erfüllen innerhalb des psychischen Prozesses eine regulierende Funktion, indem sie Abwehr-, Konfliktverarbeitungs- oder Copingprozesse anstossen.",
@@ -553,9 +553,9 @@
         "reason": "MS 4 S. 3 und Teil III F. 48 verwenden wörtlich diese Bezeichnungen für das Ich."
       },
       {
-        "text": "Das Ich reguliert Konflikte ausschliesslich mithilfe bewusster Gefühle; unbewusste Affekte spielen für das Ich keine Rolle.",
+        "text": "Im Strukturmodell (1923) stützt sich das Ich bei der Konfliktregulierung primär auf bewusst erlebte Gefühle, da Signalaffekte erst nach vollständiger Bewusstwerdung wirksam werden.",
         "correct": false,
-        "reason": "Falsch: MS 4 S. 2 hält ausdrücklich fest, dass das Ich durch (z. T. unbewusste) Affekte wie Angst und Schuldgefühle informiert wird und reguliert."
+        "reason": "Falsch (Mikroscript 4, S. 2–3 & TAB3): Gerade auch unbewusste bzw. vorbewusste Signalaffekte (wie Signalangst) steuern die unbewussten Abwehroperationen des Ichs."
       },
       {
         "text": "Das Instanzenmodell wird in der Vorlesung und in TAB3 auch als «Strukturmodell» bezeichnet.",
@@ -760,9 +760,9 @@
         "reason": "MS 4 S. 4 betont ausdrücklich, dass der bisherige Umgang damals die beste Lösung gewesen sein kann, heute aber erwachsenere Möglichkeiten existieren."
       },
       {
-        "text": "Sobald ein Konflikt einmal benannt wurde, verändert sich das Erleben schlagartig und ausschliesslich durch bewusste Einsicht.",
+        "text": "Nach dem psychoanalytischen Konfliktmodell reicht die einmalige intellektuelle Einsicht in einen gedeuteten Konflikt im Regelfall aus, um die Symptomatik dauerhaft aufzulösen.",
         "correct": false,
-        "reason": "Falsch: MS 4 S. 4 betont, dass das Ich «langsam und häufig nicht nur bewusst» neue, erwachsenere Lösungen findet."
+        "reason": "Falsch (Mikroscript 4, S. 3–4 & Mikroscript 5): Blosse einmalige intellektuelle Einsicht genügt nicht; nachhaltige Veränderung erfordert wiederholtes emotionales Erleben und «Durcharbeiten» in der Beziehung."
       },
       {
         "text": "Innere Konflikte können etwa zwischen einem Wunsch und dem eigenen Gewissen, der Selbstachtung oder dem eigenen Selbstbild bestehen.",
