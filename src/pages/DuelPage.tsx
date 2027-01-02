@@ -886,11 +886,43 @@ export function DuelPage() {
           preferred && getModuleSourceCount(curRoom.moduleId) === 0 && getModuleSourceCount(preferred) > 0
             ? preferred
             : curRoom.moduleId;
+        const targetSkriptNum =
+          typeof data.targetSkriptNum === 'number' && Number.isFinite(data.targetSkriptNum) && data.targetSkriptNum > 0
+            ? Math.floor(data.targetSkriptNum)
+            : null;
+        const targetPage =
+          typeof data.targetPage === 'number' && Number.isFinite(data.targetPage) && data.targetPage > 0
+            ? Math.floor(data.targetPage)
+            : null;
+        const targetPageEnd =
+          typeof data.targetPageEnd === 'number' && Number.isFinite(data.targetPageEnd) && data.targetPageEnd > 0
+            ? Math.floor(data.targetPageEnd)
+            : null;
+        const targetFileHint =
+          typeof data.targetFileHint === 'string' && data.targetFileHint.trim()
+            ? data.targetFileHint.trim()
+            : null;
+        const targetPageCount =
+          typeof data.targetPageCount === 'number' && Number.isFinite(data.targetPageCount) && data.targetPageCount > 0
+            ? Math.floor(data.targetPageCount)
+            : null;
+        const pageTarget =
+          targetSkriptNum || targetPage || targetFileHint
+            ? {
+                skriptNum: targetSkriptNum,
+                pageStart: targetPage,
+                pageEnd: targetPageEnd,
+                fileHint: targetFileHint,
+                expectedPageCount: targetPageCount,
+              }
+            : null;
+
         openSourceLookup({
           moduleId: targetSourceModule,
           query: typeof data.query === 'string' ? data.query : (terms[0] ?? ''),
           terms,
           title: typeof data.title === 'string' ? data.title : undefined,
+          pageTarget,
         });
       }
     };

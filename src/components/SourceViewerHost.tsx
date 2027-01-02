@@ -2,7 +2,11 @@ import { useEffect, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { SourceViewerContext, useSourceViewer } from '../context/SourceViewerContext';
-import { syncStylesToExternalWindow } from '../utils/sourceWindowSync';
+import {
+  getLiveExternalSourceHandle,
+  isExternalSourceHandleAlive,
+  syncStylesToExternalWindow,
+} from '../utils/sourceWindowSync';
 import { SourceViewerPopup } from './SourceViewerPopup';
 
 // Track one React Root per external container so React StrictMode double-invocation never
@@ -27,7 +31,7 @@ export function SourceViewerHost() {
   useEffect(() => {
     if (!externalWindowHandle) return;
     const { win, container } = externalWindowHandle;
-    if (win.closed) return;
+    if (!isExternalSourceHandleAlive(externalWindowHandle)) return;
 
     activeExternalContainer = container;
     let root = externalRootsByContainer.get(container);
@@ -69,6 +73,7 @@ export function SourceViewerHost() {
       // Defer unmount past synchronous StrictMode re-mount so active windows stay untouched
       window.setTimeout(() => {
         if (activeExternalContainer === container) return;
+        if (getLiveExternalSourceHandle()?.container === container) return;
         const staleRoot = externalRootsByContainer.get(container);
         if (staleRoot) {
           externalRootsByContainer.delete(container);
@@ -84,7 +89,7 @@ export function SourceViewerHost() {
 
   // Push every live context update (new question lookups, source uploads, rotations) at 0ms latency
   useEffect(() => {
-    if (!externalWindowHandle || externalWindowHandle.win.closed) return;
+    if (!isExternalSourceHandleAlive(externalWindowHandle)) return;
     const root = externalRootsByContainer.get(externalWindowHandle.container);
     if (!root) return;
     root.render(
@@ -96,7 +101,7 @@ export function SourceViewerHost() {
     );
   }, [externalWindowHandle, ctx]);
 
-  if (externalWindowHandle) {
+  if (isExternalSourceHandleAlive(externalWindowHandle) || getLiveExternalSourceHandle()) {
     return null;
   }
 

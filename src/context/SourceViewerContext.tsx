@@ -17,7 +17,14 @@ import {
   type SourcePageTarget,
 } from '../utils/pdfSourceStore';
 import {
+  clearExternalSourceHeartbeat,
+  getLiveExternalSourceHandle,
+  hasFreshRemoteExternalHeartbeat,
+  isExternalSourceHandleAlive,
   openExternalSourcePopupWindow,
+  setLiveExternalSourceHandle,
+  SOURCE_WINDOW_CHANNEL,
+  writeExternalSourceHeartbeat,
   type SourceWindowLiveState,
 } from '../utils/sourceWindowSync';
 
@@ -105,7 +112,9 @@ export const SourceViewerContext = createContext<SourceViewerContextValue | null
 
 export function SourceViewerProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [externalWindowHandle, setExternalWindowHandle] = useState<ExternalWindowHandle | null>(null);
+  const [externalWindowHandle, setExternalWindowHandle] = useState<ExternalWindowHandle | null>(
+    () => getLiveExternalSourceHandle(),
+  );
   const [activeModuleId, setActiveModuleId] = useState<ModuleId>('amdpdle');
   const [activeView, setActiveView] = useState<'viewer' | 'manage'>('viewer');
   const [lookupQuery, setLookupQuery] = useState('');
@@ -118,7 +127,13 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
   const [pendingOverviewSources, setPendingOverviewSources] =
     useState<PendingOverviewSources | null>(null);
 
-  const externalWindowRef = useRef<ExternalWindowHandle | null>(null);
+  const ownerIdRef = useRef<string>(
+    `tab-${Math.random().toString(36).slice(2, 10)}-${Date.now().toString(36)}`,
+  );
+  const channelRef = useRef<BroadcastChannel | null>(null);
+  const pendingRemoteAcksRef = useRef<Map<string, () => void>>(new Map());
+
+  const externalWindowRef = useRef<ExternalWindowHandle | null>(getLiveExternalSourceHandle());
   useEffect(() => {
     externalWindowRef.current = externalWindowHandle;
   }, [externalWindowHandle]);
@@ -153,16 +168,34 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
   const [adminSyncError, setAdminSyncError] = useState<string | null>(null);
   const autoSyncedUidRef = useRef<string | null>(null);
 
-  // Monitor external OS window close events and automatically close it when main app unloads
+  // Monitor external OS window close events (strictly verified against win.closed so spurious
+  // pagehide/beforeunload events on about:blank or display moves never drop a live window)
   useEffect(() => {
     if (!externalWindowHandle) return;
-    const { win } = externalWindowHandle;
+    const handle = externalWindowHandle;
+    const { win } = handle;
+    const ownerId = ownerIdRef.current;
+    const pendingCheckTimers: number[] = [];
 
-    const handleExternalClosed = () => {
+    const verifyClosed = () => {
+      if (isExternalSourceHandleAlive(handle)) return;
+      if (externalWindowRef.current?.win === win) {
+        externalWindowRef.current = null;
+      }
+      setLiveExternalSourceHandle(null);
+      clearExternalSourceHeartbeat(ownerId);
       setExternalWindowHandle((prev) => (prev?.win === win ? null : prev));
     };
 
+    const scheduleVerifyClosed = () => {
+      // Wait briefly for the browser to finalize window teardown before testing win.closed
+      verifyClosed();
+      pendingCheckTimers.push(window.setTimeout(verifyClosed, 60));
+      pendingCheckTimers.push(window.setTimeout(verifyClosed, 250));
+    };
+
     const handleMainUnload = () => {
+      clearExternalSourceHeartbeat(ownerId);
       try {
         if (!win.closed) win.close();
       } catch {
@@ -170,26 +203,40 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       }
     };
 
+    writeExternalSourceHeartbeat(ownerId);
+
     try {
-      win.addEventListener('beforeunload', handleExternalClosed);
-      win.addEventListener('pagehide', handleExternalClosed);
+      win.addEventListener('beforeunload', scheduleVerifyClosed);
+      win.addEventListener('pagehide', scheduleVerifyClosed);
+      win.addEventListener('unload', scheduleVerifyClosed);
     } catch {
       // Ignore if window already closing
     }
     window.addEventListener('beforeunload', handleMainUnload);
 
     const pollTimer = window.setInterval(() => {
-      if (win.closed) {
-        handleExternalClosed();
+      if (!isExternalSourceHandleAlive(handle)) {
+        verifyClosed();
       }
-    }, 500);
+    }, 350);
+
+    const heartbeatTimer = window.setInterval(() => {
+      if (isExternalSourceHandleAlive(handle)) {
+        writeExternalSourceHeartbeat(ownerId);
+      } else {
+        verifyClosed();
+      }
+    }, 1500);
 
     return () => {
       window.clearInterval(pollTimer);
+      window.clearInterval(heartbeatTimer);
+      for (const t of pendingCheckTimers) window.clearTimeout(t);
       window.removeEventListener('beforeunload', handleMainUnload);
       try {
-        win.removeEventListener('beforeunload', handleExternalClosed);
-        win.removeEventListener('pagehide', handleExternalClosed);
+        win.removeEventListener('beforeunload', scheduleVerifyClosed);
+        win.removeEventListener('pagehide', scheduleVerifyClosed);
+        win.removeEventListener('unload', scheduleVerifyClosed);
       } catch {
         // Ignore
       }
@@ -197,14 +244,21 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
   }, [externalWindowHandle]);
 
   const hasLiveExternalWindow = useCallback(() => {
-    const current = externalWindowRef.current;
-    if (!current) return false;
-    if (current.win.closed) {
+    const candidate = externalWindowRef.current ?? getLiveExternalSourceHandle();
+    if (!candidate) return false;
+    if (!isExternalSourceHandleAlive(candidate)) {
+      externalWindowRef.current = null;
+      setLiveExternalSourceHandle(null);
+      clearExternalSourceHeartbeat(ownerIdRef.current);
       setExternalWindowHandle(null);
       return false;
     }
+    if (externalWindowRef.current !== candidate) {
+      externalWindowRef.current = candidate;
+      setExternalWindowHandle(candidate);
+    }
     try {
-      current.win.focus();
+      candidate.win.focus();
     } catch {
       // Ignore focus restrictions
     }
@@ -345,99 +399,225 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
     void syncAdminSourcesNow();
   }, [currentUser?.uid, isAdmin, isLoadingStore, syncAdminSourcesNow]);
 
-  const openSourceLookup = useCallback(
-    (req: SourceLookupRequest) => {
-      setUploadError(null);
-      setUploadNote(null);
+  const applyLookupState = useCallback((req: SourceLookupRequest) => {
+    setUploadError(null);
+    setUploadNote(null);
 
-      let resolvedModuleId: ModuleId = req.moduleId;
-      if (req.pageTarget) {
-        const store = sourcesByModuleRef.current;
-        const currentSources = store[req.moduleId] ?? [];
-        if (!findMatchingScriptSource(currentSources, req.pageTarget, req.terms)) {
-          const sibling: ModuleId | null =
-            req.moduleId === 'amdpdle' ? 'icddle' : req.moduleId === 'icddle' ? 'amdpdle' : null;
-          const candidates: ModuleId[] = [
-            ...(sibling ? [sibling] : []),
-            ...(Object.keys(store) as ModuleId[]).filter(
-              (m) => m !== req.moduleId && m !== sibling,
-            ),
-          ];
-          for (const candMod of candidates) {
-            if (findMatchingScriptSource(store[candMod] ?? [], req.pageTarget, req.terms)) {
-              resolvedModuleId = candMod;
-              break;
-            }
+    let resolvedModuleId: ModuleId = req.moduleId;
+    if (req.pageTarget) {
+      const store = sourcesByModuleRef.current;
+      const currentSources = store[req.moduleId] ?? [];
+      if (!findMatchingScriptSource(currentSources, req.pageTarget, req.terms)) {
+        const sibling: ModuleId | null =
+          req.moduleId === 'amdpdle' ? 'icddle' : req.moduleId === 'icddle' ? 'amdpdle' : null;
+        const candidates: ModuleId[] = [
+          ...(sibling ? [sibling] : []),
+          ...(Object.keys(store) as ModuleId[]).filter(
+            (m) => m !== req.moduleId && m !== sibling,
+          ),
+        ];
+        for (const candMod of candidates) {
+          if (findMatchingScriptSource(store[candMod] ?? [], req.pageTarget, req.terms)) {
+            resolvedModuleId = candMod;
+            break;
           }
         }
       }
+    }
 
-      const nextNonce = lookupNonceRef.current + 1;
-      setActiveModuleId(resolvedModuleId);
-      setLookupQuery(req.query.trim());
-      setLookupTerms(req.terms.filter(Boolean));
-      setLookupTitle(req.title?.trim() || '');
-      setLookupSourceId(null);
-      setLookupPageTarget(req.pageTarget ?? null);
-      setRestoredLiveState(null);
-      setLookupNonce(nextNonce);
-      setActiveView('viewer');
+    const nextNonce = lookupNonceRef.current + 1;
+    lookupNonceRef.current = nextNonce;
+    setActiveModuleId(resolvedModuleId);
+    setLookupQuery(req.query.trim());
+    setLookupTerms(req.terms.filter(Boolean));
+    setLookupTitle(req.title?.trim() || '');
+    setLookupSourceId(null);
+    setLookupPageTarget(req.pageTarget ?? null);
+    setRestoredLiveState(null);
+    setLookupNonce(nextNonce);
+    setActiveView('viewer');
+  }, []);
 
-      if (hasLiveExternalWindow()) {
-        setIsOpen(false);
-      } else {
-        setIsOpen(true);
+  const applyPreviewState = useCallback((moduleId: ModuleId, sourceId: string) => {
+    setUploadError(null);
+    setUploadNote(null);
+    const nextNonce = lookupNonceRef.current + 1;
+    lookupNonceRef.current = nextNonce;
+    setActiveModuleId(moduleId);
+    setLookupQuery('');
+    setLookupTerms([]);
+    setLookupTitle('');
+    setLookupSourceId(sourceId);
+    setLookupPageTarget(null);
+    setRestoredLiveState(null);
+    setLookupNonce(nextNonce);
+    setActiveView('viewer');
+  }, []);
+
+  const applyManagerState = useCallback((moduleId: ModuleId) => {
+    setUploadError(null);
+    setUploadNote(null);
+    const nextNonce = lookupNonceRef.current + 1;
+    lookupNonceRef.current = nextNonce;
+    setActiveModuleId(moduleId);
+    setActiveView('manage');
+    setRestoredLiveState(null);
+    setLookupNonce(nextNonce);
+  }, []);
+
+  // Cross-tab BroadcastChannel bridge so an external window opened from another same-origin tab
+  // still intercepts lookups from any game/question until closed on Screen 2
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const ch = new BroadcastChannel(SOURCE_WINDOW_CHANNEL);
+    channelRef.current = ch;
+
+    const onMessage = (ev: MessageEvent) => {
+      const msg = ev.data as Record<string, unknown> | null;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.senderId === ownerIdRef.current) return;
+
+      if (msg.type === 'ACK' && typeof msg.requestId === 'string') {
+        const resolver = pendingRemoteAcksRef.current.get(msg.requestId);
+        if (resolver) {
+          pendingRemoteAcksRef.current.delete(msg.requestId);
+          resolver();
+        }
+        return;
       }
+
+      if (!hasLiveExternalWindow()) return;
+
+      if (msg.type === 'OPEN_LOOKUP' && msg.payload && typeof msg.requestId === 'string') {
+        applyLookupState(msg.payload as SourceLookupRequest);
+        setIsOpen(false);
+        ch.postMessage({ type: 'ACK', requestId: msg.requestId, senderId: ownerIdRef.current });
+      } else if (
+        msg.type === 'OPEN_PREVIEW' &&
+        typeof msg.moduleId === 'string' &&
+        typeof msg.sourceId === 'string' &&
+        typeof msg.requestId === 'string'
+      ) {
+        applyPreviewState(msg.moduleId as ModuleId, msg.sourceId);
+        setIsOpen(false);
+        ch.postMessage({ type: 'ACK', requestId: msg.requestId, senderId: ownerIdRef.current });
+      } else if (
+        msg.type === 'OPEN_MANAGER' &&
+        typeof msg.moduleId === 'string' &&
+        typeof msg.requestId === 'string'
+      ) {
+        applyManagerState(msg.moduleId as ModuleId);
+        setIsOpen(false);
+        ch.postMessage({ type: 'ACK', requestId: msg.requestId, senderId: ownerIdRef.current });
+      }
+    };
+
+    ch.addEventListener('message', onMessage);
+    return () => {
+      ch.removeEventListener('message', onMessage);
+      if (channelRef.current === ch) channelRef.current = null;
+      ch.close();
+    };
+  }, [applyLookupState, applyManagerState, applyPreviewState, hasLiveExternalWindow]);
+
+  const dispatchToRemoteExternalOrInline = useCallback(
+    (
+      message: Record<string, unknown>,
+      openInlineFallback: () => void,
+    ) => {
+      const ch = channelRef.current;
+      if (!ch || !hasFreshRemoteExternalHeartbeat(ownerIdRef.current)) {
+        openInlineFallback();
+        return;
+      }
+
+      const requestId = `req-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      let settled = false;
+      const timer = window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        pendingRemoteAcksRef.current.delete(requestId);
+        clearExternalSourceHeartbeat();
+        openInlineFallback();
+      }, 160);
+
+      pendingRemoteAcksRef.current.set(requestId, () => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        setIsOpen(false);
+      });
+
+      ch.postMessage({
+        ...message,
+        requestId,
+        senderId: ownerIdRef.current,
+      });
     },
-    [hasLiveExternalWindow],
+    [],
+  );
+
+  const openSourceLookup = useCallback(
+    (req: SourceLookupRequest) => {
+      if (hasLiveExternalWindow()) {
+        applyLookupState(req);
+        setIsOpen(false);
+        return;
+      }
+      dispatchToRemoteExternalOrInline(
+        { type: 'OPEN_LOOKUP', payload: req },
+        () => {
+          applyLookupState(req);
+          setIsOpen(true);
+        },
+      );
+    },
+    [applyLookupState, dispatchToRemoteExternalOrInline, hasLiveExternalWindow],
   );
 
   const openSourcePreview = useCallback(
     (moduleId: ModuleId, sourceId: string) => {
-      setUploadError(null);
-      setUploadNote(null);
-      const nextNonce = lookupNonceRef.current + 1;
-      setActiveModuleId(moduleId);
-      setLookupQuery('');
-      setLookupTerms([]);
-      setLookupTitle('');
-      setLookupSourceId(sourceId);
-      setLookupPageTarget(null);
-      setRestoredLiveState(null);
-      setLookupNonce(nextNonce);
-      setActiveView('viewer');
-
       if (hasLiveExternalWindow()) {
+        applyPreviewState(moduleId, sourceId);
         setIsOpen(false);
-      } else {
-        setIsOpen(true);
+        return;
       }
+      dispatchToRemoteExternalOrInline(
+        { type: 'OPEN_PREVIEW', moduleId, sourceId },
+        () => {
+          applyPreviewState(moduleId, sourceId);
+          setIsOpen(true);
+        },
+      );
     },
-    [hasLiveExternalWindow],
+    [applyPreviewState, dispatchToRemoteExternalOrInline, hasLiveExternalWindow],
   );
 
   const openSourceManager = useCallback(
     (moduleId: ModuleId) => {
-      setUploadError(null);
-      setUploadNote(null);
-      const nextNonce = lookupNonceRef.current + 1;
-      setActiveModuleId(moduleId);
-      setActiveView('manage');
-      setRestoredLiveState(null);
-      setLookupNonce(nextNonce);
-
       if (hasLiveExternalWindow()) {
+        applyManagerState(moduleId);
         setIsOpen(false);
-      } else {
-        setIsOpen(true);
+        return;
       }
+      dispatchToRemoteExternalOrInline(
+        { type: 'OPEN_MANAGER', moduleId },
+        () => {
+          applyManagerState(moduleId);
+          setIsOpen(true);
+        },
+      );
     },
-    [hasLiveExternalWindow],
+    [applyManagerState, dispatchToRemoteExternalOrInline, hasLiveExternalWindow],
   );
 
   const openExternalWindow = useCallback((liveState?: SourceWindowLiveState | null): boolean => {
-    const existing = externalWindowRef.current;
-    if (existing && !existing.win.closed) {
+    const existing = externalWindowRef.current ?? getLiveExternalSourceHandle();
+    if (isExternalSourceHandleAlive(existing)) {
+      externalWindowRef.current = existing;
+      setLiveExternalSourceHandle(existing);
+      setExternalWindowHandle(existing);
+      writeExternalSourceHeartbeat(ownerIdRef.current);
       try {
         existing.win.focus();
       } catch {
@@ -451,6 +631,10 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
     if (!opened) return false;
 
     const nextNonce = lookupNonceRef.current + 1;
+    lookupNonceRef.current = nextNonce;
+    externalWindowRef.current = opened;
+    setLiveExternalSourceHandle(opened);
+    writeExternalSourceHeartbeat(ownerIdRef.current);
     setRestoredLiveState(liveState ? { nonce: nextNonce, state: liveState } : null);
     setLookupNonce(nextNonce);
     setExternalWindowHandle(opened);
@@ -459,8 +643,12 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
   }, []);
 
   const redockExternalWindow = useCallback((liveState?: SourceWindowLiveState | null) => {
-    const current = externalWindowRef.current;
+    const current = externalWindowRef.current ?? getLiveExternalSourceHandle();
     const nextNonce = lookupNonceRef.current + 1;
+    lookupNonceRef.current = nextNonce;
+    externalWindowRef.current = null;
+    setLiveExternalSourceHandle(null);
+    clearExternalSourceHeartbeat(ownerIdRef.current);
     setRestoredLiveState(liveState ? { nonce: nextNonce, state: liveState } : null);
     setLookupNonce(nextNonce);
     setExternalWindowHandle(null);

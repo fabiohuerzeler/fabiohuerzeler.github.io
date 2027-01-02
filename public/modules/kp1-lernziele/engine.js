@@ -110,6 +110,7 @@
         openGroups: parsed.openGroups && typeof parsed.openGroups === "object" ? parsed.openGroups : { "skript-1": true, "unit-b1a": true },
         lastQuestionId: typeof parsed.lastQuestionId === "string" ? parsed.lastQuestionId : null,
         lastQuestionAnswered: Boolean(parsed.lastQuestionAnswered),
+        scopeBookmarks: parsed.scopeBookmarks && typeof parsed.scopeBookmarks === "object" && !Array.isArray(parsed.scopeBookmarks) ? parsed.scopeBookmarks : {},
       };
     } catch (e) {
       return {
@@ -122,6 +123,7 @@
         openGroups: { "skript-1": true, "unit-b1a": true },
         lastQuestionId: null,
         lastQuestionAnswered: false,
+        scopeBookmarks: {},
       };
     }
   }
@@ -430,6 +432,38 @@
       return null;
     }
 
+    function getScopeKey(sortMode, filterGoal, filterGroup, filterType, filterStatus) {
+      var sMode = sortMode || prefs.sortMode;
+      var fGoal = filterGoal != null ? filterGoal : prefs.filterGoal;
+      var fGroup = filterGroup != null ? filterGroup : prefs.filterGroup;
+      var fType = filterType != null ? filterType : prefs.filterType;
+      var fStatus = filterStatus != null ? filterStatus : prefs.filterStatus;
+      var base =
+        fGoal !== "all"
+          ? "goal:" + fGoal
+          : fGroup !== "all"
+          ? "group:" + sMode + ":" + fGroup
+          : "all:" + sMode;
+      if (fType !== "all" || fStatus !== "all") {
+        base += "|t:" + fType + "|s:" + fStatus;
+      }
+      return base;
+    }
+
+    function markCurrentScopeCompleted() {
+      if (session.isErrorReview) return;
+      if (!prefs.scopeBookmarks || typeof prefs.scopeBookmarks !== "object") {
+        prefs.scopeBookmarks = {};
+      }
+      prefs.scopeBookmarks[getScopeKey()] = {
+        questionId: null,
+        answered: true,
+        completed: true,
+        updatedAt: Date.now(),
+      };
+      savePrefs(prefs);
+    }
+
     function stepToAdjacentFilter(target, landOnLast) {
       if (!target) return false;
       if (target.kind === "goal") {
@@ -441,14 +475,23 @@
       }
       savePrefs(prefs);
       var nextQueue = getFilteredQuestions();
-      var startIdx = landOnLast && nextQueue.length > 0 ? nextQueue.length - 1 : 0;
+      var startIdx = landOnLast && nextQueue.length > 0 ? nextQueue.length - 1 : findResumeTargetIndex(nextQueue);
       rebuildSession(nextQueue, startIdx, false);
       render();
       return true;
     }
 
     function saveCurrentResumePointer(q, answeredFlag) {
-      if (!q) return;
+      if (!q || session.isErrorReview) return;
+      if (!prefs.scopeBookmarks || typeof prefs.scopeBookmarks !== "object") {
+        prefs.scopeBookmarks = {};
+      }
+      prefs.scopeBookmarks[getScopeKey()] = {
+        questionId: q.id,
+        answered: Boolean(answeredFlag),
+        completed: false,
+        updatedAt: Date.now(),
+      };
       prefs.lastQuestionId = q.id;
       prefs.lastQuestionAnswered = Boolean(answeredFlag);
       savePrefs(prefs);
@@ -456,10 +499,30 @@
 
     function findResumeTargetIndex(queue) {
       if (!queue || !queue.length) return 0;
-      var targetId = prefs.lastQuestionId;
-      var advanceAfter = Boolean(prefs.lastQuestionAnswered);
+      var key = getScopeKey();
+      var bm =
+        prefs.scopeBookmarks && typeof prefs.scopeBookmarks === "object"
+          ? prefs.scopeBookmarks[key]
+          : null;
 
-      // Fallback für bestehende Nutzende ohne lastQuestionId: zuletzt bearbeitete Frage aus Mastery ermitteln
+      if (bm && bm.completed) {
+        return 0;
+      }
+
+      var targetId = bm && typeof bm.questionId === "string" ? bm.questionId : null;
+      var advanceAfter = bm ? Boolean(bm.answered) : false;
+
+      if (!targetId && prefs.lastQuestionId) {
+        for (var p = 0; p < queue.length; p++) {
+          if (queue[p].id === prefs.lastQuestionId) {
+            targetId = prefs.lastQuestionId;
+            advanceAfter = Boolean(prefs.lastQuestionAnswered);
+            break;
+          }
+        }
+      }
+
+      // Fallback für bestehende Nutzende ohne Scope-Bookmark: zuletzt bearbeitete Frage in diesem Block ermitteln
       if (!targetId) {
         var latestTs = 0;
         var latestId = null;
@@ -479,7 +542,9 @@
       if (targetId) {
         for (var j = 0; j < queue.length; j++) {
           if (queue[j].id === targetId) {
-            if (advanceAfter && j + 1 < queue.length) return j + 1;
+            if (advanceAfter) {
+              return j + 1 < queue.length ? j + 1 : 0;
+            }
             return j;
           }
         }
@@ -556,10 +621,21 @@
       prepareCurrentQuestionState();
     }
 
+    function rebuildSessionWithResume() {
+      var qList = getFilteredQuestions();
+      var targetIdx = findResumeTargetIndex(qList);
+      rebuildSession(qList, targetIdx, false);
+    }
+
     function syncDeepLink() {
       try {
         var activeQ = prefs.subTab === "practice" && session.queue[session.idx] ? session.queue[session.idx] : null;
-        var itemId = activeQ ? activeQ.goalId : (prefs.filterGoal !== "all" ? prefs.filterGoal : null);
+        var itemId = null;
+        if (prefs.subTab === "practice") {
+          if (prefs.filterGoal !== "all") itemId = "lz-goal:" + prefs.filterGoal;
+          else if (prefs.filterGroup !== "all") itemId = "lz-grp:" + prefs.filterGroup;
+          else itemId = "lz-all";
+        }
         var qNum = activeQ ? session.idx + 1 : null;
         window.zhawDeepItemState = {
           item: itemId,
@@ -582,16 +658,71 @@
     }
 
     // Deep-Link Restore Hook für psychdle-bridge.js
+    if (typeof window.__kp1PrevOpenDeepItem !== "function" && typeof window.zhawOpenDeepItem === "function") {
+      window.__kp1PrevOpenDeepItem = window.zhawOpenDeepItem;
+    }
     window.zhawOpenDeepItem = function (itemId, subapp) {
-      if (subapp === 2) prefs.sortMode = "unit";
-      else if (subapp === 1) prefs.sortMode = "skript";
-      if (itemId && goalMap[itemId]) {
-        prefs.filterGoal = itemId;
+      var raw = itemId ? String(itemId).trim() : "";
+      var desiredSort = subapp === 2 ? "unit" : subapp === 1 ? "skript" : prefs.sortMode;
+      var curQ = prefs.subTab === "practice" && session.queue[session.idx] ? session.queue[session.idx] : null;
+
+      if (raw === "lz-all") {
+        if (prefs.subTab === "practice" && prefs.sortMode === desiredSort && prefs.filterGoal === "all" && prefs.filterGroup === "all" && session.queue.length > 0) {
+          window.setTimeout(syncDeepLink, 80);
+          return;
+        }
+        prefs.sortMode = desiredSort;
+        prefs.filterGoal = "all";
         prefs.filterGroup = "all";
         prefs.subTab = "practice";
         savePrefs(prefs);
-        rebuildSession();
+        rebuildSessionWithResume();
         render();
+        return;
+      }
+
+      if (raw.indexOf("lz-grp:") === 0) {
+        var grpId = raw.slice(7);
+        var validGrp = Boolean(unitMap[grpId] || skriptMap[Number(grpId)] || skriptMap[grpId]);
+        if (validGrp) {
+          if (prefs.subTab === "practice" && prefs.sortMode === desiredSort && prefs.filterGoal === "all" && String(prefs.filterGroup) === String(grpId) && session.queue.length > 0) {
+            window.setTimeout(syncDeepLink, 80);
+            return;
+          }
+          prefs.sortMode = desiredSort;
+          prefs.filterGroup = grpId;
+          prefs.filterGoal = "all";
+          prefs.subTab = "practice";
+          savePrefs(prefs);
+          rebuildSessionWithResume();
+          render();
+          return;
+        }
+      }
+
+      var isExplicitGoal = raw.indexOf("lz-goal:") === 0;
+      var goalId = isExplicitGoal ? raw.slice(8) : raw;
+      if (goalId && goalMap[goalId]) {
+        if (!isExplicitGoal && curQ && curQ.goalId === goalId) {
+          window.setTimeout(syncDeepLink, 80);
+          return;
+        }
+        if (prefs.subTab === "practice" && prefs.sortMode === desiredSort && prefs.filterGoal === goalId && prefs.filterGroup === "all" && session.queue.length > 0) {
+          window.setTimeout(syncDeepLink, 80);
+          return;
+        }
+        prefs.sortMode = desiredSort;
+        prefs.filterGoal = goalId;
+        prefs.filterGroup = "all";
+        prefs.subTab = "practice";
+        savePrefs(prefs);
+        rebuildSessionWithResume();
+        render();
+        return;
+      }
+
+      if (typeof window.__kp1PrevOpenDeepItem === "function") {
+        window.__kp1PrevOpenDeepItem(itemId, subapp);
       }
     };
 
@@ -639,7 +770,11 @@
       prefs.filterStatus = optsFilter.status != null ? optsFilter.status : "all";
       prefs.subTab = "practice";
       savePrefs(prefs);
-      rebuildSession();
+      if (optsFilter && optsFilter.restart) {
+        rebuildSession(getFilteredQuestions(), 0, false);
+      } else {
+        rebuildSessionWithResume();
+      }
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1432,7 +1567,8 @@
         session.confirmReset = false;
         prefs.lastQuestionId = null;
         prefs.lastQuestionAnswered = false;
-        startPracticeWithFilter({ sortMode: "skript", group: "all", goal: "all", type: "all", status: "all" });
+        prefs.scopeBookmarks = {};
+        startPracticeWithFilter({ sortMode: "skript", group: "all", goal: "all", type: "all", status: "all", restart: true });
       };
 
       container.querySelectorAll("[data-toggle-group]").forEach(function (el) {
@@ -1476,7 +1612,7 @@
           prefs.sortMode = btn.getAttribute("data-psort") === "unit" ? "unit" : "skript";
           prefs.filterGroup = "all";
           savePrefs(prefs);
-          rebuildSession();
+          rebuildSessionWithResume();
           render();
         };
       });
@@ -1486,7 +1622,7 @@
         prefs.filterGroup = fGroup.value;
         prefs.filterGoal = "all";
         savePrefs(prefs);
-        rebuildSession();
+        rebuildSessionWithResume();
         render();
       };
 
@@ -1495,7 +1631,7 @@
         prefs.filterGoal = fGoal.value;
         if (prefs.filterGoal !== "all") prefs.filterGroup = "all";
         savePrefs(prefs);
-        rebuildSession();
+        rebuildSessionWithResume();
         render();
       };
 
@@ -1503,7 +1639,7 @@
       if (fType) fType.onchange = function () {
         prefs.filterType = fType.value;
         savePrefs(prefs);
-        rebuildSession();
+        rebuildSessionWithResume();
         render();
       };
 
@@ -1511,7 +1647,7 @@
       if (fStatus) fStatus.onchange = function () {
         prefs.filterStatus = fStatus.value;
         savePrefs(prefs);
-        rebuildSession();
+        rebuildSessionWithResume();
         render();
       };
 
@@ -1539,7 +1675,8 @@
 
       var rstRnd = container.querySelector("#kp1lz-restart-round");
       if (rstRnd) rstRnd.onclick = function () {
-        rebuildSession();
+        markCurrentScopeCompleted();
+        rebuildSession(getFilteredQuestions(), 0, false);
         render();
       };
 
@@ -1572,6 +1709,7 @@
           prepareCurrentQuestionState();
           render();
         } else {
+          if (session.answered) markCurrentScopeCompleted();
           var adjNext = getAdjacentFilterTarget(1);
           if (adjNext) stepToAdjacentFilter(adjNext, false);
         }
@@ -1591,6 +1729,7 @@
           prepareCurrentQuestionState();
           render();
         } else {
+          markCurrentScopeCompleted();
           var adjNext = getAdjacentFilterTarget(1);
           if (adjNext) {
             stepToAdjacentFilter(adjNext, false);

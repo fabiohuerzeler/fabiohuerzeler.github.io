@@ -103,15 +103,99 @@ export function syncStylesToExternalWindow(sourceDoc: Document, targetDoc: Docum
   });
 }
 
+export interface ExternalSourceWindowHandle {
+  win: Window;
+  container: HTMLDivElement;
+}
+
+export const SOURCE_WINDOW_CHANNEL = 'psychdle_source_window_channel_v1';
+export const SOURCE_WINDOW_HEARTBEAT_KEY = 'psychdle_ext_src_heartbeat_v1';
+export const SOURCE_WINDOW_HEARTBEAT_TTL_MS = 4500;
+
+let sharedExternalHandle: ExternalSourceWindowHandle | null = null;
+
+export function isExternalSourceHandleAlive(
+  handle: ExternalSourceWindowHandle | null | undefined,
+): handle is ExternalSourceWindowHandle {
+  if (!handle) return false;
+  try {
+    if (handle.win.closed) return false;
+    const doc = handle.win.document;
+    if (!doc) return false;
+    if (!handle.container || !doc.contains(handle.container)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function getLiveExternalSourceHandle(): ExternalSourceWindowHandle | null {
+  if (isExternalSourceHandleAlive(sharedExternalHandle)) {
+    return sharedExternalHandle;
+  }
+  sharedExternalHandle = null;
+  return null;
+}
+
+export function setLiveExternalSourceHandle(handle: ExternalSourceWindowHandle | null): void {
+  sharedExternalHandle = handle && isExternalSourceHandleAlive(handle) ? handle : null;
+}
+
+export function writeExternalSourceHeartbeat(ownerId: string): void {
+  try {
+    localStorage.setItem(
+      SOURCE_WINDOW_HEARTBEAT_KEY,
+      JSON.stringify({ ownerId, ts: Date.now() }),
+    );
+  } catch {
+    // Ignore storage restrictions
+  }
+}
+
+export function clearExternalSourceHeartbeat(ownerId?: string): void {
+  try {
+    if (ownerId) {
+      const raw = localStorage.getItem(SOURCE_WINDOW_HEARTBEAT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { ownerId?: string };
+        if (parsed?.ownerId && parsed.ownerId !== ownerId) return;
+      }
+    }
+    localStorage.removeItem(SOURCE_WINDOW_HEARTBEAT_KEY);
+  } catch {
+    // Ignore storage restrictions
+  }
+}
+
+export function hasFreshRemoteExternalHeartbeat(selfOwnerId: string): boolean {
+  try {
+    const raw = localStorage.getItem(SOURCE_WINDOW_HEARTBEAT_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { ownerId?: string; ts?: number };
+    if (!parsed || typeof parsed.ts !== 'number') return false;
+    if (parsed.ownerId === selfOwnerId) return false;
+    return Date.now() - parsed.ts <= SOURCE_WINDOW_HEARTBEAT_TTL_MS;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Opens a real standalone OS popup window (about:blank) sharing the exact same JS realm,
  * partitioned IndexedDB, and React runtime — completely immune to cross-site iframe storage
  * partitioning.
  */
-export function openExternalSourcePopupWindow(): {
-  win: Window;
-  container: HTMLDivElement;
-} | null {
+export function openExternalSourcePopupWindow(): ExternalSourceWindowHandle | null {
+  const existing = getLiveExternalSourceHandle();
+  if (existing) {
+    try {
+      existing.win.focus();
+    } catch {
+      // Ignore focus restriction
+    }
+    return existing;
+  }
+
   const width = Math.min(1120, Math.max(820, Math.round((window.screen?.availWidth || 1440) * 0.56)));
   const height = Math.min(920, Math.max(680, Math.round((window.screen?.availHeight || 900) * 0.86)));
   const left = Math.max(40, Math.round(((window.screen?.availWidth || 1440) - width) / 2));
@@ -147,7 +231,9 @@ export function openExternalSourcePopupWindow(): {
       // Ignore focus restriction
     }
 
-    return { win: popup, container };
+    const handle: ExternalSourceWindowHandle = { win: popup, container };
+    setLiveExternalSourceHandle(handle);
+    return handle;
   } catch {
     try {
       popup.close();
