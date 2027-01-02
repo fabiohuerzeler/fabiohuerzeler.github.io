@@ -25,53 +25,53 @@ window.KP1_LZ_OPTION_REASONS = {
     "Falsch — stationäre Massnahmen sollen keinesfalls stärker an sozialer Devianz ausgerichtet werden."
   ],
   "lz1-q07": [
-    "Falsch — Neurotransmitter bleiben Teil mehrdimensionaler Modelle, auch wenn eine simple Mangel-Hypothese nicht ausreicht.",
-    "Korrekt — laut Skript 1 (Pilkington et al.) glauben viele an eine einfache chemische Dysbalance, aber ein isolierter Serotoninmangel erklärt Depressionen nicht hinreichend.",
-    "Falsch — genetische Disposition wirkt stets im Zusammenspiel mit Umweltfaktoren, Epigenetik und frühen Stresseffekten.",
-    "Falsch — es gibt bis heute keine eindeutige hirnstrukturelle Signatur als diagnostischen Biomarker für Depressionen.",
-    "Falsch — die Monoamin-Hypothese umfasst neben Dopamin von Beginn an zentral auch Serotonin und Noradrenalin."
+    "Falsch — genau der verzögerte klinische Wirkungseintritt (Wochen statt Stunden trotz rascher Rezeptorblockade) spricht gegen ein simples Mangelmodell.",
+    "Korrekt — Skript 1 (S. 29) betont trotz weitverbreiteter «chemischer Dysbalance»-Vorstellung (~90 %), dass ein isolierter Serotoninmangel nicht ausreicht.",
+    "Falsch — Genetik wirkt im Vulnerabilitäts-Stress-Zusammenspiel eng mit frühen Stresseffekten und Umweltfaktoren zusammen.",
+    "Falsch — es existiert bislang kein spezifischer hirnstruktureller Biomarker für die klinische Depressionsdiagnose.",
+    "Falsch — die Monoamin-Hypothese bezieht sich auf Neurotransmitter (Serotonin, Noradrenalin, Dopamin); die HPA-Achse gehört zur neuroendokrinen Stressregulation."
   ],
   "lz1-q08": [
-    "Falsch — Becks kognitive Triade beschreibt verzerrte negative Grundannahmen über Selbst, Welt und Zukunft, nicht primär die Verhaltens-Verstärker-Spirale.",
-    "Korrekt — Lewinsohns Verstärkerverlust-Modell beschreibt genau den Teufelskreis aus Rückzug, Verlust positiver Verstärkung und zunehmender Niedergeschlagenheit.",
-    "Falsch — Freud unterscheidet Trauer und Melancholie über Selbstwertverlust und innere Objektverarbeitung, nicht über Aktivitäts- und Verstärkerverlust.",
-    "Falsch — die Monoamin-Hypothese beschreibt neurobiologische Transmitterprozesse, nicht diese lerntheoretische Verhaltensspirale.",
-    "Falsch — das DSM-5 definiert Störungen nicht über blosse soziale Normabweichung, und dies erklärt den beschriebenen Mechanismus nicht."
+    "Falsch — Beck fokussiert auf systematisch verzerrte negative Grundannahmen über Selbst, Welt und Zukunft, nicht primär auf die Aktivitäts-Verstärker-Spirale.",
+    "Korrekt — Lewinsohns Verstärkerverlust-Modell (Skript 1, S. 35) beschreibt exakt diese Abwärtsspirale aus Rückzug, Verlust positiver Verstärkung und Depressivität.",
+    "Falsch — erlernte Hilflosigkeit erklärt Depression über Unkontrollierbarkeitserfahrungen und depressive Attributionsstile, nicht über Verstärkerverlust durch Rückzug.",
+    "Falsch — die Vignette beschreibt beobachtbare Verhaltens- und Verstärkerkontingenzen, keine unbewusste Objektverlust-Dynamik nach Freud.",
+    "Falsch — das Vulnerabilitäts-Stress-Modell ist ein übergeordnetes Rahmenmodell und benennt nicht diesen spezifischen verhaltensanalytischen Mechanismus."
   ],
   "lz1-q09": [
-    "Falsch — tiefe Verstimmung, Interessenverlust und Schlafprobleme können laut Freud sowohl in der Trauer als auch in der Melancholie auftreten.",
-    "Korrekt — nach Freud (1917) bleibt das Selbstwertgefühl in der gesunden Trauer intakt, während bei der Melancholie Selbstvorwürfe und Ich-Verarmung hinzutreten.",
-    "Falsch — beide Reaktionen hängen mit Verlusterfahrungen zusammen; Melancholie ist bei Freud nicht rein genetisch ohne Anlass.",
-    "Falsch — in der Melancholie richten sich ambivalente Vorwürfe gegen das verlorene Objekt nach innen gegen das eigene Ich, nicht bloss als soziale Normkonflikte.",
-    "Falsch — Melancholie klingt nicht rascher ab als Trauer und geht keineswegs zwingend mit Halluzinationen einher."
+    "Falsch — nach Freud teilen Trauer und Melancholie tiefe Verstimmung, Interessenverlust, Hemmung und vegetative Begleitsymptome.",
+    "Korrekt — der zentrale Unterschied nach Freud (1917, Skript 1 S. 38) ist die Störung des Selbstgefühls (Selbstvorwürfe, Ich-Verarmung) bei der Melancholie.",
+    "Falsch — auch Trauer kann andere Verluste betreffen (z. B. Heimat, Ideale), und Melancholie tritt ebenfalls nach einem (oft unbewussten oder ambivalenten) Objektverlust auf.",
+    "Falsch — gerade bei der Melancholie ist der Objektverlust bzw. die Identifikation mit dem verlorenen Objekt dem Bewusstsein entzogen («Schatten des Objekts fiel auf das Ich»).",
+    "Falsch — Freud grenzt Melancholie nicht über eine starre 6-Monats-Frist ab, sondern strukturell über die Beeinträchtigung des Selbstwertgefühls."
   ],
   "lz1-q12": [
-    "Gehört zur Triade — die negative Sicht auf das eigene Selbst (z. B. sich als unfähig oder schuldig erleben) ist Komponente 1 nach Beck.",
-    "Gehört zur Triade — die negative Sicht auf die Welt/Umwelt (z. B. unüberwindbare Anforderungen) ist Komponente 2 nach Beck.",
-    "Gehört zur Triade — die negative Sicht auf die Zukunft (Hoffnungslosigkeit) ist Komponente 3 nach Beck.",
-    "Trifft auf die Triade zu — die drei verzerrten Perspektiven verstärken sich gegenseitig und stabilisieren das depressive Erleben.",
-    "Trifft nicht zu (gesucht) — unbewusste frühkindliche Objekt-/Bindungskonflikte entstammen der psychodynamischen Sicht, nicht Becks kognitiver Triade."
+    "Trifft zu — die negative Sicht auf das eigene Selbst ist die erste Komponente von Becks kognitiver Triade.",
+    "Trifft zu — die negative Sicht auf Welt und Umwelt bildet die zweite Komponente der Triade.",
+    "Trifft zu — die negative Sicht auf die Zukunft ist die dritte Komponente der kognitiven Triade.",
+    "Trifft zu — die wechselseitige Aufrechterhaltung der drei Kognitionsbereiche ist zentral für Becks Modell.",
+    "Korrekt gewählt (trifft NICHT zu) — Becks Triade umfasst Selbst, Welt und Zukunft (Skript 1, S. 36); eine isolierte somatisierte Körperwahrnehmung ist keine eigenständige Triaden-Komponente."
   ],
   "lz1-q13": [
-    "Falsch — Rosenhan belegte gerade die Fehleranfälligkeit unstandardisierter klinischer Urteile, nicht die Schwäche standardisierter Instrumente.",
-    "Korrekt — gesunde Pseudopatient:innen erhielten auf Basis einer erfundenen Halluzination die Diagnose Schizophrenie, was die Einführung operationalisierter Kriterien antrieb.",
-    "Falsch — die Studie führte nicht zur Abschaffung kategorialer Diagnosesysteme, sondern zur Präzisierung expliziter Diagnosekriterien (ab DSM-III).",
-    "Falsch — Rosenhan untersuchte die diagnostische Validität und Etikettierung, nicht die Wirksamkeit medikamentöser Ambulantisierung.",
-    "Falsch — die Studie stammt von 1973 und hatte nichts mit dem späteren Vergleich zwischen DSM-5 und ICD-11 zu tun."
+    "Falsch — Rosenhan kritisierte gerade unstandardisierte, freie Diagnosestellung, nicht strukturierte Interviews.",
+    "Korrekt — die geringe Reliabilität und der Labelling-Effekt unstandardisierter Diagnostik (Skript 1, S. 45) waren ein zentraler Impuls für operationalisierte Kriterien (ab DSM-III).",
+    "Falsch — das Experiment prüfte nicht die Abgrenzung von Affektstörung vs. Schizophrenie und führte zunächst zu operationalisierten Kategorien, nicht zur Abschaffung kategorialer Systeme.",
+    "Falsch — die Pseudopatient:innen wurden in renommierten Kliniken durch erfahrenes Personal fehldiagnostiziert; das Problem lag im unstandardisierten Diagnosesystem selbst.",
+    "Falsch — die Studie (1973) verglich nicht ICD-9 vs. DSM-II-Schwellenwerte, sondern entlarvte die geringe diagnostische Validität/Reliabilität im US-Klinikalltag."
   ],
   "lz1-q16": [
-    "Trifft zu — die ICD-11 gibt die getrennte Kindheits-/Jugendkategorie zugunsten einer durchgehenden Lebensspannen-Perspektive auf.",
-    "Trifft zu — bei Persönlichkeitsstörungen ersetzt die ICD-11 die alten Kategorien durch ein dimensionales Schweregrad- und Merkmalsmodell.",
-    "Trifft zu — komplexe PTBS, anhaltende Trauerstörung und Binge-Eating-Störung werden in der ICD-11 neu als eigenständige Diagnosen aufgenommen.",
-    "Trifft nicht zu (gesucht) — die ICD-11 streicht dimensionale Elemente nicht, sondern baut sie im Gegenteil gezielt aus.",
-    "Trifft zu — Transsexualität wird zur Entpathologisierung aus den psychischen Störungen entfernt und neu als Geschlechtsinkongruenz geführt."
+    "Trifft zu — die ICD-11 verankert die Lebensspannen-Perspektive statt eines getrennten Kinder-/Jugendkapitels.",
+    "Trifft zu — Persönlichkeitsstörungen werden in der ICD-11 primär dimensional nach Schweregrad eingestuft.",
+    "Trifft zu — kPTBS, anhaltende Trauerstörung und Binge-Eating-Störung zählen zu den wichtigen Neuaufnahmen.",
+    "Korrekt gewählt (trifft NICHT zu) — die ICD-11 stärkt im Gegenteil dimensionale Elemente (Schweregrad, Domänen, Specifier) und lockert starre Abzählregeln (Skript 1, S. 55).",
+    "Trifft zu — dies ist ein zentrales Beispiel für Entpathologisierung beim Übergang von ICD-10 zu ICD-11."
   ],
   "lz1-q17": [
-    "Falsch — «zeitlich begrenzte Konstrukte» bezieht sich auf den wissenschaftlichen Wandel der Konzepte, nicht auf gesetzliche Löschfristen in Akten.",
-    "Korrekt — Diagnosesysteme entstehen durch fachlichen Konsens auf Basis des jeweiligen Wissensstands und verändern sich mit neuer Evidenz und gesellschaftlichem Wandel.",
-    "Falsch — psychiatrische Diagnosen sind grösstenteils nicht über biologische Laborparameter abgesichert, sondern deskriptiv-syndromal definiert.",
-    "Falsch — Diagnosekriterien sind ausdrücklich auch für die klinische Praxis verbindlich und nicht beliebig auslegbar.",
-    "Falsch — viele psychische Störungen verlaufen rezidivierend oder chronisch und sind nicht grundsätzlich selbstlimitierend."
+    "Falsch — «zeitlich begrenzte Konstrukte» meint historische Wandelbarkeit der Kategorien, kein formales Ablaufdatum einzelner Diagnosen.",
+    "Korrekt — Klassifikationssysteme sind historisch und gesellschaftlich geprägte Konsensus-Systeme, die sich mit neuer Evidenz wandeln (Skript 1, S. 43 & 46).",
+    "Falsch — psychiatrische Diagnosen sind meist deskriptiv-syndromal und gerade nicht ätiologisch eindeutig über Biomarker abgesichert.",
+    "Falsch — ICD-Kriterien sind für die klinische Praxis, Versorgungssteuerung und Forschung gleichermassen verbindliche Arbeitsgrundlage.",
+    "Falsch — der Konsensus-Begriff bezieht sich auf den wissenschaftlichen und gesellschaftlichen Fachkonsens (WHO/APA), nicht auf nationale Gesetzesratifizierung."
   ],
   "lz1-q20": [
     "Korrekt — 12-Monats-Prävalenz = alle Erkrankten im Jahr (500 / 10'000 = 5,0 %); 12-Monats-Inzidenz = nur Neuerkrankungen (80 / 10'000 = 0,8 %).",
@@ -88,18 +88,18 @@ window.KP1_LZ_OPTION_REASONS = {
     "Falsch — weder RR noch OR werden durch Subtraktion der Basisrate vom Zähler berechnet."
   ],
   "lz1-q24": [
-    "Falsch — sowohl DALYs als auch QALYs werden für körperliche und psychische Erkrankungen gleichermassen verwendet.",
-    "Korrekt — DALYs messen durch Krankheit/Behinderung und vorzeitigen Tod verlorene gesunde Jahre; QALYs messen lebensqualitätsgewichtete gelebte Jahre.",
-    "Falsch — keines der beiden Masse entspricht einfach einer Punktprävalenz oder Lebenszeitinzidenz.",
-    "Falsch — DALY kombiniert gerade YLL (Mortalität) und YLD (Behinderung), während QALY die erlebte Lebensqualität (0 bis 1) über gelebte Jahre gewichtet.",
-    "Falsch — die Skala wurde vertauscht: 1 = volle Gesundheit und 0 = Tod gilt für QALY, während 1 DALY einem verlorenen gesunden Lebensjahr entspricht."
+    "Falsch — weder DALY noch QALY sind direkte Geld-/Kostenmasse; beide drücken Krankheitslast bzw. Gesundheitsgewinn in Lebensjahren aus.",
+    "Korrekt — DALY = YLL + YLD (verlorene gesunde Lebensjahre / Krankheitslast), QALY = qualitätsgewichtete gelebte Jahre (Skript 1, S. 62).",
+    "Falsch — beide Kennzahlen sind keine Prävalenz- oder Inzidenzraten, sondern zeit- und qualitätsgewichtete Gesundheitsmasse.",
+    "Falsch — DALY kombiniert gerade BEIDE Komponenten (YLL + YLD); QALY ist ein eigenes Mass für Lebensqualität über Lebenszeit.",
+    "Falsch — genau umgekehrt: Bei QALY steht 1 für volle Gesundheit (0 = Tod), während 1 DALY einem verlorenen gesunden Lebensjahr entspricht."
   ],
   "lz1-q25": [
-    "Falsch — nicht die Mortalität allein, sondern vor allem die langjährige Beeinträchtigung (YLD) treibt den hohen DALY-Anteil im jungen Alter.",
-    "Korrekt — psychische Störungen beginnen oft früh im Leben und verursachen über viele Jahre hohe YLD-Werte bei noch geringer somatischer Krankheitslast.",
-    "Falsch — Global-Burden-of-Disease-Studien erfassen selbstverständlich körperliche wie psychische Erkrankungen gemeinsam über DALYs.",
-    "Falsch — Angststörungen beginnen meist früh, Demenzen hingegen erst im hohen Lebensalter.",
-    "Falsch — die kumulierte Lebenszeitprävalenz nimmt mit dem Alter naturgemäss zu und ist im Jugendalter nicht rechnerisch höher."
+    "Falsch — ausschlaggebend sind nicht höhere absolute Todeszahlen als bei Herz-Kreislauf-Erkrankungen im Alter, sondern vor allem die hohen YLD (Jahre mit Beeinträchtigung).",
+    "Korrekt — früher Krankheitsbeginn und langjährige funktionelle Beeinträchtigungen (YLD) bei geringer somatischer Konkurrenzlast im jungen Alter führen zu Rang 1 (Skript 1, S. 66–69).",
+    "Falsch — es gibt keinen speziellen Jugend-Gewichtungsbonus für psychische Störungen; der Rang ergibt sich direkt aus frühem Beginn und langer Beeinträchtigungsdauer.",
+    "Falsch — neurodegenerative Störungen (Demenzen) treten erst im höheren Lebensalter auf; bei Jugendlichen dominieren Angst-, Depressions- und Substanzstörungen.",
+    "Falsch — die kumulierte Lebenszeitprävalenz nimmt über das Leben tendenziell zu und ist bei Jugendlichen nicht höher als bei Älteren."
   ],
   "lz1-q26": [
     "Zählt dazu — ob per klinischem Interview oder Selbstfragebogen erhoben wird, beeinflusst Prävalenzschätzungen stark.",
@@ -116,11 +116,11 @@ window.KP1_LZ_OPTION_REASONS = {
     "Falsch — Chronizität erklärt nicht, warum 3,4 % einer Population absolut mehr Personen sind als 5,4 % einer anderen."
   ],
   "lz1-q30": [
-    "Falsch — die Mehrheit psychischer Störungen beginnt deutlich vor dem 40. Lebensjahr.",
-    "Korrekt — epidemiologische Daten zeigen, dass ein Grossteil psychischer Störungen bereits vor dem 25. Lebensjahr einsetzt.",
-    "Falsch — gerade Angst- und Impulskontrollstörungen treten besonders früh auf, deutlich vor Demenzen und meist vor affektiven Störungen.",
-    "Falsch — Schizophrenie und Substanzstörungen setzen typischerweise im jungen Erwachsenenalter ein, nicht vor dem 12. Lebensjahr.",
-    "Falsch — es gibt eine klare Häufung in Kindheit, Jugend und frühem Erwachsenenalter (sowie bei Demenzen im hohen Alter)."
+    "Falsch — die Mehrzahl psychischer Störungen entsteht deutlich früher, nicht erst in der Lebensmitte.",
+    "Korrekt — epidemiologische Befunde in Skript 1 (S. 66–70) belegen, dass ein Grossteil psychischer Störungen vor dem 25. Lebensjahr beginnt.",
+    "Falsch — genau umgekehrt: Angst- und Impulskontrollstörungen beginnen im Durchschnitt am frühesten (oft schon Kindheit/Jugend), vor affektiven und Substanzstörungen.",
+    "Falsch — Schizophrenie und Substanzstörungen haben ihren Hauptbeginn im Jugend- und jungen Erwachsenenalter (~18–25 Jahre), Depressionen im Schnitt etwas später als Angststörungen.",
+    "Falsch — die Verteilung ist stark linksschief mit ausgeprägter Häufung in Jugend und jungem Erwachsenenalter (Ausnahme: Demenzen im Alter)."
   ],
   "lz1-q31": [
     "Falsch — Anamnese, Befund und Diagnose sind inhaltliche Ergebnisse, nicht die drei Gesprächsphasen des Erstgesprächs.",
@@ -137,74 +137,74 @@ window.KP1_LZ_OPTION_REASONS = {
     "Gehört zur Familienanamnese — Diagnosen und Suizidversuche bei Angehörigen werden gesondert in der Familienanamnese erhoben."
   ],
   "lz1-q36": [
-    "Falsch — das starre Abarbeiten aller Anamnesebereiche überfordert akut erregte Patient:innen und gefährdet die Arbeitsbeziehung.",
-    "Korrekt — Skript 2 betont, Dauer, Struktur und Fragetiefe flexibel an die Belastbarkeit anzupassen und Beziehung sowie Sicherheit zu priorisieren.",
-    "Falsch — ein Fragebogen ersetzt kein empathisch strukturiertes Krisengespräch und ist bei starker Erregung oft nicht zumutbar.",
-    "Falsch — gerade bei Misstrauen schaffen Transparenz zu Setting, Rolle und Schweigepflicht Sicherheit.",
-    "Falsch — bei rasendem Gedankengang wirkt völlige Strukturlosigkeit verunsichernd; es braucht klare, ruhige Strukturierung."
+    "Falsch — starres Abarbeiten aller fünf Anamnesebereiche überfordert akut erregte Patient:innen und gefährdet Beziehung sowie Informationsqualität.",
+    "Korrekt — Skript 2 (S. 17) fordert flexible Anpassung von Dauer, Struktur und Tiefe an die aktuelle Belastbarkeit bei Vorrang von Sicherheit und Beziehung.",
+    "Falsch — bei akuter Erregung und Gedankenrasen ist ein schriftlicher Selbstbericht kaum zuverlässig ausfüllbar und ersetzt keine haltgebende klinische Klärung.",
+    "Falsch — gerade bei Misstrauen wirken klare, transparente Angaben zu Setting, Rahmen und Schweigepflicht orientierend und vertrauensbildend.",
+    "Falsch — bei rasendem Gedankengang und Erregung erhöht fehlende Struktur die Überforderung; hier braucht es knappe, klare und haltgebende Führung."
   ],
   "lz1-q37": [
-    "Falsch — das Trichterprinzip beginnt nicht geschlossen, sondern offen, damit die Person ihr Hauptanliegen frei schildern kann.",
-    "Korrekt — man startet nach der Settingklärung mit einer offenen Frage und geht in der Exploration zu Strukturierung und gezieltem Nachfragen über.",
-    "Falsch — durchgehend nur offene Fragen erschweren es, wichtige Kriterien, Risiken und Zeitverläufe verlässlich zu klären.",
-    "Falsch — reines Abfragen geschlossener Kriterien gefährdet Beziehungsaufbau und blendet das individuelle Erleben aus.",
-    "Falsch — eine Fremdanamnese erfolgt nicht vor dem eigenen Gespräch und schon gar nicht konfrontativ."
+    "Falsch — ein Start mit geschlossenen Fragen engt den Bericht früh ein und widerspricht dem Trichterprinzip aus Skript 2 (S. 16).",
+    "Korrekt — nach der Settingklärung beginnt das Gespräch mit einer offenen Frage und geht in der Exploration schrittweise in Strukturierung und gezieltes Nachfragen über.",
+    "Falsch — rein offene Fragen reichen in der Exploration nicht aus, um Verlauf, Risikofaktoren, Somatik und Diagnosekriterien vollständig abzuklären.",
+    "Falsch — ein rein geschlossenes Abfragen verhindert den Beziehungsaufbau und verfehlt die offene Eröffnungsphase.",
+    "Falsch — die direkte Eröffnung mit der betroffenen Person hat Vorrang; eine Fremdanamnese erfolgt nur bei Bedarf und unter Beachtung der Schweigepflicht."
   ],
   "lz1-q40": [
-    "Falsch — eine Schweigepflichtsentbindung erfordert eine eigene formale Einwilligung und wird nicht durch Zusammenfassen ersetzt.",
-    "Korrekt — aktives Zusammenfassen mit Rückfrage prüft, ob man das Gegenüber korrekt verstanden hat, korrigiert Missverständnisse und stärkt die Beziehung.",
-    "Falsch — die mündliche Zusammenfassung ersetzt keinesfalls die schriftliche Dokumentation des AMDP-Befunds.",
-    "Falsch — die Rückfrage zielt auf Verständnissicherung und Beziehung, nicht auf eine kognitive Gedächtnisprüfung.",
-    "Falsch — es geht nicht darum, die Person von einer Diagnose zu überzeugen, sondern um gemeinsames Problemverständnis."
+    "Falsch — das Zusammenfassen mit Rückfrage ist ein klinisch-kommunikatives Instrument und keine formale Einwilligungsfähigkeitsprüfung.",
+    "Korrekt — Skript 2 (S. 16) betont, dass Zusammenfassen und Rückfragen die inhaltliche Korrektheit sichern und das Gefühl des Verstandenwerdens stärken.",
+    "Falsch — im Gespräch wird patientengerecht und verständlich zusammengefasst, nicht in technischer AMDP-Fachterminologie.",
+    "Falsch — die Rückfrage zielt nicht auf eine kognitive Leistungstestung, sondern auf die Validierung des gemeinsamen Verständnisses.",
+    "Falsch — im Erstgespräch steht die offene Verständigung über Anliegen und weiteres Vorgehen im Zentrum, nicht das Durchsetzen einer Verdachtsdiagnose."
   ],
   "lz1-q41": [
-    "Falsch — semistandardisierte Interviews werden gerade von klinischen Fachpersonen durchgeführt und setzen klinisches Urteil voraus.",
-    "Korrekt — sie verbinden systematische Vollständigkeit (inkl. Komorbiditäten) mit der Möglichkeit, flexibel klinisch nachzufragen.",
-    "Falsch — sie dauern meist deutlich länger als 10 Minuten und ersetzen niemals die somatische Abklärung.",
-    "Falsch — sie erfassen ausdrücklich auch Längsschnitt, Episodendauer und frühere Störungen, nicht nur die letzten 24 Stunden.",
-    "Falsch — keine Interviewmethode garantiert 100 % Validität unabhängig von Kooperation und Offenheit des Gegenübers."
+    "Falsch — semistandardisierte Interviews erfordern ausdrücklich geschulte klinische Beurteilung durch die Fachperson und sind keine Selbstbeurteilungsbögen.",
+    "Korrekt — sie reduzieren Auslassungs- und Bestätigungsfehler (Komorbiditäten!) bei erhaltenem Spielraum für klinisches Nachfragen (Skript 2 S. 30, Skript 6 S. 4–5).",
+    "Falsch — strukturierte/semistandardisierte Interviews sind in der Regel zeitintensiver als eine kurze freie Exploration, dafür aber reliabler und vollständiger.",
+    "Falsch — semistandardisierte Interviews erfassen neben dem Querschnitt explizit auch Längsschnitt, Episodenverlauf und Lebenszeitkriterien.",
+    "Falsch — auch in semistandardisierten Interviews bleiben klinische Exploration und Einordnung der subjektiven Angaben zentral; sie eliminieren Urteilsprozesse nicht."
   ],
   "lz1-q43": [
-    "Falsch — der AMDP-Befund dokumentiert sowohl subjektiv erlebte Beschwerden als auch objektiv beobachtbare Merkmale.",
-    "Korrekt — der Befund bildet nur den aktuellen Querschnitt ab; für eine ICD-10-Diagnose braucht es zudem Längsschnitt, Dauer und Ausschlusskriterien.",
-    "Falsch — das AMDP-System ist ein klassifikationsunabhängiges deutschsprachiges Befundsystem und problemlos mit ICD-10 nutzbar.",
-    "Falsch — der psychopathologische Befund wird vor bzw. unabhängig von einer vorläufigen Diagnose deskriptiv erhoben.",
-    "Falsch — der Befund erfasst gerade auch hochspezifische Leitsymptome (z. B. Ich-Störungen), während Laborwerte nur Ausschlussfunktionen haben."
+    "Falsch — der AMDP-Befund verbindet ausdrücklich Fremdbeobachtung (z. B. Antrieb, Psychomotorik, formales Denken) mit exploriertem Erleben.",
+    "Korrekt — AMDP ist rein querschnittlich; für eine ICD-10-Diagnose braucht es zusätzlich Längsschnittdaten (Dauer, Verlauf, Vorgeschichte) und Ausschlusskriterien (Skript 2, S. 29 & 37).",
+    "Falsch — das AMDP-System ist ein schulen- und systemübergreifendes deutschsprachiges Befundsystem und nicht spezifisch auf das DSM-5 beschränkt.",
+    "Falsch — der psychopathologische Befund wird bereits im Erstgespräch (parallel zur Anamnese) erhoben, nicht erst nach einer Verdachtsdiagnose.",
+    "Falsch — der AMDP-Befund erfasst zahlreiche hochspezifische Leitsymptome (z. B. Ich-Störungen, Wahn, Halluzinationen, Zwangsgedanken)."
   ],
   "lz1-q46": [
-    "Falsch — fehlende Einsicht ist kein generelles Ausschlusskriterium für die Erhebung eines AMDP-Befunds.",
-    "Korrekt — AMDP misst akute Querschnittssymptome, während Persönlichkeitsstörungen überdauernde Muster und Substanzstörungen Konsumverläufe erfordern.",
-    "Falsch — Affektivität, Antrieb und Psychomotorik sind zentrale Bereiche im AMDP-System.",
-    "Falsch — beide Gruppen gehören regulär zu Kapitel F der ICD-10 (F10–F19 bzw. F60–F69).",
-    "Falsch — das AMDP-System wird ambulant wie stationär gleichermassen eingesetzt."
+    "Falsch — fehlende Einsicht schliesst eine AMDP-Befunderhebung nicht aus (AMDP wird gerade bei Psychosen oder Manien eingesetzt); der Grund ist die Querschnittslogik.",
+    "Korrekt — Persönlichkeitsstörungen (überdauernde Muster seit Jugend) und Substanzstörungen (Konsummuster, Toleranz, Entzug) erfordern Längsschnittinformationen, die AMDP nicht abbildet (Skript 2, S. 38).",
+    "Falsch — Affektivität (Bereich 9) sowie Antrieb und Psychomotorik (Bereich 10) sind zentrale Bestandteile der 12 psychischen AMDP-Bereiche.",
+    "Falsch — auch Persönlichkeits- und Substanzstörungen werden klinisch-diagnostisch (Anamnese, Kriterien, Interviews) gestellt, nicht primär über Tests oder Laborwerte.",
+    "Falsch — das AMDP-System wird sowohl ambulant als auch stationär breit eingesetzt."
   ],
   "lz1-q48": [
-    "Spezifisches Leitsymptom — kommentierende/dialogische Stimmen sind hochspezifisch für schizophrene Psychosen.",
-    "Spezifisches Leitsymptom — traumatische Flashbacks weisen spezifisch auf Traumafolgestörungen (PTBS) hin.",
-    "Spezifisches Leitsymptom — wiederkehrender Kontrollverlust kennzeichnet spezifisch Substanz- oder Essstörungen.",
-    "Unspezifisch (gesucht) — Grübeln und sozialer Rückzug treten bei zahlreichen Störungen auf und gelten laut Skript 2 als fakultative/unspezifische Symptome.",
-    "Spezifisches Leitsymptom — Gedankenausbreitung und Gedankeneingebung sind spezifische Ich-Störungen (F20)."
+    "Falsch — kommentierende/dialogische Stimmen sind spezifische Leitsymptome im schizophrenen Spektrum.",
+    "Falsch — traumatische Intrusionen/Flashbacks sind spezifische Leitsymptome der PTBS.",
+    "Falsch — wiederholter Kontrollverlust ist ein spezifisches Leitsymptom bei Substanz- oder Essstörungen.",
+    "Korrekt — Skript 2 (S. 35) nennt Grübeln, sozialen Rückzug und Schlafstörungen als klassische unspezifische (fakultative) Symptome.",
+    "Falsch — Gedankenausbreitung und -eingebung sind spezifische Ich-Störungen (Erstrangsymptome der Schizophrenie)."
   ],
   "lz1-q49": [
-    "Korrekt — das AMDP-System gliedert den psychischen Befund in 12 Bereiche mit 100 fest definierten Einzelsymptomen zur deskriptiven Querschnittsbeschreibung.",
-    "Falsch — es sind 12 Bereiche mit 100 Symptomen (nicht 6/50), und lebensgeschichtliche Auslöser gehören in die Anamnese, nicht in den Befund.",
-    "Falsch — AMDP kombiniert ausdrücklich Selbstangaben (Erleben) mit objektiven Beobachtungen durch die Untersucher:innen.",
-    "Falsch — AMDP bildet keinen diagnostischen Summen-Score, der automatisch eine ICD-10-Diagnose ergibt.",
-    "Falsch — gerade die präzisen Glossardefinitionen (statt freier Alltagssprache) sichern die Vergleichbarkeit im AMDP."
+    "Korrekt — gemäss Skript 2 (S. 29 & 32) umfasst der psychische AMDP-Befund 12 Bereiche mit 100 präzise definierten Symptomen im deskriptiven Querschnitt.",
+    "Falsch — es sind 12 psychische Bereiche (nicht 10), und AMDP ist bewusst deskriptiv/diagnoseoffen statt direkt ICD-10-Kategorien zugeordnet.",
+    "Falsch — das AMDP-System integriert sowohl Fremdbeobachtung als auch subjektiv berichtetes Erleben der Patient:innen.",
+    "Falsch — AMDP erzeugt keinen automatischen diagnostischen Summen-Score oder Schwellenwert (in KP1 zudem ohne Graduierung und Somatik-Teil).",
+    "Falsch — der AMDP-Befund ist streng deskriptiv und querschnittlich; biographische Auslöser und Ätiologie gehören in die Anamnese."
   ],
   "lz1-q52": [
-    "Falsch — «gehemmtes Denken» setzt voraus, dass die Person selbst ein subjektives Gefühl von Widerstand oder Bremse beim Denken berichtet.",
-    "Korrekt — «verlangsamtes Denken» beschreibt genau die objektiv beobachtbare Verzögerung des Denkablaufs ohne subjektives Widerstandserleben.",
-    "Falsch — «Grübeln» bezeichnet das anhaltende gedankliche Kreisen um belastende Themen, nicht das verlangsamte Sprech- und Antworttempo.",
-    "Falsch — beim «Gedankenabreissen» bricht ein laufender Gedanke plötzlich komplett ab, was hier nicht beschrieben wird.",
-    "Falsch — formale Denkstörungen erfassen den Ablauf des Denkens (nicht nur inhaltliche Fehler), und Antriebshemmung liegt in einem anderen AMDP-Bereich."
+    "Falsch — «gehemmtes Denken» setzt das subjektive Erleben des Patienten voraus, gegen einen inneren Widerstand oder eine Bremse zu denken; genau das verneint er hier.",
+    "Korrekt — «verlangsamtes Denken» ist der objektive Fremdbeobachtungsbefund eines zähflüssigen, zeitlich verzögerten Denkablaufs ohne subjektives Hemmungserleben (Skript 2, S. 31–32).",
+    "Falsch — «eingeengtes Denken» meint eine inhaltliche Einschränkung auf wenige Themen bzw. Haften an einzelnen Vorstellungen, nicht primär das Sprech- und Denktempo.",
+    "Falsch — «Gedankenabreissen» bezeichnet das plötzliche, unvermittelte Abbrechen eines ansonsten flüssigen Gedankengangs ohne erkennbaren Anlass.",
+    "Falsch — «umständliches Denken» beschreibt das Sich-Verlieren in unwesentlichen Nebensächlichkeiten, wobei der rote Faden nicht grundsätzlich fehlt."
   ],
   "lz1-q54": [
-    "Korrekt — «affektarm» bezeichnet eine verminderte Breite/Tiefe gezeigter Affekte; «affektstarr» meint fehlende Schwingungsfähigkeit bei Verharren in einer Stimmungslage.",
-    "Falsch — keines der beiden Merkmale ist störungsspezifisch auf nur eine Diagnose beschränkt.",
-    "Falsch — beide werden beobachtend eingeschätzt; schneller Wechsel von Weinen und Lachen wäre Affektlabilität, nicht Affektstarre.",
-    "Falsch — mangelnder Antrieb und Stupor gehören zu den Antriebs- und psychomotorischen Störungen, nicht zu affektarm/affektstarr.",
-    "Falsch — Diskrepanz zwischen Situation und Gefühl ist Parathymie, und übermässige Gereiztheit ist ein eigenes Affektmerkmal."
+    "Korrekt — im AMDP-Bereich 9 meint «affektarm» eine verminderte Anzahl/Tiefe gezeigter Affekte, während «affektstarr» das Fehlen der affektiven Schwingungsfähigkeit trotz Anregung beschreibt (Skript 2, S. 31–32).",
+    "Falsch — rascher Stimmungswechsel ist «Affektlabilität», mangelnde Passung zwischen Situation und Affekt ist «Parathymie».",
+    "Falsch — «Gefühl der Gefühllosigkeit» ist ein eigenes AMDP-Symptom (subjektiver Verlust der Gefühlsfähigkeit), nicht deckungsgleich mit «affektarm».",
+    "Falsch — motorische Bewegungslosigkeit (Stupor) gehört in den Bereich 10 (Antrieb/Psychomotorik), nicht zur Affektstarre.",
+    "Falsch — gedrückte Stimmung entspricht «deprimiert», schwer steuerbare Affektentladungen entsprechen «Affektinkontinenz»."
   ],
   "lz2-q01": [
     "Falsch — F34.1 Dysthymia umfasst ausschliesslich chronisch gedrückte Stimmung ohne wiederholte hypomanisch-gehobene Phasen.",
@@ -214,32 +214,32 @@ window.KP1_LZ_OPTION_REASONS = {
     "Falsch — F30.0 bezeichnet eine einmalige isolierte Hypomanie, nicht jahrelange wiederkehrende Schwankungen in beide Richtungen."
   ],
   "lz2-q04": [
-    "Falsch — verlangsamtes Denken, Gefühl der Gefühllosigkeit und Rückzug sind klassische Merkmale eines depressiven Syndroms.",
-    "Korrekt — beschleunigtes Denken/Ideenflucht, Antriebssteigerung und überhöhte Selbsteinschätzung gehören zum manischen Syndrom (auch bei gereizter Stimmung).",
-    "Falsch — frei flottierende Alltagssorgen mit muskulärer Anspannung kennzeichnen die generalisierte Angststörung.",
-    "Falsch — Morgentief und Freudlosigkeit sind typische Merkmale des depressiven Syndroms.",
-    "Falsch — als sinnlos erkannte Kontrollhandlungen zur Spannungsreduktion sind typisch für eine Zwangsstörung."
+    "Falsch — dies beschreibt ein klassisch gehemmt-depressives Syndrom.",
+    "Korrekt — gedankliche Beschleunigung/Ideenflucht, Antriebssteigerung und Selbstüberschätzung kennzeichnen die Manie sowohl bei euphorischer als auch bei gereizt-dysphorischer Stimmung (Skript 3, S. 17–19 & 37).",
+    "Falsch — Agitiertheit kann bei einer agitierten Depression auftreten, doch Morgentief, Schuldgefühle und Selbstabwertung gehören zum depressiven Syndrom.",
+    "Falsch — frei flottierende Sorgen, muskuläre/motorische Unruhe und Reizbarkeit beschreiben primär eine generalisierte Angststörung (F41.1).",
+    "Falsch — chronische Leere und Verlassensangst mit rasch wechselnder Dysphorie charakterisieren eher das Borderline-Muster (F60.31) als ein manisches Syndrom."
   ],
   "lz2-q05": [
-    "Falsch — eine Dysthymia schliesst eine überlagerte depressive Episode ausdrücklich nicht aus.",
-    "Korrekt — bei der «Double Depression» tritt eine volle depressive Episode zusätzlich auf dem Boden einer bestehenden Dysthymia auf; beide werden getrennt abgebildet.",
-    "Falsch — der Hauptunterschied liegt in Dauer (≥ 2 Jahre) und meist milderer Ausprägung, nicht in Genetik oder fehlender Psychotherapierbarkeit.",
-    "Falsch — viele depressive Episoden remittieren vollständig und gehen keineswegs zwangsläufig in eine Dysthymia über.",
-    "Falsch — Dysthymia ist im Gegenteil chronisch und erfordert eine Mindestdauer von zwei Jahren."
+    "Falsch — beide Störungen können gleichzeitig bzw. überlagert auftreten («Double Depression», Skript 3, S. 19).",
+    "Korrekt — auf dem chronischen Boden einer Dysthymia (≥ 2 Jahre) können akute volle depressive Episoden auftreten, wobei beide abgrenzbar bleiben.",
+    "Falsch — die zugrundeliegende Dysthymia bleibt als eigene Diagnose bestehen und wird nicht rückwirkend durch F33 ersetzt.",
+    "Falsch — eine unvollständig remittierte schwere Episode entspricht einer chronischen/teilremittierten Depression, nicht automatisch einer primären Dysthymia.",
+    "Falsch — auch bei Dysthymia treten Müdigkeit, Erschöpfung und Schlafstörungen häufig auf; entscheidend sind der chronische (≥ 2 J.) und subsyndromal-mildere Verlauf."
   ],
   "lz2-q06": [
-    "Falsch — das 2:1-Verhältnis (Frauen häufiger) gilt für unipolare Depressionen, aber nicht für bipolare Störungen.",
-    "Korrekt — unipolare Depressionen betreffen Frauen etwa doppelt so häufig wie Männer, während bipolare Störungen bei beiden Geschlechtern gleich häufig vorkommen.",
-    "Falsch — weder überwiegen Männer 2:1 bei bipolaren Störungen noch sind unipolare Depressionen geschlechtsneutral verteilt.",
-    "Falsch — der Geschlechtsunterschied bei unipolaren Depressionen zeigt sich bereits ab der Adoleszenz und im jungen Erwachsenenalter.",
-    "Falsch — weder Dysthymia/Manie noch Zyklothymia sind auf ein Geschlecht beschränkt."
+    "Falsch — das 2:1-Verhältnis (Frauen > Männer) gilt für unipolare Depressionen, nicht aber für bipolare Störungen.",
+    "Korrekt — Skript 3 (S. 26 & 42): Unipolare Depressionen betreffen Frauen etwa doppelt so häufig (10–25 % vs. 8–12 %), bipolare Störungen zeigen keine Geschlechterunterschiede.",
+    "Falsch — genau umgekehrt sind unipolare Depressionen stark geschlechtsdifferent und bipolare Störungen ausgeglichen verteilt.",
+    "Falsch — der Geschlechtsunterschied bei unipolaren Depressionen besteht gerade im Erwachsenenalter fort; bei bipolaren Störungen gibt es keinen relevanten Unterschied.",
+    "Falsch — weder überwiegen Männer bei Dysthymia noch ist die Zyklothymia eine typisch weibliche Störung."
   ],
   "lz2-q08": [
-    "Falsch — beide Diagnosen umfassen Schwankungen in beide Richtungen (depressiv und gehoben).",
-    "Korrekt — bei der Zyklothymia bleiben die jahrelangen Schwankungen subsyndromal unterhalb der Schwelle voller manischer oder schwerer depressiver Episoden.",
-    "Falsch — Zyklothymia beginnt meist schon im frühen Erwachsenenalter, und bipolare Störungen können ebenfalls im Erwachsenenalter einsetzen.",
-    "Falsch — psychotische Symptome kommen bei der Zyklothymia nicht vor, wohl aber bei schweren bipolaren Episoden (z. B. F31.2/F31.5).",
-    "Falsch — gerade die Zyklothymia erfordert eine chronische Dauer von mindestens zwei Jahren."
+    "Falsch — ausschliesslich leichte depressive Verstimmungen entsprechen der Dysthymia (F34.1); Zyklothymia umfasst gerade beide Pole (leichte Depression + leichte Gehobenheit/Hypomanie).",
+    "Korrekt — Zyklothymia (F34.0, Skript 3 S. 19) ist eine anhaltende Instabilität (≥ 2 Jahre), deren Ausschläge unterhalb voller manischer oder schwerer depressiver F31-Episoden bleiben.",
+    "Falsch — Rapid Cycling ist ein Verlaufsspezifikator bipolarer Störungen (≥ 4 Episoden/Jahr), nicht das Definitionsmerkmal der Zyklothymia.",
+    "Falsch — gerade bei der Zyklothymia sind die Schwankungen anhaltend (ohne lange symptomfreie Intervalle > 2 Monate), während bei F31 durchaus lange symptomfreie Intervalle vorkommen.",
+    "Falsch — genau umgekehrt verlangt F34.0 Zyklothymia mindestens 2 Jahre anhaltender Instabilität, während F31 keine zweijährige Mindestdauer benötigt."
   ],
   "lz2-q09": [
     "Falsch — für eine leichte oder mittelgradige Episode genügen in der ICD-10 bereits zwei der drei Hauptsymptome.",
@@ -256,11 +256,11 @@ window.KP1_LZ_OPTION_REASONS = {
     "Falsch — nicht 25 %, sondern rund 75 % der Depressionen verlaufen rezidivierend (nur 25 % bleiben einphasig)."
   ],
   "lz2-q14": [
-    "Falsch — euphorische Grundstimmung ist typisch für Hypomanie/Manie, nicht für eine unipolare Depression.",
-    "Korrekt — Betroffene schildern beim Hausarzt oft primär körperliche Beschwerden (Schlaf, Schmerz, Magen-Darm), und hohe Komorbiditäten überlagern die Depression.",
-    "Falsch — die ICD-10 verlangt für eine depressive Episode in der Regel nur zwei Wochen Dauer, nicht sechs Monate.",
-    "Falsch — die Komorbiditätsrate ist nicht niedrig (10 %), sondern liegt bei rund 75 %.",
-    "Falsch — kognitive (Konzentration) und somatische Begleitsymptome (Schlaf, Appetit, Schmerz) sind bei Depressionen im Gegenteil sehr häufig."
+    "Falsch — Schlafstörungen gehören im Gegenteil zu den häufigsten präsentierten Beschwerden bei Depression in der Primärversorgung.",
+    "Korrekt — Skript 3 (S. 26 & 31–32): Somatisierte Präsentation (Schlaf, Schmerz, Magen-Darm) und hohe Komorbidität (~75 %) verdecken häufig die Depression.",
+    "Falsch — das Zeitkriterium für eine depressive Episode (F32) beträgt mindestens 2 Wochen (nicht 6 Wochen).",
+    "Falsch — genau umgekehrt liegt die Komorbiditätsrate bei Depressionen bei rund 75 % (v. a. Angst, Schmerz, Substanzstörungen).",
+    "Falsch — hausärztliche Depressions-Screenings (z. B. Zwei-Fragen-Test) erfragen gerade die Hauptsymptome Stimmung und Interessenverlust, nicht nur Suizidalität."
   ],
   "lz2-q16": [
     "Falsch — Schlafstörungen, Appetitverlust und Suizidgedanken sind ICD-10-Zusatzsymptome, keine Hauptsymptome.",
@@ -270,25 +270,25 @@ window.KP1_LZ_OPTION_REASONS = {
     "Falsch — Appetitminderung zählt zu den Zusatzsymptomen (und psychomotorische Hemmung ist dort ebenfalls kein eigenes Hauptsymptom)."
   ],
   "lz2-q20": [
-    "Falsch — bipolare Störungen beginnen oft mit depressiven Episoden und werden kaum als Demenz fehlgedeutet.",
-    "Korrekt — der häufig depressive Beginn, ich-syntone (selten als Krankheit erlebte) Hypomanien und der nötige Längsschnitt verzögern die Diagnose um 5–10 Jahre.",
-    "Falsch — die ICD-10 schreibt keine fünfjährige Wartezeit vor, sondern mindestens zwei affektive Episoden (davon mind. eine manisch/hypomanisch/gemischt).",
-    "Falsch — der typische Erstbeginn liegt bei beiden Geschlechtern bereits zwischen 17 und 25 Jahren.",
-    "Falsch — Komorbiditäten (Angst, Substanz, ADHS) sind bei bipolaren Störungen sehr häufig."
+    "Falsch — zwar kann eine psychotische Manie mit Schizophrenie verwechselt werden, doch beginnt die Mehrheit bipolarer Störungen mit depressiven Episoden.",
+    "Korrekt — Skript 3 (S. 42 & 45): Häufig depressiver Beginn, ich-syntone/angenehm erlebte Hypomanien und erst im Längsschnitt erkennbare Bipolarität führen zu 5–10 Jahren Verzögerung.",
+    "Falsch — nach ICD-10 genügen bereits mindestens 2 affektive Episoden (davon mind. 1 manisch/hypomanisch/gemischt), ohne 5-Jahres-Frist.",
+    "Falsch — der typische Erkrankungsbeginn liegt bereits zwischen dem 17. und 25. Lebensjahr.",
+    "Falsch — bipolare Störungen weisen im Gegenteil sehr häufige Komorbiditäten auf (Angststörungen, Substanzstörungen, ADHS)."
   ],
   "lz2-q21": [
-    "Trifft zu — das bipolare Spektrum hat eine Lebenszeitprävalenz von ca. 3–6 % ohne relevante Geschlechterunterschiede.",
-    "Trifft zu — Betroffene sind im Langzeitverlauf rund 50 % der Zeit symptomatisch, überwiegend depressiv.",
-    "Trifft zu — das Rezidivrisiko ist sehr hoch und 25–50 % unternehmen im Lebensverlauf einen Suizidversuch.",
-    "Trifft zu — Angststörungen, Substanzkonsumstörungen und ADHS zählen zu den wichtigsten Komorbiditäten.",
-    "Trifft nicht zu (gesucht) — nicht manische, sondern depressive Phasen dominieren zeitlich deutlich, und das Suizidrisiko ist besonders hoch."
+    "Trifft zu — Skript 3 (S. 42) nennt 3–6 % für das bipolare Spektrum ohne Geschlechterunterschiede.",
+    "Trifft zu — rund 50 % symptomatische Lebenszeit mit deutlichem Überwiegen depressiver Phasen (Skript 3, S. 45).",
+    "Trifft zu — sehr hohes Rezidivrisiko und 25–50 % Suizidversuche im Lebensverlauf (Skript 3, S. 45).",
+    "Trifft zu — Angststörungen, Substanzstörungen und ADHS sind zentrale Komorbiditäten (Skript 3, S. 43).",
+    "Korrekt gewählt (trifft NICHT zu) — im Langzeitverlauf überwiegen depressive Phasen zeitlich deutlich gegenüber manischen/hypomanischen Phasen (Skript 3, S. 45)."
   ],
   "lz2-q22": [
-    "Korrekt — Skript 3 benennt ADHS, Substanzstörungen, Angststörungen und Borderline-/emotional-instabile PS als zentrale Komorbiditäten und Differenzialdiagnosen.",
-    "Falsch — eine rein somatoforme autonome Funktionsstörung ohne Affektbeteiligung zeigt weder Impulsivität noch Rededrang oder Stimmungswechsel.",
-    "Falsch — Gewichtsverlust ist kein Hauptkriterium der Manie, sodass Anorexia nervosa hier nicht die Kernabgrenzung darstellt.",
-    "Falsch — bei einem 23-Jährigen mit Rededrang und Impulsivität steht eine Alzheimer-Demenz differenzialdiagnostisch nicht im Vordergrund.",
-    "Falsch — spezifische Phobien werden nicht mit manischem Grössenwahn verwechselt."
+    "Korrekt — Skript 3 (S. 43–44) benennt genau ADHS, Substanzgebrauchsstörungen, Angststörungen und Borderline-PS (neben Schizophrenie) als zentrale Komorbiditäten/Differenzialdiagnosen.",
+    "Falsch — anankastische PS, spezifische Phobien und Schmerzstörungen stehen bei Impulsivität, Rededrang und Stimmungsinstabilität nicht im differenzialdiagnostischen Fokus.",
+    "Falsch — Konversionsstörungen und restriktive Anorexie bilden nicht die zentrale Überschneidung mit maniform-impulsiver Symptomatik.",
+    "Falsch — schizoide PS (Rückzug, Affektarmut) und Hypochondrie stellen keine typische Differenzialdiagnose zu impulsiver Stimmungsinstabilität dar.",
+    "Falsch — Waschzwänge und autonome Funktionsstörungen erklären weder Impulsivität noch Rededrang und Stimmungswechsel."
   ],
   "lz2-q23": [
     "Falsch — F30.0 gilt nur für eine isolierte erste Episode; hier liegen bereits zwei frühere depressive Episoden vor.",
@@ -319,11 +319,11 @@ window.KP1_LZ_OPTION_REASONS = {
     "Trifft zu — in der ICD-10 wird F40.00 (ohne Panikstörung) von F40.01 (mit Panikstörung) unterschieden."
   ],
   "lz2-q32": [
-    "Falsch — die ICD-11 spaltet Phobien und sonstige Angststörungen nicht weiter auf, sondern hebt die bisherige Trennung auf.",
-    "Korrekt — die künstliche Grenze F40/F41 fällt weg, und bei der Agoraphobie zählt der Kerngedanke (Flucht schwierig / Hilfe unerreichbar) statt starrer Situationslisten.",
-    "Falsch — Agoraphobie bleibt in der ICD-11 eine eigenständige Diagnose und wird nicht in die Panikstörung eingegliedert.",
-    "Falsch — im Gegenteil verlangt die ICD-11 bei Angststörungen konsequent signifikante funktionelle Beeinträchtigung oder deutlichen Leidensdruck.",
-    "Falsch — spezifische Phobien können in der ICD-11 im Sinne der Lebensspannen-Perspektive in jedem Alter diagnostiziert werden."
+    "Falsch — die ICD-11 hebt die künstliche Zweiteilung in Phobien (F40) und andere Angststörungen (F41) gerade auf.",
+    "Korrekt — Skript 3 (S. 59–60): Wegfall der F40/F41-Trennung und Fokus bei Agoraphobie auf den Kerngedanken (Flucht schwierig / Hilfe nicht erreichbar) statt starrer Situationslisten.",
+    "Falsch — Agoraphobie und Panikstörung werden in der ICD-11 vielmehr klar als zwei eigenständige Diagnosen getrennt (die auch komorbid vergeben werden können).",
+    "Falsch — genau umgekehrt verlangt die ICD-11 durchgehend signifikante funktionelle Beeinträchtigung oder deutlichen Leidensdruck.",
+    "Falsch — spezifische Phobien bleiben im Angstkapitel und sind über die gesamte Lebensspanne diagnostizierbar."
   ],
   "lz2-q33": [
     "Passt zur Zwangsstörung — das unwillkürliche, wiederholte Aufdrängen gegen den eigenen Willen ist gerade typisch für Zwangsgedanken.",
@@ -333,88 +333,88 @@ window.KP1_LZ_OPTION_REASONS = {
     "Passt zur Zwangsstörung — starkes Schamgefühl und langjähriges Verheimlichen sind bei Zwangsstörungen sehr häufig."
   ],
   "lz2-q35": [
-    "Korrekt — weil fehlende Einsicht/Ich-Dystonie in der ICD-11 kodierbar sind und F42 nicht mehr ausschliessen, wird die saubere Abgrenzung zu psychotischen Störungen besonders wichtig.",
-    "Falsch — das starre 2-Wochen-Zeitkriterium wird nicht auf 6 Monate verschärft, sondern durch klinisch bedeutsame Belastung/Beeinträchtigung abgelöst.",
-    "Falsch — auch Zwangshandlungen allein (oder Zwangsgedanken allein) bleiben weiterhin diagnostizierbar.",
-    "Falsch — genau umgekehrt werden körperdysmorphe Störung und pathologisches Horten neu in das eigenständige Zwangskapitel aufgenommen.",
-    "Falsch — Zwangsstörungen erhalten in der ICD-11 ein eigenes Kapitel «Zwangsstörung und verwandte Störungen»."
+    "Korrekt — in der ICD-11 sind Einsicht und Ich-Dystonie keine Pflichtkriterien mehr (Einsichtsgrad wird spezifiziert), was die Abgrenzung zu wahnhaften/psychotischen Störungen besonders wichtig macht (Skript 3, S. 71).",
+    "Falsch — die ICD-11 ersetzt das starre 2-Wochen-Zeitkriterium durch funktionelle Beeinträchtigung/Leidensdruck, statt es auf 3 Monate zu verschärfen.",
+    "Falsch — Zwangsstörungen können weiterhin auch überwiegend über Zwangshandlungen oder Zwangsgedanken bestehen.",
+    "Falsch — genau umgekehrt integriert die ICD-11 körperdysmorphe Störung, Hypochondrie und pathologisches Horten neu ins eigenständige Kapitel der Zwangsspektrumsstörungen.",
+    "Falsch — die ICD-11 trennt Zwangsstörungen und verwandte Störungen als eigenes Kapitel von den Angststörungen ab."
   ],
   "lz2-q37": [
-    "Falsch — die Gesamtprävalenz ist nicht 2:1 weiblich, und den frühen Beginn vor dem 10. LJ zeigen vor allem Jungen.",
-    "Korrekt — gesamt ~2 % und etwa 1:1 verteilt, jedoch erkranken Jungen häufiger früh (< 10. LJ), während Frauen ab der Adoleszenz stark aufholen.",
-    "Falsch — Männer sind nicht doppelt so häufig betroffen, und ein Beginn nach Mitte 30 ist bei beiden Geschlechtern selten.",
-    "Falsch — der mittlere Beginn liegt bei ca. 19,5 Jahren (nicht 39,5), mit klarem Geschlechtsunterschied im Altersverlauf.",
-    "Falsch — die Prävalenz liegt bei ~2 % (nicht 10–15 %), und kombinierte Zwangsgedanken und -handlungen sind am häufigsten."
+    "Falsch — die Gesamtprävalenz liegt bei ca. 2 % und ist zwischen den Geschlechtern ausgeglichen; zudem beginnen Jungen früher.",
+    "Korrekt — Skript 3 (S. 72–73) & Skript 6 (S. 13): ~2 % Gesamtprävalenz (ausgeglichen), Ø Beginn 19,5 J., männlicher Frühbeginn (< 10. LJ) und weiblicher Anstieg ab der Adoleszenz.",
+    "Falsch — es besteht kein 2:1-Überwiegen der Männer; zudem ist ein Erstbeginn nach Mitte 30 bei beiden Geschlechtern selten.",
+    "Falsch — der mittlere Beginn liegt bei 19,5 Jahren (nicht 28) und es besteht genau dieser charakteristische Geschlechtsunterschied beim Beginn.",
+    "Falsch — die Prävalenz liegt bei ~2 % (nicht 5–7 %), und die Altersverteilung ist genau umgekehrt (Jungen früher, Mädchen/Frauen ab Adoleszenz)."
   ],
   "lz2-q39": [
-    "Falsch — bei F42 treten meist sowohl Gedanken als auch Handlungen auf, und F60.5 beschreibt ein generelles Persönlichkeitsmuster aus Perfektionismus und Kontrolle.",
-    "Korrekt — bei F42 sind Symptome umschrieben, aufdrängend und meist ich-dyston, während Perfektionismus und Starrheit bei F60.5 meist ich-syntone Persönlichkeitszüge sind.",
-    "Falsch — beide Störungen schliessen sich nicht aus, sondern treten sogar häufig komorbid auf.",
-    "Falsch — F42 beginnt oft schon in Kindheit/Jugend (Ø 19,5 J.), und Persönlichkeitsstörungen manifestieren sich typischerweise in Jugend/frühem Erwachsenenalter.",
-    "Falsch — wahnhafte Überzeugungen sind kein Merkmal der anankastischen Persönlichkeitsstörung."
+    "Falsch — F42 umfasst typischerweise sowohl Zwangsgedanken als auch Zwangshandlungen (z. B. Wasch-/Kontrollrituale); F60.5 ist durch überdauernde Persönlichkeitszüge geprägt.",
+    "Korrekt — Skript 3 (S. 74–75): Bei F42 werden die umschriebenen Zwänge meist ich-dyston/aufdrängend erlebt, bei F60.5 gelten Perfektionismus und Kontrolle als ich-syntone Wesenszüge.",
+    "Falsch — beide Diagnosen schliessen sich nicht aus und treten klinisch häufig komorbid auf.",
+    "Falsch — Zwangsstörungen beginnen oft bereits in Kindheit/Jugend (Ø 19,5 J.), Persönlichkeitsstörungen manifestieren sich ab Jugend/frühem Erwachsenenalter.",
+    "Falsch — Kontaminations- und Schädigungsängste sind klassische Inhalte von F42, nicht von F60.5."
   ],
   "lz2-q42": [
-    "Falsch — gerade fehlende hinreichende Organbefunde kennzeichnen somatoforme Störungen (ICD-10); organische Befunde unterscheiden sie nicht von Simulation.",
-    "Korrekt — bei somatoformen Störungen sind die Beschwerden und der Leidensdruck real erlebt und werden ausdrücklich NICHT bewusst vorgetäuscht oder herbeigeführt.",
-    "Falsch — Betroffene mit somatoformen Störungen fordern im Gegenteil häufig wiederholte medizinische Abklärungen ein.",
-    "Falsch — somatoforme Störungen sind ein eigenständiges Störungskapitel und treten nicht nur im Rahmen von Depressionen auf.",
-    "Falsch — psychosoziale Belastungen spielen bei somatoformen Störungen häufig eine wichtige Rolle."
+    "Falsch — nach ICD-10 liegt gerade kein hinreichender organischer Befund vor, der die Beschwerden erklärt (erst die ICD-11 öffnet sich für begleitende reale Grunderkrankungen).",
+    "Korrekt — Skript 3 (S. 78) betont «KEIN Vortäuschen»: Symptome und Leidensdruck sind echt erlebt, anders als bei Simulation (bewusst, äusserer Zweck) oder artifizieller Störung (bewusstes Herbeiführen für die Krankenrolle).",
+    "Falsch — Betroffene somatoformer Störungen fordern im Gegenteil häufig wiederholte medizinische Untersuchungen ein («Doctor Shopping»).",
+    "Falsch — somatoforme Störungen sind ein eigenständiges Störungsbild (F45), auch wenn hohe Komorbidität mit Depression/Angst besteht.",
+    "Falsch — ein bewusstes äusseres/materielles Ziel (z. B. Rente, Haftverschonung) definiert Simulation, nicht die artifizielle Störung (Krankenrolle ohne äusseren Anreiz) und nicht F45."
   ],
   "lz2-q44": [
-    "Falsch — die Punktprävalenz bis 25 % gehört zur somatoformen autonomen Funktionsstörung (F45.3), nicht zur Hypochondrie.",
-    "Korrekt — laut Skript 3 ist F45.3 (somatoforme autonome Funktionsstörung) mit bis zu 25 % Punktprävalenz die häufigste Form ohne Geschlechterunterschiede.",
-    "Falsch — bei der anhaltenden somatoformen Schmerzstörung bestehen laut Skript keine relevanten Geschlechterunterschiede.",
-    "Falsch — genau umgekehrt liegt die Somatisierungsstörung in der Bevölkerung bei 2–4 %, in Hausarztpraxen jedoch bis zu 20 %.",
-    "Falsch — die Komorbidität mit Depressionen und Angststörungen ist mit rund 75 % sehr hoch."
+    "Falsch — bis zu 25 % Punktprävalenz gilt für die somatoforme autonome Funktionsstörung (F45.3), nicht für F45.2.",
+    "Korrekt — Skript 3 (S. 82–83): F45.3 ist mit bis zu 25 % Punktprävalenz die häufigste somatoforme Störung (ohne Geschlechterunterschiede).",
+    "Falsch — gemäss Skript 3 (S. 82) zeigt die somatoforme Schmerzstörung keine Geschlechterunterschiede (im Gegensatz zur Somatisierungsstörung, wo Frauen häufiger betroffen sind).",
+    "Falsch — genau umgekehrt liegt die Somatisierungsstörung in der Allgemeinbevölkerung bei 2–4 % Lebenszeitprävalenz, in hausärztlichen Praxen aber bei bis zu 20 %.",
+    "Falsch — die Komorbidität somatoformer Störungen (v. a. mit Depressionen und Angststörungen) ist mit rund 75 % sehr hoch."
   ],
   "lz2-q45": [
-    "Korrekt — bei F45.0 stehen multiple, wechselnde körperliche Symptome über ≥ 2 Jahre im Fokus; bei F45.2 dominiert die angstvolle Krankheitsüberzeugung vor einer schweren Erkrankung.",
-    "Falsch — gerade bei beiden Formen beruhigen unauffällige Befunde nicht dauerhaft, und bei F45.2 werden oft normale Körperempfindungen fehlinterpretiert.",
-    "Falsch — genau umgekehrt betrifft F45.0 typischerweise mehrere Organsysteme, während F45.2 auf ein bis zwei schwere Krankheitsbefürchtungen fokussiert sein kann.",
-    "Falsch — F45.0 betrifft Frauen häufiger, aber F45.2 tritt keineswegs nur bei Frauen auf.",
-    "Falsch — F45.0 verläuft definitionsgemäss chronisch (≥ 2 Jahre), und auch F45.2 neigt ohne Behandlung zur Chronifizierung."
+    "Korrekt — bei F45.0 stehen multiple, wechselnde Körpersymptome (≥ 2 Jahre) im Vordergrund; bei F45.2 die anhaltende Krankheitsangst/-überzeugung bezüglich schwerer Erkrankungen (Skript 3, S. 80).",
+    "Falsch — auch bei F45.0 beruhigen negative Arztbefunde nicht nachhaltig, und bei F45.2 werden oft normale oder milde Körperempfindungen katastrophisierend fehlinterpretiert.",
+    "Falsch — genau umgekehrt beschreibt F45.0 multiple, wechselnde Beschwerden aus verschiedenen Organsystemen (≥ 2 J.), während die Fixierung auf ein einzelnes vegetatives System eher zu F45.3 passt.",
+    "Falsch — das 2-Jahres-Kriterium und häufigere Betroffenheit von Frauen gelten für F45.0 Somatisierungsstörung, nicht umgekehrt.",
+    "Falsch — in der ICD-11 wird F45.0 in die körperliche Belastungsstörung (Bodily Distress Disorder) überführt, während Hypochondrie neu dem Zwangsspektrum zugeordnet wird."
   ],
   "lz2-q48": [
-    "Korrekt — «medizinisch unerklärt» förderte dualistisches Denken, stigmatisierte Betroffene und schloss Menschen mit realer Organerkrankung plus übersteigerter Belastung aus.",
-    "Falsch — moderne Bildgebung liefert keineswegs für 100 % aller funktionellen/somatoformen Beschwerden eine klare Organursache.",
-    "Falsch — das Kriterium war nicht auf Kinder beschränkt, sondern galt allgemein in der ICD-10.",
-    "Falsch — körperbezogene Belastungsstörungen bleiben in der ICD-11 ein eigenes Kapitel und wandern nicht zu den Depressionen.",
-    "Falsch — medizinische Abklärungen waren unter der ICD-10 natürlich erlaubt und oft sogar Bestandteil der Ausschlussdiagnostik."
+    "Korrekt — Skript 3 (S. 81): Das Ausschlusskriterium «medizinisch unerklärt» war dualistisch, wirkte abwertend («eingebildet») und schloss Personen mit realer körperlicher Grunderkrankung und exzessiver psychischer Belastung aus.",
+    "Falsch — auch mit moderner Bildgebung bleiben viele funktionelle/somatoforme Beschwerden ohne eindeutigen organpathologischen Befund; das Problem war das dualistische Ausschlussprinzip selbst.",
+    "Falsch — psychiatrische Komorbiditäten schlossen eine F45-Diagnose nicht aus (Komorbidität ~75 %); problematisch war der erzwungene Ausschluss organischer Befunde.",
+    "Falsch — die ICD-11 führt mit der körperlichen Belastungsstörung (Bodily Distress Disorder) eine eigene Diagnose ein, keinen Subtyp der GAS.",
+    "Falsch — das Kriterium galt für alle Versorgungssettings, erwies sich aber gerade durch fehlende Trennschärfe und Stigmatisierung als klinisch unbefriedigend."
   ],
   "lz3-q01": [
-    "Falsch — auch ein einmaliges Extremereignis (z. B. Überfall, schwerer Unfall) erfüllt das Traumakriterium.",
-    "Korrekt — die WHO/ICD-10-Definition verlangt ein Ereignis aussergewöhnlicher Bedrohung oder Katastrophe, das bei fast jedem tiefe Verzweiflung auslösen würde.",
-    "Falsch — eine vorbestehende Vulnerabilität definiert nicht das Ereignis als Trauma; das Kriterium beschreibt die Art des Stressors.",
-    "Falsch — Bewusstseinstrübung mit vollständiger Amnesie ist keine Voraussetzung des Traumabegriffs.",
-    "Falsch — in der ICD-10 zählt gerade das objektive aussergewöhnliche Ausmass des Ereignisses, nicht allein eine beliebige subjektive Überforderung."
+    "Falsch — auch ein einmaliges Extremereignis (Typ-I-Trauma) erfüllt das WHO/ICD-10-Traumakriterium; Wiederholung ist keine Voraussetzung.",
+    "Korrekt — Skript 4 (S. 19) zitiert genau diese klassische WHO/ICD-10-Definition zur Abgrenzung von normativen Lebensereignissen (z. B. Trennung, Jobverlust → eher F43.2).",
+    "Falsch — in der ICD-10 wird das Trauma über die aussergewöhnliche Bedrohlichkeit des Ereignisses definiert, nicht über eine vorbestehende Vulnerabilität.",
+    "Falsch — Bewusstseinstrübung/Einengung kann bei einer akuten Belastungsreaktion auftreten, definiert aber nicht das Traumakriterium selbst.",
+    "Falsch — eine rein subjektive Überforderung nach alltäglichen Stressoren entspricht eher einer Anpassungsstörung (F43.2), nicht dem ICD-10-Traumabegriff."
   ],
   "lz3-q04": [
-    "Falsch — schwere Verkehrsunfälle gehen laut Skript mit einem deutlich geringeren bedingten PTBS-Risiko (ca. 10 %) einher.",
-    "Falsch — Naturkatastrophen lösen im Schnitt seltener eine PTBS aus als interpersonelle Gewalt.",
-    "Korrekt — vorsätzliche zwischenmenschliche Gewalt, insbesondere physische und sexuelle Angriffe, zeigt mit rund 50 % das höchste PTBS-Risiko.",
-    "Falsch — schwere somatische Erkrankungen liegen ähnlich wie Verkehrsunfälle bei etwa 10 % bedingtem PTBS-Risiko.",
-    "Falsch — Kündigung oder Konkurs erfüllen in der Regel nicht das Traumakriterium, sondern lösen eher Anpassungsstörungen aus."
+    "Falsch — bei schweren Verkehrsunfällen liegt das bedingte PTBS-Risiko deutlich tiefer (rund 10 %, Skript 4 S. 28).",
+    "Falsch — nicht-interpersonelle Naturkatastrophen weisen ein deutlich niedrigeres bedingtes PTBS-Risiko auf als vorsätzliche interpersonelle Gewalt.",
+    "Korrekt — gemäss Skript 4 (S. 28) gehen physische und insbesondere sexuelle Angriffe (vorsätzliche interpersonelle Gewalt) mit dem höchsten bedingten PTBS-Risiko (~50 %) einher.",
+    "Falsch — schwere somatische Organerkrankungen liegen beim bedingten PTBS-Risiko ähnlich wie Verkehrsunfälle bei etwa 10 %.",
+    "Falsch — indirekte Exposition/Zeugenschaft ohne direkte eigene Gewalterfahrung führt im Mittel deutlich seltener zu einer PTBS als direkte sexuelle oder physische Gewalt."
   ],
   "lz3-q05": [
-    "Falsch — die ICD-11 schliesst ausdrücklich auch Serien wiederholter Extremereignisse (z. B. chronische Gewalt) mit ein.",
-    "Korrekt — die ICD-11 orientiert sich am extrem bedrohlichen oder entsetzlichen Charakter im individuellen Erleben statt an der starren Normformel «bei fast jedem».",
-    "Falsch — ein auslösendes traumatisches Ereignis (oder eine Serie davon) bleibt auch in der ICD-11 zwingendes Eingangskriterium.",
-    "Falsch — eine körperliche Verletzung oder Hospitalisierung ist weder in ICD-10 noch in ICD-11 Voraussetzung.",
-    "Falsch — normale Alltagsstressoren wie Prüfungen oder Umzug bleiben klar ausserhalb des Traumakriteriums."
+    "Falsch — die ICD-11 schliesst ausdrücklich sowohl einzelne Ereignisse als auch Serien extrem bedrohlicher/entsetzlicher Ereignisse ein (Grundlage u. a. für kPTBS).",
+    "Korrekt — Skript 4 (S. 27) betont, dass die ICD-11 die starre Formel «bei fast jedem» zugunsten des extrem bedrohlichen/entsetzlichen Charakters im individuellen Erleben überwindet.",
+    "Falsch — eine körperliche Verletzung ist weder im DSM-5 noch in der ICD-11 Voraussetzung für das Traumakriterium.",
+    "Falsch — das Traumakriterium bleibt für die PTBS zwingend erforderlich und grenzt sie weiterhin von der Anpassungsstörung ab.",
+    "Falsch — auch in der ICD-11 bleiben Extremereignisse nicht auf eigene physische Betroffenheit beschränkt, sondern fokussieren auf den extrem bedrohlichen oder entsetzlichen Charakter."
   ],
   "lz3-q10": [
-    "Falsch — Halluzinationen, Wahn und formale Denkstörungen kennzeichnen psychotische Störungen, nicht die kPTBS.",
-    "Korrekt — die drei Störungen der Selbstorganisation (DSO) der kPTBS sind Emotionsregulationsprobleme, negatives Selbstkonzept und anhaltende Beziehungsprobleme.",
-    "Falsch — Panikattacken, Agoraphobie und Schmerz gehören zu Angst- bzw. somatoformen Störungen.",
-    "Falsch — dissoziative Amnesie, Konversion und Craving definieren nicht die drei ICD-11-DSO-Domänen.",
-    "Falsch — Zwangsgedanken, Kontrollrituale und Perfektionismus betreffen Zwangsstörungen bzw. anankastische PS."
+    "Falsch — dissoziative Symptome können begleitend auftreten (z. B. DSM-5-Subtyp), bilden aber nicht die drei ICD-11-DSO-Domänen der kPTBS.",
+    "Korrekt — die kPTBS in der ICD-11 (Skript 4, S. 27) umfasst die 3 PTBS-Kernkriterien PLUS die 3 Störungen der Selbstorganisation: Emotionsregulationsprobleme, negatives Selbstkonzept und Beziehungsprobleme.",
+    "Falsch — Panik und Vermeidung betreffen Angststörungen bzw. überschneiden sich mit PTBS-Kernkriterien, nicht mit den drei DSO-Domänen.",
+    "Falsch — Schlaf- und Konzentrationsstörungen sind genau jene unspezifischen Symptome, die die ICD-11 aus den PTBS-Kriterien herausnahm.",
+    "Falsch — diese Merkmale gehören klassisch zur Borderline-Persönlichkeitsstörung (Differenzialdiagnose zur kPTBS!), nicht zu den drei definierten kPTBS-Domänen."
   ],
   "lz3-q12": [
-    "Falsch — Frauen sind etwa doppelt so häufig von PTBS betroffen wie Männer (trotz höherer Unfallrate bei Männern).",
-    "Korrekt — Lebenszeitprävalenz 1–7 %, Frauen etwa doppelt so häufig (~10 % vs. 5 %) und im Mittel entwickeln ca. 25 % nach einem Trauma eine PTBS.",
-    "Falsch — die Mehrheit verarbeitet ein Trauma ohne Vollbild einer PTBS; die mittlere Rate liegt bei ca. 25 %, nicht bei 80 %.",
-    "Falsch — die Lebenszeitprävalenz liegt deutlich tiefer (1–7 %) und zeigt einen klaren Geschlechtsunterschied.",
-    "Falsch — das Geschlechterverhältnis ist umgekehrt: Frauen entwickeln etwa doppelt so häufig eine PTBS wie Männer."
+    "Falsch — zwar erleben Männer insgesamt oft etwas häufiger Unfälle/Gewalt, doch Frauen weisen rund die doppelte PTBS-Prävalenz auf (~10,4 % vs. 5 %, u. a. durch häufigere sexuelle Gewalt).",
+    "Korrekt — Skript 4 (S. 28): 1–7 % Lebenszeitprävalenz, Frauen etwa doppelt so häufig betroffen (~10,4 % vs. 5 %), bedingte PTBS-Rate nach Trauma im Mittel ~25 %.",
+    "Falsch — es besteht ein deutlicher Geschlechtsunterschied (~2:1), und ~50 % gilt nur für Hochrisikotraumata (sexuelle/physische Gewalt), nicht als Gesamtmittel (~25 %).",
+    "Falsch — die Lebenszeitprävalenz der PTBS liegt bei 1–7 % (nicht 10–15 %) und die mittlere bedingte PTBS-Rate nach Trauma bei ~25 % (nicht 10 %).",
+    "Falsch — Frauen sind nicht seltener, sondern rund doppelt so häufig von PTBS betroffen wie Männer."
   ],
   "lz3-q14": [
     "Falsch — ein klarer Auslöser erzwingt nicht F43.2, wenn die Symptomatik das Vollbild einer spezifischen Störung erreicht.",
@@ -438,88 +438,88 @@ window.KP1_LZ_OPTION_REASONS = {
     "Trifft zu — viele Betroffene erholen sich nach einer Akuten Belastungsreaktion vollständig ohne Übergang in eine PTBS."
   ],
   "lz3-q17": [
-    "Falsch — auch legale Substanzen (Alkohol, Nikotin) sind starke Suchtmittel, und körperliche Entzugssymptome entstehen nicht schon beim allerersten Konsum.",
-    "Korrekt — nach Lindenmeyer entsteht Suchtpotenzial durch das Zusammenspiel aus angenehmer Hauptwirkung (positive Verstärkung) und unangenehmer Nachwirkung, die erneuter Konsum beendet (negative Verstärkung).",
-    "Falsch — Suchtmittel aktivieren das zentrale Belohnungssystem akut und stark, statt es dauerhaft zu hemmen.",
-    "Falsch — klassische Suchtmittel wie Alkohol oder Opioide erzeugen sowohl psychische als auch körperliche Abhängigkeit und Toleranz.",
-    "Falsch — auch der Monokonsum einer einzelnen Substanz kann eine schwere Abhängigkeit auslösen."
+    "Falsch — Suchtpotenzial entsteht nicht durch einmalige Einnahme und sofortigen Entzug, sondern durch das wiederholte Verstärkungsgefüge.",
+    "Korrekt — nach Lindenmeyer (2001, Skript 4 S. 38) macht genau die Kombination aus angenehmer Hauptwirkung (positive Verstärkung) und unangenehmer Nachwirkung, die durch erneuten Konsum beendet wird (negative Verstärkung), eine Substanz zum Suchtmittel.",
+    "Falsch — psychotrope Substanzen aktivieren (stimulieren) akut das neuronale Belohnungssystem, statt es primär zu dämpfen.",
+    "Falsch — sowohl positive als auch negative operante Verstärkung sind im Kernmodell von Lindenmeyer von Beginn an zentral.",
+    "Falsch — auch Substanzen mit geringer ausgeprägter körperlicher Entzugssymptomatik können über das positive/negative Verstärkungsprinzip starkes Suchtpotenzial entfalten."
   ],
   "lz3-q20": [
-    "Falsch — weder F10.1 noch F10.2 ist in der ICD-10 über eine starre Grammgrenze pro Tag definiert.",
-    "Korrekt — F10.1 verlangt eine tatsächliche körperliche oder psychische Gesundheitsschädigung bei gleichzeitigem Ausschluss einer Abhängigkeit (F10.2).",
-    "Falsch — rein soziale Konflikte (z. B. Streit in der Partnerschaft) genügen in der ICD-10 für F10.1 streng genommen nicht.",
-    "Falsch — für F10.2 genügen mind. 3 von 6 Kriterien über 12 Monate; ein körperliches Entzugsdelir ist keineswegs Pflicht.",
-    "Falsch — F10.2 schliesst F10.1 diagnostisch aus; beide werden nicht gleichzeitig für dieselbe Substanz kodiert."
+    "Falsch — die ICD-10 definiert weder F10.1 noch F10.2 über feste Gramm-Schwellenwerte, sondern über Gesundheitsschädigung bzw. die 6 Abhängigkeitskriterien.",
+    "Korrekt — Skript 4 (S. 45): F10.1 erfordert eine nachweisbare psychische oder körperliche Gesundheitsschädigung bei gleichzeitigem Ausschluss einer Abhängigkeit (F10.2).",
+    "Falsch — rein soziale Folgen genügen in der ICD-10 streng genommen nicht für F10.1 (anders als früher beim DSM-IV-Missbrauch).",
+    "Falsch — für F10.2 genügen mind. 3 von 6 Kriterien über 12 Monate; körperlicher Entzug oder Toleranz sind nicht zwingend erforderlich.",
+    "Falsch — F10.1 und F10.2 schliessen sich hierarchisch aus: Sobald F10.2 erfüllt ist, wird F10.1 nicht zusätzlich kodiert."
   ],
   "lz3-q22": [
-    "Falsch — juristische Folgen und Familienanamnese sind keine der drei vereinfachten ICD-11-Abhängigkeitskriterien.",
-    "Korrekt — die ICD-11 bündelt die Abhängigkeit in drei Kernkriterien (≥ 2 nötig): verminderte Kontrollfähigkeit, Priorität des Konsums und physiologische Merkmale.",
-    "Falsch — starre Konsummengen und Polytoxikomanie sind keine Kriterien dieser Dreier-Definition.",
-    "Falsch — Intoxikation, Entzugsdelir und amnestisches Syndrom sind eigenständige Folge- bzw. Zusatzcodes, nicht die drei Abhängigkeitskriterien.",
-    "Falsch — fehlende Krankheitseinsicht und gescheiterte Entgiftung gehören nicht zu den drei ICD-11-Kriterien."
+    "Falsch — körperliche Schädigung gehört zum schädlichen Konsum, und gefährliche Situationen stammen aus dem DSM-5, nicht aus den 3 ICD-11-Kernkriterien.",
+    "Korrekt — Skript 4 (S. 51): Die drei verdichteten Kriterien der ICD-11 (≥ 2 von 3) sind verminderte Kontrollfähigkeit, Priorität des Konsums und physiologische Merkmale (Toleranz/Entzug).",
+    "Falsch — Toleranz und Entzug werden in der ICD-11 gemeinsam unter «physiologische Merkmale» gebündelt; zudem fehlt das zentrale Kriterium der Priorität des Konsums.",
+    "Falsch — dies umschreibt Teilaspekte aus den 6 ICD-10- bzw. 11 DSM-5-Kriterien, nicht die 3 verdichteten ICD-11-Domänen (physiologische Merkmale fehlen).",
+    "Falsch — die ICD-11 fordert 2 von 3 Kernkriterien über ≥ 12 Monate (oder ≥ 3 Monate bei kontinuierlichem Konsum), nicht täglichen Konsum über 6 Monate."
   ],
   "lz3-q23": [
-    "Falsch — in der ICD-10 stand es nicht unter F10–F19, und in der ICD-11 kommt es nicht zu den Zwangsstörungen.",
-    "Korrekt — in der ICD-10 lief Pathologisches Spielen unter F63 (Impulskontrollstörungen); die ICD-11 vereint es mit Substanzstörungen (und Computerspielstörung) im Suchtkapitel.",
-    "Falsch — Pathologisches Spielen gab es bereits in der ICD-10 (F63.0), und Kaufsucht ist auch in der ICD-11 keine eigenständige Suchtdiagnose.",
-    "Falsch — Pathologisches Spielen war nie eine Unterform der manischen Episode (F30).",
-    "Falsch — es wird nicht entpathologisiert, sondern klar als Verhaltenssucht im Suchtkapitel verankert."
+    "Falsch — in der ICD-10 war F10–F19 ausschliesslich stoffgebundenen Substanzen vorbehalten; Pathologisches Spielen stand unter F63.0.",
+    "Korrekt — Skript 4 (S. 44 & 48): Wechsel von F63 (Abnorme Gewohnheiten und Störungen der Impulskontrolle) in das gemeinsame Suchtkapitel der ICD-11 (zusammen mit Substanzstörungen und Computerspielstörung).",
+    "Falsch — Pathologisches Spielen war bereits in der ICD-10 (F63.0) kodierbar; zudem nimmt die ICD-11 nur Glücksspiel- und Computerspielstörung (nicht Kauf-/Internetsucht) als Verhaltenssüchte auf.",
+    "Falsch — die zentrale Neuerung der ICD-11 ist gerade der Wechsel aus den Impulskontrollstörungen ins Suchtkapitel.",
+    "Falsch — es war unter F63 (Impulskontrollstörungen, nicht F60) verortet und gehört in der ICD-11 zum Suchtkapitel."
   ],
   "lz3-q26": [
-    "Falsch — ein Alkoholdelir entsteht im Entzug (u. a. GABA/Glutamat-Dysbalance), nicht durch Serotoninüberschuss, und zeigt typischerweise keine isolierte Ophthalmoplegie-Trias.",
-    "Korrekt — die klassische Trias aus Verwirrtheit, Ataxie und Augenmuskelstörungen (Ophthalmoplegie/Nystagmus) bei chronischem Alkoholismus ist eine Wernicke-Enzephalopathie durch Vitamin-B1-(Thiamin-)Mangel.",
-    "Falsch — eine Alzheimer-Demenz verläuft schleichend chronisch und erklärt weder akute Ataxie noch Augenmuskellähmungen.",
-    "Falsch — eine Alkoholhalluzinose verläuft typischerweise bei klarem Bewusstsein mit akustischen Halluzinationen, nicht mit dieser neurologischen Notfalltrias.",
-    "Falsch — Neurasthenie beschreibt anhaltende Erschöpfung ohne akute neurologische Ausfälle wie Ataxie und Ophthalmoplegie."
+    "Falsch — ein Alkoholdelir geht mit vegetativer Entgleisung, Halluzinationen und Unruhe im Entzug einher und beruht nicht auf Serotoninüberschuss; zudem fehlt die klassische Trias Ataxie + Ophthalmoplegie.",
+    "Korrekt — Skript 4 (S. 63): Bewusstseinstrübung/Verwirrtheit, Ataxie und Augenmuskelstörungen (Ophthalmoplegie/Nystagmus) sind die klassische Notfall-Trias der Wernicke-Enzephalopathie durch Vitamin-B1-Mangel (Thiamin).",
+    "Falsch — das Korsakow-Syndrom ist ein chronisches amnestisches Folgestadium (oft nach unbehandelter Wernicke-Enzephalopathie) und beruht nicht auf Amyloid-Degeneration.",
+    "Falsch — die Alkoholhalluzinose verläuft typischerweise bei klarem Bewusstsein mit vorwiegend akustischen Halluzinationen, ohne Ataxie und Augenmuskellähmungen.",
+    "Falsch — die akute Trias (Verwirrtheit, Ataxie, Ophthalmoplegie) ist hochspezifisch für den akuten Thiaminmangel (Vitamin B1), nicht für Vitamin B12."
   ],
   "lz3-q27": [
-    "Falsch — die Rückfallquoten nach Alkoholentgiftung liegen deutlich höher als 30 % bzw. 10 %.",
-    "Korrekt — Skript 4 zeigt den chronisch-rezidivierenden Verlauf: ~85 % Rückfälle ohne Nachbehandlung und selbst mit intensiver spezifischer Intervention ~50 % innerhalb von 1–2 Jahren.",
-    "Falsch — spezifische Therapie senkt die Rückfallrate deutlich (~85 % auf ~50 %), auch wenn sie hoch bleibt.",
-    "Falsch — nach reiner körperlicher Entgiftung ohne Weiterbehandlung werden die meisten (~85 %) rasch rückfällig, nicht 80 % dauerhaft abstinent.",
-    "Falsch — die Zahlen sind genau umgekehrt zugeordnet; intensive Intervention reduziert das Rückfallrisiko spürbar."
+    "Falsch — die Rückfallraten sind in beiden Bedingungen deutlich höher (~85 % bzw. ~50 %).",
+    "Korrekt — Skript 4 (S. 64): Rund 85 % Rückfälle ohne spezifische Weiterbehandlung und selbst mit intensiver spezifischer Intervention noch ~50 % binnen 1–2 Jahren.",
+    "Falsch — intensive spezifische Therapie senkt das Rückfallrisiko substanziell (von ~85 % auf ~50 %), bleibt also deutlich wirksam.",
+    "Falsch — eine isolierte körperliche Entgiftung ohne Weiterbehandlung führt bei ~85 % zum Rückfall; langfristige Nachsorge ist zentral.",
+    "Falsch — weder liegt die Rückfallrate ohne Therapie bei 95 % noch reduziert eine reine Medikation die Rückfallquote auf 20 %."
   ],
   "lz3-q29": [
-    "Falsch — Alkohol ist im Vergleich zu illegalen Drogen wie Kokain oder Heroin bei weitem das häufigste Suchtmittel.",
-    "Korrekt — Alkohol dominiert die Substanzstörungen (~5–7 % abhängig im Sucht-Survey), und Männer sind insgesamt häufiger betroffen als Frauen.",
-    "Falsch — Männer weisen höhere Raten an Alkoholabhängigkeit und Rauschtrinken auf als Frauen.",
-    "Falsch — laut Skript 4 liegt die 12-Monats-Prävalenz von Substanzgebrauchsstörungen in Deutschland bei 16,7 %, weit über 2 %.",
-    "Falsch — risikoreicher Konsum kommt deutlich häufiger vor als das Vollbild einer diagnostizierten F10.2-Abhängigkeit."
+    "Falsch — Alkohol bleibt mit grossem Abstand die häufigste Substanz bei Abhängigkeitsstörungen (neben Tabak).",
+    "Korrekt — Skript 4 (S. 52–54): Alkohol ist am häufigsten (~5–7 % abhängig im Sucht-Survey; 12-Monats-Prävalenz Substanzgebrauchsstörungen DE 16,7 %), Männer sind häufiger betroffen.",
+    "Falsch — auch bei der Alkoholabhängigkeit selbst sind Männer deutlich häufiger betroffen als Frauen.",
+    "Falsch — die 12-Monats-Prävalenz von Substanzgebrauchsstörungen insgesamt liegt in den Skriptdaten (DE) mit 16,7 % weit höher.",
+    "Falsch — ein deutlich grösserer Bevölkerungsanteil praktiziert riskanten oder schädlichen Konsum, ohne bereits eine Abhängigkeit (F10.2) zu erfüllen."
   ],
   "lz3-q31": [
-    "Falsch — Alkohol wirkt zentral dämpfend und kann depressive Verstimmungen auslösen oder verstärken, nicht verhindern.",
-    "Korrekt — es besteht ein bidirektionaler Zusammenhang: Alkohol kann depressiv wirken (primär substanzinduziert) oder sekundär als Selbstmedikation bei vorbestehender Depression dienen.",
-    "Falsch — komorbide Depression und Alkoholabhängigkeit dürfen und sollen bei Erfüllung beider Kriterien gemeinsam diagnostiziert werden.",
-    "Falsch — substanzinduzierte depressive Symptome klingen meist erst über Wochen der Abstinenz (nicht in 24 Stunden) ab, und primäre Depressionen persistieren.",
-    "Falsch — im Gegenteil erhöht die Kombination aus Depression und Alkoholabhängigkeit das Suizidrisiko erheblich."
+    "Falsch — es braucht keine 12-monatige Abstinenzfrist; meist klärt sich bereits nach einigen Wochen Abstinenz, ob eine eigenständige Depression fortbesteht.",
+    "Korrekt — Skript 4 (S. 60–62): Bidirektionale Wechselwirkung — Alkohol kann depressogene Effekte auslösen oder sekundär als Selbstmedikation bei vorbestehender Depression dienen.",
+    "Falsch — beide Diagnosen können bei entsprechender Eigenständigkeit durchaus komorbid kodiert werden.",
+    "Falsch — alkoholinduzierte depressive Symptome bilden sich typischerweise erst über mehrere Wochen Abstinenz zurück, nicht innerhalb von 48 Stunden.",
+    "Falsch — die Komorbidität von Depression und Alkoholabhängigkeit erhöht das Suizidrisiko im Gegenteil massiv."
   ],
   "lz3-q35": [
-    "Falsch — die Mindestfrequenz bei Bulimia nervosa wird nicht auf 4× erhöht, sondern im Gegenteil von 2× auf 1× pro Woche gesenkt.",
-    "Korrekt — ICD-11 entstigmatisiert AN (inkl. raschem Gewichtsverlust > 20 % in 6 Monaten), senkt die BN-Schwelle auf 1×/Woche und integriert BED sowie ARFID.",
-    "Falsch — Binge-Eating (6B82) wird in der ICD-11 erstmals als eigenständige Essstörung ins Essstörungskapitel aufgenommen.",
-    "Falsch — das BMI-Kriterium wird nicht auf < 15,0 verschärft (15 ist nur eine Schweregradgrenze), und das gestörte Körpererleben bleibt zentral.",
-    "Falsch — Kinder-Fütterstörungen werden im Sinne der Lebensspannen-Perspektive in das gemeinsame Kapitel integriert."
+    "Falsch — die Mindestfrequenz bei BN wird in der ICD-11 nicht angehoben, sondern von 2×/Woche auf mind. 1×/Woche gesenkt.",
+    "Korrekt — Skript 4 (S. 72–74): Entstigmatisierung der AN («selbst herbeigeführt» entfällt, rascher Gewichtsverlust > 20 % in 6 Mon. integriert), BN-Schwelle sinkt auf 1×/Woche, Neuaufnahme von BED & ARFID.",
+    "Falsch — die Binge-Eating-Störung (6B82) wird als eigenständige Diagnose neben BN (und nicht als BN-Subtyp) im Essstörungskapitel geführt.",
+    "Falsch — die ICD-11 verwendet als Orientierungswert BMI < 18,5 kg/m² (bzw. rascher Gewichtsverlust > 20 % in 6 Mon.) und behält die überwertige Beschäftigung mit Gewicht/Figur bei.",
+    "Falsch — im Zuge der Lebensspannen-Perspektive integriert die ICD-11 Fütter- und Essstörungen (inkl. ARFID) in einem gemeinsamen Kapitel."
   ],
   "lz3-q38": [
-    "Falsch — AN ist seltener (0,5–1 %) und beginnt viel früher (14. & 18. LJ); BN ist häufiger (1–3 %), und beide sind überwiegend weiblich.",
-    "Korrekt — alle Kennzahlen entsprechen Skript 4: AN 0,5–1 % (Gipfel 14. & 18. LJ), BN 1–3 % (18–35 J.), AN/BN ~85–90 % weiblich, BED 1,5 % w vs. 0,8 % m.",
-    "Falsch — AN beginnt typischerweise früher als BN, und Binge-Eating weist das ausgeglichenste Geschlechterverhältnis auf.",
-    "Falsch — Adipositas (~12 % in der Schweiz) ist keine eigenständige psychische Essstörung im Kapitel F50.",
-    "Falsch — bei AN machen Frauen rund 85–90 % der Betroffenen aus, nicht Männer."
+    "Falsch — die Prävalenzen von AN und BN sind hier vertauscht (BN ist häufiger als AN), und der Frauenanteil liegt bei AN/BN bei ~85–90 % (nicht 2:1).",
+    "Korrekt — Skript 4 (S. 79–80): AN 0,5–1 % (Gipfel 14. & 18. LJ), BN 1–3 % (späterer Beginn 18–35 J.), AN/BN ~85–90 % weiblich, BED ausgeglichener (1,5 % w vs. 0,8 % m).",
+    "Falsch — AN beginnt früher als BN (14./18. LJ vs. 18–35 J.), und BED ist deutlich ausgeglichener zwischen den Geschlechtern als AN/BN.",
+    "Falsch — Adipositas (~12 % in der Schweiz) ist keine psychische Essstörung im Kapitel F50.",
+    "Falsch — AN und BN liegen zusammen weit unter 10 %, während BED mit ~1,5 % (w) bzw. ~0,8 % (m) ähnlich häufig ist wie BN."
   ],
   "lz3-q39": [
-    "Falsch — die Anorexia nervosa zählt im Gegenteil mit 8–20 % zu den psychischen Störungen mit der höchsten Mortalität.",
-    "Korrekt — laut Skript 4 weist AN eine Mortalität von 8–20 % (über 10–20 Jahre), bis 40 % Chronifizierung und bei etwa einem Drittel einen Übergang in BN auf.",
-    "Falsch — bei der Bulimia nervosa bleiben schätzungsweise rund 80 % unbehandelt, statt stationär behandelt zu werden.",
-    "Falsch — ein sehr früher Beginn der AN (< 11. LJ) gilt laut Skript als prognostisch ungünstiger Faktor.",
-    "Falsch — ein Syndromshift von AN zu BN ist häufig und betrifft rund ein Drittel der AN-Verläufe."
+    "Falsch — die Anorexia nervosa hat mit 8–20 % (über 10–20 Jahre) eine der höchsten Mortalitätsraten aller psychischen Störungen und liegt deutlich über der BN.",
+    "Korrekt — Skript 4 (S. 83): 8–20 % Mortalität über 10–20 J., bis 40 % Chronifizierung, ca. ein Drittel Übergang in BN und ungünstige Prognose bei Beginn < 11 J.",
+    "Falsch — genau umgekehrt bleiben bei der Bulimia nervosa schätzungsweise rund 80 % der Betroffenen unbehandelt.",
+    "Falsch — Skript 4 (S. 83) nennt einen sehr frühen Beginn vor dem 11. Lebensjahr ausdrücklich als prognostisch ungünstigen Faktor.",
+    "Falsch — ein Syndromshift ist häufig: Rund ein Drittel der Patient:innen mit AN entwickelt im Verlauf eine Bulimia nervosa."
   ],
   "lz3-q41": [
-    "Falsch — Bulimia nervosa verursacht erheblichen Leidensdruck und heilt keineswegs standardmässig binnen Wochen spontan ab.",
-    "Korrekt — da Betroffene meist normalgewichtig sind, fällt die Störung äusserlich kaum auf, und Scham sowie Heimlichkeit halten rund 80 % von einer Behandlung ab.",
-    "Falsch — F50.2 ist eine reguläre, anerkannte und abrechnungsfähige ICD-10-Diagnose.",
-    "Falsch — wiederholtes Erbrechen und Laxanzienmissbrauch verursachen teils gefährliche körperliche Folgen (Elektrolyte, Herzrhythmus, Zahnschmelz).",
-    "Falsch — der typische Beginn der Bulimia nervosa liegt im jungen Erwachsenenalter (18–35 Jahre), nicht ab 50."
+    "Falsch — Bulimia nervosa neigt ohne Behandlung häufig zur Chronifizierung und heilt nicht mehrheitlich rasch spontan ab.",
+    "Korrekt — Skript 4 (S. 70, 75 & 83): Normalgewicht und schamvolles Verbergen von Essanfällen und Gegenmassnahmen machen die Störung für das Umfeld unsichtbar (~80 % unbehandelt).",
+    "Falsch — im Gegensatz zur teils ich-syntonen AN erleben BN-Betroffene die Essanfälle und den Kontrollverlust typischerweise mit starker Scham und hohem Leidensdruck.",
+    "Falsch — auch bei BN bestehen gravierende somatische Risiken (Elektrolytentgleisungen, Herzrhythmusstörungen, Zahnschmelzerosionen, Ösophagusschäden).",
+    "Falsch — die riesige Behandlungslücke entsteht vor allem durch Unauffälligkeit nach aussen (Normalgewicht) und Scham, nicht primär durch das Frequenzkriterium."
   ],
   "lz3-q42": [
     "Trifft zu — neben Erbrechen gibt es mehrere andere anerkannte Formen gegensteuernden Verhaltens.",
@@ -529,32 +529,32 @@ window.KP1_LZ_OPTION_REASONS = {
     "Trifft zu — Zahnschmelzerosionen, Speicheldrüsenschwellung und Elektrolytstörungen sind typische somatische Folgen häufigen Erbrechens."
   ],
   "lz4-q04": [
-    "Falsch — die Zuordnung ist genau verdreht: Der Wunsch nach Nähe besteht bei der ängstlich-vermeidenden PS, Gleichgültigkeit bei der schizoiden PS.",
-    "Korrekt — bei F60.1 fehlt das Bedürfnis/die Freude an engen Beziehungen; bei F60.6 besteht Wunsch nach Nähe, der aber durch Angst vor Kritik und Ablehnung blockiert wird.",
-    "Falsch — akustische Halluzinationen gehören nicht zur schizoiden PS, und die ängstlich-vermeidende PS ist gerade durch starke soziale Bewertungsangst geprägt.",
-    "Falsch — beide Persönlichkeitsstörungen manifestieren sich typischerweise in der Adoleszenz bzw. im frühen Erwachsenenalter.",
-    "Falsch — es handelt sich um zwei klar getrennte klinische Muster mit gegensätzlicher zugrundeliegender Bindungsmotivation."
+    "Falsch — genau umgekehrt: Der Wunsch nach Nähe bei Angst vor Ablehnung kennzeichnet F60.6, fehlender Wunsch bzw. Gleichgültigkeit kennzeichnet F60.1.",
+    "Korrekt — klassische Differenzialdiagnose (Skript 5, S. 14 & 16): Schizoide PS = fehlendes Bedürfnis/Freude an engen Beziehungen; ängstlich-vermeidende PS = Wunsch nach Akzeptanz bei Angst vor Kritik/Ablehnung.",
+    "Falsch — misstrauische Kränkbarkeit kennzeichnet eher die paranoide (bzw. Beziehungsideen die schizotype) Störung; emotionale Kälte passt zu F60.1, nicht zu F60.6.",
+    "Falsch — beide Persönlichkeitsstörungen zeigen durchgängige, situationsübergreifende Muster (ein rein auf Leistungssituationen begrenzter Rückzug spräche eher für eine soziale Phobie).",
+    "Falsch — bei F60.1 fehlt das Bedürfnis nach engen Bindungen primär, während bei F60.6 Ablehnungsangst und Überempfindlichkeit gegenüber Kritik den Rückzug steuern."
   ],
   "lz4-q05": [
-    "Falsch — rasche Stimmungswechsel und Impulsdurchbrüche teilen beide Subtypen (F60.30 und F60.31).",
-    "Korrekt — genau diese Zusatzmerkmale (Identitätsstörung, chronische Leere, Verlassensangst, instabile Beziehungen, Selbstverletzung/Suizidalität) grenzen F60.31 von F60.30 ab.",
-    "Falsch — gerade der Borderline-Typ ist durch hochinstabile, intensive zwischenmenschliche Beziehungen gekennzeichnet.",
-    "Falsch — umgekehrt bleibt gerade das «Borderline-Muster» als einzige Zusatzspezifikation in der ICD-11 erhalten.",
-    "Falsch — zwar sind klinische Stichproben zu ~80 % weiblich, doch tritt BPS auch bei Männern auf (u. a. zweithäufigste PS in männlichen Gefängnissen)."
+    "Falsch — Impulsivität, emotionale Instabilität und Wutausbrüche teilen beide Untertypen (F60.30 und F60.31).",
+    "Korrekt — Skript 5 (S. 15 & 19–21): F60.31 ergänzt Identitätsstörung/unklares Selbstbild, chronische Leere, Verlassensangst, instabile Beziehungen und Selbstschädigung/Suizidalität.",
+    "Falsch — intensive, instabile zwischenmenschliche Beziehungen und Konflikte sind gerade ein Kernmerkmal von F60.31 (nicht Rückzug).",
+    "Falsch — genau umgekehrt bleibt das «Borderline-Muster» als einzige spezifische Muster-Zusatzkodierung auch in der ICD-11 erhalten.",
+    "Falsch — vorübergehende stressabhängige paranoide oder dissoziative Symptome können bei BPS auftreten, sind aber kein zwingendes Unterscheidungsmerkmal gegenüber F60.30."
   ],
   "lz4-q07": [
-    "Falsch — Intelligenz und Schulleistung sind keine definierenden Kernbereiche der ICD-11-Persönlichkeitsstörung.",
-    "Korrekt — die ICD-11 stützt die Diagnose zentral auf Beeinträchtigungen im Funktionieren des Selbst und/oder zwischenmenschliche Funktionsstörungen.",
-    "Falsch — Hospitalisationszahl und Psychose gehören nicht zu den beiden Grunddimensionen der ICD-11-PS.",
-    "Falsch — Angst und Schlafstörungen sind unspezifische Symptome anderer Störungsgruppen, nicht die beiden PS-Kernbereiche.",
-    "Falsch — ätiologische Faktoren (Trauma, Genetik) sind keine diagnostischen Kriterien in der ICD-11."
+    "Falsch — die ICD-11 überwindet gerade das kategoriale Abzählen von Einzelkriterien und richtet sich nach dem dimensionalen Funktionsniveau.",
+    "Korrekt — Skript 5 (S. 20) definiert das Kernkriterium der ICD-11-Persönlichkeitsstörung über Funktionsbeeinträchtigungen des Selbst (Identität, Selbstwert, Selbststeuerung) und/oder zwischenmenschliche Funktionsstörungen.",
+    "Falsch — die fünf Merkmalsdomänen (Trait-Domänen) dienen in der ICD-11 als optionale stilistische Spezifikatoren, nicht als Grundkriterium der Störungsdiagnose.",
+    "Falsch — emotionale Instabilität und Impulsivität beschreiben spezifisch das Borderline-/Disinhibitionsmuster, nicht alle Persönlichkeitsstörungen.",
+    "Falsch — ICD-11-Diagnosen sind deskriptiv-funktional und setzen keine spezifische ätiologische Traumabelastung oder Familienanamnese voraus."
   ],
   "lz4-q08": [
-    "Falsch — die Gesamtprävalenz liegt bei ~10 % (nicht 1 %), insgesamt ohne 2:1-Frauenüberhang und mit sehr hoher Komorbidität.",
-    "Korrekt — Gesamtprävalenz ~10 % ausgeglichen; BPS ~1 % Bevölkerung, ~22 % stationär (~80 % w klinisch), dissoziale PS ~80 % männlich.",
-    "Falsch — die Prävalenz von Persönlichkeitsstörungen nimmt im höheren Lebensalter tendenziell ab, nicht exponentiell zu.",
-    "Falsch — genau umgekehrt hat die Borderline-PS eine sehr hohe Suizidrate (bis ~10 %), die paranoide PS eine sehr niedrige (< 1 %).",
-    "Falsch — Überschneidungen zwischen mehreren Persönlichkeitsstörungen sind unter der ICD-10/DSM-IV sehr häufig, weshalb die ICD-11 auf ein dimensionales Modell wechselt."
+    "Falsch — die Gesamtprävalenz liegt bei ~10 % (ausgeglichen über alle PS), und die Komorbidität (auch zwischen verschiedenen PS) ist sehr hoch.",
+    "Korrekt — Skript 5 (S. 21–22): Gesamtprävalenz ~10 % (ausgeglichen), BPS ~1 % Bevölkerung / ~12 % ambulant / ~22 % stationär (~80 % w klinisch), dissoziale PS ~80 % m.",
+    "Falsch — die Prävalenz von Persönlichkeitsstörungen nimmt im höheren Lebensalter ab, nicht zu.",
+    "Falsch — genau umgekehrt liegt die Suizidrate bei der Borderline-PS am höchsten (bis 10 %) und bei der paranoiden PS sehr niedrig (< 1 %).",
+    "Falsch — die BPS-Prävalenz in der Allgemeinbevölkerung liegt bei ~1 % (nicht 5 %), und in klinischen Settings sind rund 80 % der Behandelten weiblich."
   ],
   "lz4-q10": [
     "Falsch — primäre Persönlichkeitsstörungen (F60) beginnen in Jugend/frühem Erwachsenenalter und beruhen nicht auf einer akuten Hirnschädigung.",
@@ -564,88 +564,88 @@ window.KP1_LZ_OPTION_REASONS = {
     "Falsch — auch F61.0 setzt eine primäre, nicht-organische Persönlichkeitsentwicklung voraus."
   ],
   "lz4-q13": [
-    "Korrekt — ICD-10 verlangt mind. 1 eindeutiges Symptom aus Gruppen 1–4 ODER mind. 2 aus Gruppen 5–8 fast ständig über ≥ 1 Monat nach Ausschluss organischer/Substanzursachen.",
-    "Falsch — 6 Symptome über 6 Monate sind deutlich strenger als die ICD-10-Schwelle (6 Monate gilt als Gesamtdauer im DSM-5, nicht in der ICD-10).",
-    "Falsch — 48 Stunden unterschreiten die 1-Monats-Schwelle massiv; hier käme allenfalls eine akute vorübergehende psychotische Störung (F23) in Frage.",
-    "Falsch — erstens genügen 2 Wochen nicht (≥ 1 Monat), zweitens bräuchte es mind. 2 Symptome aus Gruppen 5–8, und eine Familienanamnese ersetzt kein Kriterium.",
-    "Falsch — eine Woche genügt nicht, und eine akute Amphetaminintoxikation ist ein klares Ausschlusskriterium (→ F15.5)."
+    "Korrekt — Skript 5 (S. 36): ICD-10-Regel für F20 — ≥ 1 eindeutiges Symptom aus Gruppen 1–4 ODER ≥ 2 aus Gruppen 5–8 über mindestens 1 Monat bei Ausschluss organischer/substanzbedingter Ursachen.",
+    "Falsch — das 6-Monats-Gesamtkriterium (inkl. Prodromal-/Residualphase) stammt aus dem DSM-5; die ICD-10 verlangt ≥ 1 Monat und kein «UND» zwischen Gruppen 1–4 und 5–8.",
+    "Falsch — das ICD-10-Zeitkriterium für F20 beträgt mindestens 1 Monat (nicht 2 Wochen; kürzere Episoden fallen ggf. unter F23).",
+    "Falsch — Negativsymptomatik allein gehört zu Gruppen 5–8 (wo mind. 2 Gruppen nötig sind) und reicht als Einzelsymptom selbst bei familiärer Belastung nicht für F20.",
+    "Falsch — akute Intoxikation, Entzug oder hirnorganische Erkrankungen sind ausdrückliche Ausschlusskriterien für F20."
   ],
   "lz4-q15": [
-    "Falsch — die traditionellen Subtypen (paranoid, hebephren, kataton) erwiesen sich als instabil und werden abgeschafft, nicht erweitert.",
-    "Korrekt — Subtypen entfallen zugunsten von Verlaufs- und 6 dimensionalen Symptomspezifikatoren; neu sind ≥ 2 von 7 Kernsymptomen über ≥ 1 Monat nötig.",
-    "Falsch — die ICD-11 behält die Mindestdauer von ≥ 1 Monat bei und erhöht sie nicht auf 6 Monate.",
-    "Falsch — Wahn und Halluzinationen bleiben zentrale Kernsymptome (mind. 1 der 2 Symptome muss aus Wahn, Halluzinationen, Denkstörung oder Ich-Störung stammen).",
-    "Falsch — die Sonderstellung der Schneider-Erstrangsymptome wird abgeschwächt: Eine einzige Ich-Störung allein genügt nicht mehr."
+    "Falsch — die instabilen klassischen Subtypen (paranoid, hebephren, kataton) werden in der ICD-11 gerade abgeschafft.",
+    "Korrekt — Skript 5 (S. 44): Wegfall der Subtypen zugunsten von Verlaufs- und 6 dimensionalen Symptomspezifikatoren; neu ≥ 2 von 7 Kernsymptomen über ≥ 1 Monat (Abschwächung der Erstrangsymptome).",
+    "Falsch — die ICD-11 behält im Unterschied zum DSM-5 das Mindestzeitkriterium von ≥ 1 Monat bei.",
+    "Falsch — genau umgekehrt schwächt die ICD-11 die Sonderstellung der Schneider-Erstrangsymptome ab und verlangt neu mindestens 2 Kernsymptome über ≥ 1 Monat.",
+    "Falsch — Negativsymptomatik bleibt sowohl Kernsymptom als auch eine der sechs dimensionalen Symptomdomänen (Specifier) der ICD-11."
   ],
   "lz4-q17": [
-    "Falsch — 4 Wochen ohne Positivsymptome sind keine langfristige Recovery, und die Rate liegt weit unter 80 %.",
-    "Korrekt — Molstrom et al. (2022) definieren Recovery als klinische UND soziale Remission (mind. eine Komponente ≥ 2 Jahre), erreicht von ca. 24,2 %.",
-    "Falsch — Recovery erfordert weder 10 Jahre Medikamentenfreiheit noch liegt die Rate unter 2 %.",
-    "Falsch — 59,7 % bezeichnet den gesamten Anteil mit moderatem bis gutem Verlauf, nicht die blosse Klinikentlassung.",
-    "Falsch — 40,3 % steht für den Anteil mit schwerem bzw. chronisch beeinträchtigtem Verlauf, nicht für Recovery."
+    "Falsch — 59,7 % bezeichnet in Molstrom et al. (2022) den Gesamtanteil mit moderater bis guter Entwicklung, nicht vollständige Recovery.",
+    "Korrekt — Skript 5 (S. 48) & Skript 6 (S. 20): Molstrom et al. (2022) definieren Recovery streng über klinische UND soziale Remission (mind. eine Komponente ≥ 2 J.) — erreicht von ca. 24,2 %.",
+    "Falsch — Medikamentenfreiheit über 5 Jahre ist nicht Teil der Recovery-Definition nach Molstrom et al.",
+    "Falsch — 40,3 % bezeichnet den Anteil mit schwerem bzw. chronisch beeinträchtigtem Verlauf, nicht eine soziale Recovery.",
+    "Falsch — Recovery verlangt ausdrücklich beide Dimensionen (klinische UND soziale Remission) mit dem 2-Jahres-Zeitkriterium und liegt bei 24,2 %."
   ],
   "lz4-q18": [
-    "Korrekt — Lebenszeitprävalenz 0,7–1 %, Geschlechterverhältnis ~50:50, Männer etwas früher (20–25/29 J.), Frauen zusätzlich mit zweitem Gipfel (30–39 J.).",
-    "Falsch — die Prävalenz liegt bei ca. 0,7–1 % (nicht 5–7 %) und ist weltweit bemerkenswert stabil über Kulturen hinweg.",
-    "Falsch — Männer erkranken im Schnitt etwas früher als Frauen, und die Gesamtverteilung ist nahezu ausgeglichen (~50:50).",
-    "Falsch — der Hauptgipfel liegt bereits im jungen Erwachsenenalter (20–29 Jahre), nicht erst ab 45.",
-    "Falsch — gerade Frauen (nicht Männer) zeigen einen zweiten späteren Gipfel im Alter von 30–39 Jahren."
+    "Korrekt — Skript 5 (S. 52): 0,7–1 % Lebenszeitprävalenz (weltweit stabil), ~50:50-Verhältnis, Männer erkranken etwas früher (20–25/29 J.), Frauen zeigen einen zweiten Gipfel (30–39 J.).",
+    "Falsch — die Lebenszeitprävalenz liegt bei 0,7–1 % (kultur-/regionenübergreifend weitgehend stabil), und es gibt den geschlechtsspezifischen Altersverlauf.",
+    "Falsch — die Gesamtprävalenz ist nahezu ausgeglichen (~50:50), und den zweiten späteren Erkrankungsgipfel (30–39 J.) zeigen Frauen, nicht Männer.",
+    "Falsch — genau umgekehrt erkranken Männer im Durchschnitt etwas früher als Frauen, und Frauen weisen einen zweiten Gipfel auf.",
+    "Falsch — die Prävalenz beträgt 0,7–1 %, das Verhältnis ist ~50:50 (nicht 65 % weiblich) und der Hauptgipfel liegt früher (20–29 J.)."
   ],
   "lz4-q20": [
-    "Falsch — selbst bei zwei Erstrangsymptomen ist F20 nach 3 Wochen noch nicht erfüllt, weil die ICD-10 mind. 1 Monat verlangt.",
-    "Korrekt — bei 3 Wochen Dauer fehlt das 1-Monats-Kriterium; vorrangig sind F23 (akute psychotische Störung), F32.3, schizoaffektive sowie organische/Substanzursachen zu prüfen.",
-    "Falsch — gedrückte Stimmung schliesst eine psychotische Störung keineswegs aus (vgl. F32.3, F25 oder F20 mit depressiver Begleitsymptomatik).",
-    "Falsch — F20.1 erfordert ebenfalls ≥ 1 Monat und ist durch Affektverflachung, Zerfahrenheit und läppisches Verhalten geprägt, nicht durch eine 2-Wochen-Grenze.",
-    "Falsch — 24 Jahre entspricht exakt dem typischen Erkrankungsgipfel der Schizophrenie, während Demenzen in diesem Alter eine Rarität sind."
+    "Falsch — auch bei eindeutigen Erstrangsymptomen verlangt die ICD-10 für F20 zwingend eine Mindestdauer von ≥ 1 Monat.",
+    "Korrekt — Skript 5 (S. 36 & 50): Bei 3 Wochen Dauer ist das 1-Monats-Kriterium für F20 nicht erfüllt; differenzialdiagnostisch kommen F23, psychotische Depression (F32.3), schizoaffektive sowie organische/substanzinduzierte Psychosen infrage.",
+    "Falsch — gedrückte Stimmung schliesst eine spätere Schizophrenie-Diagnose keineswegs aus und kommt bei psychotischen Erstmanifestationen häufig vor.",
+    "Falsch — eine akute vorübergehende psychotische Störung (F23) kann bis zu einem Monat (bei bestimmten Unterformen bis zu 3 Monaten) andauern und ist nach 3 Wochen gerade eine zentrale Differenzialdiagnose.",
+    "Falsch — eine schizoaffektive Störung erfordert voll ausgeprägte affektive UND schizophrene Symptome gleichzeitig über eine entsprechende Dauer und darf nicht voreilig vor Ausschluss anderer Ursachen vergeben werden."
   ],
   "lz4-q22": [
-    "Falsch — Demenzen bleiben ausdrücklich im Psychiatriekapitel (Kapitel 06) verankert und werden nicht als «Altersschwäche» abgetan.",
-    "Korrekt — die ICD-11 verortet Demenzen doppelt: in Kapitel 06 als neurokognitives Syndrom und in Kapitel 08 nach neurologischer Ätiologie/Biomarkern.",
-    "Falsch — Alzheimer- und vaskuläre Demenz bleiben klar getrennte ätiologische Diagnosen.",
-    "Falsch — relevante Alltagsbeeinträchtigung bleibt entscheidend, um Demenz von normalem Altern und leichter kognitiver Störung abzugrenzen.",
-    "Falsch — das Delir bleibt eine eigenständige akute neurokognitive Störung und ist keine Form der Alzheimer-Demenz."
+    "Falsch — Demenzen bleiben in der ICD-11 ausdrücklich auch im Kapitel 06 (psychische/neurokognitive Störungen) verankert.",
+    "Korrekt — Skript 5 (S. 62): Doppelverortung in Kapitel 06 (psychopathologisches Syndrom/Funktionsbeeinträchtigung) UND Kapitel 08 (Erkrankungen des Nervensystems: Ätiologie, Biomarker, Pathophysiologie).",
+    "Falsch — die ätiologische Differenzierung (z. B. Alzheimer, vaskulär, Lewy-Body) bleibt voll erhalten (v. a. über Kapitel 08).",
+    "Falsch — die signifikante Beeinträchtigung im Alltag bleibt das zentrale klinische Differenzierungskriterium einer Demenz gegenüber leichter kognitiver Störung.",
+    "Falsch — Delir (akut, fluktuierend, Bewusstseinstrübung) und Demenz (chronisch, klares Bewusstsein) bleiben streng getrennte Diagnosen."
   ],
   "lz4-q24": [
-    "Falsch — eine akute Infektion der Hirnhäute (Meningitis) kann ein Delir auslösen, ist aber nicht die Ursache der vaskulären Demenz.",
-    "Korrekt — kumulierende Hirninfarzierungen durch Gefässerkrankungen (v. a. arterielle Hypertonie) verursachen die vaskuläre Demenz (oft stufenförmiger Verlauf).",
-    "Falsch — Vitamin-B12-Mangel ist eine potenziell reversible metabolische Demenzursache, keine vaskuläre Demenz.",
-    "Falsch — die vaskuläre Demenz beruht auf Durchblutungsstörungen/Infarkten v. a. im Grosshirn, nicht auf isolierter Kleinhirndegeneration.",
-    "Falsch — vaskuläre Demenzen treten typischerweise im höheren Lebensalter auf und sind keine angeborene Jugend-Stoffwechselstörung."
+    "Falsch — Amyloid-Plaques und Tau-Fibrillen sind die charakteristische Pathophysiologie der Alzheimer-Demenz (F00), nicht der vaskulären Demenz.",
+    "Korrekt — Skript 5 (S. 65): Vaskuläre Demenz (F01) entsteht durch kumulierende (oft kleine) Hirninfarzierungen bei Gefässerkrankungen bzw. arterieller Hypertonie (typisch stufenförmiger Verlauf).",
+    "Falsch — Alpha-Synuklein/Lewy-Körperchen kennzeichnen die Lewy-Body-Demenz, nicht die vaskuläre Demenz.",
+    "Falsch — eine umschriebene frontale/temporale Atrophie beschreibt die frontotemporale Demenz (FTD).",
+    "Falsch — chronischer Thiaminmangel führt zur Wernicke-Enzephalopathie bzw. zum Korsakow-Syndrom, nicht zu F01."
   ],
   "lz4-q25": [
-    "Falsch — der Altersanstieg verläuft nicht linear um 1 %, sondern exponentiell, und Frauen sind häufiger betroffen.",
-    "Korrekt — exponentielle Zunahme (80–84 J.: 13–16 %), Frauen häufiger betroffen; ätiologisch dominieren Alzheimer (60–80 %) vor vaskulär (5–10 %).",
-    "Falsch — die Anteile wurden vertauscht: Alzheimer macht 60–80 % aus, vaskuläre Demenzen 5–10 %.",
-    "Falsch — bei 80–84-Jährigen liegt die Prävalenz bei 13–16 %, nicht bei über 60 %.",
-    "Falsch — die Alzheimer-Prävalenz steigt mit zunehmendem Alter drastisch an und betrifft überwiegend hochaltrige Menschen."
+    "Falsch — die Zunahme mit dem Alter verläuft exponentiell (nicht linear), Frauen sind häufiger betroffen, und Alzheimer dominiert mit 60–80 % (vaskulär 5–10 %).",
+    "Korrekt — Skript 5 (S. 66): Exponentieller Anstieg (13–16 % bei 80–84 J.), Frauen häufiger betroffen, 60–80 % Alzheimer-Krankheit und 5–10 % vaskuläre Demenz.",
+    "Falsch — die Anteile von Alzheimer (60–80 %) und vaskulärer Demenz (5–10 %) sind hier vertauscht; zudem sind Frauen häufiger betroffen.",
+    "Falsch — bei 80–84-Jährigen liegt die Prävalenz bei 13–16 % (nicht 35–40 %), und Mischformen (Alzheimer + vaskulär) sind klinisch sehr häufig.",
+    "Falsch — es gibt kein Plateau ab 80 (das Risiko steigt exponentiell weiter), und Frauen sind häufiger betroffen."
   ],
   "lz4-q27": [
-    "Falsch — bei Alzheimer-Demenz neigen Betroffene eher zum Überspielen/Bagatellisieren (Fassadenwahrung) statt zu verzweifeltem Klagen mit plötzlichem Beginn.",
-    "Korrekt — rascher Beginn (3 Monate), starkes subjektives Klagen, «Weiss-ich-nicht»-Antworten und Besserung bei Ermutigung sind typisch für eine depressive Pseudodemenz.",
-    "Falsch — ein Delir beginnt akut innerhalb von Stunden bis Tagen mit Bewusstseinstrübung, nicht über drei Monate.",
-    "Falsch — «Weiss-ich-nicht»-Antworten bei erhaltener Leistung unter Ermutigung sprechen für Antriebs-/Motivationsmangel, nicht für Hirninfarkte.",
-    "Falsch — eine schizoide Persönlichkeitsstörung beginnt nicht neu im Alter von 74 Jahren mit akuten Gedächtnisklagen."
+    "Falsch — Patient:innen mit beginnender Alzheimer-Demenz bagatellisieren bzw. überspielen Defizite eher (Fassadenwahrung/Konfabulation) statt intensiv selbst zu klagen, und zeigen bei Ermutigung keine intakte Abrufleistung.",
+    "Korrekt — Skript 5 (S. 69): Rascherer Beginn (Wochen–Monate), starkes subjektives Klagen, «Weiss-ich-nicht»-Antworten und intakte Leistung nach Ermutigung sprechen klassisch für eine depressive Pseudodemenz.",
+    "Falsch — ein Delir beginnt akut (Stunden bis Tage) mit Bewusstseinstrübung und fluktuierendem Verlauf, nicht schleichend über drei Monate bei klarem Bewusstsein.",
+    "Falsch — «Weiss-ich-nicht»-Antworten bei hohem Leidensdruck und guter Leistung nach Ermutigung sind typisch für depressive Antriebs-/Motivationshemmung, nicht spezifisch für Mikroinfarkte.",
+    "Falsch — gerade der ausgeprägte Leidensdruck und der rasche Rückzug bei erhaltener Leistungsfähigkeit sprechen für eine Altersdepression (Pseudodemenz), nicht für isoliertes MCI."
   ],
   "lz4-q28": [
-    "Falsch — Alzheimer-Krankheit und fortgeschrittene Multiinfarkt-Demenz sind primär progrediente, nicht reversible Demenzformen.",
-    "Korrekt — Skript 5 führt Normaldruck-Hydrozephalus und schweren Vitamin-B12-Mangel ausdrücklich als zentrale potenziell reversible Demenzursachen auf.",
-    "Falsch — Parkinson-Demenz im Spätstadium und Chorea Huntington sind neurodegenerative, nicht heilbare Erkrankungen.",
-    "Falsch — frontotemporale Degeneration und Lewy-Body-Demenz zählen zu den irreversiblen neurodegenerativen Demenzen.",
-    "Falsch — weder Schizophrenie noch anankastische PS sind organische reversible Ursachen eines Demenzsyndroms."
+    "Falsch — sowohl die Alzheimer-Krankheit als auch fortgeschrittene Multiinfarktschäden sind chronisch-irreversible Demenzformen.",
+    "Korrekt — Skript 5 (S. 70) nennt genau Normaldruck-Hydrozephalus und Vitamin-B12-Mangel als zentrale Beispiele für die bis zu 10 % potenziell reversiblen Demenzursachen.",
+    "Falsch — Parkinson-Demenz und Chorea Huntington sind progrediente neurodegenerative Erkrankungen ohne kausale Reversibilität.",
+    "Falsch — sowohl frontotemporale Degeneration als auch Lewy-Body-Demenz sind primär neurodegenerative, irreversible Demenzen.",
+    "Falsch — subkortikale Infarktschäden und ein manifestes Korsakow-Endstadium sind strukturelle Hirnschädigungen und nicht kausal reversibel."
   ],
   "lz4-q29": [
-    "Falsch — die vaskuläre Demenz hat den eigenen Code F01; sowohl F00.0 als auch F00.1 gehören zur Alzheimer-Demenz.",
-    "Korrekt — in der ICD-10 trennt die 4. Stelle das Erkrankungsalter: F00.0 = früher Beginn (< 65 Jahre), F00.1 = später Beginn (≥ 65 Jahre).",
-    "Falsch — beide Formen sind progrediente neurodegenerative Alzheimer-Demenzen, keine Einteilung in reversibel vs. irreversibel.",
-    "Falsch — ein begleitendes Delir bei Demenz wird separat über F05.1 kodiert, nicht über F00.0 vs. F00.1.",
-    "Falsch — die ICD-10-Subcodes richten sich nach dem Erkrankungsalter, nicht nach dem Geschlecht."
+    "Falsch — gemischte/atypische Formen der Alzheimer-Demenz werden in der ICD-10 unter F00.2 kodiert.",
+    "Korrekt — Skript 5 (S. 63): In der ICD-10 trennt die 4. Stelle bei F00 das Erkrankungsalter — F00.0 = früher Beginn (< 65 J., meist rascherer Verlauf), F00.1 = später Beginn (≥ 65 J.).",
+    "Falsch — der Schweregrad wird bei F00 nicht über .0/.1 kodiert, sondern das Erkrankungsalter (früh vs. spät).",
+    "Falsch — begleitender Wahn oder ein Delir definieren nicht die Trennung zwischen F00.0 und F00.1 (Delir bei Demenz = F05.1).",
+    "Falsch — zwar treten familiäre Formen häufiger früh auf, doch trennt die ICD-10-Codierung F00.0/F00.1 rein nach dem Alterskriterium (< 65 vs. ≥ 65 Jahre)."
   ],
   "lz4-q32": [
-    "Falsch — semistandardisierte Interviews setzen klinisches Training und fachliche Beurteilung voraus und ersetzen die Fachperson nicht.",
-    "Korrekt — sie steigern die Beurteiler-Reliabilität, verringern Bestätigungsfehler und decken Komorbiditäten systematisch auf.",
-    "Falsch — es handelt sich um klinisch-psychologische Befragungsinstrumente, nicht um biologische Labortests.",
-    "Falsch — strukturierte Interviews sind in der Regel zeitaufwendiger als eine kurze freie Exploration.",
-    "Falsch — Differenzialdiagnosen müssen trotzdem klinisch geprüft und integriert werden; das Interview liefert dafür aber bessere Daten."
+    "Falsch — SKID und Mini-DIPS sind klinische Fremdbeurteilungsinterviews (keine Selbstbeurteilungsfragebögen) und erfordern klinisches Training.",
+    "Korrekt — Skript 6 (S. 3–5): Strukturierte/semistandardisierte Interviews steigern die Reliabilität, reduzieren Bestätigungsfehler (vorschnelle Festlegung) und decken Komorbiditäten systematisch auf.",
+    "Falsch — strukturierte Interviews sind meist zeitintensiver als eine kurze freie Anamnese, lohnen sich aber durch die deutlich höhere diagnostische Güte.",
+    "Falsch — sie liefern keine mechanischen Summen-Scores, sondern operationalisierte Kriterienabfragen mit klinischer Urteilsbildung.",
+    "Falsch — strukturierte Interviews erheben den Längsschnitt explizit mit und ersetzen nicht das klinische Abwägen von Differenzialdiagnosen."
   ],
   "lz4-q33": [
     "Gehört zum Kinder-/Jugendbereich — K-SADS ist das semistrukturierte Standardinterview für Kinder und Jugendliche.",
@@ -655,18 +655,18 @@ window.KP1_LZ_OPTION_REASONS = {
     "Gehört zum Erwachsenenbereich (gesucht) — SKID-5-CV ist das klassische strukturierte klinische Interview für Erwachsene."
   ],
   "lz4-q34": [
-    "Falsch — die ICD-11 lockert starre Abzählregeln und baut Schweregrad- sowie Verlaufsspecifier gerade aus.",
-    "Korrekt — genau diese vier Prinzipien ziehen sich als roter Faden durch die ICD-11: Dimensionalität, Lebensspanne, Entstigmatisierung und neue Kategorien.",
-    "Falsch — die ICD-11 kehrt keineswegs zu drei historischen Grosskategorien zurück, sondern gliedert evidenzbasiert und fein differenziert.",
-    "Falsch — biologische Blut- oder Liquormarker sind nach wie vor keine Pflichtvoraussetzung psychiatrischer Diagnosen.",
-    "Falsch — gerade diese strikte Trennung wird zugunsten der Lebensspannen-Perspektive abgeschafft."
+    "Falsch — die ICD-11 lockert starre Symptom-Abzählregeln (z. B. funktionelle Beeinträchtigung) und baut dimensionale Schweregrad- und Verlaufsspezifikatoren aus.",
+    "Korrekt — Skript 1 (S. 55) & Skript 6 (S. 8): Genau diese vier Leitlinien (Dimensionalität, Lebensspanne, Entstigmatisierung, klinisch neue Diagnosen wie kPTBS, BED, ARFID) ziehen sich durch die gesamte ICD-11.",
+    "Falsch — die ICD-11 bleibt überwiegend deskriptiv-syndromal und ordnet Störungen nicht nach drei starren Ätiologie-Hauptkapiteln.",
+    "Falsch — mit Ausnahme neurologisch-ätiologischer Bezüge (z. B. Kapitel 08 bei Demenzen) gibt es keine obligaten Biomarker für psychische Störungen.",
+    "Falsch — genau das Gegenteil geschieht: Das getrennte Kinder-/Jugendkapitel wird zugunsten der Lebensspannen-Perspektive aufgelöst."
   ],
   "lz4-q37": [
-    "Falsch — bei unipolaren Depressionen sind Frauen rund doppelt so häufig betroffen (nicht 50:50).",
-    "Korrekt — bei Zwangsstörung (~2 %, 1:1 gesamt, Jungen häufiger < 10. LJ) und Schizophrenie (~0,7–1 %, ~50:50, Männer etwas früher, Frauen 2. Gipfel 30–39 J.) weichen Altersverläufe trotz ausgeglichener Gesamtprävalenz ab.",
-    "Falsch — bei Anorexia nervosa sind etwa 85–90 % weiblich, nicht 50:50.",
-    "Falsch — die Alzheimer-Demenz betrifft Frauen insgesamt häufiger und tritt im hohen Alter (nicht ab 30) auf.",
-    "Falsch — Zwangsstörung und Schizophrenie zeigen genau, dass Gesamtprävalenz und Ersterkrankungsalter auseinanderfallen können."
+    "Falsch — die unipolare Depression hat keine ausgeglichene Gesamtprävalenz, sondern betrifft Frauen rund doppelt so häufig wie Männer.",
+    "Korrekt — Skript 6 (S. 13), Skript 3 (S. 72–73) & Skript 5 (S. 52): Genau Zwangsstörung (~2 %, 1:1, Jungen früher < 10. LJ) und Schizophrenie (~0,7–1 %, ~50:50, Männer etwas früher, Frauen 2. Gipfel 30–39 J.) zeigen dieses Muster.",
+    "Falsch — Anorexia nervosa ist nicht ausgeglichen verteilt (~85–90 % weiblich), und bipolare Störungen zeigen nicht diesen spezifischen zweiten Frauengipfel ab 45 J.",
+    "Falsch — auch die PTBS hat keine ausgeglichene Gesamtprävalenz, sondern betrifft Frauen rund doppelt so häufig (~10,4 % vs. 5 %).",
+    "Falsch — Bulimia nervosa ist keineswegs ausgeglichen verteilt (~85–90 % weiblich) und beginnt typischerweise erst zwischen 18 und 35 Jahren."
   ],
   "lz4-q39": [
     "Korrekt abgegrenzt — Zwangsgedanken werden als eigene Gedanken erlebt, Gedankeneingebung als von aussen gemacht.",
@@ -765,321 +765,5 @@ window.KP1_LZ_OPTION_REASONS = {
     "Falsch — spezifische Phobien beziehen sich auf umschriebene Objekte oder Umweltreize (z. B. Spinnen, Höhe), nicht auf soziale Bewertung.",
     "Falsch — die Angstsymptome treten nicht spontan und unerwartet auf, sondern gebunden an soziale Leistungssituationen.",
     "Falsch — die Ängste sind klar auf soziale Bewertungssituationen begrenzt und nicht frei flottierend."
-  ]
-};
-
-window.KP1_LZ_MATCH_REASONS = {
-  "lz1-q02": [
-    "Eine Abweichung von mehr als zwei Standardabweichungen vom Bevölkerungsdurchschnitt definiert Auffälligkeit rein über die Häufigkeitsverteilung (statistische Norm).",
-    "Entscheidend ist hier das eigene innere Leiden an Schlafmangel und Erschöpfung trotz unauffälliger äusserer Leistung — das Kernkriterium der subjektiven Norm.",
-    "Ob lautes Weinen als angemessen oder befremdlich gilt, hängt von kulturellen und situativen Konventionen ab (soziale Norm).",
-    "Wenn Ängste zentrale Alltags- und Rollenanforderungen wie ÖV-Nutzung und Prüfungen blockieren, ist die Funktionsnorm verletzt.",
-    "Ein angestrebter Vollkommenheitszustand (Konfliktfreiheit, Selbstverwirklichung) ist ein theoretischer Zielmassstab und kennzeichnet die Idealnorm.",
-    "Die Orientierung an objektiv messbaren neuroendokrinen oder hirnstrukturellen Abweichungen entspricht der biologischen Norm."
-  ],
-  "lz1-q10": [
-    "Die negative Sicht auf sich selbst («wertlos»), die Umwelt/Hilfe und die Zukunft entspricht exakt Becks kognitiver Triade.",
-    "Nach Lewinsohn führt Rückzug zu weniger positiven Verstärkern im Alltag, wodurch depressive Stimmung über einen Teufelskreis aufrechterhalten wird.",
-    "Freud verstand Melancholie/Depression als unbewusste Verarbeitung eines Objektverlusts, bei der Aggression gegen das eigene Ich gewendet wird.",
-    "Das Zusammenspiel von genetischen Risikoallelen, frühen Stresserfahrungen und Neurotransmission kennzeichnet den neurobiologischen Zugang.",
-    "Im Vulnerabilitäts-Stress-Modell entsteht eine Störung erst durch das Zusammenwirken von anlagebedingter Verwundbarkeit und aktuellem Stressor.",
-    "Die eindeutige Ja/Nein-Zuordnung über feste Ein- und Ausschlusskriterien (erfüllt vs. nicht erfüllt) ist das Kennzeichen kategorialer Klassifikation."
-  ],
-  "lz1-q15": [
-    "Die ICD-11 ersetzt starre Einzelkategorien der Persönlichkeitsstörungen durch ein dimensionales Schweregradmodell mit optionalen Merkmalsdomänen.",
-    "Komplexe PTBS nach anhaltender Traumatisierung und anhaltende Trauerstörung sind zentrale Neuerungen im Kapitel der stressassoziierten Störungen.",
-    "Die Binge-Eating-Störung (wiederkehrende Essanfälle ohne Kompensation) wird in der ICD-11 als eigene Hauptdiagnose bei den Fütter- und Essstörungen geführt.",
-    "Bei Substanzgebrauchsstörungen bündelt die ICD-11 die sechs bisherigen ICD-10-Abhängigkeitskriterien zu drei Kernpaaren (u. a. Kontrollverlust, Priorisierung, physiologische Zeichen).",
-    "Geschlechtsinkongruenz wurde entpathologisiert und aus dem Psychiatriekapitel in das Kapitel zur sexuellen Gesundheit verlegt.",
-    "Bei affektiven Störungen (depressive Episoden) löst die ICD-11 die starre Trennung in Haupt- und Zusatzsymptome zugunsten von drei Symptomclustern und Funktionsniveau ab.",
-    "Zwangsstörungen bilden in der ICD-11 ein eigenes Kapitel (Zwangsspektrum) zusammen mit Körperdysmorphie, Horten, Trichotillomanie und Dermatillomanie."
-  ],
-  "lz1-q19": [
-    "Neuerkrankungen innerhalb einer definierten Bevölkerung und eines bestimmten Zeitraums (hier 80 pro 10'000 im Jahr 2024) bilden die Inzidenz.",
-    "Der Anteil betroffener Personen an einem einzelnen Stichtag (1. Oktober) misst die Punktprävalenz.",
-    "Das gleichzeitige Vorliegen zweier eigenständiger psychischer Störungen (Soziale Phobie + Alkoholabhängigkeit) heisst Komorbidität.",
-    "DALY (Disability-Adjusted Life Years) summiert verlorene Lebensjahre durch vorzeitigen Tod (YLL) und mit Einschränkung gelebte Jahre (YLD).",
-    "QALY (Quality-Adjusted Life Years) gewichtet gewonnene Lebensjahre mit ihrer Lebensqualität (hier 2 × 0,75 = 1,5 QALY).",
-    "Der Anteil der Bevölkerung, der mindestens einmal im gesamten bisherigen Leben erkrankt ist, entspricht der Lebenszeitprävalenz.",
-    "Das Chancenverhältnis (Odds) zwischen exponierter und nicht exponierter Gruppe in einer Fall-Kontroll-Studie ist die Odds Ratio."
-  ],
-  "lz1-q29": [
-    "Die Global Burden of Disease-Studie (2017) zeigt, dass psychische Störungen insgesamt auf Platz 6, bei 10- bis 24-Jährigen jedoch auf Platz 1 der Krankheitslast liegen.",
-    "Stucki et al. (2023) wiesen nach, dass psychische Erkrankungen mit 14,6 % (CHF 11,4 Mrd.) den grössten Einzelposten der Schweizer Gesundheitskosten ausmachen.",
-    "Die niederländische Covid-19-Längsschnittstudie (Ten Have et al., 2023) fand keinen Gesamtanstieg über alle Erwachsenen, aber deutliche Zunahmen bei Jugendlichen und jungen Frauen.",
-    "Wittchen et al. (2011) dokumentierten europaweit Angststörungen als häufigste Störungsgruppe und zeigten die Abhängigkeit der Fallzahlen von der jeweiligen Altersbasis.",
-    "In Rosenhans Feldstudie (1973) erhielten gesunde Pseudopatient:innen nach einmaliger Simulation einer Stimme trotz unauffälligem Verhalten die Diagnose «Schizophrenie in Remission»."
-  ],
-  "lz1-q32": [
-    "Transparenz zu Dauer und Schweigepflicht sowie eine offene Einstiegsfrage («Was führt Sie heute zu mir?») bilden den klassischen Beginn in der Eröffnungsphase.",
-    "Das Strukturieren der Schilderungen, Erfragen von Beginn/Verlauf und Beobachten des psychischen Zustands sind Kernaufgaben der Exploration.",
-    "Das gebündelte Zusammenfassen und Rückversichern, ob alles richtig verstanden wurde, sichert das gemeinsame Verständnis in der Abschlussphase.",
-    "Das Nachfragen zur Gesprächsbelastung, Bedanken und Klären der nächsten Schritte rundet den Abschluss wertschätzend ab.",
-    "Auch die systematische Erhebung von Vorbehandlungen, Medikation, Substanzkonsum und familiären Belastungen gehört zur vertieften Exploration.",
-    "Die diagnostische Reflexion und Weiterplanung unter Fachpersonen findet erst nach Verabschiedung in der Nachbesprechung im Team statt."
-  ],
-  "lz1-q33": [
-    "Zuweisungsmotivation (Drängen der Partnerin), subjektives Krankheitskonzept («Burnout») und akute Gefährdung gehören zu Anlass & Hauptproblem.",
-    "Menge, Art, Funktion und jüngste Steigerung von Alkohol- und früherem Cannabiskonsum werden in der Substanzanamnese dokumentiert.",
-    "Frühere teilstationäre Behandlungen, laufende Medikation und somatische Vorerkrankungen (Migräne) bilden die psychiatrische & somatische Vorgeschichte.",
-    "Psychische Erkrankungen (Depressionen der Mutter) und Suizide bei Blutsverwandten (Onkel) werden in der Familienanamnese erfasst.",
-    "Wohnsituation, Arbeitspensum, Scheidung und soziales Netz kennzeichnen die Biographie & aktuelle soziale Situation.",
-    "Die direkte Querschnittsbewertung von Wachheit, Orientierung, Denkablauf und Affekt im Gespräch ist der psychopathologische Befund."
-  ],
-  "lz1-q38": [
-    "Das gezielte Erfassen von Mimik, Blickkontakt, Sprechtempo und Haltung nutzt die betroffene Person direkt über die klinische Verhaltensbeobachtung.",
-    "Informationen durch die Ehefrau mit Einwilligung des Patienten stammen aus der Quelle nahe Bezugspersonen (Fremdanamnese).",
-    "Laborwerte und Medikationslisten des Hausarztes repräsentieren Informationen von anderen Fachpersonen.",
-    "Ein Leitfaden mit festen Einstiegsfragen, aber flexibel formulierten klinischen Nachfragen definiert ein semistandardisiertes Interview.",
-    "Ein quantitativer 21-Item-Fragebogen mit festen Antwortskalen zur Schweregradmessung gehört zu den standardisierten Verfahren.",
-    "Ein offenes Gespräch ohne vorstrukturierten Fragenkatalog, das den spontanen Schilderungen folgt, entspricht der freien Exploration."
-  ],
-  "lz1-q44": [
-    "Dialogische Stimmen oder Trauma-Intrusionen weisen eng auf bestimmte Störungsbilder hin und gelten daher als spezifische/obligate Symptome.",
-    "Schlafstörungen, Rückzug und Grübeln treten bei vielen psychischen Erkrankungen auf und sind unspezifische/fakultative Symptome.",
-    "Ein regelhaft gemeinsam vorkommendes Bündel mehrerer Symptome (Stimmung, Antrieb, Schlaf) bildet ein Syndrom.",
-    "Erst wenn zusätzlich Zeitkriterien, Schweregrad und Ausschlusskriterien klassifikatorisch geprüft sind (z. B. F32.1), liegt eine Diagnose vor.",
-    "Das gleichzeitige Bestehen zweier voneinander abgrenzbarer Diagnosen (Panikstörung + Depression) bezeichnet Komorbidität."
-  ],
-  "lz1-q45": [
-    "Die Kernsymptome der Schizophrenie (Wahn, Halluzinationen, Ich-Störungen, formale Denkstörungen) sind im AMDP-System detailliert abgebildet (geeignet).",
-    "Affektive Störungen (F30–F33) lassen sich über Affekt-, Antriebs-, circadiane und somatische AMDP-Merkmale präzise erfassen (geeignet).",
-    "Zwangsgedanken, Zwangsimpulse und Zwangshandlungen sind im AMDP-Bereich 5 explizit und differenziert erfasst (geeignet).",
-    "Für Angst- und organische Störungen deckt das AMDP-System nur Teilaspekte ab und benötigt ergänzende Diagnostik (bedingt geeignet).",
-    "Persönlichkeitsstörungen (Langzeitmuster) und Substanzstörungen (Konsum-/Entzugskriterien) sind im Querschnittsbefund des AMDP kaum abbildbar (ungeeignet)."
-  ],
-  "lz1-q50": [
-    "Das subjektive Erleben, gegen einen zähen Widerstand zu denken (Denkhemmung), betrifft den Denkablauf und gehört zu den formalen Denkstörungen.",
-    "Eine unkorrigierbare Fehlüberzeugung (geheime Botschaften über Heizungsrohre) entspricht inhaltlichen Denkstörungen bzw. Wahn.",
-    "Kommentierende Stimmen im leeren Zimmer sind Wahrnehmungen ohne äusseren Reiz und damit akustische Sinnestäuschungen.",
-    "Das Erleben von Gedanken als von aussen in den Kopf eingesetzt (Gedankeneingebung) verletzt die Ich-Umwelt-Grenze (Ich-Störungen).",
-    "Fehlende mimische Schwingung und Gefühl der Gefühllosigkeit betreffen das emotionale Erleben und den Ausdruck (Affektstörungen).",
-    "Fadenverlust, Ablenkbarkeit und fehlender Abruf dreier Begriffe nach fünf Minuten kennzeichnen Aufmerksamkeits- und Gedächtnisstörungen.",
-    "Aufdringliche Kontaminationsängste mit Waschritualen gehören exakt in den AMDP-Bereich Befürchtungen und Zwänge."
-  ],
-  "lz1-q51": [
-    "Fehlende Kenntnis von Jahr (zeitlich) und aktuellem Spital (örtlich) kennzeichnet unmittelbar Orientierungsstörungen.",
-    "Wiederkehrendes, als unsinnig erlebtes Kontrollieren gegen den eigenen Willen ist eine Zwangshandlung (Befürchtungen und Zwänge).",
-    "Das Gefühl, jede noch so kleine Handlung koste enorme innere Überwindung, entspricht Antriebshemmung (Antriebs- und psychomotorische Störungen).",
-    "Suizidalität und Mangel an Krankheitseinsicht sind im AMDP-System im Sammelbereich 12 (Andere Störungen) verortet.",
-    "Ein ausgeprägtes Morgentief mit Besserung am Abend ist ein klassisches Beispiel für circadiane Besonderheiten (Bereich 11).",
-    "Benommenheit mit verzögerter Reaktion erst auf lautes Ansprechen beschreibt eine quantitative Bewusstseinsstörung (Bereich 1)."
-  ],
-  "lz2-q02": [
-    "Eine erstmalige depressive Phase über mindestens zwei Wochen (hier vier Wochen) mit Haupt- und Zusatzsymptomen wird als F32 Depressive Episode codiert.",
-    "Eine über mindestens zwei Jahre anhaltende, meist leichtere chronische Verstimmung unterhalb voller Episodenkriterien entspricht F34.1 Dysthymia.",
-    "Jahrelange subsyndromale Stimmungsschwankungen zwischen leichter Niedergeschlagenheit und leicht gehobener Energie definieren F34.0 Zyklothymia.",
-    "Wiederholte depressive Episoden über Jahre ohne jemals aufgetretene Manie oder Hypomanie begründen F33 Rezidivierende depressive Störung.",
-    "Der Wechsel zwischen einer früheren depressiven Episode und einer aktuellen Manie erfüllt die Kriterien von F31 Bipolare affektive Störung.",
-    "Eine erstmalige, seit zwei Wochen bestehende Manie ohne dokumentierte frühere affektive Episoden wird als F30 Manische Episode verschlüsselt."
-  ],
-  "lz2-q13": [
-    "Die Rückbildung depressiver Symptome nach Therapie einer Schilddrüsenunterfunktion beweist eine primär körperliche Ursache (organisch bedingte affektive Störung).",
-    "Eine anamnestisch gesicherte frühere manische Episode verändert die Einordnung der aktuellen Depression zwingend zur bipolaren affektiven Störung.",
-    "Wenn rasche körperliche und geistige Erschöpfbarkeit schon nach kleinster Anstrengung mit Muskelschmerzen dominiert, ist an Neurasthenie zu denken.",
-    "Wellenförmige Trauer nach dem Tod der Mutter bei erhaltener Selbstachtung entspricht einer normativen Trauerreaktion und keiner depressiven Episode.",
-    "Das gleichzeitige Vollbild depressiver und schizophrenietypischer Symptome (kommentierende Stimmen, Verfolgungswahn) spricht für eine schizoaffektive Störung.",
-    "Ein seit dem frühen Erwachsenenalter durchgängig rigider Perfektionismus ohne abgrenzbare Stimmungseinbrüche weist auf eine anankastische PS hin."
-  ],
-  "lz2-q17": [
-    "Für eine Hypomanie reicht nach ICD-10 eine Mindestdauer von vier aufeinanderfolgenden Tagen leicht gehobener oder gereizter Stimmung.",
-    "Eine Manie erfordert mindestens eine Woche Dauer — oder kürzer, wenn eine stationäre Behandlung notwendig wird.",
-    "Eine deutliche Beeinträchtigung oder vollständige Unterbrechung der beruflichen und sozialen Funktionsfähigkeit trennt die Manie klar von der Hypomanie.",
-    "Bei der Hypomanie bleibt die Alltagsbewältigung im Wesentlichen erhalten und es besteht keine Hospitalisierungspflicht.",
-    "Psychotische Begleitsymptome (z. B. Grössenwahn, Halluzinationen) können ausschliesslich bei einer Manie, niemals bei einer Hypomanie auftreten.",
-    "Mindestens zwei Jahre anhaltende subklinische Stimmungsschwankungen in beide Richtungen ohne volle Episoden kennzeichnen die Zyklothymia."
-  ],
-  "lz2-q25": [
-    "Monatelange, frei flottierende Alltagssorgen mit motorischer Spannung und vegetativer Übererregbarkeit sind das Kernbild der generalisierten Angststörung (F41.1).",
-    "Wiederholte, unerwartete Angstanfälle «aus heiterem Himmel» ohne klaren äusseren Auslöser kennzeichnen die Panikstörung (F41.0).",
-    "Die Vermeidung von Orten, an denen Flucht schwer oder Hilfe bei plötzlicher Hilflosigkeit kaum erreichbar scheint, definiert die Agoraphobie (F40.0).",
-    "Angst vor Blamage und kritischer Bewertung in überschaubaren sozialen Gruppen (nicht in anonymen Menschenmengen) ist typisch für die soziale Phobie (F40.1).",
-    "Eng umschriebene Furcht vor einzelnen Objekten oder Reizen (Spritzen, Spinnen, Höhe), wegen der selten Therapie gesucht wird, kennzeichnet die spezifische Phobie (F40.2).",
-    "Eine zeitlich begrenzte ängstliche Überforderung innerhalb eines Monats nach einer Lebensveränderung (Kündigung) entspricht der Anpassungsstörung (F43.2)."
-  ],
-  "lz2-q31": [
-    "Wenn Verfolgungsangst direkt aus einer unkorrigierbaren Wahnüberzeugung (Mikrochips) folgt, liegt primär eine psychotische Störung vor.",
-    "Zeitlich eng an akuten Kokainkonsum oder Alkoholentzug gekoppelte Angstsymptome sind als substanzinduzierte Angst abzugrenzen.",
-    "Panikähnliche Herzrasen- und Atemnotattacken infolge einer Schilddrüsenüberfunktion belegen eine organisch bedingte Angststörung.",
-    "Treten Ängste ausschliesslich innerhalb schwerer depressiver Episoden auf, gelten sie nach Hierarchieprinzip als sekundäre Angst einer Depression.",
-    "Eine dem realen Risiko angemessene Furcht vor einem gefährlichen Eingriff ohne anhaltende Vermeidung ist normale, funktionale Angst.",
-    "Plötzliche Lähmungen oder Amnesien ohne neurologischen Befund bei abgespaltener bewusster Angst kennzeichnen eine dissoziative Störung."
-  ],
-  "lz2-q34": [
-    "Ein aufdringlicher innerer Impuls, jemandem zu schaden, verbunden mit Angst vor Ausführung (die jedoch nie geschieht), ist ein Zwangsimpuls.",
-    "Wiederkehrende, gegen inneren Widerstand ausgeführte Wasch- oder Kontrollrituale zur Angstreduktion sind Zwangshandlungen.",
-    "Absolute, unkorrigierbare Gewissheit ohne Realitätsprüfung und Distanzierung trennt den Wahn klar vom ich-dystonen Zwang.",
-    "Ein überdauernder, als stimmig (ich-synton) erlebter Perfektionismus ohne klassische Neutralisierungsrituale kennzeichnet die anankastische PS.",
-    "Anhaltendes, kreisendes Nachdenken über vergangene Fehler in gedrückter Stimmung ohne neutralisierende Rituale ist depressives Grübeln.",
-    "Eine aufdringliche, als unsinnig erlebte Vorstellung (z. B. Keime), gegen die innerer Widerstand besteht, definiert den Zwangsgedanken."
-  ],
-  "lz2-q36": [
-    "Die quälende, übermässige Beschäftigung mit einem objektiv kaum sichtbaren körperlichen Makel kennzeichnet die körperdysmorphe Störung.",
-    "Die anhaltende Überzeugung, einen abstossenden, für andere nicht wahrnehmbaren Körpergeruch auszuströmen, entspricht der olfaktorischen Referenzstörung.",
-    "Die anhaltende Unfähigkeit, Besitztümer unabhängig vom Wert wegzugeben, bis Wohnräume unbenutzbar sind, definiert pathologisches Horten.",
-    "Wiederkehrendes, kaum kontrollierbares Ausreissen eigener Haare mit Haarverlust ist die Kernsymptomatik der Trichotillomanie.",
-    "Wiederkehrendes Aufkratzen und Bearbeiten der eigenen Haut mit sichtbaren Läsionen entspricht der Dermatillomanie (Skin-Picking-Störung).",
-    "Jahrelange multiple, wechselnde Körperbeschwerden ohne ausreichenden Organbefund mit Drängen auf Abklärung kennzeichnen die Somatisierungsstörung (nicht Zwangsspektrum)."
-  ],
-  "lz2-q41": [
-    "Seit mindestens zwei Jahren bestehende multiple, wechselnde Körperbeschwerden aus verschiedenen Organsystemen erfüllen F45.0 Somatisierungsstörung.",
-    "Die hartnäckige Überzeugung, an einer schweren Erkrankung (z. B. Hirntumor) zu leiden, trotz unauffälliger Befunde entspricht F45.2 Hypochondrische Störung.",
-    "Symptome vegetativ innervierter Systeme (Herzklopfen, Schwitzen, Reizdarm) ohne organische Schädigung kennzeichnen F45.3 Somatoforme autonome Funktionsstörung.",
-    "Ein anhaltender, quälender Rückenschmerz ohne hinreichende somatische Erklärung in Verbindung mit emotionalen Konflikten ist F45.4 Anhaltende somatoforme Schmerzstörung.",
-    "Ein plötzlicher Stimm- oder Gehverlust nach seelischer Belastung ohne neurologischen Befund beruht auf unbewusster Abspaltung (F44 Dissoziative Störung).",
-    "Das absichtliche Herbeiführen von Symptomen zur Einnahme der Krankenrolle ohne materiellen äusseren Vorteil definiert F68.1 Artifizielle Störung."
-  ],
-  "lz2-q46": [
-    "Häufige Arztwechsel infolge ausbleibender Beruhigung durch unauffällige Befunde werden klinisch als Doctor-Hopping bezeichnet.",
-    "Das starre Beharren auf einer rein körperlichen Ursache unter Ablehnung psychischer Zusammenhänge beschreibt die Fixierung auf Organogenese.",
-    "Der rasche Umschlag von anfänglicher Idealisierung eines Spezialisten in schroffe Entwertung nach negativem Befund ist das Koryphäen-Killer-Syndrom.",
-    "Wenn belastende Schmerzen ungewollt Schonung, Zuwendung oder berufliche Entlastung sichern, spricht man von der Funktionalität des Dysfunktionalen.",
-    "Die schrittweise Anerkennung realer körperlicher Beschwerden im Zusammenspiel mit Stress und Emotionen kennzeichnet tragfähige Krankheitseinsicht."
-  ],
-  "lz3-q02": [
-    "Der abrupte Einbruch aus dem Nichts ohne Vorwarnung illustriert das Traumamerkmal des plötzlichen, unvorhersehbaren Auftretens.",
-    "Lähmendes Grauen und unmittelbare Todesangst spiegeln die Erlebnisdimension tiefes Entsetzen / Angst wider.",
-    "Das Gefühl völliger Ausgeliefertheit ohne jegliche Einflussmöglichkeit verkörpert den subjektiven Kontrollverlust.",
-    "Der Verlust des Grundvertrauens in eine sichere und gerechte Welt entspricht der Infragestellung des eigenen Wertesystems.",
-    "Ungewollte Entlastung von Arbeitsdruck und vermehrte familiäre Zuwendung durch die Krankschreibung beschreiben einen sekundären Krankheitsgewinn (kein Traumamerkmal)."
-  ],
-  "lz3-q06": [
-    "Kurze erste Aufgewühltheit gefolgt von anhaltend stabilem Funktionsniveau ohne klinisches Syndrom definiert bei Bonanno Resilienz.",
-    "Anfänglich deutliche Belastungssymptome, die sich binnen Monaten schrittweise vollständig zurückbilden, entsprechen der Erholung (Recovery).",
-    "Ein zunächst unauffälliger Verlauf, bei dem Albträume und Vermeidung erst Monate später voll einsetzen, kennzeichnet den verzögerten Verlauf.",
-    "Unmittelbar starke Symptome, die über Jahre hinweg ohne wesentliche Besserung anhalten, beschreiben den chronischen Verlauf.",
-    "Der abrupte Umschlag von tiefer Depression in Manie ist ein bipolarer Phasenwechsel und kein prototypischer Traumaverlauf nach Bonanno."
-  ],
-  "lz3-q08": [
-    "Das durch einen Trigger (Benzingeruch) ausgelöste lebhafte Wiedererleben des Unfalls im Hier und Jetzt ist ein klassischer Flashback (Wiedererleben).",
-    "Tägliche weite Umwege zur Umgehung der Unfallkreuzung und entsprechender Gespräche bilden ausgeprägte Vermeidung ab.",
-    "Innerliche Taubheit («wie hinter einer Glaswand») und fehlendes Nähe- oder Freudeerleben definieren emotionale Stumpfheit (Numbing).",
-    "Extreme Schreckhaftigkeit, dauerndes Scannen der Umgebung und Durchschlafstörungen sind typisch für vegetative Übererregbarkeit (Hyperarousal).",
-    "Das Erleben, fremde Mächte speisten Sätze von aussen in den eigenen Kopf ein, ist eine Ich-Störung (Gedankeneingebung) und kein PTBS-Cluster."
-  ],
-  "lz3-q09": [
-    "Unmittelbarer Beginn innerhalb von Stunden nach Extrembelastung (Hausbrand) und Abklingen binnen 48 Stunden definieren F43.0 Akute Belastungsreaktion.",
-    "Wiedererleben, Vermeidung und Hyperarousal drei Monate nach einem gewaltsamen Überfall erfüllen die Kriterien von F43.1 PTBS.",
-    "Beginn innerhalb eines Monats nach einer belastenden Lebensveränderung (Kündigung/Scheidung) unterhalb der F32-Schwelle entspricht F43.2 Anpassungsstörung.",
-    "Da eine Anpassungsstörung nach Wegfall des Stressors regulär höchstens sechs Monate dauert, ist bei zehn Monaten das Zeitkriterium überschritten.",
-    "Sechs Wochen anhaltende schwere Anhedonie, Antriebslosigkeit, Früherwachen, Suizidalität und Arbeitsunfähigkeit entsprechen F32.2 Schwere depressive Episode."
-  ],
-  "lz3-q18": [
-    "Die Notwendigkeit der doppelten Alkoholmenge für dieselbe beruhigende Wirkung ist das klassische Kriterium der Toleranzentwicklung.",
-    "Ein kaum beherrschbares, körperlich spürbares Sofortverlangen bereits beim Gedanken an das Bier beschreibt Craving.",
-    "Das anhaltende gedankliche Kreisen um die Substanz zur Emotionsregulation nach körperlicher Entgiftung kennzeichnet die psychische Abhängigkeit.",
-    "Der gleichzeitige, chaotische Konsum mehrerer psychotroper Substanzen (Alkohol, Benzodiazepine, Kokain) heisst Polytoxikomanie.",
-    "Zittern, Schwitzen, Übelkeit und Unruhe nach abruptem Trinkstopp stellen das körperliche Entzugssyndrom dar.",
-    "Nachweisliche Folgeschäden (erhöhte Leberwerte) ohne Entzug, Toleranz oder Kontrollverlust erfüllen den schädlichen Gebrauch."
-  ],
-  "lz3-q19": [
-    "Vorübergehendes Lallen, Schwanken und Enthemmung nach einmaligem starkem Trinken entsprechen F10.0 Akute Intoxikation.",
-    "Weiterkonsum trotz nachweislichem Leberschaden ohne Abhängigkeitskriterien (kein Entzug, keine Toleranz, kein Kontrollverlust) ist F10.1 Schädlicher Gebrauch.",
-    "Mindestens drei Abhängigkeitskriterien (Craving, Kontrollverlust, Toleranz, Vernachlässigung) über das letzte Jahr erfüllen F10.2 Abhängigkeitssyndrom.",
-    "Vegetative Entzugszeichen (Tremor, Schwitzen, Blutdruckanstieg) bei klarem Bewusstsein werden als F10.3 Entzugssyndrom codiert.",
-    "Kommen im Entzug Desorientiertheit, Bewusstseinstrübung und optische Halluzinationen hinzu, liegt der Notfall F10.4 Entzugssyndrom mit Delir vor.",
-    "Verfolgungsideen und beschimpfende Stimmen bei klarem Bewusstsein (Alkoholhalluzinose) gehören zu F10.5 Psychotische Störung."
-  ],
-  "lz3-q25": [
-    "Nach Obsan gilt bei Männern ein täglicher Durchschnitt von mehr als 40 g Reinalkohol als chronisch risikoreicher Konsum.",
-    "Bei Frauen liegt die Obsan-Schwelle für chronisch risikoreichen Konsum aufgrund geringerer Alkoholtoleranz bereits bei über 20 g Reinalkohol pro Tag.",
-    "Rund acht Standardgläser (ca. 2 Liter Bier) täglich entsprechen über 80 g Reinalkohol pro Tag — mehr als dem Doppelten des Männer-Grenzwerts.",
-    "Episodisches Rauschtrinken wird bei Männern ab mindestens 5 Standardgläsern pro Gelegenheit (mind. 1×/Monat) definiert.",
-    "Bei Frauen gilt bereits der Konsum von mindestens 4 Standardgläsern bei einer Gelegenheit (mind. 1×/Monat) als Rauschtrinken.",
-    "Zwei kleine Gläser Wein (mindestens 2 Standardgläser) liegen deutlich unter beiden Rauschtrinken-Schwellenwerten."
-  ],
-  "lz3-q30": [
-    "Die Wernicke-Enzephalopathie entsteht durch schweren Vitamin-B1-(Thiamin-)Mangel und betrifft rund 10 % der chronisch Alkoholabhängigen.",
-    "Schwere chronische Alkoholabhängigkeit verkürzt die durchschnittliche Lebenserwartung im Mittel um etwa 15 Jahre.",
-    "Nach alleiniger körperlicher Entgiftung ohne spezifische psychotherapeutische Nachbehandlung liegt die Rückfallquote bei rund 85 %.",
-    "Das Suizidrisiko ist massiv erhöht: etwa 10–15 % der chronisch Alkoholabhängigen sterben im Verlauf durch Suizid.",
-    "Laut Sucht-Survey weisen etwa 5–7 % der erwachsenen Bevölkerung eine manifeste Substanzabhängigkeit auf.",
-    "Durch intensive suchtspezifische Psychotherapie lässt sich die Rückfallquote deutlich auf rund 50 % senken."
-  ],
-  "lz3-q33": [
-    "Deutliches Untergewicht (BMI 15,8) mit strengem Hungern und Sport ohne Essanfälle oder Erbrechen erfüllt F50.00 Anorexia nervosa, restriktiver Typ.",
-    "Bei deutlichem Untergewicht (BMI 16,2) mit zusätzlichen Essanfällen und Erbrechen bleibt das Untergewicht diagnostisch leitend: F50.01 Anorexia nervosa, aktiver Typ.",
-    "Wiederkehrende Essanfälle mit anschliessendem Erbrechen/Fasten bei Normalgewicht (BMI 21,5) kennzeichnen F50.2 Bulimia nervosa.",
-    "Belastende Essanfälle mit Kontrollverlust ohne gegensteuernde Massnahmen entsprechen der neuen ICD-11-Diagnose Binge-Eating-Störung (6B82).",
-    "Ausgeprägte Nahrungsrestriktion mit Untergewicht wegen Texturekel/Verschluckangst ohne Figur- oder Gewichtssorge definiert ARFID (6B83).",
-    "Übergewicht (BMI 34) ohne Essanfälle mit Kontrollverlust und ohne Kompensationsverhalten ist somatisch als Adipositas und nicht als Essstörung einzuordnen."
-  ],
-  "lz4-q02": [
-    "Kränkungsempfindlichkeit, Nachtragen und misstrauisches Umdeuten neutraler Handlungen als feindselig sind Kernmerkmale von F60.0 Paranoide PS.",
-    "Emotionale Kühle, Gleichgültigkeit gegenüber Lob/Kritik und Einzelgängertum ohne Bindungswunsch kennzeichnen F60.1 Schizoide PS.",
-    "Fehlende Empathie, Normmissachtung, geringe Frustrationstoleranz und fehlendes Schuldbewusstsein definieren F60.2 Dissoziale PS.",
-    "Unüberlegtes Handeln und heftige Gefühlsausbrüche ohne Identitätsdiffusion oder Selbstverletzung charakterisieren F60.30 impulsiver Typ.",
-    "Identitätsunsicherheit, innere Leere, Verlassensangst und Selbstverletzungen in instabilen Beziehungen definieren F60.31 Borderline-Typ.",
-    "Rückzug wegen Ablehnungsangst und Minderwertigkeitsgefühlen bei gleichzeitig starkem Wunsch nach Nähe trennt F60.6 Ängstlich-vermeidende PS klar von F60.1."
-  ],
-  "lz4-q03": [
-    "Theatralik, oberflächliche Affektivität, Suggestibilität und starkes Aufmerksamkeitsbedürfnis sind typisch für F60.4 Histrionische PS.",
-    "Rigider Perfektionismus, Regel- und Listenfixierung sowie mangelnde Delegationsfähigkeit kennzeichnen F60.5 Anankastische PS.",
-    "Sorge vor Kritik/Ablehnung und Meidung neuer Kontakte bei fortbestehendem Nähebedürfnis entsprechen F60.6 Ängstlich-vermeidende PS.",
-    "Entscheidungsschwäche ohne fremden Rat, Unterordnung eigener Bedürfnisse und Hilflosigkeit beim Alleinsein definieren F60.7 Abhängige PS.",
-    "Deutliche Merkmale mehrerer Persönlichkeitsstörungen ohne Dominanz eines Einzeltyps werden als F61.0 Kombinierte Persönlichkeitsstörung codiert.",
-    "Da die narzisstische PS in der ICD-10 keine eigene Unterziffer besitzt, wird Grandiosität mit Bewunderungsbedarf unter F60.8 Sonstige spezifische PS verschlüsselt."
-  ],
-  "lz4-q11": [
-    "Psychose ist kein einzelnes Krankheitsbild, sondern der übergeordnete Sammelbegriff für schwere Zustände mit Realitätsverlust verschiedener Ursachen.",
-    "Formale Denkstörungen betreffen den Ablauf und die Struktur des Denkens — also das WIE (Zerfahrenheit, Gedankenabreissen, Neologismen).",
-    "Inhaltliche Denkstörungen (Wahn) betreffen das WAS — nämlich unkorrigierbare, subjektiv gewisse Fehlüberzeugungen.",
-    "Halluzinationen sind Sinneswahrnehmungen mit vollem Realitätscharakter ohne entsprechenden äusseren Reiz.",
-    "Ich-Störungen zeigen sich in einer durchlässigen Ich-Umwelt-Grenze (Gedankenausbreitung, Gedankeneingebung, Fremdbeeinflussung).",
-    "Negativsymptomatik umfasst die Verminderung oder den Verlust normaler Funktionen wie Antrieb, Ausdruck oder Genussfähigkeit."
-  ],
-  "lz4-q12": [
-    "Wortkarge, inhaltsarme Sprache und lange Antwortlatenzen zeigen eine verminderte sprachliche Expressivität (Alogie).",
-    "Starre Mimik, monotone Stimme und fehlende Gestik bilden den reduzierten äusseren Gefühlsausdruck ab — unabhängig vom inneren Erleben (Affektverflachung).",
-    "Der Verlust von Freude und Genuss an früher angenehmen Aktivitäten gehört als Anhedonie zum verminderten inneren Erleben.",
-    "Fehlendes inneres Bedürfnis nach Kontakten mit anhaltendem Rückzug definiert Asozialität (vermindertes Erleben).",
-    "Ein tiefgreifender Mangel an Eigeninitiative, Zielverfolgung und Ausdauer im Alltag beschreibt Avolition (vermindertes Erleben).",
-    "Psychomotorische Erstarrung und Sprachlosigkeit bei wachem Bewusstsein ist ein katatoner Stupor und keine klassische Negativsymptomatik."
-  ],
-  "lz4-q14": [
-    "Dominierender Verfolgungswahn und kommentierende Stimmen bei geringen Affekt-/Antriebsstörungen kennzeichnen die häufigste Form F20.0 Paranoide Schizophrenie.",
-    "Junger Beginn, läppisch-verflachter Affekt, Zerfahrenheit und bizarres Verhalten vor Wahn/Halluzinationen definieren F20.1 Hebephrene Schizophrenie.",
-    "Ausgeprägte psychomotorische Symptome wie Stupor, Negativismus oder wächserne Biegsamkeit stehen bei F20.2 Katatone Schizophrenie im Zentrum.",
-    "Sind die allgemeinen F20-Kriterien erfüllt, ohne dass ein einzelner Subtyp überwiegt, wird F20.3 Undifferenzierte Schizophrenie vergeben.",
-    "Exzentrizität, magisches Denken und soziale Zurückgezogenheit über mindestens zwei Jahre ohne volle Schizophreniekriterien entsprechen F21 Schizotype Störung."
-  ],
-  "lz4-q23": [
-    "Schleichende Kurzzeitgedächtnis- und Wortfindungsstörungen bei noch weitgehend erhaltener Selbstständigkeit kennzeichnen die leichte Alzheimer-Demenz.",
-    "Zeitlich-örtliche Desorientiertheit und Verlust basaler Alltagsfähigkeiten mit regelmässigem Hilfebedarf charakterisieren die mittelgradige Alzheimer-Demenz.",
-    "Ein stufenförmiger Abbau nach wiederholten kleinen Hirninfarkten mit Gefässrisikofaktoren ist typisch für die vaskuläre Demenz.",
-    "Akuter Beginn binnen Stunden bis Tagen mit fluktuierender Aufmerksamkeit und Bewusstseinstrübung unterscheidet das Delir klar von einer Demenz.",
-    "Rasche, stark beklagte Gedächtnisklagen mit «Ich weiss es nicht»-Antworten und guter Besserung nach Depressionsbehandlung sprechen für eine depressive Pseudodemenz."
-  ],
-  "lz4-q30": [
-    "Für eine gesicherte ICD-10-Demenzdiagnose müssen die kognitiven Einbussen nachweislich mehr als 6 Monate anhalten.",
-    "Die Alzheimer-Krankheit ist mit 60–80 % mit Abstand die häufigste Ursache aller Demenzerkrankungen.",
-    "Rein vaskuläre Demenzen machen rund 5–10 % aller Demenzfälle aus (Mischformen sind deutlich häufiger).",
-    "In der Altersgruppe der 80- bis 84-Jährigen liegt die Demenzprävalenz in der Bevölkerung bei etwa 13–16 %.",
-    "Bis zu 10 % aller Demenzsyndrome gehen auf potenziell reversible, behandelbare Ursachen (z. B. Vitaminmangel, Hypothyreose) zurück.",
-    "Ab 90 Jahren steigt die Demenzprävalenz steil an und erreicht in der Bevölkerung rund 40–50 %."
-  ],
-  "lz4-q31": [
-    "Das Mini-DIPS ist das ökonomische, als Open Access verfügbare Kurzinterview für die häufigsten psychischen Störungen im Erwachsenenalter.",
-    "CIDI und seine Weiterentwicklung DIA-X-5 sind vollstrukturierte Interviews, die speziell für grosse epidemiologische Studien konzipiert wurden.",
-    "Das SKID-5-PD dient gezielt der vertieften klinischen Diagnostik von Persönlichkeitsstörungen.",
-    "SIVA 0–6 und Baby-DIPS decken spezifisch die Entwicklungs- und Störungsdiagnostik im Säuglings-, Kleinkind- und Vorschulalter (0–6 Jahre) ab.",
-    "K-SADS und Kinder-DIPS sind etablierte semistrukturierte Interviews für das Schulalter und die Adoleszenz.",
-    "Das AMDP-System ist kein Diagnoseinterview, sondern das deutschsprachige Standardinstrument zur Dokumentation von 100 psychischen und 40 somatischen Befundmerkmalen."
-  ],
-  "lz4-q35": [
-    "Bei depressiven Störungen ersetzt die ICD-11 starre Haupt-/Zusatzsymptomlisten durch drei Cluster und berücksichtigt das Funktionsniveau beim Schweregrad.",
-    "Bei somatischen Belastungsstörungen fällt das Kriterium «medizinisch unerklärt» weg; entscheidend sind übermässige Aufmerksamkeit und Besorgnis.",
-    "Im Kapitel der belastungsassoziierten Störungen wird die akute Schockreaktion entpathologisiert (Kap. 24) und die Anpassungsstörung positiv über Überbeschäftigung & Fehlanpassung definiert.",
-    "Bei der Schizophrenie schafft die ICD-11 die klassischen Subtypen ab und schwächt die Sonderstellung der Schneider-Erstrangsymptome ab (neu ≥ 2 von 7).",
-    "Demenz/neurokognitive Störungen sind in der ICD-11 doppelt verortet: psychopathologisches Syndrom in Kapitel 06 und zugrundeliegende Pathophysiologie in Kapitel 08.",
-    "Zwangsstörungen erhalten in der ICD-11 ein eigenes Kapitel inklusive Körperdysmorphie, pathologischem Horten, Trichotillomanie und Dermatillomanie."
-  ],
-  "lz4-q38": [
-    "Eine Hypomanie (F30.0) erfordert nach ICD-10 mindestens 4 aufeinanderfolgende Tage gehobener oder gereizter Stimmung.",
-    "Eine depressive Episode (F32) verlangt im Regelfall eine Mindestdauer von 2 Wochen.",
-    "Für eine Schizophrenie (F20) müssen die charakteristischen Symptome nach ICD-10 mindestens 1 Monat lang bestehen.",
-    "Eine gesicherte Demenzdiagnose (F00–F03) setzt eine Dauer der kognitiven Einbussen von mindestens 6 Monaten voraus.",
-    "Sowohl Dysthymia (F34.1) als auch Zyklothymia (F34.0) verlangen als anhaltende affektive Störungen mindestens 2 Jahre Verlauf.",
-    "Die akute Belastungsreaktion (F43.0) tritt unmittelbar nach einer Extrembelastung auf und klingt typischerweise binnen Stunden bis wenigen Tagen ab."
   ]
 };
