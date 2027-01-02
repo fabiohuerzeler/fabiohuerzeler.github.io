@@ -721,3 +721,312 @@ window.PS12_LZ_OPTION_REASONS = {
     "Im Mentimeter nicht als gesuchte Falschantwort gewertet (Prüfungshinweis: Laut Folie S. 7 heissen die zwei Hauptformen exakt «lebende Skulpturen» und «Skulpturen mit Figuren/Objekten», nicht «digitale»)."
   ]
 };
+
+window.PS12_LZ_MATCH_REASONS = {
+  "ps12-hr1-q04": [
+    "Gezieltes Erfragen von Wann, Wo, Mit wem und Wann nicht (Ausnahmen) setzt das systemische Kernmerkmal Kontextsensitivität um.",
+    "Vorläufige, jederzeit revidierbare Bedeutungsannahmen statt starrer Etikettierung kennzeichnen Hypothesenbildung statt starrer Diagnosen.",
+    "Die Ablehnung eines Vorschlags als legitime Eigenständigkeit statt mangelnder Compliance zu achten, wahrt Autonomie («Recht auf Widerstand»).",
+    "Das Problemverhalten zunächst als bestmöglichen bisherigen Lösungsversuch anzuerkennen und neu zu deuten, fördert alternative Denkmuster und Würdigung.",
+    "Beide Konfliktseiten gleichermassen wertschätzend zu verstehen, ohne Partei für eine Seite zu ergreifen, entspricht Allparteilichkeit und Neutralität."
+  ],
+  "ps12-hr1-q07": [
+    "Norbert Wiener und die interdisziplinären Macy-Konferenzen (1946–1953) legten den Grundstein für die Kybernetik (Steuerung und Rückkopplung).",
+    "Ludwig von Bertalanffy entwickelte die Allgemeine Systemtheorie zu übergreifenden Gesetzmässigkeiten offener und geschlossener Systeme.",
+    "Gregory Bateson und Paul Watzlawick prägten die pragmatischen Kommunikationstheorien zur Analyse von Interaktionsmustern.",
+    "Ernst von Glasersfeld und Heinz von Foerster begründeten den Radikalen Konstruktivismus als Erkenntnistheorie subjektiver Wirklichkeitskonstruktion.",
+    "Humberto Maturana und Francisco Varela schufen das biologische Konzept der Autopoiese sich selbst erzeugender lebender Systeme.",
+    "Niklas Luhmann übertrug die Systemtheorie auf die Soziologie und beschrieb soziale Systeme als operativ geschlossene Kommunikationssysteme.",
+    "Hermann Haken und Günter Schiepek entwickelten die Synergetik zu Selbstorganisation, Attraktoren und Phasenübergängen."
+  ],
+  "ps12-hr1-q11": [
+    "Die formale Beschreibung von Steuerung, Regelkreisen und Rückkopplung in Maschinen, Organismen und Organisationen ist Kernfrage der Kybernetik.",
+    "Wie aus dem Zusammenspiel vieler Teile spontan Ordnungsparameter und sprunghafte Phasenübergänge entstehen, erklärt die Synergetik.",
+    "Warum Menschen keine objektive Wahrheit abbilden, sondern brauchbare subjektive Wirklichkeiten konstruieren, klärt der Radikale Konstruktivismus.",
+    "Wie Beziehungsbotschaften, Rückmeldungen und wiederkehrende Gesprächsmuster wirken, untersuchen die Kommunikationstheorien.",
+    "Wie lebende Systeme ihre eigenen Bestandteile selbst erzeugen und sich gegen die Umwelt abgrenzen, beantwortet die Theorie der Autopoiese."
+  ],
+  "ps12-hr1-q14": [
+    "Emergenz beschreibt das bottom-up-Entstehen einer neuartigen Qualität oder Struktur aus dem Zusammenspiel vieler Einzelkomponenten.",
+    "Das Versklavungsprinzip wirkt umgekehrt top-down: wenige übergeordnete Muster synchronisieren und steuern das Verhalten der Einzelelemente.",
+    "Selbstorganisation meint die spontane Strukturbildung aus internen Wechselwirkungen ohne zentrale steuernde Instanz.",
+    "Ein Ordnungsparameter (Muster/Attraktor) ist der stabile Gesamtzustand, der das Verhalten der beteiligten Systemelemente bündelt.",
+    "Ein Kontrollparameter ist ein von aussen eingebrachter Einfluss- oder Veränderungsimpuls, der das Systemgleichgewicht bewegen kann.",
+    "Ein Phasenübergang bezeichnet den sprunghaften, qualitativen Wechsel von einem bisherigen Attraktor in ein neues Funktionsmuster."
+  ],
+  "ps12-hr1-q17": [
+    "Verlässlichkeit, Rahmenklärung und Stärkenaktivierung zu Beginn schaffen emotionale Sicherheit und entsprechen dem 1. Generischen Prinzip (Stabilität).",
+    "Das Herausarbeiten der persönlichen Stimmigkeit mit Lebensgeschichte und Werten stiftet Kohärenz (3. Prinzip: Sinnbezug).",
+    "Ressourcenaktivierung und emotionale Intensivierung steigern die Veränderungsenergie (4. Prinzip: Kontrollparameter / Energetisierungen).",
+    "Unerwartete Perspektiven und Konfrontation bringen starre Muster ins Schwanken (5. Prinzip: De-Stabilisierung / Fluktuationsverstärkung).",
+    "Das bewusste Abwarten der emotionalen Aufnahmebereitschaft vor einer zentralen Rückmeldung nutzt den günstigen Zeitpunkt (6. Prinzip: Kairos).",
+    "Das gezielte Aufgreifen und Verstärken eines ersten kleinen neuen Verhaltensansatzes unterstützt den Musterwechsel (7. Prinzip: Symmetriebrechung)."
+  ],
+  "ps12-hr1-q23": [
+    "Das deduktive Prüfen allgemeiner empirischer Zusammenhänge am Einzelfall entspricht einer positivistischen Top-down-Perspektive.",
+    "Das unvoreingenommene Verstehen der einzigartigen subjektiven Bedeutung in der Lebenswelt entspricht einer interpretativistischen Bottom-up-Perspektive.",
+    "Das wertschätzende Anschliessen an Sprache, Werte und Umgangsformen der Familie kennzeichnet die In-Position (Joining & Akkommodation).",
+    "Aktives Strukturieren einer Eskalation und das Einbringen einer fachlichen Übung markieren die Up-Position (intervenierender Experte).",
+    "Das gemeinsame Prüfen, wofür eine Diagnose nützlich und gangbar ist, verbindet Viabilität mit Transparenz (Shared Decision-Making)."
+  ],
+  "ps12-hr1-q28": [
+    "Satir, Minuchin, Haley und das MRI bilden die frühen Familientherapie-Schulen ab ca. 1950 im Zeichen der Kybernetik 1.",
+    "Bowen, Boszormenyi-Nagy und Stierlin (Heidelberger Schule) stehen für die Mehrgenerationenperspektive als Brücke über die 1960er–1980er.",
+    "De Shazer/Kim Berg, Tom Andersen sowie White & Epston repräsentieren die Post-Wende-Ansätze der Kybernetik 2 ab ca. 1980.",
+    "Gunther Schmidt (Hypnosystemik), Haim Omer (Neue Autorität) und Eia Asen (Multifamilientherapie) gehören zu den neueren Entwicklungen nach der emotionalen Wende (ab ~1995).",
+    "Recovery, Trialog, Soteria, Need-Adapted Treatment, Open Dialogue und SYMPA stehen für institutionelle Ansätze der «Systemischen Psychiatrie»."
+  ],
+  "ps12-hr1-q32": [
+    "Virginia Satir begründete die wachstumsorientierte Familientherapie mit Erlebnisorientierung im Hier und Jetzt, Selbstwertstärkung, kongruenter Kommunikation und Skulpturen.",
+    "Murray Bowen prägte die analytische Mehrgenerationenarbeit als «distanzierter Coach» mit Genogrammen und Fokus auf Selbstdifferenzierung unter Stress.",
+    "Ivan Boszormenyi-Nagy schuf die kontextuelle Familientherapie rund um Beziehungsethik, Beziehungskonten und allparteiliche Mehrparteilichkeit.",
+    "Helm Stierlin (Heidelberger Schule) verband Psychoanalyse und Systemik (Kybernetik 2) mit Konzepten wie Delegation und bezogener Individuation."
+  ],
+  "ps12-hr1-q34": [
+    "Gerät ein Kind zwischen widersprüchliche Erwartungen getrennter Eltern, sodass Zuneigung zum einen Schuld gegenüber dem anderen auslöst, besteht ein Loyalitätskonflikt.",
+    "Unbewusstes Scheitern, um nicht erfolgreicher zu sein als die benachteiligte Mutter, verkörpert unsichtbare Loyalitäten (invisible loyalties).",
+    "Werden ungelöste elterliche Spannungen auf eine rebellierende Tochter als angebliche Alleinursache verschoben, entsteht die Sündenbock-Dynamik (Scapegoating).",
+    "Tröstet ein zehnjähriger Junge dauerhaft seine depressive Mutter und übernimmt den Haushalt unter Rückstellung kindlicher Bedürfnisse, liegt Parentifizierung vor.",
+    "Fühlt sich jemand wegen erlittenen Kindheitsunrechts berechtigt, den heutigen Partner rücksichtslos auszunutzen, zeigt sich destruktive Legitimität."
+  ],
+  "ps12-hr2-q01": [
+    "Auch Schweigen und Wegsehen aufs Smartphone übermitteln eine klare Botschaft — darum veranschaulicht die Szene das 1. Axiom (Man kann nicht nicht kommunizieren).",
+    "Dass erst die Beziehung festlegt, ob «Die Ampel ist grün» als Hinweis oder Kritik ankommt, illustriert das 2. Axiom (Inhalts- und Beziehungsaspekt).",
+    "Das wechselseitige «Ich nörgle, weil du dich zurückziehst — ich ziehe mich zurück, weil du nörgelst» zeigt das 3. Axiom (Zirkularität / Interpunktion).",
+    "Die Unterscheidung zwischen gesprochenen Worten (digital) und Tonfall, Mimik sowie Haltung (analog) entspricht dem 4. Axiom.",
+    "Verhandlungen auf Augenhöhe (symmetrisch) gegenüber unterschiedlichen Rollen wie Eltern-Kind (komplementär) beschreiben das 5. Axiom."
+  ],
+  "ps12-hr2-q08": [
+    "Das wertschätzende Anpassen an Tempo, Sprache und Stil der Familie zu Gesprächsbeginn ist Joining (Anschluss und Beziehungsaufbau).",
+    "Das systematische Erfassen von Subsystemen, engen/starren Grenzen und Koalitionen entspricht Minuchins Strukturdiagnostik (Family Mapping).",
+    "Die Familie einen Konflikt direkt im Therapieraum miteinander aushandeln zu lassen statt bloss darüber zu reden, ist Inszenierung (Enactment).",
+    "Das Umstellen von Stühlen und klare Trennen von Paar- und Eltern-Kind-Ebene setzt direkt Grenzsetzung (Boundary Making) um.",
+    "Das bewusste, vorübergehende Parteinehmen für den verstummenden Vater stört ein starres Machtgefälle (Unbalancing)."
+  ],
+  "ps12-hr2-q12": [
+    "Die «Trotzphase» als sinnvolle «Autonomiephase» umzudeuten, ändert den Bedeutungsrahmen ohne die Fakten zu bestreiten — klassisches Reframing (MRI).",
+    "Ein Kind, das als «Störenfried» unbewusst die Spannungen des ganzen Familiensystems sichtbar macht, fungiert nach Minuchin als Symptomträger.",
+    "Ein am Sitzungsende vom Team hinter dem Spiegel verordnetes Familienritual zur Irritation des Familienspiels ist eine Mailänder Schlussintervention / Gegenparadoxon.",
+    "Der Wechsel weg von «mehr vom selben» Kontrollverhalten hin zu einer qualitativ neuen Interaktionsweise definiert im MRI eine Lösung 2. Ordnung."
+  ],
+  "ps12-hr2-q14": [
+    "Der Fokus auf bereits gelungene Ausnahmen («Wann handlungsfähiger?») statt detaillierter Problemanalyse kennzeichnet die Lösungsorientierte Kurzzeittherapie (de Shazer & Kim Berg).",
+    "Die Verbindung von Systemik und Milton Ericksons Hypnotherapie bei ausdrücklicher Würdigung von Problemgesprächen ist typisch für Gunther Schmidts Hypnosystemik.",
+    "Die sprachliche Ablösung «der Schwere» von der Person und das Entwickeln alternativer Stärkegeschichten prägen die Narrative Therapie (White & Epston).",
+    "Der offene, wertschätzende Perspektivenaustausch beobachtender Kolleg:innen vor der Familie mit anschliessender Rückmeldung ist Tom Andersens Reflecting Team."
+  ],
+  "ps12-hr2-q17": [
+    "Das hypothetische Szenario einer über Nacht geschehenen Lösung und ihrer konkreten Alltagsspuren am nächsten Morgen ist de Shazers Wunderfrage.",
+    "Das gezielte Erfragen von Situationen, in denen das Problem ausblieb oder schwächer war, entspricht der Suche nach Ausnahmen.",
+    "Das Einordnen der Beziehungsqualität auf einer numerischen Skala von 1 bis 10 ist eine klassische Skalierungsfrage.",
+    "«Die Angst» als eigenständiges Gegenüber anzusprechen, dem man die Stirn bieten kann, löst das Problem von der Identität (Externalisierung)."
+  ],
+  "ps12-hr2-q19": [
+    "Trialog steht exakt für den gleichberechtigten Erfahrungsaustausch auf Augenhöhe zwischen Betroffenen, Angehörigen und Fachpersonen.",
+    "Bedürfnisangepasste Behandlung und Open Dialogue begleiten schwere Krisen flexibel, langfristig und unter aktivem Einbezug des sozialen Netzwerks.",
+    "Das Recovery-Modell rückt Selbstbestimmung, Hoffnung, Ressourcen und Lebensqualität ins Zentrum statt rein medizinischer Symptomfreiheit.",
+    "SYMPA (Schweitzer et al., 2005) übersetzt Systemik in psychiatrische Akutkliniken mit partizipativer Zielplanung, Medikationsverhandlung und Patient:in als Teamsupervisor."
+  ],
+  "ps12-hr2-q25": [
+    "Der gezielte Blick auf Stärken, Ausnahmen und konkrete Zukunftsentwürfe statt Defizite beschreibt die Lösungs- und Ressourcenorientierung.",
+    "Das Verstehen von Symptomen in ihrem Umfeld, in Interaktionsschleifen und Rahmenbedingungen definiert Muster- und Kontextorientierung.",
+    "Das strikte Ausrichten der Arbeit am konkreten Anliegen und Mandat der Klient:innen entspricht der Auftrags- und Kundenorientierung.",
+    "Eine transparente Zusammenarbeit auf Augenhöhe als gemeinsamer Aushandlungsprozess verkörpert die Kooperations- und Beziehungsorientierung."
+  ],
+  "ps12-hr2-q28": [
+    "Umfassende Aufklärung über Nutzen, Risiken und Alternativen sowie druckfreier Informed Consent verwirklichen den Respekt vor Autonomie.",
+    "Die aktive Auswahl wirksamer Massnahmen zur Linderung von Leid und Förderung der Lebensqualität folgt dem Fürsorgeprinzip (Beneficence).",
+    "Das bewusste Weglassen einer konfrontativen Übung zum Schutz vor Gefährdung oder Retraumatisierung wahrt das Prinzip Nichtschaden (Non-Maleficence).",
+    "Faire Platzvergabe und unvoreingenommene Behandlung unabhängig von Herkunft, Status oder Diagnose erfüllen das Gerechtigkeitsprinzip."
+  ],
+  "ps12-hr3-q01": [
+    "Lockere Fragen zur Anreise und neugieriges Aufgreifen des mitgebrachten Skateboards nutzen alltagsnahe Einstiegsfragen & Bezugnahme auf Mitgebrachtes.",
+    "Behutsames Angleichen von Sprechtempo, Wortwahl und Haltung an den Familienstil bezeichnet man als Pacing.",
+    "Wertschätzendes Anknüpfen an Zusammenhalt und Verlässlichkeit im ethisch vertretbaren Rahmen stellt Anschluss an Werte und Überzeugungen her.",
+    "Zunächst die dominierende Mutter sprechen zu lassen, zeigt anfängliches Respektieren offensichtlicher Hierarchien und Bündnisse.",
+    "Der flexible Wechsel zwischen validierend-fragendem Verstehen und aktiv strukturierender Führung verkörpert das Pendeln zwischen In-Position und Up-Position."
+  ],
+  "ps12-hr3-q02": [
+    "Beziehungsaufbau, Rahmenorientierung, Transparenz über Vorabinformationen und Angstabbau prägen die 1. Einleitungsphase.",
+    "Das systematische Erfassen von Anlass, Problemkontext, bisherigen Lösungsversuchen, Ressourcen und Zielen bildet die 2. Explorationsphase.",
+    "Wertschätzende Zusammenfassung, positive Konnotation und Einholen von Feedback zum Modellvorschlag («Pitching») geschehen in der 3. Konklusionsphase.",
+    "Gesprächsfeedback, Klärung offener Punkte, verbindliche Vereinbarung des weiteren Vorgehens und Verabschiedung schliessen das Erstgespräch in der 4. Abschlussphase ab."
+  ],
+  "ps12-hr3-q07": [
+    "Der akute Streit gestern Abend und die Empfehlung der Kinderärztin als aktueller Auslöser für die Anmeldung sind der 1. Anlass.",
+    "Der eigentliche Veränderungswunsch («vertrauensvollere, ruhigere Beziehung zum Sohn») formuliert das 2. Anliegen.",
+    "Die konkrete Rollenerwartung an die Therapeutin (Gespräche moderieren, Impulse geben) definiert den 3. Auftrag.",
+    "Die verbindliche Festlegung von sechs Sitzungen à 60 Minuten, Rhythmus und Beteiligten bildet die 4. Abmachung (Kontrakt)."
+  ],
+  "ps12-hr3-q09": [
+    "Die Übersetzung von «Er ist aggressiv» zu «Er zeigt aggressives Verhalten, wenn …» verflüssigt starre Zuschreibungen zu beobachtbaren Mustern.",
+    "Das Erfragen von Situationen, Orten, Personen und Ausnahmen verortet das Problem konsequent im Kontext.",
+    "Die Suche nach guten Gründen oder einer Schutzfunktion innerhalb der Familie eröffnet ein wertschätzendes Reframing der Funktion.",
+    "Das Aufdecken, wie Reaktionen anderer das Problem ungewollt stabilisieren, macht die Zirkularität sichtbar.",
+    "Zu klären, wer am stärksten leidet und tatsächlich etwas ändern will, bestimmt die eigentlichen Problembesitzer."
+  ],
+  "ps12-hr3-q13": [
+    "Fragen nach Mustern, Werten, Geheimnissen und Krisen über Generationen hinweg betreffen die 1. Historische Dimension (Mehrgenerationenperspektive).",
+    "Hierarchien, Subsystemgrenzen, Allianzen und Koalitionen bilden den Fokus der 2. Strukturellen Dimension (Salvador Minuchin).",
+    "Aktuelle Kommunikationsabläufe und zirkuläre Problem-Aufrechterhaltung gehören zur 3. Prozessbezogenen Dimension (Kommunikationstheorie).",
+    "Übergänge im individuellen und familiären Lebenszyklus stehen im Zentrum der 4. Entwicklungspsychologischen Dimension (z. B. Combrinck-Graham)."
+  ],
+  "ps12-hr3-q20": [
+    "Objektive Daten wie Geschlecht, Alter, Wohnort, Beruf, rechtliche Bindungen und Krankheiten sind «harte» Informationen im Genogramm.",
+    "Subjektive Beziehungsqualitäten wie Nähe, Konflikte, Abbrüche und Familienatmosphäre gelten als «weiche» Informationen.",
+    "Monica McGoldrick nutzt das Genogramm pragmatisch für einen schnellen Überblick über Familienstrukturen und zur Hypothesenbildung.",
+    "Bruno Hildenbrand steht für die vertiefte biografische Auswertung des Genogramms als qualitative Sequenzanalyse."
+  ],
+  "ps12-hr3-q24": [
+    "Die ausdrückliche Anerkennung bereits aufgebrachter Kraft und Kreativität stärkt den 1. Strang: Würdigung bisheriger Problemlösungsversuche.",
+    "Das strukturierte Erheben übersehener Stärken, Hobbys und Netzwerke (z. B. nach Schiepek) erschliesst den 2. Strang: unentdeckte Fähigkeiten und Potenziale.",
+    "«Sturheit» als selbstbehauptende Schutzqualität neu zu sehen, nutzt den 3. Strang: Ressourcenseite des Problemverhaltens (positives Umdeuten / Reframing)."
+  ],
+  "ps12-hr3-q29": [
+    "Über die hypothetische Sicht des Mannes «um die Ecke» nach gemeinsamen Genussmomenten zu fragen, ist klassisches 1. Zirkuläres Fragen.",
+    "Rangfolgen («am optimistischsten vs. skeptischsten») und Prozentanteile machen 2. Unterschiede deutlich.",
+    "Fragen nach Termininitiative, Zeitpunkt und Adressaten des Problems erkunden 3. Wirklichkeitskonstruktionen (Auftrags- und Problemkontext).",
+    "Hypothetische Verschlimmerungs- und Bewahrungsfragen («Problem verewigen», «auf keinen Fall verändern») gehören zu 4. Möglichkeitskonstruktionen & hypothetischem Fragen."
+  ],
+  "ps12-hr3-q31": [
+    "Die Einschätzung der Belastung auf einer Zahlenskala von 1 bis 10 ist eine klassische Skalierungsfrage.",
+    "Das Ordnen aller Familienmitglieder nach Reihenfolge («wer würde als Erstes, Zweites, Zuletzt kündigen?») ist eine Rangreihenfrage.",
+    "Das Aufteilen von Ambivalenz in Prozentanteile («wie viel Prozent trennen vs. bleiben?») entspricht einer Prozentfrage.",
+    "Die direkte Frage, ob jemand der Einschätzung des Partners zustimmt oder widerspricht, ist eine Übereinstimmungsfrage."
+  ],
+  "ps12-hr4-q04": [
+    "Wenn die gesamte Familie anwesend ist und Nähe sowie Haltungen unmittelbar leiblich erfahren soll, bietet sich die lebende Skulptur in persona an.",
+    "Für eine Einzelperson in einer Selbsterfahrungs- oder Supervisionsgruppe eignet sich die lebende Skulptur mit Stellvertreter:innen (Familienrekonstruktion).",
+    "Im Einzelsetting lassen sich innere Repräsentationen von Familie oder Arbeitsteam rasch und niedrigschwellig als Skulptur mit Figuren oder Objekten stellen.",
+    "Bei Kindern ermöglicht Malen/Zeichnen (z. B. «Familie in Tieren») einen spielerischen projektiven Ausdruck von Beziehungsqualitäten."
+  ],
+  "ps12-hr4-q06": [
+    "Der räumliche Abstand zwischen zwei Personen bildet in der lebenden Familienskulptur unmittelbar emotionale Nähe und Distanz ab.",
+    "Höhenunterschiede (auf einem Stuhl stehen vs. knien oder am Boden sitzen) symbolisieren hierarchische Strukturierung und Macht.",
+    "Blickrichtung, Armhaltung, Hände und Mimik drücken fein differenzierte Beziehungsqualitäten wie Zuneigung, Schutz oder Ärger aus.",
+    "Wenn die Bildhauer:in sich zuletzt selbst einfügt und alle still verharren, wird der aktuelle IST-Zustand vervollständigt und leiblich erlebbar."
+  ],
+  "ps12-hr4-q07": [
+    "Baut ein Familienmitglied die Skulptur aus seiner eigenen subjektiven Innensicht, spricht man von der Inside-Out-Perspektive.",
+    "Stellt die Therapeutin ihre eigene hypothetische Aussenwahrnehmung der Dynamik zur Diskussion, liegt eine Outside-In-Perspektive vor.",
+    "Suchen sich alle anwesenden Familienmitglieder gleichzeitig ihren eigenen Platz im Raum, entsteht eine Simultan-Skulptur.",
+    "Ein leerer Stuhl oder schwerer Tisch macht auch nicht anwesende Personen, Ereignisse, Krankheiten oder Symptome im Bild symbolisch sichtbar."
+  ],
+  "ps12-hr4-q12": [
+    "Dicht beieinander stehende Figuren versus eine Figur am Brettrand zeigen räumlich Beziehungsnähe oder Intensität.",
+    "Direktes Anblicken gegenüber seitlichem Wegdrehen verweist über die Blickrichtung auf die emotionale Qualität der Beziehung.",
+    "Grössere oder auf Sockeln erhöhte Figuren symbolisieren visuell Macht und Einfluss im System.",
+    "Die Wahl bestimmter Figuren oder Tiere (Löwe, Eule, Schildkröte) bringt zugeschriebene Persönlichkeitseigenschaften und Beziehungsqualitäten zum Ausdruck."
+  ],
+  "ps12-hr4-q17": [
+    "Das Konzept des «Inneren Teams» mit inneren Teammitgliedern und Oberhaupt stammt von Friedemann Schulz von Thun.",
+    "Das «Innere Parlament» ist die charakteristische Metapher der Hypnosystemischen Therapie nach Gunther Schmidt.",
+    "Die «Innere Familie» (Internal Family Systems / IFS) mit Exiles, Managers, Firefighters und Self wurde von Richard Schwartz entwickelt.",
+    "Das «Innere Kind» entstammt ursprünglich dem Ich-Zustandsmodell der Transaktionsanalyse.",
+    "Die Ego-State-Therapy mit abgrenzbaren Ich-Zuständen («Ego-States») wurde von John und Helen Watkins begründet."
+  ],
+  "ps12-hr4-q20": [
+    "Zunächst wird in Schritt 1 das Konzept eines «multiplen Selbst» eingeführt, um verschiedene innere Stimmen zu normalisieren.",
+    "In Schritt 2 unterstützt die Therapeutin die behutsame Kontaktaufnahme gerade zu bislang abgelehnten, verletzlichen oder bedürftigen Anteilen.",
+    "Schritt 3 konstruiert eine besonnene übergeordnete Führungsinstanz («Vorsitzende» / «Teamleitende» / Self-Leadership).",
+    "Schritt 4 bringt die Anteile miteinander und mit der inneren Leitung in Dialog, Versöhnung und Kooperation («innere Familientherapie»)."
+  ],
+  "ps12-hr4-q27": [
+    "Genogramm, Figurenskulpturen und Arbeit mit inneren Anteilen prägen die systemische Einzeltherapie (gestützt durch Konstruktivismus, Synergetik und Bindungstheorie).",
+    "Neutralität gegenüber Beziehungsform und Ausgang (Bleiben/Trennen) sowie zirkuläre Konfliktbeschreibung kennzeichnen die systemische Paartherapie.",
+    "Flexibles Arbeiten mit Subsystemen (Kinder, Elternpaar, Dyaden) unter Verbindung von Kyb-1-Methoden und Kyb-2-Haltung bildet die Wurzel der systemischen Familientherapie.",
+    "6–8 Familien oder Paare mit ähnlichen Themen, zwei Therapeut:innen und gegenseitiges Modelllernen im halb-offenen Format definieren Eia Asens Multifamilien-/Paargruppentherapie.",
+    "Trialog, Open Dialogue, Recovery, Therapieversammlungen und zurückhaltende Medikation kennzeichnen die Arbeit mit komplexen Helfersystemen."
+  ],
+  "ps12-rey1-q06": [
+    "Konversation (lat. con + versare) bedeutet wörtlich, sich im wechselseitigen Austausch miteinander hin und her zu bewegen.",
+    "Intervention (lat. inter + venire) meint das Dazwischenkommen in ein laufendes Geschehen als anregender, (ver)störender Impuls.",
+    "Emergenz beschreibt das Entstehen neuer Ganzheitsmerkmale, die sich nicht additiv aus den Einzelteilen herleiten lassen.",
+    "Choreografie (Varga von Kibéd) bezeichnet Regularitäten, nach denen sich Kontexte und Kontextualisierungen in Beziehungen wandeln.",
+    "Sýstema ist die griechische Wurzel für ein zusammengestelltes, innerlich verbundenes Gebilde."
+  ],
+  "ps12-rey1-q11": [
+    "Gregory Bateson fasste Kybernetik als Zweig der Mathematik, der sich mit Kontrolle, Rekursivität und Information beschäftigt.",
+    "Stafford Beer («Hexenmeister des Managements») definierte Kybernetik als Wissenschaft von der effektiven Organisation.",
+    "Gordon Pask («Kybernetiker der Kybernetiker») beschrieb sie pointiert als Wissenschaft von vertretbaren Metaphern.",
+    "Margaret Mead würdigte die Kybernetik als interdisziplinäre Denk- und Sprachform, die Forschende verschiedener Fächer verbindet."
+  ],
+  "ps12-rey1-q16": [
+    "Entropie misst den Grad der Unordnung und des Zerfalls in einem komplexen System bis hin zur Zufallsverteilung.",
+    "Negentropie wirkt dem entgegen: sie bezeichnet Unterschiedsbildung sowie Aufbau, Erhalt und Stärkung von Ordnung und Struktur.",
+    "Dissipative Strukturen erhalten ihre interne Ordnung aktiv aufrecht, indem sie kontinuierlich Energie aus der Umwelt aufnehmen.",
+    "Information bedeutet als «formation within» die Reduktion von Unordnung (Entropie) durch eine bedeutsame Unterscheidung.",
+    "Autopoiese bezeichnet die Fähigkeit lebender Systeme, ihre eigenen Bestandteile immer wieder selbst aus sich heraus hervorzubringen."
+  ],
+  "ps12-rey1-q17": [
+    "Das Ziehen von Grenzen und Bilden stabiler interner Muster reduziert unüberschaubare Möglichkeiten auf handhabbare Ordnung (Komplexitätsreduktion).",
+    "Während Autopoiese das Erschaffen der Systemelemente meint, beschreibt Selbstorganisation das Ordnen dieser Elemente (Autopoiese vs. Selbstorganisation).",
+    "Wenn aus der Wechselwirkung von Teilen ein Ganzes mit neuartigen, nicht-additiven Merkmalen hervorgeht, spricht man von Emergenz.",
+    "Soziale Systeme bilden und erhalten ihre innere Struktur nach Luhmann ausschliesslich im Medium der Kommunikation."
+  ],
+  "ps12-rey1-q21": [
+    "Dem mechanistischen Glauben an eine einzige objektive Wahrheit setzt das systemische Weltbild Wirklichkeitskonstruktionen, viele «Wahrheiten» und Thesen entgegen.",
+    "Statt starrer Richtig-falsch- oder Schuld-Kategorien prüft systemisches Denken Kontextabhängigkeit, Nützlichkeit und Anschlussfähigkeit.",
+    "An die Stelle linearer Kausalketten treten vielfältige Wechselwirkungen und zirkuläre Feedbackschleifen.",
+    "Statt linearem Fortschritt durch blosses Ändern versteht Systemik Entwicklung als Balance von Ändern und Bewahren.",
+    "Statt rein harter Fakten und rationaler Beziehungen integriert die systemische Perspektive harte und weiche Faktoren."
+  ],
+  "ps12-rey1-q22": [
+    "Das gemeinsame Produkt oder der Service, um dessentwillen die Organisation existiert, bildet ihren Wesenskern.",
+    "Die fortlaufende kommunikative Verständigung über gemeinsame Werte und Normen prägt Kultur und Subkulturen.",
+    "Strukturen geben dem Prozess des Organisierens Halt, indem sie Funktionen, Zuständigkeiten und Prozesse definieren.",
+    "Markt, Wettbewerber und Bildungslandschaft bilden relevante Umwelten, mit denen die Organisation im ständigen Austausch steht."
+  ],
+  "ps12-rey2-q06": [
+    "Hannah Arendt betonte, dass niemand Macht allein besitzt — sie entsteht erst im gemeinsamen Handeln und zerfällt bei Zerstreuung.",
+    "Fritz B. Simon beschreibt Kommunikation nicht als Einzelleistung eines Subjekts, sondern als emergentes Selbstorganisationsphänomen.",
+    "Carlo Rovelli veranschaulicht aktive Wahrnehmung damit, dass das Gehirn Erwartungs-Vorausschauen sendet und primär Abweichungen zurückgemeldet werden.",
+    "Heinz von Foerster formulierte das hermeneutische Prinzip, dass erst der Hörer — nicht der Sprecher — die Bedeutung einer Aussage bestimmt.",
+    "Shannon & Weaver (1949) entwickelten das rein technische Sender-Empfänger-Modell der Signalübertragung."
+  ],
+  "ps12-rey2-q11": [
+    "Nach Spencer-Brown hebt die erste Unterscheidung überhaupt erst einen markierten Bereich aus dem unmarkierten Hintergrund hervor.",
+    "Die zweite Unterscheidung benennt diesen hervorgehobenen Bereich sprachlich (z. B. «System» vs. «Umwelt») und öffnet den Raum der Sprache.",
+    "Re-Entry bedeutet, dass die System-Umwelt-Grenze wieder in das System selbst eingeführt wird und so Selbstreflexion ermöglicht.",
+    "Information nach Bateson ist eine Selektion («Unterschied, der einen Unterschied macht»), bei der zugleich deutlich wird, was auf der Aussenseite ausgeschlossen bleibt."
+  ],
+  "ps12-rey2-q16": [
+    "Biologische Systeme operieren nach Luhmann autopoietisch auf Basis biochemischer Lebensprozesse.",
+    "Psychische Systeme reproduzieren sich operativ über Bewusstseinsprozesse — also Gefühle, Gedanken und Wahrnehmungen.",
+    "Soziale Systeme bestehen nicht aus Menschen, sondern aus fortlaufenden Anschlüssen von Kommunikation an Kommunikation.",
+    "Die Sozialdimension der Kommunikation beobachtet Übereinstimmung (Konsens) und Unterschied (Dissens) zwischen verschiedenen Perspektiven.",
+    "Die Zeitdimension richtet den Blick auf Vorher/Nachher, zeitliche Rhythmen und das richtige Timing von Interventionen."
+  ],
+  "ps12-rey2-q17": [
+    "Die Frage, welche Phänomene überhaupt erkannt und in die Wahrnehmung einbezogen werden, gehört auf die Ebene der Beschreibung.",
+    "Das Konstruieren von Hypothesen und Ursache-Wirkungs-Zusammenhängen zum Entstehen oder Fortbestehen bildet die Ebene der Erklärung.",
+    "Die Einordnung als gut/schlecht bzw. als bewahrenswert oder beseitigungsbedürftig entspricht der Ebene der Bewertung.",
+    "Auf der 7-stufigen Inferenzleiter sind von aussen nur die allerunterste Stufe (Wahrnehmung) und die alleroberste Stufe (Handlung) direkt sichtbar."
+  ],
+  "ps12-rey2-q22": [
+    "Variation nach Carl Weick erzeugt angesichts von Umweltirritationen eine Vielfalt unterschiedlicher Reaktionsmöglichkeiten.",
+    "Selektion erprobt diese verschiedenen Reaktionsmöglichkeiten im Modus von Versuch und Irrtum auf ihre Brauchbarkeit.",
+    "Retention verfestigt und stabilisiert jene Reaktionsmuster, die sich durch Wiederholung bewährt haben.",
+    "Ambivalenz-Coaching (Gunther Schmidt, Schritt 10) verwandelt Entweder-oder-Blockaden in Sowohl-als-auch-Lösungen und balancierte dritte Wege.",
+    "Die Nutzung von Kontextbedingungen und Auslösereizen (Schmidt, Schritt 12) baut frühere Problemtrigger gezielt zu Starthilfen für Lösungskompetenzen um."
+  ],
+  "ps12-rey3-q05": [
+    "Viabilität nach Ernst von Glasersfeld prüft nicht «objektive Wahrheit», sondern ob eine Wirklichkeitskonstruktion gangbar ist und nicht an Hindernissen scheitert.",
+    "Beobachtung 1. Ordnung richtet sich unmittelbar auf einen Gegenstand («Was ist da?»), ohne die eigene Beobachtungsperspektive mitzureflektieren.",
+    "Beobachtung 2. Ordnung beobachtet das Beobachten selbst und fragt reflexiv, mit welchen Unterscheidungen eine Sichtweise zustande kommt.",
+    "Heinz von Foerster versteht Konstruktivismus als skeptische Haltung, die vermeintliche Realismus-Gewissheiten hinterfragt und Raum für andere Sichtweisen öffnet."
+  ],
+  "ps12-rey3-q10": [
+    "Operationale Schliessung bedeutet, dass Nervenzellen nur Intensität («so-und-soviel an dieser Stelle») kodieren, nicht aber die objektive Qualität der Aussenursache.",
+    "Strukturdeterminiertheit besagt, dass äussere Ereignisse lediglich auslösen, während die Art der Reaktion allein von der inneren Systemstruktur abhängt.",
+    "Perturbationen (Verstörungen) sind äussere Anstösse, die ein autonomes System anregen können, ohne es instruktiv von aussen determinieren zu können.",
+    "Korzybskis Satz «The map is not the territory» warnt davor, die sprachliche Beschreibung (Speisekarte) mit der Wirklichkeit selbst (Speise) zu verwechseln.",
+    "Die Formel «Wahrnehmung = Wahrgebung» bringt auf den Punkt, dass erst die eigene Deutungsweise festlegt, wie ein Ereignis auf uns wirkt."
+  ],
+  "ps12-rey3-q16": [
+    "Martin Buber («Das Problem des Menschen») beschreibt den Menschen aus seiner dialogischen Zwischenmenschlichkeit («dynamische Zweiheit») heraus.",
+    "Fritz B. Simon charakterisiert Familien, Paare und Organisationen als nicht-triviale soziale Systeme, die vergangenheitsabhängig und analytisch unbestimmbar sind.",
+    "Heinz von Foersters Satz «In jedem Augenblick kann ich entscheiden, wer ich bin» fasst das selbstbestimmte systemische Menschenbild ethisch zusammen.",
+    "Königswieser & Hildebrand betonen in ihren Grundannahmen, dass soziale Systeme nicht nur aus Druck und Not lernen, sondern auch proaktiv-kreativ."
+  ]
+};

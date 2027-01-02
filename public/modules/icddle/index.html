@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=48" data-module="icddle"></script>
+  <script src="/modules/psychdle-bridge.js?v=49" data-module="icddle"></script>
   <script src="/modules/zhaw-case-fit.js?v=1"></script>
-  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=14" />
+  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=15" />
   <script src="/modules/kp1-lernziele/catalog.js?v=1"></script>
   <script src="/modules/kp1-lernziele/questions-block1.js?v=5"></script>
   <script src="/modules/kp1-lernziele/questions-block2.js?v=5"></script>
   <script src="/modules/kp1-lernziele/questions-block3.js?v=5"></script>
   <script src="/modules/kp1-lernziele/questions-block4.js?v=5"></script>
   <script src="/modules/kp1-lernziele/questions-original.js?v=1"></script>
-  <script src="/modules/kp1-lernziele/option-reasons.js?v=1"></script>
-  <script src="/modules/kp1-lernziele/engine.js?v=17"></script>
+  <script src="/modules/kp1-lernziele/option-reasons.js?v=2"></script>
+  <script src="/modules/kp1-lernziele/engine.js?v=18"></script>
   <script src="/modules/icddle/lab60-data.js?v=2"></script>
-  <script src="/modules/icddle/exam61-data.js"></script>
+  <script src="/modules/icddle/exam61-data.js?v=2"></script>
   <script src="/modules/icddle/data/icd10-full-f00-f19.js"></script>
   <script src="/modules/icddle/data/icd10-full-f20-f39.js"></script>
   <script src="/modules/icddle/data/icd10-full-f40-f59.js"></script>
@@ -1174,6 +1174,7 @@
     #sec-exam .ex-match-row.er { background: #FEF2F2; border-color: #FCA5A5; }
     #sec-exam .ex-match-left { font-size: 0.83rem; font-weight: 600; color: #0F172A; line-height: 1.45; }
     #sec-exam .ex-match-sol { font-size: 0.75rem; font-weight: 700; color: #065F46; margin-top: 5px; line-height: 1.4; }
+    #sec-exam .ex-match-reason { grid-column: 1 / -1; margin-top: 2px; padding-top: 6px; border-top: 1px solid rgba(15, 23, 42, 0.08); font-size: 0.78rem; color: #334155; line-height: 1.42; }
     @media (max-width: 720px) {
       #sec-exam .ex-match-row { grid-template-columns: 1fr; }
     }
@@ -6111,12 +6112,16 @@
       const filledCount = matchData.rows.filter(r => Boolean(mSel[r.idx])).length;
       const allFilled = filledCount === matchData.rows.length;
 
+      const matchReasonsMap = window.ICD_EXAM_MATCH_REASONS || {};
+      const qMatchReasons = Array.isArray(q.pairReasons) ? q.pairReasons : matchReasonsMap[q.id];
       bodyHtml = `
         <div class="ex-match-list">
           ${matchData.rows.map(r => {
             const val = mSel[r.idx] || "";
             const isRowOk = m.ans && val === r.right;
             const rowCls = m.ans ? (isRowOk ? "ok" : "er") : "";
+            const origPair = q.pairs && q.pairs[r.idx];
+            const rowReason = (origPair && origPair.reason) || (Array.isArray(qMatchReasons) ? qMatchReasons[r.idx] : "") || "";
             return `
               <div class="ex-match-row ${rowCls}">
                 <div class="ex-match-left">${labEsc(r.left)}</div>
@@ -6125,8 +6130,9 @@
                     <option value="">– Bitte zuordnen –</option>
                     ${matchData.choices.map(ch => `<option value="${labEsc(ch)}" ${val === ch ? "selected" : ""}>${labEsc(ch)}</option>`).join("")}
                   </select>
-                  ${m.ans && !isRowOk ? `<div class="ex-match-sol">✓ Richtig: ${labEsc(r.right)}</div>` : ""}
+                  ${m.ans && !isRowOk ? `<div class="ex-match-sol">✓ Richtig: ${labEsc(r.right)}</div>` : m.ans ? `<div class="ex-match-sol">✓ Korrekt zugeordnet</div>` : ""}
                 </div>
+                ${m.ans && rowReason ? `<div class="ex-match-reason"><strong>Erklärung:</strong> ${labEsc(rowReason)}</div>` : ""}
               </div>
             `;
           }).join("")}

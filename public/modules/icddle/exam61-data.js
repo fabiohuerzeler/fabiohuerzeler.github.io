@@ -1399,3 +1399,80 @@ window.ICDDLE_EXAM61 = [
     "f": "Eine Demenz kann reversibel sein.: bis zu 10 %"
   }
 ];
+
+window.ICD_EXAM_MATCH_REASONS = {
+  "Block2_Q8": [
+    "Bei der generalisierten Angststörung (F41.1) ist die Angst nicht auf Situationen begrenzt, sondern anhaltend und frei flottierend.",
+    "Die Panikstörung (F41.0) ist durch wiederkehrende, plötzlich auftretende Angstanfälle ohne klaren äusseren Anlass gekennzeichnet.",
+    "Angst an sich ist ein universelles Gefühl — klinisch entscheidend ist die Abgrenzung zwischen normaler (funktionaler) und pathologischer Angst.",
+    "Die soziale Phobie (F40.1) betrifft Furcht vor Bewertung in überschaubaren sozialen Gruppen, nicht in anonymen Menschenmengen.",
+    "Wegen spezifischer Phobien (F40.2, z. B. Spinnen, Spritzen) suchen Betroffene im Vergleich zu anderen Angststörungen relativ selten Behandlung auf.",
+    "Die Agoraphobie (F40.0) ist situationsgebunden an Orte, aus denen Flucht schwer oder Hilfe kaum erreichbar erscheint."
+  ],
+  "Block2_Q13": [
+    "Zwangshandlungen sind gegen oder ohne den Willen ausgeführte Rituale, deren Unterlassung massive innere Anspannung und Angst auslöst.",
+    "Zwangsgedanken sind sich wiederholt aufdrängende, von der betroffenen Person selbst als unsinnig erkannte Denkinhalte.",
+    "Zwangsimpulse sind aufdrängende Handlungsimpulse verbunden mit der Angst, sie ausführen zu können — was jedoch gewöhnlich nicht geschieht."
+  ],
+  "Block3_Q1": [
+    "Die komplexe PTBS (ICD-11) ergänzt die PTBS-Kernsymptome genau um diese drei Störungen der Selbstorganisation: Emotionsregulation, negatives Selbstkonzept und Beziehungsprobleme.",
+    "Die klassische PTBS tritt mit einer Latenz von Wochen bis Monaten nach einem Trauma auf und dauert länger als einen Monat an.",
+    "Depressive Störungen gehören zu den häufigsten komorbiden Begleiterkrankungen bei einer PTBS.",
+    "Eine Anpassungsstörung beginnt innerhalb eines Monats nach einer relevanten Lebensveränderung im sozialen Gefüge.",
+    "Die akute Belastungsreaktion setzt unmittelbar (Minuten bis Stunden) nach einer aussergewöhnlichen Belastung ein.",
+    "Eine anhaltende Persönlichkeitsänderung nach Extrembelastung setzt nach Wochen bis Monaten ein und muss mindestens zwei Jahre andauern."
+  ],
+  "Block3_Q10": [
+    "Ein negatives Körperbild bzw. Figur- und Gewichtsunzufriedenheit kommt bei allen drei Störungen (AN, BN und Binge-Eating-Disorder) vor.",
+    "Anorexia nervosa mit aktiven Massnahmen zur Gewichtsabnahme (Erbrechen, Laxanzien) entspricht dem Binge-Eating/Purging-Typ (F50.01).",
+    "Wiederkehrende Essanfälle ohne regelmässige gewichtsgegensteuernde Massnahmen definieren die Binge-Eating-Disorder.",
+    "Anorexia nervosa ohne aktive Gegenmassnahmen (reines Hungern/Fasten) entspricht dem restriktiven Typus (F50.00).",
+    "Wiederkehrende Essanfälle gefolgt von unangemessenen Kompensationsmassnahmen (z. B. Erbrechen) bei meist Normalgewicht kennzeichnen die Bulimia nervosa.",
+    "Das selbst herbeigeführte deutliche Untergewicht ist das entscheidende diagnostische Leitmerkmal der Anorexia nervosa."
+  ],
+  "Block3_Q15": [
+    "Das Entzugssyndrom zeigt substanzspezifisch sehr unterschiedliche körperliche Gegenreaktionen (z. B. Alkohol-Tremor vs. Opioid-Entzug).",
+    "Das alkohol- oder substanzbedingte amnestische Syndrom (z. B. Korsakow) ist durch ausgeprägte Störungen von Kurzzeitgedächtnis und Zeitgefühl geprägt.",
+    "Die fortschreitende Vernachlässigung anderer Vergnügen und Interessen ist eines der sechs ICD-10-Abhängigkeitskriterien.",
+    "Halluzinationen, Wahn und Erregung während oder unmittelbar nach Substanzkonsum definieren die substanzinduzierte psychotische Störung (F1x.5).",
+    "Für schädlichen Gebrauch / Missbrauch (F1x.1) muss der Konsum nachweislich zu einer körperlichen oder psychischen Gesundheitsschädigung führen."
+  ],
+  "Block4_Q4": [
+    "Lebenslange Besorgtheit, Unsicherheit in fremder Gesellschaft, Zweifel geliebt zu werden und Rückzug vor Unbekannten kennzeichnen die ängstlich-vermeidende PS (F60.6).",
+    "Tiefgreifende Hilflosigkeit nach Verlust des entscheidenden Partners und Angst, nicht für sich sorgen zu können, entsprechen der abhängigen (dependenten) PS (F60.7).",
+    "Starrer Perfektionismus, ständige Zeitpläne, Angst vor Fehlern und Unfähigkeit zu delegieren definieren die anankastische (zwanghafte) PS (F60.5).",
+    "Selbstverletzungen (Schnitte, venöse Blutentnahme, Kopf anschlagen) zum raschen Abbau unerträglicher innerer Spannung sind charakteristisch für den Borderline-Typus (F60.31).",
+    "Grandiosität («einzigartige Ideen»), Empathiemangel, überhöhtes Anspruchsniveau, Bewunderungsbedürfnis und tiefe Kränkbarkeit prägen die narzisstische PS.",
+    "Betrug ohne Reue oder Schuldgefühle und reine Durchsetzung des eigenen Vorteils kennzeichnen die dissoziale PS (F60.2).",
+    "Dramatisches Verhalten, unangemessen verführerisches Auftreten und weitschweifige Selbstdarstellung entsprechen der histrionischen PS (F60.4).",
+    "Fehlende emotionale Bindung selbst zur Ehefrau, kaum Gefühlsausdruck und soziales Desinteresse («als seien alle Luft») definieren die schizoide PS (F60.1).",
+    "Anhaltendes Misstrauen, Überzeugung Opfer einer Intrige zu sein, Streitlust und extreme Eifersuchtskontrolle entsprechen der paranoiden PS (F60.0)."
+  ],
+  "Block4_Q9": [
+    "Halluzinationen sind echte Sinneswahrnehmungen ohne entsprechende äussere Reizquelle.",
+    "Stimmen mit belastenden, abwertenden oder befehlenden Inhalten unterscheiden klinisch behandlungsbedürftige von nicht-belastenden Stimmenerfahrungen.",
+    "Formale Denkstörungen betreffen den Ablauf und die Form — also WIE gedacht wird (z. B. Zerfahrenheit, Perseveration, Ideenflucht).",
+    "Ich-Störungen betreffen die Ich-Umwelt-Grenze und schliessen im Skript auch Derealisation und Depersonalisation mit ein.",
+    "Inhaltliche Denkstörungen (Wahn) betreffen das WAS — also die inhaltlichen Fehlüberzeugungen wie Beziehungs- oder Grössenwahn.",
+    "Die Negativsymptomatik wird kompakt über die «5 grossen A» beschrieben: Alogie, Affektverflachung, Anhedonie, Asozialität und Avolition."
+  ],
+  "Block4_Q13": [
+    "Bei F20.2 Katatone Schizophrenie dominieren psychomotorische Störungen, oft im Wechsel zwischen Extremen wie Stupor und Erregung.",
+    "F21 Schizotype Störung kann vergeben werden, wenn exzentrische, schizophrenieähnliche Merkmale bestehen, die Hauptkriterien von F20 aber nicht eindeutig erfüllt sind.",
+    "Bei F20.1 Hebephrene Schizophrenie stehen affektive Veränderungen und Desorganisation im Vordergrund, während Wahn und Halluzinationen flüchtig bleiben.",
+    "F20.0 Paranoide Schizophrenie ist mit deutlichem Abstand die häufigste Verlaufsform der Schizophrenie.",
+    "F25.x Schizoaffektive Störungen verlaufen episodenhaft mit gleichzeitig ausgeprägten affektiven und psychotischen Symptomen, sodass keine Einzeldiagnose ausreicht.",
+    "F20.3 Undifferenzierte Schizophrenie wird vergeben, wenn die allgemeinen F20-Kriterien erfüllt sind, das Bild aber keinem klaren Subtyp entspricht."
+  ],
+  "Block4_Q18": [
+    "Sich nicht mehr zweckmässig ankleiden zu können (Apraxie), zeigt eine Störung der Praxie (Ausführung erlernter Bewegungsabläufe).",
+    "Falsches Einkaufen, Fadenverlust und Verwechslung von Tabletten spiegeln eine gestörte Merkfähigkeit (Kurzzeitgedächtnis) wider.",
+    "Sozialer Rückzug, Selbstvernachlässigung und Vermeidung von Herausforderungen sind Ausdruck eines verminderten Antriebs.",
+    "Die Unfähigkeit, eine Uhr korrekt zu zeichnen (Uhrentest), belegt eine räumlich-konstruktive Einschränkung.",
+    "Den bekannten Heimweg von der Bushaltestelle nicht mehr zu finden, kennzeichnet eine Störung der Raumorientierung.",
+    "Affektive Durchbrüche sowie gehobene oder depressive Stimmungslagen betreffen den Bereich Affekt.",
+    "Die eigenen Kinder mit Geschwistern aus früheren Lebensabschnitten zu verwechseln, zeigt eine Zeitrasterstörung.",
+    "Häufiges Stocken und Wortfindungsstörungen im Gespräch betreffen unmittelbar den Funktionsbereich Sprache.",
+    "Zunehmende Einbussen der allgemeinen Intelligenz- und Urteilsleistung fallen unter den Bereich Denkleistungen."
+  ]
+};

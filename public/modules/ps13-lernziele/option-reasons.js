@@ -582,3 +582,155 @@ window.PS13_LZ_OPTION_REASONS = {
     "Falsch — blosses schweigendes Weiterredenlassen teilt der Klient:in noch nicht mit, dass sie wirklich verstanden wird."
   ]
 };
+
+window.PS13_LZ_MATCH_REASONS = {
+  "ps13-b1-02": [
+    "Das Postulat «mehr als die Summe seiner Teile» übersetzt sich direkt ins holistische Prinzip, den Menschen als subjektive Gesamtheit zu erfassen.",
+    "Die Einbettung menschlicher Existenz in zwischenmenschliche Bezüge begründet die soziale Dimension von Selbstaktualisierung im Kontext und Konflikt mit anderen.",
+    "Reflexives Bewusstsein befähigt den Menschen, seine innere Welt selbstreflexiv sprachlich sich und anderen verständlich zu machen.",
+    "Entscheidungsfreiheit bedeutet Selbstbestimmung: Trotz äusserer Umstände kann und muss der Mensch wählen, wer er sein will.",
+    "Sinn- und Zielorientierung zeigt sich darin, Beziehungen und Handeln als sinnvoll, kongruent und kohärent erleben zu wollen."
+  ],
+  "ps13-b1-14": [
+    "Bedingung 1 bildet die basale Begegnungsebene: Ohne psychologischen Kontakt zwischen zwei Personen kann kein therapeutischer Prozess entstehen.",
+    "Bedingung 2 beschreibt die Klient:innenseite als Zustand der Inkongruenz, Verletzbarkeit oder Angst — den Ausgangspunkt für Veränderung.",
+    "Bedingung 3 fordert als erste Therapeut:innenvariable Kongruenz (Echtheit) in der Beziehung statt einer starren professionellen Fassade.",
+    "Bedingung 4 verlangt als zweite Variable bedingungsfreie positive Beachtung (Wertschätzung) gegenüber der gesamten Person und ihrem Erleben.",
+    "Bedingung 5 verlangt als dritte Variable das empathische Verstehen des inneren Bezugsrahmens der Klient:in.",
+    "Bedingung 6 sichert die Wirkung auf der Wahrnehmungsebene: Wertschätzung (4) und Empathie (5) müssen bei der Klient:in zumindest ansatzweise ankommen."
+  ],
+  "ps13-b1-26": [
+    "Die «Als-ob»-Bedingung nach Rogers sichert, dass man sich tief in den inneren Bezugsrahmen einfühlt, ohne die eigene Abgrenzung zu verlieren (keine Verschmelzung).",
+    "Der innere Bezugsrahmen (Rogers, 1959b) umfasst die Gesamtheit der dem Bewusstsein zugänglichen Empfindungen, Wahrnehmungen, Bedeutungen und Erinnerungen.",
+    "Subjektives Erleben gliedert sich in genau vier Aspekte: Gefühle, Gedanken, Körperempfindungen und Sinneswahrnehmungen.",
+    "VEE (Verbalisieren emotionaler Erlebnisinhalte, pcaSuisse) übersetzt das empathisch Verstandene aus Sicht der Klient:in behutsam in Sprache."
+  ],
+  "ps13-b1-27": [
+    "Der Anfang (30 Sekunden bis mehrere Wochen) dient dem Vertrauens- und Beziehungsaufbau sowie der Klärung von Setting und Auftrag.",
+    "Die Mitte (wenige Sitzungen bis mehrere Jahre) umfasst die vertiefte Beziehungs-, Erlebens- und Emotionsarbeit sowie die Entwicklung beider Beteiligten.",
+    "Das Ende (eine bis mehrere Sitzungen oder spätere Wiederaufnahme) bündelt Persönlichkeitsentwicklung, Symptomverbesserung und Rückschau — meist entscheidet die Klient:in über den Abschluss."
+  ],
+  "ps13-b2-01": [
+    "Die Psychoanalyse / Tiefenpsychologie (ab 1900) gilt als erste Kraft mit Fokus auf das Unbewusste, intrapsychische Defizite und Psychopathologien.",
+    "Der Behaviorismus (ab 1920–50er) bildet die zweite Kraft mit kausal-mechanistischem Menschenbild («Maschine» Mensch reparieren).",
+    "Die Humanistische Psychologie (ab 1950–60er) entstand bewusst als dritte Kraft mit Blick auf Ressourcen, Entwicklungspotenziale, Komplexität und Salutogenese.",
+    "Die Systemische Therapie (ab 1970–80er) tritt als vierte Kraft hinzu und richtet den Fokus weg vom isolierten Individuum auf das Gesamtsystem."
+  ],
+  "ps13-b2-07": [
+    "Die 1930er-Jahre waren in den USA von Great Depression, Roosevelts «New Deal» und einem pragmatisch-humanistischen Aufbruchsoptimismus geprägt.",
+    "In den 1940er-/1950er-Jahren kippte die Stimmung durch Weltkrieg und Angst, und die Psychoanalyse wurde zur breiten Mode- und Massenerscheinung.",
+    "Die 1960er-Jahre brachten die Human-Potential-Bewegung («Hippie-Kultur»), Protestbewegungen sowie Encounter- und Sensitivity-Trainings hervor.",
+    "In den 1980er-Jahren setzten sich unter US-Präsident Ronald Reagan wieder deutlich konservativere gesellschaftliche Strömungen durch."
+  ],
+  "ps13-b2-19": [
+    "In den 1920er-Jahren erlebte die Berliner Schule der Gestaltpsychologie ihre internationale wissenschaftliche Blütezeit.",
+    "In den 1930er-/1940er-Jahren führte die NS-Vertreibung jüdischer Wissenschaftler:innen zur Emigration prägender Köpfe in die USA.",
+    "1970 wurde im deutschsprachigen Raum die GwG (Gesellschaft für wissenschaftliche Gesprächspsychotherapie) gegründet.",
+    "Seit 1999 schliesst das deutsche Psychotherapeutengesetz die HPT sozialrechtlich aus (während 2018 die Systemische Therapie anerkannt wurde)."
+  ],
+  "ps13-b2-25": [
+    "Mit 50 % bis 73 % stellten in der ZHAW-PAP-S-Studie unspezifische bzw. allgemeine Interventionen den weitaus grössten Anteil über alle Schulen hinweg.",
+    "18 % bis 27 % der tatsächlich eingesetzten Interventionen stammten aus Techniken anderer Psychotherapieschulen.",
+    "Lediglich 4.2 % bis 27.8 % der analysierten Interventionen entfielen auf rein schulspezifische Techniken der eigenen Richtung."
+  ],
+  "ps13-b2-28": [
+    "Pfad 1 («the care-pathway») beschreibt im Kontextmodell die heilsame Wirkung einer echten, empathischen und tragfähigen realen Beziehung.",
+    "Pfad 2 («the expectancy-pathway») wirkt über Plausibilität der Erklärung, Vertrauen in das Vorgehen und Hoffnung auf Besserung.",
+    "Pfad 3 («the specific-pathway») umfasst die konkreten schulspezifischen Bestandteile und gezielten therapeutischen Handlungen."
+  ],
+  "ps13-b2-29": [
+    "Nach Cohens Konvention signalisiert eine Effektstärke d zwischen 0.2 und 0.5 einen kleinen Effekt.",
+    "Werte von Cohen’s d zwischen 0.5 und 0.8 gelten methodisch als mittlerer Effekt.",
+    "Ein Cohen’s d über 0.8 kennzeichnet einen starken, klinisch sehr deutlichen Effekt."
+  ],
+  "ps13-b2-30": [
+    "Im Kontrollgruppenvergleich erreicht die HPT gegenüber unbehandelten Gruppen eine starke Effektstärke von d = 0.81.",
+    "In Prä-Post-Verlaufsstudien zeigt sich mit d = 0.93 eine sehr deutliche klinische Symptomverbesserung.",
+    "In der 12-Monats-Katamnese bleibt der Effekt mit d = 0.88 stabil erhalten (Symptomreduktion von 85 % auf 50 %)."
+  ],
+  "ps13-b3-06": [
+    "Die organismische Selbstaktualisierungstendenz geht von einer angeborenen inneren Kraft zur Selbsterhaltung und Selbstentfaltung unter günstigen Bedingungen aus.",
+    "Die phänomenologische Haltung stellt das unmittelbare subjektive Erleben des Individuums ins Zentrum statt objektivierender Fremddeutung.",
+    "Holismus und Gestaltpsychologie betonen, dass der Mensch als Ganzheit zu erfassen ist und Einzelelemente nur im Gesamtkontext Sinn ergeben.",
+    "Die Dialogphilosophie (Konzept der Begegnung) versteht Therapie als Nachsozialisierung in einer neuen Beziehung, die unverstandenes Erleben sprachlich integriert.",
+    "Der Existenzialismus hebt die eigene Entscheidungsfreiheit, Selbstverantwortung und aktive Sinnstiftung im Leben hervor."
+  ],
+  "ps13-b3-09": [
+    "Sprache, Musik und Malerei machen Erleben kommunikativ teilbar und stehen deshalb für das Explizite / Symbolisierte (kulturell-intersubjektiv).",
+    "Organismischer Prozess, «felt sense» und «Bauchgefühl» sind körperlich unmittelbar gespürt, aber noch vorsprachlich — das Implizite / Erahnte.",
+    "Das Explizite / Symbolisierte verortet den Menschen als Mitglied einer sozialen und kulturellen Sprachgemeinschaft.",
+    "Das Implizite / Erahnte verortet den Menschen als lebendigen Organismus in unmittelbarer körperlicher Resonanz mit der Welt."
+  ],
+  "ps13-b3-19": [
+    "Christian von Ehrenfels prägte 1890 mit der Gestaltqualität die berühmte Formel «Das Ganze ist etwas anderes als die Summe der Teile».",
+    "Max Wertheimer beschrieb um 1906 die selbstregulative, geordnete Handlungsfähigkeit des Organismus unter geeigneten Bedingungen.",
+    "Adelsons Schachbrett-Illusion demonstriert eindrücklich, dass selbst scheinbar objektive Helligkeitswahrnehmung vom gesamten Wahrnehmungskontext abhängt.",
+    "Atomismus bzw. Reduktionismus zerlegt Phänomene in isolierte Einzelteile, wodurch ihre eigentliche Sinnhaftigkeit verloren geht."
+  ],
+  "ps13-b3-21": [
+    "Die Erste-Person-Perspektive («Ich») bezeichnet die inneren, subjektiven, individuell-organismischen Prozesse eines Menschen.",
+    "Die Zweite-Person-Perspektive («Du») steht für die äusseren, interpersonellen Prozesse und die Teilhabe an der sozialen Gemeinschaft.",
+    "Gelingt die Entwicklung des Selbstkonzepts, helfen empathische Rückmeldungen und treffende Symbolisierungen («Jetzt bist du traurig...»), inneres Erleben zu integrieren.",
+    "Bleiben Symbolisierungen aus oder werden sie verzerrt («Männer weinen nicht»), entsteht eine Kluft zwischen Selbstkonzept und organismischem Erleben (Inkongruenz)."
+  ],
+  "ps13-b4-01": [
+    "Carl Rogers begründete die Personzentrierte Psychotherapie (Gesprächspsychotherapie) mit den drei Kernbedingungen.",
+    "Lore (Laura) und Fritz Perls entwickelten gemeinsam die Gestalttherapie (mit philosophischen Beiträgen von Paul Goodman).",
+    "Jacob Levi Moreno schuf das Psychodrama als handlungs- und gruppenorientiertes Bühnenverfahren.",
+    "Wilhelm Reich gilt als zentraler Pionier der Körperpsychotherapie (Zusammenhang von Charakterpanzerung und Muskelspannung).",
+    "Viktor Frankl begründete die Logotherapie/Existenzanalyse, die später durch Alfred Längle wesentlich weiterentwickelt wurde.",
+    "Leslie Greenberg ist der Hauptvertreter und Entwickler der Emotionsfokussierten Psychotherapie (EFT).",
+    "Gene Gendlin (Schüler von Rogers) entwickelte Focusing auf Basis seiner Experiencing-Forschung zum «felt sense»."
+  ],
+  "ps13-b4-02": [
+    "Die Personzentrierte Psychotherapie stellt die heilsame therapeutische Beziehung (Kongruenz, Wertschätzung, Empathie) ins Zentrum.",
+    "Focusing arbeitet gezielt mit dem unmittelbaren körperlich-vorsprachlichen Experiencing («felt sense»).",
+    "Die Emotionsfokussierte Psychotherapie (EFT) fokussiert systematisch auf die Aktivierung und Transformation von Emotionen.",
+    "Die Gestalttherapie arbeitet im Hier und Jetzt mit inneren Persönlichkeitsanteilen und unerledigten Gestalten.",
+    "Die Körperpsychotherapie bezieht unmittelbar den Körper (Haltung, Atmung, Muskelspannung, Bewegung) als therapeutischen Zugang ein.",
+    "Das Psychodrama nutzt szenische Aufstellungen und Rollenspiele auf einer realen oder imaginierten Bühne.",
+    "Existenzanalyse und Logotherapie arbeiten gezielt auf der existenziellen Ebene von Freiheit, Verantwortung, Werten und Lebenssinn."
+  ],
+  "ps13-b4-09": [
+    "Fritz Perls prägte in den späten Jahren in Kalifornien den direktiv-konfrontativen Westküsten-Stil der Gestalttherapie.",
+    "Laura (Lore) Perls verkörperte in New York den empathischen, stark beziehungsorientierten Ostküsten-Stil.",
+    "Paul Goodman steuerte wesentlich den theoretischen und philosophischen Hintergrund der Gestalttherapie bei."
+  ],
+  "ps13-b4-12": [
+    "Im Gestalt-Dialog (leerer Stuhl) wird eine Bezugsperson oder ein innerer Anteil auf einen Stuhl gesetzt und im Rollentausch direkt befragt.",
+    "Wiederholen und Verstärken intensiviert unauffällige Gesten oder Worte so lange, bis ihre emotionale Bedeutung als klare «Gestalt» hervortritt.",
+    "Bei der Umkehrung probiert die Klient:in das Gegenteil eines gewohnten Verhaltens oder Satzes aus, um bisher abgewehrte Impulse zu entdecken.",
+    "Die szenische Darstellung vergegenständlicht innere Anteile und Gefühle im Raum und lässt bedeutsame Erinnerungen lebendig nachspielen."
+  ],
+  "ps13-b4-17": [
+    "Die Bühne ist der klar abgegrenzte Spielbereich (real im Raum oder imaginiert), auf dem der innere Konflikt sichtbar wird.",
+    "Die Protagonist:in ist das Gruppenmitglied, dessen persönliches Anliegen oder Problem in der aktuellen Szene bearbeitet wird.",
+    "Die Szene ist die eigentliche Inszenierung des Konflikts — entweder spontan im Hier und Jetzt oder als Nachspiel einer Situation.",
+    "Die Regisseur:in (Psychodramatiker:in) leitet den Prozess und unterstützt sowohl die Protagonist:in als auch die Gruppe."
+  ],
+  "ps13-b4-18": [
+    "Die 1. Erwärmungs-/Initialphase bringt die Gruppe körperlich und emotional in Bewegung und führt zur Themen- bzw. Problemfindung.",
+    "In der 2. Aktions-/Handlungsphase wird das Anliegen aktiv auf der Bühne im Rollenspiel durchgespielt und bearbeitet.",
+    "Die 3. Integrations-/Abschlussphase holt die Protagonist:in aus der Rolle zurück und verankert Erfahrungen über Gruppenfeedback und Sharing."
+  ],
+  "ps13-b4-24": [
+    "Die 1. Grundmotivation («In der Welt sein können») betrifft Halt, Raum, Schutz und das grundlegende Ja zur eigenen Existenz in der Welt.",
+    "Die 2. Grundmotivation («Wertsein-Mögen») fragt nach Beziehung, Nähe, Zeit und ob man das eigene Leben als wertvoll mag.",
+    "Die 3. Grundmotivation («Sosein-Dürfen») bezieht sich auf Selbstwert, Authentizität und das Recht, als eigenständige Person so zu sein, wie man ist.",
+    "Die 4. Grundmotivation («Sinn finden») zielt auf das stimmige Eingebundensein in grössere Zusammenhänge und eine sinnvolle Lebensaufgabe."
+  ],
+  "ps13-b4-35": [
+    "Schritt 1 («clearing a space») schafft zunächst inneren Freiraum, indem belastende Themen gedanklich beiseitegelegt werden.",
+    "Schritt 2 («felt sense») richtet die Aufmerksamkeit auf die noch unklare, ganzheitlich-körperliche Empfindung zu einem Thema.",
+    "Schritt 3 («handle») sucht ein passendes Wort, Bild oder eine Phrase als sprachlichen «Griff» für diesen Felt Sense.",
+    "Schritt 4 («resonating») überprüft im Hin-und-Her-Vergleich zwischen Körpergefühl und Wort, ob der Griff wirklich exakt stimmt.",
+    "Schritt 5 («asking») stellt dem Felt Sense offene, neugierige Fragen («Was ist das Schlimmste daran?», «Was bräuchte es?»).",
+    "Schritt 6 («receiving») nimmt das neu Auftauchende wertfrei und schützend an, ohne es sofort zu bewerten oder wegzudrängen."
+  ],
+  "ps13-b4-38": [
+    "Eine sekundäre Emotion in der EFT (z. B. Ärger) überlagert und schützt eine darunterliegende verletzlichere primäre Emotion (z. B. Angst oder Traurigkeit).",
+    "Ein emotionales Schema (EFT) verknüpft Erinnerungen, Bilder, Gerüche und Körperempfindungen zu einem organisierten Erlebens- und Reaktionsmuster.",
+    "«The murky zone» bzw. der Felt Sense im Focusing bezeichnet die zunächst noch diffuse, vorsymbolische körperliche Empfindung eines Anliegens.",
+    "Der Felt Shift ist die deutlich körperlich spürbare Lösung oder Erleichterung, sobald der Felt Sense treffend symbolisiert wurde."
+  ]
+};

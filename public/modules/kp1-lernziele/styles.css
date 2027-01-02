@@ -1066,6 +1066,15 @@
   font-weight: 600;
   color: #047857;
 }
+.kp1lz-match-reason {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  font-size: 0.78rem;
+  color: #334155;
+  line-height: 1.38;
+}
 
 /* Footer / Prüfung / Sticky Feedback */
 .kp1lz-action-row {
@@ -1352,6 +1361,11 @@ html[data-kp1lz-practice="1"] .footer {
     flex-shrink: 0;
     min-height: 36px;
     padding: clamp(5px, 0.7vh, 10px) clamp(10px, 1.1vw, 15px);
+  }
+  .kp1lz-root.is-practice .kp1lz-match-row.is-ok,
+  .kp1lz-root.is-practice .kp1lz-match-row.is-err {
+    flex: 0 0 auto;
+    padding: 7px 12px;
   }
 
   .kp1lz-root.is-practice .kp1lz-match-left {

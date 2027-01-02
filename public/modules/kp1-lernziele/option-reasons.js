@@ -767,3 +767,319 @@ window.KP1_LZ_OPTION_REASONS = {
     "Falsch — die Ängste sind klar auf soziale Bewertungssituationen begrenzt und nicht frei flottierend."
   ]
 };
+
+window.KP1_LZ_MATCH_REASONS = {
+  "lz1-q02": [
+    "Eine Abweichung von mehr als zwei Standardabweichungen vom Bevölkerungsdurchschnitt definiert Auffälligkeit rein über die Häufigkeitsverteilung (statistische Norm).",
+    "Entscheidend ist hier das eigene innere Leiden an Schlafmangel und Erschöpfung trotz unauffälliger äusserer Leistung — das Kernkriterium der subjektiven Norm.",
+    "Ob lautes Weinen als angemessen oder befremdlich gilt, hängt von kulturellen und situativen Konventionen ab (soziale Norm).",
+    "Wenn Ängste zentrale Alltags- und Rollenanforderungen wie ÖV-Nutzung und Prüfungen blockieren, ist die Funktionsnorm verletzt.",
+    "Ein angestrebter Vollkommenheitszustand (Konfliktfreiheit, Selbstverwirklichung) ist ein theoretischer Zielmassstab und kennzeichnet die Idealnorm.",
+    "Die Orientierung an objektiv messbaren neuroendokrinen oder hirnstrukturellen Abweichungen entspricht der biologischen Norm."
+  ],
+  "lz1-q10": [
+    "Die negative Sicht auf sich selbst («wertlos»), die Umwelt/Hilfe und die Zukunft entspricht exakt Becks kognitiver Triade.",
+    "Nach Lewinsohn führt Rückzug zu weniger positiven Verstärkern im Alltag, wodurch depressive Stimmung über einen Teufelskreis aufrechterhalten wird.",
+    "Freud verstand Melancholie/Depression als unbewusste Verarbeitung eines Objektverlusts, bei der Aggression gegen das eigene Ich gewendet wird.",
+    "Das Zusammenspiel von genetischen Risikoallelen, frühen Stresserfahrungen und Neurotransmission kennzeichnet den neurobiologischen Zugang.",
+    "Im Vulnerabilitäts-Stress-Modell entsteht eine Störung erst durch das Zusammenwirken von anlagebedingter Verwundbarkeit und aktuellem Stressor.",
+    "Die eindeutige Ja/Nein-Zuordnung über feste Ein- und Ausschlusskriterien (erfüllt vs. nicht erfüllt) ist das Kennzeichen kategorialer Klassifikation."
+  ],
+  "lz1-q15": [
+    "Die ICD-11 ersetzt starre Einzelkategorien der Persönlichkeitsstörungen durch ein dimensionales Schweregradmodell mit optionalen Merkmalsdomänen.",
+    "Komplexe PTBS nach anhaltender Traumatisierung und anhaltende Trauerstörung sind zentrale Neuerungen im Kapitel der stressassoziierten Störungen.",
+    "Die Binge-Eating-Störung (wiederkehrende Essanfälle ohne Kompensation) wird in der ICD-11 als eigene Hauptdiagnose bei den Fütter- und Essstörungen geführt.",
+    "Bei Substanzgebrauchsstörungen bündelt die ICD-11 die sechs bisherigen ICD-10-Abhängigkeitskriterien zu drei Kernpaaren (u. a. Kontrollverlust, Priorisierung, physiologische Zeichen).",
+    "Geschlechtsinkongruenz wurde entpathologisiert und aus dem Psychiatriekapitel in das Kapitel zur sexuellen Gesundheit verlegt.",
+    "Bei affektiven Störungen (depressive Episoden) löst die ICD-11 die starre Trennung in Haupt- und Zusatzsymptome zugunsten von drei Symptomclustern und Funktionsniveau ab.",
+    "Zwangsstörungen bilden in der ICD-11 ein eigenes Kapitel (Zwangsspektrum) zusammen mit Körperdysmorphie, Horten, Trichotillomanie und Dermatillomanie."
+  ],
+  "lz1-q19": [
+    "Neuerkrankungen innerhalb einer definierten Bevölkerung und eines bestimmten Zeitraums (hier 80 pro 10'000 im Jahr 2024) bilden die Inzidenz.",
+    "Der Anteil betroffener Personen an einem einzelnen Stichtag (1. Oktober) misst die Punktprävalenz.",
+    "Das gleichzeitige Vorliegen zweier eigenständiger psychischer Störungen (Soziale Phobie + Alkoholabhängigkeit) heisst Komorbidität.",
+    "DALY (Disability-Adjusted Life Years) summiert verlorene Lebensjahre durch vorzeitigen Tod (YLL) und mit Einschränkung gelebte Jahre (YLD).",
+    "QALY (Quality-Adjusted Life Years) gewichtet gewonnene Lebensjahre mit ihrer Lebensqualität (hier 2 × 0,75 = 1,5 QALY).",
+    "Der Anteil der Bevölkerung, der mindestens einmal im gesamten bisherigen Leben erkrankt ist, entspricht der Lebenszeitprävalenz.",
+    "Das Chancenverhältnis (Odds) zwischen exponierter und nicht exponierter Gruppe in einer Fall-Kontroll-Studie ist die Odds Ratio."
+  ],
+  "lz1-q29": [
+    "Die Global Burden of Disease-Studie (2017) zeigt, dass psychische Störungen insgesamt auf Platz 6, bei 10- bis 24-Jährigen jedoch auf Platz 1 der Krankheitslast liegen.",
+    "Stucki et al. (2023) wiesen nach, dass psychische Erkrankungen mit 14,6 % (CHF 11,4 Mrd.) den grössten Einzelposten der Schweizer Gesundheitskosten ausmachen.",
+    "Die niederländische Covid-19-Längsschnittstudie (Ten Have et al., 2023) fand keinen Gesamtanstieg über alle Erwachsenen, aber deutliche Zunahmen bei Jugendlichen und jungen Frauen.",
+    "Wittchen et al. (2011) dokumentierten europaweit Angststörungen als häufigste Störungsgruppe und zeigten die Abhängigkeit der Fallzahlen von der jeweiligen Altersbasis.",
+    "In Rosenhans Feldstudie (1973) erhielten gesunde Pseudopatient:innen nach einmaliger Simulation einer Stimme trotz unauffälligem Verhalten die Diagnose «Schizophrenie in Remission»."
+  ],
+  "lz1-q32": [
+    "Transparenz zu Dauer und Schweigepflicht sowie eine offene Einstiegsfrage («Was führt Sie heute zu mir?») bilden den klassischen Beginn in der Eröffnungsphase.",
+    "Das Strukturieren der Schilderungen, Erfragen von Beginn/Verlauf und Beobachten des psychischen Zustands sind Kernaufgaben der Exploration.",
+    "Das gebündelte Zusammenfassen und Rückversichern, ob alles richtig verstanden wurde, sichert das gemeinsame Verständnis in der Abschlussphase.",
+    "Das Nachfragen zur Gesprächsbelastung, Bedanken und Klären der nächsten Schritte rundet den Abschluss wertschätzend ab.",
+    "Auch die systematische Erhebung von Vorbehandlungen, Medikation, Substanzkonsum und familiären Belastungen gehört zur vertieften Exploration.",
+    "Die diagnostische Reflexion und Weiterplanung unter Fachpersonen findet erst nach Verabschiedung in der Nachbesprechung im Team statt."
+  ],
+  "lz1-q33": [
+    "Zuweisungsmotivation (Drängen der Partnerin), subjektives Krankheitskonzept («Burnout») und akute Gefährdung gehören zu Anlass & Hauptproblem.",
+    "Menge, Art, Funktion und jüngste Steigerung von Alkohol- und früherem Cannabiskonsum werden in der Substanzanamnese dokumentiert.",
+    "Frühere teilstationäre Behandlungen, laufende Medikation und somatische Vorerkrankungen (Migräne) bilden die psychiatrische & somatische Vorgeschichte.",
+    "Psychische Erkrankungen (Depressionen der Mutter) und Suizide bei Blutsverwandten (Onkel) werden in der Familienanamnese erfasst.",
+    "Wohnsituation, Arbeitspensum, Scheidung und soziales Netz kennzeichnen die Biographie & aktuelle soziale Situation.",
+    "Die direkte Querschnittsbewertung von Wachheit, Orientierung, Denkablauf und Affekt im Gespräch ist der psychopathologische Befund."
+  ],
+  "lz1-q38": [
+    "Das gezielte Erfassen von Mimik, Blickkontakt, Sprechtempo und Haltung nutzt die betroffene Person direkt über die klinische Verhaltensbeobachtung.",
+    "Informationen durch die Ehefrau mit Einwilligung des Patienten stammen aus der Quelle nahe Bezugspersonen (Fremdanamnese).",
+    "Laborwerte und Medikationslisten des Hausarztes repräsentieren Informationen von anderen Fachpersonen.",
+    "Ein Leitfaden mit festen Einstiegsfragen, aber flexibel formulierten klinischen Nachfragen definiert ein semistandardisiertes Interview.",
+    "Ein quantitativer 21-Item-Fragebogen mit festen Antwortskalen zur Schweregradmessung gehört zu den standardisierten Verfahren.",
+    "Ein offenes Gespräch ohne vorstrukturierten Fragenkatalog, das den spontanen Schilderungen folgt, entspricht der freien Exploration."
+  ],
+  "lz1-q44": [
+    "Dialogische Stimmen oder Trauma-Intrusionen weisen eng auf bestimmte Störungsbilder hin und gelten daher als spezifische/obligate Symptome.",
+    "Schlafstörungen, Rückzug und Grübeln treten bei vielen psychischen Erkrankungen auf und sind unspezifische/fakultative Symptome.",
+    "Ein regelhaft gemeinsam vorkommendes Bündel mehrerer Symptome (Stimmung, Antrieb, Schlaf) bildet ein Syndrom.",
+    "Erst wenn zusätzlich Zeitkriterien, Schweregrad und Ausschlusskriterien klassifikatorisch geprüft sind (z. B. F32.1), liegt eine Diagnose vor.",
+    "Das gleichzeitige Bestehen zweier voneinander abgrenzbarer Diagnosen (Panikstörung + Depression) bezeichnet Komorbidität."
+  ],
+  "lz1-q45": [
+    "Die Kernsymptome der Schizophrenie (Wahn, Halluzinationen, Ich-Störungen, formale Denkstörungen) sind im AMDP-System detailliert abgebildet (geeignet).",
+    "Affektive Störungen (F30–F33) lassen sich über Affekt-, Antriebs-, circadiane und somatische AMDP-Merkmale präzise erfassen (geeignet).",
+    "Zwangsgedanken, Zwangsimpulse und Zwangshandlungen sind im AMDP-Bereich 5 explizit und differenziert erfasst (geeignet).",
+    "Für Angst- und organische Störungen deckt das AMDP-System nur Teilaspekte ab und benötigt ergänzende Diagnostik (bedingt geeignet).",
+    "Persönlichkeitsstörungen (Langzeitmuster) und Substanzstörungen (Konsum-/Entzugskriterien) sind im Querschnittsbefund des AMDP kaum abbildbar (ungeeignet)."
+  ],
+  "lz1-q50": [
+    "Das subjektive Erleben, gegen einen zähen Widerstand zu denken (Denkhemmung), betrifft den Denkablauf und gehört zu den formalen Denkstörungen.",
+    "Eine unkorrigierbare Fehlüberzeugung (geheime Botschaften über Heizungsrohre) entspricht inhaltlichen Denkstörungen bzw. Wahn.",
+    "Kommentierende Stimmen im leeren Zimmer sind Wahrnehmungen ohne äusseren Reiz und damit akustische Sinnestäuschungen.",
+    "Das Erleben von Gedanken als von aussen in den Kopf eingesetzt (Gedankeneingebung) verletzt die Ich-Umwelt-Grenze (Ich-Störungen).",
+    "Fehlende mimische Schwingung und Gefühl der Gefühllosigkeit betreffen das emotionale Erleben und den Ausdruck (Affektstörungen).",
+    "Fadenverlust, Ablenkbarkeit und fehlender Abruf dreier Begriffe nach fünf Minuten kennzeichnen Aufmerksamkeits- und Gedächtnisstörungen.",
+    "Aufdringliche Kontaminationsängste mit Waschritualen gehören exakt in den AMDP-Bereich Befürchtungen und Zwänge."
+  ],
+  "lz1-q51": [
+    "Fehlende Kenntnis von Jahr (zeitlich) und aktuellem Spital (örtlich) kennzeichnet unmittelbar Orientierungsstörungen.",
+    "Wiederkehrendes, als unsinnig erlebtes Kontrollieren gegen den eigenen Willen ist eine Zwangshandlung (Befürchtungen und Zwänge).",
+    "Das Gefühl, jede noch so kleine Handlung koste enorme innere Überwindung, entspricht Antriebshemmung (Antriebs- und psychomotorische Störungen).",
+    "Suizidalität und Mangel an Krankheitseinsicht sind im AMDP-System im Sammelbereich 12 (Andere Störungen) verortet.",
+    "Ein ausgeprägtes Morgentief mit Besserung am Abend ist ein klassisches Beispiel für circadiane Besonderheiten (Bereich 11).",
+    "Benommenheit mit verzögerter Reaktion erst auf lautes Ansprechen beschreibt eine quantitative Bewusstseinsstörung (Bereich 1)."
+  ],
+  "lz2-q02": [
+    "Eine erstmalige depressive Phase über mindestens zwei Wochen (hier vier Wochen) mit Haupt- und Zusatzsymptomen wird als F32 Depressive Episode codiert.",
+    "Eine über mindestens zwei Jahre anhaltende, meist leichtere chronische Verstimmung unterhalb voller Episodenkriterien entspricht F34.1 Dysthymia.",
+    "Jahrelange subsyndromale Stimmungsschwankungen zwischen leichter Niedergeschlagenheit und leicht gehobener Energie definieren F34.0 Zyklothymia.",
+    "Wiederholte depressive Episoden über Jahre ohne jemals aufgetretene Manie oder Hypomanie begründen F33 Rezidivierende depressive Störung.",
+    "Der Wechsel zwischen einer früheren depressiven Episode und einer aktuellen Manie erfüllt die Kriterien von F31 Bipolare affektive Störung.",
+    "Eine erstmalige, seit zwei Wochen bestehende Manie ohne dokumentierte frühere affektive Episoden wird als F30 Manische Episode verschlüsselt."
+  ],
+  "lz2-q13": [
+    "Die Rückbildung depressiver Symptome nach Therapie einer Schilddrüsenunterfunktion beweist eine primär körperliche Ursache (organisch bedingte affektive Störung).",
+    "Eine anamnestisch gesicherte frühere manische Episode verändert die Einordnung der aktuellen Depression zwingend zur bipolaren affektiven Störung.",
+    "Wenn rasche körperliche und geistige Erschöpfbarkeit schon nach kleinster Anstrengung mit Muskelschmerzen dominiert, ist an Neurasthenie zu denken.",
+    "Wellenförmige Trauer nach dem Tod der Mutter bei erhaltener Selbstachtung entspricht einer normativen Trauerreaktion und keiner depressiven Episode.",
+    "Das gleichzeitige Vollbild depressiver und schizophrenietypischer Symptome (kommentierende Stimmen, Verfolgungswahn) spricht für eine schizoaffektive Störung.",
+    "Ein seit dem frühen Erwachsenenalter durchgängig rigider Perfektionismus ohne abgrenzbare Stimmungseinbrüche weist auf eine anankastische PS hin."
+  ],
+  "lz2-q17": [
+    "Für eine Hypomanie reicht nach ICD-10 eine Mindestdauer von vier aufeinanderfolgenden Tagen leicht gehobener oder gereizter Stimmung.",
+    "Eine Manie erfordert mindestens eine Woche Dauer — oder kürzer, wenn eine stationäre Behandlung notwendig wird.",
+    "Eine deutliche Beeinträchtigung oder vollständige Unterbrechung der beruflichen und sozialen Funktionsfähigkeit trennt die Manie klar von der Hypomanie.",
+    "Bei der Hypomanie bleibt die Alltagsbewältigung im Wesentlichen erhalten und es besteht keine Hospitalisierungspflicht.",
+    "Psychotische Begleitsymptome (z. B. Grössenwahn, Halluzinationen) können ausschliesslich bei einer Manie, niemals bei einer Hypomanie auftreten.",
+    "Mindestens zwei Jahre anhaltende subklinische Stimmungsschwankungen in beide Richtungen ohne volle Episoden kennzeichnen die Zyklothymia."
+  ],
+  "lz2-q25": [
+    "Monatelange, frei flottierende Alltagssorgen mit motorischer Spannung und vegetativer Übererregbarkeit sind das Kernbild der generalisierten Angststörung (F41.1).",
+    "Wiederholte, unerwartete Angstanfälle «aus heiterem Himmel» ohne klaren äusseren Auslöser kennzeichnen die Panikstörung (F41.0).",
+    "Die Vermeidung von Orten, an denen Flucht schwer oder Hilfe bei plötzlicher Hilflosigkeit kaum erreichbar scheint, definiert die Agoraphobie (F40.0).",
+    "Angst vor Blamage und kritischer Bewertung in überschaubaren sozialen Gruppen (nicht in anonymen Menschenmengen) ist typisch für die soziale Phobie (F40.1).",
+    "Eng umschriebene Furcht vor einzelnen Objekten oder Reizen (Spritzen, Spinnen, Höhe), wegen der selten Therapie gesucht wird, kennzeichnet die spezifische Phobie (F40.2).",
+    "Eine zeitlich begrenzte ängstliche Überforderung innerhalb eines Monats nach einer Lebensveränderung (Kündigung) entspricht der Anpassungsstörung (F43.2)."
+  ],
+  "lz2-q31": [
+    "Wenn Verfolgungsangst direkt aus einer unkorrigierbaren Wahnüberzeugung (Mikrochips) folgt, liegt primär eine psychotische Störung vor.",
+    "Zeitlich eng an akuten Kokainkonsum oder Alkoholentzug gekoppelte Angstsymptome sind als substanzinduzierte Angst abzugrenzen.",
+    "Panikähnliche Herzrasen- und Atemnotattacken infolge einer Schilddrüsenüberfunktion belegen eine organisch bedingte Angststörung.",
+    "Treten Ängste ausschliesslich innerhalb schwerer depressiver Episoden auf, gelten sie nach Hierarchieprinzip als sekundäre Angst einer Depression.",
+    "Eine dem realen Risiko angemessene Furcht vor einem gefährlichen Eingriff ohne anhaltende Vermeidung ist normale, funktionale Angst.",
+    "Plötzliche Lähmungen oder Amnesien ohne neurologischen Befund bei abgespaltener bewusster Angst kennzeichnen eine dissoziative Störung."
+  ],
+  "lz2-q34": [
+    "Ein aufdringlicher innerer Impuls, jemandem zu schaden, verbunden mit Angst vor Ausführung (die jedoch nie geschieht), ist ein Zwangsimpuls.",
+    "Wiederkehrende, gegen inneren Widerstand ausgeführte Wasch- oder Kontrollrituale zur Angstreduktion sind Zwangshandlungen.",
+    "Absolute, unkorrigierbare Gewissheit ohne Realitätsprüfung und Distanzierung trennt den Wahn klar vom ich-dystonen Zwang.",
+    "Ein überdauernder, als stimmig (ich-synton) erlebter Perfektionismus ohne klassische Neutralisierungsrituale kennzeichnet die anankastische PS.",
+    "Anhaltendes, kreisendes Nachdenken über vergangene Fehler in gedrückter Stimmung ohne neutralisierende Rituale ist depressives Grübeln.",
+    "Eine aufdringliche, als unsinnig erlebte Vorstellung (z. B. Keime), gegen die innerer Widerstand besteht, definiert den Zwangsgedanken."
+  ],
+  "lz2-q36": [
+    "Die quälende, übermässige Beschäftigung mit einem objektiv kaum sichtbaren körperlichen Makel kennzeichnet die körperdysmorphe Störung.",
+    "Die anhaltende Überzeugung, einen abstossenden, für andere nicht wahrnehmbaren Körpergeruch auszuströmen, entspricht der olfaktorischen Referenzstörung.",
+    "Die anhaltende Unfähigkeit, Besitztümer unabhängig vom Wert wegzugeben, bis Wohnräume unbenutzbar sind, definiert pathologisches Horten.",
+    "Wiederkehrendes, kaum kontrollierbares Ausreissen eigener Haare mit Haarverlust ist die Kernsymptomatik der Trichotillomanie.",
+    "Wiederkehrendes Aufkratzen und Bearbeiten der eigenen Haut mit sichtbaren Läsionen entspricht der Dermatillomanie (Skin-Picking-Störung).",
+    "Jahrelange multiple, wechselnde Körperbeschwerden ohne ausreichenden Organbefund mit Drängen auf Abklärung kennzeichnen die Somatisierungsstörung (nicht Zwangsspektrum)."
+  ],
+  "lz2-q41": [
+    "Seit mindestens zwei Jahren bestehende multiple, wechselnde Körperbeschwerden aus verschiedenen Organsystemen erfüllen F45.0 Somatisierungsstörung.",
+    "Die hartnäckige Überzeugung, an einer schweren Erkrankung (z. B. Hirntumor) zu leiden, trotz unauffälliger Befunde entspricht F45.2 Hypochondrische Störung.",
+    "Symptome vegetativ innervierter Systeme (Herzklopfen, Schwitzen, Reizdarm) ohne organische Schädigung kennzeichnen F45.3 Somatoforme autonome Funktionsstörung.",
+    "Ein anhaltender, quälender Rückenschmerz ohne hinreichende somatische Erklärung in Verbindung mit emotionalen Konflikten ist F45.4 Anhaltende somatoforme Schmerzstörung.",
+    "Ein plötzlicher Stimm- oder Gehverlust nach seelischer Belastung ohne neurologischen Befund beruht auf unbewusster Abspaltung (F44 Dissoziative Störung).",
+    "Das absichtliche Herbeiführen von Symptomen zur Einnahme der Krankenrolle ohne materiellen äusseren Vorteil definiert F68.1 Artifizielle Störung."
+  ],
+  "lz2-q46": [
+    "Häufige Arztwechsel infolge ausbleibender Beruhigung durch unauffällige Befunde werden klinisch als Doctor-Hopping bezeichnet.",
+    "Das starre Beharren auf einer rein körperlichen Ursache unter Ablehnung psychischer Zusammenhänge beschreibt die Fixierung auf Organogenese.",
+    "Der rasche Umschlag von anfänglicher Idealisierung eines Spezialisten in schroffe Entwertung nach negativem Befund ist das Koryphäen-Killer-Syndrom.",
+    "Wenn belastende Schmerzen ungewollt Schonung, Zuwendung oder berufliche Entlastung sichern, spricht man von der Funktionalität des Dysfunktionalen.",
+    "Die schrittweise Anerkennung realer körperlicher Beschwerden im Zusammenspiel mit Stress und Emotionen kennzeichnet tragfähige Krankheitseinsicht."
+  ],
+  "lz3-q02": [
+    "Der abrupte Einbruch aus dem Nichts ohne Vorwarnung illustriert das Traumamerkmal des plötzlichen, unvorhersehbaren Auftretens.",
+    "Lähmendes Grauen und unmittelbare Todesangst spiegeln die Erlebnisdimension tiefes Entsetzen / Angst wider.",
+    "Das Gefühl völliger Ausgeliefertheit ohne jegliche Einflussmöglichkeit verkörpert den subjektiven Kontrollverlust.",
+    "Der Verlust des Grundvertrauens in eine sichere und gerechte Welt entspricht der Infragestellung des eigenen Wertesystems.",
+    "Ungewollte Entlastung von Arbeitsdruck und vermehrte familiäre Zuwendung durch die Krankschreibung beschreiben einen sekundären Krankheitsgewinn (kein Traumamerkmal)."
+  ],
+  "lz3-q06": [
+    "Kurze erste Aufgewühltheit gefolgt von anhaltend stabilem Funktionsniveau ohne klinisches Syndrom definiert bei Bonanno Resilienz.",
+    "Anfänglich deutliche Belastungssymptome, die sich binnen Monaten schrittweise vollständig zurückbilden, entsprechen der Erholung (Recovery).",
+    "Ein zunächst unauffälliger Verlauf, bei dem Albträume und Vermeidung erst Monate später voll einsetzen, kennzeichnet den verzögerten Verlauf.",
+    "Unmittelbar starke Symptome, die über Jahre hinweg ohne wesentliche Besserung anhalten, beschreiben den chronischen Verlauf.",
+    "Der abrupte Umschlag von tiefer Depression in Manie ist ein bipolarer Phasenwechsel und kein prototypischer Traumaverlauf nach Bonanno."
+  ],
+  "lz3-q08": [
+    "Das durch einen Trigger (Benzingeruch) ausgelöste lebhafte Wiedererleben des Unfalls im Hier und Jetzt ist ein klassischer Flashback (Wiedererleben).",
+    "Tägliche weite Umwege zur Umgehung der Unfallkreuzung und entsprechender Gespräche bilden ausgeprägte Vermeidung ab.",
+    "Innerliche Taubheit («wie hinter einer Glaswand») und fehlendes Nähe- oder Freudeerleben definieren emotionale Stumpfheit (Numbing).",
+    "Extreme Schreckhaftigkeit, dauerndes Scannen der Umgebung und Durchschlafstörungen sind typisch für vegetative Übererregbarkeit (Hyperarousal).",
+    "Das Erleben, fremde Mächte speisten Sätze von aussen in den eigenen Kopf ein, ist eine Ich-Störung (Gedankeneingebung) und kein PTBS-Cluster."
+  ],
+  "lz3-q09": [
+    "Unmittelbarer Beginn innerhalb von Stunden nach Extrembelastung (Hausbrand) und Abklingen binnen 48 Stunden definieren F43.0 Akute Belastungsreaktion.",
+    "Wiedererleben, Vermeidung und Hyperarousal drei Monate nach einem gewaltsamen Überfall erfüllen die Kriterien von F43.1 PTBS.",
+    "Beginn innerhalb eines Monats nach einer belastenden Lebensveränderung (Kündigung/Scheidung) unterhalb der F32-Schwelle entspricht F43.2 Anpassungsstörung.",
+    "Da eine Anpassungsstörung nach Wegfall des Stressors regulär höchstens sechs Monate dauert, ist bei zehn Monaten das Zeitkriterium überschritten.",
+    "Sechs Wochen anhaltende schwere Anhedonie, Antriebslosigkeit, Früherwachen, Suizidalität und Arbeitsunfähigkeit entsprechen F32.2 Schwere depressive Episode."
+  ],
+  "lz3-q18": [
+    "Die Notwendigkeit der doppelten Alkoholmenge für dieselbe beruhigende Wirkung ist das klassische Kriterium der Toleranzentwicklung.",
+    "Ein kaum beherrschbares, körperlich spürbares Sofortverlangen bereits beim Gedanken an das Bier beschreibt Craving.",
+    "Das anhaltende gedankliche Kreisen um die Substanz zur Emotionsregulation nach körperlicher Entgiftung kennzeichnet die psychische Abhängigkeit.",
+    "Der gleichzeitige, chaotische Konsum mehrerer psychotroper Substanzen (Alkohol, Benzodiazepine, Kokain) heisst Polytoxikomanie.",
+    "Zittern, Schwitzen, Übelkeit und Unruhe nach abruptem Trinkstopp stellen das körperliche Entzugssyndrom dar.",
+    "Nachweisliche Folgeschäden (erhöhte Leberwerte) ohne Entzug, Toleranz oder Kontrollverlust erfüllen den schädlichen Gebrauch."
+  ],
+  "lz3-q19": [
+    "Vorübergehendes Lallen, Schwanken und Enthemmung nach einmaligem starkem Trinken entsprechen F10.0 Akute Intoxikation.",
+    "Weiterkonsum trotz nachweislichem Leberschaden ohne Abhängigkeitskriterien (kein Entzug, keine Toleranz, kein Kontrollverlust) ist F10.1 Schädlicher Gebrauch.",
+    "Mindestens drei Abhängigkeitskriterien (Craving, Kontrollverlust, Toleranz, Vernachlässigung) über das letzte Jahr erfüllen F10.2 Abhängigkeitssyndrom.",
+    "Vegetative Entzugszeichen (Tremor, Schwitzen, Blutdruckanstieg) bei klarem Bewusstsein werden als F10.3 Entzugssyndrom codiert.",
+    "Kommen im Entzug Desorientiertheit, Bewusstseinstrübung und optische Halluzinationen hinzu, liegt der Notfall F10.4 Entzugssyndrom mit Delir vor.",
+    "Verfolgungsideen und beschimpfende Stimmen bei klarem Bewusstsein (Alkoholhalluzinose) gehören zu F10.5 Psychotische Störung."
+  ],
+  "lz3-q25": [
+    "Nach Obsan gilt bei Männern ein täglicher Durchschnitt von mehr als 40 g Reinalkohol als chronisch risikoreicher Konsum.",
+    "Bei Frauen liegt die Obsan-Schwelle für chronisch risikoreichen Konsum aufgrund geringerer Alkoholtoleranz bereits bei über 20 g Reinalkohol pro Tag.",
+    "Rund acht Standardgläser (ca. 2 Liter Bier) täglich entsprechen über 80 g Reinalkohol pro Tag — mehr als dem Doppelten des Männer-Grenzwerts.",
+    "Episodisches Rauschtrinken wird bei Männern ab mindestens 5 Standardgläsern pro Gelegenheit (mind. 1×/Monat) definiert.",
+    "Bei Frauen gilt bereits der Konsum von mindestens 4 Standardgläsern bei einer Gelegenheit (mind. 1×/Monat) als Rauschtrinken.",
+    "Zwei kleine Gläser Wein (mindestens 2 Standardgläser) liegen deutlich unter beiden Rauschtrinken-Schwellenwerten."
+  ],
+  "lz3-q30": [
+    "Die Wernicke-Enzephalopathie entsteht durch schweren Vitamin-B1-(Thiamin-)Mangel und betrifft rund 10 % der chronisch Alkoholabhängigen.",
+    "Schwere chronische Alkoholabhängigkeit verkürzt die durchschnittliche Lebenserwartung im Mittel um etwa 15 Jahre.",
+    "Nach alleiniger körperlicher Entgiftung ohne spezifische psychotherapeutische Nachbehandlung liegt die Rückfallquote bei rund 85 %.",
+    "Das Suizidrisiko ist massiv erhöht: etwa 10–15 % der chronisch Alkoholabhängigen sterben im Verlauf durch Suizid.",
+    "Laut Sucht-Survey weisen etwa 5–7 % der erwachsenen Bevölkerung eine manifeste Substanzabhängigkeit auf.",
+    "Durch intensive suchtspezifische Psychotherapie lässt sich die Rückfallquote deutlich auf rund 50 % senken."
+  ],
+  "lz3-q33": [
+    "Deutliches Untergewicht (BMI 15,8) mit strengem Hungern und Sport ohne Essanfälle oder Erbrechen erfüllt F50.00 Anorexia nervosa, restriktiver Typ.",
+    "Bei deutlichem Untergewicht (BMI 16,2) mit zusätzlichen Essanfällen und Erbrechen bleibt das Untergewicht diagnostisch leitend: F50.01 Anorexia nervosa, aktiver Typ.",
+    "Wiederkehrende Essanfälle mit anschliessendem Erbrechen/Fasten bei Normalgewicht (BMI 21,5) kennzeichnen F50.2 Bulimia nervosa.",
+    "Belastende Essanfälle mit Kontrollverlust ohne gegensteuernde Massnahmen entsprechen der neuen ICD-11-Diagnose Binge-Eating-Störung (6B82).",
+    "Ausgeprägte Nahrungsrestriktion mit Untergewicht wegen Texturekel/Verschluckangst ohne Figur- oder Gewichtssorge definiert ARFID (6B83).",
+    "Übergewicht (BMI 34) ohne Essanfälle mit Kontrollverlust und ohne Kompensationsverhalten ist somatisch als Adipositas und nicht als Essstörung einzuordnen."
+  ],
+  "lz4-q02": [
+    "Kränkungsempfindlichkeit, Nachtragen und misstrauisches Umdeuten neutraler Handlungen als feindselig sind Kernmerkmale von F60.0 Paranoide PS.",
+    "Emotionale Kühle, Gleichgültigkeit gegenüber Lob/Kritik und Einzelgängertum ohne Bindungswunsch kennzeichnen F60.1 Schizoide PS.",
+    "Fehlende Empathie, Normmissachtung, geringe Frustrationstoleranz und fehlendes Schuldbewusstsein definieren F60.2 Dissoziale PS.",
+    "Unüberlegtes Handeln und heftige Gefühlsausbrüche ohne Identitätsdiffusion oder Selbstverletzung charakterisieren F60.30 impulsiver Typ.",
+    "Identitätsunsicherheit, innere Leere, Verlassensangst und Selbstverletzungen in instabilen Beziehungen definieren F60.31 Borderline-Typ.",
+    "Rückzug wegen Ablehnungsangst und Minderwertigkeitsgefühlen bei gleichzeitig starkem Wunsch nach Nähe trennt F60.6 Ängstlich-vermeidende PS klar von F60.1."
+  ],
+  "lz4-q03": [
+    "Theatralik, oberflächliche Affektivität, Suggestibilität und starkes Aufmerksamkeitsbedürfnis sind typisch für F60.4 Histrionische PS.",
+    "Rigider Perfektionismus, Regel- und Listenfixierung sowie mangelnde Delegationsfähigkeit kennzeichnen F60.5 Anankastische PS.",
+    "Sorge vor Kritik/Ablehnung und Meidung neuer Kontakte bei fortbestehendem Nähebedürfnis entsprechen F60.6 Ängstlich-vermeidende PS.",
+    "Entscheidungsschwäche ohne fremden Rat, Unterordnung eigener Bedürfnisse und Hilflosigkeit beim Alleinsein definieren F60.7 Abhängige PS.",
+    "Deutliche Merkmale mehrerer Persönlichkeitsstörungen ohne Dominanz eines Einzeltyps werden als F61.0 Kombinierte Persönlichkeitsstörung codiert.",
+    "Da die narzisstische PS in der ICD-10 keine eigene Unterziffer besitzt, wird Grandiosität mit Bewunderungsbedarf unter F60.8 Sonstige spezifische PS verschlüsselt."
+  ],
+  "lz4-q11": [
+    "Psychose ist kein einzelnes Krankheitsbild, sondern der übergeordnete Sammelbegriff für schwere Zustände mit Realitätsverlust verschiedener Ursachen.",
+    "Formale Denkstörungen betreffen den Ablauf und die Struktur des Denkens — also das WIE (Zerfahrenheit, Gedankenabreissen, Neologismen).",
+    "Inhaltliche Denkstörungen (Wahn) betreffen das WAS — nämlich unkorrigierbare, subjektiv gewisse Fehlüberzeugungen.",
+    "Halluzinationen sind Sinneswahrnehmungen mit vollem Realitätscharakter ohne entsprechenden äusseren Reiz.",
+    "Ich-Störungen zeigen sich in einer durchlässigen Ich-Umwelt-Grenze (Gedankenausbreitung, Gedankeneingebung, Fremdbeeinflussung).",
+    "Negativsymptomatik umfasst die Verminderung oder den Verlust normaler Funktionen wie Antrieb, Ausdruck oder Genussfähigkeit."
+  ],
+  "lz4-q12": [
+    "Wortkarge, inhaltsarme Sprache und lange Antwortlatenzen zeigen eine verminderte sprachliche Expressivität (Alogie).",
+    "Starre Mimik, monotone Stimme und fehlende Gestik bilden den reduzierten äusseren Gefühlsausdruck ab — unabhängig vom inneren Erleben (Affektverflachung).",
+    "Der Verlust von Freude und Genuss an früher angenehmen Aktivitäten gehört als Anhedonie zum verminderten inneren Erleben.",
+    "Fehlendes inneres Bedürfnis nach Kontakten mit anhaltendem Rückzug definiert Asozialität (vermindertes Erleben).",
+    "Ein tiefgreifender Mangel an Eigeninitiative, Zielverfolgung und Ausdauer im Alltag beschreibt Avolition (vermindertes Erleben).",
+    "Psychomotorische Erstarrung und Sprachlosigkeit bei wachem Bewusstsein ist ein katatoner Stupor und keine klassische Negativsymptomatik."
+  ],
+  "lz4-q14": [
+    "Dominierender Verfolgungswahn und kommentierende Stimmen bei geringen Affekt-/Antriebsstörungen kennzeichnen die häufigste Form F20.0 Paranoide Schizophrenie.",
+    "Junger Beginn, läppisch-verflachter Affekt, Zerfahrenheit und bizarres Verhalten vor Wahn/Halluzinationen definieren F20.1 Hebephrene Schizophrenie.",
+    "Ausgeprägte psychomotorische Symptome wie Stupor, Negativismus oder wächserne Biegsamkeit stehen bei F20.2 Katatone Schizophrenie im Zentrum.",
+    "Sind die allgemeinen F20-Kriterien erfüllt, ohne dass ein einzelner Subtyp überwiegt, wird F20.3 Undifferenzierte Schizophrenie vergeben.",
+    "Exzentrizität, magisches Denken und soziale Zurückgezogenheit über mindestens zwei Jahre ohne volle Schizophreniekriterien entsprechen F21 Schizotype Störung."
+  ],
+  "lz4-q23": [
+    "Schleichende Kurzzeitgedächtnis- und Wortfindungsstörungen bei noch weitgehend erhaltener Selbstständigkeit kennzeichnen die leichte Alzheimer-Demenz.",
+    "Zeitlich-örtliche Desorientiertheit und Verlust basaler Alltagsfähigkeiten mit regelmässigem Hilfebedarf charakterisieren die mittelgradige Alzheimer-Demenz.",
+    "Ein stufenförmiger Abbau nach wiederholten kleinen Hirninfarkten mit Gefässrisikofaktoren ist typisch für die vaskuläre Demenz.",
+    "Akuter Beginn binnen Stunden bis Tagen mit fluktuierender Aufmerksamkeit und Bewusstseinstrübung unterscheidet das Delir klar von einer Demenz.",
+    "Rasche, stark beklagte Gedächtnisklagen mit «Ich weiss es nicht»-Antworten und guter Besserung nach Depressionsbehandlung sprechen für eine depressive Pseudodemenz."
+  ],
+  "lz4-q30": [
+    "Für eine gesicherte ICD-10-Demenzdiagnose müssen die kognitiven Einbussen nachweislich mehr als 6 Monate anhalten.",
+    "Die Alzheimer-Krankheit ist mit 60–80 % mit Abstand die häufigste Ursache aller Demenzerkrankungen.",
+    "Rein vaskuläre Demenzen machen rund 5–10 % aller Demenzfälle aus (Mischformen sind deutlich häufiger).",
+    "In der Altersgruppe der 80- bis 84-Jährigen liegt die Demenzprävalenz in der Bevölkerung bei etwa 13–16 %.",
+    "Bis zu 10 % aller Demenzsyndrome gehen auf potenziell reversible, behandelbare Ursachen (z. B. Vitaminmangel, Hypothyreose) zurück.",
+    "Ab 90 Jahren steigt die Demenzprävalenz steil an und erreicht in der Bevölkerung rund 40–50 %."
+  ],
+  "lz4-q31": [
+    "Das Mini-DIPS ist das ökonomische, als Open Access verfügbare Kurzinterview für die häufigsten psychischen Störungen im Erwachsenenalter.",
+    "CIDI und seine Weiterentwicklung DIA-X-5 sind vollstrukturierte Interviews, die speziell für grosse epidemiologische Studien konzipiert wurden.",
+    "Das SKID-5-PD dient gezielt der vertieften klinischen Diagnostik von Persönlichkeitsstörungen.",
+    "SIVA 0–6 und Baby-DIPS decken spezifisch die Entwicklungs- und Störungsdiagnostik im Säuglings-, Kleinkind- und Vorschulalter (0–6 Jahre) ab.",
+    "K-SADS und Kinder-DIPS sind etablierte semistrukturierte Interviews für das Schulalter und die Adoleszenz.",
+    "Das AMDP-System ist kein Diagnoseinterview, sondern das deutschsprachige Standardinstrument zur Dokumentation von 100 psychischen und 40 somatischen Befundmerkmalen."
+  ],
+  "lz4-q35": [
+    "Bei depressiven Störungen ersetzt die ICD-11 starre Haupt-/Zusatzsymptomlisten durch drei Cluster und berücksichtigt das Funktionsniveau beim Schweregrad.",
+    "Bei somatischen Belastungsstörungen fällt das Kriterium «medizinisch unerklärt» weg; entscheidend sind übermässige Aufmerksamkeit und Besorgnis.",
+    "Im Kapitel der belastungsassoziierten Störungen wird die akute Schockreaktion entpathologisiert (Kap. 24) und die Anpassungsstörung positiv über Überbeschäftigung & Fehlanpassung definiert.",
+    "Bei der Schizophrenie schafft die ICD-11 die klassischen Subtypen ab und schwächt die Sonderstellung der Schneider-Erstrangsymptome ab (neu ≥ 2 von 7).",
+    "Demenz/neurokognitive Störungen sind in der ICD-11 doppelt verortet: psychopathologisches Syndrom in Kapitel 06 und zugrundeliegende Pathophysiologie in Kapitel 08.",
+    "Zwangsstörungen erhalten in der ICD-11 ein eigenes Kapitel inklusive Körperdysmorphie, pathologischem Horten, Trichotillomanie und Dermatillomanie."
+  ],
+  "lz4-q38": [
+    "Eine Hypomanie (F30.0) erfordert nach ICD-10 mindestens 4 aufeinanderfolgende Tage gehobener oder gereizter Stimmung.",
+    "Eine depressive Episode (F32) verlangt im Regelfall eine Mindestdauer von 2 Wochen.",
+    "Für eine Schizophrenie (F20) müssen die charakteristischen Symptome nach ICD-10 mindestens 1 Monat lang bestehen.",
+    "Eine gesicherte Demenzdiagnose (F00–F03) setzt eine Dauer der kognitiven Einbussen von mindestens 6 Monaten voraus.",
+    "Sowohl Dysthymia (F34.1) als auch Zyklothymia (F34.0) verlangen als anhaltende affektive Störungen mindestens 2 Jahre Verlauf.",
+    "Die akute Belastungsreaktion (F43.0) tritt unmittelbar nach einer Extrembelastung auf und klingt typischerweise binnen Stunden bis wenigen Tagen ab."
+  ]
+};

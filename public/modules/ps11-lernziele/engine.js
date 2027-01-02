@@ -475,7 +475,7 @@
       } else if (q.type === "match") {
         session.matchRows = shuffleArray(
           q.pairs.map(function (p, origIdx) {
-            return { origIdx: origIdx, left: p.left, right: p.right };
+            return { origIdx: origIdx, left: p.left, right: p.right, reason: p.reason || "" };
           })
         );
         var rawOpts = Array.isArray(q.options) && q.options.length > 0
@@ -1112,6 +1112,8 @@
         if (session.matchSel[r.origIdx]) filled++;
       });
 
+      var matchReasonsMap = window.PS11_LZ_MATCH_REASONS || {};
+      var qMatchReasons = Array.isArray(q.pairReasons) ? q.pairReasons : matchReasonsMap[q.id];
       var html = '<div class="kp1lz-match-list">';
       session.matchRows.forEach(function (r) {
         var cur = session.matchSel[r.origIdx] || "";
@@ -1119,6 +1121,7 @@
         if (session.answered) {
           rowCls += cur === r.right ? " is-ok" : " is-err";
         }
+        var rowReason = r.reason || (Array.isArray(qMatchReasons) ? qMatchReasons[r.origIdx] : "") || "";
         var optHtml = '<option value="">— Zuordnung wählen —</option>';
         session.matchOpts.forEach(function (optVal) {
           optHtml += '<option value="' + esc(optVal) + '"' + (cur === optVal ? ' selected' : '') + '>' + esc(optVal) + '</option>';
@@ -1135,6 +1138,9 @@
                 ? '<span class="kp1lz-match-corr">✓ Korrekt zugeordnet</span>'
                 : '') +
             '</div>' +
+            (session.answered && rowReason
+              ? '<div class="kp1lz-match-reason"><strong>Erklärung:</strong> ' + esc(rowReason) + '</div>'
+              : '') +
           '</div>';
       });
       html += '</div>';

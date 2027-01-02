@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
-  <script src="/modules/psychdle-bridge.js?v=48" data-module="amdpdle"></script>
+  <script src="/modules/psychdle-bridge.js?v=49" data-module="amdpdle"></script>
   <script src="/modules/zhaw-case-fit.js?v=1"></script>
-  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=14" />
+  <link rel="stylesheet" href="/modules/kp1-lernziele/styles.css?v=15" />
   <script src="/modules/kp1-lernziele/catalog.js?v=1"></script>
   <script src="/modules/kp1-lernziele/questions-block1.js?v=5"></script>
   <script src="/modules/kp1-lernziele/questions-block2.js?v=5"></script>
   <script src="/modules/kp1-lernziele/questions-block3.js?v=5"></script>
   <script src="/modules/kp1-lernziele/questions-block4.js?v=5"></script>
   <script src="/modules/kp1-lernziele/questions-original.js?v=1"></script>
-  <script src="/modules/kp1-lernziele/option-reasons.js?v=1"></script>
-  <script src="/modules/kp1-lernziele/engine.js?v=17"></script>
+  <script src="/modules/kp1-lernziele/option-reasons.js?v=2"></script>
+  <script src="/modules/kp1-lernziele/engine.js?v=18"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMDPdle beta · Psychischer Befund (KP1 ZHAW)</title>
@@ -222,6 +222,7 @@
     #sec-basics .ex-match-row.ok select { border-color: #047857; background: #FFFFFF; color: #065F46; }
     #sec-basics .ex-match-row.er select { border-color: #BE123C; background: #FFFFFF; color: #9F1239; }
     #sec-basics .ex-match-sol { font-size: 0.75rem; font-weight: 700; color: #065F46; margin-top: 5px; line-height: 1.4; }
+    #sec-basics .ex-match-reason { grid-column: 1 / -1; margin-top: 2px; padding-top: 6px; border-top: 1px solid rgba(15, 23, 42, 0.08); font-size: 0.78rem; color: #334155; line-height: 1.42; }
     @media (max-width: 720px) {
       #sec-basics .ex-match-row { grid-template-columns: 1fr; }
     }
@@ -1949,15 +1950,18 @@
       pairs: [
         {
           left: "Mit welcher Frage könnten Sie den Bereich der Aufmerksamkeits- und Gedächtnisstörungen explorieren?",
-          right: "«Könnten Sie bitte die Monatsnamen, beginnend bei Dezember, rückwärts aufsagen?»"
+          right: "«Könnten Sie bitte die Monatsnamen, beginnend bei Dezember, rückwärts aufsagen?»",
+          reason: "Das Rückwärtsaufsagen der Monate ist eine klassische Leistungsprüfung für Konzentration, Auffassung und Arbeitsgedächtnis."
         },
         {
           left: "Welche Frage eignet sich zur Erfassung der Affektivität?",
-          right: "«Fühlen Sie sich häufig niedergeschlagen, traurig oder hoffnungslos?»"
+          right: "«Fühlen Sie sich häufig niedergeschlagen, traurig oder hoffnungslos?»",
+          reason: "Diese Frage erfasst direkt zentrale depressive Affektqualitäten wie Deprimiertheit und Hoffnungslosigkeit."
         },
         {
           left: "Wie können Sie Antriebs- und psychomotorische Störungen erfassen?",
-          right: "«Fällt es Ihnen in letzter Zeit schwer, Aktivitäten nachzukommen, auch wenn Sie dies eigentlich gerne tun würden?»"
+          right: "«Fällt es Ihnen in letzter Zeit schwer, Aktivitäten nachzukommen, auch wenn Sie dies eigentlich gerne tun würden?»",
+          reason: "Schwierigkeiten, Aktivitäten trotz vorhandenem Wunsch in Gang zu bringen, erfassen präzise Antriebsarmut und Antriebshemmung."
         }
       ],
       hint: "Achte darauf, welche Frage eine direkte Leistungsprüfung (Konzentration), welche die Stimmungslage (Affektivität) und welche die Umsetzungsenergie (Antrieb) prüft.",
@@ -2090,17 +2094,17 @@
       type: "match",
       q: "Ordnen Sie die folgenden Symptome des AMDP-Systems ihrer jeweiligen Symptomgruppe zu:",
       pairs: [
-        { left: "Parakinesen", right: "Antriebs- und psychomotorische Störungen" },
-        { left: "Eifersuchtswahn", right: "Wahn" },
-        { left: "Bewusstseinstrübung", right: "Bewusstseinsstörungen" },
-        { left: "Stimmenhören", right: "Sinnestäuschungen" },
-        { left: "Abends schlechter", right: "Circadiane Besonderheiten" },
-        { left: "Hypochondrie", right: "Befürchtungen und Zwänge" },
-        { left: "Konfabulationen", right: "Aufmerksamkeits- und Gedächtnisstörungen" },
-        { left: "Störung der Vitalgefühle", right: "Störungen der Affektivität" },
-        { left: "Gedankeneingebung", right: "Ich-Störungen" },
-        { left: "Perseverierend", right: "Formale Denkstörungen" },
-        { left: "Aggressivität", right: "Andere Störungen" }
+        { left: "Parakinesen", right: "Antriebs- und psychomotorische Störungen", reason: "Parakinesen sind qualitativ abnorme, oft bizarr wirkende Bewegungen und gehören daher zur Psychomotorik (AMDP-Bereich 10)." },
+        { left: "Eifersuchtswahn", right: "Wahn", reason: "Die unkorrigierbare Fehlüberzeugung der Untreue des Partners ist eine spezifische inhaltliche Denkstörung (Bereich 6)." },
+        { left: "Bewusstseinstrübung", right: "Bewusstseinsstörungen", reason: "Bewusstseinstrübung beschreibt eine qualitative Beeinträchtigung der Klarheit des Bewusstseins (Bereich 1)." },
+        { left: "Stimmenhören", right: "Sinnestäuschungen", reason: "Akustische Wahrnehmungen ohne äusseren Reiz gehören als Halluzinationen zu den Sinnestäuschungen (Bereich 7)." },
+        { left: "Abends schlechter", right: "Circadiane Besonderheiten", reason: "Regelmässige tageszeitliche Schwankungen der Befindlichkeit werden unter circadianen Besonderheiten (Bereich 11) erfasst." },
+        { left: "Hypochondrie", right: "Befürchtungen und Zwänge", reason: "Im AMDP-System wird die unkorrigierte, überwertige Krankheitsbefürchtung (Hypochondrie) im Bereich 5 (Befürchtungen und Zwänge) geführt." },
+        { left: "Konfabulationen", right: "Aufmerksamkeits- und Gedächtnisstörungen", reason: "Das unbewusste Ausfüllen von Erinnerungslücken mit erfundenen Inhalten ist eine qualitative Gedächtnisstörung (Bereich 3)." },
+        { left: "Störung der Vitalgefühle", right: "Störungen der Affektivität", reason: "Das geminderte Gefühl von Lebenskraft und körperlich-seelischer Frische zählt im AMDP direkt zu den Störungen der Affektivität (Bereich 9)." },
+        { left: "Gedankeneingebung", right: "Ich-Störungen", reason: "Eigene Gedanken als von aussen eingesetzt zu erleben, verletzt die Ich-Umwelt-Grenze (Bereich 8)." },
+        { left: "Perseverierend", right: "Formale Denkstörungen", reason: "Ungewolltes Haftenbleiben an zuvor gebrauchten Worten oder Gedanken betrifft den Denkablauf (Bereich 4)." },
+        { left: "Aggressivität", right: "Andere Störungen", reason: "Verhaltensauffälligkeiten wie Aggressivität, Suizidalität oder sozialer Rückzug stehen im Sammelbereich 12 (Andere Störungen)." }
       ],
       hint: "Achte besonders auf häufige Stolpersteine: Hypochondrie gehört zu «Befürchtungen und Zwänge», Störung der Vitalgefühle zu «Störungen der Affektivität» und Aggressivität zu «Andere Störungen».",
       f: "Jedes der 11 Symptome gehört eindeutig zu einer eigenen AMDP-Symptomgruppe (Bereiche 1 und 3–12)."
@@ -2128,19 +2132,23 @@
       pairs: [
         {
           left: "«Ich kann mich nicht mehr an meine gestrige Mahlzeit erinnern.»",
-          right: "Aufmerksamkeits- und Gedächtnisstörungen"
+          right: "Aufmerksamkeits- und Gedächtnisstörungen",
+          reason: "Die fehlende Erinnerung an ein kürzlich zurückliegendes Ereignis beschreibt eine Störung der Merkfähigkeit bzw. des Kurzzeitgedächtnisses."
         },
         {
           left: "«Ich fühle mich oft traurig und habe wenig Lust, Dinge zu unternehmen.»",
-          right: "Störungen der Affektivität"
+          right: "Störungen der Affektivität",
+          reason: "Traurigkeit (Deprimiertheit) und Freud- bzw. Lustlosigkeit betreffen unmittelbar die Stimmungslage und Affektivität."
         },
         {
           left: "«Ich denke immer wieder über diese Situation von vor einem Jahr nach, ich kann einfach nicht damit aufhören.»",
-          right: "Formale Denkstörungen"
+          right: "Formale Denkstörungen",
+          reason: "Das unablässige, nicht abstellbare gedankliche Kreisen beschreibt Grübeln — ein Symptom der formalen Denkstörungen."
         },
         {
           left: "«Ich habe so ein eigenartiges Gefühl, mir scheint, dass etwas Seltsames in der Luft liegt, sich etwas zusammenbraut; ich kann aber gar nicht genau sagen, woran das liegt, mir kommt einfach vor, es wird bald etwas passieren.»",
-          right: "Wahn"
+          right: "Wahn",
+          reason: "Dieses unbestimmte Gefühl einer unheimlichen, bedeutungsschwangeren Veränderung entspricht klassisch der Wahnstimmung im AMDP-Bereich Wahn."
         }
       ],
       hint: "Die vier Zitate beschreiben der Reihe nach eine Gedächtnisstörung, Deprimiertheit, Grübeln und Wahnstimmung.",
@@ -2174,19 +2182,23 @@
       pairs: [
         {
           left: "Der Patient sagt, dass seine Gedanken mitten im Gedankengang plötzlich «weg» seien, als hätte er «den Faden verloren».",
-          right: "Gesperrt / Gedankenabreissen"
+          right: "Gesperrt / Gedankenabreissen",
+          reason: "Der plötzliche, unmotivierte Abbruch eines laufenden Gedankengangs kennzeichnet subjektiv Gedankenabreissen und von aussen beobachtbar Sperrung."
         },
         {
           left: "Der Patient sagt, dass seine Gedanken sich immer wiederholen würden, das Nachdenken führe zu keinem Ergebnis. Inhaltlich würden sich die Gedanken in der Regel um unangenehme Themen drehen.",
-          right: "Grübeln"
+          right: "Grübeln",
+          reason: "Unaufhörliches, ergebnisloses Kreisen um meist unangenehme Themen ohne Lösung definiert Grübeln."
         },
         {
           left: "Der Patient führt seine Gedanken nicht zu Ende, weil er ständig von dazwischenkommenden Einfällen abgelenkt wird. Er berichtet z. B. über Ufos, assoziiert dann aber damit einen Professor, der bereits fossile Maschinen gebaut hat, und fährt dann fort, dass man aufgrund des Klimawandels gar keine Maschinen mehr benutzen sollte.",
-          right: "Ideenflüchtig"
+          right: "Ideenflüchtig",
+          reason: "Sprunghaftes Weitergleiten über noch nachvollziehbare Zwischenassoziationen unter Verlust der Zielvorstellung ist typisch für Ideenflucht."
         },
         {
           left: "Der Patient berichtet, dass ihm ständig Gedanken durch den Kopf gehen, die er nicht beherrschen und nicht ordnen kann. Sie werden zudem meist als beschleunigt erlebt.",
-          right: "Gedankendrängen"
+          right: "Gedankendrängen",
+          reason: "Das rein subjektiv erlebte Überflutetwerden von unbeherrschbaren, beschleunigten Gedankenmassen definiert Gedankendrängen (S)."
         }
       ],
       hint: "Achte auf die Kernmerkmale: plötzlicher Abbruch vs. ergebnisloses Kreisen vs. sprunghaftes Assoziieren vs. subjektiver Druck unbeherrschbarer Gedanken.",
@@ -6237,6 +6249,8 @@
             const val = mSel[r.idx] || "";
             const isRowOk = ex.answered && val === r.right;
             const rowCls = ex.answered ? (isRowOk ? "ok" : "er") : "";
+            const origPair = q.pairs && q.pairs[r.idx];
+            const rowReason = (origPair && origPair.reason) || "";
             return `
               <div class="ex-match-row ${rowCls}">
                 <div class="ex-match-left">${exEsc(r.left)}</div>
@@ -6245,8 +6259,9 @@
                     <option value="">– Bitte zuordnen –</option>
                     ${matchData.choices.map(ch => `<option value="${exEsc(ch)}" ${val === ch ? "selected" : ""}>${exEsc(ch)}</option>`).join("")}
                   </select>
-                  ${ex.answered && !isRowOk ? `<div class="ex-match-sol">✓ Richtig: ${exEsc(r.right)}</div>` : ""}
+                  ${ex.answered && !isRowOk ? `<div class="ex-match-sol">✓ Richtig: ${exEsc(r.right)}</div>` : ex.answered ? `<div class="ex-match-sol">✓ Korrekt zugeordnet</div>` : ""}
                 </div>
+                ${ex.answered && rowReason ? `<div class="ex-match-reason"><strong>Erklärung:</strong> ${exEsc(rowReason)}</div>` : ""}
               </div>
             `;
           }).join("")}

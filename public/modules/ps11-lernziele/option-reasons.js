@@ -802,3 +802,162 @@ window.PS11_LZ_OPTION_REASONS = {
     "Falsch (gesucht) — das Instanzenmodell (1923: Es, Ich, Über-Ich) stammt von Sigmund Freud; Fonagy & Target (2002) stehen für Affektspiegelung, Markierung und Mentalisierung."
   ]
 };
+
+window.PS11_LZ_MATCH_REASONS = {
+  "fr1-1-q05": [
+    "Freuds klassische Psychoanalyse sieht biologisch verankerte Sexual- und Selbsterhaltungstriebe als primäre seelische Antriebskraft.",
+    "Objektbeziehungs- und Bindungstheorie verschieben den Fokus von der Triebabfuhr hin zum primären Bedürfnis nach Bindung und Beziehung.",
+    "Die Selbstpsychologie stellt das Bedürfnis nach narzisstischer Gratifikation, Spiegelung und einem stabilen Selbstbezug ins Zentrum.",
+    "Die strukturorientierte Erweiterung ab Mitte des 20. Jahrhunderts untersucht, wie frühe Beziehungsdefizite die psychische Struktur dauerhaft prägen."
+  ],
+  "fr1-2-q06": [
+    "Das kausaldeterministische Frühmodell folgt naturwissenschaftlicher Mechanik, wonach eine einzelne Ursache x linear ein Symptom y erzeugt.",
+    "Ab 1900 ersetzt Freud dieses lineare Bild durch ein dynamisches Funktionsmodell sich widerstreitender seelischer Kräfte und Instanzen.",
+    "Da unbewusste Prozesse nicht direkt von aussen messbar sind, führt Freud Introspektion und Deutung als eigenständigen Zugang ein.",
+    "Wissenschaftstheorie reflektiert übergeordnet, welche Voraussetzungen, Methoden und Wahrheitsziele verschiedene Forschungsrichtungen jeweils leiten."
+  ],
+  "fr1-3-q07": [
+    "Charcots Modell der Psyche geht bereits von unbewussten Vorgängen und zwei parallel ablaufenden Ebenen des Denkens aus.",
+    "Sein Krankheitsmodell führt hysterische Symptome auf ein reales äusseres Trauma zurück und erkennt sie als psychisch statt organisch bedingt an.",
+    "In der Behandlungstechnik setzt Charcot neu gezielt Sprache sowie Hypnose ein, um Symptome wegzusuggerieren.",
+    "Gegenüber Breuer & Freud bleibt Charcot an der Oberfläche, weil weder das Erinnern der traumatischen Szene noch die Affektabreaktion erfolgt."
+  ],
+  "fr1-4-q07": [
+    "Reminiszenzen sind abgespaltene, verdrängte Erinnerungen an belastende Szenen — gemäss dem berühmten Satz, dass Hysterische grossenteils an Reminiszenzen leiden.",
+    "Der eingeklemmte Affekt ist die nicht abgeführte Erregungssumme, die im Seelenleben wie ein reizender Fremdkörper (Splitter) fortwirkt.",
+    "Konversion bezeichnet den energetischen Mechanismus, durch den diese psychische Erregungssumme in ein körperliches (somatoformes) Symptom umgesetzt wird.",
+    "Katharsis bzw. Abreaktion löst die Blockade, indem die Szene erinnert und der gebundene Affekt über Sprache oder Motorik entladen wird."
+  ],
+  "fr2-1-q06": [
+    "Im «Entwurf einer Psychologie» (1885/1950) versucht Freud noch, seelische und körperliche Prozesse als neuronales Quantitätsmodell zu fassen.",
+    "Die Verführungstheorie (1886) erklärt Hysterie zunächst durch verdrängte reale vorzeitige sexuelle Erlebnisse in der Kindheit.",
+    "Der Tagesrest ist ein emotional noch unerledigter Eindruck des Vortags, der im Schlaf als Auslöser an ein unbewusstes Motiv andockt.",
+    "Der latente Traumgedanke ist der dahinterliegende konflikthafte, unbewusste Wunsch, der aus Tagesrest und unbewusstem Motiv gewebt wird."
+  ],
+  "fr2-2-q07": [
+    "Die Traumarbeit (1900) verschlüsselt und zensiert den konflikthaften latenten Wunsch zum manifesten Traum, damit der Schlaf erhalten bleibt («Hüter des Schlafs»).",
+    "Die klassische Traumdeutung kehrt die Traumarbeit um, indem sie über freie Assoziationen des Träumers und Deutung zum latenten Wunsch vordringt.",
+    "Das dynamische Unbewusste umfasst jene individuell konflikthaften Wünsche, die aktiv durch Verdrängung vom Bewusstsein ferngehalten werden.",
+    "Heute dient der Traum primär als metaphorisches Kommunikationsmittel, um aktuelles Konflikterleben, Selbstbezug und Übertragung zu erschliessen."
+  ],
+  "fr2-3-q02": [
+    "1905 formuliert Freud in den «Drei Abhandlungen» die Theorie kindlicher Sexualtriebe und ihrer phasischen Entwicklung.",
+    "1910 stellt der erste Triebdualismus Sexualtriebe den Selbsterhaltungstrieben («Ich-Trieben») gegenüber.",
+    "1914 führt der Narzissmusbegriff die einheitliche «Libido» ein und unterscheidet deren Besetzung als Ich-Libido vs. Objektlibido.",
+    "1920 erweitert Freud die Theorie zum späten Dualismus von Eros (Lebenstriebe) und Thanatos (Todestriebe)."
+  ],
+  "fr2-3-q05": [
+    "Im autoerotischen Stadium des Neugeborenen ist noch kein einzelnes Organ leitend — der ganze Körper und Hautkontakt wirken lustvoll.",
+    "Die orale Phase (bis ca. 12 Monate) zentriert sich um Mund, Saugen und Aufnahme als primäre Lust- und Beruhigungsquelle.",
+    "Die anale Phase (ca. 2. Lebensjahr) dreht sich um Körperkontrolle, Festhalten/Loslassen und erste Autonomie («meins!», «selber!», «nein»).",
+    "In der phallischen Phase (ca. 3.–5. Jahr) rücken die primären Geschlechtsmerkmale sowie sexuelle Neugierde und Phantasien in den Fokus."
+  ],
+  "fr2-4-q07": [
+    "Historisch wurden Versorgungswünsche, exzessives Rauchen und Essstörungen als Folgen einer Fixierung in der oralen Phase interpretiert.",
+    "Übersteigertes Kontroll- und Ordnungsbedürfnis, Zwanghaftigkeit und Reizbarkeit galten im klassischen Phasenmodell als anale Fixierungen.",
+    "Strafangst, Autoritätskonflikte und Schuldgefühle wurden traditionell mit ungelösten Konflikten der phallischen (ödipalen) Phase verknüpft.",
+    "Neben innerer Fixierungsdisposition nennt Freud als äusseren Auslöser der Symptomentstehung eine aktuelle Versagung in einer konflikthaften Lebenssituation."
+  ],
+  "fr3-1-q06": [
+    "Das Bewusste umfasst im topischen Modell (1900) ausschliesslich jene Inhalte, auf die die Aufmerksamkeit im gegenwärtigen Moment gerichtet ist.",
+    "Das Vorbewusste enthält aktuell nicht bewusste, aber ohne grosse Widerstände bewusstseinsfähige Inhalte — darum setzen Deutungen hier an.",
+    "Das dynamische Unbewusste speichert aktiv verdrängte konflikthafte Wünsche und Erinnerungen, die Erleben und Verhalten stark mitsteuern.",
+    "Der Sekundärprozess arbeitet realitätsorientiert mit planendem Denken, Triebaufschub und Denken als Probehandeln."
+  ],
+  "fr3-2-q06": [
+    "Ein Wunsch ist um 1900 eine von Unlust ausgehende seelische Strömung, die nach Spannungsabfuhr und Lustgewinn strebt.",
+    "Signalangst ist ein meist unbewusstes Affektsignal bei drohendem Konflikt, das im Ich rechtzeitig Abwehrmechanismen anstösst.",
+    "Denken als Probehandeln erlaubt im Sekundärprozess das gedankliche Durchspielen von Folgen und ermöglicht so Triebaufschub und Realitätsanpassung.",
+    "Unbewusst wirksame Affekte wie Schuldgefühle, Neid oder Kränkung bleiben dem Bewusstsein verborgen, steuern aber dennoch Handeln und Beziehungen."
+  ],
+  "fr3-3-q03": [
+    "Das Es bildet im Strukturmodell (1923) das triebhafte «Revier» unbewusster und verdrängter Wünsche und Phantasien.",
+    "Das Über-Ich repräsentiert die in der Kindheit verinnerlichten elterlichen und gesellschaftlichen Normen, Ideale und Gewissensforderungen.",
+    "Das Ich vermittelt zwischen Es, Über-Ich und Aussenwelt, sucht Konfliktlösungen und verwaltet die Abwehrmechanismen.",
+    "Droht dieser Ausgleich zu misslingen, entsteht unbewusste Signalangst, die das Ich zum Einsatz von Abwehrprozessen veranlasst."
+  ],
+  "fr3-4-q07": [
+    "Das sanfte Benennen («macht Ihnen irgendwie Angst») macht zunächst das aktuelle subjektive Affekterleben bewusster.",
+    "Die Gegenüberstellung von «mehr wissen müssen» und «sich nicht trauen» umschreibt das innere Eingeklemmtsein zwischen widersprüchlichen Strebungen.",
+    "Der Hinweis auf die eigene Annahme über die Vorgesetzte macht die Subjektivität der eigenen Erlebens- und Erwartungsweise greifbar.",
+    "Die Unterscheidung zwischen «damals beste Lösung» und «heute andere Wege» ordnet das Muster biographisch ein und löst anachronistische Abwehr ab."
+  ],
+  "fr4-1-q07": [
+    "Setting, Wahl von Couch oder Sessel und Stundenfrequenz legen die äusseren Rahmenbedingungen (1. Säule) der Behandlung fest.",
+    "Grundregel (freie Assoziation), Arbeit am Widerstand und gleichschwebende Aufmerksamkeit bilden die Gesprächstechnik (2. Säule).",
+    "Abstinenzregel, Übertragung, Arbeitsbündnis (therapeutische Ich-Spaltung) und Gegenübertragung gehören zur therapeutischen Beziehung (3. Säule).",
+    "Deuten und Durcharbeiten stellen die eigentlichen veränderungsauslösenden Interventionen (4. Säule) dar."
+  ],
+  "fr4-2-q07": [
+    "Die Grundregel der freien Assoziation lädt dazu ein, möglichst unzensiert alles auszusprechen, was durch den Kopf geht, wobei die Patient:in das Gespräch führt.",
+    "Widerstand ist kein blosses Störverhalten, sondern ein meist unbewusster Schutzmechanismus und zugleich die «oberste Oberfläche» zum Unbewussten.",
+    "Gleichschwebende Aufmerksamkeit (Freud, 1912e) ist das non-selektive Zuhören der Therapeut:in als direktes Gegenstück zur freien Assoziation.",
+    "Bions Maxime «without memory and desire» warnt vor linearer Erwartungslogik und eigenem therapeutischem Erfolgsdruck, der Offenheit blockiert."
+  ],
+  "fr4-3-q02": [
+    "Joseph Sandler (1976) beschrieb Übertragung interaktiv über unbewusste Rollenangebote, auf die die Therapeut:in komplementär reagieren kann.",
+    "Rolf Klüwer (1983) fasste das wechselseitige szenische Mitagieren als unbewussten Handlungsdialog in der Therapie.",
+    "Judith Fingert Chused (1991) prägte den Begriff des Enactments für gemeinsame szenische Inszenierungen zwischen Patient:in und Therapeut:in.",
+    "Sigmund Freud sah Übertragung ursprünglich noch einseitig als «falsche Verknüpfung» — also reine Projektion alter Gefühle auf die Therapeut:in."
+  ],
+  "fr4-4-q07": [
+    "Die Deutung ist die klassischste Intervention: eine taktvoll angebotene Hypothese zu bewusstseinsnahen (vorbewussten) seelischen Zusammenhängen.",
+    "Timing bezeichnet das Gespür für den richtigen Moment, damit eine Deutung nicht abgewehrt, sondern aufgenommen und integriert werden kann.",
+    "Durcharbeiten (Freud, 1914g) meint die wiederholte, schrittweise Umsetzung und Festigung gewonnener Einsichten im realen Alltags- und Beziehungsleben.",
+    "Der Begriff «Durchleben» betont, dass echte Veränderung nicht rein kognitiv gelingt, sondern schmerzhafte Gefühle wie Angst, Scham und Schuld einschliesst."
+  ],
+  "fr5-1-q07": [
+    "Sigmund Freud (1923) entwarf das Ich bildhaft als sensomotorische «Membran» zur Umwelt und als «Reiter» mit Zugang zur Motorik.",
+    "Anna Freud (1936) systematisierte erstmals umfassend die Abwehrmechanismen und würdigte zugleich kreative kindliche Ich-Leistungen.",
+    "Heinz Hartmann (1939) ergänzte primäre autonome Ich-Funktionen in einer konfliktfreien Sphäre und rückte das Anpassungsproblem ins Zentrum.",
+    "Hermann Nunberg (1959) betonte die synthetische Ich-Funktion als aktive Vermittlung und Integration von Es, Über-Ich und äusserer Realität."
+  ],
+  "fr5-2-q07": [
+    "Abwehr auf der 1. Ebene («früh»/realitätsverändernd) verzerrt bei niedrigem Strukturniveau grob die Realität, wie bei Psychosen oder schwerer Borderline-PS.",
+    "Auf der 2. Ebene («beziehungsverändernd», mittleres Strukturniveau) werden primär zwischenmenschliche Beziehungen umgestaltet (z. B. Spaltung, projektive Identifizierung).",
+    "Auf der 3. Ebene («internal»/psychoneurotisch, höheres Strukturniveau) bleibt der Aussenrealitätsbezug intakt und nur die innere Realität wird abgewehrt (z. B. Verdrängung).",
+    "Die therapeutische Abwehrdeutung macht veraltete, anachronistische Schutzmuster bewusst, damit reifere, erwachsene Ich-Lösungen möglich werden."
+  ],
+  "fr5-3-q07": [
+    "Balint kennzeichnete Freuds klassische Triebtheorie als «One-mind psychology», weil das Objekt darin vor allem Mittel zum Abbau von Trieberregung bleibt.",
+    "Melanie Klein blieb zwar Triebtheoretikerin, schuf aber die Kinderanalyse mit Spielen und Zeichnen als Alternative zur freien Assoziation.",
+    "W. R. D. Fairbairn brach radikal mit der Triebprimat-These und erklärte die «Suche nach dem Objekt» zur grundlegenden menschlichen Motivation.",
+    "D. W. Winnicott prägte zentrale Entwicklungs- und Beziehungskonzepte wie «nursing couple», «good enough mother», «holding environment» und «Falsches Selbst»."
+  ],
+  "fr5-4-q07": [
+    "Winnicotts intermediärer Raum (Übergangsraum) ist der sicher gehaltene Zwischenraum zwischen Kind und Bezugsperson, in dem Spiel, Symbolbildung und Autonomie wachsen.",
+    "Das «Falsche Selbst» entsteht nach Winnicott als brüchige Not-Anpassung, wenn ein Kind früh überfordernd auf die Bedürfnisse der Eltern reagieren muss.",
+    "«Nachentwicklung» beschreibt das klinische Behandlungsprinzip, bei frühen strukturellen Defiziten über verlässliche Beziehungserfahrungen Nachreifung zu ermöglichen.",
+    "Reexternalisierung von Beziehungschoreographien bedeutet, dass verinnerlichte frühe Beziehungs- und Affektmuster in der Übertragung wieder interaktiv inszeniert werden."
+  ],
+  "fr6-1-q07": [
+    "Die frühe Erfahrung einer sicheren, zuverlässigen Bindung verankert ein stabiles grundlegendes Gefühl von Sicherheit.",
+    "Wiederholt emotional «verstanden zu werden» ermöglicht dem Kind erst den Aufbau von differenzierter Selbstwahrnehmung und Selbstverständnis.",
+    "Durch verlässliches Beruhigt- und Getröstetwerden verinnerlicht das Kind schrittweise die eigene Fähigkeit zur Affektregulierung.",
+    "Die Erfahrung, «gratis» ganz wichtig und selbstlos geliebt zu sein, legt die Basis für einen tragfähigen, stabilen narzisstischen Selbstbezug."
+  ],
+  "fr6-2-q07": [
+    "Selbstrepräsentanzen sind alle bewussten, vorbewussten und unbewussten inneren Bilder und Vorstellungen über die eigene Person («So bin ich»).",
+    "Selbstkohärenz bezeichnet die Fähigkeit, diese Vorstellungen zu einem zusammenhängenden, in sich schlüssigen Selbstgefühl zu integrieren.",
+    "Ein Selbstobjekt (z. B. «mein Fan» oder «Alter-Ego») ist eine andere Person, die für die Stabilisierung von Selbstwert und Kohärenz funktional gebraucht wird.",
+    "Fragmentierung meint die bedrohliche Auflösung eines brüchigen Selbst in unverbundene Bruchstücke bis hin zum Gefühl des Selbstverlusts."
+  ],
+  "fr6-3-q07": [
+    "Affektspiegelung («social biofeedback») bedeutet, dass die Bezugsperson den mimischen Gefühlsausdruck des Babys kontingent und leicht übertrieben zurückspiegelt.",
+    "Die Markierung (wie «Anführungszeichen») signalisiert dem Säugling, dass sein eigener Affekt gespiegelt wird und nicht eine echte Überwältigung der Eltern vorliegt.",
+    "Mentalisierung (ca. 9 Monate bis 4/5 Jahre) ist die Fähigkeit, sich selbst und andere anhand von Zeichen als Wesen mit inneren geistig-seelischen Zuständen zu begreifen.",
+    "Metakognition (ab ca. 4 Jahren) geht darüber hinaus und ermöglicht das «Denken über das Denken» — also die bewusste Reflexion vermuteter mentaler Zustände."
+  ],
+  "fr6-4-q06": [
+    "Charcot (1886, TAB1) legte das Fundament mit der psychischen Verursachung der Hysterie, zwei parallelen Denkebenen sowie Hypnose und Suggestion.",
+    "Breuer & Freud (1893/95, TAB1) entwickelten das erste psychologische Modell aus eingeklemmtem Schreckaffekt, Konversion und kathartischer Abreaktion.",
+    "Sigmund Freud (1900 & 1923, TAB2–3) schuf mit Traumdeutung, Topischem Modell, Triebtheorie sowie Instanzen- und Konfliktmodell den Kern der klassischen Psychoanalyse.",
+    "Anna Freud (1936) und Heinz Hartmann (1939, TAB4) begründeten die Ich-Psychologie mit Abwehrsystematik und primären autonomen Ich-Funktionen."
+  ],
+  "fr6-4-q07": [
+    "Klein, Fairbairn & Winnicott (nach 2. WK, TAB5) prägten die britische Objektbeziehungstheorie mit inneren Beziehungsrepräsentanzen, «good enough mother» und Falschem Selbst.",
+    "Die Strukturtheorie (2. Hälfte 20. Jh., TAB6) grenzte ich-syntone strukturelle Defizite von Konfliktneurosen ab und betonte das Arbeitsbündnis als Basis.",
+    "Heinz Kohut (1956 / 1970er, TAB6) begründete die Selbstpsychologie mit Fokus auf Selbstregulierung, Selbstobjekt und empathischer Krisenbegleitung.",
+    "Daniel Stern (1985) und Fonagy et al. (2002, TAB6) verbanden die Psychodynamik mit empirischer Säuglingsforschung: aktiver Säugling, Affektspiegelung, Markierung und Mentalisierung."
+  ]
+};
