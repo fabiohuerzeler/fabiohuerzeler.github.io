@@ -18,7 +18,6 @@ import { getDefaultDuelSubMode } from '../data/duelVariants';
 import { GuidedTourOverlay } from './GuidedTourOverlay';
 import { LevelUpModal } from './LevelUpModal';
 import { PseudonymModal } from './PseudonymModal';
-import { SourceViewerPopup } from './SourceViewerPopup';
 import { ToastStack } from './ToastStack';
 import type { DuelGameSelection } from '../services/duelService';
 import { findModuleByPathname } from '../utils/deepLinks';
@@ -903,7 +902,6 @@ function LayoutShell({ children }: { children: React.ReactNode }) {
       <PseudonymModal />
       <LevelUpModal />
       <BadgeUnlockModal />
-      <SourceViewerPopup />
       <GuidedTourOverlay />
       <ToastStack />
     </div>

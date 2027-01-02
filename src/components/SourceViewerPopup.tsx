@@ -5,11 +5,14 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   FolderOpen,
   GripHorizontal,
   Loader2,
   Maximize2,
   Minimize2,
+  MonitorUp,
+  PanelBottomOpen,
   RotateCcw,
   RotateCw,
   Search,
@@ -18,6 +21,8 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import type { ModuleId } from '../types/platform';
+import type { SourceWindowLiveState } from '../utils/sourceWindowSync';
 import type {
   PDFDocumentLoadingTask,
   PDFDocumentProxy,
@@ -181,7 +186,15 @@ function computeSmartDefaultBox(): FloatingBox {
   return uniformBox;
 }
 
-export function SourceViewerPopup() {
+interface SourceViewerPopupProps {
+  standalone?: boolean;
+  hostWindow?: Window;
+}
+
+export function SourceViewerPopup({
+  standalone = false,
+  hostWindow,
+}: SourceViewerPopupProps = {}) {
   const navigate = useNavigate();
   const {
     isOpen,
@@ -193,12 +206,18 @@ export function SourceViewerPopup() {
     lookupSourceId,
     lookupPageTarget,
     lookupNonce,
+    restoredLiveState,
     sourcesByModule,
     setActiveView,
     setActiveModuleId,
+    openExternalWindow,
+    redockExternalWindow,
     requestOverviewSourcesTab,
     closePopup,
   } = useSourceViewer();
+
+  const hostWin = hostWindow ?? (typeof window !== 'undefined' ? window : undefined);
+  const effectiveIsOpen = standalone || isOpen;
 
   const mod = MODULE_MAP[activeModuleId] ?? MODULES[0];
   const moduleSources: LocalSourceMeta[] = useMemo(
@@ -219,6 +238,8 @@ export function SourceViewerPopup() {
     target: SourcePageTarget;
   } | null>(null);
   const appliedPinNonceRef = useRef<number | null>(null);
+  const appliedRestoreNonceRef = useRef<number | null>(null);
+  const preserveLiveStateNonceRef = useRef<number | null>(null);
   const [zoom, setZoom] = useState(1.0);
   const [pageRotation, setPageRotationState] = useState<SourceRotation>(0);
   const [showHitsDrawer, setShowHitsDrawer] = useState(false);
@@ -231,11 +252,12 @@ export function SourceViewerPopup() {
 
   // Floating window position & size state (desktop)
   const [isMaximized, setIsMaximized] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
-  );
+  const [viewportWidth, setViewportWidth] = useState(() => (hostWin ? hostWin.innerWidth : 1440));
+  const [isDesktop, setIsDesktop] = useState(() => (hostWin ? hostWin.innerWidth >= 768 : true));
   const [box, setBox] = useState<FloatingBox>(() => computeSmartDefaultBox());
   const [interactionMode, setInteractionMode] = useState<'none' | 'drag' | 'resize'>('none');
+  const [showEdgeDetachHint, setShowEdgeDetachHint] = useState(false);
+  const [popupBlockedHint, setPopupBlockedHint] = useState(false);
   const dragOriginRef = useRef<{
     pointerX: number;
     pointerY: number;
@@ -259,12 +281,14 @@ export function SourceViewerPopup() {
 
   // Track desktop vs mobile breakpoint cleanly without permanently shrinking box below usable size
   useEffect(() => {
+    if (!hostWin) return;
     const onResize = () => {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      const vw = hostWin.innerWidth;
+      const vh = hostWin.innerHeight;
       const nowDesktop = vw >= 768;
+      setViewportWidth(vw);
       setIsDesktop(nowDesktop);
-      if (!nowDesktop) return;
+      if (!nowDesktop || standalone) return;
       setBox((prev) => {
         const maxW = Math.max(320, vw - 24);
         const maxH = Math.max(300, vh - 24);
@@ -275,39 +299,100 @@ export function SourceViewerPopup() {
         return { x, y, w, h };
       });
     };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+    onResize();
+    hostWin.addEventListener('resize', onResize);
+    return () => hostWin.removeEventListener('resize', onResize);
+  }, [hostWin, standalone]);
 
   // Always open as smartly sized compact window adapting to empty screen space (or uniform size if full)
   const prevOpenRef = useRef(false);
   useEffect(() => {
+    if (standalone) return;
     if (isOpen && !prevOpenRef.current) {
       setIsMaximized(false);
+      setShowEdgeDetachHint(false);
+      setPopupBlockedHint(false);
       setBox(computeSmartDefaultBox());
+    } else if (!isOpen) {
+      setShowEdgeDetachHint(false);
+      setPopupBlockedHint(false);
     }
     prevOpenRef.current = isOpen;
-  }, [isOpen]);
+  }, [isOpen, standalone]);
 
-  // Exit PDF fullscreen first on Escape; close popup on Escape when in small window
+  // Keep external OS window title synced with active module
   useEffect(() => {
-    if (!isOpen) return;
+    if (!standalone || !hostWin) return;
+    try {
+      hostWin.document.title = `${mod.title} – Originalquellen – Psychdle`;
+    } catch {
+      // Ignore if window is closing
+    }
+  }, [standalone, hostWin, mod.title]);
+
+  // Exit PDF fullscreen first on Escape; support Left/Right arrow keys for fast page flipping
+  useEffect(() => {
+    if (!effectiveIsOpen || !hostWin) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (isMaximized) {
           setIsMaximized(false);
-        } else {
+        } else if (!standalone) {
           closePopup();
         }
+        return;
+      }
+
+      if (activeView !== 'viewer') return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase() ?? '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+        return;
+      }
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setCurrentPage((p) => Math.max(1, p - 1));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        const maxPage =
+          moduleSources.find((s) => s.id === activeSourceId)?.pageCount ??
+          moduleSources[0]?.pageCount ??
+          1;
+        setCurrentPage((p) => Math.min(maxPage, p + 1));
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, isMaximized, closePopup]);
+    hostWin.addEventListener('keydown', onKey);
+    return () => hostWin.removeEventListener('keydown', onKey);
+  }, [effectiveIsOpen, hostWin, isMaximized, standalone, closePopup, activeView, moduleSources, activeSourceId]);
 
-  // Sync incoming lookup query & detected terms from game trigger
+  // Sync incoming lookup query & detected terms from game trigger (or restored live handoff state)
   useEffect(() => {
-    if (!isOpen) return;
+    if (!effectiveIsOpen) return;
+
+    if (
+      restoredLiveState &&
+      restoredLiveState.nonce === lookupNonce &&
+      appliedRestoreNonceRef.current !== lookupNonce
+    ) {
+      const s = restoredLiveState.state;
+      appliedRestoreNonceRef.current = lookupNonce;
+      preserveLiveStateNonceRef.current = lookupNonce;
+      setPinnedTarget(null);
+      appliedPinNonceRef.current = null;
+      setAvailableTerms(s.availableTerms);
+      setSelectedTerms(s.selectedTerms);
+      setActiveQuery(s.activeQuery);
+      setSearchInput(s.searchInput);
+      setSelectedHitIdx(s.selectedHitIdx);
+      setActiveSourceId(s.activeSourceId);
+      setCurrentPage(Math.max(1, s.currentPage));
+      setZoom(Math.max(0.6, Math.min(2.4, s.zoom || 1.0)));
+      return;
+    }
+
+    if (preserveLiveStateNonceRef.current !== lookupNonce) {
+      preserveLiveStateNonceRef.current = null;
+    }
 
     if (lookupSourceId) {
       setPinnedTarget(null);
@@ -377,7 +462,15 @@ export function SourceViewerPopup() {
       setSearchInput('');
       setActiveQuery('');
     }
-  }, [lookupNonce, lookupQuery, lookupTerms, lookupSourceId, lookupPageTarget, isOpen]);
+  }, [
+    lookupNonce,
+    lookupQuery,
+    lookupTerms,
+    lookupSourceId,
+    lookupPageTarget,
+    restoredLiveState,
+    effectiveIsOpen,
+  ]);
 
   const hasActiveSearchCriteria = Boolean(activeQuery.trim() || selectedTerms.length > 0);
 
@@ -389,7 +482,16 @@ export function SourceViewerPopup() {
 
   // Auto-jump to top matching source & page whenever search hits or module sources update
   useEffect(() => {
-    if (!isOpen || activeView !== 'viewer') return;
+    if (!effectiveIsOpen || activeView !== 'viewer') return;
+
+    if (preserveLiveStateNonceRef.current === lookupNonce) {
+      if (moduleSources.length === 0) return;
+      if (activeSourceId && moduleSources.some((s) => s.id === activeSourceId)) {
+        return;
+      }
+      preserveLiveStateNonceRef.current = null;
+    }
+
     if (lookupSourceId && !hasActiveSearchCriteria) {
       const exists = moduleSources.some((s) => s.id === lookupSourceId);
       if (exists) {
@@ -440,7 +542,16 @@ export function SourceViewerPopup() {
       setCurrentPage(1);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchHits, activeModuleId, activeView, isOpen, hasActiveSearchCriteria, pinnedTarget, moduleSources]);
+  }, [
+    searchHits,
+    activeModuleId,
+    activeView,
+    effectiveIsOpen,
+    hasActiveSearchCriteria,
+    pinnedTarget,
+    moduleSources,
+    lookupNonce,
+  ]);
 
   const activeSourceMeta = useMemo(
     () => moduleSources.find((s) => s.id === activeSourceId) ?? moduleSources[0] ?? null,
@@ -453,13 +564,16 @@ export function SourceViewerPopup() {
 
   // Re-render PDF/image crisply whenever the stage dimensions change (e.g. toggling fullscreen or resizing)
   useEffect(() => {
-    if (!isOpen || activeView !== 'viewer' || !hasModuleSources) return;
+    if (!effectiveIsOpen || activeView !== 'viewer' || !hasModuleSources) return;
     const el = stageRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ObserverCtor =
+      (hostWin as (Window & typeof globalThis) | undefined)?.ResizeObserver ??
+      (typeof ResizeObserver !== 'undefined' ? ResizeObserver : null);
+    if (!el || !ObserverCtor) return;
     let lastW = el.clientWidth;
     let lastH = el.clientHeight;
     let timer: number | null = null;
-    const observer = new ResizeObserver(() => {
+    const observer = new ObserverCtor(() => {
       const nextW = el.clientWidth;
       const nextH = el.clientHeight;
       if (Math.abs(nextW - lastW) <= 6 && Math.abs(nextH - lastH) <= 6) return;
@@ -475,7 +589,7 @@ export function SourceViewerPopup() {
       observer.disconnect();
       if (timer !== null) window.clearTimeout(timer);
     };
-  }, [isOpen, activeView, hasModuleSources, isPdfFullscreen]);
+  }, [effectiveIsOpen, activeView, hasModuleSources, isPdfFullscreen, hostWin]);
 
   const activeHit = hasActiveSearchCriteria ? (searchHits[selectedHitIdx] ?? null) : null;
 
@@ -555,7 +669,7 @@ export function SourceViewerPopup() {
 
   // Render active PDF page (with crisp Retina DPI, saved rotation + amber highlight boxes) or standalone rotated image onto canvas
   const renderCurrentPage = useCallback(async () => {
-    if (!isOpen || activeView !== 'viewer' || !activeSourceMeta) return;
+    if (!effectiveIsOpen || activeView !== 'viewer' || !activeSourceMeta) return;
     const seq = ++renderSeqRef.current;
 
     // Immediately signal cancellation of any running PDF.js render task
@@ -610,16 +724,17 @@ export function SourceViewerPopup() {
           const stageWidth = Math.max(300, (stageRef.current?.clientWidth ?? 580) - stagePad);
           const stageHeight = Math.max(260, (stageRef.current?.clientHeight ?? 580) - stagePad);
           const isLandscape = rotatedBaseW > rotatedBaseH;
-          const fitScale = isPdfFullscreen
-            ? isLandscape
-              ? Math.min(stageWidth / rotatedBaseW, stageHeight / rotatedBaseH)
-              : Math.min(stageWidth, 1280) / rotatedBaseW
-            : Math.min(stageWidth, 1080) / rotatedBaseW;
+          const fitScale =
+            isPdfFullscreen || standalone
+              ? isLandscape
+                ? Math.min(stageWidth / rotatedBaseW, stageHeight / rotatedBaseH)
+                : Math.min(stageWidth, 1480) / rotatedBaseW
+              : Math.min(stageWidth, 1080) / rotatedBaseW;
           const finalScale = Math.max(0.2, Math.min(3.5, fitScale * zoom));
           const displayW = Math.max(1, Math.floor(rotatedBaseW * finalScale));
           const displayH = Math.max(1, Math.floor(rotatedBaseH * finalScale));
 
-          const dpr = Math.min(window.devicePixelRatio || 1, 2.25);
+          const dpr = Math.min((hostWin?.devicePixelRatio ?? window.devicePixelRatio) || 1, 2.25);
           canvas.width = Math.floor(displayW * dpr);
           canvas.height = Math.floor(displayH * dpr);
           canvas.style.width = `${displayW}px`;
@@ -681,11 +796,12 @@ export function SourceViewerPopup() {
       const totalRotation = (((page.rotate || 0) + pageRotation) % 360 + 360) % 360;
       const baseViewport = page.getViewport({ scale: 1, rotation: totalRotation });
       const isLandscape = baseViewport.width > baseViewport.height;
-      const fitScale = isPdfFullscreen
-        ? isLandscape
-          ? Math.min(stageWidth / baseViewport.width, stageHeight / baseViewport.height)
-          : Math.min(stageWidth, 1280) / baseViewport.width
-        : Math.min(stageWidth, 1080) / baseViewport.width;
+      const fitScale =
+        isPdfFullscreen || standalone
+          ? isLandscape
+            ? Math.min(stageWidth / baseViewport.width, stageHeight / baseViewport.height)
+            : Math.min(stageWidth, 1480) / baseViewport.width
+          : Math.min(stageWidth, 1080) / baseViewport.width;
       const finalScale = Math.max(0.45, Math.min(3.2, fitScale * zoom));
       const viewport = page.getViewport({ scale: finalScale, rotation: totalRotation });
 
@@ -695,22 +811,48 @@ export function SourceViewerPopup() {
         return;
       }
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-      canvas.width = Math.floor(viewport.width * dpr);
-      canvas.height = Math.floor(viewport.height * dpr);
+      const dpr = Math.min((hostWin?.devicePixelRatio ?? window.devicePixelRatio) || 1, 2.25);
+      const pixelW = Math.max(1, Math.floor(viewport.width * dpr));
+      const pixelH = Math.max(1, Math.floor(viewport.height * dpr));
+      canvas.width = pixelW;
+      canvas.height = pixelH;
       canvas.style.width = `${Math.floor(viewport.width)}px`;
       canvas.style.height = `${Math.floor(viewport.height)}px`;
       setCanvasDims({ width: Math.floor(viewport.width), height: Math.floor(viewport.height) });
 
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
+      const visibleCtx = canvas.getContext('2d');
+      if (!visibleCtx) {
         setIsRendering(false);
         return;
       }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, viewport.width, viewport.height);
 
-      const renderTask = page.render({ canvasContext: ctx, viewport, canvas });
+      // CRITICAL for external OS windows: PDF.js registers embedded PDF FontFaces in the main
+      // window's document.fonts. Rendering onto an offscreen canvas owned by the main document
+      // and blitting the crisp Retina bitmap to the external window canvas guarantees 100% of
+      // embedded PDF fonts render cleanly (zero tofu boxes [][][]).
+      const useMainDocumentBuffer = canvas.ownerDocument !== document;
+      let renderTargetCanvas: HTMLCanvasElement = canvas;
+      let renderCtx: CanvasRenderingContext2D = visibleCtx;
+
+      if (useMainDocumentBuffer) {
+        const bufferCanvas = document.createElement('canvas');
+        bufferCanvas.width = pixelW;
+        bufferCanvas.height = pixelH;
+        const bufferCtx = bufferCanvas.getContext('2d');
+        if (bufferCtx) {
+          renderTargetCanvas = bufferCanvas;
+          renderCtx = bufferCtx;
+        }
+      }
+
+      renderCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderCtx.clearRect(0, 0, viewport.width, viewport.height);
+
+      const renderTask = page.render({
+        canvasContext: renderCtx,
+        viewport,
+        canvas: renderTargetCanvas,
+      });
       renderTaskRef.current = renderTask;
       renderPromiseRef.current = renderTask.promise;
 
@@ -725,6 +867,12 @@ export function SourceViewerPopup() {
         }
       }
       if (seq !== renderSeqRef.current) return;
+
+      if (useMainDocumentBuffer && renderTargetCanvas !== canvas) {
+        visibleCtx.setTransform(1, 0, 0, 1, 0, 0);
+        visibleCtx.clearRect(0, 0, pixelW, pixelH);
+        visibleCtx.drawImage(renderTargetCanvas, 0, 0);
+      }
 
       // Compute exact highlight boxes on this rendered PDF page for matched / selected terms
       const termsToHighlight = Array.from(
@@ -807,7 +955,7 @@ export function SourceViewerPopup() {
       }
     }
   }, [
-    isOpen,
+    effectiveIsOpen,
     activeView,
     activeSourceMeta,
     currentPage,
@@ -817,7 +965,9 @@ export function SourceViewerPopup() {
     activeQuery,
     selectedTerms,
     isPdfFullscreen,
+    standalone,
     waitForCanvasLock,
+    hostWin,
   ]);
 
   useEffect(() => {
@@ -835,8 +985,8 @@ export function SourceViewerPopup() {
 
   // Pointer drag & resize handlers
   const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDesktop || isMaximized) return;
-    if ((e.target as HTMLElement).closest('button, input, select')) return;
+    if (standalone || !isDesktop || isMaximized) return;
+    if ((e.target as HTMLElement).closest('button, a, input, select')) return;
     e.preventDefault();
     dragOriginRef.current = {
       pointerX: e.clientX,
@@ -850,7 +1000,7 @@ export function SourceViewerPopup() {
   };
 
   const startResize = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDesktop || isMaximized) return;
+    if (standalone || !isDesktop || isMaximized) return;
     e.preventDefault();
     e.stopPropagation();
     dragOriginRef.current = {
@@ -876,9 +1026,14 @@ export function SourceViewerPopup() {
       const vh = window.innerHeight;
 
       if (interactionMode === 'drag') {
-        const nextX = Math.min(Math.max(8, origin.startX + dx), Math.max(8, vw - origin.startW - 8));
-        const nextY = Math.min(Math.max(8, origin.startY + dy), Math.max(8, vh - 56));
+        const rawX = origin.startX + dx;
+        const rawY = origin.startY + dy;
+        const nextX = Math.min(Math.max(8, rawX), Math.max(8, vw - origin.startW - 8));
+        const nextY = Math.min(Math.max(8, rawY), Math.max(8, vh - 56));
         setBox((prev) => ({ ...prev, x: nextX, y: nextY }));
+        if (rawX < -18 || rawX > vw - origin.startW + 18 || rawY < -14) {
+          setShowEdgeDetachHint(true);
+        }
       } else if (interactionMode === 'resize') {
         const nextW = Math.min(vw - origin.startX - 8, Math.max(MIN_WIDTH, origin.startW + dx));
         const nextH = Math.min(vh - origin.startY - 8, Math.max(MIN_HEIGHT, origin.startH + dy));
@@ -901,9 +1056,35 @@ export function SourceViewerPopup() {
     };
   }, [interactionMode]);
 
+  const buildCurrentLiveState = (): SourceWindowLiveState => ({
+    activeSourceId: activeSourceMeta?.id ?? activeSourceId,
+    currentPage,
+    availableTerms,
+    selectedTerms,
+    activeQuery,
+    searchInput,
+    zoom,
+    selectedHitIdx,
+  });
+
+  const handleDetachClick = () => {
+    setShowEdgeDetachHint(false);
+    const opened = openExternalWindow(buildCurrentLiveState());
+    if (!opened) {
+      setPopupBlockedHint(true);
+    } else {
+      setPopupBlockedHint(false);
+    }
+  };
+
+  const handleRedockClick = () => {
+    redockExternalWindow(buildCurrentLiveState());
+  };
+
   const jumpToHit = (index: number) => {
     const hit = searchHits[index];
     if (!hit) return;
+    preserveLiveStateNonceRef.current = null;
     setPinnedTarget(null);
     appliedPinNonceRef.current = null;
     setSelectedHitIdx(index);
@@ -913,6 +1094,7 @@ export function SourceViewerPopup() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    preserveLiveStateNonceRef.current = null;
     setPinnedTarget(null);
     appliedPinNonceRef.current = null;
     const cleaned = searchInput.trim();
@@ -921,6 +1103,7 @@ export function SourceViewerPopup() {
   };
 
   const toggleTerm = (term: string) => {
+    preserveLiveStateNonceRef.current = null;
     setPinnedTarget(null);
     appliedPinNonceRef.current = null;
     setSelectedTerms((prev) => {
@@ -931,6 +1114,7 @@ export function SourceViewerPopup() {
   };
 
   const selectAllTerms = () => {
+    preserveLiveStateNonceRef.current = null;
     setPinnedTarget(null);
     appliedPinNonceRef.current = null;
     setSelectedTerms(availableTerms);
@@ -938,6 +1122,7 @@ export function SourceViewerPopup() {
   };
 
   const clearSelectedTerms = () => {
+    preserveLiveStateNonceRef.current = null;
     setPinnedTarget(null);
     appliedPinNonceRef.current = null;
     setSelectedTerms([]);
@@ -945,11 +1130,15 @@ export function SourceViewerPopup() {
   };
 
   const handleGoToModuleUploadTab = () => {
+    if (standalone) {
+      setActiveView('manage');
+      return;
+    }
     requestOverviewSourcesTab(activeModuleId);
     navigate(mod.route);
   };
 
-  if (!isOpen) return null;
+  if (!effectiveIsOpen) return null;
 
   const isPdfActive = activeSourceMeta?.mimeType.includes('pdf') ?? false;
   const pageCount = activeSourceMeta?.pageCount ?? 1;
@@ -958,11 +1147,13 @@ export function SourceViewerPopup() {
     activeSourceMeta &&
     !(activeSourceMeta.pagesText[currentPage - 1] || '').trim();
 
-  const windowStyle: React.CSSProperties = isMaximized
-    ? { inset: 0 }
-    : !isDesktop
-      ? { inset: '8px 8px 64px 8px' }
-      : { left: box.x, top: box.y, width: box.w, height: box.h };
+  const effectiveWidth = standalone || isMaximized ? viewportWidth : box.w;
+  const windowStyle: React.CSSProperties =
+    standalone || isMaximized
+      ? { inset: 0 }
+      : !isDesktop
+        ? { inset: '8px 8px 64px 8px' }
+        : { left: box.x, top: box.y, width: box.w, height: box.h };
 
   return (
     <>
@@ -977,7 +1168,7 @@ export function SourceViewerPopup() {
       ) : null}
 
       {/* Mobile backdrop (only in compact mode) */}
-      {!isDesktop && !isMaximized ? (
+      {!standalone && !isDesktop && !isMaximized ? (
         <div
           aria-hidden="true"
           onClick={closePopup}
@@ -986,13 +1177,15 @@ export function SourceViewerPopup() {
       ) : null}
 
       <aside
-        role="dialog"
+        role={standalone ? 'main' : 'dialog'}
         aria-label={`Originalquellen – ${mod.title}`}
         style={windowStyle}
         className={`fixed flex flex-col overflow-hidden bg-white ${
-          isMaximized
-            ? 'z-[80] rounded-none border-0 shadow-none'
-            : 'z-[60] rounded-2xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.22)]'
+          standalone
+            ? 'z-10 rounded-none border-0 shadow-none'
+            : isMaximized
+              ? 'z-[80] rounded-none border-0 shadow-none'
+              : 'z-[60] rounded-2xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.22)]'
         }`}
       >
         {/* Draggable Top Bar (hidden in pure PDF fullscreen so only the PDF fills the screen) */}
@@ -1000,11 +1193,11 @@ export function SourceViewerPopup() {
         <div
           onPointerDown={startDrag}
           className={`flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/95 px-3.5 py-2.5 select-none ${
-            isDesktop && !isMaximized ? 'cursor-grab active:cursor-grabbing' : ''
+            !standalone && isDesktop && !isMaximized ? 'cursor-grab active:cursor-grabbing' : ''
           }`}
         >
           <div className="flex min-w-0 items-center gap-2">
-            {isDesktop && !isMaximized ? (
+            {!standalone && isDesktop && !isMaximized ? (
               <GripHorizontal className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
             ) : null}
             <span className="text-base leading-none shrink-0" aria-hidden="true">
@@ -1012,7 +1205,25 @@ export function SourceViewerPopup() {
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                <span className="truncate">{mod.title}</span>
+                {standalone ? (
+                  <select
+                    aria-label="Modul wählen"
+                    value={activeModuleId}
+                    onChange={(e) => {
+                      preserveLiveStateNonceRef.current = null;
+                      setActiveModuleId(e.target.value as ModuleId);
+                    }}
+                    className="max-w-[180px] truncate rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-bold text-slate-900 focus:border-[#005A9C] focus:outline-none cursor-pointer"
+                  >
+                    {MODULES.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.title}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className="truncate">{mod.title}</span>
+                )}
                 <span className="text-slate-300" aria-hidden="true">
                   ·
                 </span>
@@ -1054,27 +1265,102 @@ export function SourceViewerPopup() {
               </button>
             </div>
 
+            {standalone ? (
+              <button
+                type="button"
+                onClick={handleRedockClick}
+                aria-label="Zurück ins Hauptfenster andocken"
+                title="Wieder im Hauptfenster anzeigen"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-[#005A9C]/40 hover:bg-[#EBF4FB] hover:text-[#005A9C] cursor-pointer"
+              >
+                <PanelBottomOpen className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Ins Hauptfenster</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleDetachClick}
+                aria-label="In eigenem Fenster öffnen für zweiten Bildschirm"
+                title="In eigenem Fenster öffnen (frei auf 2. Bildschirm ziehen – alle Quellen & Fragen synchronisieren live)"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-[#005A9C]/40 hover:bg-[#EBF4FB] hover:text-[#005A9C] cursor-pointer"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Externes Fenster</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setIsMaximized((v) => !v)}
-              aria-label={isMaximized ? 'Zurück zur kleinen Ansicht' : 'PDF im Vollbild öffnen'}
-              title={isMaximized ? 'Zurück zur kleinen Ansicht' : 'PDF im Vollbild öffnen'}
+              aria-label={isMaximized ? 'Zurück zur normalen Ansicht' : 'PDF im Vollbild öffnen'}
+              title={isMaximized ? 'Zurück zur normalen Ansicht' : 'PDF im Vollbild öffnen'}
               className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 cursor-pointer"
             >
               {isMaximized ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             </button>
 
-            <button
-              type="button"
-              onClick={closePopup}
-              aria-label="Popup schliessen"
-              title="Schliessen (Esc)"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            {!standalone ? (
+              <button
+                type="button"
+                onClick={closePopup}
+                aria-label="Popup schliessen"
+                title="Schliessen (Esc)"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            ) : null}
           </div>
         </div>
+        ) : null}
+
+        {/* Popup-Blocker Notice (if browser blocked window.open) */}
+        {popupBlockedHint && !standalone && !isPdfFullscreen ? (
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
+            <span>
+              Dein Browser hat das neue Fenster blockiert. Bitte erlaube Popups für diese Seite in
+              der Adressleiste und klicke nochmals auf «Externes Fenster».
+            </span>
+            <button
+              type="button"
+              onClick={() => setPopupBlockedHint(false)}
+              aria-label="Hinweis schliessen"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-amber-700 hover:bg-amber-100 cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ) : null}
+
+        {/* Edge-Drag Helper Banner: appears when user tries dragging the popup past the screen edge */}
+        {showEdgeDetachHint && !popupBlockedHint && !standalone && !isPdfFullscreen ? (
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#005A9C]/20 bg-[#EBF4FB] px-3.5 py-2 text-xs text-slate-800">
+            <div className="flex min-w-0 items-center gap-2">
+              <MonitorUp className="h-4 w-4 shrink-0 text-[#005A9C]" aria-hidden="true" />
+              <span>
+                Für deinen zweiten Bildschirm öffne die Originalquellen als eigenes Fenster – alle
+                Quellen und neuen Fragen laufen dort live mit.
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleDetachClick}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#005A9C] px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#004377] cursor-pointer"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>Externes Fenster öffnen</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowEdgeDetachHint(false)}
+                aria-label="Hinweis schliessen"
+                className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500 hover:bg-white/70 hover:text-slate-800 cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
         ) : null}
 
         {/* BODY: VIEWER MODE */}
@@ -1131,7 +1417,7 @@ export function SourceViewerPopup() {
               {!isPdfFullscreen ? (
               <div
                 className={`shrink-0 border-b border-slate-200 bg-white px-3.5 py-2 ${
-                  isDesktop && box.w >= 860 && availableTerms.length > 0
+                  isDesktop && effectiveWidth >= 860 && availableTerms.length > 0
                     ? 'flex items-start gap-3'
                     : ''
                 }`}
@@ -1139,7 +1425,7 @@ export function SourceViewerPopup() {
                 <form
                   onSubmit={handleSearchSubmit}
                   className={`flex items-center gap-2 ${
-                    isDesktop && box.w >= 860 && availableTerms.length > 0
+                    isDesktop && effectiveWidth >= 860 && availableTerms.length > 0
                       ? 'w-[340px] shrink-0 pt-0.5'
                       : ''
                   }`}
@@ -1179,7 +1465,7 @@ export function SourceViewerPopup() {
                 {availableTerms.length > 0 ? (
                   <div
                     className={`rounded-xl border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 ${
-                      isDesktop && box.w >= 860 ? 'min-w-0 flex-1' : 'mt-2'
+                      isDesktop && effectiveWidth >= 860 ? 'min-w-0 flex-1' : 'mt-2'
                     }`}
                   >
                     <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -1466,25 +1752,39 @@ export function SourceViewerPopup() {
               {isPdfFullscreen ? (
                 <>
                   <div className="fixed top-3 right-3 z-20 flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/92 p-1 shadow-lg backdrop-blur-md">
+                    {!standalone ? (
+                      <button
+                        type="button"
+                        onClick={handleDetachClick}
+                        aria-label="In eigenem Fenster öffnen für zweiten Bildschirm"
+                        title="In eigenem Fenster öffnen (für 2. Bildschirm)"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#005A9C] cursor-pointer"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        <span className="hidden sm:inline">Externes Fenster</span>
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       onClick={() => setIsMaximized(false)}
-                      aria-label="Zurück zur kleinen Ansicht (Suche & Begriffe)"
-                      title="Zurück zur kleinen Ansicht (Esc)"
+                      aria-label="Zurück zur normalen Ansicht (Suche & Begriffe)"
+                      title="Zurück zur normalen Ansicht (Esc)"
                       className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#005A9C] cursor-pointer"
                     >
                       <Minimize2 className="h-3.5 w-3.5" />
                       <span>Verkleinern</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={closePopup}
-                      aria-label="Popup schliessen"
-                      title="Schliessen"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
+                    {!standalone ? (
+                      <button
+                        type="button"
+                        onClick={closePopup}
+                        aria-label="Popup schliessen"
+                        title="Schliessen"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    ) : null}
                   </div>
 
                   <div className="fixed bottom-3 left-1/2 z-20 flex max-w-[calc(100vw-24px)] -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/92 px-2.5 py-1.5 text-xs shadow-lg backdrop-blur-md">
@@ -1669,7 +1969,7 @@ export function SourceViewerPopup() {
         )}
 
         {/* Desktop bottom-right resize grip */}
-        {isDesktop && !isMaximized ? (
+        {!standalone && isDesktop && !isMaximized ? (
           <div
             onPointerDown={startResize}
             aria-label="Fenstergrösse ändern"

@@ -534,25 +534,41 @@ export async function collectFilesFromDataTransfer(
 export async function expandIncomingSourceFiles(
   inputs: FileList | File[] | IncomingSourceFile[],
 ): Promise<{ files: Array<{ file: File; folderPath: string }>; skippedCount: number }> {
-  const normalized: IncomingSourceFile[] =
-    inputs instanceof FileList
-      ? Array.from(inputs).map((file) => ({
-          file,
-          folderPath: extractFolderPathFromRelative(
-            (file as File & { webkitRelativePath?: string }).webkitRelativePath || '',
-          ),
-        }))
-      : Array.from<File | IncomingSourceFile>(inputs).map((item) => {
-          if (item instanceof File) {
-            return {
-              file: item,
-              folderPath: extractFolderPathFromRelative(
-                (item as File & { webkitRelativePath?: string }).webkitRelativePath || '',
-              ),
-            };
-          }
-          return item;
-        });
+  const isFileListLike = (value: unknown): value is FileList =>
+    Boolean(
+      value &&
+        typeof value === 'object' &&
+        typeof (value as FileList).item === 'function' &&
+        typeof (value as FileList).length === 'number',
+    );
+
+  const isFileLike = (value: unknown): value is File =>
+    Boolean(
+      value &&
+        typeof value === 'object' &&
+        typeof (value as File).name === 'string' &&
+        typeof (value as File).arrayBuffer === 'function' &&
+        !('file' in value),
+    );
+
+  const normalized: IncomingSourceFile[] = isFileListLike(inputs)
+    ? Array.from(inputs).map((file) => ({
+        file,
+        folderPath: extractFolderPathFromRelative(
+          (file as File & { webkitRelativePath?: string }).webkitRelativePath || '',
+        ),
+      }))
+    : Array.from<File | IncomingSourceFile>(inputs).map((item) => {
+        if (isFileLike(item)) {
+          return {
+            file: item,
+            folderPath: extractFolderPathFromRelative(
+              (item as File & { webkitRelativePath?: string }).webkitRelativePath || '',
+            ),
+          };
+        }
+        return item;
+      });
 
   const expanded: Array<{ file: File; folderPath: string }> = [];
   let skippedCount = 0;

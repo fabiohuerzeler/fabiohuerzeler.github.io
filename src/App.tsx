@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { DuelInviteListener } from './components/DuelInviteListener';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
+import { SourceViewerHost } from './components/SourceViewerHost';
 import { PlatformProvider } from './context/PlatformContext';
 import { SourceViewerProvider } from './context/SourceViewerContext';
 import { MODULES } from './data/modules';
@@ -94,6 +95,7 @@ function AppRoutes() {
           ))}
         </Layout>
       )}
+      <SourceViewerHost />
       <DuelInviteListener />
     </>
   );

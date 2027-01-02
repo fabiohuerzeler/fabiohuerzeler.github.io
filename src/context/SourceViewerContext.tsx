@@ -16,6 +16,10 @@ import {
   type SourceOriginType,
   type SourcePageTarget,
 } from '../utils/pdfSourceStore';
+import {
+  openExternalSourcePopupWindow,
+  type SourceWindowLiveState,
+} from '../utils/sourceWindowSync';
 
 const ADMIN_EMAIL = 'fabio.huerzeler@gmail.com';
 
@@ -41,8 +45,20 @@ export interface PendingOverviewSources {
   nonce: number;
 }
 
-interface SourceViewerContextValue {
+export interface RestoredViewerLiveState {
+  nonce: number;
+  state: SourceWindowLiveState;
+}
+
+export interface ExternalWindowHandle {
+  win: Window;
+  container: HTMLDivElement;
+}
+
+export interface SourceViewerContextValue {
   isOpen: boolean;
+  isDetachedWindowOpen: boolean;
+  externalWindowHandle: ExternalWindowHandle | null;
   activeModuleId: ModuleId;
   activeView: 'viewer' | 'manage';
   lookupQuery: string;
@@ -51,6 +67,7 @@ interface SourceViewerContextValue {
   lookupSourceId: string | null;
   lookupPageTarget: SourcePageTarget | null;
   lookupNonce: number;
+  restoredLiveState: RestoredViewerLiveState | null;
   pendingOverviewSources: PendingOverviewSources | null;
   sourcesByModule: Record<string, LocalSourceMeta[]>;
   isLoadingStore: boolean;
@@ -63,6 +80,8 @@ interface SourceViewerContextValue {
   openSourceLookup: (req: SourceLookupRequest) => void;
   openSourcePreview: (moduleId: ModuleId, sourceId: string) => void;
   openSourceManager: (moduleId: ModuleId) => void;
+  openExternalWindow: (liveState?: SourceWindowLiveState | null) => boolean;
+  redockExternalWindow: (liveState?: SourceWindowLiveState | null) => void;
   requestOverviewSourcesTab: (moduleId: ModuleId) => void;
   clearPendingOverviewSources: () => void;
   closePopup: () => void;
@@ -82,10 +101,11 @@ interface SourceViewerContextValue {
   syncAdminSourcesNow: () => Promise<void>;
 }
 
-const SourceViewerContext = createContext<SourceViewerContextValue | null>(null);
+export const SourceViewerContext = createContext<SourceViewerContextValue | null>(null);
 
 export function SourceViewerProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [externalWindowHandle, setExternalWindowHandle] = useState<ExternalWindowHandle | null>(null);
   const [activeModuleId, setActiveModuleId] = useState<ModuleId>('amdpdle');
   const [activeView, setActiveView] = useState<'viewer' | 'manage'>('viewer');
   const [lookupQuery, setLookupQuery] = useState('');
@@ -94,8 +114,19 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
   const [lookupSourceId, setLookupSourceId] = useState<string | null>(null);
   const [lookupPageTarget, setLookupPageTarget] = useState<SourcePageTarget | null>(null);
   const [lookupNonce, setLookupNonce] = useState(0);
+  const [restoredLiveState, setRestoredLiveState] = useState<RestoredViewerLiveState | null>(null);
   const [pendingOverviewSources, setPendingOverviewSources] =
     useState<PendingOverviewSources | null>(null);
+
+  const externalWindowRef = useRef<ExternalWindowHandle | null>(null);
+  useEffect(() => {
+    externalWindowRef.current = externalWindowHandle;
+  }, [externalWindowHandle]);
+
+  const lookupNonceRef = useRef<number>(lookupNonce);
+  useEffect(() => {
+    lookupNonceRef.current = lookupNonce;
+  }, [lookupNonce]);
 
   const { profile, authReady } = usePlatform();
   const currentUser = auth?.currentUser ?? null;
@@ -121,6 +152,64 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
   const [adminSyncedCount, setAdminSyncedCount] = useState(0);
   const [adminSyncError, setAdminSyncError] = useState<string | null>(null);
   const autoSyncedUidRef = useRef<string | null>(null);
+
+  // Monitor external OS window close events and automatically close it when main app unloads
+  useEffect(() => {
+    if (!externalWindowHandle) return;
+    const { win } = externalWindowHandle;
+
+    const handleExternalClosed = () => {
+      setExternalWindowHandle((prev) => (prev?.win === win ? null : prev));
+    };
+
+    const handleMainUnload = () => {
+      try {
+        if (!win.closed) win.close();
+      } catch {
+        // Ignore
+      }
+    };
+
+    try {
+      win.addEventListener('beforeunload', handleExternalClosed);
+      win.addEventListener('pagehide', handleExternalClosed);
+    } catch {
+      // Ignore if window already closing
+    }
+    window.addEventListener('beforeunload', handleMainUnload);
+
+    const pollTimer = window.setInterval(() => {
+      if (win.closed) {
+        handleExternalClosed();
+      }
+    }, 500);
+
+    return () => {
+      window.clearInterval(pollTimer);
+      window.removeEventListener('beforeunload', handleMainUnload);
+      try {
+        win.removeEventListener('beforeunload', handleExternalClosed);
+        win.removeEventListener('pagehide', handleExternalClosed);
+      } catch {
+        // Ignore
+      }
+    };
+  }, [externalWindowHandle]);
+
+  const hasLiveExternalWindow = useCallback(() => {
+    const current = externalWindowRef.current;
+    if (!current) return false;
+    if (current.win.closed) {
+      setExternalWindowHandle(null);
+      return false;
+    }
+    try {
+      current.win.focus();
+    } catch {
+      // Ignore focus restrictions
+    }
+    return true;
+  }, []);
 
   const getAdminIdToken = useCallback(async (): Promise<string | null> => {
     const user = auth?.currentUser ?? null;
@@ -256,63 +345,133 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
     void syncAdminSourcesNow();
   }, [currentUser?.uid, isAdmin, isLoadingStore, syncAdminSourcesNow]);
 
-  const openSourceLookup = useCallback((req: SourceLookupRequest) => {
-    setUploadError(null);
-    setUploadNote(null);
+  const openSourceLookup = useCallback(
+    (req: SourceLookupRequest) => {
+      setUploadError(null);
+      setUploadNote(null);
 
-    let resolvedModuleId: ModuleId = req.moduleId;
-    if (req.pageTarget) {
-      const store = sourcesByModuleRef.current;
-      const currentSources = store[req.moduleId] ?? [];
-      if (!findMatchingScriptSource(currentSources, req.pageTarget, req.terms)) {
-        const sibling: ModuleId | null =
-          req.moduleId === 'amdpdle' ? 'icddle' : req.moduleId === 'icddle' ? 'amdpdle' : null;
-        const candidates: ModuleId[] = [
-          ...(sibling ? [sibling] : []),
-          ...(Object.keys(store) as ModuleId[]).filter(
-            (m) => m !== req.moduleId && m !== sibling,
-          ),
-        ];
-        for (const candMod of candidates) {
-          if (findMatchingScriptSource(store[candMod] ?? [], req.pageTarget, req.terms)) {
-            resolvedModuleId = candMod;
-            break;
+      let resolvedModuleId: ModuleId = req.moduleId;
+      if (req.pageTarget) {
+        const store = sourcesByModuleRef.current;
+        const currentSources = store[req.moduleId] ?? [];
+        if (!findMatchingScriptSource(currentSources, req.pageTarget, req.terms)) {
+          const sibling: ModuleId | null =
+            req.moduleId === 'amdpdle' ? 'icddle' : req.moduleId === 'icddle' ? 'amdpdle' : null;
+          const candidates: ModuleId[] = [
+            ...(sibling ? [sibling] : []),
+            ...(Object.keys(store) as ModuleId[]).filter(
+              (m) => m !== req.moduleId && m !== sibling,
+            ),
+          ];
+          for (const candMod of candidates) {
+            if (findMatchingScriptSource(store[candMod] ?? [], req.pageTarget, req.terms)) {
+              resolvedModuleId = candMod;
+              break;
+            }
           }
         }
       }
+
+      const nextNonce = lookupNonceRef.current + 1;
+      setActiveModuleId(resolvedModuleId);
+      setLookupQuery(req.query.trim());
+      setLookupTerms(req.terms.filter(Boolean));
+      setLookupTitle(req.title?.trim() || '');
+      setLookupSourceId(null);
+      setLookupPageTarget(req.pageTarget ?? null);
+      setRestoredLiveState(null);
+      setLookupNonce(nextNonce);
+      setActiveView('viewer');
+
+      if (hasLiveExternalWindow()) {
+        setIsOpen(false);
+      } else {
+        setIsOpen(true);
+      }
+    },
+    [hasLiveExternalWindow],
+  );
+
+  const openSourcePreview = useCallback(
+    (moduleId: ModuleId, sourceId: string) => {
+      setUploadError(null);
+      setUploadNote(null);
+      const nextNonce = lookupNonceRef.current + 1;
+      setActiveModuleId(moduleId);
+      setLookupQuery('');
+      setLookupTerms([]);
+      setLookupTitle('');
+      setLookupSourceId(sourceId);
+      setLookupPageTarget(null);
+      setRestoredLiveState(null);
+      setLookupNonce(nextNonce);
+      setActiveView('viewer');
+
+      if (hasLiveExternalWindow()) {
+        setIsOpen(false);
+      } else {
+        setIsOpen(true);
+      }
+    },
+    [hasLiveExternalWindow],
+  );
+
+  const openSourceManager = useCallback(
+    (moduleId: ModuleId) => {
+      setUploadError(null);
+      setUploadNote(null);
+      const nextNonce = lookupNonceRef.current + 1;
+      setActiveModuleId(moduleId);
+      setActiveView('manage');
+      setRestoredLiveState(null);
+      setLookupNonce(nextNonce);
+
+      if (hasLiveExternalWindow()) {
+        setIsOpen(false);
+      } else {
+        setIsOpen(true);
+      }
+    },
+    [hasLiveExternalWindow],
+  );
+
+  const openExternalWindow = useCallback((liveState?: SourceWindowLiveState | null): boolean => {
+    const existing = externalWindowRef.current;
+    if (existing && !existing.win.closed) {
+      try {
+        existing.win.focus();
+      } catch {
+        // Ignore
+      }
+      setIsOpen(false);
+      return true;
     }
 
-    setActiveModuleId(resolvedModuleId);
-    setLookupQuery(req.query.trim());
-    setLookupTerms(req.terms.filter(Boolean));
-    setLookupTitle(req.title?.trim() || '');
-    setLookupSourceId(null);
-    setLookupPageTarget(req.pageTarget ?? null);
-    setLookupNonce((n) => n + 1);
-    setActiveView('viewer');
-    setIsOpen(true);
+    const opened = openExternalSourcePopupWindow();
+    if (!opened) return false;
+
+    const nextNonce = lookupNonceRef.current + 1;
+    setRestoredLiveState(liveState ? { nonce: nextNonce, state: liveState } : null);
+    setLookupNonce(nextNonce);
+    setExternalWindowHandle(opened);
+    setIsOpen(false);
+    return true;
   }, []);
 
-  const openSourcePreview = useCallback((moduleId: ModuleId, sourceId: string) => {
-    setUploadError(null);
-    setUploadNote(null);
-    setActiveModuleId(moduleId);
-    setLookupQuery('');
-    setLookupTerms([]);
-    setLookupTitle('');
-    setLookupSourceId(sourceId);
-    setLookupPageTarget(null);
-    setLookupNonce((n) => n + 1);
-    setActiveView('viewer');
+  const redockExternalWindow = useCallback((liveState?: SourceWindowLiveState | null) => {
+    const current = externalWindowRef.current;
+    const nextNonce = lookupNonceRef.current + 1;
+    setRestoredLiveState(liveState ? { nonce: nextNonce, state: liveState } : null);
+    setLookupNonce(nextNonce);
+    setExternalWindowHandle(null);
     setIsOpen(true);
-  }, []);
-
-  const openSourceManager = useCallback((moduleId: ModuleId) => {
-    setUploadError(null);
-    setUploadNote(null);
-    setActiveModuleId(moduleId);
-    setActiveView('manage');
-    setIsOpen(true);
+    if (current && !current.win.closed) {
+      try {
+        current.win.close();
+      } catch {
+        // Ignore
+      }
+    }
   }, []);
 
   const requestOverviewSourcesTab = useCallback((moduleId: ModuleId) => {
@@ -499,9 +658,13 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
     setUploadNote(null);
   }, []);
 
+  const isDetachedWindowOpen = Boolean(externalWindowHandle);
+
   const value = useMemo<SourceViewerContextValue>(
     () => ({
       isOpen,
+      isDetachedWindowOpen,
+      externalWindowHandle,
       activeModuleId,
       activeView,
       lookupQuery,
@@ -510,6 +673,7 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       lookupSourceId,
       lookupPageTarget,
       lookupNonce,
+      restoredLiveState,
       pendingOverviewSources,
       sourcesByModule,
       isLoadingStore,
@@ -522,6 +686,8 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       openSourceLookup,
       openSourcePreview,
       openSourceManager,
+      openExternalWindow,
+      redockExternalWindow,
       requestOverviewSourcesTab,
       clearPendingOverviewSources,
       closePopup,
@@ -538,6 +704,8 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
     }),
     [
       isOpen,
+      isDetachedWindowOpen,
+      externalWindowHandle,
       activeModuleId,
       activeView,
       lookupQuery,
@@ -546,6 +714,7 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       lookupSourceId,
       lookupPageTarget,
       lookupNonce,
+      restoredLiveState,
       pendingOverviewSources,
       sourcesByModule,
       isLoadingStore,
@@ -556,6 +725,8 @@ export function SourceViewerProvider({ children }: { children: React.ReactNode }
       openSourceLookup,
       openSourcePreview,
       openSourceManager,
+      openExternalWindow,
+      redockExternalWindow,
       requestOverviewSourcesTab,
       clearPendingOverviewSources,
       closePopup,

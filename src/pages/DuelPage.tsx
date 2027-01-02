@@ -23,7 +23,6 @@ import { BadgeUnlockModal } from '../components/BadgeUnlockModal';
 import { DuelGamePicker, buildDuelGameTitle } from '../components/DuelGamePicker';
 import { DuelInvitePanel } from '../components/DuelInvitePanel';
 import { LevelUpModal } from '../components/LevelUpModal';
-import { SourceViewerPopup } from '../components/SourceViewerPopup';
 import { ToastStack } from '../components/ToastStack';
 import { usePlatform } from '../context/PlatformContext';
 import { useSourceViewer } from '../context/SourceViewerContext';
@@ -1918,7 +1917,6 @@ export function DuelPage() {
       <AuthModal />
       <LevelUpModal />
       <BadgeUnlockModal />
-      <SourceViewerPopup />
       <ToastStack />
     </div>
   );
